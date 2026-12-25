@@ -16,7 +16,7 @@ enum TextureUpload {
         let texture = device.makeTexture(descriptor: descriptor)!
         let row = descriptor.width * bytesPerPixel, length = row * descriptor.height
         let size = MTLSize(width: descriptor.width, height: descriptor.height, depth: 1)
-        nonisolated(unsafe) let (target, device, queue) = (texture, device, queue)
+        nonisolated(unsafe) let target = texture
 
         DispatchQueue.concurrentPerform(iterations: slices) { index in
             free.wait()
