@@ -101,9 +101,10 @@ def frond(L, seed):
     return a.fill(taper(c, np.linspace(7, 1.5, 30)), 'palm2', .5)
 def trunk(): a = Art(); c = curve((0, 6), (-14, -80), (22, -160), (30, -236), n=30); a.fill(taper(c, np.linspace(26, 15, 30)), 'sand3'); [a.line(f'M{c[i][0]-11+i*.12:.0f},{c[i][1]:.0f}q11,8 {22-i*.24:.0f},0', .6) for i in range(2, 29, 2)]; return a
 part('palm_trunk', trunk(), motion=[bend(.05, 5.8, 1.8)], gust=True); part('palm_frond_1', frond(130, 1), motion=[sway(3.4, 3.3)], gust=True); part('palm_frond_2', frond(100, 2), motion=[sway(4.2, 2.9)], gust=True); part('dates', Art().stroke('M0,-6V16', 'palm2', 4).add(Art().ell(-8, 20, 6, 8, 'cu3').ell(8, 21, 6, 8, 'cu3').ell(0, 27, 6, 8, 'cu2').ell(-5, 36, 6, 8, 'cu3').ell(6, 38, 6, 8, 'cu2')), motion=[sway(3, 2.6)], gust=True)
+part('palm_frond_up', Art().add(frond(112, 3), rot=-48), motion=[sway(3.0, 3.7)], gust=True); part('palm_frond_down', Art().add(frond(118, 4), rot=34), motion=[sway(3.8, 3.0)], gust=True)
 def put_palm(x, y, s, tag):
     place(S, 'palm_trunk', x, y, scale=s, tag=tag); u = s / UNIT
-    for n, dx, dy, fl, q in ((2, 30, -240, False, .8), (2, 30, -240, True, .8), (1, 30, -238, False, 1), (1, 30, -238, True, 1), (2, 30, -236, False, 1.05), (2, 30, -236, True, 1.05)): place(S, f'palm_frond_{n}', x + dx * u, y + dy * u, scale=s * q, flip=fl, parent=tag)
+    for n, fl, q in (('up', False, .9), ('up', True, .9), ('down', False, .95), ('down', True, .95), (2, False, 1.1), (2, True, 1.1), (1, False, 1), (1, True, 1)): place(S, f'palm_frond_{n}', x + 30 * u, y - 238 * u, scale=s * q, flip=fl, parent=tag)
     place(S, 'dates', x + 24 * u, y - 226 * u, scale=s, parent=tag)
 def fennec():
     a = Art(); a.fill('M-34,-10C-66,-8 -80,-30 -72,-44C-60,-34 -46,-34 -28,-34Z', 'sand1').fill('M-72,-44C-78,-36 -78,-24 -70,-18C-66,-26 -64,-34 -64,-38Z', 'hair', 0).fill('M-36,2C-44,-34 -10,-46 14,-40C28,-34 28,-10 22,2Z', 'sand1').fill('M-26,2C-30,-14 -16,-20 -8,-10L-4,2Z', 'sand2', .7); return a.fill('M0,-36C8,-28 22,-28 26,-36C32,-26 30,-12 26,2H18L17,-12L14,2H5C4,-12 0,-24 0,-36Z', 'cream', .7)
@@ -127,4 +128,6 @@ for n, x, y, k in (('far_rose_2', 0, 1.3, .55), ('far_rose_1', 0, 1.5, .72), ('f
 P('treasury', 7.0, 7.02, scale=.56); P('column', 5.2, 7.0, scale=.9); P('sand_pile_1', 5.6, 7.02); P('brass_lamp_1', 9.0, 3.96, scale=.95); P('brass_lamp_3', 11.6, 3.96, scale=.8); P('brass_lamp_2', 12.6, 3.96, scale=.8); P('rug', 13.5, 5.0, scale=.6)
 P('camel', 12.45, 7.0, scale=.72, tag='camel'); P('camel_head', 12.45 + .59, 7.0 - .83, scale=.72, parent='camel')
 P('tomb_picture', 18.55, 9.7, scale=.82); P('brass_lamp_1', 17.4, 6.96, scale=.9); P('brass_lamp_2', 21.0, 6.96, scale=.9); P('sand_fall', 20.35, 6.9); P('sand_pile_2', 20.4, 11.02, scale=.8); P('cat_statue', 16.75, 11.0, scale=.85); P('mummy_case', 15.7, 11.0, scale=.85); [P(f'tomb_jar_{i+1}', 17.55 + .5 * i, 11.0, scale=.75) for i in range(3)]; P('scarab', 19.4, 11.0, scale=.7); P('fennec', 14.6, 11.0, scale=.9, tag='fen'); P('fennec_head', 14.6 + .11, 11 - .33, scale=.9, parent='fen'); P('grapple_ring', 19.3, 6.98)
+# things that the room has no space for
+S = 'rose_city_more'; put_palm(2, 7, 1., 'palm'); put_palm(4, 7, .75, 'palm_small'); P('tile_arch', 7, 7); P('awning', 10, 5); P('teapot', 9.6, 7); P('tagine', 10.6, 7); P('sphinx', 12.6, 7); P('obelisk', 14.4, 7); P('torch', 15.5, 5.5, tag='torch'); P('flame', 15.5, 5.5 - 40 / UNIT, parent='torch'); P('lizard', 16.6, 7); P('grapple', 17.8, 6.4)
 if __name__ == '__main__': export(sys.argv[1], sys.argv[2:])
