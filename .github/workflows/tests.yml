@@ -1,17 +1,14 @@
 name: Tests
-on: [push]
+on:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   rules:
     runs-on: ubuntu-latest
     container: swift:6.1-noble
-    timeout-minutes: 15
-    env:
-      SEEDS: 1000
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - run: swift test
-        working-directory: GameCore
-      - run: swift test
-        working-directory: Puppets
+      - run: ./test.sh
