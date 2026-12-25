@@ -20,14 +20,17 @@ import numpy as np
 import ambience
 import effects
 import music
+import pieces
 from synth import SR
 
 HERE = Path(__file__).resolve().parent.parent
 OUT = HERE / "out"
 # Loops carry a second of themselves on each side, so AAC padding never lands inside the loop.
 MARGIN = SR
-# Every loop of one kind is equally loud. The ambient loops sit well under the music.
-LUFS = {**dict.fromkeys(music.THEMES, -20.0), **dict.fromkeys(ambience.PLACES, -32.0)}
+# Places are all equally loud. The ambient loops sit well under the music.
+MUSIC = {**dict.fromkeys(music.THEMES, music), **dict.fromkeys(pieces.PIECES, pieces)}
+LUFS = {**dict.fromkeys(music.THEMES, -20.0), **{n: lufs for n, (_, lufs) in pieces.PIECES.items()},
+        **dict.fromkeys(ambience.PLACES, -32.0)}
 
 
 def write_wav(path, x, loop=None):
@@ -60,8 +63,8 @@ def loudness(path):
 
 
 def build(name):
-    is_music, is_ambience = name in music.THEMES, name in ambience.PLACES
-    x = (music if is_music else ambience if is_ambience else effects).render(name)
+    is_music, is_ambience = name in MUSIC, name in ambience.PLACES
+    x = (MUSIC[name] if is_music else ambience if is_ambience else effects).render(name)
     looped = is_music or is_ambience or effects.EFFECTS[name][2]
     frames, loop = x.shape[1], None
     if looped:
@@ -83,7 +86,7 @@ def build(name):
 def main(names):
     for kind in ("wav", "aac"):
         (OUT / kind).mkdir(parents=True, exist_ok=True)
-    every = list(music.THEMES) + list(ambience.PLACES) + list(effects.EFFECTS)
+    every = list(MUSIC) + list(ambience.PLACES) + list(effects.EFFECTS)
     listing = OUT / "sounds.json"
     known = {e["name"]: e for e in json.loads(listing.read_text())} if listing.exists() else {}
     with ProcessPoolExecutor(os.cpu_count()) as pool:

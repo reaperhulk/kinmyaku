@@ -13,6 +13,8 @@ LAMPS = [('moon_light', 0, 0, 3.6, .8), ('paper_star_lamp', 0, .75, 4.2, .95), (
 
 ROOMS = dict(nursery=['s' * 24] * 3 + ['s' * 6 + '.' * 7 + 's' * 11] * 4 + ['c' * 24] * 6, the_seam=['s' * 30] * 3 + ['.' * 30] * 8 + ['s' * 30] * 5)       # rooms with a shape of their own; the others use the test map
 
+OPEN = float(os.environ.get('OPEN', 0))      # OPEN=1 takes the wall away in the middle of large rooms, to show the backdrop of BACK
+
 class Room(Stage):
     def __init__(self, folder, ground, scene, rows, x0, x1, y0, lamp=None):
         super().__init__(folder, scene, y0=y0); self.M = json.load(open(ground + '/materials.json')); mp = MAPS[scene]; self.scene = scene; self.ox, self.lamp = min(x0, x1) - .5, lamp
@@ -24,7 +26,10 @@ class Room(Stage):
         c = np.argwhere(np.abs(self.sd * 168 - 3) < 1.1); c = c[r.permutation(len(c))]; c = c[np.unique(c // 19, axis=0, return_index=True)[1]]; from scipy.spatial import cKDTree; b = (self.sd > -.02) & (self.sd < .22); d, i = cKDTree(c).query(np.argwhere(b), k=5); R = r.uniform(6, 17, len(c)); L = np.full((H, W), -9, f); L[b] = (R[i] - d).max(1); self.foam = np.maximum(L, 7 - self.sd * 168) * solid - 9 * ~solid; self.solid = solid; self.wob = n(34) * .02; self.W = W
         a = n(1.2) * .7 + n((3, 60)) * .8; self.wear = smooth(a + 1.2 * smooth(n(150), -.5, 1.4), 1.3, 3.1) * .22
         # openings in the wall, where the far caves show through
-        o = n((130, 150)) - .9 * smooth(-self.sd, 1.1, .2); self.hole = (o > .45) & (self.sd < -.42); self.holed = (EDT(self.hole) - EDT(~self.hole)).astype(f)
+        o = n((130, 150)) - .9 * smooth(-self.sd, 1.1, .2); self.hole = (o + 9 * OPEN * smooth(-self.sd, .55, .75) > .45) & (self.sd < -.42); self.holed = (EDT(self.hole) - EDT(~self.hole)).astype(f)
+        self.sky = FAR[scene]
+        if os.environ.get('BACK'):                                  # a folder written by backdrops.py takes the place of the far strips
+            b = json.load(open(os.environ['BACK'] + '/parts.json')); self.dir2 = os.environ['BACK']; self.sky = [c[1:] for c in b['sky']]; self.back = Stage(self.dir2, next(iter(b['scenes'])), y0=y0 - float(os.environ.get('BACKY', 0))); self.list = [p for p in self.list if p['depth'] >= 1]
         self.lights = []; occ = solid[::12, ::12].astype(f); oy, ox = np.mgrid[0:occ.shape[0], 0:occ.shape[1]].astype(f)
         src = [(p['x'] + dx, p['y'] + dy * p.get('scale', 1), rad, I, p['phase']) for p in self.list for n_, dx, dy, rad, I in LAMPS if p['part'] == n_] + ([lamp + (0,)] if lamp else [])
         for lx, ly, rad, I, ph in src:
@@ -38,7 +43,7 @@ class Room(Stage):
         return L
     def frame(self, back, cam, t):
         x0 = int(round((cam - self.ox) * 168)); c = slice(x0, x0 + self.w); L = np.clip(self.light(x0, t) + self.wob[:, c] * .8, 0, 1); B = [np.clip((L - s) / .012 + .5, 0, 1) for s in (.055, .19, .46)]; im = np.zeros((self.h, self.w, 3), f); hole = np.clip(self.holed[:, c] + .5, 0, 1)
-        far = np.zeros_like(im) + hexc(FAR[self.scene][0]); v = np.linspace(0, 1, self.h)[:, None, None]; far = far * (1 - v) + hexc(FAR[self.scene][1]) * v; self.sub = [p for p in self.list if p['depth'] < 1]; far = self.sprites(far, cam, t, None, self.sub)
+        far = np.zeros_like(im) + hexc(self.sky[0]); v = np.linspace(0, 1, self.h)[:, None, None]; far = far * (1 - v) + hexc(self.sky[1]) * v; far = self.back.draw(far, cam, t) if hasattr(self, 'back') else far; self.sub = [p for p in self.list if p['depth'] < 1]; far = self.sprites(far, cam, t, None, self.sub)
         for m, T, w in self.mats:
             w = w[:, c]
             if not w.any(): continue

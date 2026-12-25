@@ -264,7 +264,6 @@ extension World {
         }
     }
 
-    /// Every layer hides Elara, the stamps of its places and any ability, spread from its top to its floor.
     /// Hides the abilities that an older version of the game did not have.
     mutating func hideNewAbilities(notIn finds: Set<Find>) {
         var random = SplitMix64(seed: seed)
@@ -275,6 +274,7 @@ extension World {
         }
     }
 
+    /// Every layer hides Elara, the stamps of its places and any ability, spread from its top to its floor.
     private mutating func hideFinds(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
             let finds = Ability.allCases.filter { $0.layer == layer }.map(Find.ability)
@@ -292,7 +292,10 @@ extension World {
     }
 
     private mutating func digPocket(near row: Int, _ random: inout SplitMix64) -> Cell {
-        let cell = Cell(Int.random(in: 2..<(width - 2), using: &random), row)
+        var cell = Cell(0, row)
+        // Never in or under the shell of a vault, where it could not be reached without the mirror lamp.
+        repeat { cell = Cell(Int.random(in: 2..<(width - 2), using: &random), row) }
+        while (-6...6).contains { step in (-4...4).contains { self[cell.x + step, row + $0].material == .seal } }
         self[cell.x, cell.y] = Tile(.air)
         self[cell.x, cell.y - 1] = Tile(.air)
         if self[cell.x, cell.y - 2].material == .boulder { self[cell.x, cell.y - 2] = Tile(.clay) }
