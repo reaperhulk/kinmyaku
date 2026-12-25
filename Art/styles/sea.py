@@ -26,35 +26,42 @@ def spray(a, x, y, sx, sy, n, seed):
     r = random.Random(seed)
     for _ in range(n): R = r.uniform(2.2, 6.5); a.ell(x + r.gauss(0, sx), y + r.gauss(0, sy), R, R, 'foam', .55)
 
-def great_wave():
-    a = Art(); p = lambda *q: [(X(x), Y(y)) for x, y in q]; join = lambda *c: np.concatenate(c)
+def _wave_curves():
+    p = lambda *q: [(X(x), Y(y)) for x, y in q]; join = lambda *c: np.concatenate(c)
     back = join(curve(*p((5.2, .1), (6.6, -1.6), (7.0, -4.75), (9.15, -4.85)), n=50), curve(*p((9.15, -4.85), (10.2, -4.88), (10.85, -4.3), (10.95, -3.45)), n=40)[1:])
-    face = join(curve(*p((12.3, .1), (10.5, -.2), (9.35, -1.1), (9.25, -2.5)), n=50), curve(*p((9.25, -2.5), (9.2, -3.6), (10.2, -4.2), (10.95, -3.45)), n=40)[1:])
-    a.poly(join(back, face[::-1]), 'sea1'); u = np.linspace(0, 1, len(back))
+    return back, join(curve(*p((12.3, .1), (10.5, -.2), (9.35, -1.1), (9.25, -2.5)), n=50), curve(*p((9.25, -2.5), (9.2, -3.6), (10.2, -4.2), (10.95, -3.45)), n=40)[1:])
+
+def great_wave_parts():
+    """[(name, drawing, pivot)], back to front: the body, claws that open and close, the foam cap over their roots."""
+    back, face = _wave_curves(); out = []; n = len(back); u = np.linspace(0, 1, n); body = Art().poly(np.concatenate([back, face[::-1]]), 'sea1')
     for i, s in enumerate(np.linspace(.12, .93, 11)):                                       # bands run up the wave and meet at its tip
-        c = back * (1 - s) + face * s; w = 30 * np.interp(u, [0, .5, .85, 1], [1.15, 1, .42, .1]) * (1 + .25 * math.sin(i * 2.3)); m = u < .97 - .05 * (i % 3); a.fill(taper(c[m], w[m]), 'sea3' if i % 3 == 1 else 'sea2', .55)
-    n = len(back); m = np.arange(int(n * .40), n); wd = 62 * np.linspace(0, 1, len(m)) ** .8 + 3; low = back[m] * .95 + face[m] * .05    # foam thickens toward the tip
+        c = back * (1 - s) + face * s; w = 30 * np.interp(u, [0, .5, .85, 1], [1.15, 1, .42, .1]) * (1 + .25 * math.sin(i * 2.3)); m = u < .97 - .05 * (i % 3); body.fill(taper(c[m], w[m]), 'sea3' if i % 3 == 1 else 'sea2', .55)
+    out.append(('wave_body', body, tuple(back[0]))); m = np.arange(int(n * .40), n); a = Art()
     for q, k in ((26, .55), (16, .8)):                                                     # small claws trail off the back of the crest
         for i in range(n - q, n - 4, 6): a.add(claw(52 * k, 900 + i + q, 3, -1), *back[i], 1., False, math.degrees(math.atan2(*(back[i + 1] - back[i])[::-1])) + 180 + (i * 37) % 30 - 15)
-    a.fill(taper(low, wd), 'foam', .8)
-    lead = face[int(n * .66):]; k = len(lead)
+    out.append(('wave_claws_back', a, tuple(back[n - 16]))); lead = face[int(n * .66):]; k = len(lead); groups = 4; hands = [[Art(), []] for _ in range(groups)]
     for row, (step, size, off) in enumerate(((5, 1.15, 0), (6, .8, -16))):                 # big claws hang from the lip, a second row over the first
         for i in range(6 + row * 4, k, step):
-            t = i / k; d = lead[min(i + 1, k - 1)] - lead[max(i - 1, 0)]; g = np.array([-d[1], d[0]]) / np.hypot(*d); s = (16 + 62 * t ** .9) * size * (.8 + .4 * ((i * 7919) % 11) / 10)
-            a.add(claw(s, 300 + i * 3 + row, 4 if s > 45 else 3, 1), *(lead[i] + g * off), 1., False, math.degrees(math.atan2(d[1], d[0])) + (i * 53) % 36 - 18)
-    a.fill(taper(lead - [0, 6], 14 + 44 * np.linspace(0, 1, k)), 'foam', 0); a.ell(*(back[-1] + [-8, -22]), 46, 42, 'foam', 0)
-    for i in range(4): a.add(claw(62 - i * 5, 70 + i, 4, 1), *(back[-1] + [34 - 22 * i, -26 + 9 * i]), 1., False, -62 + 26 * i)
-    r = random.Random(2)
-    for i in range(int(n * .62), n, 6): x, y = back[i] * .80 + face[i] * .20; s = 8 + 6 * r.random(); a.fill(taper(curve((x - s, y - 3), (x - s * .4, y + s * .7), (x + s * .5, y + s * .6), (x + s, y - 2), n=10), np.sin(np.linspace(.1, 3.04, 10)) * 5), 'foam2', 0)
+            t = i / k; d = lead[min(i + 1, k - 1)] - lead[max(i - 1, 0)]; g = np.array([-d[1], d[0]]) / np.hypot(*d); s = (16 + 62 * t ** .9) * size * (.8 + .4 * ((i * 7919) % 11) / 10); h = hands[min(int(t * groups), groups - 1)]; at = lead[i] + g * off; h[1].append(at)
+            h[0].add(claw(s, 300 + i * 3 + row, 4 if s > 45 else 3, 1), *at, 1., False, math.degrees(math.atan2(d[1], d[0])) + (i * 53) % 36 - 18)
+    out += [(f'wave_claws_{j}', h[0], tuple(np.mean(h[1], 0))) for j, h in enumerate(hands)]; tip = back[-1]; cap = Art()
+    out += [(f'wave_tip_{i}', Art().add(claw(62 - i * 5, 70 + i, 4, 1), *(tip + [34 - 22 * i, -26 + 9 * i]), 1., False, -62 + 26 * i), tuple(tip + [34 - 22 * i, -26 + 9 * i])) for i in range(4)]
+    cap.fill(taper(back[m] * .95 + face[m] * .05, 62 * np.linspace(0, 1, len(m)) ** .8 + 3), 'foam', .8); cap.fill(taper(lead - [0, 6], 14 + 44 * np.linspace(0, 1, k)), 'foam', 0); cap.ell(*(tip + [-8, -22]), 46, 42, 'foam', 0); r = random.Random(2)
+    for i in range(int(n * .62), n, 6): x, y = back[i] * .80 + face[i] * .20; s = 8 + 6 * r.random(); cap.fill(taper(curve((x - s, y - 3), (x - s * .4, y + s * .7), (x + s * .5, y + s * .6), (x + s, y - 2), n=10), np.sin(np.linspace(.1, 3.04, 10)) * 5), 'foam2', 0)
+    return out + [('wave_cap', cap, tuple(tip))]
+
+def great_wave():
+    a = Art()
+    for _, p, _ in great_wave_parts(): a.items += p.items
     spray(a, X(11.15), Y(-3.0), 62, 52, 34, 4); spray(a, X(10.5), Y(-4.95), 120, 12, 14, 6); return a
 
-def swells(y, amp, length, phase, seed, size, fill='sea2', band='sea3'):
-    """A row of waves with pointed crests that lean the way they travel."""
+def swells(y, amp, length, phase, seed, size, fill='sea2', band='sea3', repeat=False):
+    """A row of waves with pointed crests that lean the way they travel. repeat=True makes every crest alike."""
     a = Art(); xs = np.linspace(X0 - .3, X0 + 9.7, 260); t = (xs + phase) / length; crest = lambda t: (1 - np.abs(np.sin(np.pi * (t + .10 * np.sin(2 * np.pi * t))))) ** 1.5
-    top = np.stack([X(xs), Y(y - amp * crest(t) - .05 * np.sin(xs * 2.7 + seed))], 1); a.poly([*top, (W + 40, GROUND + 14), (-40, GROUND + 14)], fill)
+    top = np.stack([X(xs), Y(y - amp * crest(t) - (0 if repeat else .05 * np.sin(xs * 2.7 + seed)))], 1); a.poly([*top, (W + 40, GROUND + 14), (-40, GROUND + 14)], fill)
     for k in range(1, 5):
         w = 13 * (.35 + .65 * np.abs(np.sin(np.pi * t + .5 * k))); a.fill(taper(np.stack([top[:, 0] + 10 * k, top[:, 1] * (1 - .16 * k) + .16 * k * GROUND + 13 * k], 1), w), band, .5)
     for c in range(int(t[0]) - 1, int(t[-1]) + 2):
         m = np.abs(t - c) < .13
-        if m.sum() > 8: lip(a, top[m], seed * 7 + c, size, 1, 1); spray(a, *top[m][m.sum() // 2] - [0, size * .55], size * .7, size * .25, 7, seed + c)
+        if m.sum() > 8: lip(a, top[m], seed * 7 + (0 if repeat else c), size, 1, 1); spray(a, *top[m][m.sum() // 2] - [0, size * .55], size * .7, size * .25, 7, seed + (0 if repeat else c))
     return a

@@ -1,0 +1,235 @@
+{
+ "soil": {
+  "inks": [
+   "1b3354",
+   "3a5672",
+   "a5875c",
+   "cfb27c"
+  ],
+  "second": [
+   "1c3c5e",
+   "44708c",
+   "8fa9a6",
+   "cdcba8"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "clay": {
+  "inks": [
+   "18305a",
+   "355880",
+   "b06a48",
+   "d89a68"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "stone": {
+  "inks": [
+   "1c3c5e",
+   "44708c",
+   "8fa9a6",
+   "cdcba8"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "hard": {
+  "inks": [
+   "1e2f5c",
+   "46578a",
+   "7d82a6",
+   "b9b0bc"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "wall1": {
+  "inks": [
+   "11223f",
+   "294a70",
+   "8ba5a4",
+   "dfca98"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "wall2": {
+  "inks": [
+   "102040",
+   "27456c",
+   "7f9aa2",
+   "d9c596"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "ice": {
+  "inks": [
+   "1a3e66",
+   "3d7898",
+   "8fc0c0",
+   "d8e2c8"
+  ],
+  "second": [
+   "21507a",
+   "5c97ac",
+   "b9d6cc",
+   "f0ead0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "snow": {
+  "inks": [
+   "24466c",
+   "6590a6",
+   "c2cfc0",
+   "f0e6c8"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "basalt": {
+  "inks": [
+   "14223e",
+   "2c3f5e",
+   "62707c",
+   "a59f8c"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "ember": {
+  "inks": [
+   "1a1e38",
+   "372f48",
+   "6e4a48",
+   "a87458"
+  ],
+  "second": [
+   "d8502c",
+   "e8743a",
+   "f29a48",
+   "f8c868"
+  ],
+  "glow": true,
+  "tiles": 6
+ },
+ "icewall": {
+  "inks": [
+   "10294c",
+   "2a5c80",
+   "7fb0b6",
+   "d6dcc0"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "basaltwall": {
+  "inks": [
+   "0e1a34",
+   "22334f",
+   "58656f",
+   "b8a684"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "rose": {
+  "inks": [
+   "2a2c54",
+   "5e4a70",
+   "bc6a5c",
+   "e6a682"
+  ],
+  "second": [
+   "342e50",
+   "744e68",
+   "d08a70",
+   "f0c8a0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "zellige": {
+  "inks": [
+   "1c3a5c",
+   "4a7088",
+   "c9c09a",
+   "f0e2ba"
+  ],
+  "second": [
+   "16305e",
+   "24588a",
+   "2c7a94",
+   "4c9c9c"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "sand": {
+  "inks": [
+   "2c3a58",
+   "66647a",
+   "d0a870",
+   "eccb90"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "seamrock": {
+  "inks": [
+   "121a36",
+   "26304e",
+   "505a72",
+   "9a8f86"
+  ],
+  "second": [
+   "c08a30",
+   "d8a640",
+   "eec468",
+   "f8e4a4"
+  ],
+  "glow": true,
+  "tiles": 6
+ },
+ "rosewall": {
+  "inks": [
+   "1c2044",
+   "463c62",
+   "a86e64",
+   "e4b48c"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "tombwall": {
+  "inks": [
+   "1a2646",
+   "3c4a68",
+   "b89a72",
+   "e8cf98"
+  ],
+  "second": [
+   "1c3560",
+   "2c5c84",
+   "3c8490",
+   "b45038"
+  ],
+  "glow": false,
+  "tiles": 6
+ }
+}
