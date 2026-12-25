@@ -1,0 +1,306 @@
+// The weathered woodblock print look: ground, cave walls, lamplight and sky.
+//
+// Everything here is written so that it also compiles as C++ against Art/preview/metal_shim.h, which
+// draws still pictures on any computer. Sizes are in tiles unless a name says otherwise.
+#pragma once
+
+constant int maxLamps = 12;
+
+struct Lamp {
+    float2 position;
+    float radius;
+    float strength;
+    float violet;       // 1 for crystals, which tint the rock they light
+    float spare;
+};
+
+// Must match `PrintUniforms` in PrintUniforms.swift.
+struct PrintUniforms {
+    float2 origin;      // tile position of the picture's top left corner
+    float2 camera;      // tile in the middle of the play area
+    float2 mapSize;
+    float pixel;        // size of one pixel
+    float point;        // size of one point
+    float time;
+    float skyHeight;    // tiles from the ground to the top colour of the sky
+    int lampCount;
+    int spare;
+};
+
+// Must match `MaterialInks` in Materials.swift.
+struct MaterialInks {
+    float4 first[4];
+    float4 second[4];
+    float hasSecond;
+    float glows;
+    float tiles;        // tiles covered by one repeat of the texture
+    float spare;
+};
+
+struct LightLevel { float level; float violet; };
+
+constexpr sampler wrapping(address::repeat, filter::linear, mip_filter::linear);
+constexpr sampler stretching(address::clamp_to_edge, filter::linear);
+
+constant float3 lineLit = float3(0.078, 0.157, 0.290);
+constant float3 lineDark = float3(0.255, 0.396, 0.541);
+constant float3 paper = float3(0.918, 0.851, 0.690);
+constant float3 foamDim = float3(0.624, 0.722, 0.698);
+
+static inline float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+// MARK: The shape of the ground
+
+/// The map holds one texel a tile: ground material + 1 (0 for open), wall material, damage, freshness of a cut.
+static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
+    if (tile.y < 0) return uint4(0, 0, 0, 0);
+    if (tile.x < 0 || tile.x >= size.x || tile.y >= size.y) return uint4(255, 0, 0, 0);
+    return map.read(uint2(tile));
+}
+
+static inline float isSolid(texture2d<uint> map, float2 size, float2 tile) { return tileAt(map, size, tile).x > 0 ? 1.0 : 0.0; }
+
+/// Side of the square that corners are rounded with.
+constant float rounding = 0.46;
+
+/// How much of a small square around the point is solid. The edge of the ground is where it is one half.
+static inline float solidity(texture2d<uint> map, float2 size, float2 p) {
+    float2 low = p - rounding * 0.5;
+    float2 tile = floor(low);
+    float2 next = saturate((low + rounding - tile - 1) / rounding);
+    float a = isSolid(map, size, tile), b = isSolid(map, size, tile + float2(1, 0));
+    float c = isSolid(map, size, tile + float2(0, 1)), d = isSolid(map, size, tile + float2(1, 1));
+    return mix(mix(a, b, next.x), mix(c, d, next.x), next.y);
+}
+
+/// Bends the straight tile edges so they look cut by hand. The village ground stays level.
+static inline float2 handCut(texture2d<float> noise, float2 p) {
+    float2 n = noise.sample(wrapping, p / 7.0).xy - 0.5;
+    float2 fine = noise.sample(wrapping, p / 2.6 + 0.37).xy - 0.5;
+    return p + (n * 0.22 + fine * 0.07) * float2(1, smoothstep(0.0, 1.0, p.y));
+}
+
+// MARK: Lamplight. Drawn small, because only its cut edges need to be sharp and those are made later.
+
+/// Returns light on open space, light on rock, and how violet it is.
+static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map) {
+    float open = 0, rock = 0, violet = 0, plain = 0;
+    for (int i = 0; i < u.lampCount; i++) {
+        Lamp lamp = lamps[i];
+        float2 path = lamp.position - p;
+        float distance = length(path);
+        if (distance >= lamp.radius) continue;
+        float level = pow(1 - distance / lamp.radius, 1.25) * lamp.strength;
+        const int steps = 22;
+        float solid = 0;
+        for (int s = 0; s < steps; s++) solid += solidity(map, u.mapSize, p + path * ((float(s) + 0.5) / float(steps)));
+        solid *= distance / float(steps);
+        float lit = level * exp(-7.0 * solid), through = level * exp(-0.95 * solid);
+        if (lamp.violet > 0.5) violet = max(violet, through); else plain = max(plain, through);
+        open = max(open, lit);
+        rock = max(rock, through);
+    }
+    return float4(open, rock, saturate((violet - plain) * 60), 1);
+}
+
+// MARK: Inks
+
+/// A change of ink is a hard cut, not a blend.
+static inline float3 cuts(float level) { return saturate((level - float3(0.055, 0.19, 0.46)) / 0.012 + 0.5); }
+
+static inline float3 pick(constant float4 *inks, float level) {
+    float3 c = cuts(level);
+    float3 ink = mix(inks[0].xyz, inks[1].xyz, c.x);
+    ink = mix(ink, inks[2].xyz, c.y);
+    return mix(ink, inks[3].xyz, c.z);
+}
+
+/// Shaded parts take the ink of a dimmer light, raised parts that of a brighter one.
+static inline float3 pickForm(constant float4 *inks, float level, float form) {
+    float3 shaded = pick(inks, level * 0.52), plain = pick(inks, level), raised = pick(inks, level * 1.7 + 0.01);
+    return form < 0.5 ? mix(shaded, plain, saturate(form * 2)) : mix(plain, raised, saturate(form * 2 - 1));
+}
+
+static inline float3 lineColour(float level) { return mix(lineDark, lineLit, cuts(level).x); }
+static inline float lineStrength(float level) { return 0.60 + 0.32 * cuts(level).x; }
+
+/// Colour of one material, with its carved lines.
+static inline float3 printed(float2 p, int index, float level, constant MaterialInks *materials,
+                             texture2d_array<float> textures) {
+    constant MaterialInks &m = materials[index];
+    float2 uv = p / m.tiles;
+    float shift = 1.0 / 1024.0;
+    // Colour is printed slightly off the lines, as on paper.
+    float3 block = textures.sample(wrapping, uv - float2(2, 1) * shift, uint(index)).xyz;
+    float line = textures.sample(wrapping, uv, uint(index)).x;
+    float3 ink = pickForm(m.first, level, block.y);
+    if (m.hasSecond > 0.5) {
+        float3 second = m.glows > 0.5 ? pick(m.second, max(level, 0.1) * 1.6) : pickForm(m.second, level, block.y);
+        ink = mix(ink, second, block.z);
+    }
+    return mix(ink, lineColour(level), line * lineStrength(level));
+}
+
+// MARK: Ground
+
+/// Material at a point. Borders between materials wander instead of following the tiles.
+static inline int materialAt(float2 p, float2 wander, constant PrintUniforms &u, texture2d<uint> map) {
+    uint found = tileAt(map, u.mapSize, floor(p + wander)).x;
+    if (found == 0 || found == 255) found = tileAt(map, u.mapSize, floor(p)).x;
+    if (found == 0 || found == 255) {
+        // Just outside a rounded inner corner: use whichever neighbour is solid.
+        float2 side = sign(fract(p) - 0.5);
+        found = tileAt(map, u.mapSize, floor(p) + float2(side.x, 0)).x;
+        if (found == 0 || found == 255) found = tileAt(map, u.mapSize, floor(p) + float2(0, side.y)).x;
+        if (found == 0 || found == 255) found = 1;
+    }
+    return int(found) - 1;
+}
+
+/// Lobes of foam along one straight edge. `along` runs with the edge and `into` runs into the rock.
+static inline float lobes(float along, float into, float row, float fresh, float time) {
+    const float spacing = 0.105;
+    float best = -1;
+    float cell = floor(along / spacing);
+    for (int i = -1; i <= 1; i++) {
+        float2 seed = float2(cell + float(i), row);
+        float r = hash(seed);
+        float radius = mix(0.036, 0.098, r * r) * (1 + 0.10 * sin(time * 1.3 + r * 40)) * (1 + 0.9 * fresh);
+        float x = (cell + float(i) + 0.5 + (hash(seed + 7.3) - 0.5) * 0.5) * spacing;
+        best = max(best, radius - length(float2(along - x, into - 0.02)));
+    }
+    return best;
+}
+
+/// The lip of foam on a cut edge: positive inside it.
+static inline float foam(float2 q, constant PrintUniforms &u, texture2d<uint> map) {
+    float2 tile = floor(q), f = q - tile;
+    float best = -1;
+    for (int i = 0; i < 4; i++) {
+        float2 step = i == 0 ? float2(-1, 0) : i == 1 ? float2(1, 0) : i == 2 ? float2(0, -1) : float2(0, 1);
+        uint4 beside = tileAt(map, u.mapSize, tile + step);
+        if (beside.x > 0) continue;
+        float into = i == 0 ? f.x : i == 1 ? 1 - f.x : i == 2 ? f.y : 1 - f.y;
+        if (into > 0.3) continue;
+        float along = i < 2 ? q.y : q.x;
+        float row = i < 2 ? tile.x * 2 + float(i) : 900 + tile.y * 2 + float(i);
+        best = max(best, lobes(along, into, row, float(beside.w) / 255, u.time));
+    }
+    return best;
+}
+
+/// Cracks that spread through a tile as it is hit.
+static inline float cracks(float2 q, float damage) {
+    if (damage <= 0) return 0;
+    float2 g = q * 4.5, cell = floor(g);
+    float nearest = 9, second = 9;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        float2 c = cell + float2(x, y);
+        float d = length(c + 0.5 + (float2(hash(c), hash(c + 31.7)) - 0.5) * 0.9 - g);
+        if (d < nearest) { second = nearest; nearest = d; } else second = min(second, d);
+    }
+    float reach = 1 - length(fract(q) - 0.5) * 1.2;
+    return saturate((0.03 + 0.10 * damage - (second - nearest)) * 22) * saturate((damage + reach - 0.75) * 5);
+}
+
+static inline float3 skyColour(float height) {
+    // height is 0 at the top of the picture and 1 at the ground.
+    const float stops[8] = {0, .07, .24, .36, .55, .74, .90, 1.01};
+    const float3 inks[8] = {
+        float3(.137, .290, .439), float3(.235, .392, .518), float3(.663, .698, .627), float3(.863, .800, .635),
+        float3(.839, .780, .620), float3(.608, .647, .612), float3(.373, .478, .533), float3(.373, .478, .533)};
+    float3 colour = inks[0];
+    for (int i = 1; i < 8; i++) colour = mix(colour, inks[i], saturate((height - stops[i - 1]) / (stops[i] - stops[i - 1])));
+    return colour;
+}
+
+/// Sky above the village, and the rock and caves below it. `light` is the small light picture at this point.
+static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u, constant MaterialInks *materials,
+                              texture2d<uint> map, texture2d_array<float> textures, texture2d<float> noise) {
+    float3 slow = noise.sample(wrapping, p / 5.0).xyz;
+    if (p.y < 0) return skyColour(saturate(1 + p.y / u.skyHeight + (slow.x - 0.5) * 0.05));
+
+    float2 q = handCut(noise, p);
+    float edge = (solidity(map, u.mapSize, q) - 0.5) * rounding;     // positive inside the rock
+    float under = saturate(edge / u.pixel + 0.5);
+    float swell = noise.sample(wrapping, p / 3.1 + 0.6).z;
+    float wobble = (slow.z - 0.5) * 0.09 + (noise.sample(wrapping, p / 1.7).x - 0.5) * 0.03;
+
+    float3 rock = float3(0, 0, 0), cave = float3(0, 0, 0);
+    if (under > 0) {
+        float level = light.y; level += wobble * smoothstep(0.0, 0.2, level);
+        float2 wander = (noise.sample(wrapping, p / 4.3 + 0.21).xy - 0.5) * 1.3 + (noise.sample(wrapping, p / 1.7).xy - 0.5) * 0.16;
+        int material = materialAt(q, wander, u, map);
+        // A bright rim where the rock has been cut.
+        float rim = saturate((0.085 + 0.03 * swell - edge) * 40);
+        rock = printed(p, material, level, materials, textures);
+        rock = mix(rock, pick(materials[material].first, level * 1.7 + 0.01), rim * cuts(level).x);
+
+        float width = u.point * (0.6 + 0.7 * swell);
+        float border = 0;
+        for (int i = 0; i < 2; i++) {
+            float2 step = (i == 0 ? float2(1, 0) : float2(0, 1)) * width;
+            if (materialAt(q + step, wander, u, map) != material) border = 1;
+        }
+        rock = mix(rock, lineColour(level), border * lineStrength(level) * (1 - rim));
+        uint4 tile = tileAt(map, u.mapSize, floor(q));
+        rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
+
+        float lip = foam(q, u, map);
+        float seen = cuts(level).y;
+        rock = mix(rock, mix(foamDim, paper, cuts(level).z), saturate(lip / u.pixel + 0.5) * seen);
+        rock = mix(rock, lineLit, saturate((u.point * 0.75 - abs(lip)) / u.pixel + 0.5) * seen * 0.92);
+        rock = mix(rock, rock * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+    }
+    if (under < 1) {
+        float level = light.x; level += wobble * smoothstep(0.0, 0.2, level);
+        int wall = int(tileAt(map, u.mapSize, floor(clamp(p, float2(0, 0), u.mapSize - 1))).y);
+        // Walls sit behind the rock, so they slide a little slower than it does.
+        float2 behind = p - (u.camera - u.mapSize * 0.5) * 0.10;
+        float beside = saturate((edge + 0.10 + 0.05 * swell) * 60);
+        cave = printed(behind, wall, level * mix(1.0, 0.45, beside), materials, textures);
+        cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+    }
+    float3 colour = mix(cave, rock, under);
+
+    // Dusk reaches a little way below the ground line.
+    float lit = cuts(max(light.x, light.y)).y;
+    colour = mix(colour, mix(float3(.290, .424, .533), float3(.416, .416, .408), under), exp(-1.5 * p.y) * 0.55 * (1 - lit));
+    float outline = u.point * (0.55 + 0.55 * swell);
+    return mix(colour, lineLit, saturate((outline - abs(edge)) / u.pixel + 0.5) * 0.95);
+}
+
+// MARK: Sprites in lamplight
+
+/// Things standing in the open are tinted by the same steps of light as the wall behind them.
+static inline float3 spriteTint(float level, float amount) {
+    float3 c = cuts(level);
+    float3 tint = mix(float3(.40, .50, .66), float3(.62, .70, .80), c.x);
+    tint = mix(tint, float3(.94, .92, .86), c.y);
+    tint = mix(tint, float3(1.02, .99, .92), c.z);
+    return mix(float3(1, 1, 1), tint, amount);
+}
+
+// MARK: Wear. Fixed to the mountain or the screen, so nothing flickers.
+
+/// `clean` is 1 where people and lanterns are printed without wear. `at` is the position in points.
+static inline float3 wear(float3 colour, float clean, float2 p, float2 at, float2 screen, constant PrintUniforms &u,
+                          texture2d<float> noise) {
+    float worn = smoothstep(0.35, 0.85, noise.sample(wrapping, p / 6.1 + 0.13).z);
+    float grain = sin((p.y + (noise.sample(wrapping, p / float2(24, 9)).x - 0.5) * 1.1) * 30);
+    float speck = noise.sample(wrapping, p / 1.9).w;
+    float rub = noise.sample(wrapping, p / float2(9.0, 1.1) + 0.4).w;
+    float thin = smoothstep(0.62, 0.95, speck + 0.12 * grain + 0.22 * worn) * (0.10 + 0.26 * worn);
+    thin += smoothstep(0.72, 0.92, rub + 0.16 * worn) * 0.30;
+    float bright = dot(colour, float3(0.333, 0.333, 0.333));
+    float keep = 1 - clean * 0.75;
+    colour = mix(colour, paper * 0.92, 0.8 * saturate(thin) * keep * (0.22 + 0.78 * pow(bright, 0.6)));
+    float fibre = noise.sample(wrapping, at / float2(260, 130)).w - 0.5;
+    colour *= 1 + 0.030 * grain * keep + 0.06 * fibre;
+    // Brown spots and yellowed borders belong to the sheet of paper, which is the screen.
+    float spot = smoothstep(0.84, 1.0, noise.sample(wrapping, at / 420 + 0.7).z) * 0.30 * keep;
+    colour = mix(colour, colour * float3(.780, .604, .384), spot);
+    float2 border = min(at, screen - at) / 56;
+    float middle = smoothstep(0.0, 0.7, min(border.x, border.y) + (noise.sample(wrapping, at / 300).z - 0.5) * 0.5);
+    return mix(colour, colour * float3(.902, .800, .612), mix(0.72, 0.30, middle) * (1 - 0.3 * clean));
+}
