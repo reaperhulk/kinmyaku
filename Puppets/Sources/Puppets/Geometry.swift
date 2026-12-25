@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// A point in drawing units: x right, y down. `Puppet.unitsPerTile` of them make one tile.
 typealias Point = SIMD2<Double>
@@ -136,17 +137,19 @@ func ribbon(
 ) -> [Point] {
     let last = line.count - 1
     let first = Int(from * Double(last)), end = Int(to * Double(last))
-    var left: [Point] = [], right: [Point] = []
-    left.reserveCapacity(2 * (end - first + 1))
-    for i in first...end {
-        let along = line[min(i + 1, last)] - line[max(i - 1, 0)]
-        let normal = Point(-along.y, along.x) / (length(along) + 1e-6)
-        let half = width(Double(i - first) / Double(max(end - first, 1))) / 2
-        let middle = line[i] + normal * shift(Double(i) / Double(last))
-        left.append(middle + normal * half)
-        right.append(middle - normal * half)
+    let count = 2 * (end - first + 1)
+    // Written into its place from both ends. Most of what is drawn passes through here, many times a frame.
+    return [Point](unsafeUninitializedCapacity: count) { edges, filled in
+        for i in first...end {
+            let along = line[min(i + 1, last)] - line[max(i - 1, 0)]
+            let normal = Point(-along.y, along.x) / (length(along) + 1e-6)
+            let half = width(Double(i - first) / Double(max(end - first, 1))) / 2
+            let middle = line[i] + normal * shift(Double(i) / Double(last))
+            edges.initializeElement(at: i - first, to: middle + normal * half)
+            edges.initializeElement(at: count - 1 - (i - first), to: middle - normal * half)
+        }
+        filled = count
     }
-    return left + right.reversed()
 }
 
 /// Bends a two-part limb so that its end reaches for `goal`. Returns the joint and the end.
@@ -198,5 +201,17 @@ struct Shape: Sendable {
     }
     init(_ path: String, origin: Point = .zero, scale: Double = 1) {
         self.init(outline(path, origin: origin, scale: scale))
+    }
+
+    private static let shapes = Mutex<[UnsafePointer<UInt8>: Shape]>([:])
+
+    /// For a drawing written down where it is used. It is read and cut the first time only, because doing that in every frame is slow.
+    static func kept(_ path: StaticString) -> Shape {
+        shapes.withLock { shapes in
+            if let shape = shapes[path.utf8Start] { return shape }
+            let shape = Shape(path.description)
+            shapes[path.utf8Start] = shape
+            return shape
+        }
     }
 }

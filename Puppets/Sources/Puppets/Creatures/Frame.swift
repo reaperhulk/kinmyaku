@@ -39,6 +39,9 @@ struct Tube {
             return d / (length(d) + 1e-6)
         }
         let turns = [80.0, 55, 28].map { $0 * degrees }
+        left.reserveCapacity(last + 7)
+        right.reserveCapacity(last + 7)
+        along.reserveCapacity(last + 7)
         if roundStart { for a in turns { add(spine[0] - direction(0) * width(0) * sin(a), direction(0), width(0) * cos(a), 0) } }
         for i in 0...last { add(spine[i], direction(i), width(Double(i) / Double(last)), Double(i) / Double(last)) }
         if roundEnd { for a in turns.reversed() { add(spine[last] + direction(last) * width(1) * sin(a), direction(last), width(1) * cos(a), 1) } }
@@ -63,14 +66,17 @@ struct Tube {
 /// A closed smooth outline through a few points.
 func rounded(_ points: [Point], detail: Int = 4) -> [Point] {
     let n = points.count
-    return (0..<n).flatMap { i -> [Point] in
+    var out: [Point] = []
+    out.reserveCapacity(n * detail)
+    for i in 0..<n {
         let a = points[(i + n - 1) % n], b = points[i], c = points[(i + 1) % n], d = points[(i + 2) % n]
-        return (0..<detail).map { j in
+        for j in 0..<detail {
             let t = Double(j) / Double(detail)
             let square = (a * 2 - b * 5 + c * 4 - d) * (t * t), cube = (b * 3 - a - c * 3 + d) * (t * t * t)
-            return (b * 2 + (c - a) * t + square + cube) * 0.5
+            out.append((b * 2 + (c - a) * t + square + cube) * 0.5)
         }
     }
+    return out
 }
 
 extension Mesh {

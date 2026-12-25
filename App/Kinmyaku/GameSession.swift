@@ -234,9 +234,10 @@ final class GameSession {
 
     /// Moves everyone to where they are in the frame about to be drawn.
     /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
-    func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>) {
+    /// - Parameter seen: the columns that are on the screen.
+    func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
-        cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach)
+        cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
         for foot in cast.footfalls {

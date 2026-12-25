@@ -40,7 +40,9 @@ public struct Cast: Sendable {
     ///   - position: where to draw the feet, between the last two steps of the game.
     ///   - events: everything that happened since the last drawn frame.
     ///   - reach: how many tiles can be seen from the player to each side and up or down.
-    public mutating func update(_ dt: Double, _ game: Game, position: Vec2, input: Input, events: [Event], reach: Vec2) {
+    ///   - seen: the columns that are on the screen. Villagers outside them live on, but are not drawn.
+    public mutating func update(_ dt: Double, _ game: Game, position: Vec2, input: Input, events: [Event], reach: Vec2,
+                                seen: ClosedRange<Double> = -.infinity ... .infinity) {
         func isNear(_ place: Vec2) -> Bool { abs(place.x - position.x) < reach.x * 2 + 2 && abs(place.y - position.y) < reach.y + 3 }
 
         for hidden in game.world.hidden {
@@ -89,7 +91,7 @@ public struct Cast: Sendable {
             figures[used].opacity = Float(opacity)
             used += 1
         }
-        for figure in villagers.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
+        for villager in villagers.visible where villager.isSeen(in: seen) { next(&figures, villager.opacity) { villager.draw(into: &$0) } }
         for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }

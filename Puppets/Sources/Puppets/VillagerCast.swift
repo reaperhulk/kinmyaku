@@ -1,9 +1,18 @@
 import GameCore
 
-/// Everybody who has come back to the village. Give it the repairs, and draw the figures it returns.
+/// Everybody who has come back to the village. Give it the repairs, and draw those who can be seen.
 public struct VillagerCast: Sendable {
     /// Who can be seen, farthest first. Draw them in front of the buildings and behind Elara and the miner.
-    public private(set) var figures: [Cast.Figure] = []
+    public private(set) var visible: [Villager] = []
+    /// The same as drawings, for tests and previews. The game draws into storage that it keeps.
+    public var figures: [Cast.Figure] {
+        visible.map { villager in
+            var figure = Cast.Figure()
+            villager.draw(into: &figure.mesh)
+            figure.opacity = Float(villager.opacity)
+            return figure
+        }
+    }
     /// Everyone who is here, in the order in which their buildings are listed.
     public private(set) var villagers: [Villager] = []
     private var isSet = false
@@ -27,19 +36,14 @@ public struct VillagerCast: Sendable {
         }
         isSet = true
 
-        var used = 0
+        visible.removeAll(keepingCapacity: true)
         // Down in the mountain nobody can see them, so they wait.
         if position.y - reach.y < 1 {
             for i in villagers.indices where abs(villagers[i].position.x - position.x) < reach.x * 2 + 2 {
                 villagers[i].update(dt, miner: position, isGround: isGround)
-                guard villagers[i].opacity > 0 else { continue }
-                if used == figures.count { figures.append(Cast.Figure()) }
-                villagers[i].draw(into: &figures[used].mesh)
-                figures[used].opacity = Float(villagers[i].opacity)
-                used += 1
+                if villagers[i].opacity > 0 { visible.append(villagers[i]) }
             }
         }
-        figures.removeLast(figures.count - used)
     }
 
     /// The one to talk to: the nearest within reach of a few steps.

@@ -156,7 +156,9 @@ final class GameView: UIView {
         if let shot = session.moment?.camera(feet: place, size) {
             (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)
         }
-        session.pose(at: feet, input: input, elapsed: elapsed, reach: reach)
+        // The picture goes on beside the play area, to the edges of the screen.
+        let left = Double(camera.x) - Double((play.midX - bounds.minX) / CGFloat(tile)), right = Double(camera.x) + Double((bounds.maxX - play.midX) / CGFloat(tile))
+        session.pose(at: feet, input: input, elapsed: elapsed, reach: reach, seen: left...right)
         let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
 
         load(session.neededSets(near: camera.y))

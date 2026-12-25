@@ -214,9 +214,9 @@ final class Renderer {
             encoder.setFragmentTexture(materials.noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
-        let instances = upload(frame.scenery.instances, &partBuffers)
-        let corners = upload(frame.figures.flatMap(\.mesh.vertices), &cornerBuffers)
-        let order = upload(frame.figures.flatMap(\.mesh.indices), &orderBuffers)
+        let instances = upload([frame.scenery.instances], &partBuffers)
+        let corners = upload(frame.figures.map(\.mesh.vertices), &cornerBuffers)
+        let order = upload(frame.figures.map(\.mesh.indices), &orderBuffers)
         pass(targets.samples, resolve: targets.picture) { encoder in
             encoder.setRenderPipelineState(mountainPipeline)
             encoder.setFragmentBuffer(materials.inks, offset: 0, index: 1)
@@ -294,14 +294,21 @@ final class Renderer {
         return texture
     }
 
-    private func upload<Item: BitwiseCopyable>(_ items: [Item], _ buffers: inout [(any MTLBuffer)?]) -> (any MTLBuffer)? {
-        guard !items.isEmpty else { return nil }
-        let length = items.count * MemoryLayout<Item>.stride
+    /// Copies the lists one after another.
+    private func upload<Item: BitwiseCopyable>(_ lists: [[Item]], _ buffers: inout [(any MTLBuffer)?]) -> (any MTLBuffer)? {
+        let length = lists.reduce(0) { $0 + $1.count } * MemoryLayout<Item>.stride
+        guard length > 0 else { return nil }
         if (buffers[frameIndex]?.length ?? 0) < length {
             buffers[frameIndex] = device.makeBuffer(length: length * 3 / 2, options: .storageModeShared)
         }
         guard let buffer = buffers[frameIndex] else { return nil }
-        items.withUnsafeBytes { buffer.contents().copyMemory(from: $0.baseAddress!, byteCount: length) }
+        var place = buffer.contents()
+        for list in lists where !list.isEmpty {
+            list.withUnsafeBytes {
+                place.copyMemory(from: $0.baseAddress!, byteCount: $0.count)
+                place += $0.count
+            }
+        }
         return buffer
     }
 

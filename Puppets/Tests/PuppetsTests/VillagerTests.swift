@@ -86,6 +86,10 @@ struct VillagerTests {
             #expect(mesh.indices.count / 3 < 6000)
             #expect(mesh.indices.allSatisfy { Int($0) < mesh.vertices.count })
             #expect(mesh.vertices.allSatisfy { $0.position.x.isFinite && abs(Double($0.position.x) - repair.workplace.x) < 2 && $0.position.y > -1.8 && $0.position.y < 0.08 })
+            // Otherwise somebody at the edge of the screen would appear or vanish while part of them shows.
+            let ends = (villager.position.x, villager.benchPlace), across = mesh.vertices.map { Double($0.position.x) }
+            #expect(across.min()! > min(ends.0, ends.1) - Villager.widest + 0.05 && across.max()! < max(ends.0, ends.1) + Villager.widest - 0.05,
+                    "\(across.min()! - min(ends.0, ends.1)), \(across.max()! - max(ends.0, ends.1))")
             #expect(villager.speechPoint.y < -0.5)
         }
     }

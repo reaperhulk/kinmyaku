@@ -7,6 +7,46 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Faster figures, 25 December 2026
+
+The same picture to the last bit, checked with a sum over 350 million corners. Before / after, on the same simulators:
+
+| Screen | Place | Million instructions | Million cycles | Allocated, KB | Processor, ms | Without rest, ms |
+|---|---|---|---|---|---|---|
+| Pro Max | Festival in the snow | 25.3 / 10.1 | 7.7 / 6.8 | 7760 / 719 | 4.65 / 3.85 | 0.60 |
+| Pro Max | Honeycomb | 9.8 / 8.0 | 6.0 / 4.9 | 1088 / 432 | 3.62 / 2.96 | 0.53 |
+| Pro Max | Cave in Cedar Roots | 8.0 / 6.0 | 4.9 / 4.1 | 1185 / 369 | 3.03 / 2.74 | 0.39 |
+| Pro Max | Cave in Fire and Ice | 12.4 / 8.3 | 6.8 / 5.1 | 3268 / 515 | 3.78 / 2.91 | 0.53 |
+| Pro Max | Cave in Rose City | 7.9 / 6.7 | 5.0 / 4.3 | 689 / 285 | 3.04 / 2.92 | 0.45 |
+| Pro Max | Cave in Red Earth | 9.2 / 7.3 | 5.3 / 4.5 | 1240 / 342 | 3.22 / 3.01 | 0.50 |
+| Pro Max | Cave in Edge of the Sea | 9.9 / 7.6 | 5.5 / 4.8 | 1318 / 376 | 3.14 / 3.15 | 0.47 |
+| Pro Max | The Seam | 6.5 / 5.3 | 4.2 / 3.7 | 689 / 284 | 2.96 / 2.63 | 0.35 |
+| Duo open | Festival in the snow | 31.3 / 12.3 | 9.9 / 7.8 | 11315 / 952 | 5.58 / 4.47 | 0.74 |
+| Duo open | Honeycomb | 10.2 / 8.2 | 6.2 / 5.1 | 1090 / 434 | 4.03 / 3.51 | 0.53 |
+| Duo open | Cave in Cedar Roots | 9.1 / 6.5 | 5.7 / 4.4 | 1783 / 397 | 3.70 / 2.84 | 0.41 |
+| Duo open | Cave in Fire and Ice | 12.9 / 8.6 | 7.3 / 5.3 | 3269 / 547 | 4.40 / 3.34 | 0.54 |
+| Duo open | Cave in Rose City | 9.9 / 7.6 | 6.1 / 4.9 | 815 / 375 | 3.70 / 3.19 | 0.46 |
+| Duo open | Cave in Red Earth | 9.8 / 7.7 | 6.1 / 4.9 | 1285 / 366 | 3.85 / 3.22 | 0.46 |
+| Duo open | Cave in Edge of the Sea | 10.3 / 7.8 | 6.6 / 4.9 | 1318 / 378 | 3.78 / 3.26 | 0.47 |
+| Duo open | The Seam | 6.8 / 5.5 | 4.6 / 3.8 | 703 / 298 | 3.10 / 2.66 | 0.36 |
+| Duo open, on its side | Festival in the snow | 36.4 / 14.4 | 11.4 / 8.7 | 14070 / 1124 | 5.95 / 4.95 | 0.86 |
+| Duo open, on its side | Honeycomb | 8.4 / 7.2 | 5.2 / 4.6 | 796 / 389 | 3.53 / 3.33 | 0.45 |
+| Duo open, on its side | Cave in Cedar Roots | 8.8 / 6.2 | 5.3 / 4.3 | 1385 / 399 | 3.38 / 2.88 | 0.41 |
+| Duo open, on its side | Cave in Fire and Ice | 11.4 / 7.7 | 6.8 / 5.0 | 1973 / 498 | 4.02 / 3.22 | 0.47 |
+| Duo open, on its side | Cave in Rose City | 11.2 / 7.9 | 6.8 / 5.0 | 1762 / 452 | 4.05 / 3.29 | 0.47 |
+| Duo open, on its side | Cave in Red Earth | 9.4 / 7.1 | 5.8 / 4.7 | 1286 / 366 | 3.65 / 2.99 | 0.45 |
+| Duo open, on its side | Cave in Edge of the Sea | 9.7 / 7.2 | 6.3 / 4.6 | 1319 / 377 | 3.73 / 2.78 | 0.46 |
+| Duo open, on its side | The Seam | 6.1 / 4.9 | 4.0 / 3.5 | 678 / 280 | 2.62 / 2.38 | 0.31 |
+
+"Without rest" is a frame up to encoding when the next one follows at once. It shows what the work takes at full speed: well under
+1 ms everywhere. In the game, and in the "Processor" column, the system slows the processor down as soon as there is time to spare.
+So there milliseconds hardly fall when work is saved. What falls is the power it takes. Judge changes by cycles and instructions.
+
+- Tools, benches and necks were read from their text and cut into triangles again in every frame. Now that is done once.
+- Bands along a line, which make up most of every figure, are written into one list instead of three.
+- The corners of all figures go straight into the buffer for the graphics chip, without joining them first.
+- Villagers are drawn into storage that is kept, and only when they are on the screen. The others live on unseen.
+
 ## Baseline, 25 December 2026
 
 Build 1083034 with the new measurement, simulators of the 18 Pro Max and the Duo with iOS 27.3 on an M1 Max.

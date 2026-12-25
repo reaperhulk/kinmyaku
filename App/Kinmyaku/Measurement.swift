@@ -133,7 +133,8 @@ enum Measurement {
             let events = game.advance(input), position = game.player.position
             let feet = SIMD2(Float(position.x), Float(position.y)), camera = SIMD2(feet.x, feet.y - 0.44)
             lap(\.step)
-            cast.update(1 / 120, game, position: position, input: input, events: events, reach: Vec2(Double(reach.x), Double(reach.y)))
+            cast.update(1 / 120, game, position: position, input: input, events: events, reach: Vec2(Double(reach.x), Double(reach.y)),
+                        seen: position.x - Double(reach.x) ... position.x + Double(reach.x))
             lap(\.cast)
             if place.isBusy, index % 6 == 0 { scenery.handle(.broke(Cell(Int(feet.x) + 1, Int(feet.y)), .clay), player: feet, time: time) }
             scenery.update(game.world, player: feet, speed: Float(game.player.velocity.x), elapsed: 1 / 120)
@@ -158,8 +159,9 @@ enum Measurement {
         let texture = target(screen.pixels, device), points = SIMD2(Float(screen.pixels.x), Float(screen.pixels.y)) / 3
         var show = Show(place, points, sheets), times = Times(), parts = 0
         await load(show.scenery.sets(near: show.row, repairs: place.game.progress.repairs), renderer)
-        var next = CACurrentMediaTime()
+        var next = CACurrentMediaTime(), before = Meters.work
         for index in 0..<frames + 10 {
+            if index == 10 { before = Meters.work }
             var last = CACurrentMediaTime()
             // The first few frames load things.
             func note(_ part: WritableKeyPath<Times, [Double]>, _ seconds: Double) { if index >= 10 { times[keyPath: part].append(seconds) } }
@@ -176,6 +178,13 @@ enum Measurement {
             next = max(next + 1 / 120, CACurrentMediaTime())
             pause(next - CACurrentMediaTime())
         }
+        let after = Meters.work, millions = Double(frames) * 1_000_000
+        // The same without any rest, so that the processor runs at full speed. Encoding is left out, as it waits for the graphics chip.
+        let flatOut = (0..<200).map { _ in
+            let start = CACurrentMediaTime()
+            _ = show.frame { _ in }
+            return CACurrentMediaTime() - start
+        }
         var made = (count: 0, bytes: 0)
         for _ in 0..<30 {
             autoreleasepool {
@@ -186,7 +195,8 @@ enum Measurement {
         print("\(screen.name), \(place.name): processor \(summary(times.building)) "
             + "(step \(summary(times.step)), cast \(summary(times.cast)), scenery \(summary(times.scenery)), ground \(summary(times.ground)), "
             + "encoding \(summary(times.encoding))), graphics \(summary(times.graphics)), from sending to finished \(summary(times.finished)), "
-            + "\(parts) parts, \(made.count / 30) allocations of \(made.bytes / 30 / 1024) KB, " + memory(renderer))
+            + String(format: "%.1f million instructions, %.1f million cycles, ", (after.instructions - before.instructions) / millions, (after.cycles - before.cycles) / millions)
+            + "without rest \(summary(flatOut)) before encoding, \(parts) parts, \(made.count / 30) allocations of \(made.bytes / 30 / 1024) KB, " + memory(renderer))
     }
 
     /// The night of fireworks at the end of the story.

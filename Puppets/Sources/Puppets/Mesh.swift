@@ -108,8 +108,19 @@ public struct Mesh: Sendable {
 
     private mutating func add(_ points: [Point], _ ink: Ink) -> UInt32 {
         let base = UInt32(vertices.count)
-        for p in points { vertices.append(Vertex(position: SIMD2<Float>(p / Puppet.unitsPerTile), offset: .zero, ink: ink.rawValue)) }
+        for p in points { add(p, ink) }
         return base
+    }
+
+    private mutating func add(_ point: Point, _ ink: Ink) {
+        vertices.append(Vertex(position: SIMD2<Float>(point / Puppet.unitsPerTile), offset: .zero, ink: ink.rawValue))
+    }
+
+    /// One by one, because a list made for them would need memory of its own every time.
+    private mutating func triangle(_ a: UInt32, _ b: UInt32, _ c: UInt32) {
+        indices.append(a)
+        indices.append(b)
+        indices.append(c)
     }
 
     /// Fills points that move with `shape`, then draws its key line.
@@ -122,9 +133,10 @@ public struct Mesh: Sendable {
 
     /// Fills the edges made by `ribbon`.
     mutating func band(_ edges: [Point], _ ink: Ink, line: Double = 1) {
-        let base = add(edges, ink), n = edges.count
-        for i in 0..<(n / 2 - 1) {
-            for k in [i, i + 1, n - 1 - i, i + 1, n - 2 - i, n - 1 - i] { indices.append(base + UInt32(k)) }
+        let base = add(edges, ink), last = base + UInt32(edges.count - 1)
+        for i in 0..<UInt32(edges.count / 2 - 1) {
+            triangle(base + i, base + i + 1, last - i)
+            triangle(base + i + 1, last - 1 - i, last - i)
         }
         if line > 0 { stroke(edges, .key, line, closed: true) }
     }
@@ -132,8 +144,9 @@ public struct Mesh: Sendable {
     /// Fills an outline that can be seen whole from its middle, such as an ellipse.
     mutating func round(_ points: [Point], _ ink: Ink, line: Double = 1) {
         let center = points.reduce(.zero, +) / Double(points.count)
-        let base = add(points + [center], ink), n = UInt32(points.count)
-        for i in 0..<n { indices += [base + i, base + (i + 1) % n, base + n] }
+        let base = add(points, ink), n = UInt32(points.count)
+        add(center, ink)
+        for i in 0..<n { triangle(base + i, base + (i + 1) % n, base + n) }
         if line > 0 { stroke(points, .key, line, closed: true) }
     }
 
@@ -159,7 +172,8 @@ public struct Mesh: Sendable {
         }
         for i in 0..<UInt32(closed ? n : n - 1) {
             let a = base + i * 2, b = base + (i + 1) % UInt32(n) * 2
-            indices += [a, a + 1, b, b, a + 1, b + 1]
+            triangle(a, a + 1, b)
+            triangle(b, a + 1, b + 1)
         }
     }
 }

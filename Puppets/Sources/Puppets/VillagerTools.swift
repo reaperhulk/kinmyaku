@@ -67,7 +67,7 @@ extension Villager {
             // A little box of wicks and matches.
             box(70, -30, 108, 0, .wood); line([Point(70, -20), Point(108, -20)])
             // A tall jar to stand the pole in.
-            mesh.fill(Shape("M42,-118L60,-118L64,0L38,0Z"), .teal, by: yard); line([Point(41, -96), Point(61, -96)], .trim, 1)
+            mesh.fill(.kept("M42,-118L60,-118L64,0L38,0Z"), .teal, by: yard); line([Point(41, -96), Point(61, -96)], .trim, 1)
             box(80, -40, 88, -30, .white, line: 0.6); box(92, -38, 100, -30, .sash, line: 0.6)
         case .workshop:
             table(54, 142, -178)
@@ -77,7 +77,7 @@ extension Villager {
             sparks(Point(84, -186), .glowCore, count: 4, speed: 150, size: 3)
         case .lift:
             // A winch: the rope winds round the drum as the handle turns.
-            mesh.fill(Shape("M68,-262L88,-262L108,0L48,0Z"), .wood, line: 1, by: yard)
+            mesh.fill(.kept("M68,-262L88,-262L108,0L48,0Z"), .wood, line: 1, by: yard)
             line([Point(58, -88), Point(98, -88)]); line([Point(62, -44), Point(102, -44)])
             box(62, -272, 94, -260, .wood2)
             let a = atan2(task.tool.at.y + 224, task.tool.at.x - 78)
@@ -90,7 +90,7 @@ extension Villager {
             mesh.round(ellipse(Point(110, -176), 16, 14).map(yard), .wood2); line([Point(96, -186), Point(104, -204), Point(118, -204), Point(124, -186)], .wood, 1.6)
             steam(Point(110, -192), 1)
         case .bathhouse:
-            mesh.fill(Shape("M60,-88L158,-88L150,0L68,0Z"), .apricot, by: yard)
+            mesh.fill(.kept("M60,-88L158,-88L150,0L68,0Z"), .apricot, by: yard)
             for x in [78.0, 96, 114, 134] { line([Point(x, -86), Point(lerp(x, 109, 0.12), 0)], .key, 0.45) }
             for y in [-66.0, -20] { line([Point(63, y), Point(155, y)], .wood2, 1.5) }
             mesh.round(ellipse(Point(109, -88), 49, 8, detail: 24).map(yard), .opal)
@@ -126,7 +126,7 @@ extension Villager {
             for x in [74.0, 152] { mesh.band(ribbon([Point(x, -160), Point(x - 16, 0)].map(yard), width: { _ in 9 }), .rib, line: 0.8); mesh.band(ribbon([Point(x, -160), Point(x + 16, 0)].map(yard), width: { _ in 9 }), .rib, line: 0.8) }
             box(50, -172, 180, -158, .tan); line([Point(56, -166), Point(174, -165)], .wood, 0.5)
             // Sawdust under the blade.
-            mesh.fill(Shape("M64,0C74,-14 92,-16 106,0Z"), .straw, line: 0.6, by: yard)
+            mesh.fill(.kept("M64,0C74,-14 92,-16 106,0Z"), .straw, line: 0.6, by: yard)
             for k in 0..<4 { let t = worked * 1.4 + Double(k) * 0.25, p = t - t.rounded(.down); if busy > 0.9 { mesh.round(ellipse(Point(82 + 4 * sin(Double(k) * 9), -156 + 150 * p * p), 2.4, 2.4, detail: 6).map(yard), .straw, line: 0) } }
         case .toolmaker:
             box(56, -168, 146, -112, .steel); box(62, -112, 140, 0, .wood); line([Point(62, -56), Point(140, -56)])
@@ -153,16 +153,16 @@ extension Villager {
             } }
         case .observatory:
             table(54, 124, -164, .wood2)
-            mesh.fill(Shape("M66,-176L118,-176L122,-165L62,-165Z"), .coat2, line: 0.7, by: yard)
+            mesh.fill(.kept("M66,-176L118,-176L122,-165L62,-165Z"), .coat2, line: 0.7, by: yard)
             for p in [Point(76, -171), Point(90, -169), Point(104, -172)] { mesh.round(ellipse(p, 2, 1.6, detail: 6).map(yard), .gold, line: 0) }
         case .glassworks:
             // A forked stick for the pipe.
-            mesh.fill(Shape("M58,-200L63,-190L68,-200L72,-198L66,-182L67,0L59,0L60,-182L54,-198Z"), .wood, line: 0.8, by: yard)
+            mesh.fill(.kept("M58,-200L63,-190L68,-200L72,-198L66,-182L67,0L59,0L60,-182L54,-198Z"), .wood, line: 0.8, by: yard)
             // A small stove with an open mouth, where the glass is kept hot.
-            mesh.fill(Shape("M112,-116C114,-150 186,-150 188,-116L194,0L106,0Z"), .copper, by: yard)
-            mesh.fill(Shape("M128,-20C126,-74 174,-74 172,-20Z"), .glowPaper, line: 0.9, by: yard)
+            mesh.fill(.kept("M112,-116C114,-150 186,-150 188,-116L194,0L106,0Z"), .copper, by: yard)
+            mesh.fill(.kept("M128,-20C126,-74 174,-74 172,-20Z"), .glowPaper, line: 0.9, by: yard)
             let f = 1 + 0.10 * sin(time * 7.1) + 0.06 * sin(time * 11.7)
-            mesh.fill(Shape("M136,-20C136,-54 164,-54 164,-20Z"), .glowCore, line: 0) { yard(Point($0.x, -20 + ($0.y + 20) * f)) }
+            mesh.fill(.kept("M136,-20C136,-54 164,-54 164,-20Z"), .glowCore, line: 0) { yard(Point($0.x, -20 + ($0.y + 20) * f)) }
             for y in [-92.0, -112] { line([Point(112, y), Point(188, y)], .key, 0.45) }
         case .pottery:
             box(67, -166, 81, -20, .wood); mesh.round(ellipse(Point(74, -20), 38, 10, detail: 20).map(yard), .rib)
@@ -171,10 +171,10 @@ extension Villager {
             mesh.fill(Art.mortar, .tan, by: yard); line([Point(72, -84), Point(162, -84)], .wood, 0.7)
             let press = busy * 9 * (1 - ramp(0, 0.45, task.since))
             mesh.round(ellipse(Point(117, -113), 43, 11, detail: 20).map(yard), .wood2, line: 0.7)
-            mesh.fill(Shape("M80,-110C84,-134 104,-138 118,-137C134,-137 150,-132 154,-110C140,-104 94,-104 80,-110Z"), .white, line: 0.8) { yard(Point(117 + ($0.x - 117) * (1 + press * 0.008), min($0.y + press, -106))) }
+            mesh.fill(.kept("M80,-110C84,-134 104,-138 118,-137C134,-137 150,-132 154,-110C140,-104 94,-104 80,-110Z"), .white, line: 0.8) { yard(Point(117 + ($0.x - 117) * (1 + press * 0.008), min($0.y + press, -106))) }
             sparks(Point(117, -128), .white, count: 5, speed: 130, size: 3.4)
         case .fishMarket:
-            mesh.fill(Shape("M56,-160L156,-160L148,-124L64,-124Z"), .tan, by: yard); line([Point(60, -142), Point(152, -142)])
+            mesh.fill(.kept("M56,-160L156,-160L148,-124L64,-124Z"), .tan, by: yard); line([Point(60, -142), Point(152, -142)])
             for x in [72.0, 134] { box(x, -124, x + 9, 0, .rib, line: 0.8) }
             for (k, x) in [82.0, 108, 132].enumerated() {
                 let tail = 0.12 * sin(time * 2.2 + Double(k)), p = Placement(x, -164, -78)
@@ -183,7 +183,7 @@ extension Villager {
         case .boathouse:
             for x in [114.0, 216] { mesh.fill(Shape([Point(x - 18, 0), Point(x, -72), Point(x + 18, 0)]), .rib, line: 0.8, by: yard) }
             mesh.fill(Art.hull, .sash, by: yard)
-            mesh.fill(Shape("M74,-114L253,-108C249,-94 241,-78 228,-66L98,-66C86,-76 78,-94 74,-114Z"), .trim, line: 0.7, by: yard)
+            mesh.fill(.kept("M74,-114L253,-108C249,-94 241,-78 228,-66L98,-66C86,-76 78,-94 74,-114Z"), .trim, line: 0.7, by: yard)
             for y in [-146.0, -128] { line([Point(88 + (y + 146) * -0.45, y), Point(260, y + 4)], .key, 0.5) }
             // The pot of paint, on a stool.
             table(36, 78, -124); box(44, -152, 70, -124, .wood2); line([Point(44, -152), Point(70, -152)], .mustard, 1.6)
@@ -201,11 +201,11 @@ extension Villager {
                 }, .gold, 1.1 * ring) }
             } }
         case .festivalHall:
-            mesh.fill(Shape("M78,-150L92,-150L70,0L56,0Z"), .wood2, line: 0.9, by: yard); mesh.fill(Shape("M140,-150L154,-150L176,0L162,0Z"), .wood2, line: 0.9, by: yard)
+            mesh.fill(.kept("M78,-150L92,-150L70,0L56,0Z"), .wood2, line: 0.9, by: yard); mesh.fill(.kept("M140,-150L154,-150L176,0L162,0Z"), .wood2, line: 0.9, by: yard)
             box(70, -96, 162, -86, .wood2)
             let hit = busy > 0.9 ? 1 - ramp(0, 0.35, task.since) : 0
             func drum(_ p: Point) -> Point { yard(Point(118, -196) + turned(p * (1 + 0.02 * hit * sin(time * 70)), -0.25)) }
-            mesh.fill(Shape("M-50,-34C-18,-46 26,-46 56,-34L56,40C26,52 -18,52 -50,40Z"), .sash, by: drum)
+            mesh.fill(.kept("M-50,-34C-18,-46 26,-46 56,-34L56,40C26,52 -18,52 -50,40Z"), .sash, by: drum)
             for y in [-30.0, 36] { for x in Swift.stride(from: -40.0, through: 46, by: 14) { mesh.round(ellipse(Point(x, y + (abs(x - 3) < 30 ? (y < 0 ? -6 : 6) : 0)), 2.2, 2.2, detail: 6).map(drum), .gold, line: 0) } }
             mesh.round(ellipse(Point(3, -36), 54, 13, detail: 24).map(drum), .cream)
             mesh.stroke(ellipse(Point(3, -36), 22, 5, detail: 16).map(drum), .sash, 0.9, closed: true)
@@ -214,10 +214,10 @@ extension Villager {
             // Leaves that gather in front of the broom, and one that will not stay.
             for (k, p) in [Point(150, -4), Point(166, -7), Point(180, -4), Point(160, -14), Point(173, -14)].enumerated() {
                 let stir = busy * 5 * sin(2 * .pi * worked / 2.4 + Double(k)), turn = Placement(p.x + stir, p.y, Double(k) * 47 + stir * 3)
-                mesh.fill(Shape("M-9,0C-4,-7 4,-7 10,0C4,6 -4,6 -9,0Z"), k % 2 == 0 ? .ginger2 : .sash, line: 0.5) { yard(turn($0)) }
+                mesh.fill(.kept("M-9,0C-4,-7 4,-7 10,0C4,6 -4,6 -9,0Z"), k % 2 == 0 ? .ginger2 : .sash, line: 0.5) { yard(turn($0)) }
             }
             let t = time / 6 - (time / 6).rounded(.down), leaf = Placement(210 - 50 * t + 14 * sin(t * 14), -330 * (1 - t) - 4, 60 * sin(t * 11))
-            if t < 0.97 { mesh.fill(Shape("M-8,0C-4,-6 4,-6 9,0C4,5 -4,5 -8,0Z"), .ginger2, line: 0.5) { yard(leaf($0)) } }
+            if t < 0.97 { mesh.fill(.kept("M-8,0C-4,-6 4,-6 9,0C4,5 -4,5 -8,0Z"), .ginger2, line: 0.5) { yard(leaf($0)) } }
         }
     }
 
@@ -240,22 +240,22 @@ extension Villager {
             // The flame stays upright, whatever the pole does.
             let tip = tool(Point(200, 0)), f = 1 + 0.12 * sin(time * 9) + 0.08 * sin(time * 14.3), sway = 2 * sin(time * 5)
             for (ink, s) in [(Ink.glowPaper, 1.0), (.glowCore, 0.55)] {
-                mesh.fill(Shape("M0,8C-13,4 -11,-10 0,-28C11,-10 13,4 0,8Z"), ink, line: s == 1 ? 0.6 : 0) { yard(tip + Point($0.x * s + sway * max(0, -$0.y) / 24, $0.y * s * f)) }
+                mesh.fill(.kept("M0,8C-13,4 -11,-10 0,-28C11,-10 13,4 0,8Z"), ink, line: s == 1 ? 0.6 : 0) { yard(tip + Point($0.x * s + sway * max(0, -$0.y) / 24, $0.y * s * f)) }
             }
         case .workshop: rod(-14, 46, 7, .wood); mesh.fill(Art.hammer, .steel, by: move)
         case .lift: mesh.round(ellipse(.zero, 7, 7, detail: 12).map(move), .wood, line: 0.8)
         case .teahouse:
-            mesh.fill(Shape("M-36,-4L34,-4L30,6L-32,6Z"), .tartan2, by: move)
+            mesh.fill(.kept("M-36,-4L34,-4L30,6L-32,6Z"), .tartan2, by: move)
             for x in [-20.0, 2, 20] {
                 mesh.fill(Shape([Point(x - 7, -17), Point(x + 7, -17), Point(x + 5, -4), Point(x - 5, -4)]), x == 2 ? .opal : .cream, line: 0.7, by: move)
                 let t = time * 0.5 + x, p = t - t.rounded(.down)
                 let wisp = (0...4).map { i in tool(Point(x, -19)) + Point(3 * sin(time * 2 + Double(i) + x), -Double(i) * 5 - 10 * p) }
                 mesh.band(ribbon(wisp.map(yard), width: { 4 * sin(.pi * $0) * sin(.pi * p) }), .white, line: 0)
             }
-        case .bathhouse: rod(-16, 150, 7, .tan); mesh.fill(Shape("M150,-15L186,-17L186,17L150,15Z"), .tan, by: move)
+        case .bathhouse: rod(-16, 150, 7, .tan); mesh.fill(.kept("M150,-15L186,-17L186,17L150,15Z"), .tan, by: move)
         case .forge: rod(-20, 62, 9, .wood); mesh.fill(Art.sledge, .wood2, by: move); line([Point(64, -25), Point(64, 25)], .steel, 0.8)
         case .stampOffice:
-            mesh.fill(Shape("M-6,-16C-7,-24 7,-24 6,-16L5,6L-5,6Z"), .wood, line: 0.8, by: move); mesh.fill(Shape("M-11,6L11,6L12,17L-12,17Z"), .wood2, line: 0.8, by: move)
+            mesh.fill(.kept("M-6,-16C-7,-24 7,-24 6,-16L5,6L-5,6Z"), .wood, line: 0.8, by: move); mesh.fill(.kept("M-11,6L11,6L12,17L-12,17Z"), .wood2, line: 0.8, by: move)
         case .assayOffice:
             rod(-44, 44, 5, .gold); mesh.round(ellipse(.zero, 6, 6, detail: 12).map(move), .gold, line: 0.7)
             for side in [-1.0, 1] {
@@ -273,12 +273,12 @@ extension Villager {
                 let along = Double(i) * 6, tooth = i % 2 == 0 ? 15.0 : 19
                 return Point(14 + along, tooth - along * 0.08)
             }, .key, 0.5)
-        case .toolmaker: mesh.fill(Art.pickHead, .steel, by: move); mesh.fill(Shape("M-8,-14L8,-14L8,1L-8,1Z"), .wood2, line: 0.8, by: move)
+        case .toolmaker: mesh.fill(Art.pickHead, .steel, by: move); mesh.fill(.kept("M-8,-14L8,-14L8,1L-8,1Z"), .wood2, line: 0.8, by: move)
         case .herbGarden:
             line([Point(-10, 18), Point(-8, 0), Point(8, -4), Point(24, 0), Point(27, 18)], .key, 2.3); line([Point(-10, 18), Point(-8, 0), Point(8, -4), Point(24, 0), Point(27, 18)], .copper, 1.1)
             mesh.fill(Art.spout, .copper, by: move); mesh.fill(Art.rose, .gold, line: 0.7, by: move); mesh.fill(Art.can, .copper, by: move); line([Point(-15, 26), Point(31, 26)], .gold, 0.9)
         case .observatory:
-            mesh.fill(Shape("M-14,-5L24,-5L24,5L-14,5Z"), .wood2, line: 0.8, by: move); mesh.fill(Shape("M22,-7.5L58,-7.5L58,7.5L22,7.5Z"), .gold, line: 0.8, by: move); mesh.fill(Shape("M56,-10L86,-11L86,11L56,10Z"), .tartan2, line: 0.8, by: move)
+            mesh.fill(.kept("M-14,-5L24,-5L24,5L-14,5Z"), .wood2, line: 0.8, by: move); mesh.fill(.kept("M22,-7.5L58,-7.5L58,7.5L22,7.5Z"), .gold, line: 0.8, by: move); mesh.fill(.kept("M56,-10L86,-11L86,11L56,10Z"), .tartan2, line: 0.8, by: move)
             line([Point(80, -11), Point(80, 11)], .gold, 1.2)
         case .glassworks:
             rod(-24, 104, 5.5, .steel)
@@ -312,8 +312,8 @@ extension Villager {
             func alive(_ p: Point) -> Point { move(turned(p, flap * clamp(p.x / 60) + flap * 0.2 * clamp(-p.x / 50))) }
             mesh.fill(Art.fish, .rose, by: alive); mesh.fill(Art.fishBelly, .cream, line: 0, by: alive); mesh.stroke(Art.fish.points.map(alive), .key, 1, closed: true)
             mesh.stroke([Point(-28, -14), Point(-23, -2), Point(-28, 9)].map(alive), .key, 0.6); mesh.round(ellipse(Point(-37, -6), 3, 3, detail: 8).map(alive), .dark, line: 0)
-            mesh.fill(Shape("M-14,-23C-4,-36 12,-36 20,-25Z"), .nose, line: 0.7, by: alive)
-        case .boathouse: rod(-22, 30, 7, .wood); mesh.fill(Shape("M28,-11L48,-13L48,13L28,11Z"), .steel, line: 0.8, by: move); mesh.fill(Shape("M48,-12L64,-9L66,8L48,12Z"), .mustard, line: 0.8, by: move)
+            mesh.fill(.kept("M-14,-23C-4,-36 12,-36 20,-25Z"), .nose, line: 0.7, by: alive)
+        case .boathouse: rod(-22, 30, 7, .wood); mesh.fill(.kept("M28,-11L48,-13L48,13L28,11Z"), .steel, line: 0.8, by: move); mesh.fill(.kept("M48,-12L64,-9L66,8L48,12Z"), .mustard, line: 0.8, by: move)
         case .pagoda: rod(-14, 34, 6, .wood); mesh.round(ellipse(Point(38, 0), 8, 7, detail: 12).map(move), .sash, line: 0.8)
         case .festivalHall: rod(-16, 66, 8, .tan)
         case .shrine:
@@ -331,7 +331,7 @@ extension Villager {
         case .forge:
             // Tongs, with a bar that glows.
             for y in [-4.0, 4] { mesh.band(ribbon([Point(-18, y * 1.6), Point(16, y * 0.4), Point(30, -y)].map(move), width: { _ in 4.5 }), .wood2, line: 0.7) }
-            mesh.fill(Shape("M24,-6L62,-6L62,5L24,5Z"), .glowPaper, line: 0.8, by: move); mesh.fill(Shape("M40,-3L60,-3L60,2L40,2Z"), .glowCore, line: 0, by: move)
+            mesh.fill(.kept("M24,-6L62,-6L62,5L24,5Z"), .glowPaper, line: 0.8, by: move); mesh.fill(.kept("M40,-3L60,-3L60,2L40,2Z"), .glowCore, line: 0, by: move)
         case .festivalHall: mesh.fill(ToolArt.rod(-16, 66, 8), .tan, line: 0.8, by: move)
         default: break
         }

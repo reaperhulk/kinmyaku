@@ -108,6 +108,13 @@ private enum HeadArt {
 }
 
 extension Villager {
+    /// Whether any of the drawing can lie in these columns.
+    func isSeen(in columns: ClosedRange<Double>) -> Bool {
+        max(x, benchPlace) + Self.widest > columns.lowerBound && min(x, benchPlace) - Self.widest < columns.upperBound
+    }
+    /// The drawing ends less than this many tiles from the feet or from the bench.
+    static let widest = 1.3
+
     /// Replaces the mesh with the current pose, in the same tile coordinates as the game.
     public func draw(into mesh: inout Mesh) {
         mesh.clear()
@@ -142,6 +149,8 @@ extension Villager {
 
     // MARK: Body
 
+    private static let neck = Shape("M-12,-350L-13,-322C-4,-314 10,-315 17,-324L15,-350Z")
+
     private struct Row { let y: Double, middle: Double, half: Double }
 
     private func drawBody(_ mesh: inout Mesh, _ pose: Pose, _ body: @escaping (Point) -> Point) {
@@ -174,8 +183,7 @@ extension Villager {
             return (Double(i) + (y - left[i].y) / (left[i + 1].y - left[i].y)) / Double(left.count - 1)
         }
 
-        let neck = Shape("M-12,-350L-13,-322C-4,-314 10,-315 17,-324L15,-350Z")
-        mesh.fill(neck, look.shade, line: 0.8) { body(pose.chest($0)) }
+        mesh.fill(Self.neck, look.shade, line: 0.8) { body(pose.chest($0)) }
         cloth.patch(-1...1, 0...1, look.cloth, detail: left.count - 1, &mesh)
         cloth.pattern(look.pattern, rows: look.garment == .robe ? 8 : 5, &mesh)
         if look.garment == .robe {
@@ -360,7 +368,7 @@ extension Villager {
         if look.hair == .bun || look.hair == .topBun {
             let at = look.hair == .bun ? Point(-51, -46) : Point(-26, -101)
             mesh.round(ellipse(at, 20, 18).map { body(head($0)) }, look.hairInk)
-            mesh.stroke(outline("M-9,-6C-2,-12 8,-8 9,1").map { body(head(at + $0)) }, look.hairShine, 0.7)
+            mesh.stroke(Shape.kept("M-9,-6C-2,-12 8,-8 9,1").points.map { body(head(at + $0)) }, look.hairShine, 0.7)
         }
     }
 
@@ -479,7 +487,7 @@ extension Villager {
             knot(Point(-48, -46), ink)
             mesh.fill(HeadArt.scarf, ink, by: head)
             if case .spots = look.cover { for p in [Point(-34, -62), Point(-18, -78), Point(2, -86), Point(-12, -60), Point(10, -70), Point(24, -76)] { mesh.round(ellipse(p, 3, 3, detail: 8).map(head), .cream, line: 0) } }
-            mesh.stroke(outline("M31,-61C10,-66 -24,-56 -46,-48").map(head), .key, 0.5)
+            mesh.stroke(Shape.kept("M31,-61C10,-66 -24,-56 -46,-48").points.map(head), .key, 0.5)
         case .straw:
             mesh.stroke([Point(-20, -52), Point(-6, -14), Point(10, 5)].map(head), .sash, 0.9)
             mesh.fill(HeadArt.straw, .straw, by: head)
@@ -487,7 +495,7 @@ extension Villager {
         case .cap(let ink):
             mesh.fill(HeadArt.brim, .dark, by: head)
             mesh.fill(HeadArt.cap, ink, by: head)
-            mesh.stroke(outline("M32,-66C8,-72 -22,-68 -46,-60").map(head), look.trim, 1.3)
+            mesh.stroke(Shape.kept("M32,-66C8,-72 -22,-68 -46,-60").points.map(head), look.trim, 1.3)
             mesh.round(ellipse(Point(20, -78), 5, 5, detail: 12).map(head), .gold, line: 0.6)
         case .towel:
             mesh.fill(HeadArt.towel, .white, by: head)
@@ -510,14 +518,14 @@ extension Villager {
 
     private func drawChairBack(_ mesh: inout Mesh, _ body: @escaping (Point) -> Point) {
         wheel(&mesh, Point(2, -58), 56, spokes: 4, body)
-        mesh.fill(Shape("M-44,-238L-32,-238L-24,-112L-36,-112Z"), .wood, line: 0.9, by: body)
-        mesh.fill(Shape("M-62,-240L-34,-240L-34,-230L-62,-230Z"), .wood, line: 0.8, by: body)
+        mesh.fill(.kept("M-44,-238L-32,-238L-24,-112L-36,-112Z"), .wood, line: 0.9, by: body)
+        mesh.fill(.kept("M-62,-240L-34,-240L-34,-230L-62,-230Z"), .wood, line: 0.8, by: body)
     }
 
     private func drawChairFront(_ mesh: inout Mesh, _ body: @escaping (Point) -> Point) {
-        mesh.fill(Shape("M-40,-116L38,-116L38,-104L-40,-104Z"), .wood, line: 0.9, by: body)
-        mesh.fill(Shape("M34,-114L44,-112L66,-24L56,-24Z"), .wood, line: 0.8, by: body)
-        mesh.fill(Shape("M48,-24L98,-24L98,-17L48,-17Z"), .wood, line: 0.8, by: body)
+        mesh.fill(.kept("M-40,-116L38,-116L38,-104L-40,-104Z"), .wood, line: 0.9, by: body)
+        mesh.fill(.kept("M34,-114L44,-112L66,-24L56,-24Z"), .wood, line: 0.8, by: body)
+        mesh.fill(.kept("M48,-24L98,-24L98,-17L48,-17Z"), .wood, line: 0.8, by: body)
         wheel(&mesh, Point(60, -13), 12, spokes: 2, body)
         wheel(&mesh, Point(-6, -58), 58, spokes: 4, body)
     }

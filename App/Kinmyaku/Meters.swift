@@ -32,6 +32,18 @@ enum Meters {
     /// When the title was first there, in seconds after the start.
     @MainActor static var titleAge: Double?
 
+    /// What the processor has done for this app so far. Milliseconds say little about whether something got cheaper, because
+    /// the system runs the processor slower when there is less to do.
+    static var work: (instructions: Double, cycles: Double) {
+        // Swift does not know this function on iOS, but it is there.
+        typealias Ask = @convention(c) (Int32, Int32, UnsafeMutableRawPointer) -> Int32
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "proc_pid_rusage") else { return (.nan, .nan) }
+        // The places of the two numbers in `rusage_info_v4`, which has 37.
+        var info = [UInt64](repeating: 0, count: 64)
+        guard info.withUnsafeMutableBytes({ unsafeBitCast(symbol, to: Ask.self)(getpid(), 4, $0.baseAddress!) }) == 0 else { return (.nan, .nan) }
+        return (Double(info[31]), Double(info[32]))
+    }
+
     /// Counts what `body` allocates on this thread. Uses the hook that Instruments uses, which makes everything slower, so never time this.
     static func allocations(_ body: () -> Void) -> (count: Int, bytes: Int) {
         typealias Hook = @convention(c) (UInt32, UInt, UInt, UInt, UInt, UInt32) -> Void
