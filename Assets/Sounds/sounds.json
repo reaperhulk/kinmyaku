@@ -336,6 +336,102 @@
   "peak": -19.0
  },
  {
+  "name": "ambient_village_dawn",
+  "channels": 2,
+  "frames": 3744000,
+  "seconds": 78.0,
+  "loop": [
+   48000,
+   3696000
+  ],
+  "lufs": -32.1,
+  "peak": -14.7
+ },
+ {
+  "name": "ambient_village_day",
+  "channels": 2,
+  "frames": 3984000,
+  "seconds": 83.0,
+  "loop": [
+   48000,
+   3936000
+  ],
+  "lufs": -32.1,
+  "peak": -16.0
+ },
+ {
+  "name": "ambient_village_dusk",
+  "channels": 2,
+  "frames": 3840000,
+  "seconds": 80.0,
+  "loop": [
+   48000,
+   3792000
+  ],
+  "lufs": -32.2,
+  "peak": -14.8
+ },
+ {
+  "name": "ambient_village_night",
+  "channels": 2,
+  "frames": 4080000,
+  "seconds": 85.0,
+  "loop": [
+   48000,
+   4032000
+  ],
+  "lufs": -32.1,
+  "peak": -15.0
+ },
+ {
+  "name": "ambient_village_rain",
+  "channels": 2,
+  "frames": 3792000,
+  "seconds": 79.0,
+  "loop": [
+   48000,
+   3744000
+  ],
+  "lufs": -32.3,
+  "peak": -21.7
+ },
+ {
+  "name": "ambient_village_snow",
+  "channels": 2,
+  "frames": 4032000,
+  "seconds": 84.0,
+  "loop": [
+   48000,
+   3984000
+  ],
+  "lufs": -32.1,
+  "peak": -16.5
+ },
+ {
+  "name": "ambient_village_blossom",
+  "channels": 2,
+  "frames": 3888000,
+  "seconds": 81.0,
+  "loop": [
+   48000,
+   3840000
+  ],
+  "lufs": -32.2,
+  "peak": -17.2
+ },
+ {
+  "name": "ambient_village_autumn",
+  "channels": 2,
+  "frames": 3936000,
+  "seconds": 82.0,
+  "loop": [
+   48000,
+   3888000
+  ],
+  "lufs": -32.1,
+  "peak": -15.5
+ },
+ {
   "name": "hit_soil_1",
   "channels": 1,
   "frames": 9600,
@@ -2443,5 +2539,2780 @@
   "loop": null,
   "lufs": -34.0,
   "peak": -15.0
+ },
+ {
+  "name": "hit_snow_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.1
+ },
+ {
+  "name": "broke_snow_1",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -25.2,
+  "peak": -7.9
+ },
+ {
+  "name": "hit_snow_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.2
+ },
+ {
+  "name": "broke_snow_2",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -26.4,
+  "peak": -8.1
+ },
+ {
+  "name": "hit_snow_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.1
+ },
+ {
+  "name": "broke_snow_3",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -25.4,
+  "peak": -8.0
+ },
+ {
+  "name": "hit_ice_1",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_ice_1",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -26.1,
+  "peak": -5.5
+ },
+ {
+  "name": "hit_ice_2",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_ice_2",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -27.5,
+  "peak": -6.1
+ },
+ {
+  "name": "hit_ice_3",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.3
+ },
+ {
+  "name": "broke_ice_3",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -25.0,
+  "peak": -4.1
+ },
+ {
+  "name": "hit_basalt_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.8
+ },
+ {
+  "name": "broke_basalt_1",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -31.3,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_basalt_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_basalt_2",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -28.3,
+  "peak": -5.9
+ },
+ {
+  "name": "hit_basalt_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_basalt_3",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -28.5,
+  "peak": -6.1
+ },
+ {
+  "name": "hit_ember_1",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_ember_1",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -29.9,
+  "peak": -6.2
+ },
+ {
+  "name": "hit_ember_2",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_ember_2",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -29.9,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_ember_3",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.2
+ },
+ {
+  "name": "broke_ember_3",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -27.3,
+  "peak": -5.0
+ },
+ {
+  "name": "hit_sandstone_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.5
+ },
+ {
+  "name": "broke_sandstone_1",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -27.5,
+  "peak": -7.1
+ },
+ {
+  "name": "hit_sandstone_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.5
+ },
+ {
+  "name": "broke_sandstone_2",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -27.5,
+  "peak": -7.1
+ },
+ {
+  "name": "hit_sandstone_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.1
+ },
+ {
+  "name": "broke_sandstone_3",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -27.5,
+  "peak": -7.1
+ },
+ {
+  "name": "hit_tile_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_tile_1",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -24.9,
+  "peak": -5.8
+ },
+ {
+  "name": "hit_tile_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.2
+ },
+ {
+  "name": "broke_tile_2",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -25.3,
+  "peak": -5.8
+ },
+ {
+  "name": "hit_tile_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_tile_3",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -23.9,
+  "peak": -4.7
+ },
+ {
+  "name": "hit_redearth_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "broke_redearth_1",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -28.5,
+  "peak": -7.1
+ },
+ {
+  "name": "hit_redearth_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.1
+ },
+ {
+  "name": "broke_redearth_2",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -28.4,
+  "peak": -6.3
+ },
+ {
+  "name": "hit_redearth_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.1
+ },
+ {
+  "name": "broke_redearth_3",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -27.2,
+  "peak": -7.1
+ },
+ {
+  "name": "hit_opal_1",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.2
+ },
+ {
+  "name": "broke_opal_1",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -5.9
+ },
+ {
+  "name": "hit_opal_2",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_opal_2",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -28.1,
+  "peak": -4.7
+ },
+ {
+  "name": "hit_opal_3",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_opal_3",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -28.6,
+  "peak": -6.2
+ },
+ {
+  "name": "hit_limestone_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_limestone_1",
+  "channels": 1,
+  "frames": 31200,
+  "seconds": 0.65,
+  "loop": null,
+  "lufs": -27.2,
+  "peak": -5.0
+ },
+ {
+  "name": "hit_limestone_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_limestone_2",
+  "channels": 1,
+  "frames": 31200,
+  "seconds": 0.65,
+  "loop": null,
+  "lufs": -27.1,
+  "peak": -5.9
+ },
+ {
+  "name": "hit_limestone_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_limestone_3",
+  "channels": 1,
+  "frames": 31200,
+  "seconds": 0.65,
+  "loop": null,
+  "lufs": -27.1,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_moss_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "broke_moss_1",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -24.1,
+  "peak": -7.3
+ },
+ {
+  "name": "hit_moss_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "broke_moss_2",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -24.2,
+  "peak": -7.0
+ },
+ {
+  "name": "hit_moss_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.5
+ },
+ {
+  "name": "broke_moss_3",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -24.3,
+  "peak": -6.8
+ },
+ {
+  "name": "hit_ash_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.0
+ },
+ {
+  "name": "broke_ash_1",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -28.3,
+  "peak": -8.1
+ },
+ {
+  "name": "hit_ash_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.1
+ },
+ {
+  "name": "broke_ash_2",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -26.9,
+  "peak": -8.1
+ },
+ {
+  "name": "hit_ash_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.1
+ },
+ {
+  "name": "broke_ash_3",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -8.0
+ },
+ {
+  "name": "hit_gravel_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_gravel_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_gravel_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_gravel_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -27.7,
+  "peak": -6.1
+ },
+ {
+  "name": "hit_gravel_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_gravel_3",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -27.9,
+  "peak": -5.9
+ },
+ {
+  "name": "hit_brick_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_brick_1",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -26.6,
+  "peak": -6.6
+ },
+ {
+  "name": "hit_brick_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_brick_2",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -26.7,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_brick_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_brick_3",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -27.3,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_wood_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_wood_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -26.4,
+  "peak": -6.3
+ },
+ {
+  "name": "hit_wood_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_wood_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_wood_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_wood_3",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -26.9,
+  "peak": -5.9
+ },
+ {
+  "name": "hit_gold_1",
+  "channels": 1,
+  "frames": 14400,
+  "seconds": 0.3,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_gold_1",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -26.5,
+  "peak": -6.2
+ },
+ {
+  "name": "hit_gold_2",
+  "channels": 1,
+  "frames": 14400,
+  "seconds": 0.3,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "broke_gold_2",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -6.0
+ },
+ {
+  "name": "hit_gold_3",
+  "channels": 1,
+  "frames": 14400,
+  "seconds": 0.3,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.1
+ },
+ {
+  "name": "broke_gold_3",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -26.9,
+  "peak": -6.3
+ },
+ {
+  "name": "step_snow_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.2
+ },
+ {
+  "name": "step_snow_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.0
+ },
+ {
+  "name": "step_snow_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.0
+ },
+ {
+  "name": "step_snow_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.4
+ },
+ {
+  "name": "landed_snow",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -26.5,
+  "peak": -10.3
+ },
+ {
+  "name": "step_ice_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_ice_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_ice_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_ice_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -19.9
+ },
+ {
+  "name": "landed_ice",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -30.5,
+  "peak": -10.0
+ },
+ {
+  "name": "step_rock_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_rock_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_rock_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_rock_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "landed_rock",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -30.0,
+  "peak": -9.9
+ },
+ {
+  "name": "step_sand_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.0
+ },
+ {
+  "name": "step_sand_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -21.8
+ },
+ {
+  "name": "step_sand_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -21.9
+ },
+ {
+  "name": "step_sand_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -21.8
+ },
+ {
+  "name": "landed_sand",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -10.0
+ },
+ {
+  "name": "step_gravel_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_gravel_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_gravel_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_gravel_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "landed_gravel",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -27.5,
+  "peak": -10.1
+ },
+ {
+  "name": "step_moss_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_moss_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.7
+ },
+ {
+  "name": "step_moss_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_moss_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "landed_moss",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -28.6,
+  "peak": -10.0
+ },
+ {
+  "name": "step_tile_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_tile_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_tile_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_tile_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "landed_tile",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -29.4,
+  "peak": -10.0
+ },
+ {
+  "name": "step_wood_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_wood_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_wood_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "step_wood_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "landed_wood",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -10.2
+ },
+ {
+  "name": "step_wet_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -19.8
+ },
+ {
+  "name": "step_wet_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -19.7
+ },
+ {
+  "name": "step_wet_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.1
+ },
+ {
+  "name": "step_wet_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -20.0
+ },
+ {
+  "name": "landed_wet",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -27.8,
+  "peak": -10.1
+ },
+ {
+  "name": "step_leaves_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.1
+ },
+ {
+  "name": "step_leaves_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.1
+ },
+ {
+  "name": "step_leaves_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -21.7
+ },
+ {
+  "name": "step_leaves_4",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -22.2
+ },
+ {
+  "name": "landed_leaves",
+  "channels": 1,
+  "frames": 20160,
+  "seconds": 0.42,
+  "loop": null,
+  "lufs": -27.1,
+  "peak": -9.9
+ },
+ {
+  "name": "wind_chime_1",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -28.5,
+  "peak": -17.7
+ },
+ {
+  "name": "wind_chime_2",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -29.1,
+  "peak": -18.0
+ },
+ {
+  "name": "wind_chime_3",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -31.4,
+  "peak": -17.7
+ },
+ {
+  "name": "carp_flap_1",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -35.4,
+  "peak": -20.1
+ },
+ {
+  "name": "carp_flap_2",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -36.4,
+  "peak": -20.1
+ },
+ {
+  "name": "carp_flap_3",
+  "channels": 1,
+  "frames": 40800,
+  "seconds": 0.85,
+  "loop": null,
+  "lufs": -37.1,
+  "peak": -20.4
+ },
+ {
+  "name": "cloth_flap_1",
+  "channels": 1,
+  "frames": 31200,
+  "seconds": 0.65,
+  "loop": null,
+  "lufs": -35.3,
+  "peak": -21.0
+ },
+ {
+  "name": "cloth_flap_2",
+  "channels": 1,
+  "frames": 31200,
+  "seconds": 0.65,
+  "loop": null,
+  "lufs": -36.7,
+  "peak": -21.5
+ },
+ {
+  "name": "pinwheel",
+  "channels": 1,
+  "frames": 69600,
+  "seconds": 1.45,
+  "loop": null,
+  "lufs": -35.6,
+  "peak": -21.2
+ },
+ {
+  "name": "lift_wheel",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -37.4,
+  "peak": -18.0
+ },
+ {
+  "name": "boat_rocks_1",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -34.8,
+  "peak": -17.1
+ },
+ {
+  "name": "boat_rocks_2",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -35.2,
+  "peak": -17.1
+ },
+ {
+  "name": "scale_tips",
+  "channels": 1,
+  "frames": 52800,
+  "seconds": 1.1,
+  "loop": null,
+  "lufs": -37.2,
+  "peak": -19.1
+ },
+ {
+  "name": "festival_drum",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -33.1,
+  "peak": -10.0
+ },
+ {
+  "name": "windmill_loop",
+  "channels": 1,
+  "frames": 384000,
+  "seconds": 8.0,
+  "loop": [
+   48000,
+   336000
+  ],
+  "lufs": -33.1,
+  "peak": -18.2
+ },
+ {
+  "name": "spring_loop",
+  "channels": 1,
+  "frames": 336000,
+  "seconds": 7.0,
+  "loop": [
+   48000,
+   288000
+  ],
+  "lufs": -35.4,
+  "peak": -20.0
+ },
+ {
+  "name": "deer_scarer",
+  "channels": 1,
+  "frames": 91200,
+  "seconds": 1.9,
+  "loop": null,
+  "lufs": -32.6,
+  "peak": -13.1
+ },
+ {
+  "name": "bamboo_knocks_1",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -18.0
+ },
+ {
+  "name": "bamboo_knocks_2",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -29.8,
+  "peak": -18.0
+ },
+ {
+  "name": "bamboo_knocks_3",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -32.2,
+  "peak": -18.0
+ },
+ {
+  "name": "shrine_bell",
+  "channels": 1,
+  "frames": 72000,
+  "seconds": 1.5,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -15.0
+ },
+ {
+  "name": "wish_plaques_1",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -39.5,
+  "peak": -19.0
+ },
+ {
+  "name": "wish_plaques_2",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -37.5,
+  "peak": -19.0
+ },
+ {
+  "name": "well_bucket",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -31.4,
+  "peak": -15.0
+ },
+ {
+  "name": "umbrella_opens",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -35.1,
+  "peak": -16.2
+ },
+ {
+  "name": "paper_cranes_1",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -35.2,
+  "peak": -23.5
+ },
+ {
+  "name": "paper_cranes_2",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -37.0,
+  "peak": -22.4
+ },
+ {
+  "name": "mushroom_glows",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -20.0
+ },
+ {
+  "name": "waterfall_loop",
+  "channels": 1,
+  "frames": 432000,
+  "seconds": 9.0,
+  "loop": [
+   48000,
+   384000
+  ],
+  "lufs": -27.9,
+  "peak": -14.9
+ },
+ {
+  "name": "rain_drips_loop",
+  "channels": 1,
+  "frames": 528000,
+  "seconds": 11.0,
+  "loop": [
+   48000,
+   480000
+  ],
+  "lufs": -39.2,
+  "peak": -20.0
+ },
+ {
+  "name": "ice_chimes_1",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -29.4,
+  "peak": -18.0
+ },
+ {
+  "name": "ice_chimes_2",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -18.0
+ },
+ {
+  "name": "ice_chimes_3",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -29.7,
+  "peak": -17.9
+ },
+ {
+  "name": "ice_sings_1",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -35.4,
+  "peak": -18.9
+ },
+ {
+  "name": "ice_sings_2",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -36.8,
+  "peak": -19.0
+ },
+ {
+  "name": "ice_sings_3",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -36.8,
+  "peak": -19.1
+ },
+ {
+  "name": "lava_blob_1",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -29.9,
+  "peak": -17.0
+ },
+ {
+  "name": "lava_blob_2",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -29.6,
+  "peak": -17.2
+ },
+ {
+  "name": "lava_blob_3",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -30.5,
+  "peak": -16.8
+ },
+ {
+  "name": "weather_cups",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -40.0,
+  "peak": -21.0
+ },
+ {
+  "name": "aurora",
+  "channels": 1,
+  "frames": 264000,
+  "seconds": 5.5,
+  "loop": null,
+  "lufs": -34.3,
+  "peak": -21.9
+ },
+ {
+  "name": "lava_loop",
+  "channels": 1,
+  "frames": 480000,
+  "seconds": 10.0,
+  "loop": [
+   48000,
+   432000
+  ],
+  "lufs": -30.9,
+  "peak": -17.0
+ },
+ {
+  "name": "fire_loop",
+  "channels": 1,
+  "frames": 432000,
+  "seconds": 9.0,
+  "loop": [
+   48000,
+   384000
+  ],
+  "lufs": -35.4,
+  "peak": -18.0
+ },
+ {
+  "name": "fountain_loop",
+  "channels": 1,
+  "frames": 384000,
+  "seconds": 8.0,
+  "loop": [
+   48000,
+   336000
+  ],
+  "lufs": -31.8,
+  "peak": -18.1
+ },
+ {
+  "name": "sand_fall_loop",
+  "channels": 1,
+  "frames": 336000,
+  "seconds": 7.0,
+  "loop": [
+   48000,
+   288000
+  ],
+  "lufs": -34.0,
+  "peak": -22.8
+ },
+ {
+  "name": "lamp_catches",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -16.3
+ },
+ {
+  "name": "tea_poured",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -17.0
+ },
+ {
+  "name": "camel_grumbles",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -17.0
+ },
+ {
+  "name": "brass_star_1",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -33.4,
+  "peak": -18.5
+ },
+ {
+  "name": "brass_star_2",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -32.3,
+  "peak": -19.1
+ },
+ {
+  "name": "windpump",
+  "channels": 1,
+  "frames": 96000,
+  "seconds": 2.0,
+  "loop": null,
+  "lufs": -40.1,
+  "peak": -18.1
+ },
+ {
+  "name": "tank_drip_1",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -42.1,
+  "peak": -20.1
+ },
+ {
+  "name": "tank_drip_2",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -41.2,
+  "peak": -18.1
+ },
+ {
+  "name": "tank_drip_3",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -41.2,
+  "peak": -20.1
+ },
+ {
+  "name": "gourds_knock_1",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -33.1,
+  "peak": -18.0
+ },
+ {
+  "name": "gourds_knock_2",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -33.1,
+  "peak": -18.0
+ },
+ {
+  "name": "seed_pods_1",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -39.2,
+  "peak": -22.0
+ },
+ {
+  "name": "seed_pods_2",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -38.4,
+  "peak": -21.1
+ },
+ {
+  "name": "tyre_swing",
+  "channels": 1,
+  "frames": 91200,
+  "seconds": 1.9,
+  "loop": null,
+  "lufs": -42.0,
+  "peak": -19.1
+ },
+ {
+  "name": "elephant_rumbles",
+  "channels": 1,
+  "frames": 91200,
+  "seconds": 1.9,
+  "loop": null,
+  "lufs": -28.8,
+  "peak": -16.1
+ },
+ {
+  "name": "truck_ticks",
+  "channels": 1,
+  "frames": 72000,
+  "seconds": 1.5,
+  "loop": null,
+  "lufs": -43.3,
+  "peak": -21.0
+ },
+ {
+  "name": "billy_boils",
+  "channels": 1,
+  "frames": 72000,
+  "seconds": 1.5,
+  "loop": null,
+  "lufs": -36.7,
+  "peak": -20.0
+ },
+ {
+  "name": "opal_shimmers",
+  "channels": 1,
+  "frames": 96000,
+  "seconds": 2.0,
+  "loop": null,
+  "lufs": -30.1,
+  "peak": -20.0
+ },
+ {
+  "name": "buoy_bell_1",
+  "channels": 1,
+  "frames": 134400,
+  "seconds": 2.8,
+  "loop": null,
+  "lufs": -34.0,
+  "peak": -15.2
+ },
+ {
+  "name": "buoy_bell_2",
+  "channels": 1,
+  "frames": 134400,
+  "seconds": 2.8,
+  "loop": null,
+  "lufs": -37.3,
+  "peak": -17.4
+ },
+ {
+  "name": "harp_brushed",
+  "channels": 1,
+  "frames": 134400,
+  "seconds": 2.8,
+  "loop": null,
+  "lufs": -32.7,
+  "peak": -16.8
+ },
+ {
+  "name": "bagpipe_sighs",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -26.8,
+  "peak": -17.0
+ },
+ {
+  "name": "shell_bunting_1",
+  "channels": 1,
+  "frames": 52800,
+  "seconds": 1.1,
+  "loop": null,
+  "lufs": -41.1,
+  "peak": -20.1
+ },
+ {
+  "name": "shell_bunting_2",
+  "channels": 1,
+  "frames": 52800,
+  "seconds": 1.1,
+  "loop": null,
+  "lufs": -40.2,
+  "peak": -20.0
+ },
+ {
+  "name": "glass_floats_1",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -38.3,
+  "peak": -19.0
+ },
+ {
+  "name": "glass_floats_2",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -38.3,
+  "peak": -19.1
+ },
+ {
+  "name": "clam_opens",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -34.0,
+  "peak": -16.0
+ },
+ {
+  "name": "chest_opens",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -35.1,
+  "peak": -14.0
+ },
+ {
+  "name": "ship_wheel",
+  "channels": 1,
+  "frames": 62400,
+  "seconds": 1.3,
+  "loop": null,
+  "lufs": -37.2,
+  "peak": -18.0
+ },
+ {
+  "name": "lighthouse_horn",
+  "channels": 1,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -30.7,
+  "peak": -20.0
+ },
+ {
+  "name": "sheep_bleats_1",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -17.1
+ },
+ {
+  "name": "sheep_bleats_2",
+  "channels": 1,
+  "frames": 57600,
+  "seconds": 1.2,
+  "loop": null,
+  "lufs": -29.0,
+  "peak": -17.0
+ },
+ {
+  "name": "highland_cow",
+  "channels": 1,
+  "frames": 96000,
+  "seconds": 2.0,
+  "loop": null,
+  "lufs": -28.4,
+  "peak": -16.1
+ },
+ {
+  "name": "whale_song_1",
+  "channels": 1,
+  "frames": 240000,
+  "seconds": 5.0,
+  "loop": null,
+  "lufs": -33.4,
+  "peak": -18.9
+ },
+ {
+  "name": "whale_song_2",
+  "channels": 1,
+  "frames": 240000,
+  "seconds": 5.0,
+  "loop": null,
+  "lufs": -33.4,
+  "peak": -18.9
+ },
+ {
+  "name": "bubbles_rise_1",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -35.3,
+  "peak": -19.0
+ },
+ {
+  "name": "bubbles_rise_2",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -37.8,
+  "peak": -19.0
+ },
+ {
+  "name": "bubbles_rise_3",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -37.5,
+  "peak": -19.0
+ },
+ {
+  "name": "kelp_loop",
+  "channels": 1,
+  "frames": 480000,
+  "seconds": 10.0,
+  "loop": [
+   48000,
+   432000
+  ],
+  "lufs": -39.4,
+  "peak": -23.9
+ },
+ {
+  "name": "shards_chime_1",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -32.1,
+  "peak": -18.2
+ },
+ {
+  "name": "shards_chime_2",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -31.2,
+  "peak": -18.0
+ },
+ {
+  "name": "shards_chime_3",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -32.9,
+  "peak": -18.0
+ },
+ {
+  "name": "candle_lit",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -37.0,
+  "peak": -18.4
+ },
+ {
+  "name": "gold_mote_1",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -32.0,
+  "peak": -21.8
+ },
+ {
+  "name": "gold_mote_2",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -31.4,
+  "peak": -22.7
+ },
+ {
+  "name": "gold_mote_3",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -31.4,
+  "peak": -22.7
+ },
+ {
+  "name": "pillar_mended",
+  "channels": 2,
+  "frames": 201600,
+  "seconds": 4.2,
+  "loop": null,
+  "lufs": -26.1,
+  "peak": -12.1
+ },
+ {
+  "name": "gold_fall_loop",
+  "channels": 1,
+  "frames": 480000,
+  "seconds": 10.0,
+  "loop": [
+   48000,
+   432000
+  ],
+  "lufs": -31.5,
+  "peak": -20.0
+ },
+ {
+  "name": "mobile_turns",
+  "channels": 1,
+  "frames": 144000,
+  "seconds": 3.0,
+  "loop": null,
+  "lufs": -30.8,
+  "peak": -19.0
+ },
+ {
+  "name": "toy_train",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -31.1,
+  "peak": -14.9
+ },
+ {
+  "name": "toy_ball",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -37.2,
+  "peak": -12.4
+ },
+ {
+  "name": "blocks_tumble",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -33.0,
+  "peak": -14.0
+ },
+ {
+  "name": "star_lamp",
+  "channels": 1,
+  "frames": 96000,
+  "seconds": 2.0,
+  "loop": null,
+  "lufs": -29.1,
+  "peak": -16.9
+ },
+ {
+  "name": "gate_1",
+  "channels": 2,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -24.3,
+  "peak": -13.0
+ },
+ {
+  "name": "gate_2",
+  "channels": 2,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -24.7,
+  "peak": -13.3
+ },
+ {
+  "name": "gate_3",
+  "channels": 2,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -24.5,
+  "peak": -13.3
+ },
+ {
+  "name": "gate_4",
+  "channels": 2,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -24.0,
+  "peak": -12.9
+ },
+ {
+  "name": "gate_5",
+  "channels": 2,
+  "frames": 192000,
+  "seconds": 4.0,
+  "loop": null,
+  "lufs": -25.3,
+  "peak": -13.1
+ },
+ {
+  "name": "room_entered",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -31.1,
+  "peak": -17.1
+ },
+ {
+  "name": "room_solved",
+  "channels": 2,
+  "frames": 144000,
+  "seconds": 3.0,
+  "loop": null,
+  "lufs": -22.9,
+  "peak": -9.0
+ },
+ {
+  "name": "thunder_far_1",
+  "channels": 2,
+  "frames": 312000,
+  "seconds": 6.5,
+  "loop": null,
+  "lufs": -30.1,
+  "peak": -16.1
+ },
+ {
+  "name": "wind_gust_1",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -33.6,
+  "peak": -19.8
+ },
+ {
+  "name": "thunder_far_2",
+  "channels": 2,
+  "frames": 312000,
+  "seconds": 6.5,
+  "loop": null,
+  "lufs": -30.0,
+  "peak": -16.1
+ },
+ {
+  "name": "wind_gust_2",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -34.6,
+  "peak": -20.8
+ },
+ {
+  "name": "thunder_far_3",
+  "channels": 2,
+  "frames": 312000,
+  "seconds": 6.5,
+  "loop": null,
+  "lufs": -27.8,
+  "peak": -16.0
+ },
+ {
+  "name": "wind_gust_3",
+  "channels": 1,
+  "frames": 124800,
+  "seconds": 2.6,
+  "loop": null,
+  "lufs": -33.8,
+  "peak": -20.3
+ },
+ {
+  "name": "thunder_near_1",
+  "channels": 2,
+  "frames": 264000,
+  "seconds": 5.5,
+  "loop": null,
+  "lufs": -25.2,
+  "peak": -8.6
+ },
+ {
+  "name": "snow_slides_1",
+  "channels": 1,
+  "frames": 81600,
+  "seconds": 1.7,
+  "loop": null,
+  "lufs": -29.7,
+  "peak": -14.0
+ },
+ {
+  "name": "icicle_falls_1",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -35.1,
+  "peak": -17.8
+ },
+ {
+  "name": "leaves_kicked_1",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -32.7,
+  "peak": -17.3
+ },
+ {
+  "name": "thunder_near_2",
+  "channels": 2,
+  "frames": 264000,
+  "seconds": 5.5,
+  "loop": null,
+  "lufs": -23.1,
+  "peak": -9.0
+ },
+ {
+  "name": "snow_slides_2",
+  "channels": 1,
+  "frames": 81600,
+  "seconds": 1.7,
+  "loop": null,
+  "lufs": -29.7,
+  "peak": -14.0
+ },
+ {
+  "name": "icicle_falls_2",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -34.5,
+  "peak": -17.9
+ },
+ {
+  "name": "leaves_kicked_2",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -33.5,
+  "peak": -17.0
+ },
+ {
+  "name": "falling_star",
+  "channels": 2,
+  "frames": 134400,
+  "seconds": 2.8,
+  "loop": null,
+  "lufs": -25.2,
+  "peak": -14.5
+ },
+ {
+  "name": "rainbow",
+  "channels": 2,
+  "frames": 220799,
+  "seconds": 4.6,
+  "loop": null,
+  "lufs": -24.4,
+  "peak": -12.5
+ },
+ {
+  "name": "lamps_lit",
+  "channels": 2,
+  "frames": 153600,
+  "seconds": 3.2,
+  "loop": null,
+  "lufs": -22.8,
+  "peak": -11.0
+ },
+ {
+  "name": "temple_bell",
+  "channels": 2,
+  "frames": 312000,
+  "seconds": 6.5,
+  "loop": null,
+  "lufs": -29.2,
+  "peak": -13.7
+ },
+ {
+  "name": "work_lanterns_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -34.7,
+  "peak": -18.5
+ },
+ {
+  "name": "work_lanterns_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -33.5,
+  "peak": -17.9
+ },
+ {
+  "name": "work_workshop_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -37.5,
+  "peak": -14.9
+ },
+ {
+  "name": "work_workshop_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -38.1,
+  "peak": -15.0
+ },
+ {
+  "name": "work_lift_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -35.5,
+  "peak": -18.1
+ },
+ {
+  "name": "work_lift_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -35.4,
+  "peak": -18.0
+ },
+ {
+  "name": "work_teahouse_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -40.2,
+  "peak": -17.9
+ },
+ {
+  "name": "work_teahouse_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -40.5,
+  "peak": -18.1
+ },
+ {
+  "name": "work_bathhouse_1",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -31.1,
+  "peak": -18.0
+ },
+ {
+  "name": "work_bathhouse_2",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -33.3,
+  "peak": -18.0
+ },
+ {
+  "name": "work_forge_1",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -36.1,
+  "peak": -15.0
+ },
+ {
+  "name": "work_forge_2",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -36.0,
+  "peak": -15.0
+ },
+ {
+  "name": "work_stampoffice_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -40.2,
+  "peak": -18.0
+ },
+ {
+  "name": "work_stampoffice_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -40.1,
+  "peak": -17.9
+ },
+ {
+  "name": "work_assayoffice_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -32.5,
+  "peak": -17.9
+ },
+ {
+  "name": "work_assayoffice_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -32.9,
+  "peak": -17.9
+ },
+ {
+  "name": "work_storehouse_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -36.1,
+  "peak": -18.0
+ },
+ {
+  "name": "work_storehouse_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -35.7,
+  "peak": -18.4
+ },
+ {
+  "name": "work_carpenter_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -32.8,
+  "peak": -18.4
+ },
+ {
+  "name": "work_carpenter_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -32.3,
+  "peak": -18.3
+ },
+ {
+  "name": "work_toolmaker_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -32.3,
+  "peak": -18.5
+ },
+ {
+  "name": "work_toolmaker_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -30.7,
+  "peak": -17.4
+ },
+ {
+  "name": "work_herbgarden_1",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -33.7,
+  "peak": -18.0
+ },
+ {
+  "name": "work_herbgarden_2",
+  "channels": 1,
+  "frames": 67200,
+  "seconds": 1.4,
+  "loop": null,
+  "lufs": -33.0,
+  "peak": -18.1
+ },
+ {
+  "name": "work_observatory_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -35.8,
+  "peak": -18.0
+ },
+ {
+  "name": "work_observatory_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -35.6,
+  "peak": -18.0
+ },
+ {
+  "name": "work_glassworks_1",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -31.0,
+  "peak": -18.0
+ },
+ {
+  "name": "work_glassworks_2",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -31.2,
+  "peak": -17.9
+ },
+ {
+  "name": "work_pottery_1",
+  "channels": 1,
+  "frames": 62400,
+  "seconds": 1.3,
+  "loop": null,
+  "lufs": -33.4,
+  "peak": -18.0
+ },
+ {
+  "name": "work_pottery_2",
+  "channels": 1,
+  "frames": 62400,
+  "seconds": 1.3,
+  "loop": null,
+  "lufs": -34.1,
+  "peak": -18.1
+ },
+ {
+  "name": "work_windmill_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -38.2,
+  "peak": -14.9
+ },
+ {
+  "name": "work_windmill_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -38.7,
+  "peak": -15.0
+ },
+ {
+  "name": "work_fishmarket_1",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -38.4,
+  "peak": -17.9
+ },
+ {
+  "name": "work_fishmarket_2",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -37.7,
+  "peak": -18.0
+ },
+ {
+  "name": "work_boathouse_1",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -29.7,
+  "peak": -17.8
+ },
+ {
+  "name": "work_boathouse_2",
+  "channels": 1,
+  "frames": 38400,
+  "seconds": 0.8,
+  "loop": null,
+  "lufs": -30.7,
+  "peak": -17.9
+ },
+ {
+  "name": "work_pagoda_1",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -38.8,
+  "peak": -18.1
+ },
+ {
+  "name": "work_pagoda_2",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -39.2,
+  "peak": -17.9
+ },
+ {
+  "name": "work_festivalhall_1",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -35.0,
+  "peak": -15.0
+ },
+ {
+  "name": "work_festivalhall_2",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -35.6,
+  "peak": -14.8
+ },
+ {
+  "name": "work_shrine_1",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -30.4,
+  "peak": -18.1
+ },
+ {
+  "name": "work_shrine_2",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -30.6,
+  "peak": -18.1
  }
 ]
