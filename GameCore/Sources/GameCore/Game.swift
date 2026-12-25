@@ -154,13 +154,13 @@ public struct Game: Codable, Sendable {
 
         steerLock = max(0, steerLock - dt)
         if steerLock == 0 {
-            let rate = (player.grounded ? 60.0 : 36.0) * dt
+            let rate = (player.grounded ? Feel.groundGrip : Feel.airGrip) * dt
             let change = (steerIntoHole(input) ?? stick * progress.runSpeed) - player.velocity.x
             player.velocity.x += min(max(change, -rate), rate)
         }
 
-        coyote = player.grounded ? 0.09 : max(0, coyote - dt)
-        jumpBuffer = input.jump && !jumpWasHeld ? 0.12 : max(0, jumpBuffer - dt)
+        coyote = player.grounded ? Feel.lateJump : max(0, coyote - dt)
+        jumpBuffer = input.jump && !jumpWasHeld ? Feel.earlyJump : max(0, jumpBuffer - dt)
         jumpWasHeld = input.jump
         if player.grounded || player.wall != 0 { hasSprung = false }
         if jumpBuffer > 0 {
@@ -169,8 +169,8 @@ public struct Game: Codable, Sendable {
                 (jumpBuffer, coyote) = (0, 0)
                 events.append(.jumped)
             } else if player.wall != 0 {
-                player.velocity = Vec2(Double(-player.wall) * 4.5, -progress.jumpSpeed * (progress.wears(.australia) ? 1.04 : 0.92))
-                (jumpBuffer, steerLock) = (0, 0.09)
+                player.velocity = Vec2(Double(-player.wall) * Feel.wallPush, -progress.jumpSpeed * (progress.wears(.australia) ? 1.04 : Feel.wallJump))
+                (jumpBuffer, steerLock) = (0, Feel.wallLock)
                 events.append(.jumped)
             } else if progress.has(.springBoots), !hasSprung {
                 player.velocity.y = -progress.jumpSpeed * (progress.wears(.madagascar) ? 1.1 : 0.92)
@@ -179,11 +179,13 @@ public struct Game: Codable, Sendable {
             }
         }
 
-        // Letting go of jump early gives a shorter hop.
-        let cut = player.velocity.y < 0 && !input.jump
-        player.velocity.y += (cut ? 70 : 32) * dt
+        // Letting go of jump early gives a shorter hop. Holding it while falling slows the fall.
+        let isRising = player.velocity.y < 0
+        player.velocity.y += dt * (input.jump ? (isRising ? Feel.gravity : Feel.floatGravity) : (isRising ? Feel.hopGravity : Feel.gravity))
         let sliding = player.wall != 0 && Double(player.wall) * stick > 0
-        player.velocity.y = min(player.velocity.y, sliding ? 3 : 18)
+        let top = sliding ? Feel.topSlide : input.jump ? Feel.topFloat : Feel.topFall
+        // Eases down to a lower top speed, so that pressing jump in a long fall is not a jolt.
+        player.velocity.y = min(player.velocity.y, sliding ? top : max(top, player.velocity.y - Feel.hopGravity * dt), Feel.topFall)
 
         moveHorizontally(player.velocity.x * dt)
         moveVertically(player.velocity.y * dt, &events)
@@ -226,6 +228,7 @@ public struct Game: Codable, Sendable {
         next.y += dy
         let wasGrounded = player.grounded
         player.grounded = false
+        if dy < 0, overlapsSolid(next), let slip = cornerSlip(at: next) { next.x += slip }
         if overlapsSolid(next) {
             if dy > 0 {
                 next.y = (player.position.y - 1e-6).rounded(.up)
@@ -236,7 +239,21 @@ public struct Game: Codable, Sendable {
             }
             player.velocity.y = 0
         }
-        player.position.y = next.y
+        player.position = next
+    }
+
+    /// The step sideways that clears a corner overhead, if a small one does.
+    /// It never goes against the way the player is moving.
+    private func cornerSlip(at blocked: Vec2) -> Double? {
+        for side in [-1.0, 1.0] where player.velocity.x * side >= 0 {
+            let edge = blocked.x - side * Player.halfWidth
+            // Line the trailing edge up with the next column.
+            let slip = (side > 0 ? edge.rounded(.up) : edge.rounded(.down)) - edge
+            guard abs(slip) <= Feel.cornerSlip else { continue }
+            let beside = Vec2(player.position.x + slip, player.position.y)
+            if !overlapsSolid(Vec2(blocked.x + slip, blocked.y)), !overlapsSolid(beside) { return slip }
+        }
+        return nil
     }
 
     private func touchingWall() -> Int {
