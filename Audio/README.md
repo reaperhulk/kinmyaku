@@ -3,11 +3,11 @@
 All music and effects are calculated by the scripts in `scripts/`. There are no samples or recordings, so there is nothing to license.
 
     pip install -r scripts/requirements.txt    # ffmpeg must also be installed
-    python scripts/build.py                    # everything, about 45 seconds on 4 cores
+    python scripts/build.py                    # everything, about 2 minutes on 4 cores
     python scripts/build.py cat_purr_loop      # only the named sounds
     python scripts/check.py                    # loop joins, levels, event coverage
-    python scripts/pack.py                     # out/app-sounds.zip, AAC music and WAV effects for the app
-    python scripts/preview.py                  # out/preview.m4a, a two-minute tour
+    python scripts/pack.py                     # out/app-sounds.zip, AAC loops and WAV effects for the app
+    python scripts/preview.py                  # out/preview.m4a and out/preview_ambience.m4a, for listening
 
 Output goes to `out/`, which git ignores:
 
@@ -25,20 +25,28 @@ In `AVAudioEngine`, copy those frames into an `AVAudioPCMBuffer` and schedule it
 
 ## Layering the music
 
-The four music loops have the same length, tempo (64 beats a minute) and chords, so any mix of them stays in time and in key. Start all four players at the same `AVAudioTime`, keep them running, and only change their volumes.
+The six music loops have the same length, tempo (64 beats a minute) and chords, so any mix of them stays in time and in key. Start all six players at the same `AVAudioTime`, keep them running, and only change their volumes.
 
 | Where | Village | Its layer |
 | --- | --- | --- |
 | Village | 1.0 | 0 |
 | Inside a layer | 0 to 0.5 | 1.0 |
 
-Fades of 2 to 4 seconds suit the tempo. All four are at -20 LUFS.
+Fades of 2 to 4 seconds suit the tempo. All six are at -20 LUFS.
 
-Rose City covers the Seam too. Its last 30 seconds add glass notes for the gold.
+The Seam has no music of its own yet. Its quiet ambient loop can play alone there.
+
+## Ambience
+
+Each place has a quiet loop of its own, `ambient_<place>`, named to match its music. The Seam has one too. Start it on arrival and keep it running, faded in and out with the layer's music but as a separate volume.
+
+- They have no beat or chords, so they don't need to start with the music. Each is 67 to 83 seconds long, so it meets a different part of the music each time round.
+- They are at -32 LUFS, 12 below the music. If the music ever drops out, raise the ambience by about 6 dB so that the place still sounds alive.
+- None of them contains anything like falling rock or a steam vent. Those sounds are warnings, so they should only ever mean the real thing.
 
 ## Effects
 
-Load the effects from the WAV files, not the AAC ones. AAC can start tens of milliseconds late, which is noticeable on a pickaxe hit. The levels are already balanced against each other, so play them all at the same volume.
+Load the effects (not the music or ambience) from the WAV files, not the AAC ones. AAC can start tens of milliseconds late, which is noticeable on a pickaxe hit. The levels are already balanced against each other, so play them all at the same volume.
 
 | Event | Sound |
 | --- | --- |
@@ -79,6 +87,15 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_layer1_cedar_roots | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_layer2_fire_and_ice | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_layer3_rose_city | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_layer4_red_earth | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_layer5_edge_of_the_sea | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| ambient_village | 76.000 | 3648000 | stereo | 48000 | 3600000 |
+| ambient_layer1_cedar_roots | 69.000 | 3312000 | stereo | 48000 | 3264000 |
+| ambient_layer2_fire_and_ice | 81.000 | 3888000 | stereo | 48000 | 3840000 |
+| ambient_layer3_rose_city | 73.000 | 3504000 | stereo | 48000 | 3456000 |
+| ambient_layer4_red_earth | 75.000 | 3600000 | stereo | 48000 | 3552000 |
+| ambient_layer5_edge_of_the_sea | 85.000 | 4080000 | stereo | 48000 | 4032000 |
+| ambient_seam | 79.000 | 3792000 | stereo | 48000 | 3744000 |
 | hit_soil_1 | 0.200 | 9600 | mono |  |  |
 | hit_soil_2 | 0.200 | 9600 | mono |  |  |
 | hit_soil_3 | 0.200 | 9600 | mono |  |  |

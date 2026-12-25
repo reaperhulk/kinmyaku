@@ -1,48 +1,72 @@
-"""Mixes a short tour of the game's sound into Audio/out/preview.m4a, for listening only."""
+"""Mixes tours of the game's sound, for listening only.
+
+out/preview.m4a visits every place with its music, its ambience and some effects.
+out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
+"""
 import subprocess
 
 import numpy as np
 
+import ambience
 from build import MARGIN, OUT, decode, write_wav
 from synth import SR, rng
 
-STAGE = 30  # seconds in each place
+STAGE = 28  # seconds in each place
+# Name of the place, second of the music to start from, rock, and effects to play.
 SCENES = [
-    ("music_village", "soil", ["menu_tap", "coins", "repair"]),
-    ("music_layer1_cedar_roots", "clay", ["collected_copper", "collected_gold", "boulder_loosened", "boulder_landed"]),
-    ("music_layer2_fire_and_ice", "stone", ["collected_silver", "steam", "lamp_out", "cat_purr_loop"]),
-    ("music_layer3_rose_city", "hardrock", ["collected_amethyst", "too_hard_1", "hurt", "collected_gold"]),
+    ("village", 0, None, ["menu_tap", "coins", "repair"]),
+    ("layer1_cedar_roots", 30, "clay", ["collected_copper", "collected_gold", "boulder_loosened", "boulder_landed"]),
+    ("layer2_fire_and_ice", 60, "stone", ["collected_silver", "steam", "lamp_out", "cat_purr_loop"]),
+    ("layer3_rose_city", 88, "hardrock", ["collected_amethyst", "too_hard_1", "hurt", "collected_gold"]),
+    ("layer4_red_earth", 52, "hardrock", ["collected_amethyst", "collected_gold", "jumped_1", "landed_hard"]),
+    ("layer5_edge_of_the_sea", 52, "stone", ["collected_silver", "found_stamp", "jumped_2", "landed_soft"]),
 ]
 
 
-def main():
-    n = STAGE * len(SCENES) * SR
-    t = np.arange(n) / SR
-    out = np.zeros((2, n))
-    r = rng("preview")
-    load = lambda name: decode(OUT / "wav" / f"{name}.wav")
-    for i, (theme, material, extras) in enumerate(SCENES):
-        up = np.clip((t - i * STAGE) / 3 + 0.5, 0, 1) if i else 1
-        down = np.clip(((i + 1) * STAGE - t) / 3 + 0.5, 0, 1) if i + 1 < len(SCENES) else 1
-        level = np.sin(np.pi / 2 * up * down) * (0.35 + 0.65 * (down if i == 0 else 1))
-        out += load(theme)[:, MARGIN:MARGIN + n] * level
-        at = i * STAGE + 5.0
-        for k, extra in enumerate(extras):
-            hits = [] if i == 0 else [f"hit_{material}_{j % 3 + 1}" for j in range(3)] + [f"broke_{material}_{k % 3 + 1}"]
-            for j, name in enumerate(hits + [extra]):
-                x = load(name)
-                start = int((at + 0.2 * min(j, 3) + (0.75 if name == "boulder_landed" else 0)) * SR)
-                x = x[:, :n - start]
-                out[:, start:start + x.shape[1]] += x * r.uniform(0.9, 1)
-            at += 5.5
-    out *= np.clip((STAGE * len(SCENES) - t) / 2, 0, 1) * np.clip(t / 0.5, 0, 1)
-    out *= min(1, 0.85 / np.abs(out).max())
-    wav = OUT / "preview.wav"
-    write_wav(wav, out)
+def load(name):
+    return decode(OUT / "wav" / f"{name}.wav")
+
+
+def loop(name, start, n):
+    x = load(name)
+    return np.take(x[:, MARGIN:-MARGIN], np.arange(start * SR, start * SR + n), axis=1, mode="wrap")
+
+
+def tour(pieces, stage, overlap=3):
+    """Plays stereo pieces one after another, each fading into the next."""
+    fade = overlap * SR
+    out = np.zeros((2, len(pieces) * stage * SR + fade))
+    ramp = np.sin(np.linspace(0, np.pi / 2, fade))
+    for i, x in enumerate(pieces):
+        x[:, :fade] *= ramp
+        x[:, -fade:] *= ramp[::-1]
+        out[:, i * stage * SR:][:, :x.shape[1]] += x
+    return out * min(1, 0.85 / np.abs(out).max())
+
+
+def scene(place, start, material, extras):
+    r = rng(f"preview{place}")
+    n = (STAGE + 3) * SR
+    out = loop(f"music_{place}", start, n) + loop(f"ambient_{place}", 0, n)
+    at = 5.0
+    for k, extra in enumerate(extras):
+        hits = [f"hit_{material}_{j % 3 + 1}" for j in range(3)] + [f"broke_{material}_{k % 3 + 1}"] if material else []
+        for j, name in enumerate(hits + [extra]):
+            i = int((at + 0.2 * min(j, 3) + (0.75 if name == "boulder_landed" else 0)) * SR)
+            x = load(name)[:, :n - i]
+            out[:, i:i + x.shape[1]] += x * r.uniform(0.9, 1)
+        at += 5.5
+    return out
+
+
+def save(name, x):
+    wav = OUT / f"{name}.wav"
+    write_wav(wav, x)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "aac", "-b:a", "192k",
-                    "-movflags", "+faststart", OUT / "preview.m4a"], check=True)
+                    "-movflags", "+faststart", OUT / f"{name}.m4a"], check=True)
     wav.unlink()
 
 
 if __name__ == "__main__":
-    main()
+    save("preview", tour([scene(*s) for s in SCENES], STAGE))
+    save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))

@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
+import ambience
 import effects
 import music
 from build import HERE, MARGIN, OUT, decode
@@ -26,13 +27,13 @@ def join(x, a, b):
     return (np.abs(x[:, a] - x[:, b - 1]) / np.maximum(steps, 1e-6)).max()
 
 
-names = list(music.THEMES) + list(effects.EFFECTS)
+names = list(music.THEMES) + list(ambience.PLACES) + list(effects.EFFECTS)
 with ThreadPoolExecutor(4) as pool:
     wav = dict(zip(names, pool.map(lambda n: decode(OUT / "wav" / f"{n}.wav"), names)))
     aac = dict(zip(names, pool.map(lambda n: decode(OUT / "aac" / f"{n}.m4a"), names)))
 
 for n in names:
-    looped = n in music.THEMES or effects.EFFECTS[n][2]
+    looped = n in music.THEMES or n in ambience.PLACES or effects.EFFECTS[n][2]
     if looped:
         for kind, x in (("wav", wav[n]), ("aac", aac[n])):
             a, b = MARGIN, wav[n].shape[1] - MARGIN
@@ -51,11 +52,20 @@ for n in names:
     expect(np.abs(aac[n][:, :drift] - wav[n][:, :drift]).std() < 0.35 * wav[n].std(), f"{n} AAC lines up with the WAV")
 
 lengths = {wav[n].shape[1] for n in music.THEMES}
-expect(lengths == {music.LENGTH + 2 * MARGIN}, "all four music loops have the same length")
+expect(lengths == {music.LENGTH + 2 * MARGIN}, "all six music loops have the same length")
 base = wav["music_village"]
 for n in list(music.THEMES)[1:]:
     peak = 20 * np.log10(np.abs(base * 0.5 + wav[n]).max())
     expect(peak < -1, f"village at half volume under {n} peaks at {peak:.1f} dBFS")
+for a, b in zip(list(music.THEMES)[1:], list(music.THEMES)[2:]):
+    peak = 20 * np.log10((np.abs(wav[a] + wav[b]) * 0.5 ** 0.5).max())
+    expect(peak < -1, f"halfway through a fade from {a} to {b} peaks at {peak:.1f} dBFS")
+for n in ambience.PLACES:
+    theme = n.replace("ambient", "music")
+    if theme in wav:
+        # They drift against each other, so assume that their loudest moments meet.
+        peak = 20 * np.log10(np.abs(wav[theme]).max() + np.abs(wav[n]).max())
+        expect(peak < -1, f"{n} with its music never passes {peak:.1f} dBFS")
 
 # A phone speaker gives very little below about 300 Hz, so every sound needs something above it.
 for n in names:

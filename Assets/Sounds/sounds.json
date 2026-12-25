@@ -48,6 +48,114 @@
   "peak": -4.3
  },
  {
+  "name": "music_layer4_red_earth",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -3.1
+ },
+ {
+  "name": "music_layer5_edge_of_the_sea",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.1,
+  "peak": -5.5
+ },
+ {
+  "name": "ambient_village",
+  "channels": 2,
+  "frames": 3648000,
+  "seconds": 76.0,
+  "loop": [
+   48000,
+   3600000
+  ],
+  "lufs": -32.1,
+  "peak": -15.2
+ },
+ {
+  "name": "ambient_layer1_cedar_roots",
+  "channels": 2,
+  "frames": 3312000,
+  "seconds": 69.0,
+  "loop": [
+   48000,
+   3264000
+  ],
+  "lufs": -32.0,
+  "peak": -17.0
+ },
+ {
+  "name": "ambient_layer2_fire_and_ice",
+  "channels": 2,
+  "frames": 3888000,
+  "seconds": 81.0,
+  "loop": [
+   48000,
+   3840000
+  ],
+  "lufs": -32.1,
+  "peak": -14.9
+ },
+ {
+  "name": "ambient_layer3_rose_city",
+  "channels": 2,
+  "frames": 3504000,
+  "seconds": 73.0,
+  "loop": [
+   48000,
+   3456000
+  ],
+  "lufs": -32.1,
+  "peak": -18.9
+ },
+ {
+  "name": "ambient_layer4_red_earth",
+  "channels": 2,
+  "frames": 3600000,
+  "seconds": 75.0,
+  "loop": [
+   48000,
+   3552000
+  ],
+  "lufs": -32.1,
+  "peak": -16.3
+ },
+ {
+  "name": "ambient_layer5_edge_of_the_sea",
+  "channels": 2,
+  "frames": 4080000,
+  "seconds": 85.0,
+  "loop": [
+   48000,
+   4032000
+  ],
+  "lufs": -32.2,
+  "peak": -16.2
+ },
+ {
+  "name": "ambient_seam",
+  "channels": 2,
+  "frames": 3792000,
+  "seconds": 79.0,
+  "loop": [
+   48000,
+   3744000
+  ],
+  "lufs": -32.0,
+  "peak": -19.0
+ },
+ {
   "name": "hit_soil_1",
   "channels": 1,
   "frames": 9600,
