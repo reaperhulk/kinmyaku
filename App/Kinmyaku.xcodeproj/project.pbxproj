@@ -52,6 +52,17 @@
 			children = (4B4D00000000000000100006, 4B4D00000000000000100004, 4B4D00000000000000000004, 4B4D00000000000000000005, 4B4D00000000000000000003, 4B4D00000000000000000006);
 			sourceTree = "<group>";
 		};
+		4B4D000000000000000000F1 /* Private message */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(SRCROOT)/Private/message.txt");
+			name = "Private message";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/message.txt");
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The last message is kept out of the repository. Without it the scroll is blank.\nif [ -f \"$SCRIPT_INPUT_FILE_0\" ]; then\n    cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\nelse\n    rm -f \"$SCRIPT_OUTPUT_FILE_0\"\nfi\n";
+		};
 		4B4D00000000000000000008 = {isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -94,7 +105,7 @@
 		};
 		4B4D00000000000000000010 = {isa = PBXNativeTarget;
 			buildConfigurationList = 4B4D00000000000000000012;
-			buildPhases = (4B4D00000000000000000008, 4B4D00000000000000000009, 4B4D0000000000000000000A);
+			buildPhases = (4B4D00000000000000000008, 4B4D00000000000000000009, 4B4D0000000000000000000A, 4B4D000000000000000000F1);
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (4B4D00000000000000000004);

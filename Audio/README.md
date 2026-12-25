@@ -312,7 +312,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | repair | 4.500 | 216000 | stereo |  |  |
 | reached_layer | 2.400 | 115200 | mono |  |  |
 | reached_seam | 6.800 | 326400 | stereo |  |  |
-| lift_ride | 2.400 | 115200 | mono |  |  |
+| lift_ride | 1.780 | 85440 | mono |  |  |
 | finale | 18.600 | 892800 | stereo |  |  |
 | menu_tap | 0.120 | 5760 | mono |  |  |
 | steam | 1.700 | 81600 | mono |  |  |

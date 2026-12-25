@@ -265,15 +265,15 @@ def reached_seam():
 def lift_ride(r):
     """A wooden cage on a rope: the latch, a turning ratchet, a creak, and a bell on arrival."""
     latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (chips(r, 0.03, 2, 700, 1600, 0.06), 0.6), (burst(r, 500, 2500, 0.01), 0.6))
-    t = seconds(1.5)
+    t = seconds(0.88)
     creak = np.zeros(len(t))
     at = 0.0
-    while at < 1.45:  # wood sticks and slips many times a second, slowing toward each end
+    while at < 0.83:  # wood sticks and slips many times a second, slowing toward each end
         put(creak, s.modal([1, 1.9, 3.1], [1, 0.6, 0.3], [0.03, 0.02, 0.012], 480, 0.05, r, 0.02), at, r.uniform(0.5, 1))
-        at += 1 / (24 + 40 * np.sin(np.pi * at / 1.5))
-    notes = [(0, latch, 0.9), (0.12, s.fade(creak, 0.2, 0.3), 0.14), (1.62, latch, 0.55), (1.66, s.glass(81, 0.7), 0.3)]
-    notes += [(0.2 + 0.155 * k, s.marimba(69 + 5 * (k % 2), 0.5, 0.3, seed=k), 0.35) for k in range(9)]
-    return tune(2.4, notes, 0.8, 0.14)
+        at += 1 / (24 + 40 * np.sin(np.pi * at / 0.88))
+    notes = [(0, latch, 0.9), (0.12, s.fade(creak, 0.2, 0.3), 0.14), (1.0, latch, 0.55), (1.04, s.glass(81, 0.7), 0.3)]
+    notes += [(0.2 + 0.155 * k, s.marimba(69 + 5 * (k % 2), 0.5, 0.3, seed=k), 0.35) for k in range(5)]
+    return tune(1.78, notes, 0.8, 0.14)
 
 
 def finale():
