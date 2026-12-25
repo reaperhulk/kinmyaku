@@ -60,7 +60,8 @@ struct SoundTableTests {
         for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
         events += Ore.allCases.map { .collected($0) }
         for event in events {
-            let name = try #require(table.cue(for: event)).name
+            let cue = table.cue(for: event)
+            let name = try #require(cue, "\(event)").name
             #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
         }
     }
