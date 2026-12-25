@@ -97,6 +97,13 @@ def seamrock():
     d1, d2, i, dx, dy = cells(730, T * 1.25, 1, 1, 16, ws=34); e = (d2 - d1) / 1.5; w = 1.4 + 6.5 * smooth(noise(731, T * .55), -.6, 1.2); g = near(e, w); s = dy + rnd(732, i, -.6, .6) * dx > T * .16; q = (dy + .5 * dx) / 12
     b, b2, _, _, _ = cells(733, T * .42, 1, 1, 8); hair = near((b2 - b) / 1.5, .9) * (noise(734, 50) > .5)
     return out3(np.maximum.reduce([near(np.abs(e - w - 1.3), 1.4), hair * (e > w + 4) * .8, near(np.abs(q - np.round(q)) * 12, 1.3) * s * (e > w + 9) * (noise(735, 16) > .1) * .8]), s & (e > w + 2), (e > w + 3) & (e < w + 8) & ~s, g)
+def seamwall():
+    """The far wall of the hall of gold: overlapping wave scales worn into dark stone, with threads of gold running through."""
+    q = T * .5; j0 = np.round(yy / (q / 2)); best = np.full(xx.shape, 1e9); lit = np.zeros(xx.shape)
+    for k in (2, 1, 0, -1):                                       # rows of round scales, each row half covering the one above
+        j = np.floor(yy / (q / 2)) + k; off = (j % 2) * q / 2; cx = np.round((xx - off) / q) * q + off; cy = (j + 1) * q / 2; d = np.hypot(xx - cx, yy - cy); on = d < q * .5; ring = np.minimum(np.abs(d - q * .5), np.minimum(np.abs(d - q * .34), np.abs(d - q * .18))); best = np.where(on, ring, best); lit = np.where(on, d / q, lit)
+    worn = noise(761, T * .7) + .35 * noise(762, 40); d1, d2, i, dx, dy = cells(763, T * 2.4, 1, 1, 16, ws=60); e = (d2 - d1) / 1.5; gate = smooth(noise(764, T * .8), -.2, .7); g = near(e, .3 + 3.0 * gate) * (gate > .02)
+    return out3(np.maximum(near(best, 1.15) * (worn > -.1) * .75, near(np.abs(e - 3.4 * gate - 1), 1.1) * .8), (worn + .5 * noise(765, 90) > .25), (worn < -.7), g)
 def sand():
     """Loose sand: long wind ripples and grains."""
     rows = 20; g = (yy + T * .16 * np.sin(TAU * (xx / N * 3 + .2 * fbm(740, 90))) + T * .10 * fbm(741, 70, 2, 1)) * rows / N; v = g % 1; gap = noise(742, T * .35, 3, .4); b, _, j, _, _ = cells(743, T * .16); r = rnd(744, j)
@@ -181,8 +188,9 @@ MATERIALS.update(
  redwall=(redwall, I('1c1c40', '4a2e4a', 'b06a48', 'ecb884'), None), rootwall=(rootwall, I('1a1e40', '40344e', '947058', 'd8b080'), None),
  causeway=(causeway, I('16263e', '34495c', '707e80', 'b4b096'), I('1c4a68', '3a7c8c', '7cb8b0', 'c8dcc0')), limestone=(limestone, I('26405a', '5c7888', 'b0b4a0', 'e6dcb8'), I('24587a', '4c90a0', '94c8be', 'dcecd0')),
  mossbank=(mossbank, I('14384a', '2e5c58', '648a58', 'a8b870'), I('26405a', '5c7888', 'a4a898', 'd8d0b0')), mosaic=(mosaic, I('2a4058', '64788a', 'd0c4a0', 'f2e6c4'), I('143a66', '225f8c', '2e84a0', '58b0b0')),
- seawall=(seawall, I('0e2442', '1f4c6e', '5c9298', 'cfdcb8'), None), grottowall=(grottowall, I('0c2640', '1c5068', '4c9094', 'b4d4b8'), None))
-GLOW = ('ember', 'seamrock')
+ seawall=(seawall, I('0e2442', '1f4c6e', '5c9298', 'cfdcb8'), None), grottowall=(grottowall, I('0c2640', '1c5068', '4c9094', 'b4d4b8'), None),
+ seamwall=(seamwall, I('161c40', '343c68', '8c8298', 'e8d0a4'), I('a8782c', 'cc9a3c', 'e8bc5c', 'f8e4a4')))
+GLOW = ('ember', 'seamrock', 'seamwall')
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for k in sys.argv[2:] or MATERIALS: Image.fromarray((np.stack(MATERIALS[k][0](), -1) * 255 + .5).astype('u1')).save(f'{out}/{k}.png')

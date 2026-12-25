@@ -64,7 +64,7 @@ def lighthouse():
     a = Art(); a.fill('M-60,6C-60,-10 60,-10 60,6Z', 'stone2'); 
     for i in range(5): y0, y1 = -4 - 62 * i, -66 - 62 * i; w0, w1 = 46 - 4.4 * i, 46 - 4.4 * (i + 1); a.fill(f'M{-w0},{y0}L{-w1},{y1}H{w1}L{w0},{y0}Z', 'red' if i % 2 else 'white').fill(f'M{w0*.35},{y0}L{w1*.35},{y1}H{w1}L{w0},{y0}Z', 'red2' if i % 2 else 'cloud2', 0)
     a.fill('M-34,-314H34V-326H-34Z', 'dark').fill('M-20,-326V-372H20V-326Z', 'glow_core').stroke('M-7,-326V-372M7,-326V-372', 'dark', 3).fill('M-28,-372C-20,-396 20,-396 28,-372Z', 'red').ell(0, -394, 5, 6, 'gold', .7).stroke('M-34,-326V-342H34V-326M-20,-342V-326M20,-342V-326', 'dark', 2.6); a.fill('M-12,-4V-36C-12,-50 12,-50 12,-36V-4Z', 'wood', .9); [a.fill(f'M-6,{y}h12v18h-12Z', 'glow_paper', .8) for y in (-124, -250)]; return a
-part('lighthouse', lighthouse()); part('light_beam', Art().fill('M0,-6L330,-52V52L0,6Z', 'glow_gold1', 0), motion=[squash(6.4, x=(-1, 1)), sway(2, 9)])
+part('lighthouse', lighthouse()); part('light_beam', Art().fill('M0,-6L330,-52V52L0,6Z', 'glow_gold1', 0), motion=[squash(6.4, x=(-1, 1)), sway(2, 9)], fade=('x', .75, .05))
 
 # ---- Rapa Nui
 def moai(hat=True, eyes=True, body=True):
