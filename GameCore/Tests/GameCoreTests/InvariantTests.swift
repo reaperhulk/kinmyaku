@@ -129,6 +129,7 @@ private struct Surveyor {
 
     private func worth(_ game: Game) -> Int {
         var total = game.progress.coins + game.progress.pack.reduce(0) { $0 + $1.key.value * $1.value }
+        total += game.world.stashes.flatMap(\.ores).reduce(0) { $0 + $1.value }
         for y in 0..<game.world.height { for x in 0..<game.world.width { total += game.world[x, y].ore?.value ?? 0 } }
         return total
     }

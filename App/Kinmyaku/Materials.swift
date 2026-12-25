@@ -69,7 +69,7 @@ struct Materials {
             descriptor.textureType = .type2DArray
             descriptor.arrayLength = count
         }
-        return TextureUpload.texture(descriptor, slices: count, bytesPerPixel: 4, device, queue, fill: fill)
+        return TextureUpload.texture(descriptor, pieces: (0..<count).map { .init(slice: $0, rows: side) }, bytesPerPixel: 4, device, queue, fill: fill)
     }
 }
 

@@ -13,7 +13,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "preview"))
-from preview import NAMES, SETS, WORLD, flow_inks, picture, rgb
+from preview import NAMES, SETS, WORLD, flow_inks, picture, rgb, stacked
 
 CACHE = Path(os.environ.get("FILM_CACHE", Path(tempfile.gettempdir()) / "kinmyaku_film"))
 
@@ -33,10 +33,7 @@ def ground():
 def part_set(name):
     folder, out = WORLD / "Parts" / name, CACHE / f"{name}.art"
     if is_new(out, folder.iterdir()): return out
-    sheet = json.loads((folder / "parts.json").read_text()); data = [struct.pack("i", sheet["pages"])]
-    for i in range(sheet["pages"]):
-        page = np.asarray(Image.open(folder / f"page_{i}.png")).astype(np.uint16)
-        data += [picture(np.dstack([page[..., :3] * page[..., 3:] // 255, page[..., 3]]).astype("u1")), picture(np.asarray(Image.open(folder / f"glow_{i}.png").convert("RGBA")))]
+    sheet = json.loads((folder / "parts.json").read_text()); data = [picture(p) for p in stacked(folder, sheet)]
     flows = [sheet["parts"][n] for n in sorted(sheet["parts"]) if "flow" in sheet["parts"][n]]; w, h = sheet["flowSize"]
     out.write_bytes(b"".join(data) + struct.pack("3i", len(flows), w, h) + b"".join(flow_inks(sheet, p) for p in flows) + ((folder / "flow.raw").read_bytes() if flows else b""))
     return out

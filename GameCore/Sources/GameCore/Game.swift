@@ -18,6 +18,8 @@ public enum Event: Equatable, Sendable {
     case jumped, landed(speed: Double)
     case boulderLoosened(Cell), boulderLanded(Cell)
     case found(Find)
+    /// Something that stood in a cave has been broken open.
+    case smashed(Cell)
     /// Every Elara has been found and Finn's room is now open.
     case nurseryOpened
     case steamLift
@@ -154,6 +156,7 @@ public struct Game: Codable, Sendable {
         breathe(dt, &events)
         shineMirror(input, dt, &events)
         collectFinds(&events)
+        openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)
         return events
@@ -419,19 +422,21 @@ public struct Game: Codable, Sendable {
 
         world[cell.x, cell.y] = Tile(.air)
         events.append(.broke(cell, tile.material))
-        if let ore = tile.ore {
-            // Gold always fits, so a full pack never costs the player a repair.
-            if ore == .gold || !progress.isPackFull {
-                let twins = progress.wears(.botswana) && ore != .gold && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
-                progress.pack[ore, default: 0] += twins ? 2 : 1
-                events.append(.collected(ore))
-            } else {
-                returnToMountain(ore, near: cell)
-                events.append(.packFull(cell))
-            }
-        }
+        if let ore = tile.ore { take(ore, from: cell, &events) }
         world.disturb(cell)
         loosenBoulder(above: cell, &events)
+    }
+
+    mutating func take(_ ore: Ore, from cell: Cell, _ events: inout [Event]) {
+        // Gold always fits, so a full pack never costs the player a repair.
+        if ore == .gold || !progress.isPackFull {
+            let twins = progress.wears(.botswana) && ore != .gold && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
+            progress.pack[ore, default: 0] += twins ? 2 : 1
+            events.append(.collected(ore))
+        } else {
+            returnToMountain(ore, near: cell)
+            events.append(.packFull(cell))
+        }
     }
 
     // MARK: Boulders

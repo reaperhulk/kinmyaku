@@ -8,6 +8,8 @@ struct CaveStyle {
             case floor, ceiling, wall
             /// On the wall behind, under a ceiling, where the wall is never open.
             case behind
+            /// In the open, with room to fly.
+            case air
         }
         var parts: [String]
         /// How often a suitable place gets one, from 0 to 1.
@@ -22,6 +24,8 @@ struct CaveStyle {
         var most = Int.max
         /// Takes the whole family of this tag from the example room, such as a penguin with its flippers.
         var family: String?
+        /// How far each is from the next of its kind, in tiles.
+        var apart = 0
         var light: Light?
         /// Lives under water, and is gone when the water is.
         var isWet = false
@@ -55,8 +59,9 @@ struct CaveStyle {
     /// The second set of a layer. Its names say where things belong, so new ones need no code.
     static func more(_ layer: Layer, _ sheet: PartSheet) -> CaveStyle {
         let floating = ["maple_leaf", "spark", "floating_seed", "gold_mote"], wet = ["sunken_boat", "clam_lower", "sponge", "pool_rocks"]
+        let swimmers = ["clownfish", "sea_slug", "shrimp"]
         let flames = ["camp_flame", "oil_flame", "candle_flame", "snow_lantern", "ember_plant"]
-        let scene = sheet.scenes.values.first ?? []
+        let scene = sheet.scenes.first { $0.key.hasPrefix("more_") }?.value ?? []
         let choices = scene.filter { $0.parent == nil && !floating.contains($0.part) }.compactMap { host -> Choice? in
             guard let part = sheet.parts[host.part] else { return nil }
             let family = [host.part] + scene.filter { $0.parent != nil && $0.parent == host.tag }.map(\.part)
@@ -74,8 +79,19 @@ struct CaveStyle {
             if family.contains(where: flames.contains) { choice.light = Light(down: -0.4, radius: 2.6, strength: 0.6) }
             return choice
         }
+        // The small animals of the layer. They are never in the way and take no notice of her.
+        let life = (sheet.scenes["life_\(layer.shortName)"] ?? []).filter { $0.tag != nil }.map { animal in
+            let spot: Choice.Spot = switch animal.spot {
+            // Their branch grows out of the wall.
+            case _ where animal.part == "budgie_perch": .behind
+            case "air": .air
+            case "wall": .behind
+            default: .floor
+            }
+            return Choice(parts: [animal.part], chance: 0.20, spot: spot, most: 4, family: animal.tag, apart: animal.part == "clownfish" ? 0 : 6, isWet: swimmers.contains(animal.part))
+        }
         // A different thing comes first in each part of the list, so that none is always tried last.
-        return CaveStyle(set: SceneName(more: layer), choices: choices.sorted { $0.width * $0.height > $1.width * $1.height }, growth: "",
+        return CaveStyle(set: SceneName(more: layer), choices: choices.sorted { $0.width * $0.height > $1.width * $1.height } + life, growth: "",
                          flying: scene.first { floating.contains($0.part) && $0.part != "spark" }?.part)
     }
 
@@ -271,9 +287,9 @@ public struct Dressing: Sendable {
         width = world.width
         height = world.height
         // A saved mountain has been dug, so make the new one again to see its own caves.
-        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
+        let fresh = world.asNew
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
-        var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell))
+        var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
         gates = Gates(fresh, sheets[.thresholds], taken: kept)
         kept.formUnion(gates.gates.flatMap(\.tiles))
         for layer in Layer.allCases {
@@ -305,6 +321,7 @@ public struct Dressing: Sendable {
                 let cells = columns.flatMap { cx in (0..<choice.height).map { Cell(cx, y + up * $0) } }
                 guard cells.allSatisfy({ isOpen($0.x, $0.y) && !taken.contains($0) }),
                       choice.front || (world.water(x, y) > 0) == choice.isWet else { continue }
+                guard choice.apart == 0 || !room.decor.contains(where: { choice.parts.contains($0.placement.part) && abs($0.open.x - x) + abs($0.open.y - y) < choice.apart }) else { continue }
                 var stands = columns.map { Cell($0, y - up) }
                 var flip = scatter(x, y, index + 40) < 0.5
                 if choice.spot == .wall {
@@ -312,7 +329,8 @@ public struct Dressing: Sendable {
                     flip = !isFirm(x - 1, y)
                     stands = [Cell(flip ? x + 1 : x - 1, y)]
                 }
-                if choice.spot == .behind { stands = [] }
+                if choice.spot == .behind || choice.spot == .air { stands = [] }
+                guard choice.spot != .air || [(-1, 0), (1, 0), (0, -1), (0, 1)].allSatisfy({ isOpen(x + $0.0, y + $0.1) }) else { continue }
                 guard choice.spot != .behind || columns.contains(where: { isFirm($0, y - 1) }) else { continue }
                 guard stands.allSatisfy({ isFirm($0.x, $0.y) }) else { continue }
 
@@ -325,13 +343,14 @@ public struct Dressing: Sendable {
                 case .floor: SIMD2(middle + slide, Float(y + 1) + 0.05 - choice.lift)
                 case .ceiling: SIMD2(middle + slide, Float(y) - 0.06)
                 case .behind: SIMD2(middle, Float(y) + Float(choice.height) / 2)
+                case .air: SIMD2(middle, Float(y) + 0.5)
                 case .wall: SIMD2(flip ? Float(x + 1) + 0.04 : Float(x) - 0.04, Float(y) + 0.5)
                 }
                 var placement: Placement
                 var family: [Placement] = []
                 if let tag = choice.family, let (head, members) = sheet.family(tag) {
                     let move = spot - SIMD2(head.x, head.y)
-                    family = members.map { var member = $0; member.x += move.x; member.y += move.y; return member }
+                    family = members.map { var member = $0; member.x += move.x; member.y += move.y; member.phase += roll; return member }
                     placement = head
                     placement.x = spot.x
                     placement.y = spot.y

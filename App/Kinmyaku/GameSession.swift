@@ -370,7 +370,7 @@ final class GameSession {
 
     private static func isVaried(_ event: Event) -> Bool {
         switch event {
-        case .hit, .broke, .tooHard, .jumped, .poured, .swam: true
+        case .hit, .broke, .smashed, .tooHard, .jumped, .poured, .swam: true
         default: false
         }
     }

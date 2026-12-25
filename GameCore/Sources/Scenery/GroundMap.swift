@@ -12,7 +12,8 @@ public enum GroundMaterial {
         "gravel", "ash", "ochre", "quartz", "coralrock", "drystone",
         "cedarwall", "strata", "bluewall", "mudbrick", "glyphwall",
     ]
-    public static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
+    private static let numbers = Dictionary(uniqueKeysWithValues: names.enumerated().map { ($1, UInt8($0)) })
+    public static func number(_ name: String) -> UInt8 { numbers[name]! }
 }
 
 /// The mountain as the ground shader sees it: four bytes a tile, for material + 1, wall, damage
@@ -50,11 +51,31 @@ public struct GroundMap: Sendable {
                 let water = open ? min(world.water(x, y), World.fullWater) * 255 / World.fullWater : 0
                 if water > 0 { hasWater = true }
                 texels[y * width + x] = SIMD4(
-                    open ? 0 : Self.ground(tile.material, x, y) + 1, Self.wall(x, y),
+                    open ? 0 : Self.numbers.ground(tile.material, x, y) + 1, Self.numbers.wall(x, y),
                     open ? UInt8(water) : UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
             }
         }
     }
+
+    /// Every answer of `ground` and `wall` for the mountain, worked out once, because the map is made anew for each frame.
+    private struct Numbers {
+        private static let width = 40, height = seamTop + World.seamHeight + 1
+        private var grounds: [UInt8] = [], walls: [UInt8] = []
+
+        init() {
+            let places = (0..<Self.height).flatMap { y in (0..<Self.width).map { ($0, y) } }
+            walls = places.map { GroundMap.wall($0.0, $0.1) }
+            for material in GameCore.Material.allCases { grounds += places.map { GroundMap.ground(material, $0.0, $0.1) } }
+        }
+
+        func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
+            guard x < Self.width, y < Self.height else { return GroundMap.ground(material, x, y) }
+            return grounds[(Int(material.rawValue) * Self.height + y) * Self.width + x]
+        }
+
+        func wall(_ x: Int, _ y: Int) -> UInt8 { x < Self.width && y < Self.height ? walls[y * Self.width + x] : GroundMap.wall(x, y) }
+    }
+    private static let numbers = Numbers()
 
     static let seamTop = Layer.rows * Layer.allCases.count
 

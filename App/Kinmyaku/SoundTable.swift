@@ -48,6 +48,7 @@ struct SoundTable {
         case .grappleMissed: Cue(name: "grapple_miss")
         case .sealLit: Cue(name: "seal_lit")
         case .sealBroken: Cue(name: "seal_broken")
+        case .smashed(let cell): Cue(name: variant(Self.smash(Layer.at(depth: cell.y))))
         case .poured: pour()
         case .splashed(let speed): Cue(name: speed >= 9 ? "splash_in_hard" : "splash_in")
         case .surfaced: Cue(name: "splash_out")
@@ -69,6 +70,15 @@ struct SoundTable {
     private mutating func tooHard() -> Cue? {
         tooHardCount += 1
         return tooHardCount % 2 == 1 ? Cue(name: variant("too_hard")) : nil
+    }
+
+    /// Casks and crates are wood, the ice has something frozen in, and the jars of the desert are clay.
+    private static func smash(_ layer: Layer) -> String {
+        switch layer {
+        case .cedarRoots, .redEarth, .edgeOfTheSea: "broke_wood"
+        case .fireAndIce: "broke_ice"
+        case .roseCity: "broke_tile"
+        }
     }
 
     /// Sand can leave many tiles at once, and one soft hiss is enough for a few of them.

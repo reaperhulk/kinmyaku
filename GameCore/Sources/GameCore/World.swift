@@ -75,9 +75,17 @@ public struct World: Codable, Sendable {
     public let width: Int
     public let height: Int
     public let seed: UInt64
+    /// Which way of laying out a mountain this one was made with, so that `asNew` can make the same one again.
+    /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
+    let plan: Int
+    /// 1 has no hand-made rooms, 2 has them, and 3 has a passage into the Seam too.
+    static let newestPlan = 3
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
+    /// What waits to be broken open, and where the broken ones stood. See Stashes.swift.
+    public internal(set) var stashes: [Stash] = []
+    public internal(set) var opened: [Cell] = []
     /// Water in each tile. See Flow.swift.
     var waterLevels: [UInt8]
     /// Sand and water that may be about to move.
@@ -87,11 +95,15 @@ public struct World: Codable, Sendable {
     /// Where the hand-made rooms are. See Room.swift.
     public internal(set) var rooms: [PlacedRoom] = []
 
+    /// The cave with the last gate, which is kept clear like a hand-made room. Only a new mountain knows it: see `asNew`.
+    var seamCave: PlacedRoom?
+
     /// An empty world with solid borders, for tests and hand-made rooms.
     public init(width: Int, height: Int, fill: Material = .air) {
         self.width = width
         self.height = height
         seed = 0
+        plan = Self.newestPlan
         tiles = Array(repeating: Tile(fill), count: width * height)
         waterLevels = Array(repeating: 0, count: width * height)
     }
@@ -111,10 +123,15 @@ public struct World: Codable, Sendable {
 
     public func isSolid(_ x: Int, _ y: Int) -> Bool { self[x, y].material != .air }
 
-    /// `hasRooms` is false only for mountains from before there were hand-made rooms.
-    public init(seed: UInt64, width: Int = 40, hasRooms: Bool = true) {
+    public init(seed: UInt64, width: Int = 40) { self.init(seed: seed, width: width, plan: Self.newestPlan) }
+
+    /// The mountain as it was before anybody dug in it. One made by hand is as it is.
+    public var asNew: World { seed == 0 ? self : World(seed: seed, width: width, plan: plan) }
+
+    init(seed: UInt64, width: Int = 40, plan: Int) {
         self.width = width
         self.seed = seed
+        self.plan = plan
         let depth = Layer.rows * Layer.allCases.count
         height = depth + Self.seamHeight
         tiles = []
@@ -135,13 +152,14 @@ public struct World: Codable, Sendable {
         placeSand(&random)
         sealVaults(&random)
         carveLandings()
-        if hasRooms { placeRooms(&random) }
+        if plan >= 2 { placeRooms(&random) }
         topUpOre(&random)
         placeBoulders(above: depth, &random)
         for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
         hideFinds(&random)
         placeVents(&random)
         placePools(&random)
+        placeStashes(&random)
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -232,7 +250,7 @@ public struct World: Codable, Sendable {
         }
     }
 
-    private static func pickOre(layer: Layer, roll: Double) -> Ore {
+    static func pickOre(layer: Layer, roll: Double) -> Ore {
         switch layer {
         case .cedarRoots: roll < 0.68 ? .copper : roll < 0.88 ? .silver : .gold
         case .fireAndIce: roll < 0.25 ? .copper : roll < 0.70 ? .silver : roll < 0.84 ? .amethyst : .gold
@@ -343,13 +361,14 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, rooms, water, restless }
+    private enum Keys: String, CodingKey { case width, height, seed, plan, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
         try box.encode(width, forKey: .width)
         try box.encode(height, forKey: .height)
         try box.encode(seed, forKey: .seed)
+        try box.encode(plan, forKey: .plan)
         let bytes = tiles.map { $0.material.rawValue | ($0.ore.map { $0.rawValue + 1 } ?? 0) << 4 }
         try box.encode(Data(bytes), forKey: .tiles)
         let damaged = tiles.indices.filter { tiles[$0].damage > 0 }
@@ -357,6 +376,8 @@ extension World {
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
         try box.encodeIfPresent(nursery, forKey: .nursery)
+        try box.encode(stashes, forKey: .stashes)
+        try box.encode(opened, forKey: .opened)
         try box.encode(rooms, forKey: .rooms)
         try box.encode(Data(waterLevels), forKey: .water)
         try box.encode(restless.sorted { ($0.y, $0.x) < ($1.y, $1.x) }, forKey: .restless)
@@ -367,6 +388,7 @@ extension World {
         width = try box.decode(Int.self, forKey: .width)
         height = try box.decode(Int.self, forKey: .height)
         seed = try box.decode(UInt64.self, forKey: .seed)
+        plan = try box.decode(Int.self, forKey: .plan)
         hidden = try box.decode([HiddenFind].self, forKey: .hidden)
         vents = try box.decode([Vent].self, forKey: .vents)
         nursery = try box.decodeIfPresent(Cell.self, forKey: .nursery)
@@ -386,5 +408,7 @@ extension World {
             return Tile(material, ore: ore)
         }
         for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
+        opened = try box.decodeIfPresent([Cell].self, forKey: .opened) ?? []
+        stashes = try box.decodeIfPresent([Stash].self, forKey: .stashes) ?? newStashes()
     }
 }

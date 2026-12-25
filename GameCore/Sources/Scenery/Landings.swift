@@ -11,11 +11,29 @@ struct Landings: Sendable {
 
     private let landings: [Landing]
     private let leaf: Part?
+    /// Animals of folded paper and mended porcelain, along the floor of the Seam.
+    private let seamLife: Stage?
+    private static let homes: [(animal: String, x: Float, up: Float)] = [
+        ("porcelain_snail", 11.4, 0), ("paper_butterfly", 8.8, 1.9), ("paper_frog", 9.4, 0), ("paper_fish", 11.8, 3.1), ("paper_butterfly", 28.6, 2.6),
+        ("paper_frog", 30.4, 0), ("paper_fish", 32.8, 3.6), ("porcelain_snail", 31.7, 0), ("paper_butterfly", 36.4, 2.1),
+    ]
     private static let width: Float = 3, height: Float = 2
 
     init(_ sheet: PartSheet?) {
         leaf = sheet?.parts["door_leaf"]
-        guard let sheet else { landings = []; return }
+        guard let sheet else { landings = []; seamLife = nil; return }
+        let floor = Float(LiftStop.seam.floor)
+        seamLife = Stage(sheet, Self.homes.enumerated().flatMap { index, home -> [Placement] in
+            guard let (head, members) = sheet.family(home.animal) else { return [] }
+            return members.map { member in
+                var member = member
+                member.x += home.x - head.x
+                member.y += floor - home.up - head.y
+                member.phase += Float(index) * 0.29
+                if member.tag != nil { member.tag = "\(index)" } else { member.parent = "\(index)" }
+                return member
+            }
+        })
         landings = LiftStop.allCases.compactMap { stop in
             let name = switch stop {
             case .village: ""
@@ -50,6 +68,9 @@ struct Landings: Sendable {
     }
 
     func add(to picture: inout Scenery.Picture, _ game: Game, _ view: View, time: Float, breeze: Breeze) {
+        if let seamLife, view.camera.y + view.reach.y > Float(LiftStop.seam.floor - World.seamHeight) {
+            picture.batch(.landings) { seamLife.add(to: &$0, view, time: time, breeze: breeze) }
+        }
         for landing in landings where view.shows(landing.corner + SIMD2(1.5, -1), within: 2.5) {
             let open = Self.opening(landing.stop, game), sheet = landing.stage.sheet
             picture.batch(.landings) { list in

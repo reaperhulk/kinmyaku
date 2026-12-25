@@ -39,8 +39,11 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
                 if let parent = placement.parent { #expect(placements.contains { $0.tag == parent }) }
             }
         }
+        // The largest picture that the graphics chip of a phone takes.
+        #expect(sheet.height <= 16_384 && sheet.strips.count == sheet.pages)
         for part in sheet.parts.values {
             #expect(part.page < sheet.pages)
+            #expect(part.rect[1] + part.rect[3] <= Float(sheet.strips[part.page].rows) && part.place.y + part.place.w <= 1)
             #expect(part.rect[0] + part.rect[2] <= sheet.side && part.rect[1] + part.rect[3] <= sheet.side)
         }
     }
@@ -88,6 +91,60 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
     }
 
+    @Test func everyLayerHasRocksOfItsOwn() throws {
+        let game = Game(world: World(seed: 7)), all = try sheets(), scenery = Scenery(game.world, sheets: all)
+        for layer in Layer.allCases {
+            let rows = layer.rawValue * Layer.rows + 8 ..< (layer.rawValue + 1) * Layer.rows
+            let cell = rows.lazy.flatMap { y in (0..<game.world.width).map { Cell($0, y) } }.first { game.world[$0.x, $0.y].material == .boulder }!
+            let view = View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(4, 6)), set = layer == .cedarRoots ? SceneName.common : SceneName(more: layer)
+            let kinds = (1...2).map { all[set]!.parts[layer == .cedarRoots ? "boulder_\($0)" : "rock_\(layer.shortName)_\($0)"]! }
+            let picture = scenery.picture(game, view, time: 5, blend: 1), middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            #expect(scenery.sets(near: view.camera.y).contains(set))
+            #expect(picture.batches.contains { batch in
+                batch.set == set && picture.instances[batch.range].contains { rock in
+                    abs(rock.origin.x - middle.x) < 0.01 && abs(rock.origin.y - middle.y) < 0.01 && kinds.contains { $0.size == SIMD2(rock.box.z, rock.box.w) }
+                }
+            })
+        }
+    }
+
+    @Test func stashesStandUntilTheyAreBroken() throws {
+        for layer in Layer.allCases {
+            var game = Game(world: World(seed: 7))
+            let all = try sheets(), sheet = all[SceneName(more: layer)]!, stash = game.world.stashes.first { Layer.at(depth: $0.cell.y) == layer }!
+            var scenery = Scenery(game.world, sheets: all)
+            let foot = SIMD2(Float(stash.cell.x) + 0.5, Float(stash.cell.y + 1)), view = View(camera: foot, reach: SIMD2(4, 6))
+            func count(_ name: String) -> Int {
+                let picture = scenery.picture(game, view, time: 5, blend: 1), part = sheet.parts["stash_\(layer.shortName)\(name)"]!
+                var count = 0
+                for batch in picture.batches where batch.set == SceneName(more: layer) {
+                    for piece in picture.instances[batch.range] where piece.box.z == part.size.x && piece.box.w == part.size.y && abs(piece.origin.x - foot.x) < 1 { count += 1 }
+                }
+                return count
+            }
+            #expect(count("") == 1 && count("_open") == 0)
+            game.player.position = Vec2(Double(foot.x), Double(foot.y))
+            for event in game.advance(Input()) { scenery.handle(event, player: foot, time: 5) }
+            scenery.update(game.world, player: foot, speed: 0, elapsed: 0.05)
+            #expect(count("") == 0 && count("_open") == 1 && count("_bit_3") > 0)
+            scenery.update(game.world, player: foot, speed: 0, elapsed: 2)
+            #expect(count("_open") == 1 && count("_bit_3") == 0)
+        }
+    }
+
+    @Test func everySmallAnimalLivesSomewhere() throws {
+        let all = try sheets()
+        var seen: [String: Int] = [:], wanted: Set<String> = []
+        for layer in Layer.allCases { wanted.formUnion(all[SceneName(more: layer)]!.scenes["life_\(layer.shortName)"]!.compactMap(\.tag)) }
+        for seed in 1...12 {
+            for room in Dressing(World(seed: UInt64(seed)), all).rooms {
+                for decor in room.decor where wanted.contains(decor.placement.part) { seen[decor.placement.part, default: 0] += 1 }
+            }
+        }
+
+        #expect(wanted.count == 17 && wanted.isSubset(of: seen.keys))
+    }
+
     @Test func theLiftHasADoorAtEveryStop() throws {
         var game = Game(world: World(seed: 7))
         let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!
@@ -119,8 +176,8 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         func drawn(_ set: SceneName) -> Set<String> {
             let sheet = all[set]!, picture = scenery.picture(game, view, time: 5, blend: 1)
             #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: 0, repairs: game.progress.repairs)))
-            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map { [$0.page.x * sheet.side, $0.page.y * sheet.side, Float($0.pageNumber)] })
-            return Set(sheet.parts.filter { part in pages.contains { abs($0[0] - part.value.rect[0]) < 0.1 && abs($0[1] - part.value.rect[1]) < 0.1 && Int($0[2]) == part.value.page } }.keys)
+            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map(\.page))
+            return Set(sheet.parts.filter { pages.contains($0.value.place) }.keys)
         }
         #expect(drawn(.shrine).isEmpty && drawn(.village).contains("shrine_broken"))
         for layer in Layer.allCases {
@@ -203,6 +260,26 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             #expect(gate.ground.contains { world.isSolid($0.x, $0.y) } && world.isSolid(foot.x, foot.y + 1))
             #expect(gate.tiles.allSatisfy { world.room(at: $0.x, $0.y) == nil })
         }
+    }
+
+    /// The last gate is on every mountain, can be reached from above, and leads down into the hall.
+    @Test(arguments: 1...(ProcessInfo.processInfo.environment["SEEDS"].flatMap(Int.init) ?? 120)) func everyMountainHasTheLastGate(seed: Int) throws {
+        let world = World(seed: UInt64(seed)), hall = Layer.allCases.count * Layer.rows
+        let kept = Set(world.hidden.map(\.cell) + world.vents.map(\.cell))
+        let gate = try #require(Gates(world, nil, taken: kept).gates.first { $0.border == Layer.allCases.count })
+        // Everything that can be got to from the top of the mountain without entering the hall, then from the gate without digging.
+        func reach(from start: Cell, _ canEnter: (Cell) -> Bool) -> Set<Cell> {
+            var seen: Set<Cell> = [], edge = [start]
+            while let cell = edge.popLast() {
+                guard (0..<world.width).contains(cell.x), (0..<world.height).contains(cell.y), canEnter(cell), seen.insert(cell).inserted else { continue }
+                edge += [Cell(cell.x + 1, cell.y), Cell(cell.x - 1, cell.y), Cell(cell.x, cell.y + 1), Cell(cell.x, cell.y - 1)]
+            }
+            return seen
+        }
+        let above = reach(from: Cell(20, 0)) { $0.y < hall && (!world.isSolid($0.x, $0.y) || world[$0.x, $0.y].material.toughness != nil) }
+        #expect(above.contains(gate.foot))
+        let beyond = reach(from: gate.foot) { !world.isSolid($0.x, $0.y) }
+        #expect(beyond.contains { $0.y >= hall }, "no way down")
     }
 
     /// The bowl starts in pieces, ends whole and shining, and every moment between can be drawn.
