@@ -1,0 +1,71 @@
+"""Turns drawings into game parts: cropped PNGs, a line mask, a glow mask, and how each one moves.
+
+Every part has one attachment point (its pivot). Motion is described, not drawn:
+  sway    turns about the pivot: degrees, period
+  bend    pushes the far end sideways by `amount` tiles, more with distance (`power`); `ripple` is how
+          many waves travel along it; axis "x" is for things attached at one side, such as flags
+  bob     moves by x, y tiles; `period_x` if the two differ
+  drift   moves along x at `speed` tiles a second and starts again after `wrap` tiles
+  squash  scales about the pivot between the two values of x and y
+  spin    turns steadily, degrees a second
+  flow    draws moving bands from the part's _flow.png (see wave.py)
+Periods are seconds. Each placed copy has its own phase from 0 to 1. `gust` parts also give way to a
+passing gust or to the player. `parent` parts ride on another part.
+"""
+import json, os, sys
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'styles'))
+import numpy as np
+from PIL import Image
+from draw import *
+UNIT = 1320 / 9.4                                                  # drawing units in a tile
+HOME = 9.6; PX = 168; D = PX / UNIT; PAD = 4
+PAL = dict((k, '#' + v) for k, v in (p.split(':') for p in '''wood:94683f wood2:3a3a48 steel:c2cbc0 straw:cfa964 trousers:55667c trousers2:3b4d68 boot:8a5236 boot2:5e3c36 coat:24517f trim:ecdcb6 collar:ecdcb6 sash:b8492f
+skin:efd3a6 skin2:cfa273 blush:dc9474 white:f4e8c8 hair:1c1c3c lip:ab4030 streak:7d4aa8 streak2:b48ccc glow_paper:e2a24c glow_core:f8df9c rib:a8623a dark:1c2a44
+seal:4b3a3c cream:efe0ba cream2:cdb88e ear:966258 glow_eye:62aec8 nose:b27868 tile:27486e tile2:4f7690 wall:dfcc9e stone:7e9094 stone2:5a7080 noren:27517e leaf:4c6b58 leaf2:7f9468 root:8a6644
+cu1:e0a47a cu2:b86a44 cu3:7c4236 ag1:ece4c8 ag2:a9bab8 ag3:5f7a90 au1:f4dd92 au2:d6a544 au3:98682e am1:cbb4d8 am2:8464ac am3:4c4684 gold:d8a640 gold1:f6e4a4 gold2:a8742c fuji:46698a snow:efe2bf
+sea1:1d3f68 sea2:44708f sea3:93b0b0 foam:efe2bf foam2:a3bab4 cloud:e8d9b2 cloud2:c3c3a8 moon:f3e6c0 red:b8492f red2:8a3a34 pine:2c5450 pine2:4a7464 bark:6a4a40 bark2:4a3840 shade:7a5a3c
+ice1:e6ecd2 ice2:a4cfcc ice3:5a94aa ice4:2a5c80 basalt1:8d8c84 basalt2:5a6472 basalt3:323f58 glow_lava:f0923e glow_hot:fbdc84 crust:463a4c crust2:2c2c44 steam:d6dcc8
+rose1:f0c6a0 rose2:d08e70 rose3:a45c56 rose4:62405c sand1:f0d8a0 sand2:d4ac70 sand3:a27a54 teal:3c8490 teal2:2c5c84 brass:cf9a48 brass1:f0d080 brass2:8a5c34 glow_glass:f2b45c glow_teal:7cc4b8 glow_rose:e07858 glow_blue:5c8cc0
+glow_gold:f0c050 glow_gold1:fdeeb0 palm:5a7f5c palm2:86a06c palm3:35594e bone:e6dab4 bone2:b9ab8a far1:2c5070 far2:3d6684 far3:4a7890 far4:5d8c9e aurora1:8fd0a8 aurora2:6aa8c0 aurora3:9a7cb8 orange:d87c3c'''.split()))
+PARTS, PLACES = {}, {}
+
+def part(name, art, pivot=(0, 0), motion=(), gust=False, period=None, weight=2.6, extra=None, cell=False):
+    """period: the part repeats sideways every that many drawing units and is cropped to one repeat.
+    cell: cropped to exactly one tile with no clear border, so that neighbours meet edge to edge."""
+    PARTS[name] = dict(art=art, pivot=pivot, motion=list(motion), gust=gust, period=period, weight=weight, extra=extra, cell=cell); return name
+def place(scene, name, x, y, depth=1., phase=None, scale=1., flip=False, parent=None, tag=None, repeat=False):
+    """x and y are the pivot's position in tiles, y down from the ground line. Order in the list is back to front.
+
+    Parts with depth below 1 stand at x when the middle of the screen is at HOME, and slide by
+    `depth` times the camera's movement from there."""
+    L = PLACES.setdefault(scene, []); L.append(dict(part=name, x=round(x, 4), y=round(y, 4), depth=depth, phase=round((len(L) * .618) % 1 if phase is None else phase, 3)))
+    for k, v, d in (('scale', scale, 1.), ('flip', flip, False), ('parent', parent, None), ('tag', tag, None), ('repeat', repeat, False)):
+        if v != d: L[-1][k] = v
+def sway(degrees, period): return dict(type='sway', degrees=degrees, period=period)
+def bend(amount, period, power=1.6, ripple=0., axis='y'): return dict(type='bend', amount=amount, period=period, power=power, ripple=ripple, axis=axis)
+def bob(x, y, period, period_x=None): return dict(type='bob', x=x, y=y, period=period, period_x=period_x or period)
+def drift(speed, wrap): return dict(type='drift', speed=speed, wrap=wrap)
+def squash(period, x=(1, 1), y=(1, 1)): return dict(type='squash', period=period, x=list(x), y=list(y))
+def spin(speed): return dict(type='spin', speed=speed)
+
+def _export(job):
+    name, p, out = job; a, (qx, qy), w = p['art'], p['pivot'], p['weight']; R = 2000; s = .2
+    lo = raster(Art().add(a, R * s, R * s, s), (int(2 * R * s),) * 2, PAL); k = raster(Art().add(a, R * s, R * s, s), (int(2 * R * s),) * 2, PAL, 'key', w * 1.4)
+    m = np.argwhere(np.maximum(lo[..., 3], k) > .004); (y0, x0), (y1, x1) = m.min(0) / s - R - 7, m.max(0) / s - R + 12
+    if p['period']: x0 = 0; x1 = p['period']
+    pad = 0 if p['period'] else PAD; W, H = int(round((x1 - x0) * D)) + 2 * pad, int(np.ceil((y1 - y0) * D)) + 2 * PAD; ox, oy = pad - x0 * D, PAD - y0 * D
+    if p['cell']: W = H = PX; ox = oy = PX / 2
+    b = Art().add(a, ox, oy, D); c = raster(b, (W, H), PAL); key = raster(b, (W, H), PAL, 'key', w * D); glow = raster(b, (W, H), PAL, 'glow')
+    q = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype('u1'); files = dict(fill=f'{name}.png', line=f'{name}_line.png'); Image.fromarray(q(c)).save(f'{out}/{name}.png'); Image.fromarray(q(key)).save(f'{out}/{name}_line.png')
+    if glow.max() > .1: files['glow'] = f'{name}_glow.png'; Image.fromarray(q(glow)).save(f'{out}/{name}_glow.png')
+    if p['extra']: files.update(p['extra'](name, out, W, H, ox, oy))
+    r = dict(files=files, size=[round(W / PX, 4), round(H / PX, 4)], pivot=[round((ox + qx * D) / W, 4), round((oy + qy * D) / H, 4)], motion=p['motion'], gust=p['gust'])
+    if p['period']: r['repeats'] = True
+    if p['cell']: r['cell'] = True
+    return name, r
+def export(out, only=()):
+    os.makedirs(out, exist_ok=True); path = f'{out}/parts.json'; jobs = [(n, p, out) for n, p in PARTS.items() if not only or n in only]
+    with ProcessPoolExecutor(4) as ex: done = dict(ex.map(_export, jobs))
+    old = json.load(open(path))['parts'] if only and os.path.exists(path) else {}
+    json.dump(dict(pixels_per_tile=PX, home=HOME, parts={n: done.get(n) or old[n] for n in PARTS}, scenes=PLACES), open(path, 'w'), indent=1)
