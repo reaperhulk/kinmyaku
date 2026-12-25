@@ -60,11 +60,11 @@ public struct StoryMoment: Sendable {
             guard let sheet = sheets[.story], let part = sheet.parts[Self.seal(layer)] else { return }
             let shown = ease(age, 0.5, 0.75) * (1 - ease(age, 2.7, 3.2))
             guard shown > 0 else { return }
-            // Pressed on like a stamp, in the upper part of the picture, the same size on every screen.
+            // Pressed on like a stamp, the same size on every screen.
             let press = 1 + 0.7 * Float(max(0, 1 - (age - 0.5) / 0.18))
-            let middle = SIMD2(view.camera.x, view.camera.y - view.reach.y * 0.56)
+            let middle = view.camera + Self.sealPlace(view.reach * tile, height: part.size.y * Self.sealSize) / tile
             picture.batch(.story, inFront: true) { list in
-                var instance = PartInstance(part, sheet, at: middle, scale: 76 / tile * press, angle: -0.04)
+                var instance = PartInstance(part, sheet, at: middle, scale: Self.sealSize / tile * press, angle: -0.04)
                 instance.opacity = shown
                 list.append(instance)
             }
@@ -75,6 +75,17 @@ public struct StoryMoment: Sendable {
                 Burst(kind: .gold, time: 0.9, middle: place - SIMD2(0, 0.5), half: SIMD2(0.6, 0.3), count: 14, power: 0.5).add(to: &list, sheet, at: age)
             }
         }
+    }
+
+    /// Points for one tile of its drawing.
+    static let sealSize: Float = 76
+
+    /// Upper right, where a print has its seal: under the display, beside the buttons, and never over the player in the middle.
+    /// - Parameters:
+    ///   - half: half of the play area, in points.
+    /// - Returns: the way from the middle of the play area to the middle of the seal, in points.
+    static func sealPlace(_ half: SIMD2<Float>, height: Float) -> SIMD2<Float> {
+        SIMD2(min(half.x - 78, 220), height / 2 + 138 - half.y)
     }
 
     static func seal(_ layer: Layer?) -> String {
