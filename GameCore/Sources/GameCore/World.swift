@@ -92,22 +92,25 @@ public struct World: Codable, Sendable {
     public init(seed: UInt64, width: Int = 40) {
         self.width = width
         self.seed = seed
-        height = Layer.rows * Layer.allCases.count
+        let depth = Layer.rows * Layer.allCases.count
+        height = depth + Self.seamHeight
         tiles = []
         tiles.reserveCapacity(width * height)
         var random = SplitMix64(seed: seed)
 
-        for y in 0..<height {
+        for y in 0..<depth {
             let layer = Layer.at(depth: y)
             let within = Double(y % Layer.rows) / Double(Layer.rows)
             for _ in 0..<width {
                 tiles.append(Self.ground(y: y, layer: layer, within: within, random: &random))
             }
         }
-        carveCaves(&random)
-        placeVeins(&random)
+        tiles += Array(repeating: Tile(.air), count: width * Self.seamHeight)
+        carveCaves(above: depth, &random)
+        placeVeins(above: depth, &random)
+        carveLandings()
         topUpGold(&random)
-        placeBoulders(&random)
+        placeBoulders(above: depth, &random)
         hideFinds(&random)
         placeVents(&random)
     }
@@ -149,9 +152,9 @@ public struct World: Codable, Sendable {
         }
     }
 
-    private mutating func carveCaves(_ random: inout SplitMix64) {
+    private mutating func carveCaves(above depth: Int, _ random: inout SplitMix64) {
         var y = 9
-        while y < height - 6 {
+        while y < depth - 6 {
             let center = 5 + Int(random.unit() * Double(width - 10))
             let radius = 3 + Int(random.unit() * 4)
             for cy in (y - 2)...(y + 2) {
@@ -165,8 +168,8 @@ public struct World: Codable, Sendable {
         }
     }
 
-    private mutating func placeVeins(_ random: inout SplitMix64) {
-        for y in stride(from: 3, to: height - 2, by: 3) {
+    private mutating func placeVeins(above depth: Int, _ random: inout SplitMix64) {
+        for y in stride(from: 3, to: depth - 2, by: 3) {
             for _ in 0..<2 {
                 let ore = Self.pickOre(layer: Layer.at(depth: y), roll: random.unit())
                 var x = Int(random.unit() * Double(width))
@@ -187,8 +190,8 @@ public struct World: Codable, Sendable {
         }
     }
 
-    private mutating func placeBoulders(_ random: inout SplitMix64) {
-        for y in 8..<(height - 1) {
+    private mutating func placeBoulders(above depth: Int, _ random: inout SplitMix64) {
+        for y in 8..<(depth - 1) {
             for x in 0..<width where random.unit() < 0.012 {
                 let canRest = self[x, y + 1].material.toughness != nil
                 if canRest, self[x, y].material.toughness != nil, self[x, y].ore == nil {

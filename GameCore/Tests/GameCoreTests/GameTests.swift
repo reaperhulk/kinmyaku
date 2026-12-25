@@ -244,4 +244,62 @@ private let down = Input(move: Vec2(0, 1))
             #expect(!game.world.isSolid(Int(p.x.rounded(.down)), Int((p.y - 0.44).rounded(.down))))
         }
     }
+
+    @Test func liftGoesOnlyWhereThePlayerHasBeen() {
+        var game = Game(world: World(seed: 3))
+        game.progress.gold = 100
+        let mended = game.make(.lift)
+        #expect(mended && game.liftDestinations.isEmpty)
+        game.player.position = Vec2(2.5, 62)
+        #expect(game.advance(Input()).contains(.reached(.fireAndIce)))
+        #expect(game.liftDestinations == [.village])
+        let up = game.rideLift(to: .village)
+        #expect(up && game.isAtSurface)
+        _ = run(&game, seconds: 1) { _, _ in Input() }
+        #expect(game.isAtSurface && game.liftDestinations == [.fireAndIce])
+        let down = game.rideLift(to: .fireAndIce)
+        let tooFar = game.rideLift(to: .seam)
+        #expect(down && !tooFar)
+        _ = run(&game, seconds: 1) { _, _ in Input() }
+        #expect(game.liftStop == .fireAndIce)
+    }
+
+    @Test(arguments: 1...30) func liftRoomsHaveAWayOut(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        for stop in [LiftStop.fireAndIce, .roseCity] {
+            for x in World.landing {
+                #expect(!world.isSolid(x, stop.row) && !world.isSolid(x, stop.row + 1))
+                #expect(world[x, stop.floor].material == .bedrock)
+            }
+            #expect(world[World.landing.upperBound, stop.row + 1].material.requiredPickaxe == 0)
+        }
+    }
+
+    @Test func seamLeadsHomeAndUnlocksTheLastRepair() {
+        var game = Game(world: World(seed: 5))
+        game.progress.gold = 100
+        for repair in [Repair.workshop, .bathhouse] {
+            let mended = game.make(repair)
+            #expect(mended)
+        }
+        game.player.position = Vec2(20, 182)
+        var events = run(&game, seconds: 2) { _, _ in Input() }
+        #expect(events.contains(.reached(.seam)))
+        events = run(&game, seconds: 8) { g, _ in Input(move: Vec2(g.player.position.x > 2.5 ? -1 : 0, 0)) }
+        #expect(game.liftDestinations == [.village])
+        let home = game.rideLift(to: .village)
+        let early = game.make(.shrine)
+        #expect(home && !early)
+        let lift = game.make(.lift)
+        let last = game.make(.shrine)
+        #expect(lift && last && game.progress.isFinished)
+    }
+
+    @Test func liftNeverArrivesOverAHole() {
+        var world = World(width: 9, height: 20, fill: .soil)
+        for x in 3...5 { world[x, 0] = Tile(.air) }
+        #expect(!world.isSolid(4, 0))
+        let spot = Game(world: world).villageSpot
+        #expect(world.isSolid(Int(spot.x), 0))
+    }
 }

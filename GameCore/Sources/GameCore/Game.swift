@@ -19,6 +19,8 @@ public enum Event: Equatable, Sendable {
     /// Every Elara has been found and Finn's room is now open.
     case nurseryOpened
     case steamLift
+    /// The first time the player gets to a layer or the Seam.
+    case reached(LiftStop)
     case hurt, fainted, lampOut
 }
 
@@ -104,6 +106,7 @@ public struct Game: Codable, Sendable {
         dig(input, dt, &events)
         updateBoulders(dt, &events)
         collectFinds(&events)
+        noticeArrival(&events)
         return events
     }
 
@@ -355,7 +358,7 @@ public struct Game: Codable, Sendable {
         guard player.health <= 0 else { return }
         events.append(.fainted)
         progress.dropOre()
-        player.position = Vec2(Double(world.width) / 2, 0)
+        player.position = villageSpot
         player.velocity = .zero
         rest()
     }

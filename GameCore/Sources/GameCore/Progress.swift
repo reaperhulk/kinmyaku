@@ -33,6 +33,7 @@ public struct Progress: Codable, Sendable, Equatable {
     public private(set) var levels: [Tool: Int] = [:]
     public private(set) var repairs: Set<Repair> = []
     public internal(set) var finds: Set<Find> = []
+    public internal(set) var reached: Set<LiftStop> = [.village]
 
     public init() {}
 
@@ -69,9 +70,19 @@ public struct Progress: Codable, Sendable, Equatable {
         return true
     }
 
+    /// The shrine is the last repair. It needs the rest of the village mended and the Seam found.
+    public func isAvailable(_ repair: Repair) -> Bool {
+        guard !repairs.contains(repair) else { return false }
+        guard repair == .shrine else { return true }
+        return reached.contains(.seam) && repairs.count == Repair.allCases.count - 1
+    }
+
+    /// True once the shrine is mended, which is the end of the story.
+    public var isFinished: Bool { repairs.contains(.shrine) }
+
     @discardableResult
     public mutating func make(_ repair: Repair) -> Bool {
-        guard !repairs.contains(repair), gold >= repair.gold else { return false }
+        guard isAvailable(repair), gold >= repair.gold else { return false }
         gold -= repair.gold
         repairs.insert(repair)
         return true
