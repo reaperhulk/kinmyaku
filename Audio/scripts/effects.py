@@ -194,6 +194,17 @@ def coins(r):
     return echo(out, 0.5, 0.08)[:len(out)]
 
 
+def wide(dur, parts, reverb=2.8, amount=0.30):
+    """Like `tune`, in stereo: each part sits a little to one side. Parts may be stereo already."""
+    dry = np.zeros((2, int(dur * SR)))
+    for k, (at, x, gain) in enumerate(parts):
+        side = 0.35 * np.sin(k * 2.1) if x.ndim == 1 else 0
+        left, right = (x, x) if x.ndim == 1 else x
+        put(dry[0], left, at, gain * (1 - side))
+        put(dry[1], right, at, gain * (1 + side))
+    return np.stack([echo(dry[c], reverb, amount, seed=f"fix{c}")[:dry.shape[1]] for c in range(2)])
+
+
 def repair():
     """Molten gold running into the crack, then the village answering."""
     r = s.rng("repair")
@@ -204,12 +215,65 @@ def repair():
     parts += [(1.1 + 0.13 * k, s.glass(n, 0.6), 0.22) for k, n in enumerate([86, 91, 93, 98])]
     t = seconds(1.0)
     shimmer = band(r.standard_normal(len(t)), 5000, 11000) * np.sin(np.pi * t) ** 2
-    dry = np.zeros((2, int(4.5 * SR)))
-    for k, (at, x, gain) in enumerate(parts + [(0, shimmer, 0.05)]):
-        side = 0.35 * np.sin(k * 2.1)
-        put(dry[0], x, at, gain * (1 - side))
-        put(dry[1], x, at, gain * (1 + side))
-    return np.stack([echo(dry[c], 2.8, 0.30, seed=f"fix{c}")[:dry.shape[1]] for c in range(2)])
+    return wide(4.5, parts + [(0, shimmer, 0.05)])
+
+
+def reached_layer():
+    """A low bowl and two notes. Quiet, because the music changes at the same moment."""
+    return tune(2.4, [(0, s.bowl(62, 0.6, 5), 0.45), (0, s.koto(57, 3, 0.45), 0.35), (0.22, s.koto(69, 3, 0.5), 0.35)], 2.2, 0.3)
+
+
+def reached_seam():
+    """The hall of gold opening out: a deep stroke, then light running up the walls."""
+    parts = [(0, s.drum(58, 0.9, 2.2, 0.3, 0.3, 1.6), 0.8), (0, s.bowl(50, 0.8, 7), 0.45), (0, s.bowl(62, 0.7, 7), 0.4)]
+    parts += [(0.1, s.pad(n, 6.4, seed="hall", attack=2.4, release=2.6), 0.13) for n in (50, 57, 62, 69, 74)]
+    parts += [(0.5 + 0.12 * k, s.koto(n, 3.5, 0.45 + 0.03 * k, seed="hall"), 0.34)
+              for k, n in enumerate([50, 57, 62, 67, 69, 74, 79, 81, 86])]
+    parts += [(1.62, s.bowl(74, 0.8, 5), 0.4), (1.62, s.koto(74, 4, 0.8), 0.35)]
+    parts += [(1.7 + 0.17 * k, s.glass(n, 0.75 - 0.03 * k), 0.24)
+              for k, n in enumerate([86, 81, 91, 93, 86, 98, 93, 91, 98, 86, 93])]
+    return wide(6.8, parts, 3.8)
+
+
+def lift_ride(r):
+    """A wooden cage on a rope: the latch, a turning ratchet, a creak, and a bell on arrival."""
+    latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (chips(r, 0.03, 2, 700, 1600, 0.06), 0.6), (burst(r, 500, 2500, 0.01), 0.6))
+    t = seconds(1.5)
+    creak = np.zeros(len(t))
+    at = 0.0
+    while at < 1.45:  # wood sticks and slips many times a second, slowing toward each end
+        put(creak, s.modal([1, 1.9, 3.1], [1, 0.6, 0.3], [0.03, 0.02, 0.012], 480, 0.05, r, 0.02), at, r.uniform(0.5, 1))
+        at += 1 / (24 + 40 * np.sin(np.pi * at / 1.5))
+    notes = [(0, latch, 0.9), (0.12, s.fade(creak, 0.2, 0.3), 0.14), (1.62, latch, 0.55), (1.66, s.glass(81, 0.7), 0.3)]
+    notes += [(0.2 + 0.155 * k, s.marimba(69 + 5 * (k % 2), 0.5, 0.3, seed=k), 0.35) for k in range(9)]
+    return tune(2.4, notes, 0.8, 0.14)
+
+
+def finale():
+    """The repair sound grown into an ending: the gold runs in, the village tune comes back, and it ends in G major."""
+    run = [50, 57, 62, 63, 67, 69, 70, 74, 75, 79, 81, 86]
+    parts = [(0.08 * k, s.koto(n, 3.5, 0.45 + 0.03 * k, seed="fix"), 0.36) for k, n in enumerate(run)]
+    parts += [(1.05, s.koto(n, 4.5, 0.8, seed="fix"), 0.36) for n in (50, 62, 69, 74)]
+    parts += [(1.05, s.bowl(62, 0.9, 6), 0.45), (1.05, s.drum(62, 0.8, 1.8, decay=1.3), 0.6)]
+    start, beat = 2.7, 0.8
+    end = start + 12 * beat
+    # The opening of the village tune, with the flute joining halfway.
+    tune_notes = [(0, 74), (1, 70), (1.5, 69), (2, 67), (4, 75), (5, 74), (5.5, 70), (6, 79), (8, 75), (9, 74), (9.5, 72), (10, 69), (11, 74)]
+    parts += [(start + b * beat, s.koto(n, 4, 0.8, press=40 if n == 79 else 0, seed="end"), 0.42) for b, n in tune_notes]
+    parts += [(start + b * beat, s.flute(n, held * beat, breath=0.28, seed="end"), 0.13)
+              for b, held, n in [(4, 1.9, 67), (6, 1.9, 70), (8, 1.9, 72), (10, 2.1, 69), (12, 5, 74)]]
+    for b, length, chord in [(0, 4, (43, 55, 62, 70)), (4, 4, (51, 58, 67, 70)), (8, 2, (48, 60, 63, 67)), (10, 2, (50, 57, 62, 66)), (12, 7.4, (43, 55, 59, 62, 67))]:
+        for n in chord:
+            parts.append((start + b * beat - 0.3, s.pad(n, length * beat + 1.2, seed="end", attack=0.9, release=1.4), 0.09))
+        for k, n in enumerate(chord[1:4]):
+            parts.append((start + (b + k * 0.5) * beat, s.koto(n, 3.5, 0.4, seed="low"), 0.26))
+        parts.append((start + b * beat, s.drum(62, 0.5 + b / 40, 1.6, decay=1.1), 0.5))
+    # B natural turns the minor tune warm for the last chord, and the gold rises out of it.
+    parts += [(end + 0.05 * k, s.koto(n, 5, 0.75, seed="end"), 0.36) for k, n in enumerate([43, 55, 62, 67, 71, 74, 79])]
+    parts += [(end, s.bowl(67, 0.9, 7), 0.45), (end, s.bowl(55, 0.8, 7), 0.4)]
+    parts += [(end, s.choir(n, 5.2, seed="end"), 0.10) for n in (55, 59, 62)]
+    parts += [(end + 0.35 + 0.19 * k, s.glass(n, 0.7 - 0.03 * k), 0.20) for k, n in enumerate([79, 83, 86, 91, 95, 98, 95, 103])]
+    return wide(18.6, parts, 3.4)
 
 
 def menu_tap(r):
@@ -336,6 +400,10 @@ _add("fainted", fainted, -6)
 _add("lamp_out", lambda: lamp_out(s.rng("lamp")), -8)
 _add("coins", lambda: coins(s.rng("coins")), -9)
 _add("repair", repair, -4)
+_add("reached_layer", reached_layer, -14)
+_add("reached_seam", reached_seam, -4)
+_add("lift_ride", lambda: lift_ride(s.rng("lift ride")), -10)
+_add("finale", finale, -3)
 _add("menu_tap", lambda: menu_tap(s.rng("menu")), -14)
 _add("steam", lambda: steam(s.rng("steam")), -9)
 _add("steam_loop", steam_loop, -14, True)
@@ -348,6 +416,6 @@ def render(name):
     if not looped:
         # The echoes are cut at the end of the file, so let the last part die away.
         n = x.shape[1]
-        x = np.stack([s.fade(c, 0.0004, min(0.25, n / SR * 0.3)) for c in x])
+        x = np.stack([s.fade(c, 0.0004, max(min(0.25, n / SR * 0.3), n / SR * 0.12)) for c in x])
     x = x - x.mean(1, keepdims=True) if looped else x
     return x / np.abs(x).max() * 10 ** (peak / 20)

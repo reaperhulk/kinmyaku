@@ -6,6 +6,7 @@ All music and effects are calculated by the scripts in `scripts/`. There are no 
     python scripts/build.py                    # everything, about 45 seconds on 4 cores
     python scripts/build.py cat_purr_loop      # only the named sounds
     python scripts/check.py                    # loop joins, levels, event coverage
+    python scripts/pack.py                     # out/app-sounds.zip, AAC music and WAV effects for the app
     python scripts/preview.py                  # out/preview.m4a, a two-minute tour
 
 Output goes to `out/`, which git ignores:
@@ -53,6 +54,8 @@ Load the effects from the WAV files, not the AAC ones. AAC can start tens of mil
 | `found(.elara)`, `found(.stamp)`, `found(.finn)` | `found_elara`, `found_stamp`, `found_finn` |
 | `nurseryOpened` | `nursery_opened`; start it about 2 seconds after `found_elara`, which arrives in the same step |
 | `steamLift` | `steam_lift` |
+| `reached(.fireAndIce)`, `reached(.roseCity)` | `reached_layer` |
+| `reached(.seam)` | `reached_seam` (stereo) |
 | `hurt` | `hurt` |
 | `fainted` | `fainted` |
 | `lampOut` | `lamp_out` |
@@ -62,7 +65,8 @@ Load the effects from the WAV files, not the AAC ones. AAC can start tens of mil
 - Pick a variant at random, but not the same one twice running. A random playback rate from 0.96 to 1.04 adds more variety.
 - `tooHard` repeats every 0.2 seconds while the player keeps pushing. Playing every second one is easier on the ears.
 - `broke` and `collected` arrive together and are meant to overlap. So do `hurt` and `fainted`.
-- Not tied to an event: `coins` (selling), `repair` (stereo), `menu_tap`, `steam` (start it when a vent starts blowing; it fills the 1.2 seconds), `steam_loop` (steady steam, for the bathhouse) and `cat_purr_loop` (Elara). Fade the two loops in and out over about 0.3 seconds.
+- `finale` (stereo) replaces `repair` when the shrine is mended. Fade all music out over about a second as it starts, because its last chord is G major and the loops are not. That chord lands at 12.3 seconds, a good moment for the message to appear. Bring the village back gently after it ends.
+- Not tied to an event: `coins` (selling), `repair` (stereo), `lift_ride` (up or down), `menu_tap`, `steam` (start it when a vent starts blowing; it fills the 1.2 seconds), `steam_loop` (steady steam, for the bathhouse) and `cat_purr_loop` (Elara). Fade the two loops in and out over about 0.3 seconds.
 
 ## Files
 
@@ -127,6 +131,10 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | lamp_out | 1.800 | 86400 | mono |  |  |
 | coins | 1.000 | 48000 | mono |  |  |
 | repair | 4.500 | 216000 | stereo |  |  |
+| reached_layer | 2.400 | 115200 | mono |  |  |
+| reached_seam | 6.800 | 326400 | stereo |  |  |
+| lift_ride | 2.400 | 115200 | mono |  |  |
+| finale | 18.600 | 892800 | stereo |  |  |
 | menu_tap | 0.120 | 5760 | mono |  |  |
 | steam | 1.700 | 81600 | mono |  |  |
 | steam_loop | 6.000 | 288000 | mono | 48000 | 240000 |
