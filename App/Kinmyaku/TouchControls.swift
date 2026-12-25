@@ -16,8 +16,10 @@ struct TouchControls {
 
     private(set) var stick: Stick?
     private var jumpTouch: TouchID?
+    /// A press that the game has not seen yet. A quick tap can begin and end between two frames.
+    private var hasNewJump = false
 
-    var isJumpHeld: Bool { jumpTouch != nil }
+    var isJumpHeld: Bool { jumpTouch != nil || hasNewJump }
 
     /// Length 0 to 1. x is positive to the right, y is positive downwards.
     var vector: SIMD2<Float> {
@@ -32,6 +34,7 @@ struct TouchControls {
     mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout) {
         if jumpTouch == nil, layout.jumpContains(point) {
             jumpTouch = id
+            hasNewJump = true
         } else if stick == nil, layout.stickZone.contains(point) {
             stick = Stick(id: id, base: point, knob: point)
         }
@@ -49,8 +52,12 @@ struct TouchControls {
         if jumpTouch == id { jumpTouch = nil }
     }
 
+    /// Call after the game has run with these controls.
+    mutating func wereRead() { hasNewJump = false }
+
     mutating func releaseAll() {
         stick = nil
         jumpTouch = nil
+        hasNewJump = false
     }
 }

@@ -113,6 +113,7 @@ final class GameView: UIView {
         let stick = controls.vector
         let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld)
         for _ in 0..<steps { session.step(input) }
+        if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         session.frame(elapsed: elapsed)
         lastFrame = link.targetTimestamp
