@@ -29,6 +29,14 @@ if feet.x < 0 {
         if open > best { (best, feet) = (open, SIMD2(Float(x) + 0.5, Float(y + 1))) }
     } }
 }
+if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFirst(6)) : nil {
+    // Only the rules may make a repair, so change the saved game instead.
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    var progress = saved["progress"] as! [String: Any]
+    progress["repairs"] = Repair.allCases.prefix(count).map(\.rawValue)
+    saved["progress"] = progress
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
 if words.last == "dig" {
     // Dig down and to the side from the village, then show the moment as it is.
     for step in 0..<(120 * 7) {

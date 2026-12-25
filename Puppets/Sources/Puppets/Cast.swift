@@ -13,8 +13,8 @@ public struct Cast: Sendable {
     /// Where feet came down since the last update, in tiles.
     public private(set) var footfalls: [SIMD2<Double>] = []
 
-    /// Where she sits in the village, between the inn and the lift.
-    static let porch = Vec2(18.4, 0)
+    /// Where she sits in the village, outside the bathhouse.
+    static let porch = Vec2(19.2, 0)
 
     private var elaras: [Layer: Elara] = [:]
     private var villageElara: Elara?

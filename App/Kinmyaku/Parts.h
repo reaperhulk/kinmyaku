@@ -124,12 +124,18 @@ struct FigureVertex {
 constant uint firstGlowingInk = 64;
 constant float figureLine = 0.0115;
 
-static inline float2 figurePlace(constant FigureVertex &corner) { return corner.position + corner.offset * figureLine; }
+/// A figure is drawn twice: first with thick paper-coloured lines, for a rim of bare paper that sets it
+/// apart from what is behind, and then as itself.
+constant float rimLine = 0.036;
+
+static inline float2 figurePlace(constant FigureVertex &corner, bool isRim) {
+    return corner.position + corner.offset * (isRim ? rimLine : figureLine);
+}
 
 /// People keep more of their own colour in the dark than scenery does, so that they never get lost.
-static inline float3 figureColour(uint ink, constant float4 *inks, float2 p, float4 light) {
-    float3 colour = inks[ink].xyz;
-    if (ink >= firstGlowingInk) return colour;
+static inline float3 figureColour(uint ink, constant float4 *inks, float2 p, float4 light, bool isRim) {
+    float3 colour = isRim ? paper : inks[ink].xyz;
+    if (!isRim && ink >= firstGlowingInk) return colour;
     float level = max(light.x, 1 - smoothstep(-0.2, 0.8, p.y));
-    return colour * mix(float3(1, 1, 1), spriteTint(level, 1), 0.7);
+    return colour * mix(float3(1, 1, 1), spriteTint(level, 1), isRim ? 0.95 : 0.7);
 }

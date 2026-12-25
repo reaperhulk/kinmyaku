@@ -91,12 +91,15 @@ public struct Placement: Sendable, Decodable {
     public var parent: String?
     public var tag: String?
     public var `repeat` = false
+    /// Shown only while this part of the village is broken, or only once it is `mended`.
+    public var repair: Repair?
+    public var mended = false
 
     public init(_ part: String, x: Float, y: Float, phase: Float = 0, scale: Float = 1, flip: Bool = false) {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
     }
 
-    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat` }
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: Keys.self)
@@ -110,6 +113,8 @@ public struct Placement: Sendable, Decodable {
         parent = try box.decodeIfPresent(String.self, forKey: .parent)
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
+        repair = try box.decodeIfPresent(Repair.self, forKey: .repair)
+        mended = try box.decodeIfPresent(Bool.self, forKey: .mended) ?? false
     }
 }
 

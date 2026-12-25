@@ -30,27 +30,49 @@ public struct Scenery: Sendable {
         }
     }
 
-    /// Column where the village scene begins.
-    public static let villageLeft: Float = 8
-
     public private(set) var effects = Effects()
     private let sheets: [SceneName: PartSheet]
     private let common: PartSheet
     private let villageBack, villageFront: Stage
+    private let buildings: [Repair: [Building]]
+    /// Seconds since each repair that was made a moment ago.
+    private var mending: [Repair: Float] = [:]
     private var dressing: Dressing
     private var breeze = Breeze()
 
+    private struct Building: Sendable { let middle, half: SIMD2<Float> }
+    private static let mendingTime: Float = 2.4
+
     public init(_ world: World, sheets: [SceneName: PartSheet]) {
-        guard let common = sheets[.common], let village = sheets[.village], let places = village.scenes["village"] else {
+        guard let common = sheets[.common], let village = sheets[.village], let places = village.scenes["street"] else {
             fatalError("The common parts and the village are always needed")
         }
         self.sheets = sheets
         self.common = common
-        let offset = SIMD2<Float>(Self.villageLeft, 0)
         func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
-        villageBack = Stage(village, places.filter { !isNear($0) }, offset: offset)
-        villageFront = Stage(village, places.filter(isNear), offset: offset)
+        let (back, front) = (places.filter { !isNear($0) }, places.filter(isNear))
+        villageBack = Stage(village, back, groups: back.map(Self.group))
+        villageFront = Stage(village, front, groups: front.map(Self.group))
+        var buildings: [Repair: [Building]] = [:]
+        for place in places where place.mended && place.part.hasSuffix("_mended") {
+            guard let repair = place.repair, let part = village.parts[place.part] else { continue }
+            let half = part.size * place.scale / 2
+            buildings[repair, default: []].append(Building(middle: SIMD2(place.x, place.y - half.y), half: half))
+        }
+        self.buildings = buildings
         dressing = Dressing(world, sheets)
+    }
+
+    /// 0 for what always stands there, and otherwise a number for each repair, broken and mended.
+    private static func group(_ placement: Placement) -> Int {
+        guard let repair = placement.repair, let index = Repair.allCases.firstIndex(of: repair) else { return 0 }
+        return index * 2 + (placement.mended ? 2 : 1)
+    }
+
+    /// Call when a repair is made. Light and gold burst from the building while it changes.
+    public mutating func mend(_ repair: Repair) {
+        mending[repair] = 0
+        for building in buildings[repair] ?? [] { effects.mended(at: building.middle, half: building.half) }
     }
 
     public mutating func handle(_ event: Event, player: SIMD2<Float>, time: Double) {
@@ -64,6 +86,7 @@ public struct Scenery: Sendable {
     public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
+        for (repair, age) in mending { mending[repair] = age + elapsed < Self.mendingTime ? age + elapsed : nil }
     }
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
@@ -89,8 +112,18 @@ public struct Scenery: Sendable {
         }
         let hasSky = view.camera.y - view.reach.y < 0
 
+        let groups = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
+
         for room in rooms { addDistance(room, view, t, to: &picture) }
-        if hasSky { picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze) } }
+        if hasSky {
+            picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) }
+            for (repair, age) in mending {
+                let strength = 1.6 * min(1, age * 8) * (1 - age / Self.mendingTime)
+                for building in buildings[repair] ?? [] {
+                    picture.glows.append(Glow(place: building.middle, radius: building.half.x + 3, strength: strength))
+                }
+            }
+        }
         for room in rooms {
             let style = CaveStyle.of(room.layer)!
             let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
@@ -118,7 +151,7 @@ public struct Scenery: Sendable {
                 addFlying(style, room, game.world, view, t, to: &list)
             }
         }
-        if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze) } }
+        if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) } }
         picture.batch(.common, inFront: true) { list in
             for room in rooms { addDrips(room, game.world, view, t, to: &list) }
             addGlints(game, view, t, to: &list)

@@ -1,5 +1,5 @@
 import Foundation
-import GameCore
+@testable import GameCore
 import Testing
 @testable import Scenery
 
@@ -56,6 +56,32 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
                 for (a, b) in zip(spans, spans.dropFirst()) { #expect(abs(a.1 - b.0) < 0.001) }
             }
         }
+    }
+
+    /// The street must show each repair in one state and never both.
+    @Test func everyRepairIsSeenBrokenAndMended() throws {
+        let street = try #require(try sheet(.village).scenes["street"]), all = try sheets()
+        for repair in Repair.allCases {
+            for mended in [false, true] { #expect(street.contains { $0.repair == repair && $0.mended == mended }, "\(repair) \(mended)") }
+        }
+        var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: all)
+        let view = View(camera: SIMD2(20, -2), reach: SIMD2(22, 8))
+        func count(_ game: Game) -> Int { scenery.picture(game, view, time: 5, blend: 1).batches.filter { $0.set == .village }.map(\.range.count).reduce(0, +) }
+        let broken = count(game), always = street.filter { $0.repair == nil }.count
+        #expect(broken > always / 2)
+        for repair in Repair.allCases {
+            let before = count(game)
+            game.progress.repairs.insert(repair)
+            let change = street.filter { $0.repair == repair }.map { $0.mended ? 1 : -1 }.reduce(0, +)
+            #expect(count(game) == before + change, "\(repair)")
+        }
+        // Making a repair lights it up for a moment.
+        #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty)
+        scenery.mend(.bathhouse)
+        scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.2)
+        #expect(!scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && !scenery.effects.particles.isEmpty)
+        for _ in 0..<300 { scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.01) }
+        #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
     }
 
     private func sheets() throws -> [SceneName: PartSheet] {

@@ -69,8 +69,8 @@ int main(int argc, char **argv) {
     // Each strip of a part is two triangles, filled where a pixel's middle is inside.
     vector<float> clean(size_t(W) * H);
     auto drawFigures = [&] {
-        for (auto &g : figures) for (size_t i = 0; i + 2 < g.order.size(); i += 3) {
-            float2 p[3]; for (int k = 0; k < 3; k++) p[k] = (figurePlace(g.corners[g.order[i + k]]) - u.origin) * tilePixels;
+        for (auto &g : figures) for (bool rim : {true, false}) for (size_t i = 0; i + 2 < g.order.size(); i += 3) {
+            float2 p[3]; for (int k = 0; k < 3; k++) p[k] = (figurePlace(g.corners[g.order[i + k]], rim) - u.origin) * tilePixels;
             uint ink = g.corners[g.order[i]].ink; float2 e = p[1] - p[0], h = p[2] - p[0]; float area = e.x * h.y - e.y * h.x; if (abs(area) < 1e-5f) continue;
             int x0 = std::max(0, int(std::min({p[0].x, p[1].x, p[2].x}))), x1 = std::min(W - 1, int(std::max({p[0].x, p[1].x, p[2].x})));
             int y0 = std::max(0, int(std::min({p[0].y, p[1].y, p[2].y}))), y1 = std::min(H - 1, int(std::max({p[0].y, p[1].y, p[2].y})));
@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
                 for (int n = 0; n < 16; n++) { float2 d = float2(x + (n % 4 + .5f) / 4, y + (n / 4 + .5f) / 4) - p[0]; float s = (d.x * h.y - d.y * h.x) / area, t = (e.x * d.y - e.y * d.x) / area; inside += s >= 0 && t >= 0 && s + t <= 1; }
                 if (!inside) continue;
                 float2 pixel(x + .5f, y + .5f); size_t at = size_t(y) * W + x; float a = g.opacity * inside / 16;
-                image[at] = mix(image[at], figureColour(ink, figureInks.data(), u.origin + pixel * u.pixel, lightAt(pixel)), a); clean[at] = mix(clean[at], .75f, a);
+                image[at] = mix(image[at], figureColour(ink, figureInks.data(), u.origin + pixel * u.pixel, lightAt(pixel), rim), a); clean[at] = mix(clean[at], .75f, a);
             }
         }
     };

@@ -230,10 +230,14 @@ final class Renderer {
                 var firstCorner = 0, firstIndex = 0
                 for figure in frame.figures {
                     encoder.setBlendColor(red: 0, green: 0, blue: 0, alpha: figure.opacity)
-                    encoder.drawIndexedPrimitives(
-                        type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint32, indexBuffer: order,
-                        indexBufferOffset: firstIndex * MemoryLayout<UInt32>.stride, instanceCount: 1,
-                        baseVertex: firstCorner, baseInstance: 0)
+                    for var isRim in [true, false] {
+                        encoder.setVertexBytes(&isRim, length: 1, index: 2)
+                        encoder.setFragmentBytes(&isRim, length: 1, index: 3)
+                        encoder.drawIndexedPrimitives(
+                            type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint32, indexBuffer: order,
+                            indexBufferOffset: firstIndex * MemoryLayout<UInt32>.stride, instanceCount: 1,
+                            baseVertex: firstCorner, baseInstance: 0)
+                    }
                     firstCorner += figure.mesh.vertices.count
                     firstIndex += figure.mesh.indices.count
                 }

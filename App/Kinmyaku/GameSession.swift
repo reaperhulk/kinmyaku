@@ -255,6 +255,7 @@ final class GameSession {
     func make(_ repair: Repair) {
         guard game.make(repair) else { return }
         cast.cheer()
+        scenery.mend(repair)
         changedInVillage()
         if repair == .shrine { playEnding() } else { sound?.play("repair") }
     }

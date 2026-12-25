@@ -54,6 +54,18 @@ public struct Effects: Sendable {
 
     mutating func footfall(at place: SIMD2<Float>) { puff(at: place, spread: 0.04, size: 0.10, rise: 0.12) }
 
+    /// Dust from the work, and gold that rises like sparks.
+    mutating func mended(at middle: SIMD2<Float>, half: SIMD2<Float>) {
+        for _ in 0..<(half.x > 1 ? 9 : 2) {
+            puff(at: middle + SIMD2(any(-half.x...half.x), half.y - 0.1), spread: 0.1, size: 0.6, rise: 0.5)
+        }
+        for _ in 0..<(half.x > 1 ? 22 : 4) {
+            add(Particle(part: any(0...1) < 0.7 ? "glint" : "piece_gold", place: middle + SIMD2(any(-half.x...half.x), any(-half.y...half.y)),
+                         speed: SIMD2(any(-0.5...0.5), any(-2.2...(-0.6))), angle: any(-3...3), spin: any(-2...2), scale: any(0.25...0.6),
+                         drag: 0.8, life: any(0.9...2.2)))
+        }
+    }
+
     static func piece(_ ore: Ore) -> String? {
         switch ore {
         case .copper: "piece_copper"
