@@ -74,14 +74,13 @@ final class SoundPlayer {
         Bundle.main.url(forResource: name, withExtension: type, subdirectory: Self.folder)
     }
 
-    /// Heard now and then, so they are read when they are first played. Together they would take 60 MB.
-    private static let rare = ["repair_", "charm_", "villager_", "creature_", "music_", "finale", "firework", "found_elara_", "finn_", "quake",
-                               "bowl_", "spark_", "scroll_", "book_", "shop_"]
+    /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 180 MB.
+    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "too_hard_", "menu_"] + Ambience.allCases.map(\.rawValue)
 
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
         if urls.isEmpty { log.error("No sound files in the app") }
-        load(urls.filter { url in !Self.rare.contains { url.lastPathComponent.hasPrefix($0) } })
+        load(urls.filter { url in Self.common.contains { url.lastPathComponent.hasPrefix($0) } })
     }
 
     private func load(_ urls: [URL]) {
