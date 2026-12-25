@@ -1,0 +1,172 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "low_kelp": {
+   "files": {
+    "fill": "low_kelp.png",
+    "line": "low_kelp_line.png"
+   },
+   "size": [
+    2.5357,
+    2.8214
+   ],
+   "pivot": [
+    0.4784,
+    0.9221
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.24,
+     "period": 5.3,
+     "power": 1.5,
+     "ripple": 0.5,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "low_coral": {
+   "files": {
+    "fill": "low_coral.png",
+    "line": "low_coral_line.png"
+   },
+   "size": [
+    3.2798,
+    1.75
+   ],
+   "pivot": [
+    0.4893,
+    0.8559
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "low_columns": {
+   "files": {
+    "fill": "low_columns.png",
+    "line": "low_columns_line.png"
+   },
+   "size": [
+    2.7083,
+    1.4345
+   ],
+   "pivot": [
+    0.5005,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "high_net": {
+   "files": {
+    "fill": "high_net.png",
+    "line": "high_net_line.png"
+   },
+   "size": [
+    2.5714,
+    1.6429
+   ],
+   "pivot": [
+    0.4994,
+    0.1532
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 5.1,
+     "power": 1.4,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "high_stalactites": {
+   "files": {
+    "fill": "high_stalactites.png",
+    "line": "high_stalactites_line.png"
+   },
+   "size": [
+    3.4226,
+    1.6786
+   ],
+   "pivot": [
+    0.5001,
+    0.1712
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "side_weed": {
+   "files": {
+    "fill": "side_weed.png",
+    "line": "side_weed_line.png"
+   },
+   "size": [
+    2.25,
+    2.0714
+   ],
+   "pivot": [
+    0.0327,
+    0.4825
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.6,
+     "period": 5.9
+    }
+   ],
+   "gust": true
+  }
+ },
+ "scenes": {
+  "front_edge_of_the_sea": [
+   {
+    "part": "low_kelp",
+    "x": 3.0,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.0
+   },
+   {
+    "part": "low_coral",
+    "x": 7.6,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.618
+   },
+   {
+    "part": "low_columns",
+    "x": 12.2,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.236
+   },
+   {
+    "part": "high_net",
+    "x": 16.8,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.854
+   },
+   {
+    "part": "high_stalactites",
+    "x": 21.4,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.472
+   },
+   {
+    "part": "side_weed",
+    "x": 26.0,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.09
+   }
+  ]
+ }
+}
