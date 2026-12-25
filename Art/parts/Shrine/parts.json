@@ -1,0 +1,622 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "shrine_stage_1": {
+   "files": {
+    "fill": "shrine_stage_1.png",
+    "line": "shrine_stage_1_line.png",
+    "glow": "shrine_stage_1_glow.png"
+   },
+   "size": [
+    3.1726,
+    2.8929
+   ],
+   "pivot": [
+    0.5058,
+    0.9363
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "shrine_stage_2": {
+   "files": {
+    "fill": "shrine_stage_2.png",
+    "line": "shrine_stage_2_line.png",
+    "glow": "shrine_stage_2_glow.png"
+   },
+   "size": [
+    3.1726,
+    2.8929
+   ],
+   "pivot": [
+    0.5058,
+    0.9363
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "shrine_stage_3": {
+   "files": {
+    "fill": "shrine_stage_3.png",
+    "line": "shrine_stage_3_line.png",
+    "glow": "shrine_stage_3_glow.png"
+   },
+   "size": [
+    3.1726,
+    2.8929
+   ],
+   "pivot": [
+    0.5058,
+    0.9363
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "shrine_stage_4": {
+   "files": {
+    "fill": "shrine_stage_4.png",
+    "line": "shrine_stage_4_line.png",
+    "glow": "shrine_stage_4_glow.png"
+   },
+   "size": [
+    3.1369,
+    2.8929
+   ],
+   "pivot": [
+    0.5002,
+    0.9363
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "shrine_stage_5": {
+   "files": {
+    "fill": "shrine_stage_5.png",
+    "line": "shrine_stage_5_line.png",
+    "glow": "shrine_stage_5_glow.png"
+   },
+   "size": [
+    3.1369,
+    2.8929
+   ],
+   "pivot": [
+    0.5002,
+    0.9363
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "shrine_bell": {
+   "files": {
+    "fill": "shrine_bell.png",
+    "line": "shrine_bell_line.png"
+   },
+   "size": [
+    0.5774,
+    0.6488
+   ],
+   "pivot": [
+    0.4976,
+    0.2782
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 3.4,
+     "period": 2.9
+    }
+   ],
+   "gust": true
+  },
+  "shrine_bell_rope": {
+   "files": {
+    "fill": "shrine_bell_rope.png",
+    "line": "shrine_bell_rope_line.png"
+   },
+   "size": [
+    0.4345,
+    1.256
+   ],
+   "pivot": [
+    0.4973,
+    0.1153
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 2.9,
+     "power": 1.2,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "offering_box": {
+   "files": {
+    "fill": "offering_box.png",
+    "line": "offering_box_line.png"
+   },
+   "size": [
+    1.1429,
+    0.6845
+   ],
+   "pivot": [
+    0.5006,
+    0.7318
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gift_barrels": {
+   "files": {
+    "fill": "gift_barrels.png",
+    "line": "gift_barrels_line.png"
+   },
+   "size": [
+    1.4286,
+    1.3274
+   ],
+   "pivot": [
+    0.5002,
+    0.8602
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mirror_cakes": {
+   "files": {
+    "fill": "mirror_cakes.png",
+    "line": "mirror_cakes_line.png"
+   },
+   "size": [
+    0.9286,
+    1.006
+   ],
+   "pivot": [
+    0.5011,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "plum_vase": {
+   "files": {
+    "fill": "plum_vase.png",
+    "line": "plum_vase_line.png"
+   },
+   "size": [
+    0.7857,
+    1.256
+   ],
+   "pivot": [
+    0.5016,
+    0.8524
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 0.7,
+     "period": 5.1
+    }
+   ],
+   "gust": true
+  },
+  "gift_lantern": {
+   "files": {
+    "fill": "gift_lantern.png",
+    "line": "gift_lantern_line.png",
+    "glow": "gift_lantern_glow.png"
+   },
+   "size": [
+    0.6429,
+    1.4702
+   ],
+   "pivot": [
+    0.5023,
+    0.8735
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "flower_garland": {
+   "files": {
+    "fill": "flower_garland.png",
+    "line": "flower_garland_line.png"
+   },
+   "size": [
+    2.5,
+    0.6488
+   ],
+   "pivot": [
+    0.4995,
+    0.2782
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.7,
+     "power": 1.2,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "paper_wishes": {
+   "files": {
+    "fill": "paper_wishes.png",
+    "line": "paper_wishes_line.png"
+   },
+   "size": [
+    1.4286,
+    0.8631
+   ],
+   "pivot": [
+    0.5002,
+    0.7867
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "blessing_rays": {
+   "files": {
+    "fill": "blessing_rays.png",
+    "line": "blessing_rays_line.png",
+    "glow": "blessing_rays_glow.png"
+   },
+   "size": [
+    4.8452,
+    4.8512
+   ],
+   "pivot": [
+    0.5002,
+    0.4996
+   ],
+   "motion": [
+    {
+     "type": "spin",
+     "speed": 3.2
+    }
+   ],
+   "gust": false
+  },
+  "blessing_halo": {
+   "files": {
+    "fill": "blessing_halo.png",
+    "line": "blessing_halo_line.png",
+    "glow": "blessing_halo_glow.png"
+   },
+   "size": [
+    3.3512,
+    3.3571
+   ],
+   "pivot": [
+    0.5001,
+    0.4992
+   ],
+   "motion": [
+    {
+     "type": "spin",
+     "speed": -2.1
+    },
+    {
+     "type": "squash",
+     "period": 6.1,
+     "x": [
+      0.98,
+      1.02
+     ],
+     "y": [
+      0.98,
+      1.02
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "blessing_wisp_1": {
+   "files": {
+    "fill": "blessing_wisp_1.png",
+    "line": "blessing_wisp_1_line.png",
+    "glow": "blessing_wisp_1_glow.png"
+   },
+   "size": [
+    0.2917,
+    0.8274
+   ],
+   "pivot": [
+    0.4967,
+    0.9067
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.16,
+     "period": 3.1,
+     "power": 1.1,
+     "ripple": 0.8,
+     "axis": "y"
+    },
+    {
+     "type": "bob",
+     "x": 0.05,
+     "y": 0.22,
+     "period": 3.9,
+     "period_x": 3.9
+    }
+   ],
+   "gust": false
+  },
+  "blessing_wisp_2": {
+   "files": {
+    "fill": "blessing_wisp_2.png",
+    "line": "blessing_wisp_2_line.png",
+    "glow": "blessing_wisp_2_glow.png"
+   },
+   "size": [
+    0.3274,
+    1.1131
+   ],
+   "pivot": [
+    0.4425,
+    0.9299
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.16,
+     "period": 4.1,
+     "power": 1.1,
+     "ripple": 0.8,
+     "axis": "y"
+    },
+    {
+     "type": "bob",
+     "x": 0.05,
+     "y": 0.22,
+     "period": 4.9,
+     "period_x": 4.9
+    }
+   ],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "shrine_1": [
+   {
+    "part": "shrine_stage_1",
+    "x": 10,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.95,
+    "tag": "shrine"
+   }
+  ],
+  "shrine_2": [
+   {
+    "part": "shrine_stage_2",
+    "x": 10,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.95,
+    "tag": "shrine"
+   }
+  ],
+  "shrine_3": [
+   {
+    "part": "shrine_stage_3",
+    "x": 10,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.95,
+    "tag": "shrine"
+   }
+  ],
+  "shrine_4": [
+   {
+    "part": "shrine_stage_4",
+    "x": 10,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.95,
+    "tag": "shrine"
+   }
+  ],
+  "shrine_5": [
+   {
+    "part": "shrine_stage_5",
+    "x": 10,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.95,
+    "tag": "shrine"
+   }
+  ],
+  "gifts": [
+   {
+    "part": "offering_box",
+    "x": 10,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.62,
+    "stage": 1
+   },
+   {
+    "part": "shrine_bell",
+    "x": 10,
+    "y": -1.13,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 0.56,
+    "tag": "bell",
+    "stage": 1
+   },
+   {
+    "part": "shrine_bell_rope",
+    "x": 10,
+    "y": -0.975,
+    "depth": 1.0,
+    "phase": 0.236,
+    "scale": 0.4,
+    "parent": "bell",
+    "stage": 1
+   },
+   {
+    "part": "plum_vase",
+    "x": 9.14,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.62,
+    "stage": 2
+   },
+   {
+    "part": "mirror_cakes",
+    "x": 10.84,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.472,
+    "scale": 0.56,
+    "stage": 3
+   },
+   {
+    "part": "gift_barrels",
+    "x": 8.48,
+    "y": 0.03,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.6,
+    "stage": 4
+   },
+   {
+    "part": "flower_garland",
+    "x": 10,
+    "y": -1.22,
+    "depth": 1.0,
+    "phase": 0.708,
+    "scale": 0.72,
+    "stage": 5
+   },
+   {
+    "part": "gift_lantern",
+    "x": 8.82,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.326,
+    "scale": 0.7,
+    "stage": 5
+   },
+   {
+    "part": "gift_lantern",
+    "x": 11.18,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.7,
+    "flip": true,
+    "stage": 5
+   },
+   {
+    "part": "paper_wishes",
+    "x": 11.66,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.562,
+    "scale": 0.56,
+    "stage": 6
+   }
+  ],
+  "blessing": [
+   {
+    "part": "blessing_rays",
+    "x": 10,
+    "y": -1.5,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.9
+   },
+   {
+    "part": "blessing_halo",
+    "x": 10,
+    "y": -1.5,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 1.02
+   },
+   {
+    "part": "blessing_wisp_1",
+    "x": 8.5,
+    "y": -0.5,
+    "depth": 1.0,
+    "phase": 0.236,
+    "scale": 0.6
+   },
+   {
+    "part": "blessing_wisp_2",
+    "x": 8.93,
+    "y": -1.25,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.7
+   },
+   {
+    "part": "blessing_wisp_1",
+    "x": 9.36,
+    "y": -1.0,
+    "depth": 1.0,
+    "phase": 0.472,
+    "scale": 0.8
+   },
+   {
+    "part": "blessing_wisp_2",
+    "x": 9.79,
+    "y": -0.75,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.6
+   },
+   {
+    "part": "blessing_wisp_1",
+    "x": 10.22,
+    "y": -0.5,
+    "depth": 1.0,
+    "phase": 0.708,
+    "scale": 0.7
+   },
+   {
+    "part": "blessing_wisp_2",
+    "x": 10.65,
+    "y": -1.25,
+    "depth": 1.0,
+    "phase": 0.326,
+    "scale": 0.8
+   },
+   {
+    "part": "blessing_wisp_1",
+    "x": 11.08,
+    "y": -1.0,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.6
+   },
+   {
+    "part": "blessing_wisp_2",
+    "x": 11.51,
+    "y": -0.75,
+    "depth": 1.0,
+    "phase": 0.562,
+    "scale": 0.7
+   }
+  ]
+ }
+}
