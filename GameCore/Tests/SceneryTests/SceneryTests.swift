@@ -19,12 +19,12 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         for row in samples {
             let placement = placements[Int(row[0])]
             let family = placements.filter { $0.tag != nil && $0.tag == placement.parent } + [placement]
-            let bendsAndSways = placement.part.hasPrefix("carp") || placement.part == "paper_streamer"
+            let bendsAndTurns = ["carp", "paper_streamer", "smoke"].contains { placement.part.hasPrefix($0) }
             var list: [PartInstance] = []
             Stage(village, family).add(to: &list, view, time: row[1], breeze: nil)
             let gap = try #require(list.last).place(SIMD2(row[4], row[5])) - SIMD2(row[2], row[3])
-            // Bending and swaying are applied in the other order here, which moves these slightly.
-            #expect((gap * gap).sum().squareRoot() < (bendsAndSways ? 0.05 : 0.01),
+            // Bending comes before swaying or stretching there and after it here, which moves these slightly.
+            #expect((gap * gap).sum().squareRoot() < (bendsAndTurns ? 0.05 : 0.01),
                     "\(placement.part) at \(row[1]) is off by \(gap)")
         }
     }
