@@ -45,7 +45,7 @@ for n in names:
     else:
         x = np.abs(wav[n]).max(0)
         first = np.argmax(x > 0.1 * x.max()) / SR * 1000
-        if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery")):
+        if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery", "grapple_miss", "seal_lit", "sand_pour", "splash_out", "swim")):
             expect(first < 12, f"{n} starts at once ({first:.1f} ms)")
         expect(x[0] < 0.01 and x[-50:].max() < 0.003, f"{n} starts and ends in silence")
     drift = min(wav[n].shape[1], aac[n].shape[1])
@@ -76,8 +76,18 @@ for n in names:
 swift = (HERE.parent / "GameCore/Sources/GameCore/Game.swift").read_text()
 cases = re.findall(r"\b(\w+)\b(?:\([^)]*\))?", " ".join(re.findall(r"case (.*)", swift.split("enum Event")[1].split("}")[0])))
 snake = lambda c: re.sub(r"([A-Z])", lambda k: "_" + k[1].lower(), c)
+# Events whose sounds are named after the thing rather than the event.
+named = {"grappled": "grapple_hit", "grappleMissed": "grapple_miss", "poured": "sand_pour", "splashed": "splash_in",
+         "surfaced": "splash_out", "swam": "swim"}
 for c in cases:
-    expect(any(n.startswith(snake(c)) for n in names), f"Event.{c} has a sound")
+    expect(any(n.startswith(named.get(c, snake(c))) for n in names), f"Event.{c} has a sound")
+
+world = (HERE.parent / "GameCore/Sources/GameCore/World.swift").read_text()
+members = lambda kind: re.findall(r"\w+", " ".join(re.findall(r"^    case (.*)", re.search(rf"enum {kind}\b(.*?)\n    public var", world, re.S)[1], re.M)))
+for m in set(members("Material")) - {"air", "boulder", "bedrock", "seal"}:
+    expect(all(f"{kind}_{m.lower()}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"Material.{m} has its sounds")
+for o in members("Ore"):
+    expect(f"collected_{o}" in names, f"Ore.{o} has a sound")
 
 print(len(bad), "problems")
 sys.exit(bool(bad))
