@@ -255,7 +255,7 @@ extension Miner {
             var out = Pose(hips: Point(0, 30 * dip - 4 - 6 * bob), lean: -0.03, bend: -0.06, head: -0.16)
             out.near = .init(42, 0, 12 + 12 * bob)
             out.far = .init(4, 0, 14 + 12 * bob)
-            out.hand = Point(44 + 4 * sin(t * 6), -402 + 40 * dip - 6 * bob)
+            out.hand = Point(80 + 5 * sin(t * 6), -404 + 40 * dip - 6 * bob)
             out.lampHand = Point(70, -270)
             return pose.mixed(out, hold(0.18, 0.3))
         case .kneel:
