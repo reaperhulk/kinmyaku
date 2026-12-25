@@ -48,6 +48,7 @@ def main(out, width=1320, height=2868, time=0.):
         data += struct.pack("36f", *inks, bool(m["second"]), m["glow"], m["tiles"], 0)
     for path in [WORLD / "noise.png"] + [WORLD / f"Ground/{n}.png" for n in NAMES]:
         im = Image.open(path).convert("RGBA")
+        if path.name == "noise.png": im.putalpha(Image.open(WORLD / "grain.png").convert("L"))
         data += struct.pack("2i", *im.size) + im.tobytes()
     with tempfile.TemporaryDirectory() as t:
         Path(t, "in").write_bytes(data)

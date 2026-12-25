@@ -1,6 +1,7 @@
-"""Makes Assets/World/noise.png, the tiling noise that bends edges, moves light cuts and wears the print.
+"""Makes Assets/World/noise.png and grain.png, the tiling noise that bends edges, moves light cuts and wears the print.
 
-Red and green: smooth. Blue: smooth with finer detail. Alpha: grains a few pixels wide.
+Red and green: smooth. Blue: smooth with finer detail. The shaders see the grain, a few
+pixels wide, as alpha. It has its own file because iOS multiplies colours by alpha when it opens a PNG.
 """
 from pathlib import Path
 import numpy as np
@@ -18,4 +19,6 @@ def band(low, high, slope=0.):
     return (v.clip(0, 1) * 255).astype(np.uint8)
 
 out = np.dstack([band(2, 9, .5), band(2, 9, .5), band(2, 60, 1.6), band(50, 150)])
-Image.fromarray(out).save(Path(__file__).resolve().parents[2] / "Assets/World/noise.png")
+world = Path(__file__).resolve().parents[2] / "Assets/World"
+Image.fromarray(out[..., :3]).save(world / "noise.png")
+Image.fromarray(np.dstack([out[..., 3]] * 3)).save(world / "grain.png")
