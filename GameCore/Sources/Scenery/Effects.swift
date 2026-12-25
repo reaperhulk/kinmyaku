@@ -167,7 +167,7 @@ public struct Effects: Sendable {
 }
 
 extension PartInstance {
-    init(_ part: Part, _ sheet: PartSheet, at place: SIMD2<Float>, scale: Float, angle: Float = 0) {
+    public init(_ part: Part, _ sheet: PartSheet, at place: SIMD2<Float>, scale: Float, angle: Float = 0) {
         let (c, s) = (cos(angle) * scale, sin(angle) * scale)
         self.init(part, sheet, Pose(across: SIMD2(c, s), down: SIMD2(-s, c), origin: place))
     }

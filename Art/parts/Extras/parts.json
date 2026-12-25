@@ -269,6 +269,72 @@
    "motion": [],
    "gust": false
   },
+  "tool_boots": {
+   "files": {
+    "fill": "tool_boots.png",
+    "line": "tool_boots_line.png"
+   },
+   "size": [
+    1.0357,
+    1.006
+   ],
+   "pivot": [
+    0.4493,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tool_line": {
+   "files": {
+    "fill": "tool_line.png",
+    "line": "tool_line_line.png"
+   },
+   "size": [
+    0.9286,
+    1.0774
+   ],
+   "pivot": [
+    0.5011,
+    0.8285
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tool_mirror": {
+   "files": {
+    "fill": "tool_mirror.png",
+    "line": "tool_mirror_line.png",
+    "glow": "tool_mirror_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.1131
+   ],
+   "pivot": [
+    0.5011,
+    0.8339
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tool_bell": {
+   "files": {
+    "fill": "tool_bell.png",
+    "line": "tool_bell_line.png",
+    "glow": "tool_bell_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.1131
+   ],
+   "pivot": [
+    0.5011,
+    0.8339
+   ],
+   "motion": [],
+   "gust": false
+  },
   "grow_cedar_floor_1": {
    "files": {
     "fill": "grow_cedar_floor_1.png",

@@ -9,12 +9,13 @@ struct SoundTable {
 
     private var lastVariant: [String: Int] = [:]
     private var tooHardCount = 0
+    private var pourCount = 0
 
     mutating func cue(for event: Event) -> Cue? {
         switch event {
-        case .hit(_, let material): Cue(name: variant("hit_\(Self.name(material))"))
-        case .broke(_, let material): Cue(name: variant("broke_\(Self.name(material))"))
-        case .collected(let ore): Cue(name: "collected_\(Self.name(ore))")
+        case .hit(_, let material): Cue(name: variant("hit_\(material)".lowercased()))
+        case .broke(_, let material): Cue(name: variant("broke_\(material)".lowercased()))
+        case .collected(let ore): Cue(name: "collected_\(ore)")
         case .packFull: Cue(name: "pack_full")
         case .tooHard: tooHard()
         case .jumped: Cue(name: variant("jumped"))
@@ -32,6 +33,14 @@ struct SoundTable {
         case .hurt: Cue(name: "hurt")
         case .fainted: Cue(name: "fainted")
         case .lampOut: Cue(name: "lamp_out")
+        case .grappled: Cue(name: "grapple_hit")
+        case .grappleMissed: Cue(name: "grapple_miss")
+        case .sealLit: Cue(name: "seal_lit")
+        case .sealBroken: Cue(name: "seal_broken")
+        case .poured: pour()
+        case .splashed(let speed): Cue(name: speed >= 9 ? "splash_in_hard" : "splash_in")
+        case .surfaced: Cue(name: "splash_out")
+        case .swam: Cue(name: variant("swim"))
         }
     }
 
@@ -41,27 +50,19 @@ struct SoundTable {
         return tooHardCount % 2 == 1 ? Cue(name: variant("too_hard")) : nil
     }
 
-    /// One of three takes, never the same one twice running.
-    private mutating func variant(_ base: String) -> String {
-        let pick = (1...3).filter { $0 != lastVariant[base] }.randomElement()!
+    /// Sand can leave many tiles at once, and one soft hiss is enough for a few of them.
+    private mutating func pour() -> Cue? {
+        pourCount += 1
+        return pourCount % 4 == 1 ? Cue(name: variant("sand_pour")) : nil
+    }
+
+    mutating func footstep() -> Cue { Cue(name: variant("step", of: 4)) }
+
+    /// One of a few takes, never the same one twice running.
+    private mutating func variant(_ base: String, of count: Int = 3) -> String {
+        let pick = (1...count).filter { $0 != lastVariant[base] }.randomElement()!
         lastVariant[base] = pick
         return "\(base)_\(pick)"
-    }
-
-    /// The hardest rocks share the hard rock's sounds until they have their own.
-    private static func name(_ material: GameCore.Material) -> String {
-        switch material {
-        case .hardRock, .denseRock, .ancientRock: "hardrock"
-        default: "\(material)"
-        }
-    }
-
-    private static func name(_ ore: Ore) -> String {
-        switch ore {
-        case .opal: "amethyst"
-        case .pearl: "silver"
-        default: "\(ore)"
-        }
     }
 }
 
@@ -77,8 +78,10 @@ enum SoundMix {
         let place = if game.isAtSurface { 0 }
             else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }
             else { Layer.at(depth: depth).rawValue + 1 }
-        if place > 0 { volumes[0] = 0.25 }
-        volumes[place] = 1
+        // Half as loud under water, where everything sounds far away.
+        let music: Float = game.isUnderWater ? 0.5 : 1
+        if place > 0 { volumes[0] = 0.25 * music }
+        volumes[place] = music
         volumes[places.count + place] = 1
         return volumes
     }

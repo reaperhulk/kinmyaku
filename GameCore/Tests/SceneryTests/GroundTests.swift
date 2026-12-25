@@ -6,7 +6,7 @@ struct GroundMapTests {
     @Test func everySolidTileHasAMaterial() {
         let world = World(seed: 7)
         let map = GroundMap(world, cuts: FreshCuts(), at: 0, rows: 0...world.height)
-        #expect(map.texels.count == world.width * world.height)
+        #expect(map.texels.count == world.width * (world.height + 1))
         for y in 0..<world.height { for x in 0..<world.width {
             let texel = map.texels[y * world.width + x], material = world[x, y].material
             #expect((texel.x == 0) == (material == .air || material == .boulder))

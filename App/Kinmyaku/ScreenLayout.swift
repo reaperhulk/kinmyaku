@@ -19,6 +19,7 @@ struct ScreenLayout: Equatable, Sendable {
     /// Fixed on every screen. A bigger screen shows more world, not bigger tiles.
     static let tileSize: CGFloat = 56
     static let jumpRadius: CGFloat = 44
+    static let toolRadius: CGFloat = 32
 
     let size: CGSize
     let arrangement: Arrangement
@@ -74,6 +75,13 @@ struct ScreenLayout: Equatable, Sendable {
 
     func jumpContains(_ point: CGPoint) -> Bool {
         hypot(point.x - jumpCenter.x, point.y - jumpCenter.y) <= Self.jumpRadius + 20
+    }
+
+    /// Up and to the left of jump, where the thumb rolls over to it.
+    var toolCenter: CGPoint { CGPoint(x: jumpCenter.x - 74, y: jumpCenter.y - 66) }
+
+    func toolContains(_ point: CGPoint) -> Bool {
+        hypot(point.x - toolCenter.x, point.y - toolCenter.y) <= Self.toolRadius + 16
     }
 
     /// True when things moved, as opposed to the hinge only changing angle.

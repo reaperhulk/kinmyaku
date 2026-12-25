@@ -1,4 +1,5 @@
 import GameCore
+import struct Scenery.PartSheet // Not the whole module: its `View` would hide the one in SwiftUI.
 import SwiftUI
 
 /// HUD and menus. Everything stays inside the control area, clear of the fold.
@@ -54,6 +55,23 @@ private struct HUD: View {
             .background(.black.opacity(0.5), in: .capsule)
             .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
+
+            if let bubbles = status.bubbles {
+                HStack(spacing: 5) {
+                    ForEach(0..<Status.mostBubbles, id: \.self) { index in
+                        Image(systemName: index < bubbles ? "circle.fill" : "circle")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(bubbles <= 2 ? .orange : .white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.black.opacity(0.5), in: .capsule)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement()
+                .accessibilityLabel("Air \(bubbles) of \(Status.mostBubbles)")
+                .allowsHitTesting(false)
+            }
 
             if session.layout.arrangement != .full {
                 PackList(status: status).allowsHitTesting(false)
@@ -161,6 +179,7 @@ private struct VillageScreen: View {
 
         let stamps = Place.allCases.filter { progress.finds.contains(.stamp($0)) }
         if !stamps.isEmpty {
+            StampBook(found: Set(stamps))
             Text("Charms, \(status.charms.count) of \(progress.charmSlots) worn").font(.headline)
             ForEach(stamps, id: \.self) { place in
                 Row(title: place.title, detail: place.charm, price: progress.wears(place) ? "Take off" : "Wear",
@@ -259,5 +278,26 @@ private struct GoHome: View {
             } message: {
                 Text("The ore you leave settles back into the rock. You keep all of your gold.")
             }
+    }
+}
+
+/// The fifteen travel stamps, with empty places for those still hidden.
+private struct StampBook: View {
+    let found: Set<Place>
+
+    var body: some View {
+        Text("Travel stamps, \(found.count) of \(Place.allCases.count)").font(.headline)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+            ForEach(Place.allCases, id: \.self) { place in
+                let isFound = found.contains(place)
+                if let picture = StampPictures.shared[isFound ? "stamp_\(place.partName)" : "stamp_empty"] {
+                    Image(uiImage: picture)
+                        .resizable()
+                        .scaledToFit()
+                        .opacity(isFound ? 1 : 0.35)
+                        .accessibilityLabel(isFound ? place.title : "Not found yet")
+                }
+            }
+        }
     }
 }

@@ -13,7 +13,7 @@ final class SoundPlayer {
         var busyUntil = 0.0
     }
 
-    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop" }
+    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel" }
 
     private let engine = AVAudioEngine()
     private let mono = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!
@@ -80,6 +80,8 @@ final class SoundPlayer {
                 let range: Range<AVAudioFramePosition> = switch Ambience(rawValue: name) {
                 case .steam: 48_000..<240_000
                 case .purr: 48_000..<336_000
+                case .water: 48_000..<528_000
+                case .reel: 48_000..<144_000
                 case nil: 0..<file.length
                 }
                 let count = AVAudioFrameCount(range.count)
