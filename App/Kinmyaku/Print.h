@@ -55,8 +55,9 @@ static inline float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7
 /// Open tiles have the depth of the water in them where rock has its damage.
 static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
     if (tile.y < 0) return uint4(0, 0, 0, 0);
-    if (tile.x < 0 || tile.x >= size.x || tile.y >= size.y) return uint4(255, 0, 0, 0);
-    return map.read(uint2(tile));
+    if (tile.x < 0 || tile.x >= size.x) return uint4(255, 0, 0, 0);
+    // The last row stands for all the rock below it.
+    return map.read(uint2(tile.x, min(tile.y, size.y - 1)));
 }
 
 static inline float isSolid(texture2d<uint> map, float2 size, float2 tile) { return tileAt(map, size, tile).x > 0 ? 1.0 : 0.0; }

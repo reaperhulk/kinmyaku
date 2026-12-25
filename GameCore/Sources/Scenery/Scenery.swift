@@ -39,6 +39,11 @@ public struct Scenery: Sendable {
     private var mending: [Repair: Float] = [:]
     private var dressing: Dressing
     private var breeze = Breeze()
+    private let hall: SeamHall?
+    /// Finn's room, once it is open.
+    private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
+    /// Seconds since the ending began, while it is shown.
+    public private(set) var finale: Float?
 
     private struct Building: Sendable { let middle, half: SIMD2<Float> }
     private static let mendingTime: Float = 2.4
@@ -62,7 +67,28 @@ public struct Scenery: Sendable {
         }
         self.buildings = buildings
         dressing = Dressing(world, sheets)
+        hall = SeamHall(sheets[.theSeam])
+        openNursery(world)
     }
+
+    private mutating func openNursery(_ world: World) {
+        guard nursery == nil, let cell = world.nursery, let sheet = sheets[.nursery], let room = sheet.scenes["nursery"] else { return }
+        // The middle of the floor in the example room is at 9.5, 6.
+        let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1))
+        nursery = (Stage(sheet, room, offset: middle - SIMD2(9.5, 6)), (middle - SIMD2(3.6, 4.2), middle + SIMD2(3.6, 0.2)))
+    }
+
+    /// Nothing else may hang or grow in Finn's room.
+    private func isInNursery(_ x: Float, _ y: Float) -> Bool {
+        guard let box = nursery?.box else { return false }
+        return x > box.low.x && x < box.high.x && y > box.low.y && y < box.high.y
+    }
+
+    // MARK: The ending
+
+    /// Shows the great bowl being mended, from the start.
+    public mutating func startFinale() { finale = 0 }
+    public mutating func endFinale() { finale = nil }
 
     /// 0 for what always stands there, and otherwise a number for each repair, broken and mended.
     private static func group(_ placement: Placement) -> Int {
@@ -87,12 +113,21 @@ public struct Scenery: Sendable {
     public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
+        openNursery(world)
+        if let age = finale {
+            finale = age + elapsed
+            for place in hall?.sparks(from: age, to: age + elapsed) ?? [] { effects.mended(at: place.middle, half: place.half) }
+        }
         for (repair, age) in mending { mending[repair] = age + elapsed < Self.mendingTime ? age + elapsed : nil }
     }
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
-    public static func sets(near row: Float) -> Set<SceneName> {
+    /// `isEndingNear` gets the Seam ready while the player is still in the village.
+    public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
+        if row + 24 > SeamHall.top || isEndingNear { sets.insert(.theSeam) }
+        if finale != nil { sets.insert(.village) }
+        if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 { sets.insert(.village) }
         for edge in [row - 24, row + 24] {
             sets.insert(SceneName(Layer.at(depth: Int(max(edge, 0)))))
@@ -127,32 +162,45 @@ public struct Scenery: Sendable {
         }
         for room in rooms {
             let style = CaveStyle.of(room.layer)
-            let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
-            picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: isShown) }
+            let shows = { (index: Int) in isShown(room.decor[index], game.world) }
+            picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: shows) }
             if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
             for decor in room.decor {
                 guard let light = decor.light else { continue }
                 let place = SIMD2(decor.placement.x, decor.placement.y + light.down)
-                if view.shows(place, within: light.radius), Dressing.isStanding(decor, in: game.world) {
+                if view.shows(place, within: light.radius), isShown(decor, game.world) {
                     picture.glows.append(Glow(place: place, radius: light.radius, strength: light.strength))
                 }
             }
+        }
+        if let nursery, view.shows((nursery.box.low + nursery.box.high) / 2, within: 5) {
+            picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }
+            picture.glows.append(Glow(place: nursery.box.low + SIMD2(5.7, 1.1), radius: 4.6, strength: 0.9))
+        }
+        let showsHall = view.camera.y + view.reach.y > SeamHall.top - 1
+        // Mended for good once the story is over.
+        let age = finale ?? (game.progress.isFinished ? .infinity : 0)
+        if showsHall, let hall {
+            addDistance("far_hall", hall.sheet, .theSeam, depth: 0.5, rows: SeamHall.top - 1...SeamHall.bottom + 1, view, to: &picture)
+            hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
         }
         picture.batch(.common) { list in
             addOre(game, view, t, to: &list)
             addBoulders(game, view, blend, to: &list)
         }
+        addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
             let style = CaveStyle.of(room.layer)
-            let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
+            let shows = { (index: Int) in isShown(room.decor[index], game.world) }
             picture.batch(style.set, inFront: true) { list in
-                room.front.add(to: &list, view, time: t, breeze: breeze, where: isShown)
+                room.front.add(to: &list, view, time: t, breeze: breeze, where: shows)
                 addFlying(style, room, game.world, view, t, to: &list)
                 addFish(style, room, game.world, view, t, to: &list)
             }
         }
         picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
+        if showsHall { hall?.addInFront(to: &picture, view, time: t, breeze: breeze) }
         if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) } }
         picture.batch(.common, inFront: true) { list in
             for room in rooms { addDrips(room, game.world, view, t, to: &list) }
@@ -160,6 +208,10 @@ public struct Scenery: Sendable {
             effects.add(to: &list, common, view)
         }
         return picture
+    }
+
+    private func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {
+        Dressing.isStanding(decor, in: world) && !isInNursery(decor.placement.x, decor.placement.y)
     }
 
     private func tiles(_ view: View) -> (columns: ClosedRange<Int>, rows: ClosedRange<Int>) {
@@ -171,25 +223,57 @@ public struct Scenery: Sendable {
     private func addDistance(_ room: Dressing.Room, _ view: View, _ t: Float, to picture: inout Picture) {
         let style = CaveStyle.of(room.layer)
         let top = Float(room.layer.rawValue * Layer.rows), bottom = top + Float(Layer.rows)
-        picture.batch(style.set) { list in
-            for (index, layer) in style.distance.enumerated() {
-                guard let part = room.sheet.parts[layer.part] else { continue }
-                let step: Float = 6.4
-                var y = top + 1.3 + Float(index) * 0.2
-                while y < bottom + 2 {
-                    defer { y += step }
-                    let middle = y - part.pivot.y * part.size.y + part.size.y / 2
-                    guard abs(middle - view.camera.y) < view.reach.y + part.size.y / 2 else { continue }
-                    let slide = (view.camera.x - room.sheet.home) * (1 - layer.depth)
-                    let left = view.camera.x - view.reach.x
-                    var x = slide + ((left - slide) / part.size.x).rounded(.down) * part.size.x
-                    while x < view.camera.x + view.reach.x {
-                        var instance = PartInstance(part, room.sheet, at: SIMD2(x, y), scale: 1)
-                        instance.flags |= PartInstance.beyond
-                        instance.waves = SIMD2(top + 1, bottom)
-                        list.append(instance)
-                        x += part.size.x
-                    }
+        for (index, layer) in style.distance.enumerated() {
+            addDistance(layer.part, room.sheet, style.set, depth: layer.depth, rows: top + 1...bottom, shift: Float(index) * 0.2, view, to: &picture)
+        }
+    }
+
+    private func addDistance(_ name: String, _ sheet: PartSheet, _ set: SceneName, depth: Float, rows: ClosedRange<Float>, shift: Float = 0,
+                             _ view: View, to picture: inout Picture) {
+        guard let part = sheet.parts[name] else { return }
+        picture.batch(set) { list in
+            let step: Float = 6.4
+            var y = rows.lowerBound + 0.3 + shift
+            while y < rows.upperBound + 2 {
+                defer { y += step }
+                let middle = y - part.pivot.y * part.size.y + part.size.y / 2
+                guard abs(middle - view.camera.y) < view.reach.y + part.size.y / 2 else { continue }
+                let slide = (view.camera.x - sheet.home) * (1 - depth)
+                let left = view.camera.x - view.reach.x
+                var x = slide + ((left - slide) / part.size.x).rounded(.down) * part.size.x
+                while x < view.camera.x + view.reach.x {
+                    var instance = PartInstance(part, sheet, at: SIMD2(x, y), scale: 1)
+                    instance.flags |= PartInstance.beyond
+                    instance.waves = SIMD2(rows.lowerBound, rows.upperBound)
+                    list.append(instance)
+                    x += part.size.x
+                }
+            }
+        }
+    }
+
+    // MARK: Hidden things
+
+    /// Signs where stamps wait and tools on their stones. The cats and Finn are drawn as figures.
+    private func addFinds(_ world: World, _ view: View, _ t: Float, to picture: inout Picture) {
+        for hidden in world.hidden {
+            let floor = SIMD2(Float(hidden.cell.x) + 0.5, Float(hidden.cell.y + 1))
+            guard view.shows(floor, within: 3) else { continue }
+            let name: String
+            switch hidden.find {
+            case .stamp(let place): name = "sign_\(place.partName)"
+            case .ability(let ability):
+                name = "tool_\(ability.partName)"
+                picture.glows.append(Glow(place: floor - SIMD2(0, 0.7), radius: 2.4, strength: 0.7 + 0.1 * sin(t * 1.7)))
+            case .elara, .finn: continue
+            }
+            guard let part = extras.parts[name] else { continue }
+            picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor + SIMD2(0, 0.04), scale: 0.72)) }
+            guard case .ability = hidden.find, let glint = common.parts["glint"] else { continue }
+            picture.batch(.common) { list in
+                for index in 0..<3 {
+                    let beat = (t * 0.5 + Float(index) / 3).truncatingRemainder(dividingBy: 1), side = scatter(hidden.cell.x, Int(t * 0.5 + Float(index) / 3), index) - 0.5
+                    list.append(PartInstance(glint, common, at: floor + SIMD2(side, -0.5 - beat * 0.7), scale: 0.5 * sin(beat * .pi), angle: beat))
                 }
             }
         }
@@ -325,7 +409,7 @@ public struct Scenery: Sendable {
     private func addGrowth(_ world: World, _ view: View, _ time: Double, _ t: Float, to list: inout [PartInstance]) {
         let (columns, rows) = tiles(view)
         for y in rows { for x in columns {
-            guard let growth = dressing.growth(at: x, y, world, time), let part = extras.parts[growth.part] else { continue }
+            guard let growth = dressing.growth(at: x, y, world, time), !isInNursery(growth.x, growth.y), let part = extras.parts[growth.part] else { continue }
             let wind = growth.wind(part, t, breeze)
             var instance = PartInstance(part, extras, growth.pose(part, t, wind: wind))
             instance.setBend(growth, part, t, wind: wind)
@@ -398,6 +482,22 @@ public struct Scenery: Sendable {
                     list.append(PartInstance(drop, common, at: place, scale: 0.28 * (1 - age / 0.3)))
                 }
             }
+        }
+    }
+}
+
+extension Place {
+    /// As in the names of its sign and stamp.
+    public var partName: String { self == .rapaNui ? "rapa_nui" : rawValue }
+}
+
+extension Ability {
+    var partName: String {
+        switch self {
+        case .springBoots: "boots"
+        case .grapple: "line"
+        case .mirrorLamp: "mirror"
+        case .divingBell: "bell"
         }
     }
 }

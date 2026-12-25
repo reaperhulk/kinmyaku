@@ -1764,6 +1764,295 @@
     "scale": 0.7
    }
   ],
+  "the_seam_joined": [
+   {
+    "part": "great_bowl_1",
+    "x": 8.6669,
+    "y": 6.6495,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_2",
+    "x": 9.9798,
+    "y": 6.6427,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_3",
+    "x": 10.7574,
+    "y": 6.658,
+    "depth": 1.0,
+    "phase": 0.236,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_4",
+    "x": 11.0587,
+    "y": 7.3783,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_5",
+    "x": 10.4376,
+    "y": 8.4617,
+    "depth": 1.0,
+    "phase": 0.472,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_6",
+    "x": 9.0703,
+    "y": 8.4366,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.8
+   },
+   {
+    "part": "great_bowl_7",
+    "x": 8.2937,
+    "y": 7.3887,
+    "depth": 1.0,
+    "phase": 0.708,
+    "scale": 0.8
+   }
+  ],
+  "the_seam_sides": [
+   {
+    "part": "gold_fall",
+    "x": -2.8,
+    "y": 1.9,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 1.94
+   },
+   {
+    "part": "gold_splash",
+    "x": -2.8,
+    "y": 10.05,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 1.7
+   },
+   {
+    "part": "gold_fall",
+    "x": 24.6,
+    "y": 1.9,
+    "depth": 1.0,
+    "phase": 0.236,
+    "scale": 1.94
+   },
+   {
+    "part": "gold_splash",
+    "x": 24.6,
+    "y": 10.05,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 1.7
+   },
+   {
+    "part": "gold_stalactite_2",
+    "x": -5.6,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "gold_stalactite_2",
+    "x": -0.4,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 1.2
+   },
+   {
+    "part": "gold_stalactite_2",
+    "x": 21.8,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.708,
+    "scale": 1.1
+   },
+   {
+    "part": "gold_stalactite_2",
+    "x": 28.2,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "gold_stalactite_1",
+    "x": -7.0,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.8
+   },
+   {
+    "part": "gold_stalactite_1",
+    "x": -1.2,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.562,
+    "scale": 0.7
+   },
+   {
+    "part": "gold_stalactite_1",
+    "x": 22.4,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.18,
+    "scale": 0.8
+   },
+   {
+    "part": "gold_stalactite_1",
+    "x": 26.8,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.798
+   },
+   {
+    "part": "gold_stalagmite",
+    "x": -0.2,
+    "y": 10.03,
+    "depth": 1.0,
+    "phase": 0.416,
+    "scale": 0.8
+   },
+   {
+    "part": "gold_stalagmite",
+    "x": 22.2,
+    "y": 10.03,
+    "depth": 1.0,
+    "phase": 0.034,
+    "scale": 0.9
+   },
+   {
+    "part": "gold_stalagmite",
+    "x": 27.6,
+    "y": 10.03,
+    "depth": 1.0,
+    "phase": 0.652,
+    "scale": 1.1
+   },
+   {
+    "part": "gold_lantern",
+    "x": -4.8,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.27
+   },
+   {
+    "part": "gold_lantern",
+    "x": 0.9,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "gold_lantern",
+    "x": 20.6,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.506
+   },
+   {
+    "part": "gold_lantern",
+    "x": 26.4,
+    "y": 2.0,
+    "depth": 1.0,
+    "phase": 0.124
+   },
+   {
+    "part": "shard_heap",
+    "x": -5.0,
+    "y": 10.03,
+    "depth": 1.0,
+    "phase": 0.742,
+    "scale": 0.9
+   },
+   {
+    "part": "shard_heap",
+    "x": 26.2,
+    "y": 10.03,
+    "depth": 1.0,
+    "phase": 0.36,
+    "scale": 0.7
+   },
+   {
+    "part": "gold_vein_1",
+    "x": -5.8,
+    "y": 6.4,
+    "depth": 1.0,
+    "phase": 0.978
+   },
+   {
+    "part": "gold_vein_2",
+    "x": 27.2,
+    "y": 6.4,
+    "depth": 1.0,
+    "phase": 0.596
+   },
+   {
+    "part": "plate_1",
+    "x": -0.6,
+    "y": 5.2,
+    "depth": 1.0,
+    "phase": 0.214,
+    "scale": 0.8
+   },
+   {
+    "part": "plate_2",
+    "x": 22.2,
+    "y": 5.0,
+    "depth": 1.0,
+    "phase": 0.832,
+    "scale": 0.9
+   },
+   {
+    "part": "paper_crane_2",
+    "x": -6.2,
+    "y": 4.4,
+    "depth": 1.0,
+    "phase": 0.45,
+    "scale": 0.8
+   },
+   {
+    "part": "paper_crane_1",
+    "x": 21.2,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.068,
+    "scale": 0.7
+   },
+   {
+    "part": "paper_crane_3",
+    "x": 27.8,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.686,
+    "scale": 0.8
+   },
+   {
+    "part": "gold_dust_1",
+    "x": -4.2,
+    "y": 6.0,
+    "depth": 1.0,
+    "phase": 0.304
+   },
+   {
+    "part": "gold_dust_2",
+    "x": 26.2,
+    "y": 5.4,
+    "depth": 1.0,
+    "phase": 0.922
+   }
+  ],
   "the_seam_more": [
    {
     "part": "message_scroll",

@@ -33,8 +33,8 @@ int main(int argc, char **argv) {
 
     for (int n = 3; n < argc; n++) {
     std::string name = argv[n]; f = fopen((name.substr(0, name.size() - 3) + "bin").c_str(), "rb"); if (!f) return 1;
-    int mw, mh, lampCount, partCount, batchCount; float camera[2], feet[2], time;
-    get(f, &mw); get(f, &mh); get(f, &lampCount); get(f, &partCount); get(f, &batchCount); get(f, camera, 2); get(f, feet, 2); get(f, &time);
+    int mw, mh, lampCount, partCount, batchCount; float camera[2], feet[2], time, across;
+    get(f, &mw); get(f, &mh); get(f, &lampCount); get(f, &partCount); get(f, &batchCount); get(f, camera, 2); get(f, feet, 2); get(f, &time); get(f, &across);
     texture2d<uint> map; map.w = mw; map.h = mh; map.pixels->resize(mw * mh);
     vector<unsigned char> bytes(mw * mh * 4); get(f, bytes.data(), bytes.size());
     for (int i = 0; i < mw * mh; i++) map.pixels[i] = uint4(bytes[i * 4], bytes[i * 4 + 1], bytes[i * 4 + 2], bytes[i * 4 + 3]);
@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
     struct Figure { vector<FigureVertex> corners; vector<uint> order; float opacity; }; int figureCount; get(f, &figureCount); vector<Figure> figures(figureCount);
     for (auto &g : figures) { int v, i; get(f, &v); get(f, &i); get(f, &g.opacity); g.corners.resize(v); g.order.resize(i); get(f, g.corners.data(), v); get(f, g.order.data(), i); }
     fclose(f);
-    int W = atoi(argv[2]), H = W * 2868 / 1320; float tilePixels = 168.f * W / 1320, scale = 3.f * W / 1320;
+    int W = atoi(argv[2]), H = W * 2868 / 1320; float scale = 3.f * W / 1320, tilePixels = W / across;
     PrintUniforms u{}; u.camera = float2(camera[0], camera[1]); u.origin = u.camera - float2(W, H) * .5f / tilePixels;
     u.mapSize = float2(mw, mh); u.pixel = 1 / tilePixels; u.point = scale / tilePixels; u.time = time; u.skyHeight = 9; u.lampCount = lampCount;
     const int small = 4; int lw = W / small + 1, lh = H / small + 1; vector<float4> light(size_t(lw) * lh);

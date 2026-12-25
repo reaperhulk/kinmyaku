@@ -10,6 +10,8 @@ public struct Miner: Sendable {
 
     /// Centre of the lantern, in tiles. Put the light here so that it swings with the lantern.
     public var lamp: SIMD2<Double> { lampPoint / Puppet.unitsPerTile }
+    /// Middle of the hand that holds tools, in tiles.
+    var hand: SIMD2<Double> { place(joints.nearArm.end) / Puppet.unitsPerTile }
     /// Strength of the lantern's light. It gutters when little is left, then goes out.
     public private(set) var lampBrightness = 1.0
     /// Tip of the pickaxe, in tiles. On the frame of a hit event this is where chips should fly from.

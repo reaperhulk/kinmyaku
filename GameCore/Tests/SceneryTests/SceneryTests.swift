@@ -115,7 +115,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
             #expect(picture.batches.count <= 10)
             #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
-            #expect(picture.batches.allSatisfy { Scenery.sets(near: camera.y).contains($0.set) })
+            #expect(picture.batches.allSatisfy { scenery.sets(near: camera.y).contains($0.set) })
             for part in picture.instances {
                 #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
             }

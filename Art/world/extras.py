@@ -1,4 +1,4 @@
-"""Opal and pearl, the icons for the screen's edges, and small things that grow on freshly dug ground in each layer.
+"""Opal and pearl, the icons for the screen's edges, the tools to find, and small things that grow on freshly dug ground in each layer.
 Usage: extras.py OUTDIR [PART ...]
 
 Growths are called grow_LAYER_floor_N, grow_LAYER_ceiling_N and grow_LAYER_wall_N, about half a tile across.
@@ -46,6 +46,22 @@ part('icon_lamp', Art().stroke('M-22,-28C-22,-60 22,-60 22,-28', 'dark', 5).fill
 part('icon_pack', Art().fill('M-34,-26C-34,-46 34,-46 34,-26L40,40C20,48 -20,48 -40,40Z', 'straw').fill('M14,-40C26,-38 34,-34 34,-26L40,40C32,44 24,45 16,46C22,16 22,-14 14,-40Z', 'strawd' if 'strawd' in PAL else 'shade', 0).fill('M-38,-30C-38,-52 38,-52 38,-30C20,-18 -20,-18 -38,-30Z', 'cu3').line('M-37,-2C-18,6 18,6 37,-2M-39,18C-18,26 18,26 39,18M-14,-22L-16,44M14,-22L16,44', .6).stroke('M-12,-46C-12,-60 12,-60 12,-46', 'cu3', 6).ell(0, -24, 6, 6, 'gold', .7))
 part('icon_coin', Art().ell(0, 0, 44, 44, 'gold').fill('M30,-32A44,44 0 0,1 -30,32A52,52 0 0,0 30,-32Z', 'gold2', 0).line('M-34,0a34,34 0 1,0 68,0a34,34 0 1,0 -68,0', .8).fill('M-12,-12H12V12H-12Z', 'dark', .9).stroke('M0,-29V-18M0,18V29M-29,0H-18M18,0H29', 'gold2', 5))
 part('icon_gold', Art().poly([(-44, 10), (-34, -22), (-8, -38), (24, -32), (44, -6), (36, 26), (4, 38), (-30, 32)], 'gold').poly([(-34, -22), (-8, -38), (24, -32), (2, -10), (-20, -4)], 'gold1', 0).poly([(44, -6), (36, 26), (4, 38), (10, 14), (24, -4)], 'gold2', 0).line('M-34,-22L-20,-4L2,-10L24,-32M-20,-4L-14,18L-30,32M2,-10L24,-4L44,-6M24,-4L10,14L4,38M-14,18L10,14', .5).fill('M20,-50C21,-40 24,-37 34,-36C24,-35 21,-32 20,-22C19,-32 16,-35 6,-36C16,-37 19,-40 20,-50Z', 'glow_hot', .4))
+
+# ---- the tools that wait to be found, each on a mossy stone
+def tool(name, a, motion=()):
+    b = Art().fill('M-46,6C-42,-14 -18,-20 0,-20C20,-20 42,-14 46,6Z', 'stone').fill('M6,6C16,-4 18,-14 10,-19C30,-18 42,-12 46,6Z', 'stone2', 0).fill('M-42,-6C-30,-20 -14,-22 2,-20C-4,-12 -14,-14 -20,-6C-28,-8 -34,-4 -42,-6Z', 'leaf2', .6)
+    part('tool_' + name, b.add(a, 0, -18), motion=motion)
+def boot(x, q=1.):
+    a = Art().line('M-14,-2L16,-8L-14,-14L16,-20L-14,-26', 1.).stroke('M-14,-1L16,-7L-14,-13L16,-19L-14,-25', 'steel', 5).fill('M-20,-38C-20,-46 -18,-60 -18,-72H12C12,-60 14,-52 24,-48C36,-44 38,-34 36,-28H-20Z', 'boot').fill('M-20,-28H36V-22H-20Z', 'boot2').fill('M-21,-78H15V-66H-21Z', 'coat').line('M-6,-58L12,-54M-6,-50L14,-47', .6).ell(2, -72, 3, 3, 'gold1', .3)
+    return Art().add(a, x, 0, q)
+tool('boots', Art().add(boot(-14, .92)).add(boot(20)))
+a = Art(); [a.stroke(f'M{-34+k},{-10-9*k}C{-34+k},{-22-9*k} {34-k},{-22-9*k} {34-k},{-10-9*k}C{34-k},{2-9*k} {-34+k},{2-9*k} {-34+k},{-10-9*k}Z', 'straw', 8) for k in range(3)]
+a.stroke('M0,-30V-66', 'iron2', 7).stroke('M0,-40C-22,-42 -32,-56 -28,-72M0,-40C22,-42 32,-56 28,-72', 'iron2', 7).fill('M-28,-84L-37,-66L-19,-68Z', 'iron1').fill('M28,-84L37,-66L19,-68Z', 'iron1').fill('M0,-88L-9,-66H9Z', 'iron1').ell(0, -32, 8, 8, 'gold')
+tool('line', a)
+a = Art().fill('M-22,0C-20,-8 -8,-10 -6,-22H6C8,-10 20,-8 22,0Z', 'cu2').ell(0, -54, 37, 37, 'au3').ell(0, -54, 30, 30, 'glow_paper', .7).fill('M-30,-54A30,30 0 0,1 0,-84C-6,-68 -14,-58 -30,-54Z', 'glow_core', 0).fill('M8,-26C20,-32 28,-42 29,-52C20,-46 12,-38 8,-26Z', 'glow_lava', 0)
+[a.ell(33.5 * math.cos(k * .785), -54 + 33.5 * math.sin(k * .785), 3, 3, 'au1', .3) for k in range(8)]; tool('mirror', a)
+a = Art().fill('M-34,0C-36,-34 -30,-70 0,-72C30,-70 36,-34 34,0Z', 'au2').fill('M12,-70C28,-64 35,-34 34,0H16C24,-24 24,-50 12,-70Z', 'au3', 0).fill('M-38,-6H38V4H-38Z', 'cu2').ell(-4, -36, 17, 17, 'cu3').ell(-4, -36, 12, 12, 'glow_teal', .6).fill('M-14,-38A12,12 0 0,1 -3,-48C-4,-42 -8,-39 -14,-38Z', 'white', 0).stroke('M0,-72V-84M-8,-88a8,8 0 1,0 16,0a8,8 0 1,0 -16,0', 'iron2', 5)
+[a.ell(x, -1, 2.6, 2.6, 'au1', .3) for x in (-28, -14, 0, 14, 28)]; tool('bell', a)
 
 # ---- growths
 def G(name, art, motion=(), gust=True): return part('grow_' + name, art, motion=motion, gust=gust and bool(motion))

@@ -73,6 +73,14 @@ public struct Part: Sendable, Decodable {
         return part
     }
 
+    /// The same part at rest.
+    var withoutMotion: Part { Part(self, motion: []) }
+
+    private init(_ part: Part, motion: [Motion]) {
+        (page, rect, flow, size, pivot, gust, repeats) = (part.page, part.rect, part.flow, part.size, part.pivot, part.gust, part.repeats)
+        (self.motion, flowNumber) = (motion, part.flowNumber)
+    }
+
     public var running: Motion.Flow? {
         for case .flow(let flow) in motion { return flow }
         return nil
@@ -94,6 +102,8 @@ public struct Placement: Sendable, Decodable {
     /// Shown only while this part of the village is broken, or only once it is `mended`.
     public var repair: Repair?
     public var mended = false
+    /// What it belongs to when that is not a repair, such as the great bowl of the Seam.
+    public var piece: String?
 
     public init(_ part: String, x: Float, y: Float, phase: Float = 0, scale: Float = 1, flip: Bool = false) {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
@@ -113,7 +123,9 @@ public struct Placement: Sendable, Decodable {
         parent = try box.decodeIfPresent(String.self, forKey: .parent)
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
-        repair = try box.decodeIfPresent(Repair.self, forKey: .repair)
+        let owner = try box.decodeIfPresent(String.self, forKey: .repair)
+        repair = owner.flatMap(Repair.init)
+        piece = repair == nil ? owner : nil
         mended = try box.decodeIfPresent(Bool.self, forKey: .mended) ?? false
     }
 }
@@ -144,8 +156,9 @@ public struct PartSheet: Sendable, Decodable {
 /// The sets of packed parts. Common ones are needed everywhere.
 public enum SceneName: String, Sendable, CaseIterable {
     case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth", edgeOfTheSea = "EdgeOfTheSea"
-    /// Growth in new tunnels, and the icons. Needed everywhere too.
+    /// Growth in new tunnels, icons, and what marks hidden things. Needed everywhere too.
     case extras = "Extras"
+    case nursery = "Nursery", theSeam = "TheSeam"
 }
 
 extension SceneName {

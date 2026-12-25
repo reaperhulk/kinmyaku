@@ -7,7 +7,7 @@ public enum GroundMaterial {
         "snow", "ice", "basalt", "ember", "icewall", "basaltwall",
         "sand", "rose", "zellige", "rosewall", "tombwall",
         "redearth", "opal", "fossil", "baobab", "redwall", "rootwall",
-        "causeway", "limestone", "mossbank", "mosaic", "seawall", "grottowall", "seamrock",
+        "causeway", "limestone", "mossbank", "mosaic", "seawall", "grottowall", "seamrock", "seamwall",
     ]
     public static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
 }
@@ -26,7 +26,8 @@ public struct GroundMap: Sendable {
     /// Fills in only the rows that can be seen. The rest of the mountain is left open.
     public init(_ world: World, cuts: FreshCuts, at time: Double, rows: ClosedRange<Int>) {
         width = world.width
-        height = world.height
+        // One more row, for the rock under the mountain.
+        height = world.height + 1
         texels = Array(repeating: .zero, count: width * height)
         let first = max(0, rows.lowerBound - Self.margin), end = min(height, rows.upperBound + Self.margin + 1)
         guard first < end else { return }
@@ -45,7 +46,7 @@ public struct GroundMap: Sendable {
         }
     }
 
-    private static let seamTop = Layer.rows * Layer.allCases.count
+    static let seamTop = Layer.rows * Layer.allCases.count
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if y >= seamTop { return GroundMaterial.number("seamrock") }
@@ -75,7 +76,7 @@ public struct GroundMap: Sendable {
 
     static func wall(_ x: Int, _ y: Int) -> UInt8 {
         let second = patch(x, y, size: 9) > 0.5
-        let name = if y >= seamTop { "rosewall" } else {
+        let name = if y >= seamTop { "seamwall" } else {
             switch Layer.at(depth: y) {
             case .cedarRoots: y < Layer.rows / 2 ? "wall1" : "wall2"
             case .fireAndIce: isFire(x, y) ? "basaltwall" : "icewall"
