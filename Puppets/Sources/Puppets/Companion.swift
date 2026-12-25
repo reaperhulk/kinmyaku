@@ -8,6 +8,10 @@ public struct Companion: Sendable {
     /// Where a foot came down since the last update, in tiles, for footstep sounds.
     public private(set) var footfalls: [SIMD2<Double>] = []
 
+    /// Sits down, with the seat at `position` and the lower legs hanging below it. Finn stays on the shoulders.
+    public var sits = false
+
+    private var sit: Double?
     private var time = 0.0
     private var place: Point?
     private var facing: Double
@@ -24,6 +28,7 @@ public struct Companion: Sendable {
     private var tails = Spring(hertz: 2.3, damping: 0.25)
     private var finn: Finn
 
+    private static let seatDrop = 180.0
     /// One stride is a step with each foot.
     private static let strideLength = 0.84
 
@@ -53,7 +58,9 @@ public struct Companion: Sendable {
 
     private mutating func step(_ dt: Double, _ speed: Double, _ friend: Vec2?) {
         time += dt
-        let here = place ?? .zero, moving = abs(speed) > 0.05
+        let here = place ?? .zero, moving = abs(speed) > 0.05 && !sits
+        let goal = sits ? 1.0 : 0
+        sit = sit.map { $0 + (goal - $0) * share(7, dt) } ?? goal
         if moving { facing = speed < 0 ? -1 : 1 } else if let friend, abs(friend.x - here.x) > 0.1 { facing = friend.x < here.x ? -1 : 1 }
         turn += clamp(facing - turn, -dt / 0.15, dt / 0.15)
         let faster = speed - pace
@@ -142,7 +149,7 @@ extension Companion {
         let ground = (place ?? .zero) * Puppet.unitsPerTile, swing = 2 * .pi * stride
         let breath = sin(time * 1.9)
         let sway = 0.012 * sin(time * 0.8) * (1 - walk)
-        let drop = walk * 6 * cos(swing * 2) + sink.value * 0.5 + 3 * walk
+        let drop = walk * 6 * cos(swing * 2) + sink.value * 0.5 + 3 * walk + Self.seatDrop * (sit ?? 0)
         let bent = lean.value * side + sway
         func body(_ p: Point) -> Point {
             let q = turned(p - Art.hips, bent) + Art.hips
@@ -194,6 +201,9 @@ extension Companion {
         let near = offset == 0
         var ankle = lerp(Point((near ? -13 : 15) * across, -24), Point(along * reachOver * turn, -24 - 30 * up), walk)
         let hip = Point((near ? -8 : 10) * across, -200 + drop)
+        // Seated, the lower legs hang from the edge and swing a little.
+        let low = sit ?? 0, sway = 0.09 * sin(time * 1.4 + (near ? 0 : 2.1))
+        ankle = lerp(ankle, Point((near ? 84 : 98) * across + 84 * sin(sway) * across, 74 * cos(sway)), low)
         // Rolls from heel to toe.
         let toe = on ? 26 * pow(clamp((phase / down - 0.72) / 0.28), 2) - 16 * pow(clamp(1 - phase / down * 6), 2) : lerp(26, -16, ramp(down, 1, phase))
         let angle = turn * walk * toe * degrees
@@ -202,9 +212,16 @@ extension Companion {
         let limb = reach(from: hip, to: ankle, 94, 90, bend: -1), mirrored = reach(from: hip, to: ankle, 94, 90, bend: 1)
         let knee = lerp(mirrored.joint, limb.joint, (turn + 1) / 2)
         let line = bend(ground + hip, ground + knee, ground + limb.end, fullness: 0.82, detail: 20)
-        mesh.band(ribbon(line, width: { lerp(52, 33, ramp(-0.1, 0.55, $0)) }), cloth)
+        let bare = low > 0.5
+        if !bare { mesh.band(ribbon(line, width: { lerp(52, 33, ramp(-0.1, 0.55, $0)) }), cloth) }
         let shaft = ribbon(Array(line.suffix(9)), width: { lerp(37, 31, $0) }), end = line[line.count - 1]
         func foot(_ p: Point) -> Point { end + turned(Point(p.x * across * 1.1, p.y), angle) }
+        if bare {
+            drawBareLeg(&mesh, line, width: 1.15, skin: near ? .skin : .skin2, by: foot)
+            mesh.band(ribbon(Array(line[...13]), width: { lerp(52, 35, ramp(-0.1, 0.55, $0 * 0.65)) }), cloth)
+            mesh.band(ribbon(Array(line[12...14]), width: { _ in 42 }), cloth, line: 0.9)
+            return
+        }
         mesh.stroke(shaft, .key, 1.8, closed: true)
         mesh.stroke(MinerArt.foot.points.map(foot), .key, 1.8, closed: true)
         mesh.band(shaft, leather, line: 0)

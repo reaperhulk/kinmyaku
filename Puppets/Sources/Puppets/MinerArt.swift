@@ -57,6 +57,9 @@ enum MinerArt {
 
     /// Ankle at 0,0 and the sole at y 24.
     static let foot = Shape("M-14,-20C-16,-4 -17,8 -16,24L49,24C49,14 42,9 30,7C20,4 15,-6 13,-20Z")
+    /// Drawn in place of the boot when they sit with their feet in a bath.
+    static let bareFoot = Shape("M-9,-20C-10,-7 -15,3 -14,13C-13,20 -6,21 3,20C12,18 22,21 38,22C46,22 47,14 40,11C28,8 14,2 10,-20Z")
+    static let toes = [[Point(36, 13), Point(34, 18)], [Point(31, 12), Point(29.5, 17)]]
     static let soleLine = [Point(-15, 16), Point(48, 17)]
 
     /// The pickaxe's handle runs along x from the leading hand.
