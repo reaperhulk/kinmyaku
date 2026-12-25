@@ -388,7 +388,7 @@ final class GameSession {
         } else if isStoryNear {
             sound.setMusic(storyMusic, fade: 1)
         } else {
-            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3)
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village), fade: 3)
         }
 
         let feet = game.player.position
