@@ -4,18 +4,64 @@ import Testing
 @testable import Kinmyaku
 
 struct SceneBuilderTests {
-    @Test func drawsTheVisibleTilesAndThePlayer() {
+    @Test func drawsOresBouldersAndThePlayer() {
         let game = Game(world: World(seed: 7))
-        let shapes = SceneBuilder.shapes(for: game, player: SIMD2(20, 0), columns: 15...25, rows: -5...10)
-        let tiles = shapes.filter { $0.half == SIMD2(0.5, 0.5) && $0.surface != Surface.cave.rawValue }
-        var solid = 0
-        for y in -5...10 { for x in 15...25 where game.world.isSolid(x, y) { solid += 1 } }
-        #expect(tiles.count == solid)
-        #expect(shapes.contains { $0.surface == Surface.player.rawValue })
+        let shapes = SceneBuilder.shapes(for: game, player: SIMD2(20, 0), columns: 0...39, rows: 0...59)
+        var boulders = 0, ores = 0
+        for y in 0...59 { for x in 0...39 {
+            if game.world[x, y].material == .boulder { boulders += 1 }
+            if game.world[x, y].ore != nil { ores += 1 }
+        } }
+        #expect(boulders > 0 && ores > 0)
+        #expect(shapes.count { $0.half == SIMD2(0.5, 0.5) } == boulders)
+        #expect(shapes.count { $0.half == SIMD2(0.24, 0.24) } == ores)
+        #expect(shapes.contains { $0.colour.x == Palette.hair.x })
+        #expect(zip(shapes, shapes.dropFirst()).allSatisfy { $0.depth >= $1.depth })
     }
 
-    @Test func shapeMatchesTheShader() {
+    @Test func layoutsMatchTheShaders() {
         #expect(MemoryLayout<Shape>.stride == 48)
+        #expect(MemoryLayout<FrameUniforms>.stride == 96)
+        #expect(MemoryLayout<PrintUniforms>.stride == 48)
+        #expect(MemoryLayout<Lamp>.stride == 24)
+        #expect(MemoryLayout<MaterialInks>.stride == 144)
+    }
+}
+
+struct GroundMapTests {
+    @Test func everySolidTileHasAMaterial() {
+        let world = World(seed: 7)
+        let map = GroundMap(world, cuts: FreshCuts(), at: 0)
+        #expect(map.texels.count == world.width * world.height)
+        for y in 0..<world.height { for x in 0..<world.width {
+            let texel = map.texels[y * world.width + x], material = world[x, y].material
+            #expect((texel.x == 0) == (material == .air || material == .boulder))
+            #expect(Int(texel.x) <= Materials.names.count && Int(texel.y) < Materials.names.count)
+        } }
+    }
+
+    @Test func aCutIsFreshOnlyForAMoment() {
+        var cuts = FreshCuts()
+        cuts.add(Cell(3, 4), at: 10)
+        #expect(cuts.freshness(of: Cell(3, 4), at: 10) == 255)
+        #expect(cuts.freshness(of: Cell(3, 4), at: 11) == 0)
+        #expect(cuts.freshness(of: Cell(4, 4), at: 10) == 0)
+    }
+}
+
+struct LampsTests {
+    @Test func theLanternLagsThenCatchesUp() {
+        let game = Game(world: World(seed: 7))
+        var lamps = Lamps()
+        func place(_ feet: SIMD2<Float>) -> Float {
+            lamps.list(for: game, feet: feet, time: 0, reach: SIMD2(4, 8))[0].position.x
+        }
+        lamps.update(feet: SIMD2(20, 0), facing: 1, elapsed: 1 / 120)
+        let start = place(SIMD2(20, 0))
+        lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120)
+        #expect(abs(place(SIMD2(20, 0)) - start) < 0.1)
+        for _ in 0..<240 { lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120) }
+        #expect(abs(start - place(SIMD2(20, 0)) - 0.64) < 0.02)
     }
 }
 

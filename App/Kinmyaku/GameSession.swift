@@ -48,6 +48,7 @@ final class GameSession {
 
     @ObservationIgnored private(set) var game: Game
     @ObservationIgnored private(set) var clock = 0.0
+    @ObservationIgnored private(set) var cuts = FreshCuts()
     @ObservationIgnored private var previous: Player
     @ObservationIgnored private let store: SaveStore?
     @ObservationIgnored private let sound: SoundPlayer?
@@ -109,6 +110,7 @@ final class GameSession {
     }
 
     private func handle(_ event: Event) {
+        if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         if let cue = sounds.cue(for: event) {
             if cue.delay > 0 {
                 Task {
