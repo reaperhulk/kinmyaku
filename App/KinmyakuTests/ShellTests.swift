@@ -62,7 +62,18 @@ struct TouchControlsTests {
         controls.ended(ObjectIdentifier(left))
         #expect(controls.vector == .zero)
         #expect(controls.isJumpHeld)
+        controls.wereRead()
         controls.ended(ObjectIdentifier(right))
+        #expect(!controls.isJumpHeld)
+    }
+
+    @Test func aTapBetweenTwoFramesStillJumps() {
+        let touch = Token()
+        var controls = TouchControls()
+        controls.began(ObjectIdentifier(touch), at: layout.jumpCenter, in: layout)
+        controls.ended(ObjectIdentifier(touch))
+        #expect(controls.isJumpHeld)
+        controls.wereRead()
         #expect(!controls.isJumpHeld)
     }
 
