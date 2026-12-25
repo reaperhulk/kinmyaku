@@ -144,13 +144,15 @@ final class GameView: UIView {
 
         let stick = controls.stick
         let jump = screenLayout.jumpCenter, tool = screenLayout.toolCenter
+        // Nothing to press while the ending plays.
+        let showsButtons = shot == nil
         let uniforms = FrameUniforms(
             play: SIMD4(play),
             stick: SIMD4(Float(stick?.base.x ?? 0), Float(stick?.base.y ?? 0),
                          Float(stick?.knob.x ?? 0), Float(stick?.knob.y ?? 0)),
-            jump: SIMD4(Float(jump.x), Float(jump.y), Float(ScreenLayout.jumpRadius),
+            jump: SIMD4(Float(jump.x), Float(jump.y), showsButtons ? Float(ScreenLayout.jumpRadius) : 0,
                         controls.isJumpHeld ? 1 : 0),
-            tool: SIMD4(Float(tool.x), Float(tool.y), session.status.hasLine ? Float(ScreenLayout.toolRadius) : 0,
+            tool: SIMD4(Float(tool.x), Float(tool.y), showsButtons && session.status.hasLine ? Float(ScreenLayout.toolRadius) : 0,
                         controls.isToolHeld ? 1 : 0),
             size: SIMD2(Float(bounds.width), Float(bounds.height)),
             camera: camera,

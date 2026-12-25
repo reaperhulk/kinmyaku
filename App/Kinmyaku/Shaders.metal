@@ -143,18 +143,25 @@ fragment float4 controlsFragment(float4 position [[position]],
                                  constant FrameUniforms &f [[buffer(2)]]) {
     float2 p = position.xy / f.scale;
     float d = distance(p, f.jump.xy);
-    float alpha = saturate(f.jump.z - d + 0.5) * (0.15 + 0.35 * f.jump.w);
-    alpha = max(alpha, saturate(1.5 - abs(d - f.jump.z)) * 0.7);
+    float alpha = 0;
+    if (f.jump.z > 0) {
+        alpha = saturate(f.jump.z - d + 0.5) * (0.15 + 0.35 * f.jump.w);
+        alpha = max(alpha, saturate(1.5 - abs(d - f.jump.z)) * 0.7);
+    }
     if (f.tool.z > 0) {
         float2 q = p - f.tool.xy;
         d = length(q);
         alpha = max(alpha, saturate(f.tool.z - d + 0.5) * (0.15 + 0.35 * f.tool.w));
         alpha = max(alpha, saturate(1.5 - abs(d - f.tool.z)) * 0.7);
-        // A hook with three points.
+        // A hook flying up and to the right, with an eye and a slack line behind it.
+        q = float2(q.x + q.y, q.y - q.x) * 0.7071 + float2(0, 5);
+        float hook = max(abs(q.x + 2.2 * sin((q.y - 12) * 0.42)) - 1.0, abs(q.y - 18) - 6.0);
+        hook = min(hook, abs(length(q - float2(0, 9.5)) - 2.6) - 1.0);
         q.x = abs(q.x);
-        float hook = max(abs(q.x) - 1.5, abs(q.y + 1) - 13);
-        hook = min(hook, max(abs(length(q - float2(0, -5)) - 11) - 1.5, -q.y - 5));
-        hook = min(hook, max(abs(q.x - 11) + (q.y + 6) * 0.45 - 1.5, abs(q.y + 9) - 4.0));
+        hook = min(hook, max(q.x - 1.4, abs(q.y + 3.5) - 10.5));
+        hook = min(hook, max(abs(length(q - float2(0, -5)) - 10) - 1.4, -q.y - 5));
+        // The barbs point inwards.
+        hook = min(hook, max(max(q.x - 11.4, -q.y - 11.5), max(q.y + 5, (11.4 - q.x) - (q.y + 11.5) * 0.9)));
         alpha = max(alpha, saturate(0.5 - hook) * 0.85);
     }
     if (f.stickVisible > 0) {

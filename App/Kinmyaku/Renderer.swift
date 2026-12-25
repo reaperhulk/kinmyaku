@@ -9,7 +9,7 @@ struct FrameUniforms {
     var play: SIMD4<Float>
     /// Base x, y then knob x, y.
     var stick: SIMD4<Float>
-    /// Centre x, y, radius, then 1 while held.
+    /// Centre x, y, radius, then 1 while held. Radius 0 hides it.
     var jump: SIMD4<Float>
     /// The same for the button of the grapple line. Its radius is 0 until the line has been found.
     var tool: SIMD4<Float> = .zero
