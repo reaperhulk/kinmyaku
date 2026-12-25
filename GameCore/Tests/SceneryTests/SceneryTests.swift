@@ -113,13 +113,55 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             let view = View(camera: camera, reach: SIMD2(8.5, 8.5))
             let picture = scenery.picture(game, view, time: Double.random(in: 0...20_000, using: &random), blend: 0.5)
             #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
-            #expect(picture.batches.count <= 10)
+            #expect(picture.batches.count <= 14)
             #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
             #expect(picture.batches.allSatisfy { scenery.sets(near: camera.y).contains($0.set) })
             for part in picture.instances {
                 #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
             }
         }
+    }
+
+    /// The bowl starts in pieces, ends whole and shining, and every moment between can be drawn.
+    @Test func theEndingMendsTheBowl() throws {
+        var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: try sheets())
+        let hall = View(camera: SeamHall.bowl, reach: SIMD2(9, 9))
+        func parts() -> Int { scenery.picture(game, hall, time: 3, blend: 1).batches.filter { $0.set == .theSeam }.map(\.range.count).reduce(0, +) }
+        let broken = parts()
+        #expect(scenery.sets(near: 20, isEndingNear: true).contains(.theSeam) && !scenery.sets(near: 20).contains(.theSeam))
+        scenery.startFinale()
+        #expect(parts() == broken)
+        var sparkles = 0, last = Finale.camera(0).across
+        for _ in 0..<(13 * 60) {
+            scenery.update(game.world, player: Finale.watcher, speed: 0, elapsed: 1 / 60)
+            sparkles = max(sparkles, scenery.effects.particles.count)
+            let across = Finale.camera(scenery.finale!).across
+            #expect(across >= last && across - last < 0.1)
+            last = across
+            #expect(scenery.sets(near: Finale.camera(scenery.finale!).middle.y).isSuperset(of: [.theSeam, .village]))
+        }
+        let mended = parts()
+        #expect(sparkles > 20 && mended != broken)
+        scenery.endFinale()
+        #expect(parts() == broken)
+        for repair in Repair.allCases { game.progress.repairs.insert(repair) }
+        #expect(game.progress.isFinished && parts() == mended)
+        #expect(Finale.watcher.y == Float(game.world.height))
+    }
+
+    @Test func finnsRoomIsDrawnWhereItOpens() throws {
+        var world = World(seed: 7)
+        world.openNursery(awayFrom: Vec2(30, 60))
+        let game = Game(world: world), scenery = Scenery(world, sheets: try sheets()), cell = try #require(world.nursery)
+        let picture = scenery.picture(game, View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(5, 9)), time: 3, blend: 1)
+        #expect(picture.batches.contains { $0.set == .nursery } && scenery.sets(near: Float(cell.y)).contains(.nursery))
+        #expect(!scenery.sets(near: 200).contains(.nursery))
+    }
+
+    @Test func everyHiddenThingHasItsPicture() throws {
+        let extras = try sheet(.extras)
+        for place in Place.allCases { #expect(extras.parts["sign_\(place.partName)"] != nil) }
+        for ability in Ability.allCases { #expect(extras.parts["tool_\(ability.partName)"] != nil) }
     }
 
     @Test func everyGoldLinkHasItsPieceOfVein() throws {

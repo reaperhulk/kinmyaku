@@ -11,14 +11,20 @@ public struct Scenery: Sendable {
         public let inFront: Bool
     }
 
-    public struct Glow: Sendable { public let place: SIMD2<Float>, radius, strength: Float }
+    public struct Glow: Sendable {
+        public let place: SIMD2<Float>, radius, strength: Float
+        public init(place: SIMD2<Float>, radius: Float, strength: Float) { (self.place, self.radius, self.strength) = (place, radius, strength) }
+    }
 
     public struct Picture: Sendable {
         public var instances: [PartInstance] = []
         public var batches: [Batch] = []
         public var glows: [Glow] = []
 
-        mutating func batch(_ set: SceneName, inFront: Bool = false, _ body: (inout [PartInstance]) -> Void) {
+        public init() {}
+
+        /// Everything that is drawn from one set, on top of what came before.
+        public mutating func batch(_ set: SceneName, inFront: Bool = false, _ body: (inout [PartInstance]) -> Void) {
             let start = instances.count
             body(&instances)
             guard instances.count > start else { return }

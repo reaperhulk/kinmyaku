@@ -1,7 +1,7 @@
 import CoreGraphics
 import simd
 
-/// A floating stick and a jump button. Each follows its own touch, so both work at once.
+/// A floating stick, a jump button and the button of the grapple line. Each follows its own touch, so all work at once.
 struct TouchControls {
     typealias TouchID = ObjectIdentifier
 
@@ -18,7 +18,10 @@ struct TouchControls {
     private var jumpTouch: TouchID?
     /// A press that the game has not seen yet. A quick tap can begin and end between two frames.
     private var hasNewJump = false
+    private var toolTouch: TouchID?
+    private var hasNewTool = false
 
+    var isToolHeld: Bool { toolTouch != nil || hasNewTool }
     var isJumpHeld: Bool { jumpTouch != nil || hasNewJump }
 
     /// Length 0 to 1. x is positive to the right, y is positive downwards.
@@ -31,10 +34,13 @@ struct TouchControls {
         return v / length * min(1, (length - Self.deadZone) / (1 - Self.deadZone))
     }
 
-    mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout) {
+    mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout, hasTool: Bool = false) {
         if jumpTouch == nil, layout.jumpContains(point) {
             jumpTouch = id
             hasNewJump = true
+        } else if hasTool, toolTouch == nil, layout.toolContains(point) {
+            toolTouch = id
+            hasNewTool = true
         } else if stick == nil, layout.stickZone.contains(point) {
             stick = Stick(id: id, base: point, knob: point)
         }
@@ -50,14 +56,16 @@ struct TouchControls {
     mutating func ended(_ id: TouchID) {
         if stick?.id == id { stick = nil }
         if jumpTouch == id { jumpTouch = nil }
+        if toolTouch == id { toolTouch = nil }
     }
 
     /// Call after the game has run with these controls.
-    mutating func wereRead() { hasNewJump = false }
+    mutating func wereRead() { (hasNewJump, hasNewTool) = (false, false) }
 
     mutating func releaseAll() {
         stick = nil
         jumpTouch = nil
-        hasNewJump = false
+        toolTouch = nil
+        (hasNewJump, hasNewTool) = (false, false)
     }
 }

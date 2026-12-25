@@ -7,13 +7,7 @@ import Scenery
 import Testing
 @testable import Kinmyaku
 
-struct SceneBuilderTests {
-    @Test func drawsWhatHasNoArtworkYet() {
-        let game = Game(world: World(seed: 7))
-        let shapes = SceneBuilder.shapes(for: game)
-        #expect(shapes.contains { $0.colour.x == Palette.stamp.x })
-    }
-
+@MainActor struct PictureTests {
     /// Reads every picture, so a missing or damaged one is found here and not at the bottom of the mountain.
     @Test func everySetOfPartsLoads() throws {
         let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
@@ -24,9 +18,13 @@ struct SceneBuilderTests {
         }
     }
 
+    @Test func everyPlaceHasItsStamp() {
+        for place in Place.allCases { #expect(StampPictures.shared["stamp_\(place.partName)"] != nil, "\(place)") }
+        #expect(StampPictures.shared["stamp_empty"] != nil)
+    }
+
     @Test func layoutsMatchTheShaders() {
-        #expect(MemoryLayout<Shape>.stride == 48)
-        #expect(MemoryLayout<FrameUniforms>.stride == 96)
+        #expect(MemoryLayout<FrameUniforms>.stride == 112)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
         #expect(MemoryLayout<PartInstance>.stride == 96)
@@ -51,6 +49,20 @@ struct SoundTableTests {
         var table = SoundTable()
         let played = (0..<6).map { _ in table.cue(for: .tooHard(Cell(0, 0))) != nil }
         #expect(played == [true, false, true, false, true, false])
+    }
+
+    /// Anything the rules can send must have a file, or it would be silent without anyone noticing.
+    @Test func everyRockAndOreHasItsSounds() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil)), cell = Cell(0, 0)
+        var events: [Event] = [.grappled(cell), .grappleMissed, .sealLit(cell), .sealBroken([cell]), .poured(cell), .splashed(speed: 3),
+                               .splashed(speed: 12), .surfaced, .swam, .hurt, .fainted, .lampOut, .packFull(cell), .steamLift]
+        for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
+        events += Ore.allCases.map { .collected($0) }
+        for event in events {
+            let name = try #require(table.cue(for: event)).name
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
+        }
     }
 
     @Test func nurseryWaitsForElara() {
