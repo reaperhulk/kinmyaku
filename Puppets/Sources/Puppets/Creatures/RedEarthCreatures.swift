@@ -7,7 +7,7 @@ extension CreaturePuppet {
         let curl = clamp(max(act, settle * (1 - ramp(0.1, 0.8, moodTime)))), wary = notice * 0.45
         let tuck = max(curl, wary * 0.6)
         let quiver = notice * 1.8 * sin(time * 46)
-        let body = ground.part(quiver, -48 - 8 * curl + 3 * trot + 6 * bounce.value, turn: 0.045 * walk * sin(stride * 2 * .pi) + 0.03 * curl * sin(time * 2.2))
+        let body = ground.part(quiver, -48 - 10 * curl + 3 * trot + 6 * bounce.value, turn: 0.045 * walk * sin(stride * 2 * .pi) + 0.03 * curl * sin(time * 2.2))
         func legs(_ far: Bool) {
             guard curl < 0.75 else { return }
             for (x, offset) in [(-36.0, far ? 0.5 : 0), (32.0, far ? 0.1 : 0.6)] {
@@ -20,9 +20,11 @@ extension CreaturePuppet {
 
         // Its beak of a nose pokes about, then folds underneath.
         let sniff = (1 - walk * 0.4) * (1 - tuck)
-        let head = body.part(lerp(52, 24, tuck), lerp(8, 20, tuck), turn: 0.30 + 0.16 * sniff * sin(time * 1.3) + 0.06 * sniff * sin(time * 11) + 1.5 * tuck)
-        if curl < 0.8 {
-            mesh.tube(Tube([Point(10, 0), Point(40, 6), Point(76, 10)], [26, 15, 9], in: head), .slate, line: 1)
+        let head = body.part(lerp(52, 24, tuck), lerp(8, 20, tuck), turn: 0.30 + 0.16 * sniff * sin(time * 1.3) + 0.06 * sniff * sin(time * 11) + 0.7 * tuck)
+        if curl < 0.7 {
+            // Drawn in as it curls, so that it never digs into the ground.
+            let long = 1 - 0.75 * tuck
+            mesh.tube(Tube([Point(8, 0), Point(8 + 32 * long, 6), Point(8 + 68 * long, 10)], [30, 19, 11], in: head), .slate, line: 1)
             mesh.oval(0, -2, 28, 24, .boot2, in: head)
             mesh.eye(12, -8, 6.5, open: eyes, look: look, in: head)
             if sniff > 0.5, sin(time * 1.3) > 0.4 { mesh.line([Point(76, 11), Point(90 + 5 * sin(time * 16), 16)], .nose, 1.2, in: head) }
@@ -30,15 +32,15 @@ extension CreaturePuppet {
         // Spines, longest on the back, all the way round when it is a ball.
         let rows = [(1.0, 0.0, Ink.straw), (0.80, 0.5, .cream), (0.55, 0.0, .straw)]
         for (row, (size, shift, ink)) in rows.enumerated() {
-            let count = 15 - row * 2
+            let count = 19 - row * 3
             for i in 0..<count {
                 let k = (Double(i) + shift) / Double(count - 1)
                 guard k <= 1 else { continue }
                 // Angles from the tail over the back to the brow, or a whole turn.
-                let a = lerp(lerp(-3.35, -0.22, k), lerp(-4.35, 1.15, k), curl) + 0.02 * sin(time * 3 + Double(i))
+                let a = lerp(lerp(-3.35, -0.22, k), lerp(-3.95, 0.75, k), curl) + 0.02 * sin(time * 3 + Double(i))
                 let radius = Point(lerp(66, 60, curl), lerp(48, 56, curl)) * size
                 let root = Point(radius.x * cos(a), radius.y * sin(a) + 6 * (1 - curl)) * 0.86
-                let long = (27 + 13 * max(wary, curl) + 3 * sin(Double(i) * 2.4)) * (row == 0 ? 1 : 0.9)
+                let long = (27 + 7 * max(wary, curl) + 3 * sin(Double(i) * 2.4)) * (row == 0 ? 1 : 0.9)
                 let lean = a - (1 - max(wary, curl)) * 0.62
                 let tip = root + Point(cos(lean), sin(lean)) * long, side = Point(-sin(lean), cos(lean)) * 6.4
                 mesh.plate([root + side, tip, root - side], ink, line: 0.7, in: body)
@@ -62,7 +64,7 @@ extension CreaturePuppet {
         let run = settle * clamp(pace / 1.5), frill = clamp(act * (1 + 0.35 * bounce.value), 0, 1.15)
         let rear = 0.50 * act + 0.95 * run
         let hop = run * 7 * abs(sin(stride * 2 * .pi))
-        let body = ground.part(0, -40 - 8 * act - 26 * run - hop + 2 * trot, turn: -rear + 0.02 * breath + 0.05 * run * sin(stride * 4 * .pi))
+        let body = ground.part(0, -49 - 4 * act - 20 * run - hop + 2 * trot, turn: -rear + 0.02 * breath + 0.05 * run * sin(stride * 4 * .pi))
         func local(_ p: Point) -> Point { let a = body(p) - ground.origin; return Point(a.x / ground.across.x, a.y) }
 
         // The tail lies along the ground, or streams out behind.
@@ -79,7 +81,7 @@ extension CreaturePuppet {
         func hind(_ far: Bool) {
             let hip = local(Point(-34, 6)), step = foot(far ? 0.5 : 0, lift: 14 + 42 * run)
             let toe = Point(lerp(-34, -6, run) + (far ? 12 : 0), -5) + step
-            leg(&mesh, from: hip, to: toe, 34, 34, knee: run > 0.4 ? 1 : -1, widths: [30, 19, 12], far ? .boot : .apricot, in: ground)
+            leg(&mesh, from: hip, to: toe, 31, 31, knee: run > 0.4 ? 1 : -1, widths: [28, 18, 12], far ? .boot : .apricot, in: ground)
             mesh.blob([Point(-6, -4), Point(12, -6), Point(32, 0), Point(30, 5), Point(-6, 5)], far ? .boot : .apricot, line: 0.9, in: ground.part(toe.x, toe.y, turn: -0.05 * step.y))
         }
         func front(_ far: Bool) {
@@ -172,7 +174,7 @@ extension CreaturePuppet {
             // Its head turns in quick starts, as if it had heard something.
             let watch = sin((time * 0.8).rounded(.down) * 2.4 + ramp(0, 0.12, (time * 0.8).truncatingRemainder(dividingBy: 1)) * 2.4)
             let glance = lerp(watch, look.x, isWatching)
-            let head = base.part(8, -high - 14, turn: 0.10 * look.y + 0.07 * watch - 0.12 * alert - lean, wide: glance < 0 ? -max(0.5, -glance) : max(0.5, glance))
+            let head = base.part(8, -high - 14, turn: 0.10 * look.y + 0.07 * watch - 0.12 * alert - lean, wide: glance < 0 ? -max(0.75, -glance) : max(0.75, glance))
             for x in [-24.0, 13] { mesh.oval(x, -16, 9, 9, .seal, line: 0.9, in: head, detail: 12) }
             let face = [Point(-30, 2), Point(-24, -24), Point(0, -33), Point(24, -20), Point(46, 2), Point(42, 12), Point(12, 19), Point(-18, 18)]
             mesh.blob(face, .tan, line: 0, in: head)

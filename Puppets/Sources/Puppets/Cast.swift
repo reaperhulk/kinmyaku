@@ -85,7 +85,8 @@ public struct Cast: Sendable {
             figures[used].opacity = Float(opacity)
             used += 1
         }
-        for figure in villagers.figures + creatures.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
+        for figure in villagers.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
+        for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         if hasFinn { next(&figures) { finn!.draw(into: &$0) } }

@@ -9,7 +9,7 @@ let package = Package(
     targets: [
         .target(name: "Puppets", dependencies: ["GameCore"]),
         .executableTarget(name: "PuppetPreview", dependencies: ["Puppets", "GameCore"]),
-        .executableTarget(name: "CreaturePreview", dependencies: ["Puppets", "GameCore"]),
+        .executableTarget(name: "CreaturePreview", dependencies: ["Puppets", "GameCore", .product(name: "Scenery", package: "GameCore")]),
         // Writes what the app would draw to a file, for the stills made by Art/preview.
         .executableTarget(name: "SceneDump", dependencies: ["Puppets", "GameCore", .product(name: "Scenery", package: "GameCore")]),
         .executableTarget(name: "VillagerPreview", dependencies: ["Puppets", "GameCore"]),

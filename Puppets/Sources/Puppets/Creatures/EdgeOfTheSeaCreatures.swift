@@ -31,7 +31,7 @@ extension CreaturePuppet {
         // A pale belly with a wavy edge.
         let belly = (0...12).map { i -> Point in let k = Double(i) / 12, a = lerp(0.18, .pi - 0.12, k); return Point(rx * cos(a), ry * sin(a)) }
         let edge = (0...12).map { i -> Point in let k = Double(i) / 12, p = belly[i]; return Point(p.x, ry * 0.20 + 4 * sin(k * 19)) }
-        mesh.band(edge + belly.reversed(), .cream, line: 0)
+        mesh.band((edge + belly.reversed()).map { body($0) }, .cream, line: 0)
         for (x, y, r) in [(-0.62, -0.30, 8.0), (-0.30, -0.62, 9), (-0.18, -0.20, 7), (0.10, -0.76, 7), (-0.66, 0.02, 5), (-0.42, -0.05, 6)] {
             mesh.oval(x * rx, y * ry, r * (1 + 0.3 * full), r * 0.85 * (1 + 0.3 * full), .boot, line: 0, in: body, detail: 10)
         }
@@ -66,7 +66,7 @@ extension CreaturePuppet {
         // It points where it swims, and hangs upright in the water when it watches.
         let heading = atan2(rise, max(abs(pace), 0.25)) * speed
         let loop = mood == .act ? -2 * .pi * ramp(0, 1.25, moodTime) : 0
-        let body = water.part(0, 5 * sin(time * 1.3), turn: (loop == 0 ? clamp(heading, -1.2, 1.2) : loop) - 0.62 * idle * (1 - act) + 0.04 * sin(time * 1.1))
+        let body = water.part(0, 5 * sin(time * 1.3), turn: clamp(heading, -1.2, 1.2) * (1 - act) + loop - 0.62 * idle * (1 - act) + 0.04 * sin(time * 1.1))
         let beat = time * (3 + 5 * speed)
         func wave(_ k: Double) -> Double { (5 + 13 * speed) * k * k * sin(beat - k * 2.4) }
 
@@ -90,7 +90,7 @@ extension CreaturePuppet {
         mesh.blob(face, .silver, line: 0, in: head)
         mesh.blob([Point(8, 6), Point(26, -5), Point(48, -3), Point(54, 9), Point(40, 24), Point(16, 24)], .steel, line: 0, in: head)
         // The neck runs into the head without a line.
-        mesh.stroke(smooth(Array(rounded(face)[3..<33]).map { head($0) }, detail: 1), .key, 1)
+        mesh.stroke(smooth(Array(rounded(face)[6..<27]).map { head($0) }, detail: 1), .key, 1)
         mesh.eye(12, -13, 11.5, open: eyes, look: look, in: head)
         mesh.oval(51, -1, 7, 6, .dark, line: 0, in: head, detail: 12)
         mesh.line([Point(49, 5), Point(42, 12), Point(28, 11)], in: head)
