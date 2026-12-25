@@ -24,7 +24,7 @@ final class SoundPlayer {
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
     /// One long loop, played straight from its file. Only the frames in `loop` repeat; the second on either side is padding.
-    private final class Track {
+    @MainActor private final class Track {
         let node = AVAudioPlayerNode()
         let file: AVAudioFile
         let loop: Range<AVAudioFramePosition>
