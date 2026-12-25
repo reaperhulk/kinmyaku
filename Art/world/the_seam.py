@@ -10,7 +10,7 @@ apart. Around it are five pillars, one for each layer of the journey. The last r
 Placements that change carry `repair` ('bowl' or 'pillar') and `mended`, as in the village street.
 """
 from parts import *
-from cedar_roots import blob, path, far, rill, arc, taper
+from cedar_roots import blob, path, rill, arc, taper
 from sea import claw
 import village_repairs as R
 PARTS.clear(); PLACES.clear(); S = 'the_seam'
@@ -155,21 +155,11 @@ part('message_scroll', scroll(), motion=[bob(0, .02, 5.2)])
 part('stone_steps', Art().fill('M-150,8V-20H150V8ZM-110,-20V-48H150V-20ZM-70,-48V-76H150V-48ZM-30,-76V-104H150V-76Z', 'vault1').line('M-150,-20H150M-110,-48H150M-70,-76H150M-60,-20V8M40,-20V8M-10,-48V-20M80,-48V-20M30,-76V-48M100,-104V-76', .6))
 
 # ---- behind the hall: arches that go on into the distance, with other bowls already mended
-def far_hall():
-    a = Art(); L = 12 * UNIT; h = 8 * UNIT; a.fill(f'M-60,-200H{L+60}V{h*.16}H-60Z', 'farseam1', 0)
-    for i in range(-1, 5):
-        x = i * L / 4; a.fill(f'M{x},{-20}H{x+L/4}V{h*.5}C{x+L/4-40},{h*.12} {x+40},{h*.12} {x},{h*.5}Z', 'farseam1', .7).fill(f'M{x-44},{h*.2}H{x+44}V{h+40}H{x-44}Z', 'farseam1', 0).line(f'M{x-44},{h*.36}V{h}M{x+44},{h*.36}V{h}', .7).fill(f'M{x-62},{h*.30}H{x+62}V{h*.33}H{x-62}Z', 'farseam3', .6)
-        r = random.Random(i % 4); y = h * .34; p = [(x + r.uniform(-20, 20), y)]
-        while p[-1][1] < h: p.append((x + r.uniform(-26, 26), p[-1][1] + 44))
-        a.fill(taper(p, [7] * len(p)), 'farseam2', 0); m = x + L / 8; b = h * .80; a.fill(f'M{m-74},{b-74}C{m-74},{b-24} {m-40},{b} {m-26},{b}V{b+12}H{m+26}V{b}C{m+40},{b} {m+74},{b-24} {m+74},{b-74}Z', 'farseam4', .7).fill(f'M{m-90},{b+12}H{m+90}V{h+40}H{m-90}Z', 'farseam3', .7).fill(taper([(m - 58, b - 40), (m - 20, b - 48), (m + 4, b - 26), (m + 44, b - 50), (m + 70, b - 44)], [6] * 5), 'gold1', 0).fill(taper([(m + 4, b - 26), (m - 4, b)], [5, 5]), 'gold1', 0)
-    return a.fill(f'M-60,{h*.97}H{L+60}V{h+160}H-60Z', 'farseam1', .6)
-part('far_hall', far_hall(), period=12 * UNIT, weight=1.7)
 
 # ---- the hall itself, from y 2 to y 10
 def P(n, x, y, repair=None, mended=None, **k):
     place(S, n, x, y, **k)
     if repair: PLACES[S][-1].update(repair=repair, mended=mended)
-P('far_hall', 0, 2.1, depth=.5, repeat=True)
 for x, n in ((3.6, 'gold_vein_1'), (15.4, 'gold_vein_2')): P(n, x, 6.2)
 for i, (x, y, s) in enumerate(((5.1, 4.6, .9), (14.1, 4.5, .9), (13.1, 5.6, .7))): P(f'plate_{i+1}', x, y, scale=s)
 PX_ = dict(cedar=2.2, ice=4.4, rose=14.8, earth=17., sea=19.2)

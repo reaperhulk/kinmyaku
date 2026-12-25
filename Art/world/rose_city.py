@@ -1,6 +1,6 @@
 """Layer 3, Rose City: Jordan, Egypt and Morocco. Usage: rose_city.py OUTDIR [PART ...]"""
 from parts import *
-from cedar_roots import blob, path, far, rill, drop_base
+from cedar_roots import blob, path, rill, drop_base
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'rose_city'
 R4 = ('rose1', 'rose2', 'rose3', 'rose4')
@@ -114,17 +114,7 @@ part('grapple', Art().stroke('M0,10V74', 'sand3', 6).ell(0, 4, 10, 10, 'steel').
 # ---- sand
 part('sand_fall', Art().fill('M-22,-10C-16,80 -28,200 -26,564H28C32,200 20,80 22,-10Z', 'sand1'), motion=[dict(type='flow', bands=5, speed=0, wobble=.2, waves=3, run=2.0, rough=.22, colors=['a27a54', 'd4ac70', 'f0d8a0'])], extra=rill)
 for i, (w, h) in enumerate(((90, 44), (150, 62))): t = np.linspace(-1, 1, 40); part(f'sand_pile_{i+1}', Art().poly([*zip(t * w, -h * (1 - np.abs(t) ** 1.25)), (w, 8), (-w, 8)], 'sand1').poly([*zip(t[20:] * w, -h * (1 - np.abs(t[20:]) ** 1.25)), (w, 8), (w * .3, 8), (-w * .05, -h * .5)], 'sand2', 0).line(f'M{-w*.6},{-h*.16}q{w*.3},-9 {w*.55},2M{-w*.1},{-h*.42}q{w*.2},-7 {w*.36},4', .6))
-def far_dunes():
-    a = Art(); L = 12 * UNIT; xs = np.linspace(-60, L + 60, 220); u = xs / L * 6.2832
-    for x, w, h in ((420, 250, 300), (760, 170, 210), (1240, 300, 350)): a.poly([(x - w, 0), (x, -h), (x + w, 0)], 'farrose3', .8).poly([(x + w * .18, 0), (x, -h), (x + w, 0)], 'farrose1', 0); [a.line(f'M{x-w*(1-k)},{-h*k}H{x+w*.18*(1-k)}', .4) for k in (.2, .4, .6, .8)]
-    for y, h, k, c in ((-70, 34, 2, 'farrose4'), (-26, 26, 3, 'farrose2')): a.poly([*zip(xs, y - h * np.sin(u * k + y) - h * .4 * np.sin(u * (k + 2) + 1)), (xs[-1], 80), (xs[0], 80)], c)
-    return a
-part('far_pyramids', far_dunes(), period=12 * UNIT, weight=1.8); part('far_rose_1', far(23, 'farrose1', 'farrose2', 4), period=12 * UNIT, weight=2.); part('far_rose_2', far(29, 'farrose3', 'farrose4', 5), period=12 * UNIT, weight=1.6)
-
-# ---- an example room on the test map
 def P(n, x, y, **k): place(S, n, x, y, **k)
-P('far_pyramids', 0, 6.3, depth=.35, repeat=True); P('far_pyramids', 0, 10.6, depth=.35, repeat=True)
-for n, x, y, k in (('far_rose_2', 0, 1.3, .55), ('far_rose_1', 0, 1.5, .72), ('far_rose_2', 0, 7.7, .55), ('far_rose_1', 0, 7.9, .72)): P(n, x, y, depth=k, repeat=True)
 P('treasury', 7.0, 7.02, scale=.56); P('column', 5.2, 7.0, scale=.9); P('sand_pile_1', 5.6, 7.02); P('brass_lamp_1', 9.0, 3.96, scale=.95); P('brass_lamp_3', 11.6, 3.96, scale=.8); P('brass_lamp_2', 12.6, 3.96, scale=.8); P('rug', 13.5, 5.0, scale=.6)
 P('camel', 12.45, 7.0, scale=.72, tag='camel'); P('camel_head', 12.45 + .59, 7.0 - .83, scale=.72, parent='camel')
 P('tomb_picture', 18.55, 9.7, scale=.82); P('brass_lamp_1', 17.4, 6.96, scale=.9); P('brass_lamp_2', 21.0, 6.96, scale=.9); P('sand_fall', 20.35, 6.9); P('sand_pile_2', 20.4, 11.02, scale=.8); P('cat_statue', 16.75, 11.0, scale=.85); P('mummy_case', 15.7, 11.0, scale=.85); [P(f'tomb_jar_{i+1}', 17.55 + .5 * i, 11.0, scale=.75) for i in range(3)]; P('scarab', 19.4, 11.0, scale=.7); P('fennec', 14.6, 11.0, scale=.9, tag='fen'); P('fennec_head', 14.6 + .11, 11 - .33, scale=.9, parent='fen'); P('grapple_ring', 19.3, 6.98)

@@ -1240,55 +1240,30 @@
    ],
    "motion": [],
    "gust": false
-  },
-  "far_hall": {
-   "files": {
-    "fill": "far_hall.png",
-    "line": "far_hall_line.png"
-   },
-   "size": [
-    12.0,
-    10.7619
-   ],
-   "pivot": [
-    0.0,
-    0.1392
-   ],
-   "motion": [],
-   "gust": false,
-   "repeats": true
   }
  },
  "scenes": {
   "the_seam": [
    {
-    "part": "far_hall",
-    "x": 0,
-    "y": 2.1,
-    "depth": 0.5,
-    "phase": 0.0,
-    "repeat": true
-   },
-   {
     "part": "gold_vein_1",
     "x": 3.6,
     "y": 6.2,
     "depth": 1.0,
-    "phase": 0.618
+    "phase": 0.0
    },
    {
     "part": "gold_vein_2",
     "x": 15.4,
     "y": 6.2,
     "depth": 1.0,
-    "phase": 0.236
+    "phase": 0.618
    },
    {
     "part": "plate_1",
     "x": 5.1,
     "y": 4.6,
     "depth": 1.0,
-    "phase": 0.854,
+    "phase": 0.236,
     "scale": 0.9
    },
    {
@@ -1296,7 +1271,7 @@
     "x": 14.1,
     "y": 4.5,
     "depth": 1.0,
-    "phase": 0.472,
+    "phase": 0.854,
     "scale": 0.9
    },
    {
@@ -1304,7 +1279,7 @@
     "x": 13.1,
     "y": 5.6,
     "depth": 1.0,
-    "phase": 0.09,
+    "phase": 0.472,
     "scale": 0.7
    },
    {
@@ -1312,7 +1287,7 @@
     "x": 2.2,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.708,
+    "phase": 0.09,
     "repair": "pillar",
     "mended": false
    },
@@ -1321,7 +1296,7 @@
     "x": 2.2,
     "y": 5.273,
     "depth": 1.0,
-    "phase": 0.326,
+    "phase": 0.708,
     "repair": "pillar",
     "mended": true
    },
@@ -1330,7 +1305,7 @@
     "x": 2.2,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.944,
+    "phase": 0.326,
     "repair": "pillar",
     "mended": true
    },
@@ -1339,7 +1314,7 @@
     "x": 4.4,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.562,
+    "phase": 0.944,
     "repair": "pillar",
     "mended": false
    },
@@ -1348,7 +1323,7 @@
     "x": 4.4,
     "y": 5.273,
     "depth": 1.0,
-    "phase": 0.18,
+    "phase": 0.562,
     "repair": "pillar",
     "mended": true
    },
@@ -1357,7 +1332,7 @@
     "x": 4.4,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.798,
+    "phase": 0.18,
     "repair": "pillar",
     "mended": true
    },
@@ -1366,7 +1341,7 @@
     "x": 14.8,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.416,
+    "phase": 0.798,
     "repair": "pillar",
     "mended": false
    },
@@ -1375,7 +1350,7 @@
     "x": 14.8,
     "y": 5.273,
     "depth": 1.0,
-    "phase": 0.034,
+    "phase": 0.416,
     "repair": "pillar",
     "mended": true
    },
@@ -1384,7 +1359,7 @@
     "x": 14.8,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.652,
+    "phase": 0.034,
     "repair": "pillar",
     "mended": true
    },
@@ -1393,7 +1368,7 @@
     "x": 17.0,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.27,
+    "phase": 0.652,
     "repair": "pillar",
     "mended": false
    },
@@ -1402,7 +1377,7 @@
     "x": 17.0,
     "y": 5.273,
     "depth": 1.0,
-    "phase": 0.888,
+    "phase": 0.27,
     "repair": "pillar",
     "mended": true
    },
@@ -1411,7 +1386,7 @@
     "x": 17.0,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.506,
+    "phase": 0.888,
     "repair": "pillar",
     "mended": true
    },
@@ -1420,7 +1395,7 @@
     "x": 19.2,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.124,
+    "phase": 0.506,
     "repair": "pillar",
     "mended": false
    },
@@ -1429,7 +1404,7 @@
     "x": 19.2,
     "y": 5.273,
     "depth": 1.0,
-    "phase": 0.742,
+    "phase": 0.124,
     "repair": "pillar",
     "mended": true
    },
@@ -1438,7 +1413,7 @@
     "x": 19.2,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.36,
+    "phase": 0.742,
     "repair": "pillar",
     "mended": true
    },
@@ -1447,7 +1422,7 @@
     "x": 9.6,
     "y": 6.2,
     "depth": 1.0,
-    "phase": 0.978,
+    "phase": 0.36,
     "repair": "bowl",
     "mended": true
    },
@@ -1456,7 +1431,7 @@
     "x": 9.6,
     "y": 10.02,
     "depth": 1.0,
-    "phase": 0.596,
+    "phase": 0.978,
     "scale": 0.95
    },
    {
@@ -1464,7 +1439,7 @@
     "x": 8.3434,
     "y": 6.2593,
     "depth": 1.0,
-    "phase": 0.214,
+    "phase": 0.596,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1474,7 +1449,7 @@
     "x": 10.0289,
     "y": 6.104,
     "depth": 1.0,
-    "phase": 0.832,
+    "phase": 0.214,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1484,7 +1459,7 @@
     "x": 11.0401,
     "y": 6.2253,
     "depth": 1.0,
-    "phase": 0.45,
+    "phase": 0.832,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1494,7 +1469,7 @@
     "x": 11.47,
     "y": 7.1656,
     "depth": 1.0,
-    "phase": 0.068,
+    "phase": 0.45,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1504,7 +1479,7 @@
     "x": 10.5889,
     "y": 8.3759,
     "depth": 1.0,
-    "phase": 0.686,
+    "phase": 0.068,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1514,7 +1489,7 @@
     "x": 8.8846,
     "y": 8.3508,
     "depth": 1.0,
-    "phase": 0.304,
+    "phase": 0.686,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1524,7 +1499,7 @@
     "x": 7.8778,
     "y": 7.2,
     "depth": 1.0,
-    "phase": 0.922,
+    "phase": 0.304,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1534,7 +1509,7 @@
     "x": 9.6,
     "y": 9.1405,
     "depth": 1.0,
-    "phase": 0.54,
+    "phase": 0.922,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1544,7 +1519,7 @@
     "x": 8.5028,
     "y": 6.8008,
     "depth": 1.0,
-    "phase": 0.158,
+    "phase": 0.54,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1554,7 +1529,7 @@
     "x": 9.6265,
     "y": 6.8711,
     "depth": 1.0,
-    "phase": 0.776,
+    "phase": 0.158,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1564,7 +1539,7 @@
     "x": 10.2339,
     "y": 6.8196,
     "depth": 1.0,
-    "phase": 0.394,
+    "phase": 0.776,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1574,7 +1549,7 @@
     "x": 11.1082,
     "y": 6.8728,
     "depth": 1.0,
-    "phase": 0.012,
+    "phase": 0.394,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1584,7 +1559,7 @@
     "x": 11.0373,
     "y": 8.3741,
     "depth": 1.0,
-    "phase": 0.63,
+    "phase": 0.012,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1594,7 +1569,7 @@
     "x": 10.0584,
     "y": 8.3686,
     "depth": 1.0,
-    "phase": 0.248,
+    "phase": 0.63,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1604,7 +1579,7 @@
     "x": 8.4105,
     "y": 8.1952,
     "depth": 1.0,
-    "phase": 0.866,
+    "phase": 0.248,
     "scale": 0.8,
     "repair": "bowl",
     "mended": true
@@ -1614,7 +1589,7 @@
     "x": 6.4,
     "y": 7.2,
     "depth": 1.0,
-    "phase": 0.484,
+    "phase": 0.866,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1624,7 +1599,7 @@
     "x": 12.8,
     "y": 7.4,
     "depth": 1.0,
-    "phase": 0.102,
+    "phase": 0.484,
     "scale": 0.8,
     "repair": "bowl",
     "mended": false
@@ -1634,7 +1609,7 @@
     "x": 7.2,
     "y": 4.2,
     "depth": 1.0,
-    "phase": 0.72,
+    "phase": 0.102,
     "scale": 0.7,
     "repair": "bowl",
     "mended": false
@@ -1644,7 +1619,7 @@
     "x": 12.2,
     "y": 3.9,
     "depth": 1.0,
-    "phase": 0.338,
+    "phase": 0.72,
     "scale": 0.7,
     "repair": "bowl",
     "mended": false
@@ -1654,7 +1629,7 @@
     "x": 6.2,
     "y": 5.6,
     "depth": 1.0,
-    "phase": 0.956,
+    "phase": 0.338,
     "scale": 0.55,
     "repair": "bowl",
     "mended": false
@@ -1664,28 +1639,28 @@
     "x": 7.6,
     "y": 5.4,
     "depth": 1.0,
-    "phase": 0.574
+    "phase": 0.956
    },
    {
     "part": "gold_dust_2",
     "x": 11.6,
     "y": 5.0,
     "depth": 1.0,
-    "phase": 0.192
+    "phase": 0.574
    },
    {
     "part": "crane_strings_1",
     "x": 6.0,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.81
+    "phase": 0.192
    },
    {
     "part": "crane_strings_2",
     "x": 13.3,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.428,
+    "phase": 0.81,
     "scale": 0.9
    },
    {
@@ -1693,35 +1668,35 @@
     "x": 5.4,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.046
+    "phase": 0.428
    },
    {
     "part": "gold_lantern",
     "x": 14.4,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.664
+    "phase": 0.046
    },
    {
     "part": "gold_lantern",
     "x": 9.6,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.282
+    "phase": 0.664
    },
    {
     "part": "gold_stalactite_2",
     "x": 3.2,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.9
+    "phase": 0.282
    },
    {
     "part": "gold_stalactite_1",
     "x": 11.35,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.518,
+    "phase": 0.9,
     "scale": 0.8
    },
    {
@@ -1729,14 +1704,14 @@
     "x": 16.2,
     "y": 2.0,
     "depth": 1.0,
-    "phase": 0.136
+    "phase": 0.518
    },
    {
     "part": "shard_heap",
     "x": 6.1,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.754,
+    "phase": 0.136,
     "scale": 0.8
    },
    {
@@ -1744,7 +1719,7 @@
     "x": 13.2,
     "y": 10.03,
     "depth": 1.0,
-    "phase": 0.372,
+    "phase": 0.754,
     "scale": 0.7
    },
    {
@@ -1752,7 +1727,7 @@
     "x": 8.2,
     "y": 3.5,
     "depth": 1.0,
-    "phase": 0.99,
+    "phase": 0.372,
     "scale": 0.8
    },
    {
@@ -1760,7 +1735,7 @@
     "x": 11.0,
     "y": 3.2,
     "depth": 1.0,
-    "phase": 0.608,
+    "phase": 0.99,
     "scale": 0.7
    }
   ],

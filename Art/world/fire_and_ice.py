@@ -1,6 +1,6 @@
 """Layer 2, Fire and Ice: Iceland and Antarctica. Usage: fire_and_ice.py OUTDIR [PART ...]"""
 from parts import *
-from cedar_roots import blob, path, far, rill, bent_strip
+from cedar_roots import blob, path, rill, bent_strip
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'fire_and_ice'
 
@@ -113,15 +113,13 @@ def prow():
 part('longship', prow())
 part('spring_boots', Art().fill('M-40,-66H-6V-34C10,-32 22,-26 24,-12H-40Z', 'red').fill('M-44,-76H-2V-62H-44Z', 'cream', .8).stroke('M-30,-10L-8,-4L-30,2L-8,8L-30,14M0,-10L20,-4L0,2L20,8L0,14', 'steel', 5).fill('M-38,14H28V22H-38Z', 'dark', .7), motion=[squash(1.6, x=(1.02, .98), y=(.94, 1.05))])
 
-# ---- behind the walls
-part('far_ice_1', far(13, 'farice1', 'farice2', 4), period=12 * UNIT, weight=2.); part('far_ice_2', far(17, 'farice3', 'farice4', 5), period=12 * UNIT, weight=1.6)
+# ---- far off
 def berg(): a = Art(); a.poly([(-300, 30), (-250, -60), (-190, -90), (-150, -170), (-90, -210), (-40, -180), (-10, -100), (60, -120), (110, -60), (190, -50), (230, 30)], 'ice2'); a.poly([(-90, -210), (-40, -180), (-10, -100), (60, -120), (110, -60), (190, -50), (230, 30), (20, 30), (-30, -60)], 'ice3', 0); a.poly([(-250, -60), (-190, -90), (-150, -170), (-90, -210), (-110, -90), (-190, 30), (-300, 30)], 'ice1', 0); return a.line('M-90,-210L-30,-60L20,30M-150,-170L-110,-90L-190,30M60,-120L40,-40', .7)
 part('iceberg', berg(), motion=[bob(.1, .05, 6.8, 11), sway(.8, 8.3)])
 
 # ---- an example room on the test map
 def P(n, x, y, **k): place(S, n, x, y, **k)
 for n, x, y, k in (('aurora_3', 9, 4.6, .3), ('aurora_1', 12.2, 4.2, .34), ('aurora_2', 17.5, 9.0, .36), ('iceberg', 11.5, 6.2, .45)): P(n, x, y, depth=k)
-for n, x, y, k in (('far_ice_2', 0, 1.3, .55), ('far_ice_1', 0, 1.5, .72), ('far_ice_2', 0, 7.7, .55), ('far_ice_1', 0, 7.9, .72)): P(n, x, y, depth=k, repeat=True)
 for n, x, y in (('icicles_2', 6.7, 4.0), ('icicles_3', 8.1, 4.0), ('icicles_1', 11.6, 4.0), ('icicles_3', 12.7, 4.0), ('icicles_1', 5.4, 5.0), ('basalt_hung', 18.4, 6.97), ('basalt_hung', 21.2, 6.97), ('lantern', 0, 0)): n in PARTS and P(n, x, y)
 P('turf_house', 6.6, 7.0, scale=.8); P('ice_lantern', 8.15, 7.0, scale=.8); P('cairn', 5.15, 7.02, scale=.7); P('snow_bank_2', 5.5, 7.03); P('ice_shards_2', 13.9, 7.0, scale=.9); P('snow_bank_1', 12.9, 7.03)
 for i, (x, q) in enumerate(((11.75, .62), (12.55, .58))): t = f'pen{i}'; P('penguin', x, 7.0, scale=q, tag=t); [P('penguin_flipper', x + s * .27 * q, 7.0 - .88 * q, scale=q, parent=t, flip=s > 0, phase=.2 + .1 * i) for s in (-1, 1)]
