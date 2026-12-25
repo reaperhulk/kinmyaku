@@ -29,6 +29,8 @@ struct TitleScreen<Miner: View>: View {
         .ignoresSafeArea()
     }
 
+    private static var rockInk: Color { Color(red: 0.094, green: 0.188, blue: 0.36) }
+
     private func picture(_ place: TitlePlace, _ now: Double) -> some View {
         ZStack(alignment: .topLeading) {
             // Below the drawn rock, on a very tall screen, the ink simply goes on.
@@ -36,6 +38,7 @@ struct TitleScreen<Miner: View>: View {
             ForEach(TitleSheet.shared.layers) { layer in
                 if layer.name != "title_cave" || place.showsCave { drawn(layer, place, now) }
             }
+            .accessibilityHidden(true)
             if place.showsCave {
                 let height = 62 * place.scale
                 miner.frame(height: height)
@@ -78,6 +81,13 @@ struct TitleScreen<Miner: View>: View {
             ForEach(-1..<2, id: \.self) { index in
                 image.frame(width: frame.width + 0.5, height: frame.height)
                     .scaleEffect(x: index == 0 ? 1 : -1)
+                    // The top of the rock is higher than the near waves that cover it. It starts behind them, as plain ink.
+                    .overlay(alignment: .top) {
+                        LinearGradient(stops: [.init(color: Self.rockInk, location: 0.72), .init(color: Self.rockInk.opacity(0), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 72 * scale)
+                    }
+                    .mask { Rectangle().padding(.top, 30 * scale) }
                     .offset(x: frame.minX + CGFloat(index) * frame.width, y: frame.minY)
             }
         case "title_vein":
@@ -139,6 +149,7 @@ struct TitleScreen<Miner: View>: View {
                 .accessibilityLabel("Settings")
         }
         .padding(.bottom, isHalf ? 0 : place.isLow ? 6 : 14)
+        .padding(.trailing, !isHalf && place.isLow ? 10 : 0)
         // On a low screen the name needs the middle, so the buttons go to the corner, under the thumb.
         .frame(width: area.width, height: area.height, alignment: isHalf ? .center : place.isLow ? .bottomTrailing : .bottom)
         .offset(x: area.minX, y: area.minY)
@@ -158,10 +169,13 @@ private struct TitlePlace {
         size = layout.playArea.size
         let isTurned = size.width > size.height
         isLow = size.height < 500
-        scale = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
         line = size.height * (isLow ? 0.34 : 0.36)
         centre = layout.arrangement == .full ? layout.controlArea.midX : size.width / 2
         let bottom = layout.arrangement == .full ? layout.controlArea.maxY - 74 : size.height
+        let wanted = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
+        // Rather a little smaller than without the cave and the miner in it, as on an open Duo.
+        let fitting = (bottom - line) / (928 - 480)
+        scale = fitting >= 0.9 ? min(wanted, fitting) : wanted
         showsCave = line + (905 - 480) * scale <= bottom
     }
 
