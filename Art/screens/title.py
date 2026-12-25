@@ -1,6 +1,6 @@
 """The title screen, in layers. Usage: title.py OUTDIR [PREVIEW.png]
 
-Everything is drawn on one sheet of 960 by 1060 points at 3 pixels a point. The water meets the rock at y 480, and x 480 is the
+Everything is drawn on one sheet of 960 by 1130 points at 3 pixels a point. The water meets the rock at y 480, and x 480 is the
 middle of the screen on every phone. title.json says where each layer sits on that sheet, and how it moves.
 """
 import json, os
@@ -12,7 +12,7 @@ def ribbon(p, w):
     if len(p) != 260: return taper(p, w)
     h = np.array(w) / 2; return 'M' + 'L'.join(f'{x:.1f},{y:.1f}' for x, y in [*zip(p[:, 0], p[:, 1] - h), *zip(p[::-1, 0], (p[:, 1] + h)[::-1])]) + 'Z'
 sea.taper = ribbon
-P = int(os.environ.get('PIXELS', 3)); W, H = 960 * P, 1060 * P; LINE = 480 * P; CX = 480 * P; FONT = Path.home() / 'fonts/ShipporiMinchoB1-ExtraBold.ttf'
+P = int(os.environ.get('PIXELS', 3)); W, H = 960 * P, 1130 * P; LINE = 480 * P; CX = 480 * P; FONT = Path.home() / 'fonts/ShipporiMinchoB1-ExtraBold.ttf'
 def crack(a, p, ang, L, w, r, drift=None, depth=0, colour=('gold', 'gold1')):
     """A run of gold that thins to a point and throws off splinters."""
     n = max(5, int(L / 8 / P)); pts = [np.array(p, float)]; k = ang
@@ -71,7 +71,7 @@ def main(out, preview=None):
     save(out / 'title_sky.jpg', sky[:LINE + 60 * P:1], quality=90); layers['title_sky'] = dict(file='title_sky.jpg', frame=[0, 0, 960, 540])
     mc, ma, _ = s.draw(moon, .87 * P); put('title_moon', mc, ma, bob=[0, 2, 9]); put('title_fuji', fc, fa)
     put('title_wave', wc, wa, sway=[1.1, 7.5], anchor=[round((ox + 60) / P), LINE // P])
-    save(out / 'title_rock.png', rock[LINE - 24 * P:], ra[LINE - 24 * P:]); layers['title_rock'] = dict(file='title_rock.png', frame=[0, 480 - 24, 960, 1060 - 456])
+    save(out / 'title_rock.png', rock[LINE - 24 * P:], ra[LINE - 24 * P:]); layers['title_rock'] = dict(file='title_rock.png', frame=[0, 480 - 24, 960, 1130 - 456])
     put('title_cave', cave * ca[..., None], ca); vc, va = gold_of(s, vein, .87 * P); put('title_vein', vc, va)
     # the word: gold leaf with a lit upper edge
     wm = raster(placed, (W, H), PAL)[..., 3]; hi = np.clip(wm - np.pad(wm, ((3 * P, 0), (2 * P, 0)))[:-3 * P, :-2 * P], 0, 1); lo = np.clip(wm - np.pad(wm, ((0, 3 * P), (0, 2 * P)))[3 * P:, 2 * P:], 0, 1); g = mix(np.zeros((H, W, 3), f) + rgb('d8a640'), rgb('f0cc78'), smooth(gy - s.y, -70 * P, 70 * P) * .75); g = mix(g, rgb('a8742c'), lo); g = mix(g, rgb('fbeeba'), hi); fleck = smooth(s.noise(88, 5, 3, 1), 1.55, 2.1) * .35; g = mix(g, rgb('b98436'), fleck)
@@ -79,7 +79,7 @@ def main(out, preview=None):
     halo = np.clip(blur(wm, 9 * P) * .55 + blur(wm, 26 * P) * .55, 0, 1); q = 4; h2 = np.asarray(Image.fromarray(halo).resize((W // q, H // q), 2)); m = np.argwhere(h2 > .01); (y0, x0), (y1, x1) = m.min(0), m.max(0); 
     save(out / 'title_glow.png', np.zeros((*h2.shape, 3), f)[y0:y1, x0:x1] + rgb('f0b850'), h2[y0:y1, x0:x1]); layers['title_glow'] = dict(file='title_glow.png', frame=[int(round(v * q / P)) for v in (x0, y0, x1 - x0, y1 - y0)], blend='plusLighter', pulse=[.35, .6, 4.6])
     order = ['title_sky', 'title_moon', 'title_fuji', 'title_swell_far', 'title_wave', 'title_rock', 'title_swell_near', 'title_cave', 'title_vein', 'title_glow', 'title_word']
-    (out / 'title.json').write_text(json.dumps(dict(sheet=[960, 1060], line=480, centre=480, miner=dict(feet=[480 + 6, 480 + 427], height=62, faces='right'), order=order, layers={k: layers[k] for k in order}), indent=1))
+    (out / 'title.json').write_text(json.dumps(dict(sheet=[960, 1130], line=480, centre=480, miner=dict(feet=[480 + 6, 480 + 427], height=62, faces='right'), order=order, layers={k: layers[k] for k in order}), indent=1))
     if preview:
         im = sky if sky.shape[0] == H else sky; im = over(over(im, mc, ma), fc, fa); band = np.zeros((H, W, 3), f); ba = np.zeros((H, W), f)
         def row(im, r): b, a = band * 0, ba * 0; y0 = LINE - 130 * P; b[y0:y0 + 220 * P], a[y0:y0 + 220 * P] = r; return over(im, b, a)

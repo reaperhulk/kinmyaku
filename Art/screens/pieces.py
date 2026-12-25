@@ -149,7 +149,7 @@ def borrowed(out):
     V = dict(lanterns='lamp_post', workshop='tool_shop', lift='lift_house', stampOffice='stamp_office', assayOffice='assay_office', herbGarden='herb_garden', fishMarket='fish_market', festivalHall='festival_hall')
     for n in ('lanterns workshop lift teahouse bathhouse forge stampOffice assayOffice storehouse carpenter toolmaker herbGarden observatory glassworks pottery windmill fishMarket boathouse pagoda festivalHall shrine').split(): [take('Village', f'{V.get(n, n)}_{s}', f'{n}_{s}', 92, 84, 'Repairs') for s in ('broken', 'mended')]
     for n in 'japan iceland antarctica jordan egypt morocco australia madagascar botswana tanzania ireland scotland rapa_nui chile italy'.split(): take('Stamps', f'stamp_{n}', 'rapaNui' if n == 'rapa_nui' else n, 108, 108, 'Stamps')
-    take('Stamps', 'stamp_empty', 'empty', 108, 108, 'Stamps')
+    take('Stamps', 'stamp_empty', 'empty', 108, 108, 'Stamps'); e = np.asarray(Image.open(out / 'Stamps/empty.png')).copy(); e[..., :3] = (0x14, 0x28, 0x4a); e[..., 3] = e[..., 3] * .45; Image.fromarray(e).save(out / 'Stamps/empty.png')
 if __name__ == '__main__':
     out = Path(sys.argv[1]); textures(out); (out / 'Icons').mkdir(parents=True, exist_ok=True); borrowed(out)
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, [(*j, str(out)) for j in JOBS], chunksize=4))
