@@ -1,0 +1,365 @@
+public struct Input: Sendable, Equatable {
+    /// Stick position from -1 to 1 on each axis. Pushing into earth digs it.
+    public var move = Vec2.zero
+    /// True while the jump button is held.
+    public var jump = false
+    public init(move: Vec2 = .zero, jump: Bool = false) { self.move = move; self.jump = jump }
+}
+
+/// Things that happened during a step, for sound, vibration and particles.
+public enum Event: Equatable, Sendable {
+    case hit(Cell, Material)
+    case broke(Cell, Material)
+    case collected(Ore)
+    case packFull(Cell)
+    case tooHard(Cell)
+    case jumped, landed(speed: Double)
+    case boulderLoosened(Cell), boulderLanded(Cell)
+    case found(Find)
+    /// Every Elara has been found and Finn's room is now open.
+    case nurseryOpened
+    case steamLift
+    /// The first time the player gets to a layer or the Seam.
+    case reached(LiftStop)
+    case hurt, fainted, lampOut
+}
+
+public struct Player: Codable, Sendable, Equatable {
+    public static let halfWidth = 0.34
+    public static let height = 0.88
+    /// Centre of the feet.
+    public var position: Vec2
+    public var velocity = Vec2.zero
+    public var facing = 1.0
+    public var grounded = false
+    /// -1 or 1 when pressed against a wall in the air, otherwise 0.
+    public var wall = 0
+    public var health: Int
+    public var lampLeft: Double
+    public var invulnerable = 0.0
+}
+
+public struct Boulder: Codable, Sendable, Equatable {
+    public var x: Int
+    public var y: Double
+    public var speed = 0.0
+    public var shake: Double
+}
+
+public struct Game: Codable, Sendable {
+    public static let step = 1.0 / 120
+
+    public internal(set) var world: World
+    public internal(set) var player: Player
+    public internal(set) var progress = Progress()
+    public private(set) var falling: [Boulder] = []
+
+    /// Seconds simulated since the game began. Drives the steam vents.
+    public private(set) var time = 0.0
+
+    private var digCooldown = 0.0
+    private var coyote = 0.0
+    private var jumpBuffer = 0.0
+    private var jumpWasHeld = false
+    private var steerLock = 0.0
+
+    public init(world: World) {
+        self.world = world
+        let start = Progress()
+        player = Player(
+            position: Vec2(Double(world.width) / 2, 0),
+            health: start.maxHealth, lampLeft: start.lampSeconds)
+    }
+
+    public var isAtSurface: Bool { player.position.y <= 0.01 }
+    public var lampRadius: Double { player.lampLeft > 0 ? progress.lampRadius : 1.6 }
+
+    // MARK: Village
+
+    /// Sells the pack and refills health and lamp. Only possible at the surface.
+    @discardableResult
+    public mutating func rest() -> Int {
+        guard isAtSurface else { return 0 }
+        let earned = progress.unloadPack()
+        player.health = progress.maxHealth
+        player.lampLeft = progress.lampSeconds
+        return earned
+    }
+
+    @discardableResult
+    public mutating func buy(_ tool: Tool) -> Bool { isAtSurface && progress.buy(tool) }
+
+    @discardableResult
+    public mutating func make(_ repair: Repair) -> Bool { isAtSurface && progress.make(repair) }
+
+    // MARK: Simulation
+
+    /// Advances the game by one fixed step.
+    public mutating func advance(_ input: Input) -> [Event] {
+        var events: [Event] = []
+        let dt = Self.step
+        player.invulnerable = max(0, player.invulnerable - dt)
+        time += dt
+        updateLamp(dt, &events)
+        rideSteam(&events)
+        movePlayer(input, dt, &events)
+        dig(input, dt, &events)
+        updateBoulders(dt, &events)
+        collectFinds(&events)
+        noticeArrival(&events)
+        return events
+    }
+
+    private mutating func updateLamp(_ dt: Double, _ events: inout [Event]) {
+        guard !isAtSurface, player.lampLeft > 0 else { return }
+        player.lampLeft -= dt
+        if player.lampLeft <= 0 {
+            player.lampLeft = 0
+            events.append(.lampOut)
+        }
+    }
+
+    private mutating func movePlayer(_ input: Input, _ dt: Double, _ events: inout [Event]) {
+        let stick = abs(input.move.x) > 0.2 ? min(max(input.move.x, -1), 1) : 0
+        if stick != 0 { player.facing = stick < 0 ? -1 : 1 }
+
+        steerLock = max(0, steerLock - dt)
+        if steerLock == 0 {
+            let rate = (player.grounded ? 60.0 : 36.0) * dt
+            let change = stick * 5.5 - player.velocity.x
+            player.velocity.x += min(max(change, -rate), rate)
+        }
+
+        coyote = player.grounded ? 0.09 : max(0, coyote - dt)
+        jumpBuffer = input.jump && !jumpWasHeld ? 0.12 : max(0, jumpBuffer - dt)
+        jumpWasHeld = input.jump
+        if jumpBuffer > 0 {
+            if coyote > 0 {
+                player.velocity.y = -progress.jumpSpeed
+                (jumpBuffer, coyote) = (0, 0)
+                events.append(.jumped)
+            } else if player.wall != 0 {
+                player.velocity = Vec2(Double(-player.wall) * 4.5, -progress.jumpSpeed * 0.92)
+                (jumpBuffer, steerLock) = (0, 0.09)
+                events.append(.jumped)
+            }
+        }
+
+        // Letting go of jump early gives a shorter hop.
+        let cut = player.velocity.y < 0 && !input.jump
+        player.velocity.y += (cut ? 70 : 32) * dt
+        let sliding = player.wall != 0 && Double(player.wall) * stick > 0
+        player.velocity.y = min(player.velocity.y, sliding ? 3 : 18)
+
+        moveHorizontally(player.velocity.x * dt)
+        moveVertically(player.velocity.y * dt, &events)
+        player.wall = player.grounded ? 0 : touchingWall()
+    }
+
+    private func overlapsSolid(_ position: Vec2) -> Bool {
+        let e = 1e-6
+        let columns = Int((position.x - Player.halfWidth + e).rounded(.down))
+            ... Int((position.x + Player.halfWidth - e).rounded(.down))
+        let rows = Int((position.y - Player.height + e).rounded(.down))
+            ... Int((position.y - e).rounded(.down))
+        return rows.contains { y in columns.contains { world.isSolid($0, y) } }
+    }
+
+    private mutating func moveHorizontally(_ dx: Double) {
+        guard dx != 0 else { return }
+        var next = player.position
+        next.x += dx
+        if overlapsSolid(next) {
+            let edge = player.position.x + (dx > 0 ? Player.halfWidth : -Player.halfWidth)
+            next.x = dx > 0
+                ? (edge - 1e-6).rounded(.up) - Player.halfWidth
+                : (edge + 1e-6).rounded(.down) + Player.halfWidth
+            player.velocity.x = 0
+        }
+        player.position.x = next.x
+    }
+
+    private mutating func moveVertically(_ dy: Double, _ events: inout [Event]) {
+        var next = player.position
+        next.y += dy
+        let wasGrounded = player.grounded
+        player.grounded = false
+        if overlapsSolid(next) {
+            if dy > 0 {
+                next.y = (player.position.y - 1e-6).rounded(.up)
+                player.grounded = true
+                if !wasGrounded { events.append(.landed(speed: player.velocity.y)) }
+            } else {
+                next.y = (player.position.y - Player.height + 1e-6).rounded(.down) + Player.height
+            }
+            player.velocity.y = 0
+        }
+        player.position.y = next.y
+    }
+
+    private func touchingWall() -> Int {
+        for side in [-1, 1] {
+            var probe = player.position
+            probe.x += Double(side) * 0.05
+            if overlapsSolid(probe) { return side }
+        }
+        return 0
+    }
+
+    /// Steam throws the player upward, higher than any jump.
+    private mutating func rideSteam(_ events: inout [Event]) {
+        let p = player.position
+        for vent in world.vents where vent.isBlowing(at: time) {
+            let height = Double(vent.cell.y + 1) - p.y
+            guard abs(p.x - Double(vent.cell.x) - 0.5) < 0.6, height > -0.1, height < Vent.reach,
+                  world.isSolid(vent.cell.x, vent.cell.y + 1)
+            else { continue }
+            if player.velocity.y > -8 { events.append(.steamLift) }
+            player.velocity.y = min(player.velocity.y, -13)
+            player.grounded = false
+            coyote = 0
+            return
+        }
+    }
+
+    private mutating func collectFinds(_ events: inout [Event]) {
+        let p = player.position
+        guard let index = world.hidden.firstIndex(where: {
+            abs(p.x - Double($0.cell.x) - 0.5) < 0.8 && abs(p.y - Double($0.cell.y) - 1) < 0.9
+        }) else { return }
+        let find = world.hidden.remove(at: index).find
+        progress.finds.insert(find)
+        events.append(.found(find))
+        if case .elara = find, Layer.allCases.allSatisfy({ progress.finds.contains(.elara($0)) }) {
+            world.openNursery(awayFrom: p)
+            events.append(.nurseryOpened)
+        }
+    }
+
+    // MARK: Digging
+
+    /// The tile the stick is pushing into, if the player is close enough to hit it.
+    public func digTarget(_ input: Input) -> Cell? {
+        let (dx, dy) = (input.move.x, input.move.y)
+        guard max(abs(dx), abs(dy)) > 0.5 else { return nil }
+        let column = Int(player.position.x.rounded(.down))
+        let row = Int((player.position.y - Player.height / 2).rounded(.down))
+        let target: Cell
+        if abs(dx) >= abs(dy) {
+            target = Cell(column + (dx > 0 ? 1 : -1), row)
+            let gap = dx > 0
+                ? Double(target.x) - (player.position.x + Player.halfWidth)
+                : (player.position.x - Player.halfWidth) - Double(target.x + 1)
+            guard gap < 0.1 else { return nil }
+        } else if dy > 0 {
+            guard player.grounded else { return nil }
+            target = Cell(column, Int((player.position.y + 0.01).rounded(.down)))
+        } else {
+            target = Cell(column, row - 1)
+        }
+        return world[target.x, target.y].material.toughness == nil ? nil : target
+    }
+
+    private mutating func dig(_ input: Input, _ dt: Double, _ events: inout [Event]) {
+        digCooldown = max(0, digCooldown - dt)
+        guard digCooldown == 0, let cell = digTarget(input) else { return }
+        digCooldown = 0.2
+
+        var tile = world[cell.x, cell.y]
+        guard let toughness = tile.material.toughness else { return }
+        guard progress.level(.pickaxe) >= tile.material.requiredPickaxe else {
+            events.append(.tooHard(cell))
+            return
+        }
+        tile.damage += progress.pickPower
+        guard tile.damage >= toughness else {
+            world[cell.x, cell.y] = tile
+            events.append(.hit(cell, tile.material))
+            return
+        }
+
+        world[cell.x, cell.y] = Tile(.air)
+        events.append(.broke(cell, tile.material))
+        if let ore = tile.ore {
+            // Gold always fits, so a full pack never costs the player a repair.
+            if ore == .gold || !progress.isPackFull {
+                progress.pack[ore, default: 0] += 1
+                events.append(.collected(ore))
+            } else {
+                events.append(.packFull(cell))
+            }
+        }
+        loosenBoulder(above: cell, &events)
+    }
+
+    // MARK: Boulders
+
+    private mutating func loosenBoulder(above cell: Cell, _ events: inout [Event]) {
+        let above = Cell(cell.x, cell.y - 1)
+        guard world[above.x, above.y].material == .boulder,
+              !falling.contains(where: { $0.x == above.x && $0.y == Double(above.y) })
+        else { return }
+        falling.append(Boulder(x: above.x, y: Double(above.y), shake: 0.7))
+        events.append(.boulderLoosened(above))
+    }
+
+    private mutating func updateBoulders(_ dt: Double, _ events: inout [Event]) {
+        var remaining: [Boulder] = []
+        // Lowest first, so a stack falls without landing on itself.
+        for var boulder in falling.sorted(by: { $0.y > $1.y }) {
+            if boulder.shake > 0 {
+                boulder.shake -= dt
+                if boulder.shake <= 0 {
+                    let cell = Cell(boulder.x, Int(boulder.y))
+                    world[cell.x, cell.y] = Tile(.air)
+                    loosenBoulder(above: cell, &events)
+                }
+                remaining.append(boulder)
+                continue
+            }
+            boulder.speed = min(boulder.speed + 30 * dt, 16)
+            let next = boulder.y + boulder.speed * dt
+            let below = Int(next.rounded(.down)) + 1
+            if world.isSolid(boulder.x, below) {
+                world[boulder.x, below - 1] = Tile(.boulder)
+                events.append(.boulderLanded(Cell(boulder.x, below - 1)))
+                if hits(boulder) { crush(by: Cell(boulder.x, below - 1), &events) }
+            } else {
+                boulder.y = next
+                if hits(boulder) { hurt(&events) }
+                remaining.append(boulder)
+            }
+        }
+        // `loosenBoulder` may have added to `falling` while this loop ran.
+        let known = Set(remaining.map { Cell($0.x, Int($0.y)) })
+        remaining += falling.filter { $0.shake == 0.7 && !known.contains(Cell($0.x, Int($0.y))) }
+        falling = remaining
+    }
+
+    private func hits(_ boulder: Boulder) -> Bool {
+        let p = player.position
+        return p.x + Player.halfWidth > Double(boulder.x) + 0.08
+            && p.x - Player.halfWidth < Double(boulder.x) + 0.92
+            && p.y > boulder.y && p.y - Player.height < boulder.y + 1
+    }
+
+    /// A boulder that comes to rest on the player shatters, so nobody is ever trapped inside one.
+    private mutating func crush(by cell: Cell, _ events: inout [Event]) {
+        world[cell.x, cell.y] = Tile(.air)
+        events.append(.broke(cell, .boulder))
+        hurt(&events)
+    }
+
+    private mutating func hurt(_ events: inout [Event]) {
+        guard player.invulnerable == 0 else { return }
+        player.invulnerable = 1.2
+        player.health -= 1
+        events.append(.hurt)
+        guard player.health <= 0 else { return }
+        events.append(.fainted)
+        progress.dropOre()
+        player.position = villageSpot
+        player.velocity = .zero
+        rest()
+    }
+}
