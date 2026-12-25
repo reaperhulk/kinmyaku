@@ -67,7 +67,7 @@ final class GameSession {
     }
 
     private static let settingsKey = "settings"
-    private static let liftBell = 1.65
+    private static let liftBell = 1.03
     /// The screen goes dark for this long on the way to the Seam and back.
     private static let blink = 0.4
 
