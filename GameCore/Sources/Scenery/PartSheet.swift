@@ -109,6 +109,8 @@ public struct Placement: Sendable, Decodable {
     public var `repeat` = false
     /// The number of the placement that this one is drawn right after, such as snow on its roof, and the tag it moves with.
     public var over: Int?, rides: String?
+    /// The stage of the shrine from which it is there.
+    public var stage: Int?
     /// Shown only while this part of the village is broken, or only once it is `mended`.
     public var repair: Repair?
     public var mended = false
@@ -121,7 +123,7 @@ public struct Placement: Sendable, Decodable {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
     }
 
-    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended, over, rides }
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended, over, rides, stage }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: Keys.self)
@@ -135,6 +137,7 @@ public struct Placement: Sendable, Decodable {
         parent = try box.decodeIfPresent(String.self, forKey: .parent)
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
+        stage = try box.decodeIfPresent(Int.self, forKey: .stage)
         over = try box.decodeIfPresent(Int.self, forKey: .over)
         rides = try box.decodeIfPresent(String.self, forKey: .rides)
         let owner = try box.decodeIfPresent(String.self, forKey: .repair)
@@ -191,6 +194,8 @@ public enum SceneName: String, Sendable, CaseIterable {
     case stamps = "Stamps"
     /// What the sky brings to the village, and the snow that lies on it.
     case weather = "Weather", villageSnow = "VillageSnow"
+    /// The shrine on its way to being mended with what is brought to it, and the festival once everything is whole.
+    case shrine = "Shrine", festival = "Festival"
     /// What only the story scenes need.
     case story = "Story"
 }

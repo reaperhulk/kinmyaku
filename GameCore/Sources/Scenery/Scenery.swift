@@ -43,6 +43,8 @@ public struct Scenery: Sendable {
     /// What each ground breaks into, by its number in the ground map.
     private let debris: [Debris]
     private let villageBack, villageFront: Stage
+    /// When each part of the street is there. Its stages count their groups by this list.
+    private let conditions: [VillageStreet.Condition]
     /// Puddles and drifts of snow, and the look and the columns of each.
     private let villageGround: Stage
     private let groundItems: [(look: Look, columns: ClosedRange<Int>)]
@@ -74,16 +76,18 @@ public struct Scenery: Sendable {
         self.extras = extras
         func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
         self.skies = skies
-        let whole = village.joined(with: [(.weather, sheets[.weather]), (.villageSnow, sheets[.villageSnow])])
-        let street = VillageStreet.dressed(places, weather: sheets[.weather], snow: sheets[.villageSnow])
+        let whole = village.joined(with: [SceneName.weather, .villageSnow, .shrine, .festival].map { ($0, sheets[$0]) })
+        let street = VillageStreet.dressed(places, sheets)
         let (back, front) = (street.filter { !isNear($0.placement) }, street.filter { isNear($0.placement) })
-        villageBack = Stage(whole, back.map(\.placement), groups: back.map(Self.group))
-        villageFront = Stage(whole, front.map(\.placement), groups: front.map(Self.group))
-        let ground = VillageStreet.lying(weather: sheets[.weather], snow: sheets[.villageSnow])
+        let conditions = Array(Set(street.map(\.condition))), numbers = Dictionary(uniqueKeysWithValues: zip(conditions, conditions.indices))
+        self.conditions = conditions
+        villageBack = Stage(whole, back.map(\.placement), groups: back.map { numbers[$0.condition]! })
+        villageFront = Stage(whole, front.map(\.placement), groups: front.map { numbers[$0.condition]! })
+        let ground = VillageStreet.lying(sheets)
         villageGround = Stage(whole, ground.map(\.placement), groups: Array(ground.indices))
         groundItems = ground.map { item in
             let half = (whole.parts[item.placement.part]?.size.x ?? 0) * item.placement.scale / 2 - 0.1
-            return (item.look, Int((item.placement.x - half).rounded(.down)) ... Int((item.placement.x + half).rounded(.down)))
+            return (item.condition.look, Int((item.placement.x - half).rounded(.down)) ... Int((item.placement.x + half).rounded(.down)))
         }
         var buildings: [Repair: [Building]] = [:]
         for place in places where place.mended && place.part.hasSuffix("_mended") {
@@ -119,13 +123,6 @@ public struct Scenery: Sendable {
     public mutating func endFinale() { finale = nil }
     /// Shows the bowl as it is `age` seconds into the mending. A scene that breaks it lets the age fall.
     public mutating func showFinale(at age: Float) { finale = age }
-
-    /// The look it belongs to, and with it 0 for what always stands there or a number for each repair, broken and mended.
-    private static func group(_ item: VillageStreet.Item) -> Int {
-        let looks = Look.allCases.count, placement = item.placement
-        guard let repair = placement.repair, let index = Repair.allCases.firstIndex(of: repair) else { return item.look.rawValue }
-        return (index * 2 + (placement.mended ? 2 : 1)) * looks + item.look.rawValue
-    }
 
     // MARK: The sky
 
@@ -179,13 +176,14 @@ public struct Scenery: Sendable {
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
     /// `isEndingNear` gets the Seam and what is seen around it ready while the player is still in the village.
-    public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
+    /// The shrine and the festival depend on what has been mended.
+    public func sets(near row: Float, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
-        if row < 24 { sets.formUnion(sky.sets.union([.village])) }
+        if row < 24 { sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs))) }
         for edge in [row - 24, row + 24] {
             let layer = Layer.at(depth: Int(max(edge, 0)))
             sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
@@ -206,18 +204,16 @@ public struct Scenery: Sendable {
         }
         let hasSky = view.camera.y - view.reach.y < 0
 
-        let states = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
-        let looks = Look.allCases.map(sky.strength)
-        let strength = { (group: Int) in states.contains(group / looks.count) ? looks[group % looks.count] : 0 }
+        let strengths = hasSky ? conditions.map { $0.strength(game.progress.repairs, sky.strength) } : []
         picture.sky = sky.inks(skies)
 
         for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(layer, view, t, to: &picture) }
         if hasSky {
-            villageBack.add(to: &picture, .village, view, time: t, breeze: breeze, strength: strength)
-            addGroundSnow(game.world, view, looks[Look.snow.rawValue], to: &picture)
+            villageBack.add(to: &picture, .village, view, time: t, breeze: breeze) { strengths[$0] }
+            addGroundSnow(game.world, view, sky.strength(.snow), to: &picture)
             villageGround.add(to: &picture, .village, view, time: t, breeze: breeze) { index in
                 let item = groundItems[index]
-                return item.columns.allSatisfy { game.world.isSolid($0, 0) } ? looks[item.look.rawValue] : 0
+                return item.columns.allSatisfy { game.world.isSolid($0, 0) } ? sky.strength(item.look) : 0
             }
             for (repair, age) in mending {
                 let strength = 1.6 * min(1, age * 8) * (1 - age / Self.mendingTime)
@@ -273,7 +269,7 @@ public struct Scenery: Sendable {
         picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
         if showsHall { hall?.addInFront(to: &picture, view, time: t, breeze: breeze) }
         if hasSky {
-            villageFront.add(to: &picture, .village, inFront: true, view, time: t, breeze: breeze, strength: strength)
+            villageFront.add(to: &picture, .village, inFront: true, view, time: t, breeze: breeze) { strengths[$0] }
             addFalling(view, t, to: &picture)
         }
         picture.batch(.common, inFront: true) { list in

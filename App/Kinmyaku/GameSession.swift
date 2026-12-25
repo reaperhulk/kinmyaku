@@ -291,8 +291,8 @@ final class GameSession {
     var isEndingNear: Bool { screen == .village && game.progress.isAvailable(.shrine) }
     /// Everything that has to be loaded for what is on screen and what comes next.
     func neededSets(near row: Float) -> Set<SceneName> {
-        if isStoryNear, screen != .play { return storySets.union(scenery.sets(near: row)) }
-        var sets = scenery.sets(near: row, isEndingNear: isEndingNear)
+        if isStoryNear, screen != .play { return storySets.union(scenery.sets(near: row, repairs: game.progress.repairs)) }
+        var sets = scenery.sets(near: row, isEndingNear: isEndingNear, repairs: game.progress.repairs)
         // The seal of a layer is pressed on when it is reached for the first time.
         let next = LiftStop.allCases.contains { $0 != .village && !game.progress.reached.contains($0) && abs(Float($0.rawValue * Layer.rows) - row) < 24 }
         if next || moment != nil || (screen == .title && !hasGame) { sets.insert(.story) }
