@@ -237,6 +237,9 @@ public struct Scenery: Sendable {
             picture.batch(style.set) { list in
                 room.wall.add(to: &list, view, time: t, breeze: breeze, where: shows)
                 room.back.add(to: &list, view, time: t, breeze: breeze, where: shows)
+                guard style.set == SceneName(more: room.layer) else { return }
+                addStashes(game.world, view, t, of: room.layer, room.sheet, to: &list)
+                if room.layer != .cedarRoots { addBoulders(game, view, blend, of: room.layer, room.sheet, to: &list) }
             }
             if style.set == .fireAndIce { addVents(room, game, view, to: &picture) }
             for decor in room.decor {
@@ -264,9 +267,8 @@ public struct Scenery: Sendable {
         picture.batch(.common) { list in
             addSplits(game.world, view, to: &list)
             addOre(game, view, t, to: &list)
+            addBoulders(game, view, blend, of: .cedarRoots, common, to: &list)
         }
-        addBoulders(game, view, blend, to: &picture)
-        addStashes(game.world, view, t, to: &picture)
         addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
@@ -406,36 +408,36 @@ public struct Scenery: Sendable {
     }
 
     /// Things to break open, what is left of them, and the pieces that fly in between.
-    private func addStashes(_ world: World, _ view: View, _ t: Float, to picture: inout Picture) {
-        func draw(_ cell: Cell, _ body: (_ name: String, _ sheet: PartSheet, _ foot: SIMD2<Float>, _ list: inout [PartInstance]) -> Void) {
-            let foot = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1) + 0.04), layer = Layer.at(depth: cell.y)
-            guard view.shows(foot, within: 4), let sheet = sheets[SceneName(more: layer)] else { return }
-            picture.batch(SceneName(more: layer)) { body("stash_\(layer.shortName)", sheet, foot, &$0) }
+    private func addStashes(_ world: World, _ view: View, _ t: Float, of layer: Layer, _ sheet: PartSheet, to list: inout [PartInstance]) {
+        let name = "stash_\(layer.shortName)"
+        /// Where it stands, if it is in this layer and on screen.
+        func foot(_ cell: Cell) -> SIMD2<Float>? {
+            let foot = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1) + 0.04)
+            return Layer.at(depth: cell.y) == layer && view.shows(foot, within: 4) ? foot : nil
         }
         for stash in world.stashes {
-            draw(stash.cell) { name, sheet, foot, list in
-                let scene = (sheet.scenes[name] ?? []).map { placement in
-                    var placement = placement
-                    placement.phase += scatter(stash.cell.x, stash.cell.y, 30)
-                    return placement
-                }
-                Stage(sheet, scene, offset: foot).add(to: &list, view, time: t, breeze: breeze)
+            guard let foot = foot(stash.cell) else { continue }
+            let scene = (sheet.scenes[name] ?? []).map { placement in
+                var placement = placement
+                placement.phase += scatter(stash.cell.x, stash.cell.y, 30)
+                return placement
             }
+            Stage(sheet, scene, offset: foot).add(to: &list, view, time: t, breeze: breeze)
         }
         for cell in world.opened {
-            draw(cell) { name, sheet, foot, list in
-                if world.isSolid(cell.x, cell.y + 1), !world.isSolid(cell.x, cell.y), let rest = sheet.parts["\(name)_open"] {
-                    list.append(PartInstance(rest, sheet, at: foot, scale: 1))
-                }
-                guard let age = smashing[cell] else { return }
-                for (index, piece) in ["lid", "bit_1", "bit_2", "bit_3", "bit_1", "bit_2"].enumerated() {
-                    guard let part = sheet.parts["\(name)_\(piece)"] else { continue }
-                    let side = scatter(cell.x, cell.y, 31 + index) - 0.5, speed = SIMD2(index == 0 ? side : side * 7, index == 0 ? -7 : -3 - 3 * scatter(cell.x, cell.y, 41 + index))
-                    let place = foot + SIMD2(side * 0.5, -0.5) + speed * age + SIMD2(0, 9 * age * age)
-                    var instance = PartInstance(part, sheet, at: place, scale: index < 4 ? 1 : 0.6, angle: age * side * 14)
-                    instance.opacity = min(1, (Self.smashingTime - age) * 4)
-                    list.append(instance)
-                }
+            guard let foot = foot(cell) else { continue }
+            if world.isSolid(cell.x, cell.y + 1), !world.isSolid(cell.x, cell.y), let rest = sheet.parts["\(name)_open"] {
+                list.append(PartInstance(rest, sheet, at: foot, scale: 1))
+            }
+            guard let age = smashing[cell] else { continue }
+            for (index, piece) in ["lid", "bit_1", "bit_2", "bit_3", "bit_1", "bit_2"].enumerated() {
+                guard let part = sheet.parts["\(name)_\(piece)"] else { continue }
+                let side = scatter(cell.x, cell.y, 31 + index) - 0.5, up = index == 0 ? 7 : 3 + 3 * scatter(cell.x, cell.y, 41 + index)
+                let speed = SIMD2(index == 0 ? side : side * 7, -up)
+                let place = foot + SIMD2(side * 0.5, -0.5) + speed * age + SIMD2(0, 9 * age * age)
+                var instance = PartInstance(part, sheet, at: place, scale: index < 4 ? 1 : 0.6, angle: age * side * 14)
+                instance.opacity = min(1, (Self.smashingTime - age) * 4)
+                list.append(instance)
             }
         }
     }
@@ -505,12 +507,12 @@ public struct Scenery: Sendable {
         } }
     }
 
-    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, to picture: inout Picture) {
+    /// Those of the first layer are common parts. The others are in the second set of their layer.
+    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, of layer: Layer, _ sheet: PartSheet, to list: inout [PartInstance]) {
+        let name = layer == .cedarRoots ? "boulder" : "rock_\(layer.shortName)"
         func add(_ x: Int, _ y: Float, shake: Float = 0, turn: Float = 0) {
-            let layer = Layer.at(depth: Int(y)), kind = scatter(x, 0, 2) < 0.5 ? 1 : 2
-            let isFirst = layer == .cedarRoots, set = isFirst ? .common : SceneName(more: layer)
-            guard let sheet = sheets[set], let part = sheet.parts[isFirst ? "boulder_\(kind)" : "rock_\(layer.shortName)_\(kind)"] else { return }
-            picture.batch(set) { $0.append(PartInstance(part, sheet, at: SIMD2(Float(x) + 0.5 + shake, y + 0.5), scale: 0.9, angle: turn)) }
+            guard Layer.at(depth: Int(y)) == layer, let part = sheet.parts["\(name)_\(scatter(x, 0, 2) < 0.5 ? 1 : 2)"] else { return }
+            list.append(PartInstance(part, sheet, at: SIMD2(Float(x) + 0.5 + shake, y + 0.5), scale: 0.9, angle: turn))
         }
         var shaking: Set<Cell> = []
         for boulder in game.falling {
