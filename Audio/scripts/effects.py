@@ -217,12 +217,57 @@ def menu_tap(r):
 
 
 def steam(r):
-    t = seconds(1.8)
+    """One vent, which blows for the 1.2 seconds the rules give it and then thins out."""
+    t = seconds(1.7)
     n = r.standard_normal(len(t))
-    env = np.minimum(1, t / 0.035) * (0.55 + 0.45 * np.exp(-t / 0.18)) * np.clip((1.8 - t) / 1.0, 0, 1) ** 1.6
+    env = np.minimum(1, t / 0.035) * (0.55 + 0.45 * np.exp(-t / 0.18)) * np.clip((1.7 - t) / 0.6, 0, 1) ** 1.6
     flutter = 1 + 0.25 * band(r.standard_normal(len(t)), hi=18) / 0.03
     x = band(n, 1800, 9000) + 0.8 * band(n, 350, 1300) * np.exp(-t / 0.35)
     return s.fade(x * env * np.clip(flutter, 0.4, 1.7), 0.003, 0.05)
+
+
+def steam_lift(r):
+    """The player thrown upward: a rush of air that climbs in pitch."""
+    t = seconds(0.7)
+    n = r.standard_normal(len(t))
+    out = np.zeros_like(t)
+    for k, f in enumerate(np.geomspace(350, 3600, 9)):
+        out += band(n, f * 0.75, f * 1.3) / f ** 0.35 * np.exp(-((t - 0.05 - 0.045 * k) / 0.09) ** 2)
+    return s.fade(out, 0.004, 0.1)
+
+
+def found_elara():
+    """Three soft notes, and she starts to purr."""
+    x = tune(2.8, [(0, s.koto(69, 3, 0.6), 0.5), (0.18, s.koto(74, 3, 0.65), 0.5),
+                   (0.42, s.koto(79, 3, 0.7, press=50), 0.5), (0.42, s.glass(86, 0.5), 0.22)], 1.8, 0.26)
+    rumble = purr()[:int(2.2 * SR)]
+    put(x, s.fade(rumble / np.abs(rumble).max(), 0.3, 0.6), 0.6, 0.55 * np.abs(x).max())
+    return x
+
+
+def found_stamp(r):
+    """A wooden stamp pressed on paper, then a small bell like the one at a station."""
+    press = layers(0.25, (thud(r, 165, 0.035), 1.0), (s.marimba(55, 0.9, 0.25), 0.7), (burst(r, 700, 3000, 0.012), 0.6))
+    return tune(1.8, [(0, press, 0.9), (0.24, s.glass(81, 0.7), 0.42), (0.38, s.glass(86, 0.75), 0.48), (0.38, s.bowl(74, 0.5, 4), 0.25)], 1.6, 0.24)
+
+
+def found_finn():
+    """A music box with uneven, toddling steps."""
+    steps = [(0, 74), (0.30, 79), (0.66, 81), (0.92, 79), (1.34, 86), (1.72, 82), (2.02, 81), (2.50, 79)]
+    notes = [(at, s.glass(n, 0.75, seed="box"), 0.42) for at, n in steps]
+    notes += [(at, s.marimba(n - 12, 0.5), 0.35) for at, n in steps[::2]]
+    notes += [(2.50, s.koto(n, 4, 0.5), 0.35) for n in (55, 62, 70)]
+    return tune(4.6, notes, 2.2, 0.3)
+
+
+def nursery_opened(r):
+    """Stone sliding aside somewhere in the mountain, and light behind it."""
+    t = seconds(1.5)
+    grind = band(r.standard_normal(len(t)), 130, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * t))
+    grind = s.fade(grind * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 0.7, 0.05, 0.3)
+    notes = [(0, grind, 1.1), (1.45, thud(r, 120, 0.07), 0.6), (1.4, s.bowl(62, 0.7, 5), 0.3)]
+    notes += [(1.45 + 0.14 * k, s.glass(n, 0.7), 0.36) for k, n in enumerate([74, 79, 81, 86, 91])]
+    return tune(4.2, notes, 2.6, 0.3)
 
 
 def steam_loop():
@@ -281,6 +326,11 @@ _add("landed_soft", lambda: landed(s.rng("soft"), False), -14)
 _add("landed_hard", lambda: landed(s.rng("heavy"), True), -8)
 _add("boulder_loosened", lambda: boulder_loosened(s.rng("loose")), -8)
 _add("boulder_landed", lambda: boulder_landed(s.rng("drop")), -3)
+_add("found_elara", found_elara, -6)
+_add("found_stamp", lambda: found_stamp(s.rng("stamp")), -6)
+_add("found_finn", found_finn, -6)
+_add("nursery_opened", lambda: nursery_opened(s.rng("nursery")), -6)
+_add("steam_lift", lambda: steam_lift(s.rng("lift")), -8)
 _add("hurt", lambda: hurt(s.rng("hurt")), -6)
 _add("fainted", fainted, -6)
 _add("lamp_out", lambda: lamp_out(s.rng("lamp")), -8)

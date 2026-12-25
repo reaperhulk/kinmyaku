@@ -50,6 +50,9 @@ Load the effects from the WAV files, not the AAC ones. AAC can start tens of mil
 | `landed(speed)` | `landed_soft`, or `landed_hard` from about speed 12 |
 | `boulderLoosened` | `boulder_loosened`, as long as the 0.7 second shake |
 | `boulderLanded` | `boulder_landed` |
+| `found(.elara)`, `found(.stamp)`, `found(.finn)` | `found_elara`, `found_stamp`, `found_finn` |
+| `nurseryOpened` | `nursery_opened`; start it about 2 seconds after `found_elara`, which arrives in the same step |
+| `steamLift` | `steam_lift` |
 | `hurt` | `hurt` |
 | `fainted` | `fainted` |
 | `lampOut` | `lamp_out` |
@@ -59,7 +62,7 @@ Load the effects from the WAV files, not the AAC ones. AAC can start tens of mil
 - Pick a variant at random, but not the same one twice running. A random playback rate from 0.96 to 1.04 adds more variety.
 - `tooHard` repeats every 0.2 seconds while the player keeps pushing. Playing every second one is easier on the ears.
 - `broke` and `collected` arrive together and are meant to overlap. So do `hurt` and `fainted`.
-- Not tied to an event: `coins` (selling), `repair` (stereo), `menu_tap`, `steam` (one vent), `steam_loop` (a vent left open) and `cat_purr_loop` (Elara). Fade the two loops in and out over about 0.3 seconds.
+- Not tied to an event: `coins` (selling), `repair` (stereo), `menu_tap`, `steam` (start it when a vent starts blowing; it fills the 1.2 seconds), `steam_loop` (steady steam, for the bathhouse) and `cat_purr_loop` (Elara). Fade the two loops in and out over about 0.3 seconds.
 
 ## Files
 
@@ -114,13 +117,18 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | landed_hard | 0.400 | 19200 | mono |  |  |
 | boulder_loosened | 0.750 | 36000 | mono |  |  |
 | boulder_landed | 0.950 | 45600 | mono |  |  |
+| found_elara | 2.800 | 134400 | mono |  |  |
+| found_stamp | 1.800 | 86400 | mono |  |  |
+| found_finn | 4.600 | 220799 | mono |  |  |
+| nursery_opened | 4.200 | 201600 | mono |  |  |
+| steam_lift | 0.700 | 33600 | mono |  |  |
 | hurt | 0.600 | 28800 | mono |  |  |
 | fainted | 3.600 | 172800 | mono |  |  |
 | lamp_out | 1.800 | 86400 | mono |  |  |
 | coins | 1.000 | 48000 | mono |  |  |
 | repair | 4.500 | 216000 | stereo |  |  |
 | menu_tap | 0.120 | 5760 | mono |  |  |
-| steam | 1.800 | 86400 | mono |  |  |
+| steam | 1.700 | 81600 | mono |  |  |
 | steam_loop | 6.000 | 288000 | mono | 48000 | 240000 |
 | cat_purr_loop | 8.000 | 384000 | mono | 48000 | 336000 |
 <!-- end -->

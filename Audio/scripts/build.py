@@ -33,10 +33,9 @@ def write_wav(path, x, loop=None):
     """24-bit WAV, with the loop points in a standard `smpl` chunk."""
     data = np.clip(np.round(x.T * 8388607), -8388608, 8388607).astype("<i4")
     raw = data.reshape(-1, 1).view("u1").reshape(-1, 4)[:, :3].tobytes()
-    raw += b"\0" * (len(raw) % 2)
     ch = x.shape[0]
     chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, ch, SR, SR * ch * 3, ch * 3, 24)
-    chunks += b"data" + struct.pack("<I", len(raw)) + raw
+    chunks += b"data" + struct.pack("<I", len(raw)) + raw + b"\0" * (len(raw) % 2)
     if loop:
         body = struct.pack("<9I", 0, 0, 10 ** 9 // SR, 60, 0, 0, 0, 1, 0)
         body += struct.pack("<6I", 0, 0, loop[0], loop[1] - 1, 0, 0)  # the end frame is inclusive here

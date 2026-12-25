@@ -44,7 +44,7 @@ for n in names:
     else:
         x = np.abs(wav[n]).max(0)
         first = np.argmax(x > 0.1 * x.max()) / SR * 1000
-        if not n.startswith(("jumped", "boulder_loosened", "steam")):
+        if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery")):
             expect(first < 12, f"{n} starts at once ({first:.1f} ms)")
         expect(x[0] < 0.01 and x[-50:].max() < 0.003, f"{n} starts and ends in silence")
     drift = min(wav[n].shape[1], aac[n].shape[1])
