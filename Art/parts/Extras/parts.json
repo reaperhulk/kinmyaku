@@ -1,0 +1,1046 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "ore_opal_1": {
+   "files": {
+    "fill": "ore_opal_1.png",
+    "line": "ore_opal_1_line.png",
+    "glow": "ore_opal_1_glow.png"
+   },
+   "size": [
+    1.0714,
+    0.9345
+   ],
+   "pivot": [
+    0.5008,
+    0.536
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "ore_opal_2": {
+   "files": {
+    "fill": "ore_opal_2.png",
+    "line": "ore_opal_2_line.png",
+    "glow": "ore_opal_2_glow.png"
+   },
+   "size": [
+    1.0714,
+    0.9345
+   ],
+   "pivot": [
+    0.5008,
+    0.536
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "ore_opal_3": {
+   "files": {
+    "fill": "ore_opal_3.png",
+    "line": "ore_opal_3_line.png",
+    "glow": "ore_opal_3_glow.png"
+   },
+   "size": [
+    1.0714,
+    0.9345
+   ],
+   "pivot": [
+    0.5008,
+    0.536
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "piece_opal": {
+   "files": {
+    "fill": "piece_opal.png",
+    "line": "piece_opal_line.png",
+    "glow": "piece_opal_glow.png"
+   },
+   "size": [
+    0.6786,
+    0.6488
+   ],
+   "pivot": [
+    0.5283,
+    0.4977
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.035,
+     "period": 1.9,
+     "period_x": 1.9
+    }
+   ],
+   "gust": false
+  },
+  "ore_pearl_1": {
+   "files": {
+    "fill": "ore_pearl_1.png",
+    "line": "ore_pearl_1_line.png",
+    "glow": "ore_pearl_1_glow.png"
+   },
+   "size": [
+    1.2143,
+    0.9345
+   ],
+   "pivot": [
+    0.5005,
+    0.4979
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "ore_pearl_2": {
+   "files": {
+    "fill": "ore_pearl_2.png",
+    "line": "ore_pearl_2_line.png",
+    "glow": "ore_pearl_2_glow.png"
+   },
+   "size": [
+    1.2143,
+    0.8988
+   ],
+   "pivot": [
+    0.5005,
+    0.5177
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "ore_pearl_3": {
+   "files": {
+    "fill": "ore_pearl_3.png",
+    "line": "ore_pearl_3_line.png",
+    "glow": "ore_pearl_3_glow.png"
+   },
+   "size": [
+    1.2143,
+    0.9345
+   ],
+   "pivot": [
+    0.5005,
+    0.4979
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "piece_pearl": {
+   "files": {
+    "fill": "piece_pearl.png",
+    "line": "piece_pearl_line.png",
+    "glow": "piece_pearl_glow.png"
+   },
+   "size": [
+    0.6429,
+    0.6488
+   ],
+   "pivot": [
+    0.5023,
+    0.4977
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.035,
+     "period": 1.9,
+     "period_x": 1.9
+    }
+   ],
+   "gust": false
+  },
+  "icon_heart": {
+   "files": {
+    "fill": "icon_heart.png",
+    "line": "icon_heart_line.png"
+   },
+   "size": [
+    1.0,
+    0.8988
+   ],
+   "pivot": [
+    0.5009,
+    0.4781
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_heart_empty": {
+   "files": {
+    "fill": "icon_heart_empty.png",
+    "line": "icon_heart_empty_line.png"
+   },
+   "size": [
+    1.0,
+    0.8988
+   ],
+   "pivot": [
+    0.5009,
+    0.4781
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_heart_gold": {
+   "files": {
+    "fill": "icon_heart_gold.png",
+    "line": "icon_heart_gold_line.png",
+    "glow": "icon_heart_gold_glow.png"
+   },
+   "size": [
+    1.0,
+    0.8988
+   ],
+   "pivot": [
+    0.5009,
+    0.4781
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_lamp": {
+   "files": {
+    "fill": "icon_lamp.png",
+    "line": "icon_lamp_line.png",
+    "glow": "icon_lamp_glow.png"
+   },
+   "size": [
+    0.7857,
+    0.9345
+   ],
+   "pivot": [
+    0.5016,
+    0.4979
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_pack": {
+   "files": {
+    "fill": "icon_pack.png",
+    "line": "icon_pack_line.png"
+   },
+   "size": [
+    0.8571,
+    0.9702
+   ],
+   "pivot": [
+    0.5013,
+    0.5163
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_coin": {
+   "files": {
+    "fill": "icon_coin.png",
+    "line": "icon_coin_line.png"
+   },
+   "size": [
+    0.9286,
+    0.9345
+   ],
+   "pivot": [
+    0.5011,
+    0.4979
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "icon_gold": {
+   "files": {
+    "fill": "icon_gold.png",
+    "line": "icon_gold_line.png",
+    "glow": "icon_gold_glow.png"
+   },
+   "size": [
+    0.9286,
+    0.8988
+   ],
+   "pivot": [
+    0.5011,
+    0.5177
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_cedar_floor_1": {
+   "files": {
+    "fill": "grow_cedar_floor_1.png",
+    "line": "grow_cedar_floor_1_line.png"
+   },
+   "size": [
+    0.6786,
+    0.756
+   ],
+   "pivot": [
+    0.4759,
+    0.7569
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 2.7,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_cedar_floor_2": {
+   "files": {
+    "fill": "grow_cedar_floor_2.png",
+    "line": "grow_cedar_floor_2_line.png"
+   },
+   "size": [
+    0.75,
+    0.7202
+   ],
+   "pivot": [
+    0.5255,
+    0.7449
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.5,
+     "period": 4.1
+    }
+   ],
+   "gust": true
+  },
+  "grow_cedar_floor_3": {
+   "files": {
+    "fill": "grow_cedar_floor_3.png",
+    "line": "grow_cedar_floor_3_line.png"
+   },
+   "size": [
+    0.75,
+    0.6845
+   ],
+   "pivot": [
+    0.478,
+    0.7318
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.1,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_cedar_ceiling_1": {
+   "files": {
+    "fill": "grow_cedar_ceiling_1.png",
+    "line": "grow_cedar_ceiling_1_line.png"
+   },
+   "size": [
+    0.6131,
+    0.8274
+   ],
+   "pivot": [
+    0.4686,
+    0.2181
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 3.0,
+     "power": 1.5,
+     "ripple": 0.2,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_cedar_ceiling_2": {
+   "files": {
+    "fill": "grow_cedar_ceiling_2.png",
+    "line": "grow_cedar_ceiling_2_line.png"
+   },
+   "size": [
+    0.7143,
+    0.756
+   ],
+   "pivot": [
+    0.5019,
+    0.2858
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 3.5,
+     "power": 1.5,
+     "ripple": 0.15,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_cedar_wall_1": {
+   "files": {
+    "fill": "grow_cedar_wall_1.png",
+    "line": "grow_cedar_wall_1_line.png"
+   },
+   "size": [
+    0.6429,
+    0.7202
+   ],
+   "pivot": [
+    0.2807,
+    0.5472
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_cedar_wall_2": {
+   "files": {
+    "fill": "grow_cedar_wall_2.png",
+    "line": "grow_cedar_wall_2_line.png"
+   },
+   "size": [
+    0.6131,
+    0.8988
+   ],
+   "pivot": [
+    0.2944,
+    0.4781
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.6,
+     "power": 1.4,
+     "ripple": 0,
+     "axis": "x"
+    }
+   ],
+   "gust": true
+  },
+  "grow_ice_floor_1": {
+   "files": {
+    "fill": "grow_ice_floor_1.png",
+    "line": "grow_ice_floor_1_line.png"
+   },
+   "size": [
+    0.75,
+    0.6845
+   ],
+   "pivot": [
+    0.478,
+    0.7838
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2,
+     "period": 3.7
+    }
+   ],
+   "gust": true
+  },
+  "grow_ice_floor_2": {
+   "files": {
+    "fill": "grow_ice_floor_2.png",
+    "line": "grow_ice_floor_2_line.png"
+   },
+   "size": [
+    0.8214,
+    0.7202
+   ],
+   "pivot": [
+    0.4798,
+    0.7449
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_ice_floor_3": {
+   "files": {
+    "fill": "grow_ice_floor_3.png",
+    "line": "grow_ice_floor_3_line.png"
+   },
+   "size": [
+    0.8571,
+    0.6131
+   ],
+   "pivot": [
+    0.5013,
+    0.7009
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_ice_ceiling_1": {
+   "files": {
+    "fill": "grow_ice_ceiling_1.png",
+    "line": "grow_ice_ceiling_1_line.png"
+   },
+   "size": [
+    0.7143,
+    0.8631
+   ],
+   "pivot": [
+    0.5019,
+    0.2504
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_ice_ceiling_2": {
+   "files": {
+    "fill": "grow_ice_ceiling_2.png",
+    "line": "grow_ice_ceiling_2_line.png"
+   },
+   "size": [
+    0.6786,
+    0.756
+   ],
+   "pivot": [
+    0.4759,
+    0.1916
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 4,
+     "period": 2.9
+    }
+   ],
+   "gust": true
+  },
+  "grow_ice_wall_1": {
+   "files": {
+    "fill": "grow_ice_wall_1.png",
+    "line": "grow_ice_wall_1_line.png"
+   },
+   "size": [
+    0.6131,
+    0.7917
+   ],
+   "pivot": [
+    0.2363,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_ice_wall_2": {
+   "files": {
+    "fill": "grow_ice_wall_2.png",
+    "line": "grow_ice_wall_2_line.png"
+   },
+   "size": [
+    0.6131,
+    0.7202
+   ],
+   "pivot": [
+    0.3524,
+    0.4483
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_rose_floor_1": {
+   "files": {
+    "fill": "grow_rose_floor_1.png",
+    "line": "grow_rose_floor_1_line.png"
+   },
+   "size": [
+    0.7857,
+    0.7202
+   ],
+   "pivot": [
+    0.5016,
+    0.7449
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.0,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_floor_2": {
+   "files": {
+    "fill": "grow_rose_floor_2.png",
+    "line": "grow_rose_floor_2_line.png"
+   },
+   "size": [
+    0.7857,
+    0.7202
+   ],
+   "pivot": [
+    0.5016,
+    0.7449
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.035,
+     "period": 3.4,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_floor_3": {
+   "files": {
+    "fill": "grow_rose_floor_3.png",
+    "line": "grow_rose_floor_3_line.png"
+   },
+   "size": [
+    0.9286,
+    0.6488
+   ],
+   "pivot": [
+    0.5011,
+    0.7172
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.02,
+     "period": 2.4,
+     "power": 1.7,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_ceiling_1": {
+   "files": {
+    "fill": "grow_rose_ceiling_1.png",
+    "line": "grow_rose_ceiling_1_line.png"
+   },
+   "size": [
+    0.6786,
+    0.8631
+   ],
+   "pivot": [
+    0.4759,
+    0.2091
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.06,
+     "period": 3.3,
+     "power": 1.5,
+     "ripple": 0.2,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_ceiling_2": {
+   "files": {
+    "fill": "grow_rose_ceiling_2.png",
+    "line": "grow_rose_ceiling_2_line.png"
+   },
+   "size": [
+    0.506,
+    0.756
+   ],
+   "pivot": [
+    0.4975,
+    0.2387
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 2.9,
+     "power": 1.5,
+     "ripple": 0.2,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_wall_1": {
+   "files": {
+    "fill": "grow_rose_wall_1.png",
+    "line": "grow_rose_wall_1_line.png"
+   },
+   "size": [
+    0.6131,
+    0.6845
+   ],
+   "pivot": [
+    0.2363,
+    0.5237
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.025,
+     "period": 3.6,
+     "power": 1.4,
+     "ripple": 0,
+     "axis": "x"
+    }
+   ],
+   "gust": true
+  },
+  "grow_rose_wall_2": {
+   "files": {
+    "fill": "grow_rose_wall_2.png",
+    "line": "grow_rose_wall_2_line.png"
+   },
+   "size": [
+    0.6131,
+    0.8631
+   ],
+   "pivot": [
+    0.2944,
+    0.5391
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_red_floor_1": {
+   "files": {
+    "fill": "grow_red_floor_1.png",
+    "line": "grow_red_floor_1_line.png"
+   },
+   "size": [
+    0.5774,
+    0.6131
+   ],
+   "pivot": [
+    0.4976,
+    0.7009
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 2.7,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_red_floor_2": {
+   "files": {
+    "fill": "grow_red_floor_2.png",
+    "line": "grow_red_floor_2_line.png",
+    "glow": "grow_red_floor_2_glow.png"
+   },
+   "size": [
+    0.7857,
+    0.7202
+   ],
+   "pivot": [
+    0.5016,
+    0.7449
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.2,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_red_floor_3": {
+   "files": {
+    "fill": "grow_red_floor_3.png",
+    "line": "grow_red_floor_3_line.png"
+   },
+   "size": [
+    0.7143,
+    0.7202
+   ],
+   "pivot": [
+    0.5019,
+    0.7449
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_red_ceiling_1": {
+   "files": {
+    "fill": "grow_red_ceiling_1.png",
+    "line": "grow_red_ceiling_1_line.png"
+   },
+   "size": [
+    0.5417,
+    0.8274
+   ],
+   "pivot": [
+    0.4647,
+    0.2181
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 3.2,
+     "power": 1.5,
+     "ripple": 0.2,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_red_ceiling_2": {
+   "files": {
+    "fill": "grow_red_ceiling_2.png",
+    "line": "grow_red_ceiling_2_line.png"
+   },
+   "size": [
+    0.7143,
+    0.7917
+   ],
+   "pivot": [
+    0.5019,
+    0.2729
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_red_wall_1": {
+   "files": {
+    "fill": "grow_red_wall_1.png",
+    "line": "grow_red_wall_1_line.png",
+    "glow": "grow_red_wall_1_glow.png"
+   },
+   "size": [
+    0.6429,
+    0.7202
+   ],
+   "pivot": [
+    0.2807,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_red_wall_2": {
+   "files": {
+    "fill": "grow_red_wall_2.png",
+    "line": "grow_red_wall_2_line.png"
+   },
+   "size": [
+    0.6786,
+    0.756
+   ],
+   "pivot": [
+    0.266,
+    0.5213
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.4,
+     "power": 1.4,
+     "ripple": 0,
+     "axis": "x"
+    }
+   ],
+   "gust": true
+  },
+  "grow_sea_floor_1": {
+   "files": {
+    "fill": "grow_sea_floor_1.png",
+    "line": "grow_sea_floor_1_line.png"
+   },
+   "size": [
+    0.7857,
+    0.7202
+   ],
+   "pivot": [
+    0.5016,
+    0.7449
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.035,
+     "period": 2.6,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_sea_floor_2": {
+   "files": {
+    "fill": "grow_sea_floor_2.png",
+    "line": "grow_sea_floor_2_line.png"
+   },
+   "size": [
+    0.7143,
+    0.6845
+   ],
+   "pivot": [
+    0.5019,
+    0.7318
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 2.2,
+     "power": 1.4,
+     "ripple": 0.2,
+     "axis": "y"
+    },
+    {
+     "type": "squash",
+     "period": 3.3,
+     "x": [
+      0.95,
+      1.05
+     ],
+     "y": [
+      1,
+      1
+     ]
+    }
+   ],
+   "gust": true
+  },
+  "grow_sea_floor_3": {
+   "files": {
+    "fill": "grow_sea_floor_3.png",
+    "line": "grow_sea_floor_3_line.png"
+   },
+   "size": [
+    0.8214,
+    0.6131
+   ],
+   "pivot": [
+    0.4798,
+    0.6428
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_sea_ceiling_1": {
+   "files": {
+    "fill": "grow_sea_ceiling_1.png",
+    "line": "grow_sea_ceiling_1_line.png"
+   },
+   "size": [
+    0.6429,
+    0.8988
+   ],
+   "pivot": [
+    0.5023,
+    0.2404
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.07,
+     "period": 3.1,
+     "power": 1.4,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_sea_ceiling_2": {
+   "files": {
+    "fill": "grow_sea_ceiling_2.png",
+    "line": "grow_sea_ceiling_2_line.png"
+   },
+   "size": [
+    0.7857,
+    0.7202
+   ],
+   "pivot": [
+    0.5016,
+    0.2506
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 2.9,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "grow_sea_wall_1": {
+   "files": {
+    "fill": "grow_sea_wall_1.png",
+    "line": "grow_sea_wall_1_line.png"
+   },
+   "size": [
+    0.4702,
+    0.7917
+   ],
+   "pivot": [
+    0.3838,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "grow_sea_wall_2": {
+   "files": {
+    "fill": "grow_sea_wall_2.png",
+    "line": "grow_sea_wall_2_line.png"
+   },
+   "size": [
+    0.6429,
+    0.6845
+   ],
+   "pivot": [
+    0.2254,
+    0.4197
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.0,
+     "power": 1.4,
+     "ripple": 0,
+     "axis": "x"
+    }
+   ],
+   "gust": true
+  }
+ },
+ "scenes": {}
+}

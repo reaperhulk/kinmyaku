@@ -211,16 +211,18 @@ def drop_base(a, n=2):
 
 # ---- shapes behind the walls, for depth
 def far(seed, col, line, gap):
-    """A strip of pillars and arches, six tiles high, repeating every twelve. It is seen through openings in the cave wall."""
-    r = random.Random(seed); a = Art(); L = 12 * UNIT; h = 6 * UNIT; xs = np.linspace(0, L, 240, endpoint=False); ph = [(r.uniform(0, 6.28), r.uniform(.4, 1)) for _ in range(5)]; wav = lambda x, k: sum(w * np.sin((i + 1 + k) * 6.283 * x / L + p + k) for i, (p, w) in enumerate(ph)) / 2.2
-    X = np.linspace(-L * .1, L * 1.1, 290); top = h * (.17 + .07 * wav(X, 0)); bot = h * (.86 + .06 * wav(X, 1)); a.poly([*zip(X, top), (X[-1], -200), (X[0], -200)], col); a.poly([*zip(X, bot), (X[-1], h + 200), (X[0], h + 200)], col)
+    """A strip of pillars and arches, six tiles high, repeating every twelve. It is seen through openings in the cave wall.
+    The shapes are outlined first and filled after, so that they join into one rock with a line only around the outside."""
+    r = random.Random(seed); a = Art(); L = 12 * UNIT; h = 6 * UNIT; ph = [(r.uniform(0, 6.28), r.uniform(.4, 1)) for _ in range(5)]; wav = lambda x, k: sum(w * np.sin((i + 1 + k) * 6.283 * x / L + p + k) for i, (p, w) in enumerate(ph)) / 2.2
+    X = np.linspace(-L * .1, L * 1.1, 290); top = h * (.17 + .07 * wav(X, 0)); bot = h * (.86 + .06 * wav(X, 1)); rock = [path([*zip(X, top), (X[-1], -200), (X[0], -200)]) + 'Z', path([*zip(X, bot), (X[-1], h + 200), (X[0], h + 200)]) + 'Z']; marks = []
     P = [((i + r.uniform(.2, .8)) * L / gap, r.uniform(.5, 1.2)) for i in range(gap)]
     for x0, k in P:
         for o in (-L, 0, L):
-            x = x0 + o; y = np.linspace(h * .05, h * .95, 40); u = np.abs(y / h - .5) * 2; w = UNIT * k * (.42 + .9 * u ** 3.2) * (1 + .12 * np.sin(y / 60 + x0)); a.poly([*zip(x - w, y), *zip((x + w)[::-1], y[::-1])], col, .8); [a.fill(taper([(x + q * ww, yy) for ww, yy in zip(w, y)][6:34], 7 * np.sin(np.linspace(0, 3.14, 28))), line, 0) for q in (-.45, .05, .5)]
+            x = x0 + o; y = np.linspace(h * .05, h * .95, 40); u = np.abs(y / h - .5) * 2; w = UNIT * k * (.42 + .9 * u ** 3.2) * (1 + .12 * np.sin(y / 60 + x0)); rock.append(path([*zip(x - w, y), *zip((x + w)[::-1], y[::-1])]) + 'Z'); marks += [taper([(x + q * ww, yy) for ww, yy in zip(w, y)][6:34], 7 * np.sin(np.linspace(0, 3.14, 28))) for q in (-.45, .05, .5)]
     for i in range(gap * 3):
-        x0 = r.uniform(0, L); l = r.uniform(50, 190); w = r.uniform(16, 34); [a.fill(f'M{x0+o-w},{h*.08}C{x0+o-w*.4},{h*.2+l*.4} {x0+o-3},{h*.15+l*.7} {x0+o},{h*.15+l}C{x0+o+3},{h*.15+l*.7} {x0+o+w*.4},{h*.2+l*.4} {x0+o+w},{h*.08}Z', col, .7) for o in (-L, 0, L)]
-    return a
+        x0 = r.uniform(0, L); l = r.uniform(50, 190); w = r.uniform(16, 34); rock += [f'M{x0+o-w},{h*.08}C{x0+o-w*.4},{h*.2+l*.4} {x0+o-3},{h*.15+l*.7} {x0+o},{h*.15+l}C{x0+o+3},{h*.15+l*.7} {x0+o+w*.4},{h*.2+l*.4} {x0+o+w},{h*.08}Z' for o in (-L, 0, L)]
+    for w in (1.7, 0): [a.fill(d, col, w) for d in rock]
+    [a.fill(d, line, 0) for d in marks]; return a
 part('far_cave_1', far(3, 'far1', 'far2', 4), period=12 * UNIT, weight=2.); part('far_cave_2', far(8, 'far3', 'far4', 5), period=12 * UNIT, weight=1.6)
 # ---- an example room, laid over the test map in ../styles/scene.py. y is depth below the ground line.
 def P(n, x, y, **k): place(S, n, x, y, **k)
