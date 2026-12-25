@@ -19,6 +19,7 @@ public struct Stage: Sendable {
         let part: Part
         let parent: Int?
         let radius: Float
+        let group: Int
     }
 
     public let sheet: PartSheet
@@ -26,25 +27,29 @@ public struct Stage: Sendable {
     /// World place of the scene's own zero.
     private let offset: SIMD2<Float>
 
-    public init(_ sheet: PartSheet, _ placements: [Placement], offset: SIMD2<Float> = .zero) {
+    /// `groups` gives each placement a number that `add` can leave out, such as everything on one tile.
+    public init(_ sheet: PartSheet, _ placements: [Placement], groups: [Int] = [], offset: SIMD2<Float> = .zero) {
         self.sheet = sheet
         self.offset = offset
         var tags: [String: Int] = [:]
-        for var placement in placements {
+        for (index, placement) in placements.enumerated() {
+            var placement = placement
             guard let part = sheet.parts[placement.part] else { continue }
             if placement.depth == 1 { placement.x += offset.x; placement.y += offset.y }
             if let tag = placement.tag { tags[tag] = items.count }
             let size = (part.size * part.size).sum().squareRoot()
             items.append(Item(placement: placement, part: part, parent: placement.parent.flatMap { tags[$0] },
-                              radius: size * placement.scale * 1.15 + 0.35))
+                              radius: size * placement.scale * 1.15 + 0.35, group: groups.isEmpty ? 0 : groups[index]))
         }
     }
 
-    public func add(to list: inout [PartInstance], _ view: View, time: Float, breeze: Breeze?) {
-        for item in items { add(item, to: &list, view, time, breeze) }
+    public func add(to list: inout [PartInstance], _ view: View, time: Float, breeze: Breeze?,
+                    where isShown: (Int) -> Bool = { _ in true }) {
+        for item in items { add(item, to: &list, view, time, breeze, isShown) }
     }
 
-    private func add(_ item: Item, to list: inout [PartInstance], _ view: View, _ time: Float, _ breeze: Breeze?) {
+    private func add(_ item: Item, to list: inout [PartInstance], _ view: View, _ time: Float,
+                     _ breeze: Breeze?, _ isShown: (Int) -> Bool) {
         let (placement, part) = (item.placement, item.part)
         // Things behind the village slide against it: at depth 0 they follow the camera all the way.
         let far = placement.depth < 1
@@ -54,6 +59,7 @@ public struct Stage: Sendable {
 
         if !far, item.parent == nil, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
            !view.shows(SIMD2(placement.x, placement.y), within: item.radius) { return }
+        guard isShown(item.group) else { return }
 
         let wind = placement.wind(part, time, breeze)
         var pose = placement.pose(part, time, wind: wind)

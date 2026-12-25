@@ -144,6 +144,8 @@ public struct Dressing: Sendable {
         let layer: Layer
         let sheet: PartSheet
         var decor: [Decor] = []
+        /// The same decor ready to draw, behind and in front of the player. Group numbers are places in `decor`.
+        var back: Stage, front: Stage
         /// Middles of open areas, where things can fly.
         var air: [Cell] = []
     }
@@ -167,7 +169,7 @@ public struct Dressing: Sendable {
     }
 
     private static func dress(_ layer: Layer, _ style: CaveStyle, _ sheet: PartSheet, _ world: World) -> Room {
-        var room = Room(layer: layer, sheet: sheet)
+        var room = Room(layer: layer, sheet: sheet, back: Stage(sheet, []), front: Stage(sheet, []))
         let rows = layer.rawValue * Layer.rows ..< (layer.rawValue + 1) * Layer.rows
         var taken = Set(world.hidden.map(\.cell) + world.vents.map(\.cell))
         var counts = Array(repeating: 0, count: style.choices.count)
@@ -224,7 +226,25 @@ public struct Dressing: Sendable {
                 if choice.spot != .wall { break }
             }
         } }
+        func stage(front: Bool) -> Stage {
+            var (placements, groups): ([Placement], [Int]) = ([], [])
+            for (index, decor) in room.decor.enumerated() where decor.front == front {
+                var head = decor.placement
+                if !decor.riders.isEmpty { head.tag = "\(index)" }
+                placements.append(head)
+                placements += decor.riders.map { var rider = $0; rider.parent = "\(index)"; return rider }
+                groups += Array(repeating: index, count: decor.riders.count + 1)
+            }
+            return Stage(sheet, placements, groups: groups)
+        }
+        room.back = stage(front: false)
+        room.front = stage(front: true)
         return room
+    }
+
+    /// True until the ground it stands on is dug away, or a boulder lands in its place.
+    static func isStanding(_ decor: Decor, in world: World) -> Bool {
+        !world.isSolid(decor.open.x, decor.open.y) && decor.stands.allSatisfy { world.isSolid($0.x, $0.y) }
     }
 
     // MARK: Growth on what the player digs

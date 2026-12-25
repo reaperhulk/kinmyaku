@@ -29,6 +29,8 @@ public struct PartInstance: Sendable, Equatable {
     public static let flows: UInt32 = 8
     /// Shines by itself.
     public static let shines: UInt32 = 16
+    /// Seen through the openings in the cave wall. `waves` then holds the first and last row it may cover.
+    public static let beyond: UInt32 = 32
 }
 
 /// Wind in the village and the air that a running player stirs up.
