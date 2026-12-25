@@ -8,6 +8,7 @@ enum ScreenArt {
     static let deepInk = Color(red: 0.043, green: 0.094, blue: 0.188)
     static let paper = Color(red: 0.937, green: 0.878, blue: 0.722)
     static let seal = Color(red: 0.541, green: 0.204, blue: 0.157)
+    static let gold = Color(red: 0.914, green: 0.694, blue: 0.267)
     static let oldGold = Color(red: 0.478, green: 0.329, blue: 0.078)
     static let indigo = Color(red: 0.184, green: 0.353, blue: 0.525)
 

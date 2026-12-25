@@ -104,7 +104,7 @@ enum Measurement {
             + "from sending to finished \(summary(waiting))"
     }
 
-    /// The mended village as it is played, the night of fireworks at the end of the story, and how long a skip holds up the picture.
+    /// The mended village as it is played, at the festival in the snow, which is the most it can hold, the night of fireworks at the end of the story, and how long a skip holds up the picture.
     private static func village(_ renderer: Renderer, _ device: any MTLDevice) -> [String] {
         let sheets = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) })
         var game = Game(world: World(seed: 7))
@@ -126,8 +126,9 @@ enum Measurement {
             let texture = device.makeTexture(descriptor: descriptor)!
 
             let feet = SIMD2<Float>(20, 0), reach = points / Float(ScreenLayout.tileSize) / 2, camera = SIMD2(feet.x, feet.y - 0.44)
-            var cast = Cast(), scenery = Scenery(game.world, sheets: sheets, digging: PartPages.digging()), building: [Double] = [], waiting: [Double] = []
-            renderer.prepare(scenery.sets(near: camera.y))
+            var cast = Cast(), scenery = Scenery(game.world, sheets: sheets, digging: PartPages.digging(), skies: PartPages.skies()), building: [Double] = [], waiting: [Double] = []
+            scenery.show(SkyState(.snow), atOnce: true)
+            renderer.prepare(scenery.sets(near: camera.y, repairs: game.progress.repairs))
             for index in 0..<frames + 10 {
                 let time = Double(index) / 120, start = CACurrentMediaTime()
                 cast.update(1 / 120, game, position: Vec2(20, 0), input: Input(), events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
@@ -141,7 +142,7 @@ enum Measurement {
                 _ = renderer.measure(frame, into: texture)
                 if index >= 10 { building.append(built); waiting.append(CACurrentMediaTime() - start - built) }
             }
-            lines.append("\(screen.name), mended village: building \(summary(building)), from sending to finished \(summary(waiting))")
+            lines.append("\(screen.name), festival in the snow: building \(summary(building)), from sending to finished \(summary(waiting))")
 
             var player = StoryPlayer(.ending, game, scenery, sheets: sheets)
             renderer.prepare(player.sets)
