@@ -1,6 +1,9 @@
 /// Places the lift can stop. Each opens once the player has reached it on foot.
 public enum LiftStop: Int, Codable, Sendable, CaseIterable, Hashable {
-    case village, fireAndIce, roseCity, seam
+    case village, fireAndIce, roseCity, redEarth, edgeOfTheSea, seam
+
+    /// The stop at the top of a layer. The first layer starts at the village.
+    public init(_ layer: Layer) { self = Self(rawValue: layer.rawValue)! }
 
     /// Highest row that belongs to this stop.
     var row: Int { rawValue * Layer.rows }
@@ -9,7 +12,7 @@ public enum LiftStop: Int, Codable, Sendable, CaseIterable, Hashable {
     var floor: Int {
         switch self {
         case .village: 0
-        case .fireAndIce, .roseCity: row + 2
+        case .fireAndIce, .roseCity, .redEarth, .edgeOfTheSea: row + 2
         case .seam: row + World.seamHeight
         }
     }
@@ -69,7 +72,7 @@ extension World {
 
     /// Small rooms that cannot be dug away, with a soft wall leading out.
     mutating func carveLandings() {
-        for stop in [LiftStop.fireAndIce, .roseCity] {
+        for stop in Layer.allCases.dropFirst().map(LiftStop.init) {
             for x in Self.landing {
                 self[x, stop.row - 1] = Tile(.bedrock)
                 self[x, stop.row] = Tile(.air)

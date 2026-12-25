@@ -24,15 +24,19 @@ private let down = Input(move: Vec2(0, 1))
     @Test(arguments: 1...30) func firstLayerHoldsEnoughToProgress(seed: Int) {
         let world = World(seed: UInt64(seed))
         var coins = 0
-        var gold = [0, 0, 0]
+        var gold = Layer.allCases.map { _ in 0 }
         for y in 0..<world.height { for x in 0..<world.width {
             guard let ore = world[x, y].ore else { continue }
             if y < Layer.rows { coins += ore.value }
             if ore == .gold { gold[y / Layer.rows] += 1 }
         } }
         #expect(coins >= Tool.allCases.reduce(0) { $0 + $1.prices[0] })
-        #expect(gold.allSatisfy { $0 >= World.minimumGoldPerLayer })
-        #expect(gold.reduce(0, +) >= Repair.allCases.reduce(0) { $0 + $1.gold })
+        // Every layer pays for its own repairs, with enough over for the shrine and some never found.
+        for layer in Layer.allCases {
+            let needed = Repair.allCases.filter { $0.layer == layer }.reduce(0) { $0 + $1.gold }
+            #expect(Double(gold[layer.rawValue]) >= Double(needed) * 1.5)
+        }
+        #expect(Double(gold.reduce(0, +)) >= Double(Repair.allCases.reduce(0) { $0 + $1.gold }) * 1.4)
     }
 
     @Test func boulderNeverStartsUnsupported() {
@@ -147,7 +151,7 @@ private let down = Input(move: Vec2(0, 1))
         let purchases = [game.buy(.pickaxe), game.buy(.pickaxe)]
         #expect(purchases == [true, false])
         #expect(game.progress.coins == 8)
-        let repairs = [game.make(.workshop), game.make(.workshop)]
+        let repairs = [game.make(.lanterns), game.make(.lanterns)]
         #expect(repairs == [true, false])
     }
 
@@ -175,10 +179,17 @@ private let down = Input(move: Vec2(0, 1))
 
     @Test(arguments: 1...30) func everythingIsHiddenOnceOnFirmGround(seed: Int) {
         let world = World(seed: UInt64(seed))
-        #expect(world.hidden.count == Place.allCases.count + Layer.allCases.count)
+        #expect(world.hidden.count == Place.allCases.count + Layer.allCases.count + Ability.allCases.count)
         #expect(Set(world.hidden.map(\.find)).count == world.hidden.count)
         #expect(Set(world.hidden.map(\.cell)).count == world.hidden.count)
         for item in world.hidden {
+            let layer = Layer.at(depth: item.cell.y)
+            switch item.find {
+            case .elara(let home): #expect(home == layer)
+            case .stamp(let place): #expect(place.layer == layer)
+            case .ability(let ability): #expect(ability.layer == layer)
+            case .finn: Issue.record("Finn is hidden too early")
+            }
             #expect(!world.isSolid(item.cell.x, item.cell.y))
             #expect(world.isSolid(item.cell.x, item.cell.y + 1))
         }
@@ -226,7 +237,7 @@ private let down = Input(move: Vec2(0, 1))
         #expect(store.load()?.progress.coins == 20)
 
         let file = folder.appending(path: "kinmyaku.save")
-        #expect(try Data(contentsOf: file).count < 40_000)
+        #expect(try Data(contentsOf: file).count < 60_000)
         try Data("broken".utf8).write(to: file)
         #expect(store.load()?.progress.coins == 10)
 
@@ -274,7 +285,7 @@ private let down = Input(move: Vec2(0, 1))
 
     @Test(arguments: 1...30) func liftRoomsHaveAWayOut(seed: Int) {
         let world = World(seed: UInt64(seed))
-        for stop in [LiftStop.fireAndIce, .roseCity] {
+        for stop in Layer.allCases.dropFirst().map(LiftStop.init) {
             for x in World.landing {
                 #expect(!world.isSolid(x, stop.row) && !world.isSolid(x, stop.row + 1))
                 #expect(world[x, stop.floor].material == .bedrock)
@@ -285,22 +296,103 @@ private let down = Input(move: Vec2(0, 1))
 
     @Test func seamLeadsHomeAndUnlocksTheLastRepair() {
         var game = Game(world: World(seed: 5))
-        game.progress.gold = 100
-        for repair in [Repair.workshop, .bathhouse] {
-            let mended = game.make(repair)
-            #expect(mended)
-        }
-        game.player.position = Vec2(20, 182)
+        game.progress.gold = 1000
+        let tooSoon = game.make(.bathhouse)
+        #expect(!tooSoon)
+        game.player.position = Vec2(20, 302)
         var events = run(&game, seconds: 2) { _, _ in Input() }
-        #expect(events.contains(.reached(.seam)))
+        #expect(events.contains(.reached(.seam)) && events.contains(.reached(.redEarth)))
         events = run(&game, seconds: 8) { g, _ in Input(move: Vec2(g.player.position.x > 2.5 ? -1 : 0, 0)) }
         #expect(game.liftDestinations == [.village])
         let home = game.rideLift(to: .village)
         let early = game.make(.shrine)
         #expect(home && !early)
-        let lift = game.make(.lift)
-        let last = game.make(.shrine)
-        #expect(lift && last && game.progress.isFinished)
+        for repair in Repair.allCases {
+            let mended = game.make(repair)
+            #expect(mended)
+        }
+        #expect(game.progress.isFinished && !game.progress.isComplete)
+        #expect(game.progress.maxHealth == 7)
+    }
+
+    @Test func workshopsUnlockBetterTools() {
+        var game = Game(world: World(width: 9, height: 9, fill: .soil))
+        game.progress.coins = 100_000
+        game.progress.gold = 1000
+        var bought = [game.buy(.pickaxe), game.buy(.pickaxe)]
+        #expect(bought == [true, false])
+        game.progress.reached = Set(LiftStop.allCases)
+        for repair in [Repair.workshop, .forge, .toolmaker, .glassworks] { game.make(repair) }
+        bought = (0..<5).map { _ in game.buy(.pickaxe) }
+        #expect(bought == [true, true, true, true, false])
+        #expect(game.progress.price(.pickaxe) == nil)
+    }
+
+    @Test func charmsNeedStampsAndSlots() {
+        var game = Game(world: World(width: 9, height: 9, fill: .soil))
+        game.toggleCharm(.japan)
+        #expect(game.progress.charms.isEmpty)
+        game.progress.finds = Set(Place.allCases.map(Find.stamp))
+        game.toggleCharm(.japan)
+        #expect(game.progress.maxHealth == 4)
+        game.toggleCharm(.italy)
+        #expect(game.progress.charms == [.italy] && game.progress.maxHealth == 3 && game.progress.packCapacity == 20)
+        game.toggleCharm(.italy)
+        #expect(game.progress.charms.isEmpty)
+    }
+
+    @Test func springBootsGiveOneJumpInMidAir() {
+        func highest(_ finds: Set<Find>) -> (Double, Int) {
+            var game = Game(world: World(width: 9, height: 20, fill: .soil))
+            game.progress.finds = finds
+            _ = run(&game, seconds: 0.2) { _, _ in Input() }
+            var top = 0.0, jumps = 0
+            for i in 0..<70 {
+                jumps += game.advance(Input(jump: i % 36 < 30)).count { $0 == .jumped }
+                top = min(top, game.player.position.y)
+            }
+            return (top, jumps)
+        }
+        let (plain, one) = highest([]), (sprung, two) = highest([.ability(.springBoots)])
+        #expect(one < two && sprung < plain - 1)
+    }
+
+    @Test func strongPickaxeStrikesThrough() {
+        var game = Game(world: World(width: 9, height: 20, fill: .soil))
+        game.progress.coins = 100_000
+        game.progress.gold = 1000
+        game.progress.reached = Set(LiftStop.allCases)
+        for repair in [Repair.workshop, .forge] { game.make(repair) }
+        for _ in 0..<3 { game.buy(.pickaxe) }
+        _ = run(&game, seconds: 0.1) { _, _ in Input() }
+        let column = Int(game.player.position.x)
+        _ = game.advance(down)
+        #expect(!game.world.isSolid(column, 0) && !game.world.isSolid(column, 1) && game.world.isSolid(column, 2))
+    }
+
+    @Test func storehouseSendsOneLoadHomeEachTrip() {
+        var game = Game(world: World(width: 9, height: 40, fill: .soil))
+        game.progress.gold = 100
+        game.progress.reached = Set(LiftStop.allCases)
+        game.make(.storehouse)
+        _ = run(&game, seconds: 2) { _, _ in down }
+        game.progress.pack = [.copper: 2]
+        let first = game.sendPack()
+        game.progress.pack = [.copper: 2]
+        let second = game.sendPack()
+        #expect(first == 10 && second == 0 && game.progress.packCount == 2)
+    }
+
+    @Test func rapaNuiCharmTurnsFallingRocksAside() {
+        var world = World(width: 9, height: 12, fill: .soil)
+        world[4, 2] = Tile(.boulder)
+        world[4, 4] = Tile(.air)
+        var game = Game(world: world)
+        game.progress.finds = [.stamp(.rapaNui)]
+        game.toggleCharm(.rapaNui)
+        game.player.position = Vec2(4.5, 5)
+        let events = run(&game, seconds: 4) { g, _ in Input(move: Vec2(0, g.world.isSolid(4, 3) ? -1 : 0)) }
+        #expect(events.contains(.broke(Cell(4, 4), .boulder)) && !events.contains(.hurt))
     }
 
     @Test func liftNeverArrivesOverAHole() {

@@ -1,26 +1,13 @@
 public enum Tool: String, Codable, Sendable, CaseIterable, Hashable {
     case pickaxe, lamp, pack, boots
 
-    /// Price of each level after the first. The early steps are cheap enough for one good trip.
+    /// Price of each level after the first: about two good trips each in the layer it is meant for.
     public var prices: [Int] {
         switch self {
-        case .pickaxe: [40, 160, 420]
-        case .lamp: [30, 110, 300]
-        case .pack: [35, 130, 340]
-        case .boots: [60, 190, 460]
-        }
-    }
-}
-
-public enum Repair: String, Codable, Sendable, CaseIterable, Hashable {
-    case workshop, lift, bathhouse, shrine
-
-    public var gold: Int {
-        switch self {
-        case .workshop: 3
-        case .lift: 6
-        case .bathhouse: 10
-        case .shrine: 16
+        case .pickaxe: [40, 220, 800, 2400, 6000]
+        case .lamp: [30, 180, 650, 2000, 5000]
+        case .pack: [35, 200, 700, 2200, 5500]
+        case .boots: [60, 240, 850, 2500, 6200]
         }
     }
 }
@@ -34,51 +21,110 @@ public struct Progress: Codable, Sendable, Equatable {
     public private(set) var repairs: Set<Repair> = []
     public internal(set) var finds: Set<Find> = []
     public internal(set) var reached: Set<LiftStop> = [.village]
+    /// Stamps being worn as charms, oldest first.
+    public private(set) var charms: [Place] = []
 
     public init() {}
 
+    // MARK: Tools
+
     public func level(_ tool: Tool) -> Int { levels[tool, default: 0] }
+
+    /// The best level the village can make, which grows as its workshops are mended.
+    public var toolLimit: Int {
+        1 + [Repair.workshop, .forge, .toolmaker, .glassworks].count(where: repairs.contains)
+    }
+
+    /// Price of the next level, or nil when the tool is already the best there is.
     public func price(_ tool: Tool) -> Int? {
         let level = level(tool)
-        return level < tool.prices.count ? tool.prices[level] : nil
+        guard level < tool.prices.count else { return nil }
+        return wears(.morocco) ? tool.prices[level] * 85 / 100 : tool.prices[level]
+    }
+
+    public func canMake(_ tool: Tool) -> Bool { level(tool) < min(toolLimit, tool.prices.count) }
+
+    @discardableResult
+    public mutating func buy(_ tool: Tool) -> Bool {
+        guard canMake(tool), let price = price(tool), coins >= price else { return false }
+        coins -= price
+        levels[tool, default: 0] += 1
+        return true
     }
 
     public var packCount: Int { pack.values.reduce(0, +) }
-    public var packCapacity: Int { [12, 20, 32, 50][level(.pack)] }
+    public var packCapacity: Int {
+        [12, 18, 26, 36, 48, 60][level(.pack)]
+            + (repairs.contains(.carpenter) ? 10 : 0) + (repairs.contains(.boathouse) ? 10 : 0)
+            + (wears(.italy) ? 8 : 0)
+    }
     public var isPackFull: Bool { packCount >= packCapacity }
-    public var pickPower: Double { [1, 1.6, 2.6, 4][level(.pickaxe)] }
-    public var lampSeconds: Double { [100, 150, 220, 320][level(.lamp)] }
-    public var lampRadius: Double { [4.5, 5.5, 6.5, 8][level(.lamp)] }
-    public var jumpSpeed: Double { [11.5, 12.4, 13.4, 14.6][level(.boots)] }
-    public var maxHealth: Int { 3 + repairs.count }
+
+    public var pickPower: Double { [1, 1.6, 2.6, 4, 6, 9][level(.pickaxe)] }
+    /// A strong pickaxe also strikes the tile behind the one it hits.
+    public var strikesThrough: Bool { level(.pickaxe) >= 3 }
+    public var digInterval: Double { wears(.scotland) ? 0.17 : 0.2 }
+
+    public var lampSeconds: Double {
+        [100, 140, 190, 250, 320, 400][level(.lamp)]
+            * (repairs.contains(.lanterns) ? 1.15 : 1) * (wears(.antarctica) ? 1.3 : 1)
+    }
+    public var lampRadius: Double { [4.5, 5, 5.6, 6.3, 7.1, 8][level(.lamp)] + (wears(.chile) ? 1.2 : 0) }
+    /// A bright lamp makes gold glint from inside the rock.
+    public var seesGold: Bool { level(.lamp) >= 3 }
+
+    public var jumpSpeed: Double { [11.5, 12, 12.6, 13.2, 13.9, 14.6][level(.boots)] }
+    public var runSpeed: Double { [5.5, 5.6, 5.8, 6, 6.2, 6.5][level(.boots)] * (wears(.tanzania) ? 1.12 : 1) }
+
+    public var maxHealth: Int {
+        3 + [Repair.teahouse, .bathhouse, .herbGarden, .pagoda].count(where: repairs.contains) + (wears(.japan) ? 1 : 0)
+    }
+
+    public func has(_ ability: Ability) -> Bool { finds.contains(.ability(ability)) }
+
+    // MARK: Charms
+
+    public func wears(_ place: Place) -> Bool { charms.contains(place) }
+
+    public var charmSlots: Int {
+        1 + [Repair.stampOffice, .pottery].count(where: repairs.contains)
+    }
+
+    /// Puts a charm on, taking off the oldest when every slot is full, or takes it off again.
+    public mutating func toggle(_ place: Place) {
+        if let index = charms.firstIndex(of: place) { charms.remove(at: index); return }
+        guard finds.contains(.stamp(place)) else { return }
+        if charms.count >= charmSlots { charms.removeFirst() }
+        charms.append(place)
+    }
+
+    // MARK: Selling and mending
+
+    /// Coins paid for one piece of ore.
+    public func value(of ore: Ore) -> Int {
+        var percent = 100 + 20 * [Repair.assayOffice, .fishMarket].count(where: repairs.contains)
+        if wears(.jordan), ore.isGem { percent += 25 }
+        return ore.value * percent / 100
+    }
 
     /// Sells everything in the pack and banks the gold. Returns the coins earned.
     @discardableResult
     public mutating func unloadPack() -> Int {
-        let earned = pack.reduce(0) { $0 + $1.key.value * $1.value }
+        let earned = pack.reduce(0) { $0 + value(of: $1.key) * $1.value }
         coins += earned
         gold += pack[.gold, default: 0]
         pack = [:]
         return earned
     }
 
-    @discardableResult
-    public mutating func buy(_ tool: Tool) -> Bool {
-        guard let price = price(tool), coins >= price else { return false }
-        coins -= price
-        levels[tool, default: 0] += 1
-        return true
-    }
-
     /// The shrine is the last repair. It needs the rest of the village mended and the Seam found.
     public func isAvailable(_ repair: Repair) -> Bool {
         guard !repairs.contains(repair) else { return false }
-        guard repair == .shrine else { return true }
-        return reached.contains(.seam) && repairs.count == Repair.allCases.count - 1
+        guard let layer = repair.layer else {
+            return reached.contains(.seam) && repairs.count == Repair.allCases.count - 1
+        }
+        return layer == .cedarRoots || reached.contains(LiftStop(layer))
     }
-
-    /// True once the shrine is mended, which is the end of the story.
-    public var isFinished: Bool { repairs.contains(.shrine) }
 
     @discardableResult
     public mutating func make(_ repair: Repair) -> Bool {
@@ -88,8 +134,17 @@ public struct Progress: Codable, Sendable, Equatable {
         return true
     }
 
+    /// True once the shrine is mended, which is the end of the story. The game can still be played.
+    public var isFinished: Bool { repairs.contains(.shrine) }
+
+    /// True once everything hidden has been found as well.
+    public var isComplete: Bool {
+        isFinished && finds.contains(.finn) && Place.allCases.allSatisfy { finds.contains(.stamp($0)) }
+    }
+
     /// Running out of health costs half the sellable ore, rounded up. Gold is always kept.
     mutating func dropOre() {
+        if wears(.ireland) || repairs.contains(.festivalHall) { return }
         for (ore, count) in pack where ore != .gold { pack[ore] = count / 2 }
         pack = pack.filter { $0.value > 0 }
     }

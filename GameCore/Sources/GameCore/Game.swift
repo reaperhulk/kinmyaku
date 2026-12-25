@@ -62,6 +62,10 @@ public struct Game: Codable, Sendable {
     private var jumpBuffer = 0.0
     private var jumpWasHeld = false
     private var steerLock = 0.0
+    /// Set by the jump in mid-air, until the player next touches something.
+    private var hasSprung = false
+    private var hasSentPack = false
+    private var hasUsedSpareWick = false
 
     public init(world: World) {
         self.world = world
@@ -83,6 +87,8 @@ public struct Game: Codable, Sendable {
         let earned = progress.unloadPack()
         player.health = progress.maxHealth
         player.lampLeft = progress.lampSeconds
+        hasSentPack = false
+        hasUsedSpareWick = false
         return earned
     }
 
@@ -91,6 +97,24 @@ public struct Game: Codable, Sendable {
 
     @discardableResult
     public mutating func make(_ repair: Repair) -> Bool { isAtSurface && progress.make(repair) }
+
+    /// The storehouse takes one load home from anywhere on each trip.
+    public var canSendPack: Bool {
+        progress.repairs.contains(.storehouse) && !hasSentPack && !isAtSurface && progress.packCount > 0
+    }
+
+    @discardableResult
+    public mutating func sendPack() -> Int {
+        guard canSendPack else { return 0 }
+        hasSentPack = true
+        return progress.unloadPack()
+    }
+
+    public mutating func toggleCharm(_ place: Place) {
+        progress.toggle(place)
+        player.health = min(player.health, progress.maxHealth)
+        player.lampLeft = min(player.lampLeft, progress.lampSeconds)
+    }
 
     // MARK: Simulation
 
@@ -115,6 +139,11 @@ public struct Game: Codable, Sendable {
         player.lampLeft -= dt
         if player.lampLeft <= 0 {
             player.lampLeft = 0
+            if progress.repairs.contains(.windmill), !hasUsedSpareWick {
+                hasUsedSpareWick = true
+                player.lampLeft = progress.lampSeconds / 2
+                return
+            }
             events.append(.lampOut)
         }
     }
@@ -126,21 +155,26 @@ public struct Game: Codable, Sendable {
         steerLock = max(0, steerLock - dt)
         if steerLock == 0 {
             let rate = (player.grounded ? 60.0 : 36.0) * dt
-            let change = (steerIntoHole(input) ?? stick * 5.5) - player.velocity.x
+            let change = (steerIntoHole(input) ?? stick * progress.runSpeed) - player.velocity.x
             player.velocity.x += min(max(change, -rate), rate)
         }
 
         coyote = player.grounded ? 0.09 : max(0, coyote - dt)
         jumpBuffer = input.jump && !jumpWasHeld ? 0.12 : max(0, jumpBuffer - dt)
         jumpWasHeld = input.jump
+        if player.grounded || player.wall != 0 { hasSprung = false }
         if jumpBuffer > 0 {
             if coyote > 0 {
                 player.velocity.y = -progress.jumpSpeed
                 (jumpBuffer, coyote) = (0, 0)
                 events.append(.jumped)
             } else if player.wall != 0 {
-                player.velocity = Vec2(Double(-player.wall) * 4.5, -progress.jumpSpeed * 0.92)
+                player.velocity = Vec2(Double(-player.wall) * 4.5, -progress.jumpSpeed * (progress.wears(.australia) ? 1.04 : 0.92))
                 (jumpBuffer, steerLock) = (0, 0.09)
+                events.append(.jumped)
+            } else if progress.has(.springBoots), !hasSprung {
+                player.velocity.y = -progress.jumpSpeed * (progress.wears(.madagascar) ? 1.1 : 0.92)
+                (jumpBuffer, hasSprung) = (0, true)
                 events.append(.jumped)
             }
         }
@@ -223,7 +257,7 @@ public struct Game: Codable, Sendable {
                   world.isSolid(vent.cell.x, vent.cell.y + 1)
             else { continue }
             if player.velocity.y > -8 { events.append(.steamLift) }
-            player.velocity.y = min(player.velocity.y, -13)
+            player.velocity.y = min(player.velocity.y, progress.wears(.iceland) ? -16 : -13)
             player.grounded = false
             coyote = 0
             return
@@ -271,8 +305,17 @@ public struct Game: Codable, Sendable {
     private mutating func dig(_ input: Input, _ dt: Double, _ events: inout [Event]) {
         digCooldown = max(0, digCooldown - dt)
         guard digCooldown == 0, let cell = digTarget(input) else { return }
-        digCooldown = 0.2
+        digCooldown = progress.digInterval
+        strike(cell, &events)
+        if progress.strikesThrough {
+            let row = Int((player.position.y - Player.height / 2).rounded(.down))
+            let column = Int(player.position.x.rounded(.down))
+            let behind = Cell(cell.x + (cell.x - column).signum(), cell.y + (cell.x == column ? (cell.y - row).signum() : 0))
+            if world[behind.x, behind.y].material.requiredPickaxe <= progress.level(.pickaxe) { strike(behind, &events) }
+        }
+    }
 
+    private mutating func strike(_ cell: Cell, _ events: inout [Event]) {
         var tile = world[cell.x, cell.y]
         guard let toughness = tile.material.toughness else { return }
         guard progress.level(.pickaxe) >= tile.material.requiredPickaxe else {
@@ -291,7 +334,8 @@ public struct Game: Codable, Sendable {
         if let ore = tile.ore {
             // Gold always fits, so a full pack never costs the player a repair.
             if ore == .gold || !progress.isPackFull {
-                progress.pack[ore, default: 0] += 1
+                let twins = progress.wears(.botswana) && ore != .gold && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
+                progress.pack[ore, default: 0] += twins ? 2 : 1
                 events.append(.collected(ore))
             } else {
                 events.append(.packFull(cell))
@@ -334,7 +378,7 @@ public struct Game: Codable, Sendable {
                 if hits(boulder) { crush(by: Cell(boulder.x, below - 1), &events) }
             } else {
                 boulder.y = next
-                if hits(boulder) { hurt(&events) }
+                if hits(boulder) { struck(&events) }
                 remaining.append(boulder)
             }
         }
@@ -355,7 +399,11 @@ public struct Game: Codable, Sendable {
     private mutating func crush(by cell: Cell, _ events: inout [Event]) {
         world[cell.x, cell.y] = Tile(.air)
         events.append(.broke(cell, .boulder))
-        hurt(&events)
+        struck(&events)
+    }
+
+    private mutating func struck(_ events: inout [Event]) {
+        if !progress.wears(.rapaNui) { hurt(&events) }
     }
 
     private mutating func hurt(_ events: inout [Event]) {

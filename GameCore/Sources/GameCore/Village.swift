@@ -1,0 +1,75 @@
+/// The buildings the player mends with gold. Four open with each layer reached, and the shrine comes last.
+public enum Repair: String, Codable, Sendable, CaseIterable, Hashable {
+    case lanterns, workshop, lift, teahouse
+    case bathhouse, forge, stampOffice, assayOffice
+    case storehouse, carpenter, toolmaker, herbGarden
+    case observatory, glassworks, pottery, windmill
+    case fishMarket, boathouse, pagoda, festivalHall
+    case shrine
+
+    public var gold: Int {
+        switch self {
+        case .lanterns: 3
+        case .workshop: 5
+        case .lift, .bathhouse: 8
+        case .forge, .stampOffice: 9
+        case .teahouse, .assayOffice, .storehouse, .carpenter: 10
+        case .toolmaker, .herbGarden, .observatory: 12
+        case .glassworks, .pottery: 13
+        case .windmill, .fishMarket: 14
+        case .boathouse, .pagoda: 15
+        case .festivalHall: 16
+        case .shrine: 40
+        }
+    }
+
+    /// The layer the player has to reach before this can be mended. The shrine has its own rule.
+    public var layer: Layer? {
+        self == .shrine ? nil : Layer(rawValue: Self.allCases.firstIndex(of: self)! / 4)
+    }
+}
+
+/// What a travel stamp does when it is worn as a charm.
+extension Place {
+    public var layer: Layer {
+        switch self {
+        case .japan: .cedarRoots
+        case .iceland, .antarctica: .fireAndIce
+        case .jordan, .egypt, .morocco: .roseCity
+        case .australia, .madagascar, .botswana, .tanzania: .redEarth
+        case .ireland, .scotland, .rapaNui, .chile, .italy: .edgeOfTheSea
+        }
+    }
+
+    public var charm: String {
+        switch self {
+        case .japan: "One more heart"
+        case .iceland: "Steam throws you higher"
+        case .antarctica: "The lamp burns longer"
+        case .jordan: "Gems sell for more"
+        case .egypt: "Hidden things call out when they are near"
+        case .morocco: "Tools cost less"
+        case .australia: "Higher jumps from walls"
+        case .madagascar: "A stronger spring in mid-air"
+        case .botswana: "Ore sometimes comes in twos"
+        case .tanzania: "Run faster"
+        case .ireland: "Lose nothing when you faint"
+        case .scotland: "Dig faster"
+        case .rapaNui: "Falling rocks never hurt"
+        case .chile: "The lamp shines farther"
+        case .italy: "More room in the pack"
+        }
+    }
+}
+
+/// Things found in the mountain that change how the player moves.
+public enum Ability: String, Codable, Sendable, CaseIterable, Hashable {
+    /// A second jump in mid-air.
+    case springBoots
+
+    public var layer: Layer {
+        switch self {
+        case .springBoots: .fireAndIce
+        }
+    }
+}

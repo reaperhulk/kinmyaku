@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Material: UInt8, Codable, Sendable, CaseIterable {
-    case air, soil, clay, stone, hardRock, boulder, bedrock
+    case air, soil, clay, stone, hardRock, boulder, bedrock, denseRock, ancientRock
 
     /// Damage needed to break the tile, or nil when it cannot be dug.
     public var toughness: Double? {
@@ -11,12 +11,16 @@ public enum Material: UInt8, Codable, Sendable, CaseIterable {
         case .clay: 3
         case .stone: 6
         case .hardRock: 12
+        case .denseRock: 20
+        case .ancientRock: 32
         }
     }
 
     /// Lowest pickaxe level that can damage the tile.
     public var requiredPickaxe: Int {
         switch self {
+        case .ancientRock: 4
+        case .denseRock: 3
         case .hardRock: 2
         case .stone: 1
         default: 0
@@ -25,7 +29,7 @@ public enum Material: UInt8, Codable, Sendable, CaseIterable {
 }
 
 public enum Ore: UInt8, Codable, Sendable, CaseIterable, Hashable {
-    case copper, silver, amethyst, gold
+    case copper, silver, amethyst, gold, opal, pearl
 
     /// Coins earned when sold. Gold is never sold: it repairs the village.
     public var value: Int {
@@ -33,9 +37,13 @@ public enum Ore: UInt8, Codable, Sendable, CaseIterable, Hashable {
         case .copper: 5
         case .silver: 14
         case .amethyst: 40
+        case .opal: 100
+        case .pearl: 220
         case .gold: 0
         }
     }
+
+    public var isGem: Bool { self == .amethyst || self == .opal || self == .pearl }
 }
 
 public struct Tile: Codable, Equatable, Sendable {
@@ -49,7 +57,7 @@ public struct Tile: Codable, Equatable, Sendable {
 }
 
 public enum Layer: Int, Codable, Sendable, CaseIterable {
-    case cedarRoots, fireAndIce, roseCity
+    case cedarRoots, fireAndIce, roseCity, redEarth, edgeOfTheSea
 
     public static let rows = 60
 
@@ -115,15 +123,15 @@ public struct World: Codable, Sendable {
         placeVents(&random)
     }
 
-    /// Enough in every layer that all the village repairs can be made in any mountain.
-    static let minimumGoldPerLayer = 14
+    /// About half as much again as the repairs that open with each layer, and the shrine, will need.
+    static let minimumGold = [45, 62, 75, 90, 100]
 
     private mutating func topUpGold(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
             let rows = (layer.rawValue * Layer.rows + 4)..<((layer.rawValue + 1) * Layer.rows)
             var found = 0
             for y in rows { for x in 0..<width where self[x, y].ore == .gold { found += 1 } }
-            while found < Self.minimumGoldPerLayer {
+            while found < Self.minimumGold[layer.rawValue] {
                 let x = Int(random.unit() * Double(width))
                 let y = rows.lowerBound + Int(random.unit() * Double(rows.count))
                 guard self[x, y].material.toughness != nil, self[x, y].ore == nil else { continue }
@@ -149,6 +157,12 @@ public struct World: Codable, Sendable {
         case .roseCity:
             if roll < 0.10 + 0.20 * within { return Tile(.hardRock) }
             return Tile(roll < 0.65 ? .stone : .clay)
+        case .redEarth:
+            if roll < 0.04 + 0.14 * within { return Tile(.denseRock) }
+            return Tile(roll < 0.32 ? .hardRock : roll < 0.65 ? .stone : .clay)
+        case .edgeOfTheSea:
+            if roll < 0.04 + 0.12 * within { return Tile(.ancientRock) }
+            return Tile(roll < 0.22 ? .denseRock : roll < 0.45 ? .hardRock : roll < 0.72 ? .stone : .clay)
         }
     }
 
@@ -187,6 +201,8 @@ public struct World: Codable, Sendable {
         case .cedarRoots: roll < 0.68 ? .copper : roll < 0.88 ? .silver : .gold
         case .fireAndIce: roll < 0.25 ? .copper : roll < 0.70 ? .silver : roll < 0.84 ? .amethyst : .gold
         case .roseCity: roll < 0.30 ? .silver : roll < 0.78 ? .amethyst : .gold
+        case .redEarth: roll < 0.15 ? .silver : roll < 0.50 ? .amethyst : roll < 0.84 ? .opal : .gold
+        case .edgeOfTheSea: roll < 0.20 ? .amethyst : roll < 0.55 ? .opal : roll < 0.84 ? .pearl : .gold
         }
     }
 
@@ -216,11 +232,11 @@ extension World {
         }
     }
 
-    /// Every layer hides Elara once and a third of the stamps, spread from its top to its floor.
+    /// Every layer hides Elara, the stamps of its places and any ability, spread from its top to its floor.
     private mutating func hideFinds(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
-            let places = Place.allCases[(layer.rawValue * 5)..<(layer.rawValue * 5 + 5)]
-            let finds = places.map(Find.stamp) + [.elara(layer)]
+            let finds = Ability.allCases.filter { $0.layer == layer }.map(Find.ability)
+                + Place.allCases.filter { $0.layer == layer }.map(Find.stamp) + [.elara(layer)]
             let ledges = ledges(in: layer)
             for (index, find) in finds.enumerated() {
                 let band = layer.rawValue * Layer.rows + index * Layer.rows / finds.count
