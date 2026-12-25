@@ -32,6 +32,7 @@ struct SoundTable {
         case .hurt: Cue(name: "hurt")
         case .fainted: Cue(name: "fainted")
         case .lampOut: Cue(name: "lamp_out")
+        case .creature: nil
         }
     }
 

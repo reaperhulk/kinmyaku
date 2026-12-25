@@ -175,7 +175,7 @@ public struct Miner: Sendable {
             crouch.velocity += 20 * min(speed, 10)
         case .swam:
             stretch.velocity += 1.6
-        case .grappleMissed, .sealLit, .poured, .surfaced, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut:
+        case .grappleMissed, .sealLit, .poured, .surfaced, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature:
             break
         }
     }
