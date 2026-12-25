@@ -11,7 +11,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
 @Suite struct SceneryTests {
     /// Compares with places worked out by Art/world/play.py, which the artwork was judged with.
     @Test func partsMoveTheWayTheyWereDrawn() throws {
-        let village = try sheet(.village), placements = village.scenes["village"]!
+        let village = try sheet(.village), placements = village.scenes["street"]!
         let url = try #require(Bundle.module.url(forResource: "motion", withExtension: "json"))
         let samples = try JSONDecoder().decode([[Float]].self, from: Data(contentsOf: url))
         let view = View(camera: SIMD2(village.home, 0), reach: SIMD2(1000, 1000))
@@ -45,7 +45,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
 
     @Test func repeatedPartsFillTheScreen() throws {
         let village = try sheet(.village)
-        let sea = village.scenes["village"]!.filter { $0.part == "swell_near" }
+        let sea = village.scenes["street"]!.filter { $0.part == "swell_near" }
         let stage = Stage(village, sea, offset: SIMD2(8, 0))
         for camera: Float in [4, 20, 36] {
             for time: Float in [0, 7.3, 900] {
