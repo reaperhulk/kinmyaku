@@ -271,7 +271,7 @@ public struct Dressing: Sendable {
         width = world.width
         height = world.height
         // A saved mountain has been dug, so make the new one again to see its own caves.
-        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
+        let fresh = world.asNew
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
         var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell))
         gates = Gates(fresh, sheets[.thresholds], taken: kept)

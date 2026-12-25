@@ -205,6 +205,26 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         }
     }
 
+    /// The last gate is on every mountain, can be reached from above, and leads down into the hall.
+    @Test(arguments: 1...(ProcessInfo.processInfo.environment["SEEDS"].flatMap(Int.init) ?? 120)) func everyMountainHasTheLastGate(seed: Int) throws {
+        let world = World(seed: UInt64(seed)), hall = Layer.allCases.count * Layer.rows
+        let kept = Set(world.hidden.map(\.cell) + world.vents.map(\.cell))
+        let gate = try #require(Gates(world, nil, taken: kept).gates.first { $0.border == Layer.allCases.count })
+        // Everything that can be got to from the top of the mountain without entering the hall, then from the gate without digging.
+        func reach(from start: Cell, _ canEnter: (Cell) -> Bool) -> Set<Cell> {
+            var seen: Set<Cell> = [], edge = [start]
+            while let cell = edge.popLast() {
+                guard (0..<world.width).contains(cell.x), (0..<world.height).contains(cell.y), canEnter(cell), seen.insert(cell).inserted else { continue }
+                edge += [Cell(cell.x + 1, cell.y), Cell(cell.x - 1, cell.y), Cell(cell.x, cell.y + 1), Cell(cell.x, cell.y - 1)]
+            }
+            return seen
+        }
+        let above = reach(from: Cell(20, 0)) { $0.y < hall && (!world.isSolid($0.x, $0.y) || world[$0.x, $0.y].material.toughness != nil) }
+        #expect(above.contains(gate.foot))
+        let beyond = reach(from: gate.foot) { !world.isSolid($0.x, $0.y) }
+        #expect(beyond.contains { $0.y >= hall }, "no way down")
+    }
+
     /// The bowl starts in pieces, ends whole and shining, and every moment between can be drawn.
     @Test func theEndingMendsTheBowl() throws {
         var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: try sheets())

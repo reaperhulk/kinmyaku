@@ -113,7 +113,9 @@ public struct PlacedRoom: Codable, Sendable, Equatable {
 
 extension World {
     public func room(at x: Int, _ y: Int) -> PlacedRoom? { rooms.first { $0.contains(x, y) } }
-    func isInRoom(_ x: Int, _ y: Int, margin: Int = 0) -> Bool { rooms.contains { $0.contains(x, y, margin: margin) } }
+    func isInRoom(_ x: Int, _ y: Int, margin: Int = 0) -> Bool {
+        rooms.contains { $0.contains(x, y, margin: margin) } || seamCave?.contains(x, y, margin: margin) == true
+    }
 
     /// Puts a room into the ground, with its water, its vents and its prize.
     mutating func build(_ room: Room, at corner: Cell) {
@@ -135,7 +137,9 @@ extension World {
     /// Hidden things go into them first, and `hideFinds` hides what is left.
     mutating func placeRooms(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
-            for (room, corner) in plan(layer, &random) {
+            let layout = layOut(layer, &random)
+            if plan >= 3, layer == .edgeOfTheSea { openTheSeam(besides: layout) }
+            for (room, corner) in layout {
                 build(room, at: corner)
                 openDoors(of: room, at: corner)
             }
@@ -178,22 +182,33 @@ extension World {
         }
     }
 
+    /// Every tile of the vaults and landings.
+    func solidBoxes(in rows: Range<Int>) -> [PlacedRoom] {
+        rows.flatMap { y in (0..<width).filter { [.seal, .bedrock].contains(self[$0, y].material) }.map { PlacedRoom(name: "", corner: Cell($0, y), width: 1, height: 1) } }
+    }
+
     /// The best of a few ways to lay out a layer. Rooms with a stamp or a tool go in first, then the largest.
-    private func plan(_ layer: Layer, _ random: inout SplitMix64) -> [(Room, Cell)] {
+    private func layOut(_ layer: Layer, _ random: inout SplitMix64) -> [(Room, Cell)] {
         let all = Room.all.filter { $0.home == layer }.sorted {
             ($0.prize == nil ? 0 : 1000) + $0.width * $0.height > ($1.prize == nil ? 0 : 1000) + $1.width * $1.height
         }
         let top = layer.rawValue * Layer.rows + (layer == .cedarRoots ? 9 : 4), bottom = (layer.rawValue + 1) * Layer.rows - 2
         // Vaults, landings, and the places where Finn's room may open.
         var taken = layer == .cedarRoots ? [3, width - 10].map { PlacedRoom(name: "", corner: Cell($0, 20), width: 7, height: 6) } : []
-        for y in top..<bottom { for x in 0..<width where [.seal, .bedrock].contains(self[x, y].material) {
-            taken.append(PlacedRoom(name: "", corner: Cell(x, y), width: 1, height: 1))
-        } }
-        var best: [(Room, Cell)] = []
-        for attempt in 0..<120 where best.count < all.count {
+        taken += solidBoxes(in: top..<bottom)
+        let hasSeamCave = plan >= 3 && layer == .edgeOfTheSea
+        var best: [(Room, Cell)] = [], attempt = -1
+        let prizes = all.count { $0.prize != nil }
+        while best.count < all.count {
+            attempt += 1
+            // It is a tight fit beside the way into the Seam, but no room with a prize may be missing.
+            guard attempt < (hasSeamCave ? 400 : 120) || hasSeamCave && attempt < 4000 && best.count(where: { $0.0.prize != nil }) < prizes else { break }
             // When scattering them freely leaves some out, they are set closer together.
             let isTight = attempt >= 8, gap = attempt < 30 ? 2 : 1
             var boxes = taken, layout: [(Room, Cell)] = []
+            // The way into the Seam comes before any room. Every other time it has its place first, else it takes one that is left.
+            let isCaveFirst = hasSeamCave && attempt % 2 == 1
+            if isCaveFirst, let place = seamCaves(clearOf: taken).randomElement(using: &random) { boxes.append(place.cave) }
             for room in all {
                 let right = width - 1 - room.width, floor = bottom - room.height
                 for _ in 0..<50 {
@@ -211,6 +226,7 @@ extension World {
                     break
                 }
             }
+            if hasSeamCave, !isCaveFirst, seamCaves(clearOf: boxes).isEmpty { continue }
             func worth(_ layout: [(Room, Cell)]) -> Int { layout.reduce(0) { $0 + ($1.0.prize == nil ? 1 : 100) } }
             if worth(layout) > worth(best) { best = layout }
         }

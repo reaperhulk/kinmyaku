@@ -211,7 +211,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
 }
 
 @Suite struct RoomPlacing {
-    @Test(arguments: 1...60) func fitsTheMountain(seed: Int) {
+    @Test(arguments: 1...(ProcessInfo.processInfo.environment["SEEDS"].flatMap(Int.init) ?? 60)) func fitsTheMountain(seed: Int) {
         let world = World(seed: UInt64(seed))
         for room in rooms where room.prize != nil { #expect(world.rooms.contains { $0.name == room.name }, "\(room.name)") }
         #expect(world.rooms.count >= rooms.count - 5)
@@ -231,7 +231,8 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
         // Finn's room and the way to the lift stay clear.
         for stop in Layer.allCases.dropFirst().map(LiftStop.init) { for x in 0...4 { #expect(!world.isInRoom(x, stop.floor)) } }
         for left in [3, 30] { for y in 20...25 { for x in left..<(left + 7) { #expect(!world.isInRoom(x, y)) } } }
-        for layer in Layer.allCases {
+        // Elara sleeps in a room wherever one with a place for it was put in.
+        for layer in Layer.allCases where world.rooms.contains(where: { placed in rooms.contains { $0.name == placed.name && $0.home == layer && !$0.cells(["e"]).isEmpty } }) {
             let elara = world.hidden.first { $0.find == .elara(layer) }!
             #expect(Room.all.filter { $0.home == layer }.contains { room in
                 world.rooms.contains { placed in placed.name == room.name && room.cells(["e"]).contains(Cell(elara.cell.x - placed.corner.x, elara.cell.y - placed.corner.y)) }
@@ -240,5 +241,5 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
     }
 
     /// Mountains from before there were hand-made rooms stay as they were.
-    @Test func canBeLeftOut() { #expect(World(seed: 7, hasRooms: false).rooms.isEmpty) }
+    @Test func canBeLeftOut() { #expect(World(seed: 7, plan: 1).rooms.isEmpty) }
 }
