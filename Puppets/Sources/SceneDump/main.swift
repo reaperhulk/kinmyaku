@@ -55,6 +55,19 @@ if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFi
     saved["player"] = player
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
 }
+if words.last == "stash" || words.last == "smash", let stash = game.world.stashes.first(where: { $0.cell.y >= Int(feet.y) }) {
+    // Beside the next thing to break open, or a moment after it broke.
+    feet = SIMD2(Float(stash.cell.x) - 0.6, Float(stash.cell.y + 1))
+    if words.last == "smash" {
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+        var player = saved["player"] as! [String: Any]
+        player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(stash.cell.x) + 0.5, Double(stash.cell.y + 1))))
+        saved["player"] = player
+        game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+        for event in game.advance(Input()) { scenery.handle(event, player: feet, time: time) }
+        for _ in 0..<16 { scenery.update(game.world, player: feet, speed: 0, elapsed: 1 / 60) }
+    }
+}
 if words.last == "nursery" {
     // Finn's room, as it is when every Elara has been found.
     var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]

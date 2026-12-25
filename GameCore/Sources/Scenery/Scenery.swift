@@ -53,6 +53,8 @@ public struct Scenery: Sendable {
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
     private var mending: [Repair: Float] = [:]
+    /// Seconds since each stash was broken a moment ago.
+    private var smashing: [Cell: Float] = [:]
     private var dressing: Dressing
     private var breeze = Breeze()
     private let hall: SeamHall?
@@ -65,7 +67,7 @@ public struct Scenery: Sendable {
     public private(set) var finale: Float?
 
     private struct Building: Sendable { let middle, half: SIMD2<Float> }
-    private static let mendingTime: Float = 2.4
+    private static let mendingTime: Float = 2.4, smashingTime: Float = 1.1
 
     public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:], skies: Skies = Skies()) {
         guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
@@ -159,6 +161,7 @@ public struct Scenery: Sendable {
         }
         effects.handle(event, player: player, debris: ground.map { debris[Int($0)] } ?? .plain)
         if case .broke(let cell, _) = event { dressing.dug(cell, at: time) }
+        if case .smashed(let cell) = event { smashing[cell] = 0 }
     }
 
     /// A little dust where a foot comes down.
@@ -173,6 +176,7 @@ public struct Scenery: Sendable {
             finale = age + elapsed
             for place in hall?.sparks(from: age, to: age + elapsed) ?? [] { effects.mended(at: place.middle, half: place.half) }
         }
+        smashing = smashing.mapValues { $0 + elapsed }.filter { $0.value < Self.smashingTime }
         for (repair, age) in mending { mending[repair] = age + elapsed < Self.mendingTime ? age + elapsed : nil }
     }
 
@@ -259,6 +263,7 @@ public struct Scenery: Sendable {
             addOre(game, view, t, to: &list)
         }
         addBoulders(game, view, blend, to: &picture)
+        addStashes(game.world, view, t, to: &picture)
         addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
@@ -392,6 +397,41 @@ public struct Scenery: Sendable {
                 for index in 0..<3 {
                     let beat = (t * 0.5 + Float(index) / 3).truncatingRemainder(dividingBy: 1), side = scatter(hidden.cell.x, Int(t * 0.5 + Float(index) / 3), index) - 0.5
                     list.append(PartInstance(glint, common, at: floor + SIMD2(side, -0.5 - beat * 0.7), scale: 0.5 * sin(beat * .pi), angle: beat))
+                }
+            }
+        }
+    }
+
+    /// Things to break open, what is left of them, and the pieces that fly in between.
+    private func addStashes(_ world: World, _ view: View, _ t: Float, to picture: inout Picture) {
+        func draw(_ cell: Cell, _ body: (_ name: String, _ sheet: PartSheet, _ foot: SIMD2<Float>, _ list: inout [PartInstance]) -> Void) {
+            let foot = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1) + 0.04), layer = Layer.at(depth: cell.y)
+            guard view.shows(foot, within: 4), let sheet = sheets[SceneName(more: layer)] else { return }
+            picture.batch(SceneName(more: layer)) { body("stash_\(layer.shortName)", sheet, foot, &$0) }
+        }
+        for stash in world.stashes {
+            draw(stash.cell) { name, sheet, foot, list in
+                let scene = (sheet.scenes[name] ?? []).map { placement in
+                    var placement = placement
+                    placement.phase += scatter(stash.cell.x, stash.cell.y, 30)
+                    return placement
+                }
+                Stage(sheet, scene, offset: foot).add(to: &list, view, time: t, breeze: breeze)
+            }
+        }
+        for cell in world.opened {
+            draw(cell) { name, sheet, foot, list in
+                if world.isSolid(cell.x, cell.y + 1), !world.isSolid(cell.x, cell.y), let rest = sheet.parts["\(name)_open"] {
+                    list.append(PartInstance(rest, sheet, at: foot, scale: 1))
+                }
+                guard let age = smashing[cell] else { return }
+                for (index, piece) in ["lid", "bit_1", "bit_2", "bit_3", "bit_1", "bit_2"].enumerated() {
+                    guard let part = sheet.parts["\(name)_\(piece)"] else { continue }
+                    let side = scatter(cell.x, cell.y, 31 + index) - 0.5, speed = SIMD2(index == 0 ? side : side * 7, index == 0 ? -7 : -3 - 3 * scatter(cell.x, cell.y, 41 + index))
+                    let place = foot + SIMD2(side * 0.5, -0.5) + speed * age + SIMD2(0, 9 * age * age)
+                    var instance = PartInstance(part, sheet, at: place, scale: index < 4 ? 1 : 0.6, angle: age * side * 14)
+                    instance.opacity = min(1, (Self.smashingTime - age) * 4)
+                    list.append(instance)
                 }
             }
         }

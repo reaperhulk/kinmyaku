@@ -275,7 +275,7 @@ public struct Dressing: Sendable {
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)
             guard let sheet = sheets[style.set] else { continue }
-            var taken = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell))
+            var taken = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
             if let more = sheets[SceneName(more: layer)] {
                 rooms.append(Self.dress(layer, .more(layer, more), more, fresh, &taken))
             }
