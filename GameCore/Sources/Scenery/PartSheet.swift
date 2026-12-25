@@ -204,6 +204,11 @@ public enum SceneName: String, Sendable, CaseIterable {
     /// The great distances behind the caves.
     case backCedarRoots = "BackCedarRoots", backFireAndIce = "BackFireAndIce", backRoseCity = "BackRoseCity"
     case backRedEarth = "BackRedEarth", backEdgeOfTheSea = "BackEdgeOfTheSea", backTheSeam = "BackTheSeam"
+    /// The large landmarks in the hand-made rooms.
+    case marksCedarRoots = "MarksCedarRoots", marksFireAndIce = "MarksFireAndIce", marksRoseCity = "MarksRoseCity"
+    case marksRedEarth = "MarksRedEarth", marksEdgeOfTheSea = "MarksEdgeOfTheSea"
+    /// The gates where one layer meets the next.
+    case thresholds = "Thresholds"
     case stamps = "Stamps"
     /// What the sky brings to the village, and the snow that lies on it.
     case weather = "Weather", villageSnow = "VillageSnow"
@@ -224,6 +229,17 @@ extension SceneName {
         case .roseCity: .moreRoseCity
         case .redEarth: .moreRedEarth
         case .edgeOfTheSea: .moreEdgeOfTheSea
+        }
+    }
+
+    /// The set with the large landmarks of a layer.
+    init(marks layer: Layer) {
+        self = switch layer {
+        case .cedarRoots: .marksCedarRoots
+        case .fireAndIce: .marksFireAndIce
+        case .roseCity: .marksRoseCity
+        case .redEarth: .marksRedEarth
+        case .edgeOfTheSea: .marksEdgeOfTheSea
         }
     }
 

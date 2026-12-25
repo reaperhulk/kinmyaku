@@ -1,5 +1,5 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
-// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS]
+// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME]
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // A negative X looks for the most open place within ten rows of Y.
@@ -34,6 +34,13 @@ if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
         }
         if isThere { feet = SIMD2(Float(x) + 0.5, Float(y + 1)); break search }
     } }
+} else if let name = words.last, name.hasPrefix("room="), let placed = game.world.rooms.first(where: { "room=" + $0.name == name }) {
+    // On the floor of a hand-made room, X tiles from its left edge, or beside its landmark.
+    let landmark = Room.named(placed.name)?.scenery.first { $0.set.hasPrefix("Marks") && $0.tag != nil }
+    let x = placed.corner.x + (feet.x > 0 ? Int(feet.x) : Int(landmark?.x ?? 3) - 3)
+    var y = placed.corner.y + (feet.y > 0 ? Int(feet.y) : Int(landmark?.y ?? 3) - 1)
+    while !game.world.isSolid(x, y + 1), y < placed.corner.y + placed.height { y += 1 }
+    feet = SIMD2(Float(x) + 0.5, Float(y + 1))
 } else if feet.x < 0 {
     var best = 0
     let middle = Int(feet.y)

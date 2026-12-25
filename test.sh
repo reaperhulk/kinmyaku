@@ -14,8 +14,8 @@ fi
 echo "Testing $* on $SEEDS mountains"
 for package in "$@"; do
     mkdir -p "$package/.build"
-    # A build folder of its own, so that builds made another way are not mixed in.
-    (cd "$package" && swift test --scratch-path .build/checks >.build/checks.log 2>&1; echo $? >.build/checks.status) &
+    # Optimized, because the mountains take many times as long without it, and in a build folder of its own.
+    (cd "$package" && swift test -c release -Xswiftc -enable-testing --scratch-path .build/checks >.build/checks.log 2>&1; echo $? >.build/checks.status) &
 done
 wait
 

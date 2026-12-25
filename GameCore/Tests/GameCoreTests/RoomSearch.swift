@@ -65,12 +65,14 @@ struct RoomSearch {
     struct Dig { var node: Int; var move: Move; var cell: Cell; var isAbove = false }
     enum Goal { case prize, out, everything }
 
-    private struct Key: Hashable { var x, y: Int16; var vx, vy: Int8; var flags: UInt8; var phase: UInt8; var heat: UInt8; var line: Int32; var ground: Int }
+    private struct Key: Hashable { var x, y: Int16; var vx, vy: Int8; var flags: UInt8; var phase: UInt8; var heat, breath: UInt8; var line: Int32; var ground: Int }
     private struct Node { var game: Game; var parent: Int32; var move: Move; var sprung: Bool; var depth: Int32; var ground: Int }
 
     let goal: Goal
     let exits: Set<Cell>
     let limit: Int
+    /// Whether to look for a way without minding the air.
+    var hasAir = false
     private var nodes: [Node] = []
     private var known: [Key: Int32] = [:]
     /// From each state to the ones after it.
@@ -114,6 +116,8 @@ struct RoomSearch {
         let phase = game.world.vents.isEmpty ? 0 : UInt8(game.time.truncatingRemainder(dividingBy: Vent.period) / Vent.period * 8)
         return Key(x: Int16(p.position.x * 4), y: Int16((p.position.y * 4).rounded()), vx: Int8((p.velocity.x / 2.5).rounded()),
                    vy: Int8((p.velocity.y / 3.5).rounded()), flags: flags, phase: phase, heat: UInt8(game.mirrorHeat * 10),
+                   // Getting somewhere with more air left is worth more.
+                   breath: p.isSwimming ? UInt8(max(0, p.breath) / 1.5) : 0,
                    line: p.line.map { Int32($0.cell.x * 1000 + $0.cell.y) } ?? -1, ground: node.ground)
     }
 
@@ -224,7 +228,7 @@ struct RoomSearch {
         }
         guard !game.isAtSurface else { return nil }
         // Running out of air ends in the village, so it never shuts anyone in.
-        if goal == .everything { game.player.breath = Feel.breath }
+        if goal == .everything || hasAir { game.player.breath = Feel.breath }
         let ground = isChanged || !game.falling.isEmpty ? Self.groundHash(game.world) &+ game.falling.count : node.ground
         return Node(game: game, parent: index, move: move, sprung: sprung, depth: node.depth + 1, ground: ground)
     }
@@ -263,20 +267,24 @@ struct RoomPlayer {
     /// Everything done so far, for the recording.
     var moves: [Move] = []
     var game: Game
+    /// Whether a search had to stop early, so that finding nothing proves less.
+    private(set) var isCutShort = false
 
     init(_ game: Game) { self.game = game }
 
     /// False when no way was found.
-    mutating func reach(_ goal: RoomSearch.Goal, exits: Set<Cell>, limit: Int = 150_000, digs: Int = 60) -> Bool {
+    mutating func reach(_ goal: RoomSearch.Goal, exits: Set<Cell>, limit: Int = 150_000, digs: Int = 60, hasAir: Bool = false) -> Bool {
         var trail: [(game: Game, moves: [Move], choices: [(Game, [Move])])] = []
         var tried = 0
         while true {
             var search = RoomSearch(goal: goal, exits: exits, limit: limit)
+            search.hasAir = hasAir
             if let node = search.run(from: game) {
                 moves += search.moves(to: node)
                 game = search.game(node)
                 return true
             }
+            if !search.isExhausted { isCutShort = true }
             var choices: [(Game, [Move])] = []
             // The two most promising digs are kept, the better one last.
             for dig in search.digs.prefix(40) where choices.count < 2 {

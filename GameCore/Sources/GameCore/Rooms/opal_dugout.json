@@ -16,6 +16,9 @@
     "?ttttt4?4??????"
   ],
   "scenery": [
+    {"set": "MarksRedEarth", "part": "australia", "x": 10.0, "y": 7.0, "scale": 0.855, "phase": 0.0, "tag": "m0_australia"},
+    {"set": "MarksRedEarth", "part": "red_cockatoo", "x": 8.478, "y": 4.869, "scale": 0.769, "phase": 0.618, "parent": "m0_australia"},
+    {"set": "MarksRedEarth", "part": "red_cockatoo", "x": 11.644, "y": 4.625, "scale": 0.598, "phase": 0.236, "parent": "m0_australia"},
     {"set": "RedEarth", "part": "gum_branch_2", "x": 4.4, "y": 1.0, "scale": 0.8},
     {"set": "RedEarth", "part": "gum_branch_1", "x": 10.4, "y": 1.0, "scale": 0.9},
     {"set": "RedEarth", "part": "miner_lamp", "x": 3.0, "y": 2.0, "scale": 0.8},
@@ -23,16 +26,12 @@
     {"set": "RedEarth", "part": "miner_lamp", "x": 12.4, "y": 2.0, "scale": 0.8},
     {"set": "RedEarth", "part": "dugout", "x": 2.6, "y": 5.0, "scale": 0.7},
     {"set": "RedEarth", "part": "road_sign", "x": 4.3, "y": 5.0, "scale": 0.5},
-    {"set": "RedEarth", "part": "windpump", "x": 7.6, "y": 7.0, "tag": "t7"},
-    {"set": "RedEarth", "part": "windpump_wheel", "x": 7.6, "y": 5.006, "scale": 0.9, "flip": true, "parent": "t7"},
-    {"set": "RedEarth", "part": "windlass", "x": 10.0, "y": 7.0, "scale": 0.9, "tag": "t8"},
-    {"set": "RedEarth", "part": "windlass_bucket", "x": 10.0, "y": 6.582, "scale": 0.558, "flip": true, "parent": "t8"},
-    {"set": "RedEarth", "part": "kangaroo", "x": 12.0, "y": 7.0, "scale": 0.8, "flip": true, "tag": "t9"},
-    {"set": "RedEarth", "part": "kangaroo_tail", "x": 12.21, "y": 6.838, "scale": 0.8, "flip": true, "parent": "t9"},
-    {"set": "RedEarth", "part": "kangaroo_head", "x": 11.971, "y": 6.162, "scale": 0.8, "flip": true, "parent": "t9"},
-    {"set": "RedEarth", "part": "joey", "x": 11.914, "y": 6.752, "scale": 0.576, "parent": "t9"},
+    {"set": "RedEarth", "part": "kangaroo", "x": 6.4, "y": 7.0, "scale": 0.7, "tag": "t8"},
+    {"set": "RedEarth", "part": "kangaroo_tail", "x": 6.217, "y": 6.858, "scale": 0.7, "parent": "t8"},
+    {"set": "RedEarth", "part": "kangaroo_head", "x": 6.425, "y": 6.267, "scale": 0.7, "parent": "t8"},
+    {"set": "RedEarth", "part": "joey", "x": 6.475, "y": 6.783, "scale": 0.504, "flip": true, "parent": "t8"},
     {"set": "RedEarth", "part": "opal_1", "x": 2.4, "y": 8.0, "scale": 0.6},
-    {"set": "RedEarth", "part": "dry_grass_2", "x": 6.6, "y": 7.03, "scale": 0.8},
+    {"set": "RedEarth", "part": "dry_grass_2", "x": 7.4, "y": 7.03, "scale": 0.8},
     {"set": "RedEarth", "part": "dry_grass_1", "x": 13.4, "y": 7.03}
   ]
 }

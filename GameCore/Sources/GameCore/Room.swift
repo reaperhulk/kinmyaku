@@ -23,6 +23,8 @@ public struct Room: Codable, Sendable {
         public var scale: Double?
         public var flip: Bool?
         public var depth: Double?
+        /// When its motion begins, 0 to 1. Pieces that move together share it.
+        public var phase: Double?
         public var parent: String?
         public var tag: String?
     }
@@ -138,6 +140,41 @@ extension World {
                 openDoors(of: room, at: corner)
             }
             hideElara(in: layer, &random)
+        }
+        openWayDown()
+    }
+
+    /// Rooms are walled with rock that nothing digs, and together with hard stone they can cut the first layer in two.
+    /// The first pickaxe has to reach the second layer, so where it cannot, the fewest tiles that open a way become clay.
+    private mutating func openWayDown() {
+        func isInTheWay(_ cell: Cell) -> Bool { self[cell.x, cell.y].material.requiredPickaxe > 0 }
+        var cameFrom: [Cell: Cell] = [:], seen: Set<Cell> = []
+        // Tiles that can be dug now come before those that would have to change.
+        var near = (0..<width).map { (cell: Cell($0, 0), from: Cell?.none) }, far = near
+        far.removeAll()
+        while !near.isEmpty || !far.isEmpty {
+            if near.isEmpty { swap(&near, &far) }
+            let (cell, from) = near.removeLast()
+            guard seen.insert(cell).inserted else { continue }
+            cameFrom[cell] = from
+            if cell.y == Layer.rows {
+                var step: Cell? = cell
+                while let here = step {
+                    if isInTheWay(here) { self[here.x, here.y] = Tile(.clay, ore: self[here.x, here.y].ore) }
+                    step = cameFrom[here]
+                }
+                return
+            }
+            for next in [Cell(cell.x - 1, cell.y), Cell(cell.x + 1, cell.y), Cell(cell.x, cell.y - 1), Cell(cell.x, cell.y + 1)] {
+                guard (0..<width).contains(next.x), next.y >= 0, !seen.contains(next) else { continue }
+                let material = self[next.x, next.y].material
+                guard material == .air || material.toughness != nil else { continue }
+                if isInTheWay(next) {
+                    if !isInRoom(next.x, next.y) { far.append((next, cell)) }
+                } else {
+                    near.append((next, cell))
+                }
+            }
         }
     }
 

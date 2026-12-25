@@ -127,4 +127,18 @@ struct StoryTests {
     @Test func everyLayerHasItsSeal() {
         for layer in Layer.allCases + [nil] as [Layer?] { #expect(sheets[.story]!.parts[StoryMoment.seal(layer)] != nil) }
     }
+
+    /// On the screen, under the display, and clear of the player in the middle.
+    @Test func sealsCanBeRead() throws {
+        for layer in Layer.allCases + [nil] as [Layer?] {
+            let size = try #require(sheets[.story]?.parts[StoryMoment.seal(layer)]).size * StoryMoment.sealSize
+            for screen in screens {
+                let half = screen / 2, place = StoryMoment.sealPlace(half, height: size.y)
+                let low = place - size / 2, high = place + size / 2
+                #expect(high.x <= half.x && high.y <= half.y && low.y >= -half.y + 120)
+                // She reaches about 25 points to each side.
+                #expect(low.x > 30)
+            }
+        }
+    }
 }

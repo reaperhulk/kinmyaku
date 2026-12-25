@@ -261,6 +261,7 @@ public struct Dressing: Sendable {
     }
 
     private(set) var rooms: [Room] = []
+    let gates: Gates
     /// Tiles that were solid when the mountain was new, so anything open there was dug by the player.
     private let wasSolid: [Bool]
     private let width, height: Int
@@ -272,10 +273,13 @@ public struct Dressing: Sendable {
         // A saved mountain has been dug, so make the new one again to see its own caves.
         let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
+        var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
+        gates = Gates(fresh, sheets[.thresholds], taken: kept)
+        kept.formUnion(gates.gates.flatMap(\.tiles))
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)
             guard let sheet = sheets[style.set] else { continue }
-            var taken = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
+            var taken = kept
             if let more = sheets[SceneName(more: layer)] {
                 rooms.append(Self.dress(layer, .more(layer, more), more, fresh, &taken))
             }
