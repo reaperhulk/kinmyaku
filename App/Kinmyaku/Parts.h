@@ -54,28 +54,32 @@ static inline float2 partPlace(float2 corner, constant PartInstance &part) {
     return part.origin + part.axes.xy * p.x + part.axes.zw * p.y;
 }
 
-/// Which band a point of running water is in, as a number that grows across the bands.
-static inline float bandAt(float2 corner, constant FlowInks &inks, float time, texture2d<float> flow) {
+/// Which band a point of running water is in, as a number that grows across the bands, and how far across the water it is.
+static inline float2 bandAt(float2 corner, constant FlowInks &inks, float time, texture2d<float> flow) {
     const float turn = 6.2831853;
     float2 f = flow.sample(stretching, inks.place.xy + corner * inks.place.zw).xy;
-    return f.x * inks.shape.x - time * inks.shape.y + inks.shape.z * sin(turn * (f.y * inks.shape.w - time * inks.more.x))
+    float band = f.x * inks.shape.x - time * inks.shape.y + inks.shape.z * sin(turn * (f.y * inks.shape.w - time * inks.more.x))
         + inks.more.y * sin(turn * (f.y * inks.shape.w * 2.6 + f.x * 1.7 - time * inks.more.x * 1.6));
+    return float2(band, f.x);
 }
 
 /// `across` and `down` are how far one pixel of the screen moves on the part.
 static inline float3 running(float2 corner, float2 across, float2 down, constant FlowInks &inks, float time, texture2d<float> flow) {
     const float turn = 6.2831853;
     float2 f = flow.sample(stretching, inks.place.xy + corner * inks.place.zw).xy;
-    float q = bandAt(corner, inks, time, flow);
-    float step = max(length(float2(bandAt(corner + across, inks, time, flow) - q, bandAt(corner + down, inks, time, flow) - q)), 0.0001);
+    float2 here = bandAt(corner, inks, time, flow);
+    float2 right = bandAt(corner + across, inks, time, flow) - here, below = bandAt(corner + down, inks, time, flow) - here;
+    float q = here.x, step = max(length(float2(right.x, below.x)), 0.0001);
     float band = floor(q), within = q - band;
     float width = 0.74 + 0.16 * sin(band * 2.3 + turn * (f.y * 0.8 - time * 0.06));
     float edge = min(abs(within - width), min(within, 1 - within));
-    float inside = f.x > 0.045 && f.x < 0.955 ? 1.0 : 0.0;
+    // The bands stop short of both sides. In pixels from there, so that the cut is smooth and gets a line too.
+    float side = min(f.x - 0.045, 0.955 - f.x) / max(length(float2(right.y, below.y)), 0.0001);
+    float inside = saturate(side + 0.5);
     float kind = band - 3 * floor(band / 3);
     float3 colour = kind > 0.5 && kind < 1.5 ? inks.third.xyz : inks.band.xyz;
     colour = mix(inks.gap.xyz, colour, saturate((width - within) / step + 0.5) * inside);
-    float line = saturate(1.1 - edge / step) * inside * (1 - smoothstep(0.86, 0.97, f.y)) * 0.95;
+    float line = max(saturate(1.1 - edge / step) * inside, saturate(1.6 - abs(side))) * (1 - smoothstep(0.86, 0.97, f.y)) * 0.95;
     return mix(colour, lineLit, line);
 }
 
