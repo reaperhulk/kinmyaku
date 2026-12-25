@@ -2,6 +2,7 @@ import GameCore
 import OSLog
 import Puppets
 import Scenery
+import Story
 import SwiftUI
 
 /// What the HUD shows. Only changes when something in it does.
@@ -21,6 +22,8 @@ struct Status: Equatable {
     var hasLine = false
     /// Bubbles of air left, or nil when there is no need to count them.
     var bubbles: Int?
+    /// Everything has been found, so everyone is at the foot bath.
+    var canVisitFootBath = false
 
     static let mostBubbles = 8
 
@@ -39,6 +42,7 @@ struct Status: Equatable {
         canSendPack = game.canSendPack
         charms = game.progress.charms
         hasLine = game.progress.has(.grapple)
+        canVisitFootBath = game.isAtSurface && game.progress.isComplete
         if game.isUnderWater, !game.progress.has(.divingBell) { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
     }
 }
@@ -57,22 +61,21 @@ final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
         case pause, map, stamps, settings
-        case ending(messageShown: Bool)
+        /// A scene plays by itself.
+        case story
+        case message
     }
 
     private static let settingsKey = "settings"
     private static let liftBell = 1.65
     /// The screen goes dark for this long on the way to the Seam and back.
     private static let blink = 0.4
-    private static let finaleLength = 18.6
 
     private(set) var screen = Screen.play
     private(set) var status: Status
     private(set) var toast: String?
     /// Cards for things found, shown one at a time.
     private(set) var finds: [Find] = []
-    /// The layer whose name is shown on arrival.
-    private(set) var arrival: LiftStop?
     var layout = ScreenLayout(size: .zero)
     /// The fingers on the screen, for drawing the stick and buttons.
     var touch = TouchControls()
@@ -89,8 +92,6 @@ final class GameSession {
     @ObservationIgnored private(set) var cuts = FreshCuts()
     @ObservationIgnored private(set) var scenery: Scenery
     @ObservationIgnored private(set) var cast = Cast()
-    /// The miner and Elara before the great bowl, while the ending is shown.
-    @ObservationIgnored private var finaleCast = Cast()
     /// What happened since the last drawn frame, for the cast.
     @ObservationIgnored private var recent: [Event] = []
     @ObservationIgnored private var previous: Player
@@ -104,7 +105,6 @@ final class GameSession {
     @ObservationIgnored private var visits: [Repair: Int] = [:]
     @ObservationIgnored private var newNeighbour: Repair?
     @ObservationIgnored private var findEnd = 0.0
-    @ObservationIgnored private var arrivalEnd = 0.0
     @ObservationIgnored private var mapAge = 0.0
     /// Where closing the map, the stamps or the settings leads.
     @ObservationIgnored private var behind = Screen.play
@@ -112,7 +112,25 @@ final class GameSession {
     @ObservationIgnored private var haptics = Haptics()
     @ObservationIgnored private var blowing: Set<Cell> = []
     @ObservationIgnored private var wasShort = false
-    @ObservationIgnored private var isFinalePlaying = false
+    @ObservationIgnored let sheets: [SceneName: PartSheet]
+    @ObservationIgnored private(set) var story: StoryPlayer?
+    /// A short move of the eye while play goes on.
+    @ObservationIgnored private(set) var moment: StoryMoment?
+    /// Finn's room opens as soon as Elara has been welcomed.
+    @ObservationIgnored private var opensNursery = false
+    /// True from the first dark until the scene is over.
+    @ObservationIgnored private var isStoryNear = false
+    @ObservationIgnored private var storySets: Set<SceneName> = []
+    @ObservationIgnored private var storyMusic: [String: Float] = [:]
+    /// The game view sets this when everything it was asked to load is there.
+    @ObservationIgnored var arePicturesReady = false
+    private(set) var canSkipStory = false
+    /// The scene has reached its last picture and stays there until she goes on.
+    private(set) var isStoryWaiting = false
+    /// Paper laid over the picture, 0 to 1.
+    private(set) var storyVeil: Float = 0
+    /// Where the words of the message go, in the play area.
+    private(set) var storyMessage: CGRect?
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
     init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil) {
@@ -125,7 +143,8 @@ final class GameSession {
         self.sound = sound
         previous = game.player
         status = Status(game)
-        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }), digging: PartPages.digging())
+        sheets = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) })
+        scenery = Scenery(game.world, sheets: sheets, digging: PartPages.digging())
         if opensWithTitle { screen = .title }
         if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
         settingsChanged()
@@ -157,7 +176,10 @@ final class GameSession {
         let wasAtSurface = game.isAtSurface
         previous = game.player
         for event in game.advance(input) { handle(event) }
-        if game.isAtSurface, !wasAtSurface { save() }
+        if game.isAtSurface, !wasAtSurface {
+            save()
+            showFamily()
+        }
     }
 
     /// Runs once a frame, whether or not the game is paused.
@@ -170,7 +192,15 @@ final class GameSession {
             finds.removeFirst()
             findEnd = clock + Self.findTime
         }
-        if arrival != nil, clock > arrivalEnd { arrival = nil }
+        if moment != nil {
+            moment!.update(elapsed)
+            if moment!.isFinished { moment = nil }
+        }
+        if opensNursery, moment == nil, screen == .play {
+            opensNursery = false
+            tell(.nursery, cut: false)
+        }
+        updateStory(elapsed)
         let new = Status(game)
         if new != status { status = new }
         mapAge += elapsed
@@ -190,10 +220,6 @@ final class GameSession {
     /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
-        if isFinaleShown {
-            finaleCast.update(elapsed, game, position: position, input: Input(), events: [], reach: reach)
-            return
-        }
         cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -245,10 +271,17 @@ final class GameSession {
         if abs(point.x - speechPoint.x) + abs(point.y - speechPoint.y) > 0.25 { speechPoint = point }
     }
 
-    var isFinaleShown: Bool { scenery.finale != nil }
-    /// The shrine can be mended now, so the Seam should be ready to draw. It has to stay ready through the dark before the ending.
-    var isEndingNear: Bool { isFinalePlaying || screen == .village && game.progress.isAvailable(.shrine) }
-    var shownCast: Cast { isFinaleShown ? finaleCast : cast }
+    /// The shrine can be mended now, so the Seam should be ready to draw.
+    var isEndingNear: Bool { screen == .village && game.progress.isAvailable(.shrine) }
+    /// Everything that has to be loaded for what is on screen and what comes next.
+    func neededSets(near row: Float) -> Set<SceneName> {
+        if isStoryNear, screen != .play { return storySets.union(scenery.sets(near: row)) }
+        var sets = scenery.sets(near: row, isEndingNear: isEndingNear)
+        // The seal of a layer is pressed on when it is reached for the first time.
+        let next = LiftStop.allCases.contains { $0 != .village && !game.progress.reached.contains($0) && abs(Float($0.rawValue * Layer.rows) - row) < 24 }
+        if next || moment != nil || (screen == .title && !hasGame) { sets.insert(.story) }
+        return sets
+    }
 
     /// The player's feet between the last two steps, in tiles.
     func playerPosition(blend: Double) -> SIMD2<Float> {
@@ -270,7 +303,12 @@ final class GameSession {
             if finds.isEmpty { findEnd = clock + Self.findTime }
             finds.append(find)
         }
-        if case .reached(let stop) = event { (arrival, arrivalEnd) = (stop, clock + 2.6) }
+        switch event {
+        case .reached(let stop): moment = StoryMoment(.arrival(stop == .seam ? nil : Layer(rawValue: stop.rawValue)))
+        case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
+        case .nurseryOpened: opensNursery = true
+        default: break
+        }
         if let text = Self.message(for: event) {
             toast = text
             toastEnd = game.time + 2.5
@@ -317,7 +355,9 @@ final class GameSession {
         guard let sound else { return }
         if screen == .title || (screen == .settings && behind == .title) {
             sound.setMusic(["music_title": 1], fade: 2)
-        } else if !isFinalePlaying {
+        } else if isStoryNear {
+            sound.setMusic(storyMusic, fade: 1)
+        } else {
             sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3)
         }
 
@@ -334,7 +374,7 @@ final class GameSession {
         let elara = game.world.hidden.filter { if case .elara = $0.find { true } else { false } }
         let nearest = elara.map { distance($0.cell) }.min() ?? .infinity
         sound.setAmbience(.purr, Float(min(max((6 - nearest) / 4, 0), 1)))
-        let bathhouse = game.isAtSurface && game.progress.repairs.contains(.bathhouse) && !isFinalePlaying
+        let bathhouse = game.isAtSurface && game.progress.repairs.contains(.bathhouse) && !isStoryNear
         sound.setAmbience(.steam, bathhouse ? 0.5 : 0)
         sound.setAmbience(.water, game.isUnderWater && !isPaused ? 0.8 : 0)
         sound.setAmbience(.reel, game.player.line != nil && !isPaused && game.player.velocity.y < -1 ? 0.6 : 0)
@@ -349,7 +389,7 @@ final class GameSession {
     func start() {
         guard screen == .title else { return }
         sound?.play("menu_select")
-        screen = .play
+        if hasGame { screen = .play } else { tell(.opening) }
     }
 
     func pause() {
@@ -447,7 +487,7 @@ final class GameSession {
         cast.cheer()
         scenery.mend(repair)
         changedInVillage()
-        if repair == .shrine { return playEnding() }
+        if repair == .shrine { return tell(.ending) }
         sound?.play("repair")
         play(SoundTable.mended(repair))
         newNeighbour = repair
@@ -471,44 +511,92 @@ final class GameSession {
         }
     }
 
-    // MARK: Ending
+    // MARK: Story
 
-    private func playEnding() {
-        isFinalePlaying = true
-        screen = .riding
-        sound?.setMusic([:], fade: 1)
-        sound?.play("finale")
+    /// Plays a scene that tells itself. `cut` goes through the dark, for scenes that start somewhere else.
+    private func tell(_ scene: StoryScene, cut: Bool = true) {
+        isStoryNear = true
+        speech = nil
+        storyMusic = [:]
+        screen = cut ? .riding : .story
+        let player = StoryPlayer(scene, game, scenery, sheets: sheets)
+        storySets = player.sets
         Task {
-            try? await Task.sleep(for: .seconds(Self.blink))
-            finaleCast = Cast(seat: Vec2(Double(Finale.cat.x), Double(Finale.cat.y)))
-            scenery.startFinale()
-            screen = .ending(messageShown: false)
-            // The last chord lands as the light has risen.
-            try? await Task.sleep(for: .seconds(Double(Finale.end)))
-            finaleCast.cheer()
-            screen = .ending(messageShown: true)
-            try? await Task.sleep(for: .seconds(Self.finaleLength - Double(Finale.end) - Self.blink))
-            isFinalePlaying = false
+            if cut { try? await Task.sleep(for: .seconds(Self.blink)) }
+            // The pictures take a moment to load, and nothing may be missing from the first frame.
+            for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }
+            story = player
+            screen = .story
         }
+    }
+
+    private func updateStory(_ elapsed: Double) {
+        guard story != nil else { return }
+        run(story!.update(elapsed))
+        if canSkipStory != story!.canSkip { canSkipStory = story!.canSkip }
+        if isStoryWaiting != story!.isWaiting { isStoryWaiting = story!.isWaiting }
+        if story!.isFinished { endStory() }
+    }
+
+    private func run(_ cues: [StoryCue]) {
+        for cue in cues {
+            switch cue {
+            case .play(let name): sound?.play(name)
+            case .music(let name): if sound?.hasLoop(name) == true { storyMusic = [name: 1] } else { sound?.play(name) }
+            case .quiet(let seconds):
+                storyMusic = [:]
+                sound?.hush(seconds)
+            }
+        }
+    }
+
+    private func endStory() {
+        let scene = story?.scene
+        (story, storySets, isStoryNear) = (nil, [], false)
+        (canSkipStory, isStoryWaiting, storyVeil, storyMessage) = (false, false, 0, nil)
+        screen = .play
+        if scene == .ending || scene == .nursery { showFamily() }
+    }
+
+    func skipStory() { if story != nil { run(story!.skip()) } }
+    func closeStory() { if story != nil { run(story!.close()) } }
+
+    /// The frame to draw while a scene plays, for a play area of this size in points.
+    func storyFrame(_ size: SIMD2<Float>) -> StoryFrame? {
+        guard let frame = story?.frame(size) else { return nil }
+        if storyVeil != frame.veil { storyVeil = frame.veil }
+        let message = frame.message.map { CGRect(x: CGFloat($0.low.x), y: CGFloat($0.low.y), width: CGFloat($0.high.x - $0.low.x), height: CGFloat($0.high.y - $0.low.y)) }
+        if storyMessage != message { storyMessage = message }
+        return frame
+    }
+
+    /// The last scene comes by itself once, when everything has been found and she is in the village.
+    private func showFamily() {
+        guard game.isAtSurface, game.progress.isComplete, screen == .play, story == nil else { return }
+        let key = "family \(game.world.seed)"
+        guard let defaults, !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        tell(.family)
+    }
+
+    /// And as often as she likes after that.
+    func visitFootBath() {
+        guard screen == .play, status.canVisitFootBath else { return }
+        tell(.family)
     }
 
     /// The message can be read again from the village once the story is over.
     func readMessage() {
         guard screen == .village, game.progress.isFinished else { return }
         sound?.play("menu_tap")
-        screen = .ending(messageShown: true)
+        screen = .message
     }
 
-    func closeMessage() {
-        guard screen == .ending(messageShown: true) else { return }
-        guard isFinaleShown else { return screen = .play }
-        screen = .riding
-        Task {
-            try? await Task.sleep(for: .seconds(Self.blink))
-            scenery.endFinale()
-            screen = .play
-        }
-    }
+    func closeMessage() { if screen == .message { screen = .play } }
+
+    /// Kept out of the repository. Until it is written, the scroll is blank.
+    static let message: String = Bundle.main.url(forResource: "message", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }?
+        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
     // MARK: Saving
 

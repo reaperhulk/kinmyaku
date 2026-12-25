@@ -91,6 +91,9 @@ struct SettingsScreen: View {
             Button { isOn.wrappedValue.toggle() } label: { Text(isOn.wrappedValue ? "On" : "Off").frame(minWidth: 44) }
                 .buttonStyle(InkButtonStyle(kind: isOn.wrappedValue ? .blue : .paper, height: 46))
         }
+        // The whole row can be tapped, not only its plate.
+        .contentShape(.rect)
+        .onTapGesture { isOn.wrappedValue.toggle() }
         .accessibilityElement(children: .ignore)
         .accessibilityRepresentation { Toggle(title, isOn: isOn) }
     }
@@ -156,7 +159,8 @@ struct LiftMenu: View {
                 }
             }
         }
-        .frame(maxWidth: 432, maxHeight: 480)
+        // As tall as its stops, so that all of them are seen at once where the screen allows it.
+        .frame(maxWidth: 432, maxHeight: 122 + 70 * CGFloat(stops.count))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

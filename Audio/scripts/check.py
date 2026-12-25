@@ -1,4 +1,5 @@
 """Checks the rendered files: loop joins, levels when played together, event coverage and quick starts."""
+import json
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -7,12 +8,15 @@ import numpy as np
 
 import ambience
 import effects
+import ground
 import music
 import pieces
 from build import HERE, LUFS, MARGIN, MUSIC, OUT, decode
 from synth import SR, band
 
 bad = []
+# Things in the scenery may begin softly. Everything that props.py makes is one of them.
+GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ == "props")
 
 
 def expect(ok, text):
@@ -47,7 +51,8 @@ for n in names:
         x = np.abs(wav[n]).max(0)
         first = np.argmax(x > 0.1 * x.max()) / SR * 1000
         if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery", "grapple_miss", "seal_lit", "sand_pour", "splash_out", "swim", "creature", "villager", "elara", "page_turn", "book",
-                             "scroll", "lantern_out", "repair_", "shop_open", "spark", "finn_toy", "menu_open", "menu_close", "message", "music_opening")):
+                             "scroll", "lantern_out", "repair_", "shop_open", "spark", "finn_toy", "menu_open", "menu_close", "message", "music_opening",
+                             "work_", "step_", "wind_gust", "thunder", "snow_slides", "leaves_kicked", "falling_star", "rainbow", "lamps_lit", "gate_") + GENTLE):
             expect(first < 12, f"{n} starts at once ({first:.1f} ms)")
         expect(x[0] < 0.01 and x[-50:].max() < 0.003, f"{n} starts and ends in silence")
     drift = min(wav[n].shape[1], aac[n].shape[1])
@@ -75,6 +80,8 @@ for n in tension:
     expect(peak < -1, f"{n} over any layer at 70% peaks at {peak:.1f} dBFS")
 for n in ambience.PLACES:
     theme = n.replace("ambient", "music")
+    if theme.startswith("music_village"):
+        theme = "music_village_festival"  # the loudest it gets
     if theme in wav:
         # They drift against each other, so assume that their loudest moments meet.
         peak = 20 * np.log10(np.abs(wav[theme]).max() + np.abs(wav[n]).max())
@@ -101,6 +108,21 @@ for m in set(members("Material")) - {"air", "boulder", "bedrock", "seal"}:
     expect(all(f"{kind}_{m.lower()}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"Material.{m} has its sounds")
 for o in members("Ore"):
     expect(f"collected_{o}" in names, f"Ore.{o} has a sound")
+
+scenery = (HERE.parent / "GameCore/Sources/Scenery/GroundMap.swift").read_text()
+pictures = set(json.loads((HERE.parent / "Assets/World/Ground/materials.json").read_text()))
+for name, (dig, walk) in ground.GROUNDS.items():
+    expect(name in pictures, f"ground {name} is a picture that exists")
+    expect(not dig or all(f"{kind}_{dig}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"ground {name} can be dug")
+    expect(not walk or (f"landed_{walk}" in names and all(f"step_{walk}_{i}" in names for i in (1, 2, 3, 4))), f"ground {name} can be walked on")
+used = set(re.findall(r'"(\w+)"', scenery.split("static func ground")[1].split("static func wall")[0]))
+expect(used <= set(ground.GROUNDS), f"every ground that the game digs has its sounds {used - set(ground.GROUNDS) or ''}")
+walls = {n for n in pictures if "wall" in n}
+expect(pictures - walls == set(ground.GROUNDS), f"every picture of ground has its sounds {(pictures - walls) ^ set(ground.GROUNDS) or ''}")
+for sky in set(json.loads((HERE.parent / "Assets/World/skies.json").read_text())["skies"]) - {"evening"}:
+    expect(f"ambient_village_{sky}" in names, f"the village has its own air at {sky}")
+for n in [n for n in names if n.startswith("hit_")]:
+    expect(wav[n].shape[1] <= 0.31 * SR, f"{n} is short enough to repeat")
 
 village_swift = (HERE.parent / "GameCore/Sources/GameCore/Village.swift").read_text()
 repairs = re.findall(r"\w+", " ".join(re.findall(r"^    case (.*)", village_swift.split("enum Repair")[1].split("public var")[0], re.M)))

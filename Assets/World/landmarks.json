@@ -1,0 +1,76 @@
+{
+ "cedar_roots": {
+  "japan": [
+   6,
+   4
+  ],
+  "japan_castle": [
+   5,
+   4
+  ]
+ },
+ "fire_and_ice": {
+  "iceland": [
+   5,
+   5
+  ],
+  "antarctica": [
+   6,
+   5
+  ]
+ },
+ "rose_city": {
+  "jordan": [
+   5,
+   5
+  ],
+  "egypt": [
+   6,
+   4
+  ],
+  "morocco": [
+   5,
+   4
+  ]
+ },
+ "red_earth": {
+  "australia": [
+   6,
+   3
+  ],
+  "madagascar": [
+   4,
+   4
+  ],
+  "botswana": [
+   5,
+   3
+  ],
+  "tanzania": [
+   6,
+   4
+  ]
+ },
+ "edge_of_the_sea": {
+  "ireland": [
+   5,
+   3
+  ],
+  "scotland": [
+   6,
+   4
+  ],
+  "rapa_nui": [
+   5,
+   3
+  ],
+  "chile": [
+   5,
+   4
+  ],
+  "italy": [
+   6,
+   4
+  ]
+ }
+}

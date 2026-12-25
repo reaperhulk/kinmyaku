@@ -3,6 +3,9 @@
 out/preview.m4a visits every place with its music, its ambience and some effects.
 out/preview_tools.m4a is a run of the tools, sand and water, without music.
 out/preview_music.m4a, preview_village.m4a and preview_creatures.m4a play the newer music and sounds one after another.
+out/preview_weather.m4a is the village's air at each hour and in each weather, much louder than in the game.
+out/preview_seasons.m4a is the music for the village at night, in snow and in spring, and for the shop, rooms and credits.
+out/preview_ground.m4a digs and walks on every kind of ground, and preview_scenery.m4a plays the things that move.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
 import subprocess
@@ -11,6 +14,10 @@ import numpy as np
 
 import ambience
 import effects
+import ground
+import props
+import weather
+import work
 from build import MARGIN, OUT, decode, write_wav
 from synth import SR, rng
 
@@ -71,6 +78,12 @@ def save(name, x):
     wav.unlink()
 
 
+def seasons():
+    """The village by night, in snow and in spring, then the shop, a hand-made room, Finn's room and the credits."""
+    return [("music_village_night", 60, 28), ("music_village_snow", 0, 26), ("music_village_blossom", 44, 30), ("music_shop", 14, 24),
+            ("music_rooms", 14, 24), ("music_finns_room", 0, 28), ("music_credits", 14, 74)], 2
+
+
 def album():
     """The newer music, a stretch of each piece. The village plays the same bars at every stage of its mending."""
     stops = [("music_village_broken", 0, 15), ("music_village_waking", 15, 15), ("music_village", 60, 15), ("music_village_lively", 60, 15),
@@ -100,7 +113,7 @@ def stamp(at):
     return f"{int(at // 60)}:{int(at % 60):02d}"
 
 
-def play_album():
+def play_album(album):
     stops, overlap = album()
     out, at = np.zeros((2, sum(n for *_, n in stops) * SR + overlap * SR)), 0
     ramp = np.sin(np.linspace(0, np.pi / 2, overlap * SR))
@@ -124,6 +137,40 @@ def neighbourhood():
         + pick("villager_") + pick("book_") + pick("page_") + pick("shop_") + ["tool_made", "message", "game_start"] + pick("menu_")
 
 
+def digging():
+    """Three steps, three blows and the break, for every kind of ground."""
+    kinds = list(ground.HITS)
+    walk = {dig: step for dig, step in ground.GROUNDS.values() if dig and step}
+    out = np.zeros((2, int((len(kinds) * 2.6 + 1.5) * SR)))
+    for k, kind in enumerate(kinds):
+        start = 0.3 + 2.6 * k
+        feet = f"step_{walk[kind]}" if kind in walk else "step"
+        cues = [(0.3 * j, f"{feet}_{j + 1}") for j in range(3)]
+        cues += [(1.0 + 0.2 * j, f"hit_{kind}_{j + 1}") for j in range(3)] + [(1.6, f"broke_{kind}_1")]
+        print(stamp(start), kind, "walked on as", feet)
+        for at, name in cues:
+            x, i = load(name), int((start + at) * SR)
+            out[:, i:i + x.shape[1]] += x
+    return out * 0.85 / np.abs(out).max()
+
+
+def scenery():
+    """Everything in props.py and work.py, and the moments in weather.py. Loops are heard for three seconds."""
+    parts = []
+    for name, (make, _, looped) in effects.EFFECTS.items():
+        if make.__module__ in ("props", "work", "weather") and not name.endswith(("_2", "_3")) or name.startswith("gate_"):
+            x = load(name) if not looped else loop(name, 0, 3 * SR)
+            if looped:
+                x = x * np.minimum(1, np.minimum(np.arange(3 * SR), np.arange(3 * SR)[::-1]) / (0.4 * SR))
+            parts.append((name, x * 0.2 / max(np.abs(x).max(), 1e-9)))  # evened out, for listening
+    at, out = 0.3, np.zeros((2, sum(x.shape[1] for _, x in parts) + SR))
+    for name, x in parts:
+        out[:, int(at * SR):][:, :x.shape[1]] += x
+        print(stamp(at), name)
+        at += max(0.5, x.shape[1] / SR * 0.8)
+    return out[:, :int((at + 1.5) * SR)] * 4
+
+
 def tools():
     """(second, sound), and for a loop how long to play it."""
     cues = [(0.4 + 0.33 * k, f"step_{k % 4 + 1}") for k in range(8)]
@@ -145,8 +192,19 @@ def tools():
     return out * 0.85 / np.abs(out).max()
 
 
+def skies():
+    names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
+    for k, name in enumerate(names):
+        print(stamp(k * 13), name)
+    return tour([loop(name, 12, 16 * SR) * 5 for name in names], 13)
+
+
 if __name__ == "__main__":
-    save("preview_music", play_album())
+    save("preview_weather", skies())
+    save("preview_ground", digging())
+    save("preview_scenery", scenery())
+    save("preview_music", play_album(album))
+    save("preview_seasons", play_album(seasons))
     for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")])):
         x, marks = sequence(0.3, names)
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")

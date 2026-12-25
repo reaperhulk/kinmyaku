@@ -165,6 +165,9 @@ public enum SceneName: String, Sendable, CaseIterable {
     /// The great distances behind the caves.
     case backCedarRoots = "BackCedarRoots", backFireAndIce = "BackFireAndIce", backRoseCity = "BackRoseCity"
     case backRedEarth = "BackRedEarth", backEdgeOfTheSea = "BackEdgeOfTheSea", backTheSeam = "BackTheSeam"
+    case stamps = "Stamps"
+    /// What only the story scenes need.
+    case story = "Story"
 }
 
 extension SceneName {

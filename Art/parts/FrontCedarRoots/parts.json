@@ -1,0 +1,152 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "low_fern": {
+   "files": {
+    "fill": "low_fern.png",
+    "line": "low_fern_line.png"
+   },
+   "size": [
+    2.994,
+    1.5417
+   ],
+   "pivot": [
+    0.5003,
+    0.8561
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.09,
+     "period": 4.7,
+     "power": 1.4,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "low_root": {
+   "files": {
+    "fill": "low_root.png",
+    "line": "low_root_line.png"
+   },
+   "size": [
+    3.9226,
+    1.7143
+   ],
+   "pivot": [
+    0.4908,
+    0.8738
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "high_roots": {
+   "files": {
+    "fill": "high_roots.png",
+    "line": "high_roots_line.png"
+   },
+   "size": [
+    3.2798,
+    2.3929
+   ],
+   "pivot": [
+    0.5001,
+    0.1201
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 5.9,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "high_vines": {
+   "files": {
+    "fill": "high_vines.png",
+    "line": "high_vines_line.png"
+   },
+   "size": [
+    2.5714,
+    1.8929
+   ],
+   "pivot": [
+    0.4994,
+    0.0765
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.09,
+     "period": 4.9,
+     "power": 1.4,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "side_root": {
+   "files": {
+    "fill": "side_root.png",
+    "line": "side_root_line.png"
+   },
+   "size": [
+    2.9583,
+    1.4702
+   ],
+   "pivot": [
+    0.0971,
+    0.5587
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "front_cedar_roots": [
+   {
+    "part": "low_fern",
+    "x": 3.0,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.0
+   },
+   {
+    "part": "low_root",
+    "x": 7.6,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.618
+   },
+   {
+    "part": "high_roots",
+    "x": 12.2,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.236
+   },
+   {
+    "part": "high_vines",
+    "x": 16.8,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.854
+   },
+   {
+    "part": "side_root",
+    "x": 21.4,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.472
+   }
+  ]
+ }
+}

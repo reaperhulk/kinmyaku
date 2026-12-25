@@ -1,0 +1,111 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "low_bowl": {
+   "files": {
+    "fill": "low_bowl.png",
+    "line": "low_bowl_line.png"
+   },
+   "size": [
+    4.4226,
+    1.8571
+   ],
+   "pivot": [
+    0.4997,
+    0.8641
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "high_bowl": {
+   "files": {
+    "fill": "high_bowl.png",
+    "line": "high_bowl_line.png"
+   },
+   "size": [
+    4.0655,
+    1.7143
+   ],
+   "pivot": [
+    0.4998,
+    0.0845
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "high_cranes": {
+   "files": {
+    "fill": "high_cranes.png",
+    "line": "high_cranes_line.png"
+   },
+   "size": [
+    2.4643,
+    2.1429
+   ],
+   "pivot": [
+    0.4923,
+    0.0344
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.06,
+     "period": 5.3,
+     "power": 1.4,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "low_shards": {
+   "files": {
+    "fill": "low_shards.png",
+    "line": "low_shards_line.png"
+   },
+   "size": [
+    3.2083,
+    1.2202
+   ],
+   "pivot": [
+    0.4891,
+    0.7023
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "front_the_seam": [
+   {
+    "part": "low_bowl",
+    "x": 3.0,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.0
+   },
+   {
+    "part": "high_bowl",
+    "x": 7.6,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.618
+   },
+   {
+    "part": "high_cranes",
+    "x": 12.2,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.236
+   },
+   {
+    "part": "low_shards",
+    "x": 16.8,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.854
+   }
+  ]
+ }
+}

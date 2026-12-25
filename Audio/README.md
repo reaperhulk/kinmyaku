@@ -3,7 +3,7 @@
 All music and effects are calculated by the scripts in `scripts/`. There are no samples or recordings, so there is nothing to license.
 
     pip install -r scripts/requirements.txt    # ffmpeg must also be installed
-    python scripts/build.py                    # everything, about 6 minutes on 4 cores
+    python scripts/build.py                    # everything, about 7 minutes on 4 cores
     python scripts/build.py cat_purr_loop      # only the named sounds
     python scripts/check.py                    # loop joins, levels, event coverage
     python scripts/pack.py                     # out/app-sounds.zip, AAC loops and WAV effects for the app
@@ -14,6 +14,7 @@ Output goes to `out/`, which git ignores:
 - `out/wav/<name>.wav`: 48 kHz, 24-bit masters
 - `out/aac/<name>.m4a`: AAC of the same sound
 - `out/sounds.json`: the table below, for code to read
+- `out/grounds.json`: which sounds suit each picture of ground
 
 ## Loops
 
@@ -46,9 +47,15 @@ Everything here has the same tempo. Lengths are 128 beats unless noted.
 | `music_<layer>_2` | A second piece for each layer |
 | `music_title` (64 beats) | Title screen |
 | `music_family` | The bathhouse scene after the ending. Music box first, the full village from 60 seconds |
+| `music_village_night`, `_snow`, `_blossom` | In place of the village piece for that sky, once the village has had about 6 repairs. Before that, the broken and waking versions say more |
+| `music_shop` (64 beats) | Any shop in the village |
+| `music_rooms` (64 beats) | Hand-made rooms, in place of the layer's music |
+| `music_finns_room` (64 beats) | Finn's room, in place of the layer's music |
+| `music_credits` | Credits. The tune goes round ice, desert, red earth and sea, and everyone joins at 60 seconds. Start it from the beginning |
 | `music_low_lamp`, `music_danger` (32 beats) | Tension, played on top of a layer's music |
 
 - The five village pieces share their chords, so fade between them at any moment, about 4 seconds. They get louder on purpose, from -23 to -19 LUFS.
+- Night, snow and blossom share those chords too. For the shop, rooms, Finn's room and credits, take every other piece down to 0.
 - The second pieces share a different chord plan. **Turn the village down to 0 while one plays**, or the two will clash. Swap a layer's two pieces every two or three times round, over about 4 seconds, starting where the loop starts.
 - For `music_low_lamp` and `music_danger`, lower the layer's music to 0.7 and fade the tension in over about 2 seconds. Use one at a time. They fit over every layer piece.
 - Only the pieces being heard need to be running. To bring one in, start it at the frame the others have reached, so that the beat matches. For a 32-beat loop, use the remainder.
@@ -64,6 +71,8 @@ Each place has a quiet loop of its own, `ambient_<place>`, named to match its mu
 - None of them contains anything like falling rock or a steam vent. Those sounds are warnings, so they should only ever mean the real thing.
 
 ## Effects
+
+The app gets the effects at 16 bits (`pack.py` does this), which saves a third of their size.
 
 Load the effects (not the music or ambience) from the WAV files, not the AAC ones. AAC can start tens of milliseconds late, which is noticeable on a pickaxe hit. The levels are already balanced against each other, so play them all at the same volume.
 
@@ -125,6 +134,60 @@ Names are in lower case throughout, so `stampOffice` is `stampoffice` and `frill
 
 Not every creature has all four acts. If a file is missing, stay silent.
 
+## Ground, weather and scenery sounds
+
+### Ground
+
+`grounds.json` has an entry for every picture in `Assets/World/Ground` that can be dug, such as `"ice": {"dig": "ice", "step": "ice"}`.
+
+- **Digging:** play `hit_<dig>_1` to `_3` and `broke_<dig>_1` to `_3` in place of the material's own. If `dig` is null, keep the material's: `hit_soil`, `hit_stone` and so on. For `denseRock` and `ancientRock`, always keep the material's own, because their weight tells the player how hard they are. The mosaic is the one exception, if you like the tiles better there.
+- **Walking:** play `step_<step>_1` to `_4`, and `landed_<step>` in place of `landed_soft`. If `step` is null, use `step_1` to `_4`. `landed_hard` stays the same everywhere, because it is a warning.
+- Dig sounds: ash, basalt, brick, ember, gold, gravel, ice, limestone, moss, opal, redearth, sandstone, snow, tile, wood. Step sounds: gravel, ice, leaves, moss, rock, sand, snow, tile, wet, wood.
+- In the village: `step_wood` on porches, `step_wet` in rain, `step_snow` in snow and `step_leaves` in autumn.
+
+### Village weather
+
+| Sky in `skies.json` | Ambience |
+| --- | --- |
+| `evening` | `ambient_village` |
+| any other | `ambient_village_<sky>` |
+
+Play one at a time in place of `ambient_village`, at the same volume, and fade between them over about 4 seconds.
+
+| Moment | Sound |
+| --- | --- |
+| Lightning | `thunder_near_1`, `_2`; `thunder_far_1` to `_3`, 2 or 3 seconds after a distant flash. Only ever in the village |
+| Snow slipping off a roof, an icicle falling | `snow_slides_1`, `_2`; `icicle_falls_1`, `_2` |
+| Wind catching the trees or streamers | `wind_gust_1` to `_3` |
+| Walking through a drift of leaves or petals | `leaves_kicked_1`, `_2` |
+| Falling star, rainbow, lamps at nightfall | `falling_star`, `rainbow`, `lamps_lit` |
+| Dawn, or now and then | `temple_bell` |
+
+### Villagers at work
+
+`work_<building>_1` and `_2` are one stroke of each trade, in time with `VillagerWork.swift`. For those who strike (workshop, forge, windmill, pagoda, festival hall, stamp office), start it when `since` goes back to 0. For the rest, start it once in each round of the movement. They are quiet, and should fade out within about 6 tiles. If somebody is close for long, every second stroke is enough.
+
+### Scenery
+
+Play these from where the thing stands, quieter with distance, and only when it can be seen or nearly. Names ending in `_loop` are loops. The rest suit one play every 10 to 40 seconds, or when the player brushes past.
+
+| Where | Sounds |
+| --- | --- |
+| Village | `wind_chime_1` to `_3`, `carp_flap_1` to `_3`, `cloth_flap_1`, `_2`, `pinwheel`, `lift_wheel`, `boat_rocks_1`, `_2`, `scale_tips`, `festival_drum`, `windmill_loop`, `spring_loop` |
+| Cedar Roots | `deer_scarer` (the knock is at 0.62 s), `bamboo_knocks_1` to `_3`, `shrine_bell`, `wish_plaques_1`, `_2`, `well_bucket`, `umbrella_opens`, `paper_cranes_1`, `_2`, `mushroom_glows`, `waterfall_loop`, `rain_drips_loop` |
+| Fire and Ice | `ice_chimes_1` to `_3`, `ice_sings_1` to `_3`, `lava_blob_1` to `_3`, `weather_cups`, `aurora`, `lava_loop`, and `spring_loop` for the hot spring |
+| Rose City | `fire_loop`, `fountain_loop`, `sand_fall_loop`, `lamp_catches`, `tea_poured`, `camel_grumbles`, `brass_star_1`, `_2` |
+| Red Earth | `windpump`, `tank_drip_1` to `_3`, `gourds_knock_1`, `_2`, `seed_pods_1`, `_2`, `tyre_swing`, `elephant_rumbles`, `truck_ticks`, `billy_boils`, `opal_shimmers`, and `fire_loop` for the camp fire |
+| Edge of the Sea | `buoy_bell_1`, `_2`, `harp_brushed`, `bagpipe_sighs`, `shell_bunting_1`, `_2`, `glass_floats_1`, `_2`, `clam_opens`, `chest_opens`, `ship_wheel`, `lighthouse_horn`, `sheep_bleats_1`, `_2`, `highland_cow`, `whale_song_1`, `_2`, `bubbles_rise_1` to `_3`, `kelp_loop` |
+| The Seam | `shards_chime_1` to `_3`, `candle_lit`, `gold_mote_1` to `_3`, `pillar_mended`, `gold_fall_loop` |
+| Finn's room | `mobile_turns`, `toy_train`, `toy_ball`, `blocks_tumble`, `star_lamp` |
+| Arches between layers | `gate_1` to `gate_5`, from the top down, the first time through |
+| Hand-made rooms | `room_entered` the first time in, `room_solved` when its prize is taken (before the find's own sound, or instead of it for ore) |
+
+`lava_loop` and `fire_loop` mutter and crackle but never hiss, because hissing means a steam vent.
+
+Read these sounds when they are first needed. All the effects together would take about 180 MB of memory.
+
 ## Files
 
 Loop start and end are frame numbers at 48 kHz. The end frame is not part of the loop. Names are the same in `wav/` and `aac/`.
@@ -153,6 +216,13 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_layer5_edge_of_the_sea_2 | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_low_lamp | 32.000 | 1536000 | stereo | 48000 | 1488000 |
 | music_danger | 32.000 | 1536000 | stereo | 48000 | 1488000 |
+| music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_shop | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_rooms | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_finns_room | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_credits | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | ambient_village | 76.000 | 3648000 | stereo | 48000 | 3600000 |
 | ambient_layer1_cedar_roots | 69.000 | 3312000 | stereo | 48000 | 3264000 |
 | ambient_layer2_fire_and_ice | 81.000 | 3888000 | stereo | 48000 | 3840000 |
@@ -160,6 +230,14 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_layer4_red_earth | 75.000 | 3600000 | stereo | 48000 | 3552000 |
 | ambient_layer5_edge_of_the_sea | 85.000 | 4080000 | stereo | 48000 | 4032000 |
 | ambient_seam | 79.000 | 3792000 | stereo | 48000 | 3744000 |
+| ambient_village_dawn | 78.000 | 3744000 | stereo | 48000 | 3696000 |
+| ambient_village_day | 83.000 | 3984000 | stereo | 48000 | 3936000 |
+| ambient_village_dusk | 80.000 | 3840000 | stereo | 48000 | 3792000 |
+| ambient_village_night | 85.000 | 4080000 | stereo | 48000 | 4032000 |
+| ambient_village_rain | 79.000 | 3792000 | stereo | 48000 | 3744000 |
+| ambient_village_snow | 84.000 | 4032000 | stereo | 48000 | 3984000 |
+| ambient_village_blossom | 81.000 | 3888000 | stereo | 48000 | 3840000 |
+| ambient_village_autumn | 82.000 | 3936000 | stereo | 48000 | 3888000 |
 | hit_soil_1 | 0.200 | 9600 | mono |  |  |
 | hit_soil_2 | 0.200 | 9600 | mono |  |  |
 | hit_soil_3 | 0.200 | 9600 | mono |  |  |
@@ -393,4 +471,309 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | firework_1 | 2.600 | 124800 | mono |  |  |
 | firework_2 | 2.600 | 124800 | mono |  |  |
 | firework_3 | 2.600 | 124800 | mono |  |  |
+| hit_snow_1 | 0.220 | 10560 | mono |  |  |
+| broke_snow_1 | 0.550 | 26400 | mono |  |  |
+| hit_snow_2 | 0.220 | 10560 | mono |  |  |
+| broke_snow_2 | 0.550 | 26400 | mono |  |  |
+| hit_snow_3 | 0.220 | 10560 | mono |  |  |
+| broke_snow_3 | 0.550 | 26400 | mono |  |  |
+| hit_ice_1 | 0.260 | 12480 | mono |  |  |
+| broke_ice_1 | 0.850 | 40800 | mono |  |  |
+| hit_ice_2 | 0.260 | 12480 | mono |  |  |
+| broke_ice_2 | 0.850 | 40800 | mono |  |  |
+| hit_ice_3 | 0.260 | 12480 | mono |  |  |
+| broke_ice_3 | 0.850 | 40800 | mono |  |  |
+| hit_basalt_1 | 0.220 | 10560 | mono |  |  |
+| broke_basalt_1 | 0.720 | 34560 | mono |  |  |
+| hit_basalt_2 | 0.220 | 10560 | mono |  |  |
+| broke_basalt_2 | 0.720 | 34560 | mono |  |  |
+| hit_basalt_3 | 0.220 | 10560 | mono |  |  |
+| broke_basalt_3 | 0.720 | 34560 | mono |  |  |
+| hit_ember_1 | 0.260 | 12480 | mono |  |  |
+| broke_ember_1 | 0.950 | 45600 | mono |  |  |
+| hit_ember_2 | 0.260 | 12480 | mono |  |  |
+| broke_ember_2 | 0.950 | 45600 | mono |  |  |
+| hit_ember_3 | 0.260 | 12480 | mono |  |  |
+| broke_ember_3 | 0.950 | 45600 | mono |  |  |
+| hit_sandstone_1 | 0.220 | 10560 | mono |  |  |
+| broke_sandstone_1 | 0.620 | 29760 | mono |  |  |
+| hit_sandstone_2 | 0.220 | 10560 | mono |  |  |
+| broke_sandstone_2 | 0.620 | 29760 | mono |  |  |
+| hit_sandstone_3 | 0.220 | 10560 | mono |  |  |
+| broke_sandstone_3 | 0.620 | 29760 | mono |  |  |
+| hit_tile_1 | 0.220 | 10560 | mono |  |  |
+| broke_tile_1 | 0.800 | 38400 | mono |  |  |
+| hit_tile_2 | 0.220 | 10560 | mono |  |  |
+| broke_tile_2 | 0.800 | 38400 | mono |  |  |
+| hit_tile_3 | 0.220 | 10560 | mono |  |  |
+| broke_tile_3 | 0.800 | 38400 | mono |  |  |
+| hit_redearth_1 | 0.220 | 10560 | mono |  |  |
+| broke_redearth_1 | 0.550 | 26400 | mono |  |  |
+| hit_redearth_2 | 0.220 | 10560 | mono |  |  |
+| broke_redearth_2 | 0.550 | 26400 | mono |  |  |
+| hit_redearth_3 | 0.220 | 10560 | mono |  |  |
+| broke_redearth_3 | 0.550 | 26400 | mono |  |  |
+| hit_opal_1 | 0.260 | 12480 | mono |  |  |
+| broke_opal_1 | 0.950 | 45600 | mono |  |  |
+| hit_opal_2 | 0.260 | 12480 | mono |  |  |
+| broke_opal_2 | 0.950 | 45600 | mono |  |  |
+| hit_opal_3 | 0.260 | 12480 | mono |  |  |
+| broke_opal_3 | 0.950 | 45600 | mono |  |  |
+| hit_limestone_1 | 0.220 | 10560 | mono |  |  |
+| broke_limestone_1 | 0.650 | 31200 | mono |  |  |
+| hit_limestone_2 | 0.220 | 10560 | mono |  |  |
+| broke_limestone_2 | 0.650 | 31200 | mono |  |  |
+| hit_limestone_3 | 0.220 | 10560 | mono |  |  |
+| broke_limestone_3 | 0.650 | 31200 | mono |  |  |
+| hit_moss_1 | 0.220 | 10560 | mono |  |  |
+| broke_moss_1 | 0.550 | 26400 | mono |  |  |
+| hit_moss_2 | 0.220 | 10560 | mono |  |  |
+| broke_moss_2 | 0.550 | 26400 | mono |  |  |
+| hit_moss_3 | 0.220 | 10560 | mono |  |  |
+| broke_moss_3 | 0.550 | 26400 | mono |  |  |
+| hit_ash_1 | 0.220 | 10560 | mono |  |  |
+| broke_ash_1 | 0.600 | 28800 | mono |  |  |
+| hit_ash_2 | 0.220 | 10560 | mono |  |  |
+| broke_ash_2 | 0.600 | 28800 | mono |  |  |
+| hit_ash_3 | 0.220 | 10560 | mono |  |  |
+| broke_ash_3 | 0.600 | 28800 | mono |  |  |
+| hit_gravel_1 | 0.220 | 10560 | mono |  |  |
+| broke_gravel_1 | 0.700 | 33600 | mono |  |  |
+| hit_gravel_2 | 0.220 | 10560 | mono |  |  |
+| broke_gravel_2 | 0.700 | 33600 | mono |  |  |
+| hit_gravel_3 | 0.220 | 10560 | mono |  |  |
+| broke_gravel_3 | 0.700 | 33600 | mono |  |  |
+| hit_brick_1 | 0.220 | 10560 | mono |  |  |
+| broke_brick_1 | 0.620 | 29760 | mono |  |  |
+| hit_brick_2 | 0.220 | 10560 | mono |  |  |
+| broke_brick_2 | 0.620 | 29760 | mono |  |  |
+| hit_brick_3 | 0.220 | 10560 | mono |  |  |
+| broke_brick_3 | 0.620 | 29760 | mono |  |  |
+| hit_wood_1 | 0.220 | 10560 | mono |  |  |
+| broke_wood_1 | 0.700 | 33600 | mono |  |  |
+| hit_wood_2 | 0.220 | 10560 | mono |  |  |
+| broke_wood_2 | 0.700 | 33600 | mono |  |  |
+| hit_wood_3 | 0.220 | 10560 | mono |  |  |
+| broke_wood_3 | 0.700 | 33600 | mono |  |  |
+| hit_gold_1 | 0.300 | 14400 | mono |  |  |
+| broke_gold_1 | 1.200 | 57600 | mono |  |  |
+| hit_gold_2 | 0.300 | 14400 | mono |  |  |
+| broke_gold_2 | 1.200 | 57600 | mono |  |  |
+| hit_gold_3 | 0.300 | 14400 | mono |  |  |
+| broke_gold_3 | 1.200 | 57600 | mono |  |  |
+| step_snow_1 | 0.200 | 9600 | mono |  |  |
+| step_snow_2 | 0.200 | 9600 | mono |  |  |
+| step_snow_3 | 0.200 | 9600 | mono |  |  |
+| step_snow_4 | 0.200 | 9600 | mono |  |  |
+| landed_snow | 0.420 | 20160 | mono |  |  |
+| step_ice_1 | 0.200 | 9600 | mono |  |  |
+| step_ice_2 | 0.200 | 9600 | mono |  |  |
+| step_ice_3 | 0.200 | 9600 | mono |  |  |
+| step_ice_4 | 0.200 | 9600 | mono |  |  |
+| landed_ice | 0.420 | 20160 | mono |  |  |
+| step_rock_1 | 0.200 | 9600 | mono |  |  |
+| step_rock_2 | 0.200 | 9600 | mono |  |  |
+| step_rock_3 | 0.200 | 9600 | mono |  |  |
+| step_rock_4 | 0.200 | 9600 | mono |  |  |
+| landed_rock | 0.420 | 20160 | mono |  |  |
+| step_sand_1 | 0.200 | 9600 | mono |  |  |
+| step_sand_2 | 0.200 | 9600 | mono |  |  |
+| step_sand_3 | 0.200 | 9600 | mono |  |  |
+| step_sand_4 | 0.200 | 9600 | mono |  |  |
+| landed_sand | 0.420 | 20160 | mono |  |  |
+| step_gravel_1 | 0.200 | 9600 | mono |  |  |
+| step_gravel_2 | 0.200 | 9600 | mono |  |  |
+| step_gravel_3 | 0.200 | 9600 | mono |  |  |
+| step_gravel_4 | 0.200 | 9600 | mono |  |  |
+| landed_gravel | 0.420 | 20160 | mono |  |  |
+| step_moss_1 | 0.200 | 9600 | mono |  |  |
+| step_moss_2 | 0.200 | 9600 | mono |  |  |
+| step_moss_3 | 0.200 | 9600 | mono |  |  |
+| step_moss_4 | 0.200 | 9600 | mono |  |  |
+| landed_moss | 0.420 | 20160 | mono |  |  |
+| step_tile_1 | 0.200 | 9600 | mono |  |  |
+| step_tile_2 | 0.200 | 9600 | mono |  |  |
+| step_tile_3 | 0.200 | 9600 | mono |  |  |
+| step_tile_4 | 0.200 | 9600 | mono |  |  |
+| landed_tile | 0.420 | 20160 | mono |  |  |
+| step_wood_1 | 0.200 | 9600 | mono |  |  |
+| step_wood_2 | 0.200 | 9600 | mono |  |  |
+| step_wood_3 | 0.200 | 9600 | mono |  |  |
+| step_wood_4 | 0.200 | 9600 | mono |  |  |
+| landed_wood | 0.420 | 20160 | mono |  |  |
+| step_wet_1 | 0.200 | 9600 | mono |  |  |
+| step_wet_2 | 0.200 | 9600 | mono |  |  |
+| step_wet_3 | 0.200 | 9600 | mono |  |  |
+| step_wet_4 | 0.200 | 9600 | mono |  |  |
+| landed_wet | 0.420 | 20160 | mono |  |  |
+| step_leaves_1 | 0.200 | 9600 | mono |  |  |
+| step_leaves_2 | 0.200 | 9600 | mono |  |  |
+| step_leaves_3 | 0.200 | 9600 | mono |  |  |
+| step_leaves_4 | 0.200 | 9600 | mono |  |  |
+| landed_leaves | 0.420 | 20160 | mono |  |  |
+| wind_chime_1 | 2.600 | 124800 | mono |  |  |
+| wind_chime_2 | 2.600 | 124800 | mono |  |  |
+| wind_chime_3 | 2.600 | 124800 | mono |  |  |
+| carp_flap_1 | 0.850 | 40800 | mono |  |  |
+| carp_flap_2 | 0.850 | 40800 | mono |  |  |
+| carp_flap_3 | 0.850 | 40800 | mono |  |  |
+| cloth_flap_1 | 0.650 | 31200 | mono |  |  |
+| cloth_flap_2 | 0.650 | 31200 | mono |  |  |
+| pinwheel | 1.450 | 69600 | mono |  |  |
+| lift_wheel | 1.400 | 67200 | mono |  |  |
+| boat_rocks_1 | 1.400 | 67200 | mono |  |  |
+| boat_rocks_2 | 1.400 | 67200 | mono |  |  |
+| scale_tips | 1.100 | 52800 | mono |  |  |
+| festival_drum | 1.800 | 86400 | mono |  |  |
+| windmill_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+| spring_loop | 7.000 | 336000 | mono | 48000 | 288000 |
+| deer_scarer | 1.900 | 91200 | mono |  |  |
+| bamboo_knocks_1 | 1.400 | 67200 | mono |  |  |
+| bamboo_knocks_2 | 1.400 | 67200 | mono |  |  |
+| bamboo_knocks_3 | 1.400 | 67200 | mono |  |  |
+| shrine_bell | 1.500 | 72000 | mono |  |  |
+| wish_plaques_1 | 0.800 | 38400 | mono |  |  |
+| wish_plaques_2 | 0.800 | 38400 | mono |  |  |
+| well_bucket | 2.200 | 105600 | mono |  |  |
+| umbrella_opens | 0.500 | 24000 | mono |  |  |
+| paper_cranes_1 | 0.950 | 45600 | mono |  |  |
+| paper_cranes_2 | 0.950 | 45600 | mono |  |  |
+| mushroom_glows | 1.800 | 86400 | mono |  |  |
+| waterfall_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| rain_drips_loop | 11.000 | 528000 | mono | 48000 | 480000 |
+| ice_chimes_1 | 2.200 | 105600 | mono |  |  |
+| ice_chimes_2 | 2.200 | 105600 | mono |  |  |
+| ice_chimes_3 | 2.200 | 105600 | mono |  |  |
+| ice_sings_1 | 2.400 | 115200 | mono |  |  |
+| ice_sings_2 | 2.400 | 115200 | mono |  |  |
+| ice_sings_3 | 2.400 | 115200 | mono |  |  |
+| lava_blob_1 | 0.600 | 28800 | mono |  |  |
+| lava_blob_2 | 0.600 | 28800 | mono |  |  |
+| lava_blob_3 | 0.600 | 28800 | mono |  |  |
+| weather_cups | 1.600 | 76800 | mono |  |  |
+| aurora | 5.500 | 264000 | mono |  |  |
+| lava_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| fountain_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+| sand_fall_loop | 7.000 | 336000 | mono | 48000 | 288000 |
+| lamp_catches | 0.900 | 43200 | mono |  |  |
+| tea_poured | 2.200 | 105600 | mono |  |  |
+| camel_grumbles | 1.200 | 57600 | mono |  |  |
+| brass_star_1 | 1.800 | 86400 | mono |  |  |
+| brass_star_2 | 1.800 | 86400 | mono |  |  |
+| windpump | 2.000 | 96000 | mono |  |  |
+| tank_drip_1 | 1.000 | 48000 | mono |  |  |
+| tank_drip_2 | 1.000 | 48000 | mono |  |  |
+| tank_drip_3 | 1.000 | 48000 | mono |  |  |
+| gourds_knock_1 | 1.200 | 57600 | mono |  |  |
+| gourds_knock_2 | 1.200 | 57600 | mono |  |  |
+| seed_pods_1 | 0.900 | 43200 | mono |  |  |
+| seed_pods_2 | 0.900 | 43200 | mono |  |  |
+| tyre_swing | 1.900 | 91200 | mono |  |  |
+| elephant_rumbles | 1.900 | 91200 | mono |  |  |
+| truck_ticks | 1.500 | 72000 | mono |  |  |
+| billy_boils | 1.500 | 72000 | mono |  |  |
+| opal_shimmers | 2.000 | 96000 | mono |  |  |
+| buoy_bell_1 | 2.800 | 134400 | mono |  |  |
+| buoy_bell_2 | 2.800 | 134400 | mono |  |  |
+| harp_brushed | 2.800 | 134400 | mono |  |  |
+| bagpipe_sighs | 1.800 | 86400 | mono |  |  |
+| shell_bunting_1 | 1.100 | 52800 | mono |  |  |
+| shell_bunting_2 | 1.100 | 52800 | mono |  |  |
+| glass_floats_1 | 0.900 | 43200 | mono |  |  |
+| glass_floats_2 | 0.900 | 43200 | mono |  |  |
+| clam_opens | 1.800 | 86400 | mono |  |  |
+| chest_opens | 2.200 | 105600 | mono |  |  |
+| ship_wheel | 1.300 | 62400 | mono |  |  |
+| lighthouse_horn | 4.000 | 192000 | mono |  |  |
+| sheep_bleats_1 | 1.200 | 57600 | mono |  |  |
+| sheep_bleats_2 | 1.200 | 57600 | mono |  |  |
+| highland_cow | 2.000 | 96000 | mono |  |  |
+| whale_song_1 | 5.000 | 240000 | mono |  |  |
+| whale_song_2 | 5.000 | 240000 | mono |  |  |
+| bubbles_rise_1 | 1.000 | 48000 | mono |  |  |
+| bubbles_rise_2 | 1.000 | 48000 | mono |  |  |
+| bubbles_rise_3 | 1.000 | 48000 | mono |  |  |
+| kelp_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| shards_chime_1 | 2.200 | 105600 | mono |  |  |
+| shards_chime_2 | 2.200 | 105600 | mono |  |  |
+| shards_chime_3 | 2.200 | 105600 | mono |  |  |
+| candle_lit | 1.600 | 76800 | mono |  |  |
+| gold_mote_1 | 1.400 | 67200 | mono |  |  |
+| gold_mote_2 | 1.400 | 67200 | mono |  |  |
+| gold_mote_3 | 1.400 | 67200 | mono |  |  |
+| pillar_mended | 4.200 | 201600 | stereo |  |  |
+| gold_fall_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| mobile_turns | 3.000 | 144000 | mono |  |  |
+| toy_train | 2.400 | 115200 | mono |  |  |
+| toy_ball | 1.400 | 67200 | mono |  |  |
+| blocks_tumble | 1.000 | 48000 | mono |  |  |
+| star_lamp | 2.000 | 96000 | mono |  |  |
+| gate_1 | 4.000 | 192000 | stereo |  |  |
+| gate_2 | 4.000 | 192000 | stereo |  |  |
+| gate_3 | 4.000 | 192000 | stereo |  |  |
+| gate_4 | 4.000 | 192000 | stereo |  |  |
+| gate_5 | 4.000 | 192000 | stereo |  |  |
+| room_entered | 2.400 | 115200 | mono |  |  |
+| room_solved | 3.000 | 144000 | stereo |  |  |
+| thunder_far_1 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_1 | 2.600 | 124800 | mono |  |  |
+| thunder_far_2 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_2 | 2.600 | 124800 | mono |  |  |
+| thunder_far_3 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_3 | 2.600 | 124800 | mono |  |  |
+| thunder_near_1 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_1 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_1 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_1 | 0.800 | 38400 | mono |  |  |
+| thunder_near_2 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_2 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_2 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_2 | 0.800 | 38400 | mono |  |  |
+| falling_star | 2.800 | 134400 | stereo |  |  |
+| rainbow | 4.600 | 220799 | stereo |  |  |
+| lamps_lit | 3.200 | 153600 | stereo |  |  |
+| temple_bell | 6.500 | 312000 | stereo |  |  |
+| work_lanterns_1 | 0.700 | 33600 | mono |  |  |
+| work_lanterns_2 | 0.700 | 33600 | mono |  |  |
+| work_workshop_1 | 0.700 | 33600 | mono |  |  |
+| work_workshop_2 | 0.700 | 33600 | mono |  |  |
+| work_lift_1 | 0.700 | 33600 | mono |  |  |
+| work_lift_2 | 0.700 | 33600 | mono |  |  |
+| work_teahouse_1 | 0.700 | 33600 | mono |  |  |
+| work_teahouse_2 | 0.700 | 33600 | mono |  |  |
+| work_bathhouse_1 | 1.000 | 48000 | mono |  |  |
+| work_bathhouse_2 | 1.000 | 48000 | mono |  |  |
+| work_forge_1 | 0.800 | 38400 | mono |  |  |
+| work_forge_2 | 0.800 | 38400 | mono |  |  |
+| work_stampoffice_1 | 0.700 | 33600 | mono |  |  |
+| work_stampoffice_2 | 0.700 | 33600 | mono |  |  |
+| work_assayoffice_1 | 0.700 | 33600 | mono |  |  |
+| work_assayoffice_2 | 0.700 | 33600 | mono |  |  |
+| work_storehouse_1 | 0.700 | 33600 | mono |  |  |
+| work_storehouse_2 | 0.700 | 33600 | mono |  |  |
+| work_carpenter_1 | 0.700 | 33600 | mono |  |  |
+| work_carpenter_2 | 0.700 | 33600 | mono |  |  |
+| work_toolmaker_1 | 0.700 | 33600 | mono |  |  |
+| work_toolmaker_2 | 0.700 | 33600 | mono |  |  |
+| work_herbgarden_1 | 1.400 | 67200 | mono |  |  |
+| work_herbgarden_2 | 1.400 | 67200 | mono |  |  |
+| work_observatory_1 | 0.700 | 33600 | mono |  |  |
+| work_observatory_2 | 0.700 | 33600 | mono |  |  |
+| work_glassworks_1 | 1.600 | 76800 | mono |  |  |
+| work_glassworks_2 | 1.600 | 76800 | mono |  |  |
+| work_pottery_1 | 1.300 | 62400 | mono |  |  |
+| work_pottery_2 | 1.300 | 62400 | mono |  |  |
+| work_windmill_1 | 0.700 | 33600 | mono |  |  |
+| work_windmill_2 | 0.700 | 33600 | mono |  |  |
+| work_fishmarket_1 | 0.700 | 33600 | mono |  |  |
+| work_fishmarket_2 | 0.700 | 33600 | mono |  |  |
+| work_boathouse_1 | 0.800 | 38400 | mono |  |  |
+| work_boathouse_2 | 0.800 | 38400 | mono |  |  |
+| work_pagoda_1 | 2.200 | 105600 | mono |  |  |
+| work_pagoda_2 | 2.200 | 105600 | mono |  |  |
+| work_festivalhall_1 | 1.000 | 48000 | mono |  |  |
+| work_festivalhall_2 | 1.000 | 48000 | mono |  |  |
+| work_shrine_1 | 0.900 | 43200 | mono |  |  |
+| work_shrine_2 | 0.900 | 43200 | mono |  |  |
 <!-- end -->

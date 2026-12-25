@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 WORLD = HERE.parents[1] / "Assets/World"
 SETS = ["Common", "Village", "CedarRoots", "FireAndIce", "RoseCity", "RedEarth", "EdgeOfTheSea", "Extras", "Nursery", "TheSeam",
         "MoreCedarRoots", "MoreFireAndIce", "MoreRoseCity", "MoreRedEarth", "MoreEdgeOfTheSea", "MoreTheSeam",
-        "BackCedarRoots", "BackFireAndIce", "BackRoseCity", "BackRedEarth", "BackEdgeOfTheSea", "BackTheSeam"]     # as in SceneName
+        "BackCedarRoots", "BackFireAndIce", "BackRoseCity", "BackRedEarth", "BackEdgeOfTheSea", "BackTheSeam", "Stamps", "Story"]     # as in SceneName
 NAMES = [n for n in __import__("re").search(r"names = \[(.*?)\]", (HERE.parents[1] / "GameCore/Sources/Scenery/GroundMap.swift").read_text(), 16).group(1).replace('"', "").replace("\n", "").replace(" ", "").split(",") if n]
 
 def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
