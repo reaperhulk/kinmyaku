@@ -30,6 +30,8 @@ public enum Event: Equatable, Sendable {
     /// Loose sand slid out of a tile.
     case poured(Cell)
     case splashed(speed: Double), surfaced, swam
+    /// An animal did something worth hearing.
+    case creature(CreatureKind, CreatureAct, at: Vec2)
 }
 
 public struct Player: Codable, Sendable, Equatable {
@@ -65,6 +67,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var player: Player
     public internal(set) var progress = Progress()
     public private(set) var falling: [Boulder] = []
+    /// Never saved. See Creatures.swift.
+    public internal(set) var creatures = Creatures()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -151,6 +155,7 @@ public struct Game: Codable, Sendable {
         shineMirror(input, dt, &events)
         collectFinds(&events)
         noticeArrival(&events)
+        moveCreatures(dt, &events)
         return events
     }
 

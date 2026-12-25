@@ -161,19 +161,29 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event) {
-            if cue.delay > 0 {
-                Task {
-                    try? await Task.sleep(for: .seconds(cue.delay))
-                    sound?.play(cue.name)
-                }
-            } else {
-                sound?.play(cue.name, varied: Self.isVaried(event))
-            }
-        }
+        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
+        if let cue = SoundTable.echo(of: event) { play(cue) }
         if let text = Self.message(for: event) {
             toast = text
             toastEnd = game.time + 2.5
+        }
+    }
+
+    /// Animals grow quiet with distance. Everything else happens to the miner herself.
+    private func volume(of event: Event) -> Float {
+        guard case .creature(_, _, let place) = event else { return 1 }
+        let away = hypot(place.x - game.player.position.x, place.y - game.player.position.y)
+        return Float(max(0, 1 - away / 12)) * 0.8
+    }
+
+    private func play(_ cue: SoundTable.Cue, varied: Bool = false, volume: Float = 1) {
+        guard cue.delay > 0 else {
+            sound?.play(cue.name, varied: varied, volume: volume)
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(cue.delay))
+            sound?.play(cue.name)
         }
     }
 
@@ -202,7 +212,7 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
-        if !isFinalePlaying { sound.setMusic(SoundMix.volumes(for: game), fade: 3) }
+        if !isFinalePlaying { sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3) }
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -231,19 +241,19 @@ final class GameSession {
 
     func openVillage() {
         guard screen == .play, game.isAtSurface else { return }
-        sound?.play("menu_tap")
+        sound?.play("menu_open")
         screen = .village
     }
 
     func openLift() {
         guard screen == .play, !game.liftDestinations.isEmpty else { return }
-        sound?.play("menu_tap")
+        sound?.play("menu_open")
         screen = .lift
     }
 
     func close() {
         guard screen == .village || screen == .lift else { return }
-        sound?.play("menu_tap")
+        sound?.play("menu_close")
         screen = .play
     }
 
@@ -255,13 +265,13 @@ final class GameSession {
     func buy(_ tool: Tool) {
         guard game.buy(tool) else { return }
         cast.cheer()
-        sound?.play("coins")
+        sound?.play("tool_made")
         changedInVillage()
     }
 
     func toggle(_ charm: Place) {
         game.toggleCharm(charm)
-        sound?.play("menu_tap")
+        sound?.play(game.progress.wears(charm) ? "charm_\(charm)".lowercased() : "charm_off")
         changedInVillage()
     }
 
@@ -286,7 +296,9 @@ final class GameSession {
         cast.cheer()
         scenery.mend(repair)
         changedInVillage()
-        if repair == .shrine { playEnding() } else { sound?.play("repair") }
+        if repair == .shrine { return playEnding() }
+        sound?.play("repair")
+        play(SoundTable.mended(repair))
     }
 
     private func changedInVillage() {
@@ -312,7 +324,7 @@ final class GameSession {
     private func playEnding() {
         isFinalePlaying = true
         screen = .riding
-        sound?.setMusic(SoundMix.silent, fade: 1)
+        sound?.setMusic([:], fade: 1)
         sound?.play("finale")
         Task {
             try? await Task.sleep(for: .seconds(Self.blink))

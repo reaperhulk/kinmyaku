@@ -6,7 +6,8 @@ extension Miner {
     public func draw(into mesh: inout Mesh) {
         mesh.clear()
         drawSmear(&mesh)
-        if pickOut < 0.5 {
+        // She puts the pickaxe aside to sit down.
+        if pickOut < 0.5, weights.sit < 0.5 {
             let onBack = lerp(Point(-52, -236), Point(-30, -270), pickOut * 2)
             drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004)
         }
@@ -148,7 +149,9 @@ extension Miner {
 
     private func drawLeg(_ mesh: inout Mesh, _ leg: Joints.Limb, _ footAngle: Double, _ cloth: Ink, _ leather: Ink) {
         let line = bend(leg.root, leg.middle, leg.end, fullness: 0.82, detail: 20).map { place($0) }
-        mesh.band(ribbon(line, width: { lerp(47, 29, ramp(-0.1, 0.55, $0)) - 4 * ramp(0.6, 1, $0) }), cloth)
+        let cuff = { (t: Double) in lerp(47.0, 29, ramp(-0.1, 0.55, t)) - 4 * ramp(0.6, 1, t) }
+        let bare = weights.sit > 0.5
+        if !bare { mesh.band(ribbon(line, width: cuff), cloth) }
 
         let down = leg.end - leg.middle
         let shin = atan2(down.y, down.x) - .pi / 2
@@ -156,6 +159,13 @@ extension Miner {
         func move(_ p: Point) -> Point {
             let q = leg.end + turned(p, lerp(foot, shin, 1 - ramp(-20, 2, p.y)))
             return place(q, about: leg.end.x, least: 0.6)
+        }
+        if bare {
+            drawBareLeg(&mesh, line, width: 1, skin: cloth == .trousers ? .skin : .skin2, by: move)
+            // Trousers rolled up to the knee.
+            mesh.band(ribbon(Array(line[...13]), width: { cuff($0 * 0.65) }), cloth)
+            mesh.band(ribbon(Array(line[12...14]), width: { _ in 37 }), cloth, line: 0.9)
+            return
         }
         let top = lerp(leg.middle, leg.end, 0.42)
         let shaft = ribbon((0...6).map { place(lerp(top, leg.end, Double($0) / 6)) }, width: { lerp(33, 27, $0) })
@@ -190,7 +200,7 @@ extension Miner {
     mutating func shapeHands(_ dt: Double) {
         let cycle = idleTime.truncatingRemainder(dividingBy: 17)
         var shape = Hand.relaxed.mixed(.grip, 0.55 * weights.run), rate = 16.0
-        if (7.9...10.2).contains(cycle) || weights.swim > 0.4 { shape = .flat }
+        if (7.9...10.2).contains(cycle) || weights.swim > 0.4 || weights.sit > 0.5 { shape = .flat }
         if weights.air > 0.5 || weights.wall > 0.4 || weights.skid > 0.5 || weights.steam > 0.4 { shape = .open }
         switch act?.kind {
         case .hurt, .cheer, .shrug: shape = .open
@@ -284,4 +294,14 @@ extension Miner {
         mesh.round([card(-19, -48), card(19, -48), card(19, 2), card(-19, 2)], .white)
         mesh.round(ellipse(Point(0, -25), 11, 11, detail: 14).map { card($0.x, $0.y) }, .sash, line: 0.6)
     }
+}
+
+/// A shin and a foot without a boot, from the last part of the line of a leg.
+func drawBareLeg(_ mesh: inout Mesh, _ line: [Point], width: Double, skin: Ink, by move: (Point) -> Point) {
+    let shin = ribbon(Array(line[12...]), width: { lerp(24, 17, $0) * width })
+    mesh.stroke(shin, .key, 1.8, closed: true)
+    mesh.stroke(MinerArt.bareFoot.points.map(move), .key, 1.8, closed: true)
+    mesh.band(shin, skin, line: 0)
+    mesh.fill(MinerArt.bareFoot, skin, line: 0, by: move)
+    for toe in MinerArt.toes { mesh.stroke(toe.map(move), .key, 0.6) }
 }

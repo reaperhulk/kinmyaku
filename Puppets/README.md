@@ -20,6 +20,7 @@ miner.draw(into: &minerMesh)
 - **Also read** `miner.fade` (opacity after being hurt), `miner.pickTip` (where chips fly from) and `footfalls` (dust and footsteps).
 - **Order.** Draw Elara and Finn first, then the miner, so that her arm goes round them.
 - **Tools and water.** `update` also takes `water` (the row of the surface when her mouth is under it, from `World.waterLine`), `hasBell` for the helmet, and `mirrorHeat`. The grapple line, its hook and her bubbles are part of her mesh, so it can reach 7 tiles from her.
+- **Sitting.** Set `miner.sits` or `companion.sits` for a scene. `position` is then the middle of the seat. Their feet are bare and hang about 0.25 tiles below it and 0.25 tiles in front, and they can still wave and cheer. The pickaxe is put aside.
 - Call `miner.cheer()` for buying a tool or mending the village.
 
 ### Elara

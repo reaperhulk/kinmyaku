@@ -34,7 +34,7 @@ def band(x, lo=None, hi=None, order=2):
 def fade(x, attack=0.002, release=0.02):
     """Ramps both ends to zero so that no note starts or stops with a click."""
     x = x.copy()
-    a, r = max(1, int(attack * SR)), max(1, int(release * SR))
+    a, r = max(1, int(attack * SR)), min(len(x), max(1, int(release * SR)))
     x[:a] *= np.sin(np.linspace(0, np.pi / 2, a)) ** 2
     x[-r:] *= np.cos(np.linspace(0, np.pi / 2, r)) ** 2
     return x

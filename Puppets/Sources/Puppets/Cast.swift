@@ -19,13 +19,18 @@ public struct Cast: Sendable {
     private var elaras: [Layer: Elara] = [:]
     private var villageElara: Elara?
     private var finn: Finn?
+    public private(set) var villagers = VillagerCast()
+    private var creatures = CreatureCast()
 
     private let seat: Vec2
 
     /// `seat` is where Elara waits once she has been brought home.
     public init(seat: Vec2 = porch) { self.seat = seat }
 
-    public mutating func cheer() { miner.cheer() }
+    public mutating func cheer() {
+        miner.cheer()
+        villagers.celebrate()
+    }
 
     /// - Parameters:
     ///   - position: where to draw the feet, between the last two steps of the game.
@@ -69,6 +74,9 @@ public struct Cast: Sendable {
                      mirrorHeat: game.mirrorHeat, events: events)
         footfalls = miner.footfalls + (hasFinn ? finn!.footfalls : [])
 
+        villagers.update(dt, game, position: position, reach: reach)
+        creatures.update(dt, game, miner: position, reach: reach)
+
         // Drawn into meshes that are kept, so that their storage is used again.
         var used = 0
         func next(_ figures: inout [Figure], _ opacity: Double = 1, _ draw: (inout Mesh) -> Void) {
@@ -77,6 +85,7 @@ public struct Cast: Sendable {
             figures[used].opacity = Float(opacity)
             used += 1
         }
+        for figure in villagers.figures + creatures.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         if hasFinn { next(&figures) { finn!.draw(into: &$0) } }

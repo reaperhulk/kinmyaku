@@ -20,6 +20,8 @@ public struct Miner: Sendable {
     public private(set) var footfalls: [SIMD2<Double>] = []
     /// Elara rides home in the miner's basket. Turns itself off at the surface.
     public var carriesElara = false
+    /// Sits her down, with the seat at `position` and her lower legs hanging below it. For the scenes in the village.
+    public var sits = false
     /// Where Elara jumps to, in tiles.
     public var basketRim: SIMD2<Double> { placeBody(Self.riderSeat) / Puppet.unitsPerTile }
 
@@ -29,7 +31,7 @@ public struct Miner: Sendable {
     struct Weights {
         var run = 0.0, air = 0.0, wall = 0.0, skid = 0.0, steam = 0.0
         var dig = 0.0, side = 0.0, down = 0.0, up = 0.0
-        var line = 0.0, swim = 0.0, beam = 0.0
+        var sit = 0.0, line = 0.0, swim = 0.0, beam = 0.0
         /// In the water, whether she swims or walks on the bottom.
         var wet = 0.0
     }
@@ -90,6 +92,7 @@ public struct Miner: Sendable {
     /// 0 off and 1 on.
     var helmet = 0.0
     private var sinceSwim = 9.0
+    private var hasStepped = false
     var beamWay = Point(1, 0)
     private var beamGoal = Point(1, 0)
     var beamHeat = 0.0
@@ -137,7 +140,7 @@ public struct Miner: Sendable {
         water: Double? = nil, hasBell: Bool = false, mirrorHeat: Double = 0, events: [Event]
     ) {
         footfalls.removeAll(keepingCapacity: true)
-        surface = water.map { $0 * Puppet.unitsPerTile }
+        surface = sits ? nil : water.map { $0 * Puppet.unitsPerTile }
         for event in events { react(to: event, input) }
         if mirrorHeat > 0 { beamGoal = Self.beam(input) }
         beamHeat = mirrorHeat
@@ -216,7 +219,7 @@ public struct Miner: Sendable {
         case .surfaced:
             // Water flies out of her hair.
             curl.velocity += 1.6
-        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut:
+        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature:
             break
         }
     }
@@ -253,25 +256,28 @@ public struct Miner: Sendable {
         let kneels = act.map { $0.kind == .kneel || $0.kind == .hug } ?? false
         facing = kneels && friendSide != 0 ? friendSide : player.facing
         turn += clamp(facing - turn, -dt / 0.055, dt / 0.055)
-        airTime = player.grounded ? 0 : airTime + dt
+        airTime = player.grounded || sits ? 0 : airTime + dt
         lampLit += ((player.lampLeft > 0 ? 1 : 0) - lampLit) * share(5, dt)
 
         let pace = abs(speed.x), forward = speed.x * facing
-        let moving = pace > 0.25 && player.grounded
+        let moving = pace > 0.25 && player.grounded && !sits
         // Falling into the tile she just dug, she stays ready for the next one.
-        let digs = beamHeat == 0 && (direction != nil || sinceHit < (player.grounded ? 0.16 : 0.45))
+        let digs = beamHeat == 0 && !sits && (direction != nil || sinceHit < (player.grounded ? 0.16 : 0.45))
         func blend(_ value: inout Double, _ on: Bool, _ rate: Double) { value += ((on ? 1 : 0) - value) * share(rate, dt) }
         blend(&weights.run, moving, 16)
         blend(&weights.air, airTime > 0.03, player.grounded ? 26 : 20)
         blend(&weights.wall, player.wall != 0 && Double(player.wall) * facing > 0 && !player.grounded && !player.isSwimming && player.line == nil, 16)
         blend(&weights.skid, moving && forward < -0.8, 22)
         blend(&weights.steam, !player.grounded && speed.y < -12.2 && player.line == nil || weights.steam > 0.3 && speed.y < 1, 12)
+        weights.sit = !hasStepped ? (sits ? 1 : 0) : weights.sit + ((sits ? 1 : 0) - weights.sit) * share(7, dt)
+        hasStepped = true
         blend(&weights.line, player.line != nil, player.line != nil ? 45 : 16)
-        blend(&weights.swim, player.isSwimming && !player.grounded && player.line == nil, 9)
-        blend(&weights.wet, player.isSwimming, player.isSwimming ? 7 : 4)
+        let swims = player.isSwimming && !sits
+        blend(&weights.swim, swims && !player.grounded && player.line == nil, 9)
+        blend(&weights.wet, swims, swims ? 7 : 4)
         blend(&weights.beam, beamHeat > 0, 14)
         // It stays on for a moment, so that bobbing at the surface does not put it on and off.
-        sinceSwim = player.isSwimming ? 0 : sinceSwim + dt
+        sinceSwim = swims ? 0 : sinceSwim + dt
         helmet += clamp((sinceSwim < 0.5 && hasBell ? 1 : 0) - helmet, -dt / 0.2, dt / 0.16)
         beamWay += (beamGoal - beamWay) * share(14, dt)
         blend(&weights.dig, digs, digs ? 34 : 11)
