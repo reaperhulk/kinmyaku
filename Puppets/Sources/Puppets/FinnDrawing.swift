@@ -115,9 +115,9 @@ extension Finn {
         let head = chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value)
         let tilt = bent * 0.35 + 0.05 * sin(time * 0.9) + side * (0.16 * cuddle - 0.10 * look.y * -0.6) - sway * 0.8
         // The arm at his back passes under his chin, so that it never hides his face.
-        drawArm(&mesh, -side, side, swing, chest)
+        drawArm(&mesh, -side, chest)
         drawHead(&mesh, head, tilt)
-        drawArm(&mesh, side, side, swing, chest)
+        drawArm(&mesh, side, chest)
     }
 
     /// The back half of Finn on somebody's shoulders: his body, and the leg on the far side of their neck.
@@ -129,10 +129,10 @@ extension Finn {
 
     /// The front half, over their head: his other leg, his arms and his head.
     func drawRidingFront(_ mesh: inout Mesh, seat: Point, ankle: Point, lean: Double) {
-        let side = turn < 0 ? -1.0 : 1, chest = riding(seat, lean), swing = 2 * .pi * stride
+        let side = turn < 0 ? -1.0 : 1, chest = riding(seat, lean)
         drawRidingLeg(&mesh, seat: seat, ankle: ankle)
-        drawArm(&mesh, -side, side, swing, chest)
-        drawArm(&mesh, side, side, swing, chest)
+        drawArm(&mesh, -side, chest)
+        drawArm(&mesh, side, chest)
         drawHead(&mesh, chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
     }
 
@@ -141,9 +141,11 @@ extension Finn {
     }
 
     private func drawRidingLeg(_ mesh: inout Mesh, seat: Point, ankle: Point) {
-        let side = turn < 0 ? -1.0 : 1, hip = seat + Point(side * 8, 4)
-        let limb = reachLeg(hip, ankle, side: -side)
-        let line = bend(hip, limb.joint, limb.end, fullness: 0.5)
+        let side = turn < 0 ? -1.0 : 1, hip = seat + Point(side * 5, 8)
+        // Down behind the ear, then forward onto the chest.
+        let half = max(31, length(ankle - hip) * 0.54)
+        let limb = reach(from: hip, to: ankle, half, half, bend: side)
+        let line = bend(hip, limb.joint, limb.end, fullness: 0.6)
         let kick = 0.25 + 0.12 * sin(time * 3.1 + ankle.x)
         drawFoot(&mesh, line[14], angle: side * kick, flip: turn)
         drawLeg(&mesh, line)
@@ -203,33 +205,70 @@ extension Finn {
         for x in [16.0, 23] { mesh.round(ellipse(Point(x, -13), 1.5, 1.9, detail: 8).map(move), .dark, line: 0) }
     }
 
-    private func drawArm(_ mesh: inout Mesh, _ which: Double, _ side: Double, _ swing: Double, _ chest: @escaping (Point) -> Point) {
-        let shoulder = Point(which * 20, -134), front = which == side ? 1.0 : 0
+    /// Where each hand wants to be. `turn` carries him round smoothly, so that no hand changes sides in one frame.
+    func handGoal(_ which: Double) -> Point {
+        let front = (1 + which * turn) / 2, swing = 2 * .pi * stride
         func goal(_ arms: Arms) -> Point {
             switch arms {
             case .rest: Point(which * 33 + 2 * sin(time * 1.1 + which), -92)
             // Both hands up to keep his balance, as new walkers do.
-            case .balance: Point(which * 56, -142 - 9 * sin(swing + which))
-            case .reach: Point(side * (60 + 6 * front) + 3 * sin(swing * 2), -142 + 22 * front + 7 * sin(swing + which * 1.5))
-            case .up: Point(which * 52 + side * 8, -166 + 6 * sin(time * 11 + which))
-            case .wave: which == side ? Point(side * (68 - 6 * abs(sin(time * 9))), -158 + 15 * sin(time * 9)) : Point(which * 34, -96)
-            case .clap: Point(side * 14 + which * (4 + 15 * abs(sin(time * 8))), -112)
-            case .hug: Point(side * (66 - 5 * front), -150 + 16 * front + 2 * sin(time * 3))
+            case .balance: Point(which * 54, -138 - 6 * sin(swing + which))
+            case .reach: Point(turn * (60 + 6 * front), -142 + 22 * front + 4 * sin(swing + which * 1.5))
+            case .up: Point(which * 50 + turn * 8, -164 + 5 * sin(time * 6.5 + which * 0.6))
+            case .wave: lerp(Point(which * 34, -96), Point(which * 58, -160) + turned(Point(0, -10), 0.9 * sin(time * 6.5)), front)
+            case .clap: Point(turn * 14 + which * (11 - 8 * cos(time * 11)), -112)
+            case .hug: Point(turn * (66 - 5 * front), -150 + 16 * front + 2 * sin(time * 3))
             // On somebody's shoulders, with both hands on their hair.
-            case .hold: Point(side * (32 + 11 * front), -129 + 2 * sin(time * 2 + which))
-            case .floor: Point(which * 22 + side * 56, -96)
-            case .pat: which < 0 ? Point(-78, -112 + 13 * max(0, sin(time * 8))) : Point(24, -92)
+            case .hold: Point(turn * (32 + 11 * front), -129 + 2 * sin(time * 2 + which))
+            case .floor: Point(which * 22 + turn * 56, -96)
+            case .pat: which < 0 ? Point(-76, -108 + 9 * sin(time * 8)) : Point(24, -92)
             }
         }
-        var hand = Point.zero, total = 0.0
-        for (arm, weight) in arms { hand += goal(arm) * weight; total += weight }
-        hand /= max(total, 1e-6)
-        // Elbows point down when he reaches out, and away from his sides otherwise.
-        let forward = arms[.reach, default: 0] + arms[.hug, default: 0] + arms[.floor, default: 0] + 0.6 * arms[.hold, default: 0]
-        let limb = reach(from: shoulder, to: hand, 27, 27, bend: -which), other = reach(from: shoulder, to: hand, 27, 27, bend: side)
-        let line = bend(shoulder, lerp(limb.joint, other.joint, clamp(forward / max(total, 1e-6))), limb.end, fullness: 0.6).map(chest)
+        return blended(goal)
+    }
+
+    private func blended(_ value: (Arms) -> Point) -> Point {
+        var sum = Point.zero, total = 0.0
+        for arm in Arms.allCases { let weight = arms[arm, default: 0]; sum += value(arm) * weight; total += weight }
+        return sum / max(total, 1e-6)
+    }
+
+    /// Which way the elbow goes: out from his sides when an arm hangs, and down when it is held up or out.
+    func elbowGoal(_ which: Double) -> Double {
+        blended { arms in
+            switch arms {
+            case .rest, .pat, .clap: Point(-which, 0)
+            case .balance, .up: Point(which, 0)
+            case .wave: Point(lerp(-which, which, (1 + which * turn) / 2), 0)
+            case .reach, .hug, .hold, .floor: Point(turn, 0)
+            }
+        }.x
+    }
+
+    private func handShape(_ which: Double) -> Hand {
+        var shape = Hand.relaxed, total = arms[.rest, default: 0]
+        let shapes: [(Arms, Hand)] = [
+            (.balance, .open), (.reach, .open), (.up, .open), (.wave, .open), (.clap, .flat), (.hug, .flat), (.floor, .flat), (.pat, .flat), (.hold, .grip)]
+        for (arm, hand) in shapes {
+            let weight = arms[arm, default: 0]
+            total += weight
+            if total > 1e-6 { shape = shape.mixed(hand, weight / total) }
+        }
+        return shape
+    }
+
+    /// Shoulder, elbow and hand, before he leans.
+    func armLimb(_ i: Int) -> Joints.Limb {
+        let which = i == 0 ? -1.0 : 1, shoulder = Point(which * 20, -134)
+        let r = reach(from: shoulder, to: hands[i].place, 27, 27, bend: elbows[i])
+        return .init(root: shoulder, middle: r.joint, end: r.end)
+    }
+
+    private func drawArm(_ mesh: inout Mesh, _ which: Double, _ chest: @escaping (Point) -> Point) {
+        let limb = armLimb(which < 0 ? 0 : 1)
+        let line = bend(limb.root, limb.middle, limb.end, fullness: 0.6).map(chest)
         let end = line[14], along = (line[14] - line[12]) / (length(line[14] - line[12]) + 1e-6)
-        mesh.round(ellipse(end + along * 5, 9, 8.5, detail: 14), .fair, line: 0.8)
+        handShape(which).draw(&mesh, at: end + along * 4, way: along, side: which, size: 0.8, .fair)
         let edges = ribbon(line, width: { lerp(24, 19, $0) }), n = line.count
         let cloth = Cloth { u, v in
             let at = v * Double(n - 1), i = min(Int(at), n - 2), t = at - Double(i)
@@ -242,7 +281,7 @@ extension Finn {
 
     private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double) {
         // A quick turn of the head keeps some width, so it never looks like a card.
-        let across = (turn < 0 ? -1.0 : 1) * max(0.72, abs(turn))
+        let across = (turn < 0 ? -1.0 : 1) * max(0.56, abs(turn))
         func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 

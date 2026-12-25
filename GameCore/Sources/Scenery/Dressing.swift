@@ -34,8 +34,6 @@ struct CaveStyle {
     let growth: String
     /// Things that swim to and fro in the water.
     var swimming: [String] = []
-    /// Pictures behind the openings in the wall, far then near.
-    let distance: [(part: String, depth: Float)]
     /// Things that float in the air, one to a few in each cave.
     let flying: String?
 
@@ -76,7 +74,7 @@ struct CaveStyle {
             .init(parts: ["mushroom_shelf"], chance: 0.16, spot: .wall, scale: 0.6...0.85),
         ],
         growth: "cedar",
-        distance: [("far_cave_2", 0.55), ("far_cave_1", 0.72)], flying: "firefly")
+        flying: "firefly")
 
     private static let fireAndIce = CaveStyle(
         set: .fireAndIce,
@@ -100,7 +98,7 @@ struct CaveStyle {
             .init(parts: ["icicles_1", "icicles_2"], chance: 0.65, spot: .ceiling, scale: 0.55...0.85),
         ],
         growth: "ice",
-        distance: [("far_ice_2", 0.55), ("far_ice_1", 0.72)], flying: "snowflake_1")
+        flying: "snowflake_1")
 
     private static let roseCity = CaveStyle(
         set: .roseCity,
@@ -126,7 +124,7 @@ struct CaveStyle {
             .init(parts: ["rug"], chance: 0.20, spot: .ceiling, height: 2, scale: 0.6...0.7),
         ],
         growth: "rose",
-        distance: [("far_rose_2", 0.55), ("far_rose_1", 0.72)], flying: nil)
+        flying: nil)
 
     private static let redEarth = CaveStyle(
         set: .redEarth,
@@ -158,7 +156,7 @@ struct CaveStyle {
             .init(parts: ["red_stalactite_1", "red_stalactite_2"], chance: 0.45, spot: .ceiling, scale: 0.5...0.75),
         ],
         growth: "red",
-        distance: [("far_red_2", 0.55), ("far_red_1", 0.72)], flying: "butterfly_1")
+        flying: "butterfly_1")
 
     private static let edgeOfTheSea = CaveStyle(
         set: .edgeOfTheSea,
@@ -196,7 +194,7 @@ struct CaveStyle {
         ],
         growth: "sea",
         swimming: ["fish_1", "fish_2", "fish_3"],
-        distance: [("far_sea_2", 0.55), ("far_sea_1", 0.72)], flying: nil)
+        flying: nil)
 }
 
 /// Numbers that look random but are the same for a place every time.

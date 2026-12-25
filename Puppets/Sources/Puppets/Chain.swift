@@ -20,8 +20,8 @@ struct Chain {
         self.seed = seed
     }
 
-    private func wanted(_ i: Int, from p: Point, tilt: Double, facing: Double) -> Point {
-        let angle = rest[i] + tilt * (1 - Double(i) / Double(lengths.count) * 0.8)
+    private func wanted(_ i: Int, from p: Point, tilt: Double, facing: Double, lift: Double = 0) -> Point {
+        let angle = rest[i] + lift * (0.4 + 0.6 * Double(i) / Double(lengths.count)) + tilt * (1 - Double(i) / Double(lengths.count) * 0.8)
         return p + Point(cos(angle) * facing, sin(angle)) * lengths[i]
     }
 
@@ -30,7 +30,8 @@ struct Chain {
     ///   - facing: 1 for right, -1 for left, and between while turning round.
     ///   - air: the wind it feels.
     ///   - stretch: lengthens it, for curls that bounce.
-    mutating func step(root: Point, tilt: Double, facing: Double, air: Point, stretch: Double = 1, time: Double, _ dt: Double) {
+    ///   - water: 0 in air and 1 in water, where it floats up and drifts.
+    mutating func step(root: Point, tilt: Double, facing: Double, air: Point, stretch: Double = 1, water: Double = 0, time: Double, _ dt: Double) {
         let n = lengths.count
         guard !points.isEmpty else {
             points = [root]
@@ -47,17 +48,18 @@ struct Chain {
         for i in 1...n {
             let f = Double(i) / Double(n), link = Double(i)
             let gust = sin(time * 1.9 - link * 0.55 + seed) * 0.6 + sin(time * 3.1 - link * 0.8 + seed * 2.3) * 0.4
-            let speed = (points[i] - before[i]) * 0.965
+            let speed = (points[i] - before[i]) * lerp(0.965, 0.93, water)
             let force = Point(
                 air.x * wind + gust * 260 * f * (1 + abs(air.x) / 900),
-                1500 + air.y * wind + gust * 40)
+                1500 * (1 - water) + air.y * wind + gust * 40)
             before[i] = points[i] + carried
             points[i] += carried + speed + force * (dt * dt)
         }
+        let lift = water * (1.15 + 0.3 * sin(time * 1.1 + seed))
         for _ in 0..<5 {
             for i in 0..<n {
                 let hold = lerp(stiffness.root, stiffness.tip, Double(i) / Double(n - 1)) * 0.4
-                let goal = lerp(points[i + 1], wanted(i, from: points[i], tilt: tilt, facing: facing), hold)
+                let goal = lerp(points[i + 1], wanted(i, from: points[i], tilt: tilt, facing: facing, lift: lift), hold)
                 let link = goal - points[i]
                 points[i + 1] = points[i] + link * (lengths[i] * stretch / (length(link) + 1e-6))
             }
