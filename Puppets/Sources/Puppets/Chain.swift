@@ -29,7 +29,8 @@ struct Chain {
     ///   - tilt: how far the part it grows from has turned.
     ///   - facing: 1 for right, -1 for left, and between while turning round.
     ///   - air: the wind it feels.
-    mutating func step(root: Point, tilt: Double, facing: Double, air: Point, time: Double, _ dt: Double) {
+    ///   - stretch: lengthens it, for curls that bounce.
+    mutating func step(root: Point, tilt: Double, facing: Double, air: Point, stretch: Double = 1, time: Double, _ dt: Double) {
         let n = lengths.count
         guard !points.isEmpty else {
             points = [root]
@@ -58,7 +59,7 @@ struct Chain {
                 let hold = lerp(stiffness.root, stiffness.tip, Double(i) / Double(n - 1)) * 0.4
                 let goal = lerp(points[i + 1], wanted(i, from: points[i], tilt: tilt, facing: facing), hold)
                 let link = goal - points[i]
-                points[i + 1] = points[i] + link * (lengths[i] / (length(link) + 1e-6))
+                points[i + 1] = points[i] + link * (lengths[i] * stretch / (length(link) + 1e-6))
             }
         }
     }

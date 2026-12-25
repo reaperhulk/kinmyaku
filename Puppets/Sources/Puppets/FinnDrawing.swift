@@ -2,20 +2,24 @@ import Foundation
 
 private enum FinnArt {
     static let face = Shape("M2,-44C-24,-44 -38,-24 -37,0C-37,14 -33,24 -24,31C-14,39 2,42 14,39C29,37 40,28 41,14C42,4 38,-4 39,-14C39,-32 24,-44 2,-44Z")
-    /// Hair over a high forehead, with a short fringe swept to one side.
-    static let crown = Shape("M39,-15C42,-38 24,-55 0,-54C-30,-54 -49,-33 -46,-2C-45,8 -41,16 -34,16C-36,6 -33,-4 -27,-11C-22,-16 -19,-20 -17,-28C-7,-21 7,-24 13,-32C20,-26 32,-25 39,-15Z")
+    /// Short, soft baby hair, close to the head, with an uneven wisp of fringe and a tousled back.
+    static let crown = Shape(
+        "M38,-20C40,-34 30,-46 16,-48C10,-53 -2,-53 -8,-49C-17,-52 -28,-46 -31,-39C-39,-37 -44,-28 -42,-20C-47,-13 -46,-4 -41,0"
+            + "C-43,7 -39,14 -33,14C-34,6 -33,-2 -28,-9C-25,-14 -22,-19 -21,-25C-16,-24 -11,-26 -8,-30C-3,-26 4,-27 8,-32C13,-28 20,-29 23,-33C29,-31 35,-27 38,-20Z")
     static let shine = [
-        [Point(-6, -50), Point(-22, -42), Point(-33, -26), Point(-38, -6)],
-        [Point(2, -50), Point(-10, -43), Point(-20, -31)],
-        [Point(8, -50), Point(4, -42), Point(-4, -32)],
-        [Point(16, -48), Point(22, -40), Point(30, -30)],
+        [Point(-4, -46), Point(-15, -42), Point(-20, -34), Point(-14, -31)],
+        [Point(-24, -38), Point(-33, -30), Point(-34, -21), Point(-28, -20)],
+        [Point(-34, -16), Point(-40, -9), Point(-37, -2)],
+        [Point(16, -45), Point(8, -43), Point(4, -36)],
+        [Point(24, -43), Point(31, -37), Point(33, -29)],
     ]
-    /// Each curl starts at the head, hangs down, and flicks up at the end.
-    static let curls = [
-        [Point(-36, 6), Point(-48, 14), Point(-56, 12), Point(-57, 3)],
-        [Point(-34, 16), Point(-43, 28), Point(-55, 29), Point(-59, 20)],
-        [Point(-28, 22), Point(-34, 38), Point(-46, 43), Point(-53, 36)],
-        [Point(-18, 28), Point(-22, 42), Point(-32, 48), Point(-40, 45)],
+    /// Loose curls at the back of the head, down to the nape, as one soft cloud behind the ear.
+    static let nape = Shape(
+        "M-30,-24C-42,-26 -51,-20 -50,-11C-56,-7 -57,2 -52,7C-55,14 -51,22 -44,22C-44,30 -36,36 -29,32C-24,36 -17,33 -16,27L-18,0Z")
+    static let napeCurls = [
+        [Point(-40, -14), Point(-47, -9), Point(-45, -2), Point(-39, -3)],
+        [Point(-41, 4), Point(-48, 9), Point(-45, 16), Point(-38, 13)],
+        [Point(-33, 17), Point(-38, 24), Point(-32, 29), Point(-26, 25)],
     ]
     static let mouth = Shape("M6,20C12,23 22,23 28,19C27,28 22,32 17,32C11,32 7,28 6,20Z")
     static let teeth = Shape("M8,21.5C14,24 21,24 26.5,21L25,25C20,27 14,27 10,26Z")
@@ -116,6 +120,36 @@ extension Finn {
         drawArm(&mesh, side, side, swing, chest)
     }
 
+    /// The back half of Finn on somebody's shoulders: his body, and the leg on the far side of their neck.
+    /// `seat` is where he sits and `ankle` is where that foot is held.
+    func drawRidingBehind(_ mesh: inout Mesh, seat: Point, ankle: Point, lean: Double) {
+        drawShirt(&mesh, turn < 0 ? -1 : 1, riding(seat, lean))
+        drawRidingLeg(&mesh, seat: seat, ankle: ankle)
+    }
+
+    /// The front half, over their head: his other leg, his arms and his head.
+    func drawRidingFront(_ mesh: inout Mesh, seat: Point, ankle: Point, lean: Double) {
+        let side = turn < 0 ? -1.0 : 1, chest = riding(seat, lean), swing = 2 * .pi * stride
+        drawRidingLeg(&mesh, seat: seat, ankle: ankle)
+        drawArm(&mesh, -side, side, swing, chest)
+        drawArm(&mesh, side, side, swing, chest)
+        drawHead(&mesh, chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
+    }
+
+    private func riding(_ seat: Point, _ lean: Double) -> (Point) -> Point {
+        { p in seat + turned(p - Self.hips, lean) }
+    }
+
+    private func drawRidingLeg(_ mesh: inout Mesh, seat: Point, ankle: Point) {
+        let side = turn < 0 ? -1.0 : 1, hip = seat + Point(side * 8, 4)
+        let limb = reachLeg(hip, ankle, side: -side)
+        let line = bend(hip, limb.joint, limb.end, fullness: 0.5)
+        let kick = 0.25 + 0.12 * sin(time * 3.1 + ankle.x)
+        drawFoot(&mesh, line[14], angle: side * kick, flip: turn)
+        drawLeg(&mesh, line)
+        drawMoose(&mesh, line[14], angle: side * kick, flip: turn)
+    }
+
     private var plopLaugh: Double { arms[.clap, default: 0] * 0.05 * sin(time * 15) * sit }
 
     private func reachLeg(_ hip: Point, _ ankle: Point, side: Double) -> (joint: Point, end: Point) {
@@ -181,6 +215,8 @@ extension Finn {
             case .wave: which == side ? Point(side * (68 - 6 * abs(sin(time * 9))), -158 + 15 * sin(time * 9)) : Point(which * 34, -96)
             case .clap: Point(side * 14 + which * (4 + 15 * abs(sin(time * 8))), -112)
             case .hug: Point(side * (66 - 5 * front), -150 + 16 * front + 2 * sin(time * 3))
+            // On somebody's shoulders, with both hands on their hair.
+            case .hold: Point(side * (32 + 11 * front), -129 + 2 * sin(time * 2 + which))
             case .floor: Point(which * 22 + side * 56, -96)
             case .pat: which < 0 ? Point(-78, -112 + 13 * max(0, sin(time * 8))) : Point(24, -92)
             }
@@ -189,7 +225,7 @@ extension Finn {
         for (arm, weight) in arms { hand += goal(arm) * weight; total += weight }
         hand /= max(total, 1e-6)
         // Elbows point down when he reaches out, and away from his sides otherwise.
-        let forward = arms[.reach, default: 0] + arms[.hug, default: 0] + arms[.floor, default: 0]
+        let forward = arms[.reach, default: 0] + arms[.hug, default: 0] + arms[.floor, default: 0] + 0.6 * arms[.hold, default: 0]
         let limb = reach(from: shoulder, to: hand, 27, 27, bend: -which), other = reach(from: shoulder, to: hand, 27, 27, bend: side)
         let line = bend(shoulder, lerp(limb.joint, other.joint, clamp(forward / max(total, 1e-6))), limb.end, fullness: 0.6).map(chest)
         let end = line[14], along = (line[14] - line[12]) / (length(line[14] - line[12]) + 1e-6)
@@ -210,13 +246,14 @@ extension Finn {
         func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 
-        func curl(_ i: Int) {
-            let line = FinnArt.curls[i], root = line[0]
-            let turn = curls.value * 0.35 + 0.05 * sin(time * 1.8 + Double(i))
-            let bent = smooth(line.enumerated().map { k, p in root + turned(p - root, turn * Double(k) / 2) }).map(move)
-            mesh.band(ribbon(bent, width: { 13 * (1 - $0 * $0) + 1.5 }), i % 2 == 0 ? .ginger : .ginger2, line: 0.8)
+        // The curls hang from behind the ear and bounce a moment after the head.
+        let root = Point(-28, -14)
+        func curl(_ p: Point) -> Point {
+            let q = p - root, late = clamp(length(q) / 44)
+            return move(root + turned(q, (curls.value * 0.22 + 0.03 * sin(time * 1.8 + p.y * 0.05)) * late))
         }
-        for i in FinnArt.curls.indices { curl(i) }
+        mesh.fill(FinnArt.nape, .ginger, line: 0.75, by: curl)
+        for line in FinnArt.napeCurls { mesh.stroke(smooth(line, detail: 5).map(curl), .ginger2, 0.6) }
         mesh.fill(FinnArt.face, .fair, by: move)
         for x in [-6.0, 30] { mesh.round(ellipse(Point(x, 17), 7.5, 6, detail: 14).map(features), .blush, line: 0) }
 
@@ -246,7 +283,7 @@ extension Finn {
         }
 
         mesh.fill(FinnArt.crown, .ginger, line: 0.75, by: move)
-        for line in FinnArt.shine { mesh.stroke(smooth(line).map(move), .ginger2, 0.8) }
+        for line in FinnArt.shine { mesh.stroke(smooth(line, detail: 5).map(move), .ginger2, 0.6) }
         mesh.round(ellipse(Point(-29, 9), 7.5, 10.5, detail: 14).map(move), .fair, line: 0.8)
         mesh.stroke([Point(-27, 4), Point(-31, 6), Point(-30, 12)].map(move), .skin2, 0.7)
     }

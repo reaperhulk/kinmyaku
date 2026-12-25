@@ -1,6 +1,6 @@
 # Puppets
 
-The miner, Elara and Finn: drawn as shapes and posed by code for the exact moment of each frame. The package needs only `GameCore`. It has no Metal in it, so it builds and runs its tests on Linux too.
+The miner, the companion, Elara and Finn: drawn as shapes and posed by code for the exact moment of each frame. The package needs only `GameCore`. It has no Metal in it, so it builds and runs its tests on Linux too.
 
 ## Use
 
@@ -28,6 +28,10 @@ Make `Elara(sleepingAt:)` for each hidden Elara near the screen, at the middle o
 ### Finn
 
 Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. His bear is part of his mesh.
+
+### The companion
+
+For the scene after the ending. The companion carries Finn on their shoulders, holding his feet. Make `Companion(facing:)` and pass the position to stand at on every frame, with `friend:` set to the miner's position. Move that position to make them walk: the steps follow it, so the feet never slide. A calm pace is up to about 1.5 tiles a second. Both of them wave on `wave()`. This Finn is part of the companion's mesh, so do not draw another. They stand about 1.35 tiles tall together. The `family` scene in PuppetPreview shows it all.
 
 ## Check
 

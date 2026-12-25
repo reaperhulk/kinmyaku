@@ -10,7 +10,7 @@ extension Miner {
             let onBack = lerp(Point(-52, -236), Point(-30, -270), pickOut * 2)
             drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004)
         }
-        drawHair(&mesh, 0..<MinerArt.locksBehind)
+        drawHair(&mesh, MinerArt.locksBehind)
         drawLantern(&mesh)
         let gripping = joints.twoHanded >= 0.3 && pickOut >= 0.5
         if !gripping { drawArm(&mesh, joints.farArm, sleeve: .coat2, skin: .skin2) }
@@ -18,8 +18,9 @@ extension Miner {
         drawLeg(&mesh, joints.farLeg, joints.farFoot, .trousers2, .boot2)
         drawLeg(&mesh, joints.nearLeg, joints.nearFoot, .trousers, .boot)
         drawCoat(&mesh)
+        drawHair(&mesh, MinerArt.lockBeyond)
         drawFace(&mesh)
-        drawHair(&mesh, MinerArt.locksBehind..<MinerArt.locks.count)
+        drawHair(&mesh, MinerArt.locksInFront)
         drawCrown(&mesh)
         drawRider(&mesh)
         if gripping { drawArm(&mesh, joints.farArm, sleeve: .coat2, skin: .skin2) }
@@ -53,23 +54,47 @@ extension Miner {
         mesh.fill(MinerArt.pickCollar, .wood2, line: 0.7, by: move)
     }
 
+    /// The middle of a lock. The chain gives its fall, and the wave is laid over it.
+    private func waved(_ i: Int) -> [Point] {
+        let lock = MinerArt.locks[i], line = smooth(hair[i].points, detail: 4), last = line.count - 1
+        // Stretched hair straightens and gathered hair curls up.
+        let swing = lock.wave * turn * clamp(1 - 4 * curl.value, 0.45, 1.6)
+        return line.indices.map { k in
+            let t = Double(k) / Double(last), along = line[min(k + 1, last)] - line[max(k - 1, 0)]
+            let normal = Point(-along.y, along.x) / (length(along) + 1e-6)
+            let sway = 0.35 * sin(time * 1.4 + lock.phase)
+            return line[k] + normal * (swing * ramp(0, 0.35, t) * sin(2 * .pi * lock.turns * t + lock.phase + sway))
+        }
+    }
+
     private func drawHair(_ mesh: inout Mesh, _ range: Range<Int>) {
         // All the outlines come first, so the locks join into one head of hair with loose ends.
-        let lines = range.map { smooth(hair[$0].points) }
-        let edges = zip(range, lines).map { i, line in
-            ribbon(line, width: { MinerArt.locks[i].width * (0.62 + 0.5 * sin(.pi * pow($0, 0.8))) * (1 - $0 * $0 * $0) + 1.2 })
+        let lines = range.map(waved)
+        let edges = zip(range, lines).map { (i: Int, line: [Point]) -> [Point] in
+            let full = MinerArt.locks[i].width
+            return ribbon(line, width: { (t: Double) -> Double in
+                let belly = 0.66 + 0.44 * sin(.pi * pow(t, 0.8))
+                return full * belly * (1 - pow(t, 4)) + 1.2
+            })
         }
         for edge in edges { mesh.stroke(edge, .key, 1.7, closed: true) }
         for (i, (line, edge)) in zip(range, zip(lines, edges)) {
-            mesh.band(edge, .hair, line: 0)
             let lock = MinerArt.locks[i]
-            for streak in lock.streaks {
+            func strand(_ from: Double, _ to: Double, _ width: Double, _ shift: Double, _ ink: Ink) {
+                let full = width * lock.width, across = shift * lock.width * side
                 let band = ribbon(
-                    line, from: streak.from, to: streak.to,
-                    width: { streak.width * pow(sin(.pi * ($0 * 0.94 + 0.04)), 0.7) },
-                    shift: { streak.shift * lock.width * side * (1 - $0 * 0.8) })
-                mesh.band(band, streak.ink, line: 0)
+                    line, from: from, to: to,
+                    width: { full * pow(sin(.pi * ($0 * 0.94 + 0.04)), 0.7) },
+                    shift: { across * (1 - $0 * $0 * 0.8) })
+                mesh.band(band, ink, line: 0)
             }
+            mesh.band(edge, .violet, line: 0)
+            // Dark roots run down into the purple in points, and each wave catches the light.
+            mesh.band(ribbon(line, to: lock.dark, width: { lock.width * 0.95 * (1 - $0) }), .hair, line: 0)
+            strand(0, min(1, lock.dark + 0.5), 0.10, 0.34, .hair)
+            strand(0.05, 0.92, 0.13, -0.36, .hair)
+            strand(lock.dark * 0.6, 0.97, 0.26, 0.10, .streak)
+            strand(lock.dark * 0.8, 0.86, 0.09, -0.16, .streak2)
         }
     }
 
@@ -180,18 +205,21 @@ extension Miner {
                 ellipse(Point(x, y), rx, ry, detail: 14).map { placeFace(MinerArt.eye + Point($0.x, $0.y * open) * s) }
             }
             mesh.round(eye(-1, 0, 12, 8), .white, line: 0)
-            mesh.round(eye(2, 0, 6.6, 7.6), .hair, line: 0)
+            mesh.round(eye(2, 0, 6.8, 7.8), .boot2, line: 0)
+            mesh.round(eye(2.4, 0, 4, 5), .hair, line: 0)
             mesh.round(eye(4.4, -3, 2.2, 2.6), .white, line: 0)
             mesh.stroke(MinerArt.lid.map { placeFace(Point($0.x, MinerArt.eye.y + ($0.y - MinerArt.eye.y) * open)) }, .key, 1.3)
         }
-        mesh.stroke(MinerArt.brow.map { placeFace($0 + Point(0, 3 * weights.dig)) }, .key, 0.8)
+        mesh.stroke(MinerArt.brow.map { placeFace($0 + Point(0, 3 * weights.dig)) }, .key, 0.85)
 
-        let gasps = act?.kind == .hurt || weights.wall > 0.5 || weights.steam > 0.5 || act?.kind == .cheer
+        let gasps = act?.kind == .hurt || weights.wall > 0.5 || weights.steam > 0.5
         if gasps {
             mesh.fill(MinerArt.open, .lip, line: 0, by: placeFace)
         } else {
             let firm = weights.dig > 0.5 || act?.kind == .wake || lampLit < 0.5
-            mesh.stroke((firm ? MinerArt.firm : MinerArt.smile).map(placeFace), .lip, 1.3)
+            guard !firm else { return mesh.stroke(MinerArt.firm.map(placeFace), .lip, 1.3) }
+            mesh.fill(MinerArt.smile, .lip, line: 0, by: placeFace)
+            mesh.fill(MinerArt.teeth, .white, line: 0, by: placeFace)
         }
     }
 
@@ -199,7 +227,7 @@ extension Miner {
         for (end, width) in zip(bandEnds, [8.0, 7]) {
             mesh.band(ribbon(smooth(end.points), width: { width * lerp(0.5, 1, $0) }), .sash, line: 0.8)
         }
-        mesh.fill(MinerArt.cap, .hair, line: 0, by: placeHead)
+        mesh.fill(MinerArt.cap, .violet, line: 0, by: placeHead)
         for streak in MinerArt.crownStreaks { mesh.band(streak.edges.map(placeHead), streak.ink, line: 0) }
         mesh.stroke(MinerArt.capLine.map(placeHead), .key, 1)
         mesh.stroke(MinerArt.parting.map(placeHead), .key, 0.6)

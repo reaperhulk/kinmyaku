@@ -11,7 +11,7 @@ public struct Finn: Sendable {
     /// The middle of the ground under his feet, in tiles. Pass it to `miner.update` as `friend`.
     public var position: Vec2 { Vec2(x, floor) }
 
-    enum Arms: CaseIterable { case rest, balance, reach, up, wave, clap, hug, floor, pat }
+    enum Arms: CaseIterable { case rest, balance, reach, up, wave, clap, hug, floor, pat, hold }
 
     var time: Double
     var x: Double
@@ -67,6 +67,24 @@ public struct Finn: Sendable {
         footfalls.removeAll(keepingCapacity: true)
         let dt = min(dt, 0.1), count = max(1, Int((dt * 240).rounded()))
         for _ in 0..<count { step(dt / Double(count), miner) }
+    }
+
+    /// Riding on somebody's shoulders. `jolt` is how hard a step of theirs landed since the last call.
+    mutating func ride(_ dt: Double, facing: Double, looking: Point, jolt: Double, waving: Bool, walking: Bool) {
+        time += dt
+        turn = facing
+        bounce.velocity += jolt
+        curls.velocity += 4 * jolt
+        let mood = sin(time * 0.62)
+        let now: Arms = if waving { .up } else if walking { .hold } else if mood > 0.72 { .up } else if mood < -0.86 { .clap } else { .hold }
+        if now == .up, sin(time * 9) > 0.99 { bounce.velocity -= 0.5 }
+        for arm in Arms.allCases { arms[arm, default: 0] += ((arm == now ? 1 : 0) - arms[arm, default: 0]) * share(8, dt) }
+        smile += ((now == .hold ? 0.82 : 1) - smile) * share(5, dt)
+        look += (looking - look) * share(5, dt)
+        blinkIn -= dt
+        if blinkIn < -0.13 { blinkIn = 1.2 + 2.6 * (sin(time * 77.3) + 1) / 2 }
+        bounce.step(dt)
+        curls.step(dt)
     }
 
     private mutating func step(_ dt: Double, _ miner: Vec2) {
