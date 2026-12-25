@@ -63,4 +63,16 @@ struct LampsTests {
         } }
         #expect(checked > 100)
     }
+
+    /// The map looks its numbers up in a table. They have to be the ones that the rules give.
+    @Test func theMapFollowsTheRules() {
+        let world = World(seed: 5), map = GroundMap(world, cuts: FreshCuts(), at: 0, rows: 0...world.height)
+        for y in 0..<world.height {
+            for x in 0..<world.width {
+                let material = world[x, y].material, texel = map.texels[y * map.width + x]
+                let isOpen = material == .air || material == .boulder
+                #expect(texel.x == (isOpen ? 0 : GroundMap.ground(material, x, y) + 1) && texel.y == GroundMap.wall(x, y))
+            }
+        }
+    }
 }
