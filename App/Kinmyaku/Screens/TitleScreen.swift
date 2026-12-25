@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// Every layer comes from Assets/Screens/Title, placed by title.json on a sheet 960 points wide with the
 /// waterline at 480. `Miner` is the figure in the lit cave. It is given a frame 62 points high at a scale of 1,
-/// standing on the bottom edge.
+/// standing on the bottom edge. Half open, one picture still fills both halves: only sea and rock cross the fold.
 struct TitleScreen<Miner: View>: View {
     let layout: ScreenLayout
     let hasGame: Bool
@@ -16,11 +16,10 @@ struct TitleScreen<Miner: View>: View {
     var body: some View {
         let place = TitlePlace(layout)
         ZStack(alignment: .topLeading) {
-            if layout.arrangement != .full { ScreenArt.texture("waves") }
             TimelineView(.animation(minimumInterval: 1 / 60, paused: isStill)) { time in
                 picture(place, isStill ? 0 : time.date.timeIntervalSinceReferenceDate)
             }
-            .frame(width: layout.playArea.width, height: layout.playArea.height, alignment: .topLeading)
+            .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
             .clipped()
             .allowsHitTesting(false)
             buttons(place)
@@ -35,16 +34,18 @@ struct TitleScreen<Miner: View>: View {
         ZStack(alignment: .topLeading) {
             // Below the drawn rock, on a very tall screen, the ink simply goes on.
             Color(red: 0.075, green: 0.145, blue: 0.282)
-            ForEach(place.isSplit ? TitleSheet.shared.caveLast : TitleSheet.shared.layers) { layer in
+            ForEach(place.isCaveApart ? TitleSheet.shared.caveLast : TitleSheet.shared.layers) { layer in
                 if layer.name != "title_cave" || place.showsCave { drawn(layer, place, now) }
             }
             .accessibilityHidden(true)
             if place.showsCave {
-                let height = 62 * place.scale
+                let height = 62 * place.caveScale
+                lantern(place, now)
                 miner.frame(height: height)
-                    .frame(width: 120 * place.scale, height: height, alignment: .bottom)
+                    .frame(width: 120 * place.caveScale, height: height, alignment: .bottom)
                     .position(place.cavePoint(486, 907 - 31))
                     .accessibilityHidden(true)
+                goldDust(place, now)
             }
             Text("Kinmyaku")
                 .font(.carved(place.isLow ? 22 : 30 * min(place.scale, 1.15), .title))
@@ -77,7 +78,12 @@ struct TitleScreen<Miner: View>: View {
                     .offset(x: start + CGFloat(index) * frame.width, y: frame.minY + bob.height)
             }
         case "title_rock":
-            // A wide, low screen shows more than the sheet holds. Mirrored copies meet it without a seam.
+            // A wide or a folded screen shows more than the sheet holds. Mirrored copies meet it without a seam.
+            if place.arrangement == .stacked {
+                image.frame(width: frame.width, height: frame.height)
+                    .scaleEffect(y: -1)
+                    .offset(x: frame.minX, y: frame.maxY - 0.5)
+            }
             ForEach(-1..<2, id: \.self) { index in
                 image.frame(width: frame.width + 0.5, height: frame.height)
                     .scaleEffect(x: index == 0 ? 1 : -1)
@@ -120,6 +126,35 @@ struct TitleScreen<Miner: View>: View {
         }
     }
 
+    /// The light of the lantern in the miner's hand, never quite still.
+    private func lantern(_ place: TitlePlace, _ now: Double) -> some View {
+        let flicker = 0.5 + 0.09 * wave(now, 2.3) + 0.05 * wave(now, 0.71)
+        let radius = 46 * place.caveScale
+        return RadialGradient(colors: [Color(red: 1, green: 0.72, blue: 0.3).opacity(flicker), .clear], center: .center,
+                              startRadius: 0, endRadius: radius)
+            .frame(width: radius * 2, height: radius * 2)
+            .blendMode(.plusLighter)
+            .position(place.cavePoint(501, 873))
+            .accessibilityHidden(true)
+    }
+
+    /// Specks of gold that rise slowly through the cave and fade.
+    private func goldDust(_ place: TitlePlace, _ now: Double) -> some View {
+        Canvas { context, _ in
+            for index in 0..<14 {
+                let seed = Double(index)
+                let age = (now / (9 + seed.truncatingRemainder(dividingBy: 5)) + seed * 0.618).truncatingRemainder(dividingBy: 1)
+                let spot = place.cavePoint(350 + (seed * 73).truncatingRemainder(dividingBy: 260) + 5 * wave(now + seed * 3, 6),
+                                           898 - 105 * age)
+                let radius = (0.9 + 0.5 * wave(now + seed, 1.9)) * place.caveScale
+                context.opacity = sin(age * .pi)
+                context.fill(Path(ellipseIn: CGRect(x: spot.x - radius, y: spot.y - radius, width: radius * 2, height: radius * 2)),
+                             with: .color(ScreenArt.gold))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
     /// A light that crosses the gold once every few seconds.
     private func gleam(_ now: Double, _ timing: [Double]) -> some View {
         GeometryReader { space in
@@ -138,7 +173,6 @@ struct TitleScreen<Miner: View>: View {
 
     private func buttons(_ place: TitlePlace) -> some View {
         let area = layout.controlArea
-        let isHalf = layout.arrangement != .full
         return HStack(spacing: 12) {
             Button(hasGame ? "Continue" : "Begin", action: start)
                 .buttonStyle(InkButtonStyle(kind: .red, size: 21, height: 56, fills: true))
@@ -148,10 +182,10 @@ struct TitleScreen<Miner: View>: View {
                 .frame(width: 56)
                 .accessibilityLabel("Settings")
         }
-        .padding(.bottom, isHalf ? 0 : place.isLow ? 6 : 14)
-        .padding(.trailing, !isHalf && place.isLow ? 10 : 0)
+        .padding(.bottom, place.isLow ? 6 : 14)
+        .padding(.trailing, place.isLow ? 10 : 0)
         // On a low screen the name needs the middle, so the buttons go to the corner, under the thumb.
-        .frame(width: area.width, height: area.height, alignment: isHalf ? .center : place.isLow ? .bottomTrailing : .bottom)
+        .frame(width: area.width, height: area.height, alignment: place.isLow ? .bottomTrailing : .bottom)
         .offset(x: area.minX, y: area.minY)
     }
 }
@@ -159,55 +193,105 @@ struct TitleScreen<Miner: View>: View {
 /// Turns points on the title's sheet into points on the screen.
 private struct TitlePlace {
     let size: CGSize
+    let arrangement: ScreenLayout.Arrangement
     let scale: CGFloat
     let isLow: Bool
     let showsCave: Bool
-    /// On its side there is no room for the cave under the name, so the two stand next to each other.
-    let isSplit: Bool
+    /// The cave is not under the name but beside it, or past the fold.
+    let isCaveApart: Bool
+    let caveScale: CGFloat
     private let centre: CGFloat
     private let line: CGFloat
+    /// The middle of the word, across the screen.
+    private let wordX: CGFloat
+    /// The middle of the cave, which is `caveMiddle` on the sheet.
+    private let cave: CGPoint
+    /// How far the wave and Fuji move aside to leave the fold between them, on the sheet.
+    private let waveShift: CGFloat
+    private let fujiShift: CGFloat
+
+    private static let caveMiddle = CGPoint(x: 480, y: 830)
 
     init(_ layout: ScreenLayout) {
-        size = layout.playArea.size
-        let isTurned = size.width > size.height
-        isLow = size.height < 500
-        line = size.height * (isLow ? 0.34 : 0.36)
-        centre = layout.arrangement == .full ? layout.controlArea.midX : size.width / 2
-        let bottom = layout.arrangement == .full ? layout.controlArea.maxY - 80 : size.height
-        let wanted = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
-        // Rather a little smaller than without the cave and the miner in it, as on an open Duo.
-        let fitting = (bottom - line) / (928 - 480)
-        scale = fitting >= 0.9 ? min(wanted, fitting) : wanted
-        let fitsBelow = line + (905 - 480) * scale <= bottom
-        isSplit = !fitsBelow && isTurned && size.width >= 2 * (Self.aside + 180) * scale
-        showsCave = fitsBelow || isSplit
+        size = layout.size
+        arrangement = layout.arrangement
+        let play = layout.playArea, control = layout.controlArea
+        switch layout.arrangement {
+        case .stacked:
+            // The sea and the name end above the fold. The rock goes on below it, down to the cave.
+            isLow = false
+            line = play.height * 0.4
+            scale = min(max(size.width / 440, 1), play.height / 530)
+            centre = size.width / 2
+            wordX = centre
+            isCaveApart = true
+            showsCave = true
+            caveScale = min(1.15, (control.height - 80) / 250)
+            cave = CGPoint(x: control.midX, y: control.minY + (control.height - 80) / 2)
+            waveShift = 0
+            fujiShift = 0
+        case .sideBySide:
+            // The wave and the name on one side of the fold, Fuji and the cave on the other.
+            isLow = false
+            line = size.height * 0.36
+            scale = min(1, play.width / 440)
+            centre = size.width / 2
+            wordX = play.midX
+            isCaveApart = true
+            showsCave = true
+            caveScale = scale
+            cave = CGPoint(x: control.midX, y: line + 176 * scale)
+            waveShift = (play.midX - centre) / scale + 111
+            fujiShift = (control.midX - centre) / scale - 56
+        case .full:
+            let isTurned = size.width > size.height
+            isLow = size.height < 500
+            line = size.height * (isLow ? 0.34 : 0.36)
+            centre = control.midX
+            let bottom = control.maxY - 80
+            let wanted = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
+            // Rather a little smaller than without the cave and the miner in it, as on an open Duo.
+            let fitting = (bottom - line) / (928 - 480)
+            scale = fitting >= 0.9 ? min(wanted, fitting) : wanted
+            // On its side there is no room for the cave under the name, so the two stand next to each other.
+            let aside = 188 * scale
+            let fitsBelow = line + (905 - 480) * scale <= bottom
+            isCaveApart = !fitsBelow && isTurned && size.width >= 2 * (aside + 180 * scale)
+            showsCave = fitsBelow || isCaveApart
+            caveScale = scale
+            wordX = isCaveApart ? centre - aside : centre
+            cave = CGPoint(x: isCaveApart ? centre + aside : centre, y: line + (isCaveApart ? 150 : 350) * scale)
+            waveShift = 0
+            fujiShift = 0
+        }
     }
 
-    /// How far the name and the cave each move from the middle when they stand next to each other, on the sheet.
-    private static let aside: CGFloat = 188
-    /// How far up the cave moves then, to stand level with the name.
-    private static let caveLift: CGFloat = 200
-
-    func wordPoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint { point(isSplit ? x - Self.aside : x, y) }
+    func wordPoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        CGPoint(x: wordX + (x - 480) * scale, y: line + (y - 480) * scale)
+    }
 
     func cavePoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        isSplit ? point(x + Self.aside, y - Self.caveLift) : point(x, y)
+        CGPoint(x: cave.x + (x - Self.caveMiddle.x) * caveScale, y: cave.y + (y - Self.caveMiddle.y) * caveScale)
     }
 
-    func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+    private func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
         CGPoint(x: centre + (x - 480) * scale, y: line + (y - 480) * scale)
     }
 
     func frame(_ layer: TitleSheet.Layer) -> CGRect {
+        let x = layer.frame[0], y = layer.frame[1]
+        let scale = layer.name == "title_cave" ? caveScale : scale
         var origin = switch layer.name {
-        case "title_word", "title_glow", "title_vein": wordPoint(layer.frame[0], layer.frame[1])
-        case "title_cave": cavePoint(layer.frame[0], layer.frame[1])
-        default: point(layer.frame[0], layer.frame[1])
+        case "title_word", "title_glow", "title_vein": wordPoint(x, y)
+        case "title_cave": cavePoint(x, y)
+        case "title_wave": point(x + waveShift, y)
+        case "title_fuji": point(x + fujiShift, y)
+        default: point(x, y)
         }
         if layer.name == "title_moon" {
             // A low sky would hide the moon above the screen. Held down in view, it moves clear of Fuji's peak.
             let width = layer.frame[2] * scale
-            if origin.y < 26 { origin.x = max(origin.x, min(point(790, 0).x, size.width - width - 18)) }
+            if origin.y < 26 { origin.x = max(origin.x, min(point(790 + fujiShift, 0).x, size.width - width - 18)) }
             origin.y = max(origin.y, 26)
         }
         return CGRect(origin: origin, size: CGSize(width: layer.frame[2] * scale, height: layer.frame[3] * scale))
