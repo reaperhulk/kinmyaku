@@ -144,8 +144,8 @@ final class GameSession {
     }
 
     var isFinaleShown: Bool { scenery.finale != nil }
-    /// The shrine can be mended now, so the Seam should be ready to draw.
-    var isEndingNear: Bool { screen == .village && game.progress.isAvailable(.shrine) }
+    /// The shrine can be mended now, so the Seam should be ready to draw. It has to stay ready through the dark before the ending.
+    var isEndingNear: Bool { isFinalePlaying || screen == .village && game.progress.isAvailable(.shrine) }
     var shownCast: Cast { isFinaleShown ? finaleCast : cast }
 
     /// The player's feet between the last two steps, in tiles.
