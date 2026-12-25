@@ -43,8 +43,9 @@ constant float lightScale = 4;
 fragment float4 lightFragment(float4 position [[position]],
                               constant PrintUniforms &u [[buffer(0)]],
                               constant Lamp *lamps [[buffer(1)]],
-                              texture2d<uint> map [[texture(0)]]) {
-    return lightLevels(u.origin + position.xy * lightScale * u.pixel, u, lamps, map);
+                              texture2d<uint> map [[texture(0)]],
+                              texture2d<float> noise [[texture(2)]]) {
+    return lightLevels(u.origin + position.xy * lightScale * u.pixel, u, lamps, map, noise);
 }
 
 static inline float4 lightAt(float2 pixel, texture2d<float> light) {

@@ -133,7 +133,10 @@ extension PartInstance {
         page = SIMD4(part.rect[0], part.rect[1], part.rect[2], part.rect[3]) / sheet.side
         origin = pose.origin
         pageNumber = UInt32(part.page)
-        if part.flow != nil { flags |= Self.flows }
+        if part.flow != nil {
+            flags |= Self.flows
+            flow = part.flowNumber
+        }
     }
 
     mutating func setBend(_ placement: Placement, _ part: Part, _ time: Float, wind: Float) {

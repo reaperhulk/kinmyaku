@@ -1,12 +1,23 @@
 import GameCore
-import simd
+
+/// File names in Assets/World/Ground. A material's place here is its number in the ground map.
+public enum GroundMaterial {
+    public static let names = [
+        "soil", "clay", "stone", "hard", "wall1", "wall2",
+        "snow", "ice", "basalt", "ember", "icewall", "basaltwall",
+        "sand", "rose", "zellige", "rosewall", "tombwall",
+        "redearth", "opal", "fossil", "baobab", "redwall", "rootwall",
+        "causeway", "limestone", "mossbank", "mosaic", "seawall", "grottowall", "seamrock",
+    ]
+    public static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
+}
 
 /// The mountain as the ground shader sees it: four bytes a tile, for material + 1, wall, damage and freshness.
-struct GroundMap {
-    let width, height: Int
-    private(set) var texels: [SIMD4<UInt8>]
+public struct GroundMap: Sendable {
+    public let width, height: Int
+    public private(set) var texels: [SIMD4<UInt8>]
 
-    init(_ world: World, cuts: FreshCuts, at time: Double) {
+    public init(_ world: World, cuts: FreshCuts, at time: Double) {
         width = world.width
         height = world.height
         texels = []
@@ -27,7 +38,7 @@ struct GroundMap {
     private static let seamTop = Layer.rows * Layer.allCases.count
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
-        if y >= seamTop { return Materials.number("seamrock") }
+        if y >= seamTop { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
         case (.cedarRoots, .soil): "soil"
         case (.cedarRoots, .clay): "clay"
@@ -38,18 +49,16 @@ struct GroundMap {
         case (.roseCity, .soil), (.roseCity, .clay): "sand"
         case (.roseCity, .stone): "rose"
         case (.roseCity, .hardRock): "zellige"
-        // Red Earth and Edge of the Sea borrow materials until their own are drawn.
-        case (.redEarth, .soil), (.redEarth, .clay): "clay"
-        case (.redEarth, .stone): "rose"
-        case (.redEarth, .denseRock): "ember"
-        case (.edgeOfTheSea, .soil), (.edgeOfTheSea, .clay): "sand"
-        case (.edgeOfTheSea, .stone): "stone"
-        case (.edgeOfTheSea, .hardRock): "basalt"
-        case (.edgeOfTheSea, .denseRock): "ice"
-        case (.edgeOfTheSea, .ancientRock): "zellige"
+        case (.redEarth, .soil), (.redEarth, .clay): "redearth"
+        case (.redEarth, .stone): patch(x, y, size: 7) > 0.55 ? "baobab" : "fossil"
+        case (.redEarth, .hardRock): "opal"
+        case (.edgeOfTheSea, .soil), (.edgeOfTheSea, .clay): "mossbank"
+        case (.edgeOfTheSea, .stone): "limestone"
+        case (.edgeOfTheSea, .hardRock): "causeway"
+        case (.edgeOfTheSea, .denseRock): "mosaic"
         default: "hard"
         }
-        return Materials.number(name)
+        return GroundMaterial.number(name)
     }
 
     static func wall(_ x: Int, _ y: Int) -> UInt8 {
@@ -59,11 +68,11 @@ struct GroundMap {
             case .cedarRoots: y < Layer.rows / 2 ? "wall1" : "wall2"
             case .fireAndIce: isFire(x, y) ? "basaltwall" : "icewall"
             case .roseCity: second ? "tombwall" : "rosewall"
-            case .redEarth: "rosewall"
-            case .edgeOfTheSea: second ? "basaltwall" : "wall2"
+            case .redEarth: second ? "rootwall" : "redwall"
+            case .edgeOfTheSea: second ? "grottowall" : "seawall"
             }
         }
-        return Materials.number(name)
+        return GroundMaterial.number(name)
     }
 
     /// Fire and Ice lies in large patches of each.
@@ -87,11 +96,13 @@ struct GroundMap {
 }
 
 /// Remembers which tiles were just dug out, so the foam round them can swell and settle.
-struct FreshCuts {
+public struct FreshCuts: Sendable {
     static let length = 0.9
     private var times: [Cell: Double] = [:]
 
-    mutating func add(_ cell: Cell, at time: Double) {
+    public init() {}
+
+    public mutating func add(_ cell: Cell, at time: Double) {
         times = times.filter { time - $0.value < Self.length }
         times[cell] = time
     }

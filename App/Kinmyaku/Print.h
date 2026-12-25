@@ -82,8 +82,20 @@ static inline float2 handCut(texture2d<float> noise, float2 p) {
 
 // MARK: Lamplight. Drawn small, because only its cut edges need to be sharp and those are made later.
 
-/// Returns light on open space, light on rock, and how violet it is.
-static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map) {
+/// Above one half where the cave wall opens on to farther caves. Openings keep well away from the rock.
+static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
+    if (p.y < 2) return 0;
+    float near = 0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) near += solidity(map, u.mapSize, p + float2(float(x), float(y)) * 0.62);
+    if (near >= 3) return 0;
+    float slow = noise.sample(wrapping, p / float2(27, 21) + 0.83).x - 0.5;
+    float fine = noise.sample(wrapping, p / 6.3).y - 0.5;
+    return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20);
+}
+
+/// Returns light on open space, light on rock, how violet it is, and the openings in the wall.
+static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map,
+                                 texture2d<float> noise) {
     float open = 0, rock = 0, violet = 0, plain = 0;
     for (int i = 0; i < u.lampCount; i++) {
         Lamp lamp = lamps[i];
@@ -100,7 +112,7 @@ static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant L
         open = max(open, lit);
         rock = max(rock, through);
     }
-    return float4(open, rock, saturate((violet - plain) * 60), 1);
+    return float4(open, rock, saturate((violet - plain) * 60), opening(p, u, map, noise));
 }
 
 // MARK: Inks
@@ -139,6 +151,17 @@ static inline float3 printed(float2 p, int index, float level, constant Material
         ink = mix(ink, second, block.z);
     }
     return mix(ink, lineColour(level), line * lineStrength(level));
+}
+
+// MARK: Sprites in lamplight
+
+/// Things standing in the open are tinted by the same steps of light as the wall behind them.
+static inline float3 spriteTint(float level, float amount) {
+    float3 c = cuts(level);
+    float3 tint = mix(float3(.40, .50, .66), float3(.62, .70, .80), c.x);
+    tint = mix(tint, float3(.94, .92, .86), c.y);
+    tint = mix(tint, float3(1.02, .99, .92), c.z);
+    return mix(float3(1, 1, 1), tint, amount);
 }
 
 // MARK: Ground
@@ -254,12 +277,16 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     }
     if (under < 1) {
         float level = light.x; level += wobble * smoothstep(0.0, 0.2, level);
-        int wall = int(tileAt(map, u.mapSize, floor(clamp(p, float2(0, 0), u.mapSize - 1))).y);
+        int wall = int(tileAt(map, u.mapSize, floor(clamp(p + (slow.xy - 0.5) * 3.0 + wobble * 6, float2(0, 0), u.mapSize - 1))).y);
         // Walls sit behind the rock, so they slide a little slower than it does.
         float2 behind = p - (u.camera - u.mapSize * 0.5) * 0.10;
         float beside = saturate((edge + 0.10 + 0.05 * swell) * 60);
         cave = printed(behind, wall, level * mix(1.0, 0.45, beside), materials, textures);
         cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+        // Openings show pale distance. The farther caves are drawn over it as parts.
+        float3 distance = mix(materials[wall].first[2].xyz, paper, 0.25) * spriteTint(light.x, 1);
+        cave = mix(cave * mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10)), distance, saturate((light.w - 0.5) / 0.012 + 0.5));
+        cave = mix(cave, lineColour(level), saturate(1.4 - abs(light.w - 0.492) / 0.012) * 0.85);
     }
     float3 colour = mix(cave, rock, under);
 
@@ -268,17 +295,6 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     colour = mix(colour, mix(float3(.290, .424, .533), float3(.416, .416, .408), under), exp(-1.5 * p.y) * 0.55 * (1 - lit));
     float outline = u.point * (0.55 + 0.55 * swell);
     return mix(colour, lineLit, saturate((outline - abs(edge)) / u.pixel + 0.5) * 0.95);
-}
-
-// MARK: Sprites in lamplight
-
-/// Things standing in the open are tinted by the same steps of light as the wall behind them.
-static inline float3 spriteTint(float level, float amount) {
-    float3 c = cuts(level);
-    float3 tint = mix(float3(.40, .50, .66), float3(.62, .70, .80), c.x);
-    tint = mix(tint, float3(.94, .92, .86), c.y);
-    tint = mix(tint, float3(1.02, .99, .92), c.z);
-    return mix(float3(1, 1, 1), tint, amount);
 }
 
 // MARK: Wear. Fixed to the mountain or the screen, so nothing flickers.

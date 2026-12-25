@@ -62,6 +62,16 @@ public struct Part: Sendable, Decodable {
     public let motion: [Motion]
     public let gust: Bool
     public let repeats: Bool?
+    /// Place of its water among the flows of the sheet.
+    public private(set) var flowNumber: UInt32 = 0
+
+    private enum CodingKeys: String, CodingKey { case page, rect, flow, size, pivot, motion, gust, repeats }
+
+    fileprivate func numbered(_ number: Int) -> Part {
+        var part = self
+        part.flowNumber = UInt32(number)
+        return part
+    }
 
     public var running: Motion.Flow? {
         for case .flow(let flow) in motion { return flow }
@@ -110,27 +120,36 @@ public struct PartSheet: Sendable, Decodable {
     public let flowSize: [Float]
     /// Tile at the middle of the screen when every depth lines up.
     public let home: Float
-    public let parts: [String: Part]
+    public private(set) var parts: [String: Part]
     public let scenes: [String: [Placement]]
+    /// Parts with running water, in the order that `flowNumber` counts them.
+    public private(set) var flows: [Part] = []
+
+    private enum CodingKeys: String, CodingKey { case side, pages, flowSize, home, parts, scenes }
 
     public init(contentsOf url: URL) throws {
         self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        for name in parts.keys.sorted() where parts[name]!.flow != nil {
+            parts[name] = parts[name]!.numbered(flows.count)
+            flows.append(parts[name]!)
+        }
     }
 }
 
 /// The sets of packed parts. Common ones are needed everywhere.
 public enum SceneName: String, Sendable, CaseIterable {
-    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity"
+    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth"
 }
 
 extension SceneName {
-    /// The set that dresses the caves of a layer. Red Earth and Edge of the Sea are still bare.
+    /// The set that dresses the caves of a layer. Edge of the Sea is still bare.
     public init?(_ layer: Layer) {
         switch layer {
         case .cedarRoots: self = .cedarRoots
         case .fireAndIce: self = .fireAndIce
         case .roseCity: self = .roseCity
-        case .redEarth, .edgeOfTheSea: return nil
+        case .redEarth: self = .redEarth
+        case .edgeOfTheSea: return nil
         }
     }
 }

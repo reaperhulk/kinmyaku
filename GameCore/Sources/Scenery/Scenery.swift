@@ -261,7 +261,7 @@ public struct Scenery: Sendable {
     private func addFlying(_ style: CaveStyle, _ room: Dressing.Room, _ world: World, _ view: View, _ t: Float,
                            to list: inout [PartInstance]) {
         guard let name = style.flying else { return }
-        let falls = name.hasPrefix("snow")
+        let falls = name.hasPrefix("snow"), flutters = name.hasPrefix("butterfly")
         for cell in room.air {
             let home = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
             guard view.shows(home, within: 2) else { continue }
@@ -270,7 +270,11 @@ public struct Scenery: Sendable {
             if falls { place.y = home.y - 0.5 + (t * 0.25 + phase).truncatingRemainder(dividingBy: 2) }
             guard !world.isSolid(Int(place.x.rounded(.down)), Int(place.y.rounded(.down))),
                   let part = room.sheet.parts[falls ? "snowflake_\(1 + Int(phase) % 3)" : name] else { continue }
-            list.append(PartInstance(part, room.sheet, at: place, scale: falls ? 0.3 : 0.8, angle: falls ? t * 0.5 + phase : 0))
+            var instance = PartInstance(part, room.sheet, at: place, scale: falls ? 0.3 : flutters ? 0.65 : 0.8,
+                                        angle: falls ? t * 0.5 + phase : 0)
+            // Wings open and close.
+            if flutters { instance.axes.x *= 0.55 + 0.45 * sin(t * 13 + phase) }
+            list.append(instance)
         }
     }
 

@@ -31,12 +31,14 @@ public struct Stage: Sendable {
     public init(_ sheet: PartSheet, _ placements: [Placement], groups: [Int] = [], offset: SIMD2<Float> = .zero) {
         self.sheet = sheet
         self.offset = offset
-        var tags: [String: Int] = [:]
+        // A tail is behind the animal it belongs to, so a parent may come later in the list.
+        let known = placements.filter { sheet.parts[$0.part] != nil }
+        let tags = Dictionary(known.enumerated().compactMap { index, placement in placement.tag.map { ($0, index) } },
+                              uniquingKeysWith: { first, _ in first })
         for (index, placement) in placements.enumerated() {
             var placement = placement
             guard let part = sheet.parts[placement.part] else { continue }
             if placement.depth == 1 { placement.x += offset.x; placement.y += offset.y }
-            if let tag = placement.tag { tags[tag] = items.count }
             let size = (part.size * part.size).sum().squareRoot()
             items.append(Item(placement: placement, part: part, parent: placement.parent.flatMap { tags[$0] },
                               radius: size * placement.scale * 1.15 + 0.35, group: groups.isEmpty ? 0 : groups[index]))

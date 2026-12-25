@@ -1,26 +1,28 @@
+import Foundation
 import GameCore
-import simd
 
 /// Must match `Lamp` in Print.h.
-struct Lamp {
-    var position: SIMD2<Float>
-    var radius: Float
-    var strength: Float
-    var violet: Float = 0
-    var spare: Float = 0
+public struct Lamp: Sendable {
+    public var position: SIMD2<Float>
+    public var radius: Float
+    public var strength: Float
+    public var violet: Float = 0
+    public var spare: Float = 0
 }
 
 /// The light carried by the player, which swings behind them, and the glow of things nearby.
-struct Lamps {
-    static let most = 12
+public struct Lamps: Sendable {
+    public static let most = 12
     /// Where the lantern hangs, measured from the feet and ahead of them.
-    static let hand = SIMD2<Float>(0.32, -0.38)
+    public static let hand = SIMD2<Float>(0.32, -0.38)
 
     private var carried: SIMD2<Float>?
     private var speed = SIMD2<Float>()
 
     /// Moves the lantern on by one drawn frame. It is a weight on a spring, so it lags and sways.
-    mutating func update(feet: SIMD2<Float>, facing: Float, elapsed: Float) {
+    public init() {}
+
+    public mutating func update(feet: SIMD2<Float>, facing: Float, elapsed: Float) {
         let rest = feet + SIMD2(Self.hand.x * facing, Self.hand.y)
         guard var place = carried, distance(place, rest) < 2 else {
             carried = rest
@@ -36,7 +38,8 @@ struct Lamps {
         carried = place
     }
 
-    func list(for game: Game, feet: SIMD2<Float>, time: Double, reach: SIMD2<Float>) -> [Lamp] {
+    /// The player's own lamp, then the nearest of the other lights.
+    public func list(for game: Game, feet: SIMD2<Float>, time: Double, reach: SIMD2<Float>, glows others: [Scenery.Glow] = []) -> [Lamp] {
         let t = Float(time.truncatingRemainder(dividingBy: 3600))
         let sway = SIMD2(sin(t * 1.7) * 0.035, sin(t * 2.3 + 1) * 0.015)
         let flicker = 1 + 0.02 * sin(t * 7.1) * sin(t * 4.3 + 2)
@@ -44,7 +47,10 @@ struct Lamps {
                           radius: Float(game.lampRadius) * 1.2, strength: flicker)]
 
         // Crystals glow a little by themselves, slowly breathing.
-        var glows: [(distance: Float, lamp: Lamp)] = []
+        var glows: [(distance: Float, lamp: Lamp)] = others.map { glow in
+            let sway = SIMD2(sin(t * 1.4 + glow.place.x * 3) * 0.03, 0)
+            return (distance(glow.place, feet) - glow.radius, Lamp(position: glow.place + sway, radius: glow.radius, strength: glow.strength))
+        }
         let columns = Int(feet.x - reach.x) - 1 ... Int(feet.x + reach.x) + 1
         let rows = max(0, Int(feet.y - reach.y) - 1) ... max(0, Int(feet.y + reach.y) + 1)
         for y in rows {
@@ -59,3 +65,5 @@ struct Lamps {
         return lamps
     }
 }
+
+func distance(_ a: SIMD2<Float>, _ b: SIMD2<Float>) -> Float { ((a - b) * (a - b)).sum().squareRoot() }

@@ -38,7 +38,8 @@ struct CaveStyle {
         case .cedarRoots: cedarRoots
         case .fireAndIce: fireAndIce
         case .roseCity: roseCity
-        case .redEarth, .edgeOfTheSea: nil
+        case .redEarth: redEarth
+        case .edgeOfTheSea: nil
         }
     }
 
@@ -103,6 +104,9 @@ struct CaveStyle {
             .init(parts: ["sphinx"], chance: 0.10, width: 3, height: 2, scale: 0.8...0.9, most: 2),
             .init(parts: [], chance: 0.10, width: 2, height: 2, most: 3, family: "camel"),
             .init(parts: [], chance: 0.10, most: 4, family: "fen"),
+            .init(parts: [], chance: 0.12, width: 2, height: 3, most: 3, family: "palm"),
+            .init(parts: [], chance: 0.10, height: 2, most: 4, family: "palm_small"),
+            .init(parts: [], chance: 0.06, height: 2, most: 5, family: "torch", light: Light(down: -0.8, radius: 3.2, strength: 0.7)),
             .init(parts: ["tile_arch"], chance: 0.08, width: 3, height: 3, scale: 0.9...1, most: 3),
             .init(parts: ["obelisk", "mummy_case", "column"], chance: 0.08, height: 2, scale: 0.7...0.9),
             .init(parts: ["cat_statue"], chance: 0.06, height: 2, scale: 0.75...0.85, most: 4),
@@ -117,6 +121,38 @@ struct CaveStyle {
         ],
         floorGrowth: ["sand_pile_1"], ceilingGrowth: [],
         distance: [("far_rose_2", 0.55), ("far_rose_1", 0.72)], flying: nil)
+
+    private static let redEarth = CaveStyle(
+        set: .redEarth,
+        choices: [
+            .init(parts: [], chance: 0.14, width: 3, height: 4, most: 3, family: "baobab"),
+            .init(parts: [], chance: 0.12, width: 3, height: 3, most: 3, family: "acacia"),
+            .init(parts: [], chance: 0.12, width: 2, height: 4, most: 2, family: "giraffe"),
+            .init(parts: [], chance: 0.10, width: 2, height: 3, most: 2, family: "windpump"),
+            .init(parts: ["dugout"], chance: 0.10, width: 3, height: 2, scale: 0.85...0.9, most: 2,
+                  light: Light(down: -0.5, radius: 3, strength: 0.5)),
+            .init(parts: [], chance: 0.10, width: 3, height: 2, most: 3, family: "ele"),
+            .init(parts: [], chance: 0.10, height: 2, most: 3, family: "calf"),
+            .init(parts: [], chance: 0.10, width: 2, height: 2, most: 4, family: "roo"),
+            .init(parts: [], chance: 0.10, most: 5, family: "mk0"),
+            .init(parts: [], chance: 0.08, most: 4, family: "mk2"),
+            .init(parts: [], chance: 0.08, height: 2, most: 4, family: "lem"),
+            .init(parts: [], chance: 0.06, width: 2, most: 3, family: "chameleon"),
+            .init(parts: ["baobab_root_arch", "dugout_canoe"], chance: 0.08, width: 3, scale: 0.7...0.8, most: 4),
+            .init(parts: ["termite_mound_1", "road_sign", "red_stalagmite"], chance: 0.10, height: 2, scale: 0.6...0.8),
+            .init(parts: ["opal_big"], chance: 0.06, width: 2, scale: 0.6...0.75, most: 5,
+                  light: Light(down: -0.4, radius: 2, strength: 0.34)),
+            .init(parts: ["echidna", "drum", "egg_nest", "red_boulder"], chance: 0.08, scale: 0.55...0.7),
+            .init(parts: ["papyrus_1", "papyrus_2"], chance: 0.08, height: 2, scale: 0.6...0.8),
+            .init(parts: ["dry_grass_1", "dry_grass_2", "dry_grass_3"], chance: 0.5, scale: 0.6...0.95, front: true),
+            .init(parts: ["miner_lamp"], chance: 0.10, spot: .ceiling, height: 2, scale: 0.85...1, most: 8,
+                  light: Light(down: 0.5, radius: 4.6, strength: 0.9)),
+            .init(parts: ["baobab_root_1", "baobab_root_2"], chance: 0.16, spot: .ceiling, height: 3, scale: 0.7...0.9),
+            .init(parts: ["weaver_nest"], chance: 0.10, spot: .ceiling, height: 2, scale: 0.6...0.8),
+            .init(parts: ["red_stalactite_1", "red_stalactite_2"], chance: 0.3, spot: .ceiling, scale: 0.5...0.75),
+        ],
+        floorGrowth: ["dry_grass_1", "dry_grass_2", "dry_grass_3"], ceilingGrowth: ["red_stalactite_1"],
+        distance: [("far_red_2", 0.55), ("far_red_1", 0.72)], flying: "butterfly_1")
 }
 
 /// Numbers that look random but are the same for a place every time.
@@ -132,8 +168,8 @@ public struct Dressing: Sendable {
     struct Decor: Sendable {
         var placement: Placement
         let part: Part
-        /// Parts that ride on this one.
-        var riders: [Placement] = []
+        /// For a family, all of its parts from back to front, with this one among them.
+        var family: [Placement] = []
         /// It goes when any of these tiles is dug, or filled by a boulder.
         let stands: [Cell], open: Cell
         let front: Bool
@@ -193,6 +229,8 @@ public struct Dressing: Sendable {
                 }
                 guard stands.allSatisfy({ isFirm($0.x, $0.y) }) else { continue }
 
+                // Writing has to stay readable.
+                if choice.parts.contains(where: { $0 == "sled" || $0 == "road_sign" }) { flip = false }
                 let roll = scatter(x, y, index + 80)
                 let middle = Float(x) + Float(choice.width) / 2
                 let slide = choice.width == 1 ? (scatter(x, y, index + 120) - 0.5) * 0.4 : 0
@@ -202,14 +240,13 @@ public struct Dressing: Sendable {
                 case .wall: SIMD2(flip ? Float(x + 1) + 0.04 : Float(x) - 0.04, Float(y) + 0.5)
                 }
                 var placement: Placement
-                var riders: [Placement] = []
-                if let tag = choice.family, let family = sheet.family(tag) {
-                    (placement, riders) = family
-                    let move = spot - SIMD2(placement.x, placement.y)
-                    riders = riders.map { var rider = $0; rider.x += move.x; rider.y += move.y; return rider }
+                var family: [Placement] = []
+                if let tag = choice.family, let (head, members) = sheet.family(tag) {
+                    let move = spot - SIMD2(head.x, head.y)
+                    family = members.map { var member = $0; member.x += move.x; member.y += move.y; return member }
+                    placement = head
                     placement.x = spot.x
                     placement.y = spot.y
-                    placement.phase = roll
                 } else {
                     guard !choice.parts.isEmpty else { continue }
                     let name = choice.parts[Int(roll * Float(choice.parts.count))]
@@ -221,7 +258,7 @@ public struct Dressing: Sendable {
                 // Moss and roots leave room for other things. Anything larger keeps its place to itself.
                 if !choice.front, choice.spot != .wall { taken.formUnion(cells) }
                 room.decor.append(Decor(
-                    placement: placement, part: part, riders: riders, stands: stands, open: Cell(x, y), front: choice.front,
+                    placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front,
                     light: choice.light.map { ($0.down * placement.scale, $0.radius, $0.strength) }))
                 if choice.spot != .wall { break }
             }
@@ -229,11 +266,17 @@ public struct Dressing: Sendable {
         func stage(front: Bool) -> Stage {
             var (placements, groups): ([Placement], [Int]) = ([], [])
             for (index, decor) in room.decor.enumerated() where decor.front == front {
-                var head = decor.placement
-                if !decor.riders.isEmpty { head.tag = "\(index)" }
-                placements.append(head)
-                placements += decor.riders.map { var rider = $0; rider.parent = "\(index)"; return rider }
-                groups += Array(repeating: index, count: decor.riders.count + 1)
+                if decor.family.isEmpty {
+                    placements.append(decor.placement)
+                } else {
+                    // The same family can stand in many places, so each one needs a tag of its own.
+                    placements += decor.family.map { member in
+                        var member = member
+                        if member.tag != nil { member.tag = "\(index)" } else { member.parent = "\(index)" }
+                        return member
+                    }
+                }
+                groups += Array(repeating: index, count: placements.count - groups.count)
             }
             return Stage(sheet, placements, groups: groups)
         }
@@ -273,10 +316,12 @@ public struct Dressing: Sendable {
 }
 
 extension PartSheet {
-    /// A tagged part of an example room and everything that rides on it.
-    func family(_ tag: String) -> (Placement, [Placement])? {
+    /// A tagged part of an example room, and the whole family of parts that ride on it from back to front.
+    func family(_ tag: String) -> (head: Placement, members: [Placement])? {
         for list in scenes.values {
-            if let head = list.first(where: { $0.tag == tag }) { return (head, list.filter { $0.parent == tag }) }
+            if let head = list.first(where: { $0.tag == tag }) {
+                return (head, list.filter { $0.tag == tag || $0.parent == tag })
+            }
         }
         return nil
     }
