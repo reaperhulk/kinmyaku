@@ -70,7 +70,7 @@ extension Repair {
         case .boathouse: (Placement(56, -196, 86), nil)
         case .pagoda: (Placement(62, -190, 0), nil)
         case .festivalHall: (Placement(66, -240, -14), Placement(72, -244, -14))
-        case .shrine: (Placement(46, -232, 68), nil)
+        case .shrine: (Placement(46, -254, 68), nil)
         }
     }
 
