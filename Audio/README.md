@@ -25,16 +25,16 @@ In `AVAudioEngine`, copy those frames into an `AVAudioPCMBuffer` and schedule it
 
 ## Layering the music
 
-The six music loops have the same length, tempo (64 beats a minute) and chords, so any mix of them stays in time and in key. Start all six players at the same `AVAudioTime`, keep them running, and only change their volumes.
+The seven music loops have the same length, tempo (64 beats a minute) and chords, so any mix of them stays in time and in key. Start all seven players at the same `AVAudioTime`, keep them running, and only change their volumes.
 
 | Where | Village | Its layer |
 | --- | --- | --- |
 | Village | 1.0 | 0 |
 | Inside a layer | 0 to 0.5 | 1.0 |
 
-Fades of 2 to 4 seconds suit the tempo. All six are at -20 LUFS.
+Fades of 2 to 4 seconds suit the tempo. All seven are at -20 LUFS. `music_seam` is for the hall of gold and counts as a layer.
 
-The Seam has no music of its own yet. Its quiet ambient loop can play alone there.
+In the hall, start `reached_seam` first and bring `music_seam` in under it over about 4 seconds.
 
 ## Ambience
 
@@ -89,6 +89,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_layer3_rose_city | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_layer4_red_earth | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_layer5_edge_of_the_sea | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_seam | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | ambient_village | 76.000 | 3648000 | stereo | 48000 | 3600000 |
 | ambient_layer1_cedar_roots | 69.000 | 3312000 | stereo | 48000 | 3264000 |
 | ambient_layer2_fire_and_ice | 81.000 | 3888000 | stereo | 48000 | 3840000 |

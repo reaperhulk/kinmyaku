@@ -72,6 +72,18 @@
   "peak": -5.5
  },
  {
+  "name": "music_seam",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -5.1
+ },
+ {
   "name": "ambient_village",
   "channels": 2,
   "frames": 3648000,
