@@ -1,3 +1,4 @@
+import Accelerate
 import CoreGraphics
 import Foundation
 import GameCore
@@ -57,7 +58,10 @@ struct Materials {
 
         let images = Self.names.map { Pixels(ground.appending(path: "\($0).png")) }
         textures = Self.texture(images, device)
-        noise = Self.texture([Pixels(world.appending(path: "noise.png"))], device)
+        // The grain is a file of its own because iOS multiplies colours by alpha when it opens a PNG.
+        var smooth = Pixels(world.appending(path: "noise.png"))
+        smooth.setAlpha(from: Pixels(world.appending(path: "grain.png")))
+        noise = Self.texture([smooth], device)
 
         let buffer = queue.makeCommandBuffer()!
         let blit = buffer.makeBlitCommandEncoder()!
@@ -93,7 +97,7 @@ struct Materials {
     }
 }
 
-/// The exact numbers in a PNG. Drawing it into a context would change them, and these are masks, not pictures.
+/// The exact numbers in a PNG without alpha. Drawing it into a context would change them, and these are masks, not pictures.
 private struct Pixels {
     let width, height: Int
     var bytes: [UInt8]
@@ -103,14 +107,36 @@ private struct Pixels {
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
               image.bitsPerComponent == 8, let data = image.dataProvider?.data as Data?
         else { fatalError("Cannot read \(url.lastPathComponent)") }
-        let parts = image.bitsPerPixel / 8, row = image.bytesPerRow
-        precondition(parts == 3 || parts == 4)
+        // iOS pads the three colours to four bytes; macOS doesn't.
+        let padded = image.bitsPerPixel == 32
+        precondition(image.alphaInfo == (padded ? .noneSkipLast : .none), "\(url.lastPathComponent) has alpha")
         width = image.width
         height = image.height
         bytes = [UInt8](repeating: 255, count: width * height * 4)
-        for y in 0..<height {
-            for x in 0..<width {
-                for part in 0..<parts { bytes[(y * width + x) * 4 + part] = data[y * row + x * parts + part] }
+        let (columns, rows, stride) = (width, height, image.bytesPerRow)
+        // Calls for whole rows: a loop over the pixels takes many seconds in a debug build.
+        data.withUnsafeBytes { from in
+            bytes.withUnsafeMutableBytes { to in
+                var source = vImage_Buffer(data: UnsafeMutableRawPointer(mutating: from.baseAddress!),
+                                           height: vImagePixelCount(rows), width: vImagePixelCount(columns), rowBytes: stride)
+                var target = vImage_Buffer(data: to.baseAddress!, height: vImagePixelCount(rows),
+                                           width: vImagePixelCount(columns), rowBytes: columns * 4)
+                let flags = vImage_Flags(kvImageNoFlags)
+                let error = padded
+                    ? vImageCopyBuffer(&source, &target, 4, flags)
+                    : vImageConvert_RGB888toRGBA8888(&source, nil, 255, &target, false, flags)
+                precondition(error == kvImageNoError)
+            }
+        }
+    }
+
+    /// Takes the alpha of every pixel from the red of a grey picture of the same size.
+    mutating func setAlpha(from grey: Pixels) {
+        precondition(grey.width == width && grey.height == height)
+        bytes.withUnsafeMutableBufferPointer { to in
+            grey.bytes.withUnsafeBufferPointer { from in
+                var i = 0
+                while i < to.count { to[i + 3] = from[i]; i += 4 }
             }
         }
     }
