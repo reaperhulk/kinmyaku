@@ -19,7 +19,9 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         for row in samples {
             let placement = placements[Int(row[0])]
             let family = placements.filter { $0.tag != nil && $0.tag == placement.parent } + [placement]
-            let bendsAndSways = placement.part.hasPrefix("carp") || placement.part == "paper_streamer"
+            let motion = family.compactMap { village.parts[$0.part]?.motion }.joined()
+            let bendsAndSways = motion.contains { if case .bend = $0 { true } else { false } }
+                && motion.contains { if case .sway = $0 { true } else if case .squash = $0 { true } else { false } }
             var list: [PartInstance] = []
             Stage(village, family).add(to: &list, view, time: row[1], breeze: nil)
             let gap = try #require(list.last).place(SIMD2(row[4], row[5])) - SIMD2(row[2], row[3])
