@@ -117,8 +117,9 @@ public struct World: Codable, Sendable {
         carveCaves(above: depth, &random)
         placeVeins(above: depth, &random)
         carveLandings()
-        topUpGold(&random)
+        topUpOre(&random)
         placeBoulders(above: depth, &random)
+        for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
         hideFinds(&random)
         placeVents(&random)
     }
@@ -126,17 +127,26 @@ public struct World: Codable, Sendable {
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
     static let minimumGold = [45, 62, 75, 90, 100]
 
-    private mutating func topUpGold(_ random: inout SplitMix64) {
+    /// Coins of ore each layer holds at the least: all together a third more than every tool costs.
+    static let minimumWorth = [1300, 2900, 5000, 11000, 24000]
+
+    private mutating func topUpOre(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
             let rows = (layer.rawValue * Layer.rows + 4)..<((layer.rawValue + 1) * Layer.rows)
-            var found = 0
-            for y in rows { for x in 0..<width where self[x, y].ore == .gold { found += 1 } }
-            while found < Self.minimumGold[layer.rawValue] {
+            var (gold, worth) = (0, 0)
+            for y in rows { for x in 0..<width {
+                guard let ore = self[x, y].ore else { continue }
+                if ore == .gold { gold += 1 }
+                worth += ore.value
+            } }
+            while gold < Self.minimumGold[layer.rawValue] || worth < Self.minimumWorth[layer.rawValue] {
                 let x = Int(random.unit() * Double(width))
                 let y = rows.lowerBound + Int(random.unit() * Double(rows.count))
                 guard self[x, y].material.toughness != nil, self[x, y].ore == nil else { continue }
-                self[x, y].ore = .gold
-                found += 1
+                let ore = gold < Self.minimumGold[layer.rawValue] ? .gold : Self.pickOre(layer: layer, roll: random.unit())
+                self[x, y].ore = ore
+                if ore == .gold { gold += 1 }
+                worth += ore.value
             }
         }
     }
@@ -184,11 +194,11 @@ public struct World: Codable, Sendable {
 
     private mutating func placeVeins(above depth: Int, _ random: inout SplitMix64) {
         for y in stride(from: 3, to: depth - 2, by: 3) {
-            for _ in 0..<2 {
+            for _ in 0..<4 {
                 let ore = Self.pickOre(layer: Layer.at(depth: y), roll: random.unit())
                 var x = Int(random.unit() * Double(width))
                 var row = y
-                for _ in 0..<(2 + Int(random.unit() * 3)) {
+                for _ in 0..<(3 + Int(random.unit() * 3)) {
                     if self[x, row].material.toughness != nil { self[x, row].ore = ore }
                     if random.unit() < 0.6 { x += random.unit() < 0.5 ? -1 : 1 } else { row += 1 }
                 }

@@ -338,6 +338,7 @@ public struct Game: Codable, Sendable {
                 progress.pack[ore, default: 0] += twins ? 2 : 1
                 events.append(.collected(ore))
             } else {
+                returnToMountain(ore, near: cell)
                 events.append(.packFull(cell))
             }
         }
@@ -413,9 +414,40 @@ public struct Game: Codable, Sendable {
         events.append(.hurt)
         guard player.health <= 0 else { return }
         events.append(.fainted)
-        progress.dropOre()
+        wakeInVillage()
+    }
+
+    private mutating func wakeInVillage() {
+        let feet = player.position
+        let cell = Cell(Int(feet.x.rounded(.down)), Int((feet.y - Player.height / 2).rounded(.down)))
+        for ore in progress.dropOre() { returnToMountain(ore, near: cell) }
         player.position = villageSpot
         player.velocity = .zero
+        player.wall = 0
         rest()
+    }
+
+    /// Dropped ore settles into the nearest rock, so the mountain never runs short and nothing is lost for good.
+    private mutating func returnToMountain(_ ore: Ore, near cell: Cell) {
+        for reach in 2..<max(world.width, world.height) {
+            for dy in -reach...reach {
+                let edge = abs(dy) == reach
+                for dx in stride(from: -reach, through: reach, by: edge ? 1 : reach * 2) {
+                    let (x, y) = (cell.x + dx, cell.y + dy)
+                    let tile = world[x, y]
+                    guard y > 0, tile.ore == nil, tile.material.toughness != nil,
+                          tile.material.requiredPickaxe <= progress.level(.pickaxe) else { continue }
+                    world[x, y].ore = ore
+                    return
+                }
+            }
+        }
+        // There is no rock left to hold it.
+        progress.coins += progress.value(of: ore)
+    }
+
+    /// The way home from anywhere, even a spot with no way out. It costs the same as fainting.
+    public mutating func giveUp() {
+        if !isAtSurface { wakeInVillage() }
     }
 }

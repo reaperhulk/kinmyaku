@@ -4,10 +4,10 @@ public enum Tool: String, Codable, Sendable, CaseIterable, Hashable {
     /// Price of each level after the first: about two good trips each in the layer it is meant for.
     public var prices: [Int] {
         switch self {
-        case .pickaxe: [40, 220, 800, 2400, 6000]
-        case .lamp: [30, 180, 650, 2000, 5000]
-        case .pack: [35, 200, 700, 2200, 5500]
-        case .boots: [60, 240, 850, 2500, 6200]
+        case .pickaxe: [40, 220, 800, 2400, 4800]
+        case .lamp: [30, 180, 650, 2000, 4000]
+        case .pack: [35, 200, 700, 2200, 4400]
+        case .boots: [60, 240, 850, 2500, 5000]
         }
     }
 }
@@ -143,9 +143,14 @@ public struct Progress: Codable, Sendable, Equatable {
     }
 
     /// Running out of health costs half the sellable ore, rounded up. Gold is always kept.
-    mutating func dropOre() {
-        if wears(.ireland) || repairs.contains(.festivalHall) { return }
-        for (ore, count) in pack where ore != .gold { pack[ore] = count / 2 }
-        pack = pack.filter { $0.value > 0 }
+    mutating func dropOre() -> [Ore] {
+        if wears(.ireland) || repairs.contains(.festivalHall) { return [] }
+        var dropped: [Ore] = []
+        for ore in Ore.allCases where ore != .gold {
+            guard let count = pack[ore] else { continue }
+            pack[ore] = count > 1 ? count / 2 : nil
+            dropped += Array(repeating: ore, count: count - count / 2)
+        }
+        return dropped
     }
 }
