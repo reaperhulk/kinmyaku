@@ -1,8 +1,8 @@
-"""The village theme and the five layer loops.
+"""The village theme, the five layer loops and the hall of gold.
 
-All six share one tempo, one length and one chord plan, so any of them can play at the same time.
+All seven share one tempo, one length and one chord plan, so any of them can play at the same time.
 The village uses the miyako-bushi scale on D (D Eb G A Bb, with C in passing). Those notes are also
-in the D Hijaz scale of the Rose City loop, which is why the two can overlap without clashing. The two deepest layers use G minor, which holds
+in the D Hijaz scale of the Rose City loop, which is why the two can overlap without clashing. Red Earth and Edge of the Sea use G minor, which holds
 the same notes and adds F.
 """
 import numpy as np
@@ -301,6 +301,54 @@ def edge_of_the_sea():
     return p, s.room("sea cave", 4.2, 4000, 0.035)
 
 
+def seam():
+    """The Seam: the village tune, slowed and spread through a vast hall, with a voice from every layer on the way down."""
+    p = Part("seam")
+    p.pads(0.036, send=0.7, notes=slice(0, 4), rolloff=2.1, attack=3.0, release=3.4)
+    third = 1 / 3
+    for i, (root, chord) in enumerate(CHORDS):
+        at, high = i * 8, 8 <= i < 12
+        bass = root if root > 40 else root + 12
+        p.at(at - 0.4, s.pad(bass, held(8) + 2, seed=f"deep{i}", rolloff=1.5, partials=6), 0.11, send=0.2, loose=0)
+        p.at(at, s.koto(bass, 6, 0.6, seed="bass"), 0.32, 0, 0.35)
+        p.at(at, s.drum(50, 0.7 if high else 0.45, 2.4, 0.08, 0.22, 1.8, seed="hall"), 0.32, 0, 0.6)
+        # Light running along the gold: up in one chord, back down in the next.
+        run = [chord[1], chord[2], chord[3], chord[1] + 12, chord[2] + 12, chord[3] + 12]
+        for k, note in enumerate(run if i % 2 == 0 else run[::-1]):
+            p.at(at + 4 + k * third, s.glass(note + 12, 0.35 + 0.05 * k, 5, seed=k), 0.10, -0.75 + 0.3 * k, 0.9)
+        if high:  # the harp opens the hall out under the flute
+            for k in range(24):
+                note = [bass + 12, chord[1], chord[2], chord[3], chord[2], chord[1]][k % 6] + (12 if k % 12 > 6 else 0)
+                p.at(at + k * third, s.harp(note, 4, 0.34 + 0.12 * (k % 6 == 0)), 0.20, -0.4 + 0.07 * (k % 12), 0.5)
+    for beat, note in [(0, 50), (0, 62), (32, 55), (64, 55), (64, 67), (96, 60)]:
+        p.at(beat, s.bowl(note, 0.8), 0.13, 0.3, 0.7)
+    # Only the notes of the tune that fall on a beat, so each one has room to ring.
+    for beat, note, vel, *press in KOTO_A + KOTO_END:
+        if beat == int(beat):
+            p.at(beat, s.koto(note, 5.5, vel * 0.9, press[0] if press else 0), 0.34, -0.15, 0.6)
+    # Each layer remembers the tune in its own instrument: wood, ice, oud and thumb piano.
+    for beat, note, vel, *_ in KOTO_A2:
+        if beat < 40:
+            p.at(beat, s.marimba(note, vel), 0.34, -0.4, 0.6)
+            p.at(beat, s.marimba(note - 12, vel * 0.7), 0.26, -0.3, 0.6)
+        elif beat < 48:
+            p.at(beat, s.glass(note + 12, vel, 5), 0.17, 0.4, 0.9)
+        elif beat < 56:
+            p.at(beat, s.oud(note, 3, vel, slide=-60 if vel > .72 else 0), 0.75, -0.3, 0.5)
+        else:
+            p.at(beat, s.kalimba(note, vel, seed="hall"), 0.40, 0.3, 0.6)
+            p.at(beat + third, s.kalimba(note + 12, vel * 0.5, seed="hall"), 0.24, 0.6, 0.7)
+    for beat, beats, note in FLUTE:
+        if 64 <= beat < 96:
+            p.at(beat, s.flute(note, held(beats) + 0.2, breath=0.24), 0.105, 0.1, 0.8)
+    for beat, beats, *notes in [(40, 7, 58, 63), (56, 6.5, 57, 62), (64, 7.4, 58, 63), (72, 7.4, 58, 62), (80, 7.4, 60, 67), (88, 7.4, 55, 62), (112, 7, 50, 57), (120, 6, 50, 57)]:
+        for k, voice in enumerate(notes):
+            p.at(beat, s.choir(voice, held(beats) + 0.8, seed=k), 0.085, send=0.8, loose=0.02)
+    for beat, beats, note in [(64, 7.6, 67), (72, 7.6, 70), (80, 7.6, 67), (88, 3.8, 67), (92, 5, 62)]:
+        p.at(beat, s.bowed(note, held(beats) + 0.3), 0.045, -0.4, 0.7)
+    return p, s.room("great hall", 5.6, 4600, 0.045)
+
+
 THEMES = {
     "music_village": village,
     "music_layer1_cedar_roots": cedar_roots,
@@ -308,6 +356,7 @@ THEMES = {
     "music_layer3_rose_city": rose_city,
     "music_layer4_red_earth": red_earth,
     "music_layer5_edge_of_the_sea": edge_of_the_sea,
+    "music_seam": seam,
 }
 
 

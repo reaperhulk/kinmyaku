@@ -20,6 +20,7 @@ SCENES = [
     ("layer3_rose_city", 88, "hardrock", ["collected_amethyst", "too_hard_1", "hurt", "collected_gold"]),
     ("layer4_red_earth", 52, "hardrock", ["collected_amethyst", "collected_gold", "jumped_1", "landed_hard"]),
     ("layer5_edge_of_the_sea", 52, "stone", ["collected_silver", "found_stamp", "jumped_2", "landed_soft"]),
+    ("seam", 54, None, ["reached_seam", "collected_gold", "collected_gold"]),
 ]
 
 

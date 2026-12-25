@@ -52,7 +52,7 @@ for n in names:
     expect(np.abs(aac[n][:, :drift] - wav[n][:, :drift]).std() < 0.35 * wav[n].std(), f"{n} AAC lines up with the WAV")
 
 lengths = {wav[n].shape[1] for n in music.THEMES}
-expect(lengths == {music.LENGTH + 2 * MARGIN}, "all six music loops have the same length")
+expect(lengths == {music.LENGTH + 2 * MARGIN}, "all seven music loops have the same length")
 base = wav["music_village"]
 for n in list(music.THEMES)[1:]:
     peak = 20 * np.log10(np.abs(base * 0.5 + wav[n]).max())
