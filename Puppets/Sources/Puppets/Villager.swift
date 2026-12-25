@@ -68,7 +68,7 @@ public struct Villager: Sendable {
     }
 
     /// They stop work, turn to the miner and wave.
-    public mutating func greet() { begin(.greet, for: 2.6) }
+    public mutating func greet() { begin(.greet, for: 3.9) }
     /// They thank the miner in their own way.
     public mutating func thank() { begin(.thank, for: 3) }
     /// Moves the mouth and a hand while their words are on the screen.
@@ -192,7 +192,7 @@ public struct Villager: Sendable {
         func ease(_ value: inout Double, _ on: Bool, _ seconds: Double) { value = clamp(value + (on ? dt : -dt) / seconds) }
         let free = engaged < 0.05
         ease(&waving, plan == .greet && left > 0.5 && free, 0.42)
-        ease(&thanking, plan == .thank && left > 0.7 && left < 2.6 && free, look.thanks == .jump ? 0.25 : 0.55)
+        ease(&thanking, plan == .thank && left > 0.7 && left < 2.6 && free, 0.55)
         talkLeft = max(0, talkLeft - dt)
         ease(&talking, talkLeft > 0, 0.3)
         ease(&sees, abs(gap) < 3 && abs(miner.y) < 2, 0.4)
@@ -228,6 +228,14 @@ public struct Villager: Sendable {
     static let hips = Point(0, -196)
     static let shoulders = (near: Point(-9, -301), far: Point(17, -299))
     static let arm = (upper: 56.0, lower: 62.0)
+    /// Beyond this an arm is nearly straight and the elbow would snap.
+    static let easyReach = 109.0
+
+    /// Slows a hand down as the arm gets straight.
+    static func soft(_ arm: Point) -> Point {
+        let far = length(arm), spare = 6.0
+        return far <= easyReach ? arm : arm * ((easyReach + spare * tanh((far - easyReach) / spare)) / far)
+    }
 
     private func easing(_ t: Double) -> Double { ramp(0, 1, t) }
 
@@ -247,6 +255,8 @@ public struct Villager: Sendable {
         let sit = look.rolls ? 62.0 : 0
         pose.hips = Self.hips + Point(sway - (look.thanks == .bow ? 10 * b : 0), sit + walk * (2.5 + 3 * cos(swing * 2)) + task.crouch * pick - jump)
         pose.lean = look.stoop + task.lean * pick + 0.03 * walk + 0.008 * breath - 0.02 * w
+        // Nobody can reach a bench with a straight back.
+        pose.lean += 0.26 * ramp(0.1, 0.5, engaged) * (1 - pick)
         pose.nod = -0.6 * look.stoop + task.nod * pick + 0.02 * sin(time * 0.9) + 0.03 * talk * sin(time * 5.1) - 0.05 * w
         switch look.thanks {
         case .bow: pose.lean += 0.52 * b; pose.nod += 0.10 * b
@@ -278,31 +288,56 @@ public struct Villager: Sendable {
             far = lerp(pose.chest(Point(36, -232 + breath)), push + Point(12, sit * 0.2), walk)
         }
 
+        // Free hands go round the shoulder in an arc, the way arms do, and not straight through the body.
+        let shoulders = (near: pose.chest(Self.shoulders.near), far: pose.chest(Self.shoulders.far))
+        func arc(_ shoulder: Point, _ a: Point, _ b: Point, _ t: Double) -> Point {
+            let one = a - shoulder, two = b - shoulder
+            let angle = lerp(atan2(one.y, one.x), atan2(two.y, two.x), t)
+            return shoulder + Point(cos(angle), sin(angle)) * lerp(length(one), length(two), t)
+        }
+
         // Talking: the far hand opens and turns with the words.
         let say = talk * (1 - touch) * (1 - w) * (1 - b)
-        far = lerp(far, pose.chest(Point(66 + 5 * sin(time * 2.7), -250 + 7 * sin(time * 3.4))), say)
+        far = arc(shoulders.far, far, pose.chest(Point(66 + 5 * sin(time * 2.7), -250 + 7 * sin(time * 3.4))), say)
         pose.farHand = pose.farHand.mixed(.open, say * 0.7)
 
         // Waving, from the elbow: the hand stays beside the head and rocks.
         let rock = sin(time * 9.5)
-        near = lerp(near, pose.chest(Point(66 + 13 * rock, -366 + 3 * abs(rock))), w)
+        near = arc(shoulders.near, near, pose.chest(Point(87 + 11 * rock, -351 + 3 * abs(rock))), w)
         pose.nearHand = pose.nearHand.mixed(.open, w)
         pose.palm = w
 
         switch look.thanks {
         case .bow:
-            near = lerp(near, pose.chest(Point(29, -226)), b); far = lerp(far, pose.chest(Point(36, -228)), b)
+            near = arc(shoulders.near, near, pose.chest(Point(29, -226)), b); far = arc(shoulders.far, far, pose.chest(Point(36, -228)), b)
             pose.nearHand = pose.nearHand.mixed(.flat, b); pose.farHand = pose.farHand.mixed(.flat, b)
         case .heart:
-            near = lerp(near, pose.chest(Point(27, -276)), b)
+            near = arc(shoulders.near, near, pose.chest(Point(27, -276)), b)
             pose.nearHand = pose.nearHand.mixed(.flat, b)
         case .jump:
-            near = lerp(near, pose.chest(Point(36, -392)), b); far = lerp(far, pose.chest(Point(62, -384)), b)
+            near = arc(shoulders.near, near, pose.chest(Point(86, -346)), b); far = arc(shoulders.far, far, pose.chest(Point(82, -384)), b)
             pose.nearHand = pose.nearHand.mixed(.open, b); pose.farHand = pose.farHand.mixed(.open, b)
             pose.palm = max(pose.palm, b)
         }
 
         // Work. The hands go to the tool where it lies, and then the tool goes with the hands.
+        // A tool that would be out of reach comes nearer, so that the hands stay on it.
+        let firm = ramp(0, 0.4, pick)
+        func pulled(_ tool: Placement, _ grips: [(Point, Point)]) -> Placement {
+            var tool = tool
+            for _ in 0..<4 {
+                for (shoulder, grip) in grips {
+                    let arm = tool(grip) - shoulder, far = length(arm)
+                    tool.at -= arm * (max(0, far - Self.easyReach) / (far + 1e-6) * firm)
+                }
+            }
+            return tool
+        }
+        var grips: [(Point, Point)] = []
+        if case .tool(let p) = task.near { grips.append((shoulders.near, p)) }
+        if case .tool(let p) = task.far { grips.append((shoulders.far, p)) }
+        pose.task.tool = pulled(pose.task.tool, grips)
+        if case .second(let p) = task.far, let second = pose.task.second { pose.task.second = pulled(second, [(shoulders.far, p)]) }
         let tool = pose.task.tool, second = pose.task.second ?? pose.task.tool
         func hold(_ hold: Task.Hold, _ goal: Point, _ hand: Hand) -> (goal: Point, hand: Hand, holds: Double, handle: Double) {
             switch hold {

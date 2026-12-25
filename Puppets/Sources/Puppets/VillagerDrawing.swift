@@ -101,7 +101,7 @@ private enum HeadArt {
     static let happy = outline("M10.5,-31.5C15,-38.5 23,-38.5 28.5,-32")
     static let smile = Shape("M14,-17.5C20,-14 27,-14 33,-18C34,-10 28,-5 23,-5.5C17,-6 14,-11 14,-17.5Z")
     static let teeth = Shape("M16,-15.8C21,-13 27,-13 32,-16.2C31,-12.5 27,-10.8 23,-11C19,-11.2 17,-13 16,-15.8Z")
-    static let grin = outline("M13,-16C19,-10 27,-10 33,-16")
+    static let grin = outline("M15,-16C20,-11.5 27,-11.5 32,-16")
     static let beard = Shape("M-14,-32C-12,-24 -8,-19 0,-18C8,-19 14,-24 22,-24C29,-25 34,-24 38,-20C42,-2 36,18 20,22C2,22 -13,2 -14,-32Z")
     static let long = Shape("M6,-6C14,-4 26,-4 35,-9C38,8 34,34 24,56C14,40 6,16 6,-6Z")
     static let moustache = Shape("M36,-22C30,-27 22,-26 16,-22C10,-18 5,-18 1,-20C4,-11 14,-9 22,-13C28,-12 38,-12 43,-18C40,-18 38,-20 36,-22Z")
@@ -280,7 +280,7 @@ extension Villager {
     private func arm(_ i: Int, _ pose: Pose) -> (shoulder: Point, elbow: Point, end: Point) {
         let shoulder = pose.chest(i == 0 ? Self.shoulders.near : Self.shoulders.far)
         // The elbow always bends the same way, so it cannot flip.
-        let limb = reach(from: shoulder, to: shoulder + hand(i), Self.arm.upper, Self.arm.lower, bend: 1)
+        let limb = reach(from: shoulder, to: shoulder + Self.soft(hand(i)), Self.arm.upper, Self.arm.lower, bend: 1)
         return (shoulder, limb.joint, limb.end)
     }
 
@@ -409,8 +409,8 @@ extension Villager {
             mesh.stroke([Point(-12.5, -34), Point(-16, -31), Point(-14, -26)].map(head), look.shade, 0.6)
         }
         if look.glasses {
-            mesh.stroke(ellipse(Point(20, -34), 11.5, 11, detail: 20).map(head), .key, 1, closed: true)
-            mesh.stroke(ellipse(Point(37, -35), 3.4, 9.5, detail: 16).map(head), .key, 0.9, closed: true)
+            mesh.stroke(ellipse(Point(20, -34), 11.5, 11, detail: 20).map(head), .key, 0.8, closed: true)
+            mesh.stroke(ellipse(Point(37, -35), 3.4, 9.5, detail: 16).map(head), .key, 0.7, closed: true)
             mesh.stroke([Point(9, -36), Point(-12, -34)].map(head), .key, 0.9)
         }
         drawCover(&mesh, head)
@@ -443,7 +443,7 @@ extension Villager {
         } else if glad > 0.4 {
             mesh.fill(HeadArt.smile, .lip, line: 0.4, by: head)
             mesh.fill(HeadArt.teeth, .white, line: 0, by: head)
-        } else { mesh.stroke(HeadArt.grin.map(head), look.lashes ? .lip : .key, look.lashes ? 1.2 : 0.9) }
+        } else { mesh.stroke(HeadArt.grin.map(head), look.lashes ? .lip : .key, 0.9) }
     }
 
     private func drawBeard(_ mesh: inout Mesh, _ head: @escaping (Point) -> Point) {
