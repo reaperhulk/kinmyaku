@@ -28,6 +28,7 @@ EXTRA = ("sign_",)                                       # needed in every layer
 LAYERS = dict(cedar="MoreCedarRoots", ice="MoreFireAndIce", rose="MoreRoseCity", red="MoreRedEarth", sea="MoreEdgeOfTheSea", seam="Landings")
 BY_LAYER = ("rock", "stash")                             # the layer is the second word of the name
 HALVED = ("Stamps",)                                      # never seen at more than a third of its size
+ANGLED = ("firework_",)                                   # turned by the game, which the parts themselves do not say
 TILED = ("snow_ground",)                                  # the game draws one tile of it at a time, so each is a piece
 SIDE, STEP = 2048, 4                                     # cuts lie on whole texels of the smallest copy that the app makes, 4 pixels wide
 TILE = 168 // STEP
@@ -58,6 +59,7 @@ def smaller(im, glow):
 def turning(data):
     """Parts that may stand at an angle. Two pieces that meet in the middle of the ink could then show a hair of a gap."""
     moved = {n for n, p in data["parts"].items() if {m["type"] for m in p["motion"]} & {"sway", "spin", "bend"}}
+    moved |= {n for n in data["parts"] if n.startswith(ANGLED)}
     return moved | {q["part"] for v in data["scenes"].values() for q in v if q.get("parent")}
 
 def pieces(im, part, turns):
