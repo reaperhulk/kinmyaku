@@ -36,8 +36,8 @@ struct PartPages: @unchecked Sendable {
         let side = Int(sheet.side)
         let ink = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "page_\($0).png"), side, isGrey: false) }
         let glow = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "glow_\($0).png"), side / 2, isGrey: true) }
-        pages = Self.texture(ink, side, .rgba8Unorm, 4, device)
-        glows = Self.texture(glow, side / 2, .r8Unorm, 1, device)
+        pages = Self.texture(ink, side, .rgba8Unorm, 4, device, queue)
+        glows = Self.texture(glow, side / 2, .r8Unorm, 1, device, queue)
 
         let hasFlow = !sheet.flows.isEmpty
         let width = hasFlow ? Int(sheet.flowSize[0]) : 1, height = hasFlow ? Int(sheet.flowSize[1]) : 1
@@ -59,13 +59,6 @@ struct PartPages: @unchecked Sendable {
 
         self.flow = flow
         self.flowInks = flowInks
-
-        let buffer = queue.makeCommandBuffer()!
-        let blit = buffer.makeBlitCommandEncoder()!
-        blit.generateMipmaps(for: pages)
-        blit.generateMipmaps(for: glows)
-        blit.endEncoding()
-        buffer.commit()
     }
 
     private static func folder(_ set: SceneName) -> URL {
@@ -77,6 +70,16 @@ struct PartPages: @unchecked Sendable {
             return try PartSheet(contentsOf: folder(set).appending(path: "parts.json"))
         } catch {
             fatalError("Parts of \(set.rawValue) are missing: \(error)")
+        }
+    }
+
+    /// What each kind of ground breaks into.
+    static func digging() -> [String: Debris] {
+        let url = Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World/digging.json")
+        do {
+            return try JSONDecoder().decode([String: Debris].self, from: Data(contentsOf: url))
+        } catch {
+            fatalError("The pieces of the ground are missing: \(error)")
         }
     }
 
@@ -99,18 +102,13 @@ struct PartPages: @unchecked Sendable {
     }
 
     private static func texture(_ images: [[UInt8]], _ side: Int, _ format: MTLPixelFormat, _ bytes: Int,
-                                _ device: any MTLDevice) -> any MTLTexture {
+                                _ device: any MTLDevice, _ queue: any MTLCommandQueue) -> any MTLTexture {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: side, height: side, mipmapped: true)
         // Parts sit close together on a page, and smaller copies would run into each other.
         descriptor.mipmapLevelCount = 3
         descriptor.textureType = .type2DArray
         descriptor.arrayLength = images.count
-        let texture = device.makeTexture(descriptor: descriptor)!
-        for (slice, image) in images.enumerated() {
-            texture.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, slice: slice,
-                            withBytes: image, bytesPerRow: side * bytes, bytesPerImage: image.count)
-        }
-        return texture
+        return TextureUpload.texture(descriptor, images, bytesPerPixel: bytes, device, queue)
     }
 }
 

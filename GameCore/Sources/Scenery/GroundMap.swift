@@ -8,6 +8,9 @@ public enum GroundMaterial {
         "sand", "rose", "zellige", "rosewall", "tombwall",
         "redearth", "opal", "fossil", "baobab", "redwall", "rootwall",
         "causeway", "limestone", "mossbank", "mosaic", "seawall", "grottowall", "seamrock", "seamwall",
+        "frostroot", "meltstone", "redsand", "tidemud", "goldreef",
+        "gravel", "ash", "ochre", "quartz", "coralrock", "drystone",
+        "cedarwall", "strata", "bluewall", "mudbrick", "glyphwall",
     ]
     public static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
 }
@@ -49,24 +52,31 @@ public struct GroundMap: Sendable {
     static let seamTop = Layer.rows * Layer.allCases.count
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
+        if material != .seal, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
         if y >= seamTop { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
         case (_, .seal): "zellige"
         case (_, .sand): "sand"
         case (.cedarRoots, .soil): "soil"
         case (.cedarRoots, .clay): "clay"
-        case (.cedarRoots, .stone): "stone"
-        case (.fireAndIce, .soil), (.fireAndIce, .clay): "snow"
+        case (.cedarRoots, .stone): patch(x, y, size: 6) > 0.68 ? "gravel" : "stone"
+        case (.fireAndIce, .soil), (.fireAndIce, .clay): isFire(x, y) ? "ash" : "snow"
         case (.fireAndIce, .stone): isFire(x, y) ? "basalt" : "ice"
         case (.fireAndIce, .hardRock): "ember"
         case (.roseCity, .soil), (.roseCity, .clay): "rose"
         case (.roseCity, .stone): patch(x, y, size: 6) > 0.62 ? "sand" : "rose"
         case (.roseCity, .hardRock): "zellige"
-        case (.redEarth, .soil), (.redEarth, .clay): "redearth"
+        case (.redEarth, .soil), (.redEarth, .clay): patch(x, y, size: 8) > 0.6 ? "ochre" : "redearth"
         case (.redEarth, .stone): patch(x, y, size: 7) > 0.55 ? "baobab" : "fossil"
         case (.redEarth, .hardRock): "opal"
+        case (.redEarth, .denseRock): "quartz"
         case (.edgeOfTheSea, .soil), (.edgeOfTheSea, .clay): "mossbank"
-        case (.edgeOfTheSea, .stone): "limestone"
+        case (.edgeOfTheSea, .stone):
+            switch patch(x, y, size: 7) {
+            case ..<0.32: "drystone"
+            case 0.64...: "coralrock"
+            default: "limestone"
+            }
         case (.edgeOfTheSea, .hardRock): "causeway"
         case (.edgeOfTheSea, .denseRock): "mosaic"
         default: "hard"
@@ -74,13 +84,21 @@ public struct GroundMap: Sendable {
         return GroundMaterial.number(name)
     }
 
+    /// Where two layers meet, the ground has something of both for a few uneven rows.
+    private static func border(_ x: Int, _ y: Int) -> String? {
+        let below = (y + Layer.rows / 2) / Layer.rows
+        guard (1...Layer.allCases.count).contains(below) else { return nil }
+        let away = abs(Double(y) + 0.5 - Double(below * Layer.rows))
+        return away < 1 + 5 * patch(x, y, size: 4) ? ["frostroot", "meltstone", "redsand", "tidemud", "goldreef"][below - 1] : nil
+    }
+
     static func wall(_ x: Int, _ y: Int) -> UInt8 {
-        let second = patch(x, y, size: 9) > 0.5
+        let roll = patch(x, y, size: 9), second = roll > 0.5, third = patch(x + 400, y, size: 8) > 0.66
         let name = if y >= seamTop { "seamwall" } else {
             switch Layer.at(depth: y) {
-            case .cedarRoots: y < Layer.rows / 2 ? "wall1" : "wall2"
-            case .fireAndIce: isFire(x, y) ? "basaltwall" : "icewall"
-            case .roseCity: second ? "tombwall" : "rosewall"
+            case .cedarRoots: third ? (second ? "strata" : "cedarwall") : y < Layer.rows / 2 ? "wall1" : "wall2"
+            case .fireAndIce: isFire(x, y) ? "basaltwall" : third ? "bluewall" : "icewall"
+            case .roseCity: third ? (second ? "glyphwall" : "mudbrick") : second ? "tombwall" : "rosewall"
             case .redEarth: second ? "rootwall" : "redwall"
             case .edgeOfTheSea: second ? "grottowall" : "seawall"
             }

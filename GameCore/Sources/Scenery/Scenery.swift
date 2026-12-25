@@ -39,6 +39,8 @@ public struct Scenery: Sendable {
     public private(set) var effects = Effects()
     private let sheets: [SceneName: PartSheet]
     private let common, extras: PartSheet
+    /// What each ground breaks into, by its number in the ground map.
+    private let debris: [Debris]
     private let villageBack, villageFront: Stage
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
@@ -55,12 +57,13 @@ public struct Scenery: Sendable {
     private struct Building: Sendable { let middle, half: SIMD2<Float> }
     private static let mendingTime: Float = 2.4
 
-    public init(_ world: World, sheets: [SceneName: PartSheet]) {
+    public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:]) {
         guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
             fatalError("The common parts, the extras and the village are always needed")
         }
         self.sheets = sheets
         self.common = common
+        debris = GroundMaterial.names.map { digging[$0] ?? .plain }
         self.extras = extras
         func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
         let (back, front) = (places.filter { !isNear($0) }, places.filter(isNear))
@@ -111,7 +114,13 @@ public struct Scenery: Sendable {
     }
 
     public mutating func handle(_ event: Event, player: SIMD2<Float>, time: Double) {
-        effects.handle(event, player: player)
+        let ground: UInt8? = switch event {
+        case .hit(let cell, let material), .broke(let cell, let material): GroundMap.ground(material, cell.x, cell.y)
+        case .tooHard(let cell), .boulderLanded(let cell), .grappled(let cell): GroundMap.ground(.hardRock, cell.x, cell.y)
+        case .sealBroken(let cells): cells.first.map { GroundMap.ground(.seal, $0.x, $0.y) }
+        default: nil
+        }
+        effects.handle(event, player: player, debris: ground.map { debris[Int($0)] } ?? .plain)
         if case .broke(let cell, _) = event { dressing.dug(cell, at: time) }
     }
 
@@ -198,6 +207,7 @@ public struct Scenery: Sendable {
             hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
         }
         picture.batch(.common) { list in
+            addSplits(game.world, view, to: &list)
             addOre(game, view, t, to: &list)
             addBoulders(game, view, blend, to: &list)
         }
@@ -339,6 +349,21 @@ public struct Scenery: Sendable {
             instance.flags |= PartInstance.inRock
             // A bright lamp makes gold glint from inside the dark rock.
             if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
+            list.append(instance)
+        } }
+    }
+
+    /// Some grounds show light or another colour in their cracks.
+    private func addSplits(_ world: World, _ view: View, to list: inout [PartInstance]) {
+        let (columns, rows) = tiles(view)
+        for y in rows { for x in columns where (0..<world.width).contains(x) {
+            let tile = world[x, y]
+            guard tile.damage > 0, tile.material != .air, tile.material != .boulder, let split = debris[Int(GroundMap.ground(tile.material, x, y))].split else { continue }
+            let share = tile.damage / (tile.material.toughness ?? 1)
+            guard let part = common.parts["split_\(split)_\(1 + min(Int(share * 3), 2))"] else { continue }
+            var instance = PartInstance(part, common, at: SIMD2(Float(x) + 0.5, Float(y) + 0.5), scale: 0.9 + 0.5 * Float(min(share, 1)),
+                                        angle: Float(Int(scatter(x, y, 8) * 4)) * .pi / 2)
+            instance.flags |= PartInstance.inRock
             list.append(instance)
         } }
     }

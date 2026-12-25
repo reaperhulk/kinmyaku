@@ -109,7 +109,7 @@ final class GameSession {
         self.sound = sound
         previous = game.player
         status = Status(game)
-        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
+        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }), digging: PartPages.digging())
         if opensWithTitle { screen = .title }
         if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
         settingsChanged()
