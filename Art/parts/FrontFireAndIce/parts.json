@@ -1,0 +1,125 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "low_ice": {
+   "files": {
+    "fill": "low_ice.png",
+    "line": "low_ice_line.png"
+   },
+   "size": [
+    3.2083,
+    2.0357
+   ],
+   "pivot": [
+    0.5002,
+    0.8932
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "low_basalt": {
+   "files": {
+    "fill": "low_basalt.png",
+    "line": "low_basalt_line.png"
+   },
+   "size": [
+    2.8512,
+    1.6429
+   ],
+   "pivot": [
+    0.5004,
+    0.8901
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "high_icicles": {
+   "files": {
+    "fill": "high_icicles.png",
+    "line": "high_icicles_line.png"
+   },
+   "size": [
+    3.1369,
+    2.3929
+   ],
+   "pivot": [
+    0.5002,
+    0.0903
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "low_snow": {
+   "files": {
+    "fill": "low_snow.png",
+    "line": "low_snow_line.png"
+   },
+   "size": [
+    4.2083,
+    0.8274
+   ],
+   "pivot": [
+    0.4913,
+    0.7345
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "side_ice": {
+   "files": {
+    "fill": "side_ice.png",
+    "line": "side_ice_line.png"
+   },
+   "size": [
+    2.4286,
+    2.0357
+   ],
+   "pivot": [
+    0.0303,
+    0.5609
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "front_fire_and_ice": [
+   {
+    "part": "low_ice",
+    "x": 3.0,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.0
+   },
+   {
+    "part": "low_basalt",
+    "x": 7.6,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.618
+   },
+   {
+    "part": "high_icicles",
+    "x": 12.2,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.236
+   },
+   {
+    "part": "low_snow",
+    "x": 16.8,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.854
+   },
+   {
+    "part": "side_ice",
+    "x": 21.4,
+    "y": 0,
+    "depth": 1.5,
+    "phase": 0.472
+   }
+  ]
+ }
+}
