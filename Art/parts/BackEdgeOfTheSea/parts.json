@@ -1,0 +1,372 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "back_1": {
+   "files": {
+    "fill": "back_1.png",
+    "line": "back_1_line.png",
+    "glow": "back_1_glow.png"
+   },
+   "size": [
+    7.0,
+    4.5298
+   ],
+   "pivot": [
+    0.0,
+    0.6137
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "back_2": {
+   "files": {
+    "fill": "back_2.png",
+    "line": "back_2_line.png"
+   },
+   "size": [
+    7.0,
+    3.0
+   ],
+   "pivot": [
+    0.0,
+    0.4162
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "back_3": {
+   "files": {
+    "fill": "back_3.png",
+    "line": "back_3_line.png"
+   },
+   "size": [
+    7.0,
+    1.9643
+   ],
+   "pivot": [
+    0.0,
+    0.1281
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.1,
+     "wrap": 14
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.05,
+     "period": 4.6,
+     "period_x": 4.6
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "back_waves": {
+   "files": {
+    "fill": "back_waves.png",
+    "line": "back_waves_line.png"
+   },
+   "size": [
+    7.0,
+    1.9286
+   ],
+   "pivot": [
+    0.0,
+    0.112
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": -0.07,
+     "wrap": 14
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.04,
+     "period": 5.3,
+     "period_x": 5.3
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "mist_1": {
+   "files": {
+    "fill": "mist_1.png",
+    "line": "mist_1_line.png"
+   },
+   "size": [
+    7.0,
+    0.6131
+   ],
+   "pivot": [
+    0.0,
+    0.5847
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.06,
+     "wrap": 14
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "mist_2": {
+   "files": {
+    "fill": "mist_2.png",
+    "line": "mist_2_line.png"
+   },
+   "size": [
+    7.0,
+    0.6131
+   ],
+   "pivot": [
+    0.0,
+    0.5847
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.1,
+     "wrap": 14
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "back_whale": {
+   "files": {
+    "fill": "back_whale.png",
+    "line": "back_whale_line.png"
+   },
+   "size": [
+    2.1786,
+    1.1845
+   ],
+   "pivot": [
+    0.4261,
+    0.8738
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.09,
+     "wrap": 34
+    },
+    {
+     "type": "bob",
+     "x": 0.1,
+     "y": 0.26,
+     "period": 9.3,
+     "period_x": 14
+    },
+    {
+     "type": "sway",
+     "degrees": 9,
+     "period": 9.3
+    }
+   ],
+   "gust": false
+  },
+  "back_spout": {
+   "files": {
+    "fill": "back_spout.png",
+    "line": "back_spout_line.png"
+   },
+   "size": [
+    0.9643,
+    0.8988
+   ],
+   "pivot": [
+    0.4826,
+    0.795
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 9.3,
+     "x": [
+      0.2,
+      1
+     ],
+     "y": [
+      -0.1,
+      1
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "back_ship": {
+   "files": {
+    "fill": "back_ship.png",
+    "line": "back_ship_line.png"
+   },
+   "size": [
+    1.9643,
+    1.6429
+   ],
+   "pivot": [
+    0.4363,
+    0.8684
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.06,
+     "wrap": 34
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.05,
+     "period": 5.1,
+     "period_x": 5.1
+    },
+    {
+     "type": "sway",
+     "degrees": 2.6,
+     "period": 6.7
+    }
+   ],
+   "gust": false
+  },
+  "back_gulls": {
+   "files": {
+    "fill": "back_gulls.png",
+    "line": "back_gulls_line.png"
+   },
+   "size": [
+    1.0357,
+    0.506
+   ],
+   "pivot": [
+    0.4493,
+    0.3567
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.24,
+     "wrap": 34
+    },
+    {
+     "type": "bob",
+     "x": 0.1,
+     "y": 0.14,
+     "period": 4.1,
+     "period_x": 7
+    },
+    {
+     "type": "squash",
+     "period": 1.1,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      0.6,
+      1.2
+     ]
+    }
+   ],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "back_edge_of_the_sea": [
+   {
+    "part": "back_1",
+    "x": 0,
+    "y": 8.3,
+    "depth": 0.09,
+    "phase": 0.0,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "mist_1",
+    "x": 0,
+    "y": 6.7,
+    "depth": 0.12,
+    "phase": 0.618,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "back_gulls",
+    "x": 5,
+    "y": 4.4,
+    "depth": 0.16,
+    "phase": 0.236,
+    "scale": 0.7
+   },
+   {
+    "part": "back_2",
+    "x": 0,
+    "y": 8.4,
+    "depth": 0.18,
+    "phase": 0.854,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "back_ship",
+    "x": 13.5,
+    "y": 8.05,
+    "depth": 0.22,
+    "phase": 0.472,
+    "scale": 0.62
+   },
+   {
+    "part": "back_waves",
+    "x": 0,
+    "y": 8.4,
+    "depth": 0.25,
+    "phase": 0.09,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "back_whale",
+    "x": 6.5,
+    "y": 8.9,
+    "depth": 0.29,
+    "phase": 0.708,
+    "scale": 0.72,
+    "tag": "wh"
+   },
+   {
+    "part": "back_spout",
+    "x": 6.7,
+    "y": 8.42,
+    "depth": 0.29,
+    "phase": 0.708,
+    "scale": 0.6,
+    "parent": "wh"
+   },
+   {
+    "part": "back_3",
+    "x": 0,
+    "y": 9.0,
+    "depth": 0.35,
+    "phase": 0.326,
+    "scale": 2,
+    "repeat": true
+   }
+  ]
+ },
+ "sky": [
+  "#3c7490",
+  "#d4e0c0"
+ ]
+}
