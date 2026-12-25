@@ -26,6 +26,7 @@ import music
 import neighbours
 import pieces
 import props
+import seasons  # adds to pieces.PIECES
 import weather
 import work
 from synth import SR

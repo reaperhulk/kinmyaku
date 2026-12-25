@@ -47,9 +47,15 @@ Everything here has the same tempo. Lengths are 128 beats unless noted.
 | `music_<layer>_2` | A second piece for each layer |
 | `music_title` (64 beats) | Title screen |
 | `music_family` | The bathhouse scene after the ending. Music box first, the full village from 60 seconds |
+| `music_village_night`, `_snow`, `_blossom` | In place of the village piece for that sky, once the village has had about 6 repairs. Before that, the broken and waking versions say more |
+| `music_shop` (64 beats) | Any shop in the village |
+| `music_rooms` (64 beats) | Hand-made rooms, in place of the layer's music |
+| `music_finns_room` (64 beats) | Finn's room, in place of the layer's music |
+| `music_credits` | Credits. The tune goes round ice, desert, red earth and sea, and everyone joins at 60 seconds. Start it from the beginning |
 | `music_low_lamp`, `music_danger` (32 beats) | Tension, played on top of a layer's music |
 
 - The five village pieces share their chords, so fade between them at any moment, about 4 seconds. They get louder on purpose, from -23 to -19 LUFS.
+- Night, snow and blossom share those chords too. For the shop, rooms, Finn's room and credits, take every other piece down to 0.
 - The second pieces share a different chord plan. **Turn the village down to 0 while one plays**, or the two will clash. Swap a layer's two pieces every two or three times round, over about 4 seconds, starting where the loop starts.
 - For `music_low_lamp` and `music_danger`, lower the layer's music to 0.7 and fade the tension in over about 2 seconds. Use one at a time. They fit over every layer piece.
 - Only the pieces being heard need to be running. To bring one in, start it at the frame the others have reached, so that the beat matches. For a 32-beat loop, use the remainder.
@@ -210,6 +216,13 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_layer5_edge_of_the_sea_2 | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_low_lamp | 32.000 | 1536000 | stereo | 48000 | 1488000 |
 | music_danger | 32.000 | 1536000 | stereo | 48000 | 1488000 |
+| music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_shop | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_rooms | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_finns_room | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_credits | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | ambient_village | 76.000 | 3648000 | stereo | 48000 | 3600000 |
 | ambient_layer1_cedar_roots | 69.000 | 3312000 | stereo | 48000 | 3264000 |
 | ambient_layer2_fire_and_ice | 81.000 | 3888000 | stereo | 48000 | 3840000 |
