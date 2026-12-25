@@ -1,0 +1,596 @@
+[
+ {
+  "name": "music_village",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -7.3
+ },
+ {
+  "name": "music_layer1_cedar_roots",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -4.9
+ },
+ {
+  "name": "music_layer2_fire_and_ice",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -5.1
+ },
+ {
+  "name": "music_layer3_rose_city",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -4.3
+ },
+ {
+  "name": "hit_soil_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.9
+ },
+ {
+  "name": "hit_soil_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "hit_soil_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.1
+ },
+ {
+  "name": "hit_clay_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "hit_clay_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "hit_clay_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "hit_stone_1",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "hit_stone_2",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.8
+ },
+ {
+  "name": "hit_stone_3",
+  "channels": 1,
+  "frames": 10560,
+  "seconds": 0.22,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.7
+ },
+ {
+  "name": "hit_hardrock_1",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "hit_hardrock_2",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -9.9
+ },
+ {
+  "name": "hit_hardrock_3",
+  "channels": 1,
+  "frames": 12480,
+  "seconds": 0.26,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.0
+ },
+ {
+  "name": "broke_soil_1",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -27.7,
+  "peak": -7.0
+ },
+ {
+  "name": "broke_soil_2",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -27.3,
+  "peak": -6.7
+ },
+ {
+  "name": "broke_soil_3",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -28.5,
+  "peak": -6.9
+ },
+ {
+  "name": "broke_clay_1",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -23.4,
+  "peak": -5.5
+ },
+ {
+  "name": "broke_clay_2",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -23.8,
+  "peak": -6.2
+ },
+ {
+  "name": "broke_clay_3",
+  "channels": 1,
+  "frames": 24000,
+  "seconds": 0.5,
+  "loop": null,
+  "lufs": -25.3,
+  "peak": -4.1
+ },
+ {
+  "name": "broke_stone_1",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -27.1,
+  "peak": -5.9
+ },
+ {
+  "name": "broke_stone_2",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -25.4,
+  "peak": -4.0
+ },
+ {
+  "name": "broke_stone_3",
+  "channels": 1,
+  "frames": 29760,
+  "seconds": 0.62,
+  "loop": null,
+  "lufs": -26.2,
+  "peak": -4.5
+ },
+ {
+  "name": "broke_hardrock_1",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -26.8,
+  "peak": -6.0
+ },
+ {
+  "name": "broke_hardrock_2",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -26.8,
+  "peak": -5.9
+ },
+ {
+  "name": "broke_hardrock_3",
+  "channels": 1,
+  "frames": 34560,
+  "seconds": 0.72,
+  "loop": null,
+  "lufs": -27.9,
+  "peak": -5.8
+ },
+ {
+  "name": "broke_boulder_1",
+  "channels": 1,
+  "frames": 50400,
+  "seconds": 1.05,
+  "loop": null,
+  "lufs": -24.0,
+  "peak": -3.7
+ },
+ {
+  "name": "broke_boulder_2",
+  "channels": 1,
+  "frames": 50400,
+  "seconds": 1.05,
+  "loop": null,
+  "lufs": -23.8,
+  "peak": -4.1
+ },
+ {
+  "name": "broke_boulder_3",
+  "channels": 1,
+  "frames": 50400,
+  "seconds": 1.05,
+  "loop": null,
+  "lufs": -25.0,
+  "peak": -4.2
+ },
+ {
+  "name": "collected_copper",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -25.9,
+  "peak": -9.1
+ },
+ {
+  "name": "collected_silver",
+  "channels": 1,
+  "frames": 43200,
+  "seconds": 0.9,
+  "loop": null,
+  "lufs": -21.4,
+  "peak": -9.2
+ },
+ {
+  "name": "collected_amethyst",
+  "channels": 1,
+  "frames": 62400,
+  "seconds": 1.3,
+  "loop": null,
+  "lufs": -22.6,
+  "peak": -8.1
+ },
+ {
+  "name": "collected_gold",
+  "channels": 1,
+  "frames": 105600,
+  "seconds": 2.2,
+  "loop": null,
+  "lufs": -18.2,
+  "peak": -4.8
+ },
+ {
+  "name": "pack_full",
+  "channels": 1,
+  "frames": 26400,
+  "seconds": 0.55,
+  "loop": null,
+  "lufs": -19.0,
+  "peak": -9.0
+ },
+ {
+  "name": "too_hard_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "too_hard_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -10.9
+ },
+ {
+  "name": "too_hard_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -11.0
+ },
+ {
+  "name": "jumped_1",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -14.0
+ },
+ {
+  "name": "jumped_2",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -12.1
+ },
+ {
+  "name": "jumped_3",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -14.0
+ },
+ {
+  "name": "landed_soft",
+  "channels": 1,
+  "frames": 9600,
+  "seconds": 0.2,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -13.7
+ },
+ {
+  "name": "landed_hard",
+  "channels": 1,
+  "frames": 19200,
+  "seconds": 0.4,
+  "loop": null,
+  "lufs": -25.9,
+  "peak": -8.0
+ },
+ {
+  "name": "boulder_loosened",
+  "channels": 1,
+  "frames": 36000,
+  "seconds": 0.75,
+  "loop": null,
+  "lufs": -25.4,
+  "peak": -8.1
+ },
+ {
+  "name": "boulder_landed",
+  "channels": 1,
+  "frames": 45600,
+  "seconds": 0.95,
+  "loop": null,
+  "lufs": -24.6,
+  "peak": -2.8
+ },
+ {
+  "name": "found_elara",
+  "channels": 1,
+  "frames": 134400,
+  "seconds": 2.8,
+  "loop": null,
+  "lufs": -24.4,
+  "peak": -6.3
+ },
+ {
+  "name": "found_stamp",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -24.3,
+  "peak": -6.0
+ },
+ {
+  "name": "found_finn",
+  "channels": 1,
+  "frames": 220799,
+  "seconds": 4.6,
+  "loop": null,
+  "lufs": -19.1,
+  "peak": -6.0
+ },
+ {
+  "name": "nursery_opened",
+  "channels": 1,
+  "frames": 201600,
+  "seconds": 4.2,
+  "loop": null,
+  "lufs": -21.8,
+  "peak": -6.0
+ },
+ {
+  "name": "steam_lift",
+  "channels": 1,
+  "frames": 33600,
+  "seconds": 0.7,
+  "loop": null,
+  "lufs": -19.4,
+  "peak": -7.9
+ },
+ {
+  "name": "hurt",
+  "channels": 1,
+  "frames": 28800,
+  "seconds": 0.6,
+  "loop": null,
+  "lufs": -25.9,
+  "peak": -6.1
+ },
+ {
+  "name": "fainted",
+  "channels": 1,
+  "frames": 172800,
+  "seconds": 3.6,
+  "loop": null,
+  "lufs": -19.4,
+  "peak": -6.1
+ },
+ {
+  "name": "lamp_out",
+  "channels": 1,
+  "frames": 86400,
+  "seconds": 1.8,
+  "loop": null,
+  "lufs": -25.7,
+  "peak": -8.4
+ },
+ {
+  "name": "coins",
+  "channels": 1,
+  "frames": 48000,
+  "seconds": 1.0,
+  "loop": null,
+  "lufs": -22.3,
+  "peak": -8.8
+ },
+ {
+  "name": "repair",
+  "channels": 2,
+  "frames": 216000,
+  "seconds": 4.5,
+  "loop": null,
+  "lufs": -19.6,
+  "peak": -4.5
+ },
+ {
+  "name": "reached_layer",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -33.1,
+  "peak": -13.5
+ },
+ {
+  "name": "reached_seam",
+  "channels": 2,
+  "frames": 326400,
+  "seconds": 6.8,
+  "loop": null,
+  "lufs": -20.6,
+  "peak": -4.3
+ },
+ {
+  "name": "lift_ride",
+  "channels": 1,
+  "frames": 115200,
+  "seconds": 2.4,
+  "loop": null,
+  "lufs": -28.4,
+  "peak": -7.6
+ },
+ {
+  "name": "finale",
+  "channels": 2,
+  "frames": 892800,
+  "seconds": 18.6,
+  "loop": null,
+  "lufs": -19.2,
+  "peak": -2.9
+ },
+ {
+  "name": "menu_tap",
+  "channels": 1,
+  "frames": 5760,
+  "seconds": 0.12,
+  "loop": null,
+  "lufs": -70.0,
+  "peak": -14.0
+ },
+ {
+  "name": "steam",
+  "channels": 1,
+  "frames": 81600,
+  "seconds": 1.7,
+  "loop": null,
+  "lufs": -23.1,
+  "peak": -9.1
+ },
+ {
+  "name": "steam_loop",
+  "channels": 1,
+  "frames": 288000,
+  "seconds": 6.0,
+  "loop": [
+   48000,
+   240000
+  ],
+  "lufs": -26.5,
+  "peak": -14.3
+ },
+ {
+  "name": "cat_purr_loop",
+  "channels": 1,
+  "frames": 384000,
+  "seconds": 8.0,
+  "loop": [
+   48000,
+   336000
+  ],
+  "lufs": -25.2,
+  "peak": -7.9
+ }
+]
