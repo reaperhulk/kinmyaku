@@ -93,6 +93,9 @@ static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint>
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) near += solidity(map, u.mapSize, cut + float2(float(x), float(y)) * 0.62);
     float slow = noise.sample(wrapping, p / float2(27, 21) + 0.83).x - 0.5;
     float fine = noise.sample(wrapping, p / 6.3).y - 0.5;
+    // Behind the great bowl the wall is always open, so that no scrap of it shows through the cracks.
+    float bowl = length((p - float2(u.mapSize.x / 2, u.mapSize.y - 4.4)) / float2(4.4, 2.6));
+    slow += 0.25 * saturate(1.6 - bowl);
     return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20 - saturate(near - 2));
 }
 
