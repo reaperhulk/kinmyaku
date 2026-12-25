@@ -101,6 +101,28 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
                        parts[in.instance], flows, u.time, pages, glows, flow);
 }
 
+struct FigurePoint {
+    float4 position [[position]];
+    uint ink [[flat]];
+};
+
+vertex FigurePoint figureVertex(uint vertexID [[vertex_id]],
+                                constant FigureVertex *corners [[buffer(0)]],
+                                constant FrameUniforms &f [[buffer(1)]]) {
+    float2 points = f.play.xy + f.play.zw * 0.5 + (figurePlace(corners[vertexID]) - f.camera) * f.tile;
+    float2 clip = points / f.size * 2 - 1;
+    return {float4(clip.x, -clip.y, 0, 1), corners[vertexID].ink};
+}
+
+fragment float4 figureFragment(FigurePoint in [[stage_in]],
+                               constant PrintUniforms &u [[buffer(0)]],
+                               constant float4 *inks [[buffer(1)]],
+                               constant FrameUniforms &f [[buffer(2)]],
+                               texture2d<float> light [[texture(3)]]) {
+    if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
+    return float4(figureColour(in.ink, inks, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light)), 0.25);
+}
+
 struct ShapeVertex {
     float4 position [[position]];
     float2 local;

@@ -2,15 +2,16 @@ import AVFoundation
 import Foundation
 import GameCore
 import Metal
+import Puppets
 import Scenery
 import Testing
 @testable import Kinmyaku
 
 struct SceneBuilderTests {
-    @Test func drawsThePlayerAndWhatHasNoArtworkYet() {
+    @Test func drawsWhatHasNoArtworkYet() {
         let game = Game(world: World(seed: 7))
-        let shapes = SceneBuilder.shapes(for: game, player: SIMD2(20, 0), columns: 0...39, rows: 0...game.world.height)
-        #expect(shapes.contains { $0.colour.x == Palette.hair.x })
+        let shapes = SceneBuilder.shapes(for: game, columns: 0...39, rows: 0...game.world.height)
+        #expect(shapes.contains { $0.colour.x == Palette.stamp.x })
         #expect(zip(shapes, shapes.dropFirst()).allSatisfy { $0.depth >= $1.depth })
     }
 
@@ -30,6 +31,7 @@ struct SceneBuilderTests {
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
         #expect(MemoryLayout<PartInstance>.stride == 96)
+        #expect(MemoryLayout<Puppets.Vertex>.stride == 24)
         #expect(MemoryLayout<FlowInks>.stride == 96)
         #expect(MemoryLayout<MaterialInks>.stride == 144)
     }

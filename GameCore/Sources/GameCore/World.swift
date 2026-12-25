@@ -73,6 +73,8 @@ public struct World: Codable, Sendable {
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
+    /// Where Finn plays, once his room is open.
+    public internal(set) var nursery: Cell?
 
     /// An empty world with solid borders, for tests and hand-made rooms.
     public init(width: Int, height: Int, fill: Material = .air) {
@@ -289,6 +291,7 @@ extension World {
             self[x, floor + 1] = Tile(.clay)
             if self[x, floor - 4].material == .boulder { self[x, floor - 4] = Tile(.clay) }
         }
+        nursery = Cell(left + 3, floor)
         hidden.append(HiddenFind(find: .finn, cell: Cell(left + 3, floor)))
     }
 }
@@ -297,7 +300,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents }
+    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -310,6 +313,7 @@ extension World {
         try box.encode(Dictionary(uniqueKeysWithValues: damaged.map { ($0, tiles[$0].damage) }), forKey: .damage)
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
+        try box.encodeIfPresent(nursery, forKey: .nursery)
     }
 
     public init(from decoder: any Decoder) throws {
@@ -319,6 +323,7 @@ extension World {
         seed = try box.decode(UInt64.self, forKey: .seed)
         hidden = try box.decode([HiddenFind].self, forKey: .hidden)
         vents = try box.decode([Vent].self, forKey: .vents)
+        nursery = try box.decodeIfPresent(Cell.self, forKey: .nursery)
         let bytes = try box.decode(Data.self, forKey: .tiles)
         let damage = try box.decode([Int: Double].self, forKey: .damage)
         func corrupt(_ reason: String) -> DecodingError {

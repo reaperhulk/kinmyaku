@@ -52,6 +52,8 @@ public struct Effects: Sendable {
         }
     }
 
+    mutating func footfall(at place: SIMD2<Float>) { puff(at: place, spread: 0.04, size: 0.10, rise: 0.12) }
+
     static func piece(_ ore: Ore) -> String? {
         switch ore {
         case .copper: "piece_copper"

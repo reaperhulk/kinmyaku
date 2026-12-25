@@ -96,7 +96,7 @@ extension Miner {
         let bounce = Point(0, clamp(basket.value * 0.05, -6, 6))
         func move(_ p: Point) -> Point { placeBody(p) + bounce }
         for (spot, ore) in zip(MinerArt.load, load).reversed() where !carriesElara {
-            let ink: Ink = switch ore { case .copper: .copper; case .silver: .silver; case .amethyst: .amethyst; case .gold: .gold }
+            let ink: Ink = switch ore { case .copper: .copper; case .silver: .silver; case .amethyst: .amethyst; case .gold: .gold; case .opal: .opal; case .pearl: .pearl }
             mesh.round([Point(-9, 3), Point(-6, -6), Point(2, -9), Point(9, -3), Point(6, 7), Point(-4, 8)].map { move(spot + $0) }, ink, line: 0.8)
         }
         mesh.fill(MinerArt.basket, .straw, by: move)

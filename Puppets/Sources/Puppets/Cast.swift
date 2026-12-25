@@ -1,0 +1,81 @@
+import GameCore
+
+/// Everyone who is drawn as triangles, kept in step with the game. The app needs nothing else from this package.
+public struct Cast: Sendable {
+    public struct Figure: Sendable {
+        public var mesh = Mesh()
+        public var opacity: Float = 1
+    }
+
+    /// Farthest first. The miner is always the last.
+    public private(set) var figures: [Figure] = []
+    public private(set) var miner = Miner()
+    /// Where feet came down since the last update, in tiles.
+    public private(set) var footfalls: [SIMD2<Double>] = []
+
+    /// Where she sits in the village, between the inn and the lift.
+    static let porch = Vec2(18.4, 0)
+
+    private var elaras: [Layer: Elara] = [:]
+    private var villageElara: Elara?
+    private var finn: Finn?
+
+    public init() {}
+
+    public mutating func cheer() { miner.cheer() }
+
+    /// - Parameters:
+    ///   - position: where to draw the feet, between the last two steps of the game.
+    ///   - events: everything that happened since the last drawn frame.
+    ///   - reach: how many tiles can be seen from the player to each side and up or down.
+    public mutating func update(_ dt: Double, _ game: Game, position: Vec2, input: Input, events: [Event], reach: Vec2) {
+        func isNear(_ place: Vec2) -> Bool { abs(place.x - position.x) < reach.x * 2 + 2 && abs(place.y - position.y) < reach.y + 3 }
+
+        for hidden in game.world.hidden {
+            guard case .elara(let layer) = hidden.find, elaras[layer] == nil else { continue }
+            let floor = Vec2(Double(hidden.cell.x) + 0.5, Double(hidden.cell.y + 1))
+            if isNear(floor) { elaras[layer] = Elara(sleepingAt: floor) }
+        }
+        if finn == nil, let cell = game.world.nursery { finn = Finn(at: Vec2(Double(cell.x) + 0.5, Double(cell.y + 1))) }
+        for event in events {
+            if case .found(.elara(let layer)) = event { elaras[layer]?.found() }
+            if case .found(.finn) = event { finn?.found() }
+        }
+
+        for (layer, elara) in elaras {
+            var elara = elara
+            elara.update(dt, miner: position, basket: miner.basketRim)
+            let isHidden = game.world.hidden.contains { $0.find == .elara(layer) }
+            // Someone who leaves in a hurry finds her in the basket all the same.
+            let isLeftBehind = !isHidden && !isNear(elara.position)
+            if elara.isInBasket || isLeftBehind { miner.carriesElara = true }
+            elaras[layer] = elara.isInBasket || isLeftBehind || (isHidden && !isNear(elara.position)) ? nil : elara
+        }
+        let hasFinn = finn.map { isNear($0.position) } ?? false
+        if hasFinn { finn!.update(dt, miner: position) }
+
+        let isHome = Layer.allCases.contains { game.progress.finds.contains(.elara($0)) } && !miner.carriesElara && elaras.values.allSatisfy { $0.isAsleep }
+        if !isHome { villageElara = nil } else if villageElara == nil { villageElara = Elara(sittingAt: Self.porch) }
+        let showsVillageElara = isHome && isNear(Self.porch)
+        if showsVillageElara { villageElara!.update(dt, miner: position, basket: miner.basketRim) }
+
+        let friend = elaras.values.first { !$0.isAsleep }?.position ?? (hasFinn ? finn!.position : nil)
+        miner.update(dt, position: position, player: game.player, input: input, pack: game.progress.pack,
+                     capacity: game.progress.packCapacity, digging: game.digTarget(input), friend: friend, events: events)
+        footfalls = miner.footfalls + (hasFinn ? finn!.footfalls : [])
+
+        // Drawn into meshes that are kept, so that their storage is used again.
+        var used = 0
+        func next(_ figures: inout [Figure], _ opacity: Double = 1, _ draw: (inout Mesh) -> Void) {
+            if used == figures.count { figures.append(Figure()) }
+            draw(&figures[used].mesh)
+            figures[used].opacity = Float(opacity)
+            used += 1
+        }
+        if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
+        for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
+        if hasFinn { next(&figures) { finn!.draw(into: &$0) } }
+        next(&figures, miner.fade) { miner.draw(into: &$0) }
+        figures.removeLast(figures.count - used)
+    }
+}

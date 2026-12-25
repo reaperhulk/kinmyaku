@@ -36,17 +36,12 @@ struct GroundMapTests {
 }
 
 struct LampsTests {
-    @Test func theLanternLagsThenCatchesUp() {
-        let game = Game(world: World(seed: 7))
-        var lamps = Lamps()
-        func place(_ feet: SIMD2<Float>) -> Float {
-            lamps.list(for: game, feet: feet, time: 0, reach: SIMD2(4, 8))[0].position.x
-        }
-        lamps.update(feet: SIMD2(20, 0), facing: 1, elapsed: 1 / 120)
-        let start = place(SIMD2(20, 0))
-        lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120)
-        #expect(abs(place(SIMD2(20, 0)) - start) < 0.1)
-        for _ in 0..<240 { lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120) }
-        #expect(abs(start - place(SIMD2(20, 0)) - 0.64) < 0.02)
+    @Test func theLanternComesFirstAndTheRestAreNear() {
+        let game = Game(world: World(seed: 7)), spot = SIMD2<Float>(20, 100)
+        let glows = (0..<30).map { Scenery.Glow(place: SIMD2(Float($0), 100), radius: 3, strength: 0.5) }
+        let lamps = Lamps.list(for: game, lantern: spot, brightness: 0.9, time: 3, reach: SIMD2(8, 8), glows: glows)
+        #expect(lamps.count == Lamps.most)
+        #expect(lamps[0].position == spot && lamps[0].strength == 0.9)
+        #expect(lamps.dropFirst().allSatisfy { abs($0.position.x - 20) < 9 })
     }
 }

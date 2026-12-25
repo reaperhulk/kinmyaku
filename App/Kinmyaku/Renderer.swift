@@ -1,4 +1,5 @@
 import Metal
+import Puppets
 import QuartzCore
 import Scenery
 import simd
@@ -51,6 +52,8 @@ struct Frame {
     var scenery: Scenery.Picture
     /// Stand-ins between the scenery behind and in front, farthest first.
     var shapes: [Shape]
+    /// People and cats, in front of the stand-ins, farthest first.
+    var figures: [Cast.Figure]
     var time: Double
 }
 
@@ -70,11 +73,14 @@ final class Renderer {
     private let queue: any MTLCommandQueue
     private let materials: Materials
     private let parts: PartLibrary
-    private let lightPipeline, mountainPipeline, partPipeline, shapePipeline: any MTLRenderPipelineState
+    private let lightPipeline, mountainPipeline, partPipeline, shapePipeline, figurePipeline: any MTLRenderPipelineState
     private let wearPipeline, controlsPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
     private var shapeBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var cornerBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var orderBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private let figureInks: any MTLBuffer
     private var maps: [(any MTLTexture)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var frameIndex = 0
     private var targets: Targets?
@@ -92,8 +98,19 @@ final class Renderer {
         materials = Materials(device: device, queue: queue)
         parts = PartLibrary(device: device, queue: queue)
 
+        // Looked up by the number of the ink.
+        var inks = [SIMD4<Float>](repeating: .zero, count: Int(Ink.allCases.map(\.rawValue).max() ?? 0) + 1)
+        for ink in Ink.allCases {
+            let hex = ink.hex
+            inks[Int(ink.rawValue)] = SIMD4(Float(hex >> 16 & 255), Float(hex >> 8 & 255), Float(hex & 255), 255) / 255
+        }
+        guard let figureInks = device.makeBuffer(bytes: inks, length: inks.count * MemoryLayout<SIMD4<Float>>.stride) else {
+            fatalError("Out of graphics memory")
+        }
+        self.figureInks = figureInks
+
         func pipeline(_ vertex: String, _ fragment: String, format: MTLPixelFormat = .bgra8Unorm,
-                      samples: Int = 1, blends: Bool = false, keepsWear: Bool = false) -> any MTLRenderPipelineState {
+                      samples: Int = 1, blends: Bool = false, keepsWear: Bool = false, fades: Bool = false) -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.label = fragment
             descriptor.vertexFunction = library.makeFunction(name: vertex)
@@ -108,6 +125,14 @@ final class Renderer {
                 target.destinationRGBBlendFactor = .oneMinusSourceAlpha
                 target.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             }
+            // The whole figure fades by one amount, which each draw sets. Its alpha is wear, as for shapes.
+            if fades {
+                target.isBlendingEnabled = true
+                target.sourceRGBBlendFactor = .blendAlpha
+                target.sourceAlphaBlendFactor = .blendAlpha
+                target.destinationRGBBlendFactor = .oneMinusBlendAlpha
+                target.destinationAlphaBlendFactor = .oneMinusBlendAlpha
+            }
             // The picture's alpha says how worn it is, and scenery is as worn as the rock behind it.
             if keepsWear { target.writeMask = [.red, .green, .blue] }
             do {
@@ -120,6 +145,7 @@ final class Renderer {
         mountainPipeline = pipeline("fullScreenVertex", "mountainFragment", samples: Self.samples)
         partPipeline = pipeline("partVertex", "partFragment", samples: Self.samples, blends: true, keepsWear: true)
         shapePipeline = pipeline("shapeVertex", "shapeFragment", samples: Self.samples)
+        figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
         controlsPipeline = pipeline("fullScreenVertex", "controlsFragment", blends: true)
     }
@@ -179,6 +205,8 @@ final class Renderer {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         let instances = upload(frame.scenery.instances, &partBuffers)
+        let corners = upload(frame.figures.flatMap(\.mesh.vertices), &cornerBuffers)
+        let order = upload(frame.figures.flatMap(\.mesh.indices), &orderBuffers)
         pass(targets.samples, resolve: targets.picture) { encoder in
             encoder.setRenderPipelineState(mountainPipeline)
             encoder.setFragmentBuffer(materials.inks, offset: 0, index: 1)
@@ -209,6 +237,21 @@ final class Renderer {
                 encoder.setVertexBuffer(shapes, offset: 0, index: 0)
                 encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
                                        instanceCount: frame.shapes.count)
+            }
+            if let corners, let order {
+                encoder.setRenderPipelineState(figurePipeline)
+                encoder.setVertexBuffer(corners, offset: 0, index: 0)
+                encoder.setFragmentBuffer(figureInks, offset: 0, index: 1)
+                var firstCorner = 0, firstIndex = 0
+                for figure in frame.figures {
+                    encoder.setBlendColor(red: 0, green: 0, blue: 0, alpha: figure.opacity)
+                    encoder.drawIndexedPrimitives(
+                        type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint32, indexBuffer: order,
+                        indexBufferOffset: firstIndex * MemoryLayout<UInt32>.stride, instanceCount: 1,
+                        baseVertex: firstCorner, baseInstance: 0)
+                    firstCorner += figure.mesh.vertices.count
+                    firstIndex += figure.mesh.indices.count
+                }
             }
             drawParts(inFront: true)
         }

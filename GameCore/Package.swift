@@ -11,8 +11,6 @@ let package = Package(
     targets: [
         .target(name: "GameCore"),
         .target(name: "Scenery", dependencies: ["GameCore"]),
-        // Writes what the app would draw to a file, for the stills made by Art/preview.
-        .executableTarget(name: "SceneDump", dependencies: ["GameCore", "Scenery"]),
         .testTarget(name: "GameCoreTests", dependencies: ["GameCore"], resources: [.copy("Saves")]),
         .testTarget(name: "SceneryTests", dependencies: ["GameCore", "Scenery"], resources: [.copy("motion.json")]),
     ]

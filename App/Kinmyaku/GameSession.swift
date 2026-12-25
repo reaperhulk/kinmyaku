@@ -1,5 +1,6 @@
 import GameCore
 import OSLog
+import Puppets
 import Scenery
 import SwiftUI
 
@@ -55,6 +56,9 @@ final class GameSession {
     @ObservationIgnored private(set) var clock = 0.0
     @ObservationIgnored private(set) var cuts = FreshCuts()
     @ObservationIgnored private(set) var scenery: Scenery
+    @ObservationIgnored private(set) var cast = Cast()
+    /// What happened since the last drawn frame, for the cast.
+    @ObservationIgnored private var recent: [Event] = []
     @ObservationIgnored private var previous: Player
     @ObservationIgnored private let store: SaveStore?
     @ObservationIgnored private let sound: SoundPlayer?
@@ -111,6 +115,15 @@ final class GameSession {
         updateSound(elapsed)
     }
 
+    /// Moves everyone to where they are in the frame about to be drawn.
+    /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
+    func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>) {
+        cast.update(elapsed, game, position: Vec2(Double(feet.x), Double(feet.y)), input: isPaused ? Input() : input, events: recent,
+                    reach: Vec2(Double(reach.x), Double(reach.y)))
+        recent.removeAll(keepingCapacity: true)
+        for foot in cast.footfalls { scenery.footfall(at: SIMD2<Float>(foot)) }
+    }
+
     /// The player's feet between the last two steps, in tiles.
     func playerPosition(blend: Double) -> SIMD2<Float> {
         let (from, to) = (previous.position, game.player.position)
@@ -121,6 +134,7 @@ final class GameSession {
     }
 
     private func handle(_ event: Event) {
+        recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
         if let cue = sounds.cue(for: event) {
@@ -211,6 +225,7 @@ final class GameSession {
 
     func buy(_ tool: Tool) {
         guard game.buy(tool) else { return }
+        cast.cheer()
         sound?.play("coins")
         changedInVillage()
     }
@@ -239,6 +254,7 @@ final class GameSession {
 
     func make(_ repair: Repair) {
         guard game.make(repair) else { return }
+        cast.cheer()
         changedInVillage()
         if repair == .shrine { playEnding() } else { sound?.play("repair") }
     }

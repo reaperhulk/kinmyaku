@@ -3,6 +3,7 @@
 // A negative X looks for the most open place within ten rows of Y.
 import Foundation
 import GameCore
+import Puppets
 import Scenery
 
 let words = CommandLine.arguments
@@ -46,7 +47,13 @@ let clock = ContinuousClock.now
 let picture = scenery.picture(game, view, time: time, blend: 1)
 let map = GroundMap(game.world, cuts: cuts, at: time,
                     rows: Int(view.camera.y - reach.y) - 1 ... Int(view.camera.y + reach.y) + 1)
-let lamps = Lamps().list(for: game, feet: place, time: time, reach: reach, glows: picture.glows)
+var cast = Cast()
+let input = Input(move: words.last == "dig" ? Vec2(0, 1) : .zero)
+for _ in 0..<90 {
+    cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
+}
+let lamps = Lamps.list(for: game, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
+                       time: time, reach: reach, glows: picture.glows)
 print("\(picture.instances.count) parts, \(picture.batches.count) batches, \(lamps.count) lamps, built in \(ContinuousClock.now - clock)")
 
 var data = Data()
@@ -59,4 +66,17 @@ put(picture.instances)
 for batch in picture.batches {
     put([Int32(SceneName.allCases.firstIndex(of: batch.set)!), Int32(batch.range.lowerBound), Int32(batch.range.count), batch.inFront ? 1 : 0])
 }
+let inks = (0..<128).map { raw in Ink(rawValue: UInt32(raw)).map { SIMD4<Float>(inkHex: $0.hex) } ?? .zero }
+put(inks)
+put([Int32(cast.figures.count)])
+for figure in cast.figures {
+    put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
+    put([figure.opacity])
+    put(figure.mesh.vertices)
+    put(figure.mesh.indices)
+}
 try data.write(to: URL(filePath: words[2]))
+
+extension SIMD4<Float> {
+    init(inkHex value: UInt32) { self = SIMD4(Float(value >> 16 & 255), Float(value >> 8 & 255), Float(value & 255), 255) / 255 }
+}

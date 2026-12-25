@@ -11,6 +11,11 @@ public struct Elara: Sendable {
     /// True once she has landed in the basket. Set `miner.carriesElara` and stop drawing this one.
     public private(set) var isInBasket = false
 
+    /// Where she is now, in tiles.
+    var position: Vec2 { Vec2(origin.x / Puppet.unitsPerTile, origin.y / Puppet.unitsPerTile) }
+    /// True until she is found.
+    var isAsleep: Bool { foundFor == nil && !sits }
+
     private var time = 0.0
     private var origin = Point.zero
     private var home = Point.zero

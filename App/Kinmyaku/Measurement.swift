@@ -2,6 +2,7 @@
 import Foundation
 import GameCore
 import Metal
+import Puppets
 import QuartzCore
 import Scenery
 import simd
@@ -58,7 +59,7 @@ enum Measurement {
 
         var building: [Double] = [], drawing: [Double] = [], waiting: [Double] = []
         var shapeCount = 0, lampCount = 0
-        var carried = Lamps()
+        var cast = Cast()
         var scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
         renderer.prepare(Scenery.sets(near: 210))
         var next = CACurrentMediaTime()
@@ -68,17 +69,18 @@ enum Measurement {
             let camera = SIMD2(feet.x, feet.y - 0.44)
 
             let start = CACurrentMediaTime()
-            carried.update(feet: feet, facing: 1, elapsed: 1 / 120)
+            cast.update(1 / 120, game, position: Vec2(Double(feet.x), Double(feet.y)), input: Input(move: Vec2(1, 0)), events: [],
+                        reach: Vec2(Double(reach.x), Double(reach.y)))
             // Digging all the time, so the air is full of splashes and puffs.
             if index % 6 == 0 { scenery.handle(.broke(Cell(Int(feet.x) + 1, Int(feet.y)), .clay), player: feet, time: time) }
             scenery.update(game.world, player: feet, speed: 5, elapsed: 1 / 120)
             let picture = scenery.picture(game, View(camera: camera, reach: reach), time: time, blend: 1)
-            var lamps = carried.list(for: game, feet: feet, time: time, reach: reach, glows: picture.glows)
+            var lamps = Lamps.list(for: game, lantern: SIMD2<Float>(cast.miner.lamp), brightness: 1, time: time, reach: reach, glows: picture.glows)
             lamps[0].radius = 11      // the best lamp with the charm that widens it
             for index in lamps.indices.dropFirst() { lamps[index].radius = 3 }
             let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
             let shapes = SceneBuilder.shapes(
-                for: game, player: feet,
+                for: game,
                 columns: Int((camera.x - reach.x).rounded(.down)) ... Int((camera.x + reach.x).rounded(.down)),
                 rows: rows)
             let frame = Frame(
@@ -87,7 +89,7 @@ enum Measurement {
                     jump: SIMD4(points.x - 70, points.y - 100, Float(ScreenLayout.jumpRadius), 1),
                     size: points, camera: camera, scale: 3, tile: Float(ScreenLayout.tileSize), stickVisible: 1),
                 map: GroundMap(game.world, cuts: FreshCuts(), at: time, rows: rows), lamps: lamps,
-                scenery: picture, shapes: shapes, time: time)
+                scenery: picture, shapes: shapes, figures: cast.figures, time: time)
             let built = CACurrentMediaTime() - start
             let drawn = renderer.measure(frame, into: texture)
             let waited = CACurrentMediaTime() - start - built

@@ -42,6 +42,9 @@ int main(int argc, char **argv) {
     vector<PartInstance> parts(partCount); get(f, parts.data(), partCount);
     vector<int> batches(batchCount * 4); get(f, batches.data(), batches.size());
 
+    vector<float4> figureInks(128); get(f, figureInks.data(), 128);
+    struct Figure { vector<FigureVertex> corners; vector<uint> order; float opacity; }; int figureCount; get(f, &figureCount); vector<Figure> figures(figureCount);
+    for (auto &g : figures) { int v, i; get(f, &v); get(f, &i); get(f, &g.opacity); g.corners.resize(v); g.order.resize(i); get(f, g.corners.data(), v); get(f, g.order.data(), i); }
     fclose(f);
     int W = atoi(argv[2]), H = W * 2868 / 1320; float tilePixels = 168.f * W / 1320, scale = 3.f * W / 1320;
     PrintUniforms u{}; u.camera = float2(camera[0], camera[1]); u.origin = u.camera - float2(W, H) * .5f / tilePixels;
@@ -64,7 +67,25 @@ int main(int argc, char **argv) {
         float2 pixel(x + .5f, y + .5f); image[size_t(y) * W + x] = mountain(u.origin + pixel * u.pixel, lightAt(pixel), u, inks.data(), map, textures, noise);
     } });
     // Each strip of a part is two triangles, filled where a pixel's middle is inside.
+    vector<float> clean(size_t(W) * H);
+    auto drawFigures = [&] {
+        for (auto &g : figures) for (size_t i = 0; i + 2 < g.order.size(); i += 3) {
+            float2 p[3]; for (int k = 0; k < 3; k++) p[k] = (figurePlace(g.corners[g.order[i + k]]) - u.origin) * tilePixels;
+            uint ink = g.corners[g.order[i]].ink; float2 e = p[1] - p[0], h = p[2] - p[0]; float area = e.x * h.y - e.y * h.x; if (abs(area) < 1e-5f) continue;
+            int x0 = std::max(0, int(std::min({p[0].x, p[1].x, p[2].x}))), x1 = std::min(W - 1, int(std::max({p[0].x, p[1].x, p[2].x})));
+            int y0 = std::max(0, int(std::min({p[0].y, p[1].y, p[2].y}))), y1 = std::min(H - 1, int(std::max({p[0].y, p[1].y, p[2].y})));
+            for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
+                int inside = 0;         // of 16 samples, where the app has 4
+                for (int n = 0; n < 16; n++) { float2 d = float2(x + (n % 4 + .5f) / 4, y + (n / 4 + .5f) / 4) - p[0]; float s = (d.x * h.y - d.y * h.x) / area, t = (e.x * d.y - e.y * d.x) / area; inside += s >= 0 && t >= 0 && s + t <= 1; }
+                if (!inside) continue;
+                float2 pixel(x + .5f, y + .5f); size_t at = size_t(y) * W + x; float a = g.opacity * inside / 16;
+                image[at] = mix(image[at], figureColour(ink, figureInks.data(), u.origin + pixel * u.pixel, lightAt(pixel)), a); clean[at] = mix(clean[at], .75f, a);
+            }
+        }
+    };
+    bool drawn = false;
     for (int b = 0; b < batchCount; b++) {
+        if (batches[b * 4 + 3] && !drawn) { drawFigures(); drawn = true; }
         PartSet &set = sets[batches[b * 4]];
         for (int i = batches[b * 4 + 1], end = i + batches[b * 4 + 2]; i < end; i++) for (uint v = 0; v + 2 < partVertices; v++) {
             const PartInstance &part = parts[i]; float2 c[3], p[3];
@@ -82,8 +103,9 @@ int main(int argc, char **argv) {
             if (y1 - y0 > 60) rows(y1 - y0 + 1, [&](int y) { line(y0 + y); }); else for (int y = y0; y <= y1; y++) line(y);
         }
     }
+    if (!drawn) drawFigures();
     rows(H, [&](int y) { for (int x = 0; x < W; x++) {
-        float2 pixel(x + .5f, y + .5f); float3 c = wear(image[size_t(y) * W + x], 0, u.origin + pixel * u.pixel, pixel / scale, float2(W, H) / scale, u, noise);
+        float2 pixel(x + .5f, y + .5f); float3 c = wear(image[size_t(y) * W + x], clean[size_t(y) * W + x], u.origin + pixel * u.pixel, pixel / scale, float2(W, H) / scale, u, noise);
         for (int k = 0; k < 3; k++) out[(size_t(y) * W + x) * 3 + k] = (unsigned char)(std::clamp(c[k], 0.f, 1.f) * 255 + .5f);
     } });
     FILE *o = fopen(argv[n], "wb"); fprintf(o, "P6 %d %d 255\n", W, H); fwrite(out.data(), 1, out.size(), o); fclose(o);

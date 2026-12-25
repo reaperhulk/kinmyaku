@@ -58,6 +58,9 @@ public struct Scenery: Sendable {
         if case .broke(let cell, _) = event { dressing.dug(cell, at: time) }
     }
 
+    /// A little dust where a foot comes down.
+    public mutating func footfall(at place: SIMD2<Float>) { effects.footfall(at: place) }
+
     public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
@@ -92,6 +95,7 @@ public struct Scenery: Sendable {
             let style = CaveStyle.of(room.layer)!
             let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
             picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: isShown) }
+            if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
             for decor in room.decor {
                 guard let light = decor.light else { continue }
                 let place = SIMD2(decor.placement.x, decor.placement.y + light.down)
@@ -241,6 +245,43 @@ public struct Scenery: Sendable {
             if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
             list.append(instance)
         } }
+    }
+
+    // MARK: Steam
+
+    private func addVents(_ room: Dressing.Room, _ game: Game, _ view: View, to picture: inout Picture) {
+        let vents = game.world.vents.filter { vent in
+            view.shows(SIMD2(Float(vent.cell.x), Float(vent.cell.y)), within: 5) && game.world.isSolid(vent.cell.x, vent.cell.y + 1)
+        }
+        guard let part = room.sheet.parts["steam_vent"] else { return }
+        picture.batch(.fireAndIce) { list in
+            for vent in vents {
+                list.append(PartInstance(part, room.sheet, at: SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 1.05), scale: 0.8))
+            }
+        }
+        for vent in vents {
+            picture.glows.append(Glow(place: SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 0.4), radius: 2.6, strength: 0.5))
+        }
+        picture.batch(.common) { list in
+            for vent in vents { addSteam(vent, game.time, to: &list) }
+        }
+    }
+
+    /// A column of puffs that rises as the vent starts to blow and thins out as it ends.
+    private func addSteam(_ vent: Vent, _ time: Double, to list: inout [PartInstance]) {
+        let height: Float = 4.2, speed: Float = 6, gap: Float = 0.38
+        let beat = Float((time + vent.offset).truncatingRemainder(dividingBy: Vent.period))
+        let floor = SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 0.85)
+        for index in 0..<Int(height / gap) + Int(Float(Vent.blowing) * speed / gap) {
+            // Each puff leaves at its own moment while the vent blows.
+            let age = beat - Float(index) * gap / speed
+            guard age > 0, Float(index) * gap / speed < Float(Vent.blowing) else { continue }
+            let up = age * speed / (1 + age * 0.55)
+            guard up < height, let part = common.parts["puff_\(1 + index % 3)"] else { continue }
+            let fade = min(1, (height - up) * 0.9)
+            let place = floor + SIMD2(sin(up * 2.3 + Float(index)) * 0.10 * up / 2, -up)
+            list.append(PartInstance(part, common, at: place, scale: (0.22 + up * 0.13) * fade, angle: age * 1.5 + Float(index)))
+        }
     }
 
     // MARK: Small life

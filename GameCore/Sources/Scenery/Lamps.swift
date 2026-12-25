@@ -10,41 +10,15 @@ public struct Lamp: Sendable {
     public var spare: Float = 0
 }
 
-/// The light carried by the player, which swings behind them, and the glow of things nearby.
-public struct Lamps: Sendable {
+/// The lights near the player: the lantern, crystals, and lamps that hang in the caves.
+public enum Lamps {
     public static let most = 12
-    /// Where the lantern hangs, measured from the feet and ahead of them.
-    public static let hand = SIMD2<Float>(0.32, -0.38)
 
-    private var carried: SIMD2<Float>?
-    private var speed = SIMD2<Float>()
-
-    /// Moves the lantern on by one drawn frame. It is a weight on a spring, so it lags and sways.
-    public init() {}
-
-    public mutating func update(feet: SIMD2<Float>, facing: Float, elapsed: Float) {
-        let rest = feet + SIMD2(Self.hand.x * facing, Self.hand.y)
-        guard var place = carried, distance(place, rest) < 2 else {
-            carried = rest
-            speed = .zero
-            return
-        }
-        let steps = max(1, Int((elapsed * 240).rounded(.up)))
-        let h = elapsed / Float(steps)
-        for _ in 0..<steps {
-            speed += ((rest - place) * 260 - speed * 17) * h
-            place += speed * h
-        }
-        carried = place
-    }
-
-    /// The player's own lamp, then the nearest of the other lights.
-    public func list(for game: Game, feet: SIMD2<Float>, time: Double, reach: SIMD2<Float>, glows others: [Scenery.Glow] = []) -> [Lamp] {
-        let t = Float(time.truncatingRemainder(dividingBy: 3600))
-        let sway = SIMD2(sin(t * 1.7) * 0.035, sin(t * 2.3 + 1) * 0.015)
-        let flicker = 1 + 0.02 * sin(t * 7.1) * sin(t * 4.3 + 2)
-        var lamps = [Lamp(position: (carried ?? feet + Self.hand) + sway,
-                          radius: Float(game.lampRadius) * 1.2, strength: flicker)]
+    /// The lantern first, then the nearest of the others.
+    public static func list(for game: Game, lantern: SIMD2<Float>, brightness: Float, time: Double, reach: SIMD2<Float>,
+                            glows others: [Scenery.Glow] = []) -> [Lamp] {
+        let t = Float(time.truncatingRemainder(dividingBy: 3600)), feet = lantern
+        var lamps = [Lamp(position: lantern, radius: Float(game.lampRadius) * 1.2, strength: brightness)]
 
         // Crystals glow a little by themselves, slowly breathing.
         var glows: [(distance: Float, lamp: Lamp)] = others.map { glow in
@@ -61,7 +35,7 @@ public struct Lamps: Sendable {
             }
         }
         glows.sort { $0.distance < $1.distance }
-        lamps += glows.prefix(Self.most - 1).map(\.lamp)
+        lamps += glows.prefix(most - 1).map(\.lamp)
         return lamps
     }
 }

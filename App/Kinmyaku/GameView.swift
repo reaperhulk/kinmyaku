@@ -16,7 +16,6 @@ final class GameView: UIView {
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
     private var hingeOpenness = 1.0
-    private var lamps = Lamps()
     private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "layout")
 
     #if DEBUG
@@ -117,13 +116,13 @@ final class GameView: UIView {
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         session.frame(elapsed: elapsed)
         lastFrame = link.targetTimestamp
-        drawScene(elapsed: elapsed)
+        drawScene(input, elapsed: elapsed)
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)
         #endif
     }
 
-    private func drawScene(elapsed: Double) {
+    private func drawScene(_ input: Input, elapsed: Double) {
         let feet = session.playerPosition(blend: Double(loop.blend))
         let play = screenLayout.playArea
         let reachX = Float(play.width / ScreenLayout.tileSize / 2)
@@ -131,10 +130,10 @@ final class GameView: UIView {
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
         let camera = SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
-        lamps.update(feet: feet, facing: Float(session.game.player.facing), elapsed: Float(elapsed))
+        session.pose(at: feet, input: input, elapsed: elapsed, reach: SIMD2(reachX, reachY))
         let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
         let shapes = SceneBuilder.shapes(
-            for: session.game, player: feet,
+            for: session.game,
             columns: Int((camera.x - reachX).rounded(.down)) ... Int((camera.x + reachX).rounded(.down)),
             rows: rows)
 
@@ -159,8 +158,9 @@ final class GameView: UIView {
         renderer.draw(Frame(
             uniforms: uniforms,
             map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
-            lamps: lamps.list(for: session.game, feet: feet, time: session.clock, reach: reach, glows: scenery.glows),
-            scenery: scenery, shapes: shapes, time: session.clock), to: metalLayer)
+            lamps: Lamps.list(for: session.game, lantern: SIMD2<Float>(session.cast.miner.lamp),
+                              brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows),
+            scenery: scenery, shapes: shapes, figures: session.cast.figures, time: session.clock), to: metalLayer)
     }
 
     // MARK: Touches

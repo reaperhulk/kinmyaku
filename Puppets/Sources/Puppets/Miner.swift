@@ -152,6 +152,8 @@ public struct Miner: Sendable {
             act = (.kneel, 0)
         case .found(.finn):
             act = (.hug, 0)
+        case .found(.ability):
+            act = (.cheer, 0)
         case .hurt:
             act = (.hurt, 0)
             tilt.velocity -= 6
