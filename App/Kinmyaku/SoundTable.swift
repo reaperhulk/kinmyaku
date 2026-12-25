@@ -42,6 +42,8 @@ struct SoundTable {
         case .splashed(let speed): Cue(name: speed >= 9 ? "splash_in_hard" : "splash_in")
         case .surfaced: Cue(name: "splash_out")
         case .swam: Cue(name: variant("swim"))
+        // Few creatures have a sound for everything they do. A name without a file is silent.
+        case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
         }
     }
 

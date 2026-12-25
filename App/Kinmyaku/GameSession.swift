@@ -161,7 +161,7 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event)) }
+        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
         if let cue = SoundTable.echo(of: event) { play(cue) }
         if let text = Self.message(for: event) {
             toast = text
@@ -169,9 +169,16 @@ final class GameSession {
         }
     }
 
-    private func play(_ cue: SoundTable.Cue, varied: Bool = false) {
+    /// Animals grow quiet with distance. Everything else happens to the miner herself.
+    private func volume(of event: Event) -> Float {
+        guard case .creature(_, _, let place) = event else { return 1 }
+        let away = hypot(place.x - game.player.position.x, place.y - game.player.position.y)
+        return Float(max(0, 1 - away / 12)) * 0.8
+    }
+
+    private func play(_ cue: SoundTable.Cue, varied: Bool = false, volume: Float = 1) {
         guard cue.delay > 0 else {
-            sound?.play(cue.name, varied: varied)
+            sound?.play(cue.name, varied: varied, volume: volume)
             return
         }
         Task {

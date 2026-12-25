@@ -1,0 +1,195 @@
+import Foundation
+import GameCore
+
+/// Draws one creature of the game and keeps what the rules do not need: steps, breath, looks and swinging tails.
+struct CreaturePuppet: Sendable {
+    let kind: CreatureKind
+    var time: Double
+    /// Its feet, in drawing units. Swimmers are drawn round their middle, and bats down from their claws.
+    private(set) var place: Point
+    private var isNew = true
+
+    /// Which way it faces: 1 right, -1 left, and between while turning round.
+    private(set) var turn: Double
+    /// Whole numbers are steps of the same foot. It follows the ground covered, so feet never slide.
+    private(set) var stride = 0.0
+    /// 0 standing, 1 walking.
+    private(set) var walk = 0.0
+    /// In tiles a second, forward and down.
+    private(set) var pace = 0.0
+    private(set) var rise = 0.0
+
+    /// How far it is into each mood, from 0 to 1.
+    private(set) var notice = 0.0, act = 0.0, settle = 0.0
+    private(set) var moodTime = 0.0
+    private(set) var mood = Creature.Mood.calm
+    /// Where the player is: forward and down, from -1 to 1.
+    private(set) var look = Point.zero
+    private(set) var isWatching = 0.0
+    private(set) var isGrounded = true
+
+    /// For a jump, a landing, or a pop.
+    private(set) var bounce = Spring(hertz: 3.4, damping: 0.32)
+    /// Trails behind the body, for tails and ears.
+    private(set) var trail = Spring(hertz: 2.2, damping: 0.35)
+    private(set) var tilt = Spring(hertz: 2.4, damping: 0.6)
+    /// How upright it holds itself, for those that can.
+    private(set) var stand = Spring(hertz: 1.7, damping: 0.7)
+    /// How far it has rolled, as an angle.
+    private(set) var roll = 0.0
+    private var blinkIn = 1.0
+    private var still = 0.0
+
+    /// 1 open, 0 shut for a blink.
+    var eyes: Double { blinkIn < 0 ? 0 : 1 }
+    var breath: Double { sin(time * 2.1) }
+
+    init(_ creature: Creature) {
+        kind = creature.kind
+        place = Point(creature.position.x, creature.position.y) * Puppet.unitsPerTile
+        turn = creature.facing
+        time = creature.age
+    }
+
+    /// The length of ground covered by one whole step of a foot, in drawing units.
+    private var strideLength: Double {
+        switch kind {
+        case .piglet: 105
+        case .tanuki: 95
+        case .newt: 80
+        case .penguin: 74
+        case .fox: 130
+        case .scorpion: 54
+        case .scarab: 46
+        case .jerboa: 160
+        case .echidna: 62
+        case .frilledLizard: mood == .settle ? 190 : 90
+        case .meerkat: 80
+        case .hermitCrab: 40
+        case .bat, .puffer, .seal: 200
+        }
+    }
+
+    mutating func update(_ dt: Double, _ creature: Creature, miner: Vec2) {
+        let dt = min(max(dt, 1e-4), 0.1)
+        let goal = Point(creature.position.x, creature.position.y) * Puppet.unitsPerTile
+        // The rules move in fixed steps. Following them closely, but softly, hides those steps.
+        let before = place
+        let jumped = length(goal - place) > Puppet.unitsPerTile
+        place = isNew || jumped ? goal : place + (goal - place) * share(45, dt)
+        isNew = false
+        let moved = jumped ? .zero : (place - before) / dt / Puppet.unitsPerTile
+        time += dt
+
+        if creature.mood != mood { startled(creature.mood) }
+        mood = creature.mood
+        moodTime = creature.moodTime
+        notice += ((mood == .notice ? 1 : 0) - notice) * share(12, dt)
+        act += ((mood == .act ? 1 : 0) - act) * share(kind == .bat ? 7 : 11, dt)
+        settle += ((mood == .settle ? 1 : 0) - settle) * share(9, dt)
+
+        turn += clamp(creature.facing - turn, -dt / 0.08, dt / 0.08)
+        let forward = moved.x * creature.facing
+        let faster = forward - pace
+        pace += faster * share(16, dt)
+        rise += (moved.y - rise) * share(18, dt)
+        stride += forward * dt * Puppet.unitsPerTile / strideLength
+        roll += moved.x * dt
+        walk += ((abs(forward) > 0.08 ? 1 : 0) - walk) * share(10, dt)
+        if creature.grounded, !isGrounded { bounce.velocity -= 5 }
+        isGrounded = creature.grounded
+        still = abs(forward) < 0.08 && mood == .calm ? still + dt : 0
+
+        let gap = Point(miner.x, miner.y - 0.6) - place / Puppet.unitsPerTile
+        let isNear = abs(gap.x) < 5 && abs(gap.y) < 3
+        isWatching += ((isNear ? 1 : 0) - isWatching) * share(4, dt)
+        let gaze = isNear ? Point(clamp(gap.x * creature.facing, -1, 1), clamp(gap.y, -1, 1)) : Point(0.6 * sin(time * 0.7), 0.3 * sin(time * 0.43))
+        look += (gaze - look) * share(6, dt)
+
+        bounce.step(dt)
+        trail.step(toward: clamp(pace * 0.22, -0.8, 0.8) + clamp(rise * 0.12, -0.8, 0.8), dt)
+        tilt.step(toward: clamp(pace * 0.045, -0.2, 0.2), dt)
+        stand.step(toward: still > 0.7 ? 1 : 0, dt)
+        blinkIn -= dt
+        if blinkIn < -0.12 { blinkIn = 1 + 3 * (sin(time * 77.3) + 1) / 2 }
+    }
+
+    private mutating func startled(_ next: Creature.Mood) {
+        switch next {
+        case .notice: bounce.velocity += 3.5
+        case .act: bounce.velocity += kind == .tanuki ? -9 : 3
+        case .settle: bounce.velocity -= 3
+        case .calm: break
+        }
+    }
+
+    /// Where a foot is, from where it stands at rest: it stays on the ground for most of a step, then swings forward.
+    func foot(_ offset: Double, lift: Double, on ground: Double = 0.6) -> Point {
+        let k = stride + offset, p = k - k.rounded(.down), length = strideLength * ground
+        let point = p < ground
+            ? Point(length * (0.5 - p / ground), 0)
+            : Point(length * (ramp(ground, 1, p) - 0.5), -lift * sin(.pi * (p - ground) / (1 - ground)))
+        return point * walk
+    }
+
+    /// Goes up and down twice for each step.
+    var trot: Double { walk * sin(stride * 4 * .pi) }
+
+    func draw(into mesh: inout Mesh) {
+        mesh.clear()
+        let side = abs(turn) < 0.15 ? (turn < 0 ? -0.15 : 0.15) : turn
+        let frame = Frame(origin: place, across: Point(side, 0))
+        switch kind {
+        case .piglet: drawPiglet(&mesh, frame)
+        case .bat: drawBat(&mesh, frame)
+        case .tanuki: drawTanuki(&mesh, frame)
+        case .newt: drawNewt(&mesh, frame)
+        case .penguin: drawPenguin(&mesh, frame)
+        case .fox: drawFox(&mesh, frame)
+        case .scorpion: drawScorpion(&mesh, frame)
+        case .scarab: drawScarab(&mesh, frame)
+        case .jerboa: drawJerboa(&mesh, frame)
+        case .echidna: drawEchidna(&mesh, frame)
+        case .frilledLizard: drawFrilledLizard(&mesh, frame)
+        case .meerkat: drawMeerkat(&mesh, frame)
+        case .puffer: drawPuffer(&mesh, frame)
+        case .seal: drawSeal(&mesh, frame)
+        case .hermitCrab: drawHermitCrab(&mesh, frame)
+        }
+    }
+
+    /// A leg that bends at one joint. `knee` 1 bends it forward, -1 back.
+    func leg(_ mesh: inout Mesh, from hip: Point, to foot: Point, _ upper: Double, _ lower: Double, knee: Double,
+             widths: [Double], _ ink: Ink, line: Double = 0.9, in frame: Frame) {
+        let (joint, end) = reach(from: hip, to: foot, upper, lower, bend: -knee)
+        mesh.tube(Tube([hip, joint, end], widths, in: frame), ink, line: line)
+    }
+}
+
+/// Every creature near the player, ready to draw behind them. `Cast` keeps one.
+public struct CreatureCast: Sendable {
+    /// Back to front, one for each creature on or near the screen.
+    public private(set) var figures: [Cast.Figure] = []
+    private var puppets: [Int: CreaturePuppet] = [:]
+
+    public init() {}
+
+    /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
+    public mutating func update(_ dt: Double, _ game: Game, miner: Vec2, reach: Vec2) {
+        var used = 0
+        for (index, creature) in game.creatures.all.enumerated() {
+            guard !creature.isGone, abs(creature.position.x - miner.x) < reach.x * 2 + 1, abs(creature.position.y - miner.y) < reach.y + 2 else {
+                if !puppets.isEmpty { puppets[index] = nil }
+                continue
+            }
+            var puppet = puppets[index] ?? CreaturePuppet(creature)
+            puppet.update(dt, creature, miner: miner)
+            puppets[index] = puppet
+            // Drawn into meshes that are kept, so that their storage is used again.
+            if used == figures.count { figures.append(Cast.Figure()) }
+            puppet.draw(into: &figures[used].mesh)
+            used += 1
+        }
+        figures.removeLast(figures.count - used)
+    }
+}

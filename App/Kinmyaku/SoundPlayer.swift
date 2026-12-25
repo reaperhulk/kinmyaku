@@ -213,25 +213,26 @@ final class SoundPlayer {
 
     // MARK: Playing
 
-    func play(_ name: String, varied: Bool = false) {
+    func play(_ name: String, varied: Bool = false, volume: Float = 1) {
         guard engine.isRunning else { return }
         if buffers[name] == nil, let url = url(name, "wav") { load([url]) }
         guard let buffer = buffers[name] else { return }
         let rate: Float = varied ? .random(in: 0.96...1.04) : 1
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
-            Self.play(buffer, rate, seconds, on: &monoVoices)
+            Self.play(buffer, rate, volume, seconds, on: &monoVoices)
         } else {
-            Self.play(buffer, rate, seconds, on: &stereoVoices)
+            Self.play(buffer, rate, volume, seconds, on: &stereoVoices)
         }
     }
 
     /// Uses the voice that has been free longest, or the one nearest its end.
-    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ seconds: Double, on voices: inout [Voice]) {
+    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ seconds: Double, on voices: inout [Voice]) {
         guard let index = voices.indices.min(by: { voices[$0].busyUntil < voices[$1].busyUntil }) else { return }
         voices[index].busyUntil = CACurrentMediaTime() + seconds
         voices[index].speed.rate = rate
         voices[index].node.stop()
+        voices[index].node.volume = volume
         voices[index].node.scheduleBuffer(buffer, at: nil)
         // Fails only if the engine stopped a moment ago, and then silence is right.
         try? voices[index].node.playAudio()
