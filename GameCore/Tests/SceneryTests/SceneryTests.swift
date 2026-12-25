@@ -129,6 +129,19 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         }
     }
 
+    @Test func everySmallAnimalLivesSomewhere() throws {
+        let all = try sheets()
+        var seen: [String: Int] = [:], wanted: Set<String> = []
+        for layer in Layer.allCases { wanted.formUnion(all[SceneName(more: layer)]!.scenes["life_\(layer.shortName)"]!.compactMap(\.tag)) }
+        for seed in 1...12 {
+            for room in Dressing(World(seed: UInt64(seed)), all).rooms {
+                for decor in room.decor where wanted.contains(decor.placement.part) { seen[decor.placement.part, default: 0] += 1 }
+            }
+        }
+
+        #expect(wanted.count == 17 && wanted.isSubset(of: seen.keys))
+    }
+
     @Test func theLiftHasADoorAtEveryStop() throws {
         var game = Game(world: World(seed: 7))
         let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!

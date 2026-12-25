@@ -124,6 +124,8 @@ public struct Placement: Sendable, Decodable {
     public var over: Int?, rides: String?
     /// The stage of the shrine from which it is there.
     public var stage: Int?
+    /// Where a small animal lives: floor, wall or air.
+    var spot: String?
     /// Shown only while this part of the village is broken, or only once it is `mended`.
     public var repair: Repair?
     public var mended = false
@@ -136,7 +138,7 @@ public struct Placement: Sendable, Decodable {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
     }
 
-    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended, over, rides, stage }
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended, over, rides, stage, spot }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: Keys.self)
@@ -151,6 +153,7 @@ public struct Placement: Sendable, Decodable {
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
         stage = try box.decodeIfPresent(Int.self, forKey: .stage)
+        spot = try box.decodeIfPresent(String.self, forKey: .spot)
         over = try box.decodeIfPresent(Int.self, forKey: .over)
         rides = try box.decodeIfPresent(String.self, forKey: .rides)
         let owner = try box.decodeIfPresent(String.self, forKey: .repair)

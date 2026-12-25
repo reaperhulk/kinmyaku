@@ -71,7 +71,7 @@ extension World {
     /// Columns under the village shrine, which cannot be dug, so the village always has ground to stand on.
     static let shrineGround = 9..<11
     /// Open rows in the Seam, the hall below the last layer.
-    static let seamHeight = 8
+    public static let seamHeight = 8
 
     /// Small rooms that cannot be dug away, with a soft wall leading out.
     mutating func carveLandings() {
