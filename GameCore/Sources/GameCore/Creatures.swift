@@ -1,7 +1,7 @@
 import Foundation
 
 /// The animals of the mountain. Most are harmless: they flee, hide, follow or show off.
-/// Four can hurt, for one heart at most, and each shows it well beforehand. The penguin only shoves.
+/// Five can hurt, for one heart at most, and each shows it well beforehand. The penguin only shoves.
 ///
 /// They are placed from the mountain's seed and never saved: a loaded game finds them back at home.
 public enum CreatureKind: UInt8, Sendable, CaseIterable {
@@ -271,7 +271,7 @@ public struct Creature: Sendable, Equatable {
         case .calm:
             position = home
             velocity = .zero
-            if !world.isSolid(Int(home.x.rounded(.down)), Int((home.y - 0.5).rounded(.down))) || sees(2.1, 2.4) { enter(.notice) }
+            if !world.isSolid(Int(home.x.rounded(.down)), Int((home.y - 0.5).rounded(.down))) || sees(2.1, 3.6) { enter(.notice) }
         case .notice:
             if moodTime > 0.3 { enter(.act) }
         case .act:
@@ -435,7 +435,7 @@ public struct Creature: Sendable, Equatable {
         switch mood {
         case .calm:
             glide(dt, world, toward: drift, speed: 0.5, grip: 2)
-            if sees(1.7, 1.3) { face(gap); enter(.notice) }
+            if sees(1.7, 1.8) { face(gap); enter(.notice) }
         case .notice:
             glide(dt, world, toward: position, speed: 0, grip: 4)
             if moodTime > 0.7 { enter(.act) }
@@ -615,6 +615,26 @@ extension Game {
         game.creatures.place(in: world)
         game.creatures.all = [Creature(kind, at: Vec2(13, home), roll: 0.3)]
         return game
+    }
+
+    /// Puts the player beside the creature of this kind that has the most room round it, in a real mountain.
+    /// Returns its place in `creatures.all` and the side the player stands on.
+    public mutating func visit(_ kind: CreatureKind) -> (index: Int, side: Double)? {
+        creatures.place(in: world)
+        let world = world
+        func run(_ creature: Creature, _ side: Int) -> Int {
+            let x = Int(creature.home.x), y = Int(creature.middle.y)
+            let isIn = { (n: Int) in kind.home == .water ? world.water(x + n * side, y) > 0 : !world.isSolid(x + n * side, y) }
+            let hasFloor = { (n: Int) in kind.home != .floor || world.isSolid(x + n * side, y + 1) }
+            return (1...6).first { !isIn($0) || !hasFloor($0) } ?? 7
+        }
+        let all = creatures.all.indices.filter { creatures.all[$0].kind == kind }.flatMap { i in [-1, 1].map { (i, $0, run(creatures.all[i], $0)) } }
+        guard let best = all.max(by: { ($0.2, $1.0) < ($1.2, $0.0) }) else { return nil }
+        let home = creatures.all[best.0].home, gap = Double(min(best.2, 5)) - 0.5
+        var y = creatures.all[best.0].middle.y.rounded(.down) + 1
+        while kind.home == .ceiling, !world.isSolid(Int(home.x + gap * Double(best.1)), Int(y)) { y += 1 }
+        player.position = Vec2(home.x + gap * Double(best.1), y)
+        return (best.0, Double(best.1))
     }
 
     /// Fresh air, a full lamp and every heart, for previews that go on for a while.

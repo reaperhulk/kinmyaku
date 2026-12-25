@@ -22,6 +22,7 @@ public struct Cast: Sendable {
 
     private let seat: Vec2
     private var rope = Rope()
+    private var creatures = CreatureCast()
 
     /// `seat` is where Elara waits once she has been brought home.
     public init(seat: Vec2 = porch) { self.seat = seat }
@@ -70,6 +71,8 @@ public struct Cast: Sendable {
         rope.update(dt, line: player.line, hand: miner.hand, aim: input.move, facing: player.facing, events: events)
         footfalls = miner.footfalls + (hasFinn ? finn!.footfalls : [])
 
+        creatures.update(dt, game, miner: position, reach: reach)
+
         // Drawn into meshes that are kept, so that their storage is used again.
         var used = 0
         func next(_ figures: inout [Figure], _ opacity: Double = 1, _ draw: (inout Mesh) -> Void) {
@@ -78,6 +81,7 @@ public struct Cast: Sendable {
             figures[used].opacity = Float(opacity)
             used += 1
         }
+        for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         if hasFinn { next(&figures) { finn!.draw(into: &$0) } }

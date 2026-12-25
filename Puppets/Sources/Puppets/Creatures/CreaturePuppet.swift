@@ -18,6 +18,12 @@ struct CreaturePuppet: Sendable {
     /// In tiles a second, forward and down.
     private(set) var pace = 0.0
     private(set) var rise = 0.0
+    /// To the right, whichever way it faces.
+    private(set) var drift = 0.0
+    /// For the fox: 1 with its nose in the snow.
+    private(set) var buried = 0.0
+    /// For the penguin: 1 flat on its belly.
+    private(set) var lying = Spring(hertz: 2.2, damping: 0.85)
 
     /// How far it is into each mood, from 0 to 1.
     private(set) var notice = 0.0, act = 0.0, settle = 0.0
@@ -88,11 +94,15 @@ struct CreaturePuppet: Sendable {
         act += ((mood == .act ? 1 : 0) - act) * share(kind == .bat ? 7 : 11, dt)
         settle += ((mood == .settle ? 1 : 0) - settle) * share(9, dt)
 
-        turn += clamp(creature.facing - turn, -dt / 0.08, dt / 0.08)
+        turn += clamp(creature.facing - turn, -dt / 0.11, dt / 0.11)
         let forward = moved.x * creature.facing
         let faster = forward - pace
         pace += faster * share(16, dt)
         rise += (moved.y - rise) * share(18, dt)
+        drift += (moved.x - drift) * share(6, dt)
+        let isBuried = mood == .act && creature.grounded && moodTime > 0.3 || mood == .settle && moodTime < 0.25
+        lying.step(toward: mood == .act || mood == .settle && moodTime < 0.15 ? 1 : 0, dt)
+        buried += ((isBuried ? 1 : 0) - buried) * share(20, dt)
         stride += forward * dt * Puppet.unitsPerTile / strideLength
         roll += moved.x * dt
         walk += ((abs(forward) > 0.08 ? 1 : 0) - walk) * share(10, dt)
@@ -137,7 +147,8 @@ struct CreaturePuppet: Sendable {
 
     func draw(into mesh: inout Mesh) {
         mesh.clear()
-        let side = abs(turn) < 0.15 ? (turn < 0 ? -0.15 : 0.15) : turn
+        // The bat is seen from the front, so it leans into a turn instead of turning round.
+        let side = kind == .bat ? 1 : abs(turn) < 0.15 ? (turn < 0 ? -0.15 : 0.15) : turn
         let frame = Frame(origin: place, across: Point(side, 0))
         switch kind {
         case .piglet: drawPiglet(&mesh, frame)
@@ -166,30 +177,24 @@ struct CreaturePuppet: Sendable {
     }
 }
 
-/// Every creature near the player, ready to draw behind them. `Cast` keeps one.
-public struct CreatureCast: Sendable {
-    /// Back to front, one for each creature on or near the screen.
-    public private(set) var figures: [Cast.Figure] = []
-    private var puppets: [Int: CreaturePuppet] = [:]
-
-    public init() {}
+/// Every creature on or near the screen. `Cast` keeps one and draws it behind everybody else.
+struct CreatureCast: Sendable {
+    /// By their places in `game.creatures.all`.
+    private(set) var puppets: [Int: CreaturePuppet] = [:]
 
     /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
-    public mutating func update(_ dt: Double, _ game: Game, miner: Vec2, reach: Vec2) {
-        var used = 0
+    mutating func update(_ dt: Double, _ game: Game, miner: Vec2, reach: Vec2) {
         for (index, creature) in game.creatures.all.enumerated() {
             guard !creature.isGone, abs(creature.position.x - miner.x) < reach.x * 2 + 1, abs(creature.position.y - miner.y) < reach.y + 2 else {
-                if !puppets.isEmpty { puppets[index] = nil }
+                puppets[index] = nil
                 continue
             }
             var puppet = puppets[index] ?? CreaturePuppet(creature)
             puppet.update(dt, creature, miner: miner)
             puppets[index] = puppet
-            // Drawn into meshes that are kept, so that their storage is used again.
-            if used == figures.count { figures.append(Cast.Figure()) }
-            puppet.draw(into: &figures[used].mesh)
-            used += 1
         }
-        figures.removeLast(figures.count - used)
     }
+
+    /// In the same order every frame, so that two that meet never flicker.
+    var inOrder: [CreaturePuppet] { puppets.sorted { $0.key < $1.key }.map(\.value) }
 }
