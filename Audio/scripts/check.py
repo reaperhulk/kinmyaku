@@ -8,7 +8,8 @@ import numpy as np
 import ambience
 import effects
 import music
-from build import HERE, MARGIN, OUT, decode
+import pieces
+from build import HERE, LUFS, MARGIN, MUSIC, OUT, decode
 from synth import SR, band
 
 bad = []
@@ -27,13 +28,13 @@ def join(x, a, b):
     return (np.abs(x[:, a] - x[:, b - 1]) / np.maximum(steps, 1e-6)).max()
 
 
-names = list(music.THEMES) + list(ambience.PLACES) + list(effects.EFFECTS)
+names = list(MUSIC) + list(ambience.PLACES) + list(effects.EFFECTS)
 with ThreadPoolExecutor(4) as pool:
     wav = dict(zip(names, pool.map(lambda n: decode(OUT / "wav" / f"{n}.wav"), names)))
     aac = dict(zip(names, pool.map(lambda n: decode(OUT / "aac" / f"{n}.m4a"), names)))
 
 for n in names:
-    looped = n in music.THEMES or n in ambience.PLACES or effects.EFFECTS[n][2]
+    looped = n in LUFS or effects.EFFECTS[n][2]
     if looped:
         for kind, x in (("wav", wav[n]), ("aac", aac[n])):
             a, b = MARGIN, wav[n].shape[1] - MARGIN
@@ -45,21 +46,33 @@ for n in names:
     else:
         x = np.abs(wav[n]).max(0)
         first = np.argmax(x > 0.1 * x.max()) / SR * 1000
-        if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery", "grapple_miss", "seal_lit", "sand_pour", "splash_out", "swim")):
+        if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery", "grapple_miss", "seal_lit", "sand_pour", "splash_out", "swim", "creature", "villager", "elara", "page_turn", "book",
+                             "scroll", "lantern_out", "repair_", "shop_open", "spark", "finn_toy", "menu_open", "menu_close", "message", "music_opening")):
             expect(first < 12, f"{n} starts at once ({first:.1f} ms)")
         expect(x[0] < 0.01 and x[-50:].max() < 0.003, f"{n} starts and ends in silence")
     drift = min(wav[n].shape[1], aac[n].shape[1])
     expect(np.abs(aac[n][:, :drift] - wav[n][:, :drift]).std() < 0.35 * wav[n].std(), f"{n} AAC lines up with the WAV")
 
-lengths = {wav[n].shape[1] for n in music.THEMES}
-expect(lengths == {music.LENGTH + 2 * MARGIN}, "all seven music loops have the same length")
-base = wav["music_village"]
-for n in list(music.THEMES)[1:]:
-    peak = 20 * np.log10(np.abs(base * 0.5 + wav[n]).max())
-    expect(peak < -1, f"village at half volume under {n} peaks at {peak:.1f} dBFS")
-for a, b in zip(list(music.THEMES)[1:], list(music.THEMES)[2:]):
-    peak = 20 * np.log10((np.abs(wav[a] + wav[b]) * 0.5 ** 0.5).max())
-    expect(peak < -1, f"halfway through a fade from {a} to {b} peaks at {peak:.1f} dBFS")
+village = [n for n in MUSIC if n.startswith("music_village")]
+second = [n for n in pieces.PIECES if n.endswith("_2")]
+tension = ["music_danger", "music_low_lamp"]
+for n in MUSIC:
+    beats = (wav[n].shape[1] - 2 * MARGIN) / music.BEAT
+    whole = music.BEATS if n in music.THEMES or n in village or n in second or n == "music_family" else beats
+    expect(beats == whole and music.BEATS % beats == 0, f"{n} is {beats:g} beats long and fits the shared {music.BEATS}")
+level = lambda x: 20 * np.log10(np.abs(x).max())
+layers = [n for n in music.THEMES if n != "music_village"]
+for n in layers:
+    peak = max(level(wav[v] * 0.5 + wav[n]) for v in village)
+    expect(peak < -1, f"any village at half volume under {n} peaks at {peak:.1f} dBFS")
+for pairs in (zip(layers, layers[1:]), zip(village, village[1:]), [(n[:-2], n) for n in second]):
+    for a, b in pairs:
+        peak = level((wav[a] + wav[b]) * 0.5 ** 0.5)
+        expect(peak < -1, f"halfway through a fade from {a} to {b} peaks at {peak:.1f} dBFS")
+for n in tension:
+    long = np.tile(wav[n][:, MARGIN:-MARGIN], 4)
+    peak = max(level(wav[m][:, MARGIN:-MARGIN] * 0.7 + long) for m in layers + second)
+    expect(peak < -1, f"{n} over any layer at 70% peaks at {peak:.1f} dBFS")
 for n in ambience.PLACES:
     theme = n.replace("ambient", "music")
     if theme in wav:
@@ -88,6 +101,13 @@ for m in set(members("Material")) - {"air", "boulder", "bedrock", "seal"}:
     expect(all(f"{kind}_{m.lower()}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"Material.{m} has its sounds")
 for o in members("Ore"):
     expect(f"collected_{o}" in names, f"Ore.{o} has a sound")
+
+village_swift = (HERE.parent / "GameCore/Sources/GameCore/Village.swift").read_text()
+repairs = re.findall(r"\w+", " ".join(re.findall(r"^    case (.*)", village_swift.split("enum Repair")[1].split("public var")[0], re.M)))
+for r in repairs:
+    expect(f"repair_{r.lower()}" in names, f"Repair.{r} has a sound")
+for p in re.findall(r"case \.(\w+): \"", village_swift.split("var charm")[1].split("}")[0]):
+    expect(f"charm_{p.lower()}" in names, f"Place.{p} has a sound")
 
 print(len(bad), "problems")
 sys.exit(bool(bad))
