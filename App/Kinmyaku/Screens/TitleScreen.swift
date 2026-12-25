@@ -29,6 +29,8 @@ struct TitleScreen<Miner: View>: View {
         .ignoresSafeArea()
     }
 
+    private static var rockInk: Color { Color(red: 0.094, green: 0.188, blue: 0.36) }
+
     private func picture(_ place: TitlePlace, _ now: Double) -> some View {
         ZStack(alignment: .topLeading) {
             // Below the drawn rock, on a very tall screen, the ink simply goes on.
@@ -36,6 +38,7 @@ struct TitleScreen<Miner: View>: View {
             ForEach(TitleSheet.shared.layers) { layer in
                 if layer.name != "title_cave" || place.showsCave { drawn(layer, place, now) }
             }
+            .accessibilityHidden(true)
             if place.showsCave {
                 let height = 62 * place.scale
                 miner.frame(height: height)
@@ -78,6 +81,13 @@ struct TitleScreen<Miner: View>: View {
             ForEach(-1..<2, id: \.self) { index in
                 image.frame(width: frame.width + 0.5, height: frame.height)
                     .scaleEffect(x: index == 0 ? 1 : -1)
+                    // The top of the rock is higher than the near waves that cover it. It starts behind them, as plain ink.
+                    .overlay(alignment: .top) {
+                        LinearGradient(stops: [.init(color: Self.rockInk, location: 0.72), .init(color: Self.rockInk.opacity(0), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 72 * scale)
+                    }
+                    .mask { Rectangle().padding(.top, 30 * scale) }
                     .offset(x: frame.minX + CGFloat(index) * frame.width, y: frame.minY)
             }
         case "title_vein":

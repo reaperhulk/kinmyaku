@@ -72,6 +72,7 @@ struct Overlay: View {
             TitleMiner()
         }
         .overlay { if session.screen == .settings { Color.black.opacity(0.58) } }
+        .accessibilityHidden(session.screen == .settings)
         .transition(.opacity.animation(.easeInOut(duration: 0.8)))
     }
 

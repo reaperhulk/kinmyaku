@@ -69,7 +69,12 @@ struct MapScreen: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(MapBand.all(height: state.height)) { band in
-                            MapBandView(state: state, band: band, width: width, tile: tile).id(band.id)
+                            VStack(spacing: 0) {
+                                // Air above the ground, so the pin of a player at the surface is seen whole.
+                                if band.id == 0 { MapBand.sky.frame(height: 46) }
+                                MapBandView(state: state, band: band, width: width, tile: tile)
+                            }
+                            .id(band.id)
                         }
                     }
                 }
@@ -94,6 +99,7 @@ struct MapBand: Identifiable, Equatable {
 
     static let names = ["Cedar Roots", "Fire and Ice", "Rose City", "Red Earth", "Edge of the Sea", "The Seam"]
     static let rock: [Color] = [0x3f6079, 0x4a8aa2, 0xb0716a, 0xa5583a, 0x2f6480, 0x43407a].map(Color.init(hex:))
+    static let sky = Color(hex: 0xd9c79a)
     static let strata: [Color] = [0x34526b, 0x3f7a93, 0x9f625e, 0x934c33, 0x275670, 0x38356a].map(Color.init(hex:))
 
     static func rows(of band: Int, height: Int) -> Range<Int> {
@@ -149,8 +155,8 @@ private struct MapBandView: View {
                     .accessibilityLabel("You are here, \(state.player.y) metres down")
             }
         }
+        // Not clipped: a pin or a sign near the edge stands over the layer above.
         .frame(width: width, height: CGFloat(band.rows.count) * tile)
-        .clipped()
     }
 
     private func point(_ cell: Cell, _ left: CGFloat) -> CGPoint {
@@ -229,7 +235,7 @@ struct PocketMap: View {
             GeometryReader { space in
                 let tile = space.size.width / CGFloat(state.width)
                 ZStack(alignment: .topLeading) {
-                    MapBand.rock[0]
+                    MapBand.sky
                     VStack(spacing: 0) {
                         ForEach(MapBand.all(height: state.height)) {
                             MapBandView(state: state, band: $0, width: space.size.width, tile: tile, isSmall: true)
@@ -257,9 +263,10 @@ struct PocketMap: View {
         .allowsHitTesting(false)
     }
 
-    /// Keeps the player two fifths of the way down, without running past either end of the mountain.
+    /// Keeps the player two fifths of the way down, without running past the foot of the mountain or
+    /// showing more air above it than the pin needs.
     private func top(_ tile: CGFloat, _ height: CGFloat) -> CGFloat {
         let end = CGFloat(state.height) * tile - height
-        return -min(max(CGFloat(state.player.y) * tile - height * 0.4, 0), max(end, 0))
+        return -min(max(CGFloat(state.player.y) * tile - height * 0.4, -34), max(end, -34))
     }
 }
