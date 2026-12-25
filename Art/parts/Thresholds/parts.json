@@ -1,0 +1,534 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "gate_1": {
+   "files": {
+    "fill": "gate_1.png",
+    "line": "gate_1_line.png",
+    "glow": "gate_1_glow.png"
+   },
+   "size": [
+    5.0595,
+    4.0655
+   ],
+   "pivot": [
+    0.5001,
+    0.9465
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gate_2": {
+   "files": {
+    "fill": "gate_2.png",
+    "line": "gate_2_line.png",
+    "glow": "gate_2_glow.png"
+   },
+   "size": [
+    5.2738,
+    4.1012
+   ],
+   "pivot": [
+    0.4798,
+    0.9469
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gate_3": {
+   "files": {
+    "fill": "gate_3.png",
+    "line": "gate_3_line.png",
+    "glow": "gate_3_glow.png"
+   },
+   "size": [
+    5.2738,
+    4.0655
+   ],
+   "pivot": [
+    0.5203,
+    0.9465
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gate_4": {
+   "files": {
+    "fill": "gate_4.png",
+    "line": "gate_4_line.png",
+    "glow": "gate_4_glow.png"
+   },
+   "size": [
+    5.0595,
+    4.1012
+   ],
+   "pivot": [
+    0.5001,
+    0.9469
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gate_5": {
+   "files": {
+    "fill": "gate_5.png",
+    "line": "gate_5_line.png",
+    "glow": "gate_5_glow.png"
+   },
+   "size": [
+    5.0595,
+    4.0655
+   ],
+   "pivot": [
+    0.5001,
+    0.9465
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_1_floor": {
+   "files": {
+    "fill": "mix_1_floor.png",
+    "line": "mix_1_floor_line.png"
+   },
+   "size": [
+    1.2143,
+    0.8988
+   ],
+   "pivot": [
+    0.5005,
+    0.795
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 3.8,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_1_ceiling": {
+   "files": {
+    "fill": "mix_1_ceiling.png",
+    "line": "mix_1_ceiling_line.png"
+   },
+   "size": [
+    0.7143,
+    1.1488
+   ],
+   "pivot": [
+    0.5019,
+    0.1881
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 4.4,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_1_wall": {
+   "files": {
+    "fill": "mix_1_wall.png",
+    "line": "mix_1_wall_line.png"
+   },
+   "size": [
+    0.6786,
+    0.8274
+   ],
+   "pivot": [
+    0.266,
+    0.5624
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_2_floor": {
+   "files": {
+    "fill": "mix_2_floor.png",
+    "line": "mix_2_floor_line.png"
+   },
+   "size": [
+    1.1071,
+    0.8988
+   ],
+   "pivot": [
+    0.4846,
+    0.795
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_2_ceiling": {
+   "files": {
+    "fill": "mix_2_ceiling.png",
+    "line": "mix_2_ceiling_line.png"
+   },
+   "size": [
+    0.9286,
+    1.0774
+   ],
+   "pivot": [
+    0.5011,
+    0.2006
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_2_wall": {
+   "files": {
+    "fill": "mix_2_wall.png",
+    "line": "mix_2_wall_line.png",
+    "glow": "mix_2_wall_glow.png"
+   },
+   "size": [
+    0.8214,
+    0.8631
+   ],
+   "pivot": [
+    0.2631,
+    0.4566
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_3_floor": {
+   "files": {
+    "fill": "mix_3_floor.png",
+    "line": "mix_3_floor_line.png"
+   },
+   "size": [
+    1.0,
+    0.8988
+   ],
+   "pivot": [
+    0.5009,
+    0.795
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 3.1,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_3_ceiling": {
+   "files": {
+    "fill": "mix_3_ceiling.png",
+    "line": "mix_3_ceiling_line.png",
+    "glow": "mix_3_ceiling_glow.png"
+   },
+   "size": [
+    0.6131,
+    1.006
+   ],
+   "pivot": [
+    0.5267,
+    0.1794
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 4.1,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_3_wall": {
+   "files": {
+    "fill": "mix_3_wall.png",
+    "line": "mix_3_wall_line.png"
+   },
+   "size": [
+    0.6429,
+    0.7917
+   ],
+   "pivot": [
+    0.3361,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_4_floor": {
+   "files": {
+    "fill": "mix_4_floor.png",
+    "line": "mix_4_floor_line.png"
+   },
+   "size": [
+    1.0714,
+    1.0417
+   ],
+   "pivot": [
+    0.5008,
+    0.7543
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.08,
+     "period": 3.3,
+     "power": 1.4,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_4_ceiling": {
+   "files": {
+    "fill": "mix_4_ceiling.png",
+    "line": "mix_4_ceiling_line.png"
+   },
+   "size": [
+    0.6429,
+    1.1131
+   ],
+   "pivot": [
+    0.5023,
+    0.1941
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.04,
+     "period": 3.7,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "mix_4_wall": {
+   "files": {
+    "fill": "mix_4_wall.png",
+    "line": "mix_4_wall_line.png"
+   },
+   "size": [
+    0.7143,
+    0.7917
+   ],
+   "pivot": [
+    0.2527,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_5_floor": {
+   "files": {
+    "fill": "mix_5_floor.png",
+    "line": "mix_5_floor_line.png",
+    "glow": "mix_5_floor_glow.png"
+   },
+   "size": [
+    1.1071,
+    0.8274
+   ],
+   "pivot": [
+    0.4846,
+    0.7776
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_5_ceiling": {
+   "files": {
+    "fill": "mix_5_ceiling.png",
+    "line": "mix_5_ceiling_line.png",
+    "glow": "mix_5_ceiling_glow.png"
+   },
+   "size": [
+    1.1071,
+    0.8274
+   ],
+   "pivot": [
+    0.4846,
+    0.2181
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "mix_5_wall": {
+   "files": {
+    "fill": "mix_5_wall.png",
+    "line": "mix_5_wall_line.png",
+    "glow": "mix_5_wall_glow.png"
+   },
+   "size": [
+    0.6429,
+    0.7917
+   ],
+   "pivot": [
+    0.2807,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "thresholds": [
+   {
+    "part": "gate_1",
+    "x": 3.5,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "gate_2",
+    "x": 9.5,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.618
+   },
+   {
+    "part": "gate_3",
+    "x": 15.5,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "gate_4",
+    "x": 21.5,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "gate_5",
+    "x": 27.5,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "mix_1_floor",
+    "x": 2.7,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.09
+   },
+   {
+    "part": "mix_1_ceiling",
+    "x": 3.5,
+    "y": 2.6,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "mix_1_wall",
+    "x": 4.4,
+    "y": 4,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "mix_2_floor",
+    "x": 8.7,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "mix_2_ceiling",
+    "x": 9.5,
+    "y": 2.6,
+    "depth": 1.0,
+    "phase": 0.562
+   },
+   {
+    "part": "mix_2_wall",
+    "x": 10.4,
+    "y": 4,
+    "depth": 1.0,
+    "phase": 0.18
+   },
+   {
+    "part": "mix_3_floor",
+    "x": 14.7,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.798
+   },
+   {
+    "part": "mix_3_ceiling",
+    "x": 15.5,
+    "y": 2.6,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "mix_3_wall",
+    "x": 16.4,
+    "y": 4,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "mix_4_floor",
+    "x": 20.7,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.652
+   },
+   {
+    "part": "mix_4_ceiling",
+    "x": 21.5,
+    "y": 2.6,
+    "depth": 1.0,
+    "phase": 0.27
+   },
+   {
+    "part": "mix_4_wall",
+    "x": 22.4,
+    "y": 4,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "mix_5_floor",
+    "x": 26.7,
+    "y": 5,
+    "depth": 1.0,
+    "phase": 0.506
+   },
+   {
+    "part": "mix_5_ceiling",
+    "x": 27.5,
+    "y": 2.6,
+    "depth": 1.0,
+    "phase": 0.124
+   },
+   {
+    "part": "mix_5_wall",
+    "x": 28.4,
+    "y": 4,
+    "depth": 1.0,
+    "phase": 0.742
+   }
+  ]
+ }
+}
