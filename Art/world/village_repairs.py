@@ -8,9 +8,11 @@ Letters on signs are outlines from Shippori Mincho and Dela Gothic One (SIL Open
 """
 from parts import *
 import village as V
+OWN = dict(PARTS); VILLAGE = list(PLACES['village'])
 from cedar_roots import blob, path, arc
 from sea import claw
-BACK = [dict(q) for q in PLACES['village']]; S = 'street'
+PARTS.clear(); PARTS.update(OWN); PLACES.clear(); PLACES['village'] = VILLAGE; S = 'street'
+BACK = [dict(q) for q in VILLAGE]
 GLYPHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'glyphs.json')))
 WORN = dict(wall='wallw', plaster='wallw', wood='woodw', wood2='wood2w', tile='tilew', tile2='tile2w', red='redw', red2='red2w', gold='goldw', cream='creamw', white='creamw', trim='creamw', teal='tealw', teal2='tealw', noren='norenw', stone='stonew', stone2='stone2w', straw='strawb', strawd='shade', pine='tealw', pine2='tile2w', steel='ag3', copper='tealw', copper2='tile2w', brick='redw', brick2='red2w', glow_paper='pane', glow_core='pane', glow_lava='crust2', glow_hot='crust', glow_glass='pane', dry1='strawb', cu2='woodw', cu3='wood2w', brass='goldw', cloud2='ag3', namako='stone2w')
 
