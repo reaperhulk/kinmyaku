@@ -52,11 +52,13 @@ public struct GroundMap: Sendable {
     static let seamTop = Layer.rows * Layer.allCases.count
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
-        if material != .seal, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
+        if material != .seal, material != .bedrock, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
         if y >= seamTop { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
         case (_, .seal): "zellige"
         case (_, .sand): "sand"
+        // Walls cut by hand. The mountain's own sides are bare rock.
+        case (let layer, .bedrock) where x > 0 && x < 39: ["drystone", "causeway", "mudbrick", "strata", "drystone"][layer.rawValue]
         case (.cedarRoots, .soil): "soil"
         case (.cedarRoots, .clay): "clay"
         case (.cedarRoots, .stone): patch(x, y, size: 6) > 0.68 ? "gravel" : "stone"

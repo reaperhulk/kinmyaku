@@ -48,6 +48,7 @@ public struct Scenery: Sendable {
     private var dressing: Dressing
     private var breeze = Breeze()
     private let hall: SeamHall?
+    private let madeRooms: MadeRooms
     private let distances: [Layer?: [Band]]
     /// Finn's room, once it is open.
     private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
@@ -77,6 +78,7 @@ public struct Scenery: Sendable {
         }
         self.buildings = buildings
         dressing = Dressing(world, sheets)
+        madeRooms = MadeRooms(world, sheets)
         hall = SeamHall(sheets[.theSeam])
         distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
         openNursery(world)
@@ -195,6 +197,7 @@ public struct Scenery: Sendable {
                 }
             }
         }
+        madeRooms.add(to: &picture, view, time: t, breeze: breeze)
         if let nursery, view.shows((nursery.box.low + nursery.box.high) / 2, within: 5) {
             picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }
             picture.glows.append(Glow(place: nursery.box.low + SIMD2(5.7, 1.1), radius: 4.6, strength: 0.9))

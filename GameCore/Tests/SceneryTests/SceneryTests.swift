@@ -95,8 +95,13 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
         let hidden = Set(world.hidden.map(\.cell))
         #expect(dressing.rooms.count == Layer.allCases.count * 2)
+        for layer in Layer.allCases {
+            // Hand-made rooms take some of the caves, and bring things of their own.
+            let grown = dressing.rooms.filter { $0.layer == layer }.reduce(0) { $0 + $1.decor.count }
+            let made = world.rooms.compactMap { Room.named($0.name) }.filter { $0.home == layer }.reduce(0) { $0 + $1.scenery.count }
+            #expect(grown > 20 && grown + made > 80, "\(layer) has only \(grown) and \(made)")
+        }
         for room in dressing.rooms {
-            #expect(room.decor.count > 15, "\(room.style.set) has only \(room.decor.count)")
             for decor in room.decor {
                 #expect(Dressing.isStanding(decor, in: world))
                 #expect(Layer.at(depth: decor.open.y) == room.layer)
