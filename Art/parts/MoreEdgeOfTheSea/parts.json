@@ -1,0 +1,504 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "pearl_chest": {
+   "files": {
+    "fill": "pearl_chest.png",
+    "line": "pearl_chest_line.png"
+   },
+   "size": [
+    1.5357,
+    1.1845
+   ],
+   "pivot": [
+    0.4885,
+    0.8137
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sunken_boat": {
+   "files": {
+    "fill": "sunken_boat.png",
+    "line": "sunken_boat_line.png"
+   },
+   "size": [
+    2.6012,
+    1.0774
+   ],
+   "pivot": [
+    0.4937,
+    0.7293
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "clam_lower": {
+   "files": {
+    "fill": "clam_lower.png",
+    "line": "clam_lower_line.png",
+    "glow": "clam_lower_glow.png"
+   },
+   "size": [
+    1.2857,
+    0.6845
+   ],
+   "pivot": [
+    0.5004,
+    0.6798
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "clam_upper": {
+   "files": {
+    "fill": "clam_upper.png",
+    "line": "clam_upper_line.png"
+   },
+   "size": [
+    1.2857,
+    0.756
+   ],
+   "pivot": [
+    0.1681,
+    0.7192
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 9,
+     "period": 6.8
+    }
+   ],
+   "gust": false
+  },
+  "ship_wheel": {
+   "files": {
+    "fill": "ship_wheel.png",
+    "line": "ship_wheel_line.png"
+   },
+   "size": [
+    1.4286,
+    1.3631
+   ],
+   "pivot": [
+    0.5002,
+    0.8116
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "lobster_pot": {
+   "files": {
+    "fill": "lobster_pot.png",
+    "line": "lobster_pot_line.png"
+   },
+   "size": [
+    1.3214,
+    0.7202
+   ],
+   "pivot": [
+    0.433,
+    0.6461
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "glass_floats": {
+   "files": {
+    "fill": "glass_floats.png",
+    "line": "glass_floats_line.png"
+   },
+   "size": [
+    1.1429,
+    0.9345
+   ],
+   "pivot": [
+    0.5318,
+    0.8027
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "pool_rocks": {
+   "files": {
+    "fill": "pool_rocks.png",
+    "line": "pool_rocks_line.png"
+   },
+   "size": [
+    2.2857,
+    0.5417
+   ],
+   "pivot": [
+    0.4996,
+    0.4647
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stone_cross": {
+   "files": {
+    "fill": "stone_cross.png",
+    "line": "stone_cross_line.png"
+   },
+   "size": [
+    1.0714,
+    1.506
+   ],
+   "pivot": [
+    0.5008,
+    0.8528
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bagpipes": {
+   "files": {
+    "fill": "bagpipes.png",
+    "line": "bagpipes_line.png"
+   },
+   "size": [
+    1.5,
+    1.3631
+   ],
+   "pivot": [
+    0.5239,
+    0.8377
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "geranium_steps": {
+   "files": {
+    "fill": "geranium_steps.png",
+    "line": "geranium_steps_line.png"
+   },
+   "size": [
+    1.6429,
+    1.3274
+   ],
+   "pivot": [
+    0.5216,
+    0.8602
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "barnacle_barrel": {
+   "files": {
+    "fill": "barnacle_barrel.png",
+    "line": "barnacle_barrel_line.png"
+   },
+   "size": [
+    1.1429,
+    1.0417
+   ],
+   "pivot": [
+    0.5006,
+    0.7885
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sponge": {
+   "files": {
+    "fill": "sponge.png",
+    "line": "sponge_line.png"
+   },
+   "size": [
+    1.0714,
+    1.1131
+   ],
+   "pivot": [
+    0.5008,
+    0.8339
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 5.1,
+     "x": [
+      1.03,
+      0.98
+     ],
+     "y": [
+      0.98,
+      1.02
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "hang_buoy_bell": {
+   "files": {
+    "fill": "hang_buoy_bell.png",
+    "line": "hang_buoy_bell_line.png"
+   },
+   "size": [
+    0.7143,
+    1.2202
+   ],
+   "pivot": [
+    0.5019,
+    0.1187
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 5,
+     "period": 3.3
+    }
+   ],
+   "gust": true
+  },
+  "hang_bunting_shells": {
+   "files": {
+    "fill": "hang_bunting_shells.png",
+    "line": "hang_bunting_shells_line.png"
+   },
+   "size": [
+    1.9286,
+    0.6488
+   ],
+   "pivot": [
+    0.4998,
+    0.1684
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.6,
+     "period": 3.8
+    }
+   ],
+   "gust": true
+  },
+  "wall_starfish": {
+   "files": {
+    "fill": "wall_starfish.png",
+    "line": "wall_starfish_line.png"
+   },
+   "size": [
+    1.1429,
+    1.0417
+   ],
+   "pivot": [
+    0.5318,
+    0.4809
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "wall_mussels": {
+   "files": {
+    "fill": "wall_mussels.png",
+    "line": "wall_mussels_line.png"
+   },
+   "size": [
+    1.3214,
+    1.006
+   ],
+   "pivot": [
+    0.4869,
+    0.498
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "wall_porthole": {
+   "files": {
+    "fill": "wall_porthole.png",
+    "line": "wall_porthole_line.png"
+   },
+   "size": [
+    1.0714,
+    1.0774
+   ],
+   "pivot": [
+    0.5008,
+    0.498
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "driftwood": {
+   "files": {
+    "fill": "driftwood.png",
+    "line": "driftwood_line.png"
+   },
+   "size": [
+    1.9286,
+    0.9345
+   ],
+   "pivot": [
+    0.4998,
+    0.7265
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sand_castle": {
+   "files": {
+    "fill": "sand_castle.png",
+    "line": "sand_castle_line.png"
+   },
+   "size": [
+    1.4286,
+    1.3988
+   ],
+   "pivot": [
+    0.5002,
+    0.8417
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "more_edge_of_the_sea": [
+   {
+    "part": "pearl_chest",
+    "x": 2.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "sunken_boat",
+    "x": 5.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.618
+   },
+   {
+    "part": "clam_lower",
+    "x": 8.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.236,
+    "tag": "clam_lower"
+   },
+   {
+    "part": "clam_upper",
+    "x": 8.0727,
+    "y": 3.7436,
+    "depth": 1.0,
+    "phase": 0.854,
+    "parent": "clam_lower"
+   },
+   {
+    "part": "ship_wheel",
+    "x": 11.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "lobster_pot",
+    "x": 14.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.09
+   },
+   {
+    "part": "glass_floats",
+    "x": 17.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "pool_rocks",
+    "x": 20.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "stone_cross",
+    "x": 23.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "bagpipes",
+    "x": 2.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.562
+   },
+   {
+    "part": "geranium_steps",
+    "x": 5.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.18
+   },
+   {
+    "part": "barnacle_barrel",
+    "x": 8.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.798
+   },
+   {
+    "part": "sponge",
+    "x": 11.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "hang_buoy_bell",
+    "x": 14.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "hang_bunting_shells",
+    "x": 17.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.652
+   },
+   {
+    "part": "wall_starfish",
+    "x": 20.5,
+    "y": 7.0,
+    "depth": 1.0,
+    "phase": 0.27
+   },
+   {
+    "part": "wall_mussels",
+    "x": 23.5,
+    "y": 7.0,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "wall_porthole",
+    "x": 2.5,
+    "y": 11.2,
+    "depth": 1.0,
+    "phase": 0.506
+   },
+   {
+    "part": "driftwood",
+    "x": 5.5,
+    "y": 12.4,
+    "depth": 1.0,
+    "phase": 0.124
+   },
+   {
+    "part": "sand_castle",
+    "x": 8.5,
+    "y": 12.4,
+    "depth": 1.0,
+    "phase": 0.742
+   }
+  ]
+ }
+}

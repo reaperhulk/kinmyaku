@@ -1,0 +1,656 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "old_truck": {
+   "files": {
+    "fill": "old_truck.png",
+    "line": "old_truck_line.png",
+    "glow": "old_truck_glow.png"
+   },
+   "size": [
+    2.6012,
+    1.2917
+   ],
+   "pivot": [
+    0.4937,
+    0.8289
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "water_tank": {
+   "files": {
+    "fill": "water_tank.png",
+    "line": "water_tank_line.png"
+   },
+   "size": [
+    1.4286,
+    1.5774
+   ],
+   "pivot": [
+    0.5002,
+    0.8819
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tank_drip": {
+   "files": {
+    "fill": "tank_drip.png",
+    "line": "tank_drip_line.png"
+   },
+   "size": [
+    0.3631,
+    0.3988
+   ],
+   "pivot": [
+    0.497,
+    0.274
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 1.9,
+     "x": [
+      0.2,
+      1
+     ],
+     "y": [
+      0.1,
+      1.2
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "pool_lilies": {
+   "files": {
+    "fill": "pool_lilies.png",
+    "line": "pool_lilies_line.png"
+   },
+   "size": [
+    2.4286,
+    0.6488
+   ],
+   "pivot": [
+    0.4995,
+    0.5526
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "spinifex": {
+   "files": {
+    "fill": "spinifex.png",
+    "line": "spinifex_line.png"
+   },
+   "size": [
+    1.2143,
+    0.756
+   ],
+   "pivot": [
+    0.5005,
+    0.7569
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 2.6,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "stone_forest": {
+   "files": {
+    "fill": "stone_forest.png",
+    "line": "stone_forest_line.png"
+   },
+   "size": [
+    1.7143,
+    1.7143
+   ],
+   "pivot": [
+    0.5415,
+    0.8738
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "safari_car": {
+   "files": {
+    "fill": "safari_car.png",
+    "line": "safari_car_line.png",
+    "glow": "safari_car_glow.png"
+   },
+   "size": [
+    2.2857,
+    1.4345
+   ],
+   "pivot": [
+    0.4996,
+    0.8456
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "safari_tent": {
+   "files": {
+    "fill": "safari_tent.png",
+    "line": "safari_tent_line.png",
+    "glow": "safari_tent_glow.png"
+   },
+   "size": [
+    2.6369,
+    1.4345
+   ],
+   "pivot": [
+    0.5005,
+    0.8456
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "woven_baskets": {
+   "files": {
+    "fill": "woven_baskets.png",
+    "line": "woven_baskets_line.png"
+   },
+   "size": [
+    1.4643,
+    1.1488
+   ],
+   "pivot": [
+    0.5123,
+    0.839
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "ostrich_nest": {
+   "files": {
+    "fill": "ostrich_nest.png",
+    "line": "ostrich_nest_line.png"
+   },
+   "size": [
+    1.5,
+    0.8274
+   ],
+   "pivot": [
+    0.5001,
+    0.7345
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "camp_fire": {
+   "files": {
+    "fill": "camp_fire.png",
+    "line": "camp_fire_line.png"
+   },
+   "size": [
+    1.3571,
+    0.5774
+   ],
+   "pivot": [
+    0.5003,
+    0.5963
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "camp_flame": {
+   "files": {
+    "fill": "camp_flame.png",
+    "line": "camp_flame_line.png",
+    "glow": "camp_flame_glow.png"
+   },
+   "size": [
+    0.7857,
+    0.9702
+   ],
+   "pivot": [
+    0.5016,
+    0.8466
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 0.8,
+     "x": [
+      0.94,
+      1.06
+     ],
+     "y": [
+      0.9,
+      1.08
+     ]
+    },
+    {
+     "type": "sway",
+     "degrees": 3.5,
+     "period": 1.5
+    }
+   ],
+   "gust": false
+  },
+  "camp_smoke": {
+   "files": {
+    "fill": "camp_smoke.png",
+    "line": "camp_smoke_line.png"
+   },
+   "size": [
+    0.5417,
+    1.6429
+   ],
+   "pivot": [
+    0.5304,
+    0.9334
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.16,
+     "period": 4.3,
+     "power": 1.3,
+     "ripple": 0.8,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "billy_can": {
+   "files": {
+    "fill": "billy_can.png",
+    "line": "billy_can_line.png"
+   },
+   "size": [
+    1.0,
+    1.1131
+   ],
+   "pivot": [
+    0.5009,
+    0.8659
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "termite_tower": {
+   "files": {
+    "fill": "termite_tower.png",
+    "line": "termite_tower_line.png",
+    "glow": "termite_tower_glow.png"
+   },
+   "size": [
+    1.0714,
+    1.8571
+   ],
+   "pivot": [
+    0.5008,
+    0.8833
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tree_fern": {
+   "files": {
+    "fill": "tree_fern.png",
+    "line": "tree_fern_line.png"
+   },
+   "size": [
+    2.0714,
+    1.6786
+   ],
+   "pivot": [
+    0.4997,
+    0.8924
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 4.4,
+     "power": 1.9,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "hang_tyre": {
+   "files": {
+    "fill": "hang_tyre.png",
+    "line": "hang_tyre_line.png"
+   },
+   "size": [
+    0.9286,
+    1.5774
+   ],
+   "pivot": [
+    0.5011,
+    0.1144
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 6,
+     "period": 3.4
+    }
+   ],
+   "gust": true
+  },
+  "hang_orchid": {
+   "files": {
+    "fill": "hang_orchid.png",
+    "line": "hang_orchid_line.png"
+   },
+   "size": [
+    0.9286,
+    1.3274
+   ],
+   "pivot": [
+    0.5011,
+    0.1896
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.06,
+     "period": 3.5,
+     "power": 1.5,
+     "ripple": 0.1,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "hang_gourds": {
+   "files": {
+    "fill": "hang_gourds.png",
+    "line": "hang_gourds_line.png"
+   },
+   "size": [
+    1.5714,
+    1.0774
+   ],
+   "pivot": [
+    0.5,
+    0.1675
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.8,
+     "period": 3.9
+    }
+   ],
+   "gust": true
+  },
+  "hang_vanilla": {
+   "files": {
+    "fill": "hang_vanilla.png",
+    "line": "hang_vanilla_line.png"
+   },
+   "size": [
+    0.8929,
+    1.7143
+   ],
+   "pivot": [
+    0.5212,
+    0.126
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 4.2,
+     "power": 1.6,
+     "ripple": 0.1,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "wall_hands": {
+   "files": {
+    "fill": "wall_hands.png",
+    "line": "wall_hands_line.png",
+    "glow": "wall_hands_glow.png"
+   },
+   "size": [
+    2.25,
+    1.2917
+   ],
+   "pivot": [
+    0.4917,
+    0.4981
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "wall_shells": {
+   "files": {
+    "fill": "wall_shells.png",
+    "line": "wall_shells_line.png"
+   },
+   "size": [
+    1.3571,
+    1.0417
+   ],
+   "pivot": [
+    0.5003,
+    0.4809
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "floating_seed": {
+   "files": {
+    "fill": "floating_seed.png",
+    "line": "floating_seed_line.png"
+   },
+   "size": [
+    0.3631,
+    0.4702
+   ],
+   "pivot": [
+    0.497,
+    0.3838
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.16,
+     "wrap": 30
+    },
+    {
+     "type": "bob",
+     "x": 0.12,
+     "y": 0.34,
+     "period": 5.7,
+     "period_x": 3.9
+    },
+    {
+     "type": "sway",
+     "degrees": 18,
+     "period": 4.1
+    }
+   ],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "more_red_earth": [
+   {
+    "part": "old_truck",
+    "x": 2.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "water_tank",
+    "x": 5.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.618,
+    "tag": "water_tank"
+   },
+   {
+    "part": "tank_drip",
+    "x": 6.0127,
+    "y": 3.7864,
+    "depth": 1.0,
+    "phase": 0.236,
+    "parent": "water_tank"
+   },
+   {
+    "part": "pool_lilies",
+    "x": 8.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "spinifex",
+    "x": 11.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "stone_forest",
+    "x": 14.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.09
+   },
+   {
+    "part": "safari_car",
+    "x": 17.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "safari_tent",
+    "x": 20.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "woven_baskets",
+    "x": 23.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "ostrich_nest",
+    "x": 2.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.562
+   },
+   {
+    "part": "camp_smoke",
+    "x": 5.5,
+    "y": 7.7015,
+    "depth": 1.0,
+    "phase": 0.18,
+    "parent": "camp_fire"
+   },
+   {
+    "part": "camp_fire",
+    "x": 5.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.798,
+    "tag": "camp_fire"
+   },
+   {
+    "part": "camp_flame",
+    "x": 5.5,
+    "y": 8.143,
+    "depth": 1.0,
+    "phase": 0.416,
+    "parent": "camp_fire"
+   },
+   {
+    "part": "billy_can",
+    "x": 8.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "termite_tower",
+    "x": 11.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.652
+   },
+   {
+    "part": "tree_fern",
+    "x": 14.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.27
+   },
+   {
+    "part": "hang_tyre",
+    "x": 17.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "hang_orchid",
+    "x": 20.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.506
+   },
+   {
+    "part": "hang_gourds",
+    "x": 23.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.124
+   },
+   {
+    "part": "hang_vanilla",
+    "x": 2.5,
+    "y": 9.0,
+    "depth": 1.0,
+    "phase": 0.742
+   },
+   {
+    "part": "wall_hands",
+    "x": 5.5,
+    "y": 11.2,
+    "depth": 1.0,
+    "phase": 0.36
+   },
+   {
+    "part": "wall_shells",
+    "x": 8.5,
+    "y": 11.2,
+    "depth": 1.0,
+    "phase": 0.978
+   },
+   {
+    "part": "floating_seed",
+    "x": 11.5,
+    "y": 12.4,
+    "depth": 1.0,
+    "phase": 0.596
+   }
+  ]
+ }
+}
