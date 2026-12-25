@@ -143,6 +143,7 @@ final class Renderer {
 
     /// Has the pictures for these places ready before they are needed, and lets go of the others.
     func prepare(_ sets: Set<SceneName>) { parts.keep(sets) }
+    func isReady(_ sets: Set<SceneName>) -> Bool { sets.allSatisfy { parts.pages($0) != nil } }
 
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }

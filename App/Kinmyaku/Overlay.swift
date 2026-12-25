@@ -19,6 +19,7 @@ struct Overlay: View {
                          hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld)
             }
             if let speech = session.speech, session.screen == .play { SpeechBubble(speech: speech, point: session.speechPoint, area: layout.playArea) }
+            if session.screen == .story { StoryPage(session: session) }
             backdrop
             inArea { page }
             if session.screen == .title || (session.screen == .settings && !session.isPausedInPlay) { title }
@@ -27,7 +28,6 @@ struct Overlay: View {
         .frame(width: layout.size.width, height: layout.size.height)
         .animation(.easeOut(duration: 0.2), value: session.screen)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
-        .animation(.easeOut(duration: 0.3), value: session.arrival)
         .animation(.easeOut(duration: 0.2), value: session.toast)
         .animation(.easeOut(duration: 0.2), value: session.speech)
     }
@@ -63,7 +63,8 @@ struct Overlay: View {
                 Page { StampPage(found: VillageState(session.game.progress).stamps, size: size) }
             }
         case .settings: if session.isPausedInPlay { settings }
-        case .ending(let messageShown): if messageShown { Message(session: session) }
+        case .story: EmptyView()
+        case .message: Message(session: session)
         }
     }
 
@@ -115,9 +116,6 @@ private struct PlayPage: View {
     var body: some View {
         VStack(spacing: 10) {
             PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause)
-            if let stop = session.arrival {
-                ArrivalBanner(title: stop.title, detail: stop == .seam ? "The bottom of the mountain" : "Layer \(stop.rawValue + 1), \(stop.rawValue * Layer.rows) m down")
-            }
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
@@ -131,9 +129,55 @@ private struct PlayPage: View {
         if status.isAtSurface { actions.append(PlayAction(sign: "village", title: "Village", action: session.openVillage)) }
         if !status.liftDestinations.isEmpty { actions.append(PlayAction(sign: "lift", title: "Lift", action: session.openLift)) }
         if status.canSendPack { actions.append(PlayAction(sign: "send", title: "Send pack", action: session.sendPack)) }
+        if status.canVisitFootBath { actions.append(PlayAction(sign: "paw", title: "Foot bath", action: session.visitFootBath)) }
         // Always offered below ground, so there is a way home from any spot.
         if !status.isAtSurface { actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome)) }
         return actions
+    }
+}
+
+/// What lies over a scene: the paper between two pictures, the words on the scroll, and a way on.
+private struct StoryPage: View {
+    let session: GameSession
+
+    var body: some View {
+        let play = session.layout.playArea
+        ZStack(alignment: .topLeading) {
+            ScreenArt.paper.opacity(Double(session.storyVeil)).allowsHitTesting(false)
+            if let place = session.storyMessage {
+                ViewThatFits(in: .vertical) {
+                    words
+                    ScrollView { words }
+                }
+                .frame(width: place.width, height: place.height)
+                .offset(x: place.minX, y: place.minY)
+                .transition(.opacity.animation(.easeIn(duration: 0.8)))
+            }
+        }
+        .frame(width: play.width, height: play.height, alignment: .topLeading)
+        .clipped()
+        .offset(x: play.minX, y: play.minY)
+        let area = session.layout.controlArea
+        ZStack(alignment: session.isStoryWaiting ? .bottom : .bottomTrailing) {
+            Color.clear.allowsHitTesting(false)
+            if session.isStoryWaiting {
+                Button("Go on", action: session.closeStory).buttonStyle(InkButtonStyle(kind: .gold, height: 54))
+            } else if session.canSkipStory {
+                Button("Skip", action: session.skipStory).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44)).opacity(0.8)
+            }
+        }
+        .padding(16)
+        .frame(width: area.width, height: area.height)
+        .offset(x: area.minX, y: area.minY)
+    }
+
+    private var words: some View {
+        Text(GameSession.message)
+            .font(.printed(18))
+            .foregroundStyle(ScreenArt.ink)
+            .multilineTextAlignment(.center)
+            .padding(8)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -201,8 +245,7 @@ private struct Message: View {
         // Low, so that the mended bowl can be seen above it.
         VStack(spacing: 10) {
             Text("The shrine is mended").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
-            // The real message is still to be written.
-            Text("[Final message goes here]").font(.printed(18))
+            Text(GameSession.message).font(.printed(18)).multilineTextAlignment(.center)
             Button("Continue", action: session.closeMessage).buttonStyle(InkButtonStyle(kind: .gold, height: 54, fills: true))
         }
         .padding(22)

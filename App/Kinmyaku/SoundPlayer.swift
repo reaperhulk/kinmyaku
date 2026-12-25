@@ -215,6 +215,12 @@ final class SoundPlayer {
     var musicLevel: Float = 1
     var soundLevel: Float = 1
 
+    func hasLoop(_ name: String) -> Bool { loops[name] != nil }
+
+    /// Lets the long sounds that are playing now fade away.
+    func hush(_ seconds: Double) { hushing = Float(max(seconds, 0.05)) }
+    private var hushing: Float?
+
     // MARK: Playing
 
     func play(_ name: String, varied: Bool = false, volume: Float = 1) {
@@ -226,6 +232,7 @@ final class SoundPlayer {
         if buffer.format.channelCount == 1 {
             Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
         } else {
+            hushing = nil
             Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
         }
     }
@@ -262,6 +269,10 @@ final class SoundPlayer {
                 track.run += 1
                 track.node.stop()
             }
+        }
+        if let seconds = hushing {
+            for voice in stereoVoices { voice.node.volume = Self.approach(voice.node.volume, 0, elapsed / seconds) }
+            if stereoVoices.allSatisfy({ $0.node.volume == 0 }) { hushing = nil }
         }
         for (kind, node) in ambience {
             node.volume = Self.approach(node.volume, (ambienceTarget[kind] ?? 0) * soundLevel, elapsed / 0.3)

@@ -152,8 +152,16 @@ struct SoundTableTests {
         session.openVillage()
         #expect(session.isEndingNear)
         session.make(.shrine)
-        #expect(session.screen == .riding && session.isEndingNear)
-        for _ in 0..<100 where !session.isFinaleShown { try await Task.sleep(for: .milliseconds(50)) }
-        #expect(session.isFinaleShown && session.screen == .ending(messageShown: false))
+        #expect(session.screen == .riding)
+        #expect(session.neededSets(near: 0).isSuperset(of: [.theSeam, .story]))
+        session.arePicturesReady = true
+        for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.story?.scene == .ending && session.screen == .story)
+        // It waits with the message open, and then gives the game back.
+        for _ in 0..<400 where !session.isStoryWaiting { session.frame(elapsed: 0.1) }
+        #expect(session.isStoryWaiting && session.storyFrame(SIMD2(440, 956))?.message != nil)
+        session.closeStory()
+        for _ in 0..<400 where session.story != nil { session.frame(elapsed: 0.1) }
+        #expect(session.screen == .play && session.game.progress.isFinished)
     }
 }
