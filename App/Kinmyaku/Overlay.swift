@@ -8,11 +8,11 @@ struct Overlay: View {
     var body: some View {
         let area = session.layout.controlArea
         ZStack(alignment: .top) {
-            HUD(session: session).opacity(session.isPaused ? 0 : 1)
+            HUD(session: session).opacity(session.screen == .play ? 1 : 0)
             switch session.screen {
             case .play: EmptyView()
-            case .village: Card { VillageScreen(session: session) }
-            case .lift: Card { LiftScreen(session: session) }
+            case .village: Card(title: "Village", close: session.close) { VillageScreen(session: session) }
+            case .lift: Card(title: "Lift", close: session.close) { LiftScreen(session: session) }
             case .riding: EmptyView()
             case .ending(let messageShown): if messageShown { Card { Message(session: session) } }
             }
@@ -80,7 +80,7 @@ private struct HUD: View {
             }
         }
         .padding(.top, 8)
-        .disabled(session.isPaused)
+        .disabled(session.screen != .play)
     }
 }
 
@@ -108,16 +108,23 @@ private struct PackList: View {
 }
 
 private struct Card<Content: View>: View {
+    var title: String?
+    var close: () -> Void = {}
     @ViewBuilder let content: Content
 
     var body: some View {
-        // Fits its content, and scrolls only when there is too much for the screen.
-        ViewThatFits(in: .vertical) {
-            stack
-            ScrollView { stack }
+        VStack(spacing: 0) {
+            // Outside the scrolling part, so Close is always in reach.
+            if let title { Header(title: title, close: close).padding([.top, .horizontal], 20).padding(.bottom, 8) }
+            // Fits its content, and scrolls only when there is too much for the screen.
+            ViewThatFits(in: .vertical) {
+                stack
+                ScrollView { stack }
+            }
         }
         .frame(maxWidth: 420)
-        .background(Color(white: 0.12), in: .rect(cornerRadius: 20))
+        .background(Color(white: 0.12))
+        .clipShape(.rect(cornerRadius: 20))
         .padding(12)
         .frame(maxHeight: .infinity)
     }
@@ -136,7 +143,6 @@ private struct VillageScreen: View {
         // Reading `status` keeps this screen in step with the rules.
         let status = session.status
         let progress = session.game.progress
-        Header(title: "Village", close: session.close)
         Text("\(status.coins) coins, \(status.gold) gold")
             .font(.subheadline.monospacedDigit())
             .opacity(0.8)
@@ -177,7 +183,7 @@ private struct VillageScreen: View {
         }
     }
 
-    private static func detail(_ tool: Tool, _ progress: Progress) -> String {
+    private static func detail(_ tool: Tool, _ progress: GameCore.Progress) -> String {
         let level = "Level \(progress.level(tool) + 1)"
         let isWaiting = progress.price(tool) != nil && !progress.canMake(tool)
         return isWaiting ? "\(level). Better ones need another repair" : level
@@ -221,7 +227,6 @@ private struct LiftScreen: View {
     let session: GameSession
 
     var body: some View {
-        Header(title: "Lift", close: session.close)
         ForEach(session.status.liftDestinations, id: \.self) { stop in
             Button { session.ride(to: stop) } label: {
                 Text(stop.title).frame(maxWidth: .infinity)
@@ -244,13 +249,12 @@ private struct Message: View {
 
 /// Always offered below ground, so there is a way home from any spot.
 private struct GoHome: View {
-    let session: GameSession
-    @State private var isAsking = false
+    @Bindable var session: GameSession
 
     var body: some View {
-        Button("Go home", systemImage: "house.fill") { isAsking = true }
+        Button("Go home", systemImage: "house.fill") { session.isAskingToGoHome = true }
             .labelStyle(.iconOnly)
-            .confirmationDialog("Go straight home?", isPresented: $isAsking, titleVisibility: .visible) {
+            .confirmationDialog("Go straight home?", isPresented: $session.isAskingToGoHome, titleVisibility: .visible) {
                 Button("Leave half the ore and go", role: .destructive, action: session.giveUp)
             } message: {
                 Text("The ore you leave settles back into the rock. You keep all of your gold.")

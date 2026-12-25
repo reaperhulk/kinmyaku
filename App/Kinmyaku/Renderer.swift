@@ -115,7 +115,24 @@ final class Renderer {
 
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
-        let targets = targets(width: drawable.texture.width, height: drawable.texture.height)
+        encode(frame, into: drawable.texture, buffer)
+        buffer.present(drawable)
+        buffer.commit()
+    }
+
+    #if DEBUG || MEASURE
+    /// Draws into a texture, waits for it, and returns the seconds the graphics chip was busy.
+    func measure(_ frame: Frame, into texture: any MTLTexture) -> Double {
+        guard let buffer = queue.makeCommandBuffer() else { return .nan }
+        encode(frame, into: texture, buffer)
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        return buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : .nan
+    }
+    #endif
+
+    private func encode(_ frame: Frame, into screen: any MTLTexture, _ buffer: any MTLCommandBuffer) {
+        let targets = targets(width: screen.width, height: screen.height)
         inFlight.wait()
         buffer.addCompletedHandler { [inFlight] _ in inFlight.signal() }
         frameIndex = (frameIndex + 1) % Self.framesInFlight
@@ -162,7 +179,7 @@ final class Renderer {
                                        instanceCount: frame.shapes.count)
             }
         }
-        pass(drawable.texture) { encoder in
+        pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
             encoder.setFragmentTexture(materials.noise, index: 2)
@@ -170,8 +187,6 @@ final class Renderer {
             encoder.setRenderPipelineState(controlsPipeline)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
-        buffer.present(drawable)
-        buffer.commit()
     }
 
     // MARK: Uploads. One copy for each frame in flight.

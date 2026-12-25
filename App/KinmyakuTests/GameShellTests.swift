@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import GameCore
 import Testing
@@ -31,13 +32,25 @@ struct SceneBuilderTests {
 struct GroundMapTests {
     @Test func everySolidTileHasAMaterial() {
         let world = World(seed: 7)
-        let map = GroundMap(world, cuts: FreshCuts(), at: 0)
+        let map = GroundMap(world, cuts: FreshCuts(), at: 0, rows: 0...world.height)
         #expect(map.texels.count == world.width * world.height)
         for y in 0..<world.height { for x in 0..<world.width {
             let texel = map.texels[y * world.width + x], material = world[x, y].material
             #expect((texel.x == 0) == (material == .air || material == .boulder))
             #expect(Int(texel.x) <= Materials.names.count && Int(texel.y) < Materials.names.count)
         } }
+    }
+
+    @Test func theRowsOnScreenMatchTheWholeMountain() {
+        let world = World(seed: 7), width = world.width
+        let all = GroundMap(world, cuts: FreshCuts(), at: 0, rows: 0...world.height)
+        for rows in [-9...9, 100...117, world.height - 5...world.height + 12] {
+            let part = GroundMap(world, cuts: FreshCuts(), at: 0, rows: rows)
+            #expect(part.texels.count == all.texels.count)
+            let seen = max(0, rows.lowerBound - 4) * width ..< min(world.height, rows.upperBound + 5) * width
+            #expect(part.texels[seen] == all.texels[seen])
+        }
+        #expect(GroundMap(world, cuts: FreshCuts(), at: 0, rows: -40 ... -20).texels.allSatisfy { $0 == .zero })
     }
 
     @Test func aCutIsFreshOnlyForAMoment() {
@@ -91,6 +104,17 @@ struct SoundTableTests {
         #expect(table.cue(for: .landed(speed: 5))?.name == "landed_soft")
     }
 
+    @Test func everyPlaceHasMusicAndABackgroundSoundThatLoop() throws {
+        struct Entry: Decodable { let name: String; let loop: [Int64]? }
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
+        let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: folder.appending(path: "sounds.json")))
+        for name in SoundMix.places.flatMap({ ["music_\($0)", "ambient_\($0)"] }) {
+            let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
+            let file = try AVAudioFile(forReading: folder.appending(path: "\(name).m4a"))
+            #expect(loop.count == 2 && loop[0] < loop[1] && loop[1] <= file.length, "\(name)")
+        }
+    }
+
     @Test func villageMusicPlaysAtTheSurface() {
         #expect(SoundMix.volumes(for: Game(world: World(seed: 7))) == [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])
     }
@@ -127,5 +151,8 @@ struct SoundTableTests {
         #expect(session.game.time == time)
         session.close()
         #expect(!session.isPaused)
+        session.isAskingToGoHome = true
+        session.step(Input())
+        #expect(session.game.time == time)
     }
 }

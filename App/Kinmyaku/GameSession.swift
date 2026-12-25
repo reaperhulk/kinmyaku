@@ -85,7 +85,9 @@ final class GameSession {
 
     // MARK: Steps
 
-    var isPaused: Bool { screen != .play }
+    /// True while the question about going home is open.
+    var isAskingToGoHome = false
+    var isPaused: Bool { screen != .play || isAskingToGoHome }
 
     func step(_ input: Input) {
         guard !isPaused else { return }
@@ -221,6 +223,7 @@ final class GameSession {
     }
 
     func giveUp() {
+        isAskingToGoHome = false
         guard screen == .play, !game.isAtSurface else { return }
         game.giveUp()
         previous = game.player

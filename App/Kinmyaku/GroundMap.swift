@@ -6,20 +6,25 @@ struct GroundMap {
     let width, height: Int
     private(set) var texels: [SIMD4<UInt8>]
 
-    init(_ world: World, cuts: FreshCuts, at time: Double) {
+    /// Rows beyond the screen that the shader may look at, for bent edges and for lamps just out of sight.
+    private static let margin = 4
+
+    /// Fills in only the rows that can be seen. The rest of the mountain is left open.
+    init(_ world: World, cuts: FreshCuts, at time: Double, rows: ClosedRange<Int>) {
         width = world.width
         height = world.height
-        texels = []
-        texels.reserveCapacity(width * height)
-        for y in 0..<height {
+        texels = Array(repeating: .zero, count: width * height)
+        let first = max(0, rows.lowerBound - Self.margin), end = min(height, rows.upperBound + Self.margin + 1)
+        guard first < end else { return }
+        for y in first..<end {
             for x in 0..<width {
                 let tile = world[x, y]
                 // Boulders are drawn as things, because they shake and fall.
                 let open = tile.material == .air || tile.material == .boulder
                 let damage = tile.damage / (tile.material.toughness ?? 1)
-                texels.append(SIMD4(
+                texels[y * width + x] = SIMD4(
                     open ? 0 : Self.ground(tile.material, x, y) + 1, Self.wall(x, y),
-                    UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0))
+                    UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
             }
         }
     }
