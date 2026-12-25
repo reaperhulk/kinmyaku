@@ -99,6 +99,8 @@ private struct Surveyor {
         var game = Game(world: World(seed: UInt64(seed)))
         game.progress.gold = Int.random(in: 0...60, using: &random)
         for repair in Repair.allCases { game.progress.make(repair) }
+        if seed % 4 < 2 { game.progress.finds = Set(Ability.allCases.map(Find.ability)) }
+        let water = game.world.totalWater
         if seed % 2 == 0, let ledge = game.world.ledges(in: Layer.allCases.randomElement(using: &random)!).randomElement(using: &random) {
             game.player.position = Vec2(Double(ledge.x) + 0.5, Double(ledge.y + 1))
         }
@@ -106,13 +108,15 @@ private struct Surveyor {
         for step in 0..<(40 * 120) {
             if step % 24 == 0 {
                 let ways = [Vec2(1, 0), Vec2(-1, 0), Vec2(0, 1), Vec2(0, 1), Vec2(0, -1), Vec2(0, 0)]
-                input = Input(move: ways.randomElement(using: &random)!, jump: Bool.random(using: &random))
+                input = Input(move: ways.randomElement(using: &random)!, jump: Bool.random(using: &random), tool: Bool.random(using: &random))
             }
             let gold = game.progress.gold + game.progress.pack[.gold, default: 0]
             _ = game.advance(input)
             #expect(game.progress.gold + game.progress.pack[.gold, default: 0] >= gold, "gold was lost")
             #expect((1...game.progress.maxHealth).contains(game.player.health))
-            guard step % 600 == 0, !game.isAtSurface else { continue }
+            guard step % 600 == 0 else { continue }
+            #expect(game.world.totalWater == water, "water was lost")
+            guard !game.isAtSurface else { continue }
 
             var home = game
             home.giveUp()

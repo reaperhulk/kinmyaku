@@ -66,6 +66,9 @@ public struct Miner: Sendable {
     var hem = Spring(hertz: 2.6, damping: 0.28)
     var basket = Spring(hertz: 4, damping: 0.3)
 
+    /// How far the waves in her hair are pulled out, or gathered up when negative.
+    var curl = Spring(hertz: 2.9, damping: 0.22)
+
     var hair: [Chain]
     var bandEnds: [Chain]
     var sashEnds: [Chain]
@@ -142,6 +145,7 @@ public struct Miner: Sendable {
             nod.velocity += 0.25 * speed
             lantern.velocity += 0.10 * speed
             basket.velocity += 30 * speed
+            curl.velocity += 0.2 * min(speed, 14)
         case .collected:
             basket.velocity += 220
         case .packFull:
@@ -161,7 +165,15 @@ public struct Miner: Sendable {
             act = (.wake, 0)
         case .steamLift:
             stretch.velocity += 3
-        case .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut:
+        case .sealBroken:
+            act = (.cheer, 0)
+        case .grappled:
+            stretch.velocity += 2
+        case .splashed(let speed):
+            crouch.velocity += 20 * min(speed, 10)
+        case .swam:
+            stretch.velocity += 1.6
+        case .grappleMissed, .sealLit, .poured, .surfaced, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut:
             break
         }
     }
@@ -219,6 +231,7 @@ public struct Miner: Sendable {
             if moving, (before * 2).rounded(.down) != (stride * 2).rounded(.down) {
                 let ahead = Point(facing * Self.reachAhead(pace), 0)
                 footfalls.append((origin + ahead) / Puppet.unitsPerTile)
+                curl.velocity += 0.35 + 0.16 * min(pace, 5)
             }
         }
         let still = pace < 0.1 && player.grounded && !digs && act == nil
@@ -240,6 +253,7 @@ public struct Miner: Sendable {
         let push = (speed - steadySpeed) * 60
         steadySpeed += (speed - steadySpeed) * share(60, dt)
         crouch.step(dt)
+        curl.step(toward: clamp(speed.y * -0.008, -0.10, 0.06) * weights.air, dt)
         stretch.step(dt)
         kick.step(dt)
         basket.step(dt)
@@ -257,7 +271,7 @@ public struct Miner: Sendable {
         let lift = speed.y > 0 ? 620.0 : 170
         let air = Point(-speed.x * 640, lerp(-speed.y * lift, -14000, weights.steam))
         for i in hair.indices {
-            hair[i].step(root: placeHead(MinerArt.locks[i].root), tilt: joints.headAngle, facing: turn, air: air, time: time, dt)
+            hair[i].step(root: placeHead(MinerArt.locks[i].root), tilt: joints.headAngle, facing: turn, air: air, stretch: 1 + curl.value, time: time, dt)
         }
         for i in bandEnds.indices {
             bandEnds[i].step(root: placeHead(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, time: time * 1.7, dt)

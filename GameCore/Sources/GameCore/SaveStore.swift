@@ -3,11 +3,26 @@ import Foundation
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
     private struct Envelope: Codable { var version: Int; var game: Game }
-    public static let version = 2
+    public static let version = 3
 
     /// Turns the game in a save of each older version into the next version, as plain JSON.
     /// Once a version has been on her phone it needs a step here and a file in Tests/GameCoreTests/Saves.
-    private static let upgrades: [Int: @Sendable (inout [String: Any]) -> Void] = [:]
+    private static let upgrades: [Int: @Sendable (inout [String: Any]) -> Void] = [
+        // Water, loose sand and three more abilities.
+        2: { game in
+            var world = game["world"] as? [String: Any] ?? [:], player = game["player"] as? [String: Any] ?? [:]
+            let tiles = (world["tiles"] as? String).flatMap { Data(base64Encoded: $0) }?.count ?? 0
+            world["water"] = Data(count: tiles).base64EncodedString()
+            world["restless"] = [Any]()
+            player["breath"] = Feel.breath
+            player["isSwimming"] = false
+            game["world"] = world
+            game["player"] = player
+            game["toolWasHeld"] = false
+            game["mirrorHeat"] = 0
+            game["flowClock"] = 0
+        },
+    ]
 
     private let current: URL
     private let previous: URL
@@ -50,6 +65,8 @@ public struct SaveStore: Sendable {
             envelope["game"] = game
             data = try JSONSerialization.data(withJSONObject: envelope)
         }
-        return try JSONDecoder().decode(Envelope.self, from: data).game
+        var game = try JSONDecoder().decode(Envelope.self, from: data).game
+        game.world.hideNewAbilities(notIn: game.progress.finds)
+        return game
     }
 }

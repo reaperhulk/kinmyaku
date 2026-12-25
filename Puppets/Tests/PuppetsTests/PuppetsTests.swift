@@ -219,3 +219,34 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         #expect(abs(abs(to.0 - from.0) / (to.1 - from.1) - 0.34) < 0.03)
     }
 }
+
+@Suite struct CompanionTests {
+    @Test func walksInStepWithoutJumpingOrSliding() {
+        var pair = Companion(facing: -1), mesh = Mesh(), last = Mesh(), falls: [Double] = [], x = 10.0
+        for frame in 0..<600 {
+            // Stands, walks four tiles to the left, waves, then turns and walks back.
+            let t = Double(frame) / 60
+            if t > 1, t < 5 { x -= 1.0 / 60 }
+            if frame == 330 { pair.wave() }
+            if t > 8 { x += 1.0 / 60 }
+            pair.update(1 / 60, position: Vec2(x, 4), friend: Vec2(5, 4))
+            pair.draw(into: &mesh)
+            check(mesh, near: Vec2(x, 4))
+            #expect(jump(last, mesh) < 0.25)
+            last = mesh
+            if t < 5 { falls += pair.footfalls.map(\.x) }
+        }
+        // Each foot lands half a stride beyond the other.
+        #expect((8...10).contains(falls.count))
+        #expect(zip(falls, falls.dropFirst()).allSatisfy { abs($0 - $1 - 0.42) < 0.03 })
+    }
+
+    @Test func breathesWhileStanding() {
+        var pair = Companion(), first = Mesh(), later = Mesh()
+        for _ in 0..<50 { pair.update(1 / 60, position: Vec2(5, 4)) }
+        pair.draw(into: &first)
+        for _ in 0..<25 { pair.update(1 / 60, position: Vec2(5, 4)) }
+        pair.draw(into: &later)
+        #expect(jump(first, later) > 0.002)
+    }
+}

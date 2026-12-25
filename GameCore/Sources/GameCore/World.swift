@@ -2,11 +2,16 @@ import Foundation
 
 public enum Material: UInt8, Codable, Sendable, CaseIterable {
     case air, soil, clay, stone, hardRock, boulder, bedrock, denseRock, ancientRock
+    /// Pours when the ground beside it goes.
+    case sand
+    /// The shell of a vault, which only the mirror lamp opens.
+    case seal
 
     /// Damage needed to break the tile, or nil when it cannot be dug.
     public var toughness: Double? {
         switch self {
-        case .air, .bedrock, .boulder: nil
+        case .air, .bedrock, .boulder, .seal: nil
+        case .sand: 1
         case .soil: 2
         case .clay: 3
         case .stone: 6
@@ -73,6 +78,10 @@ public struct World: Codable, Sendable {
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
+    /// Water in each tile. See Flow.swift.
+    var waterLevels: [UInt8]
+    /// Sand and water that may be about to move.
+    var restless: Set<Cell> = []
     /// Where Finn plays, once his room is open.
     public internal(set) var nursery: Cell?
 
@@ -82,6 +91,7 @@ public struct World: Codable, Sendable {
         self.height = height
         seed = 0
         tiles = Array(repeating: Tile(fill), count: width * height)
+        waterLevels = Array(repeating: 0, count: width * height)
     }
 
     /// Row 0 is the first row of ground. Negative rows are open sky above the village.
@@ -105,6 +115,7 @@ public struct World: Codable, Sendable {
         let depth = Layer.rows * Layer.allCases.count
         height = depth + Self.seamHeight
         tiles = []
+        waterLevels = Array(repeating: 0, count: width * height)
         tiles.reserveCapacity(width * height)
         var random = SplitMix64(seed: seed)
 
@@ -118,12 +129,15 @@ public struct World: Codable, Sendable {
         tiles += Array(repeating: Tile(.air), count: width * Self.seamHeight)
         carveCaves(above: depth, &random)
         placeVeins(above: depth, &random)
+        placeSand(&random)
+        sealVaults(&random)
         carveLandings()
         topUpOre(&random)
         placeBoulders(above: depth, &random)
         for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
         hideFinds(&random)
         placeVents(&random)
+        placePools(&random)
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -137,20 +151,26 @@ public struct World: Codable, Sendable {
             let rows = (layer.rawValue * Layer.rows + 4)..<((layer.rawValue + 1) * Layer.rows)
             var (gold, worth) = (0, 0)
             for y in rows { for x in 0..<width {
-                guard let ore = self[x, y].ore else { continue }
+                guard let ore = self[x, y].ore, !isInVault(x, y) else { continue }
                 if ore == .gold { gold += 1 }
                 worth += ore.value
             } }
             while gold < Self.minimumGold[layer.rawValue] || worth < Self.minimumWorth[layer.rawValue] {
                 let x = Int(random.unit() * Double(width))
                 let y = rows.lowerBound + Int(random.unit() * Double(rows.count))
-                guard self[x, y].material.toughness != nil, self[x, y].ore == nil else { continue }
+                guard self[x, y].material.toughness != nil, self[x, y].material != .sand, self[x, y].ore == nil else { continue }
                 let ore = gold < Self.minimumGold[layer.rawValue] ? .gold : Self.pickOre(layer: layer, roll: random.unit())
                 self[x, y].ore = ore
                 if ore == .gold { gold += 1 }
                 worth += ore.value
             }
         }
+    }
+
+    /// True inside the shell of a vault, which is two tiles from side to side at most.
+    private func isInVault(_ x: Int, _ y: Int) -> Bool {
+        self[x, y].material == .clay && (self[x, y - 1].material == .seal || self[x, y + 1].material == .seal)
+            && (1...4).contains { self[x - $0, y].material == .seal } && (1...4).contains { self[x + $0, y].material == .seal }
     }
 
     private static func ground(
@@ -245,6 +265,16 @@ extension World {
     }
 
     /// Every layer hides Elara, the stamps of its places and any ability, spread from its top to its floor.
+    /// Hides the abilities that an older version of the game did not have.
+    mutating func hideNewAbilities(notIn finds: Set<Find>) {
+        var random = SplitMix64(seed: seed)
+        for ability in Ability.allCases.map(Find.ability) where !finds.contains(ability) && !hidden.contains(where: { $0.find == ability }) {
+            guard case .ability(let kind) = ability else { continue }
+            let free = ledges(in: kind.layer).filter { ledge in !hidden.contains { $0.cell == ledge } }
+            hidden.append(HiddenFind(find: ability, cell: free.randomElement(using: &random) ?? digPocket(near: kind.layer.rawValue * Layer.rows + 10, &random)))
+        }
+    }
+
     private mutating func hideFinds(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
             let finds = Ability.allCases.filter { $0.layer == layer }.map(Find.ability)
@@ -300,7 +330,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery }
+    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, water, restless }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -314,6 +344,8 @@ extension World {
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
         try box.encodeIfPresent(nursery, forKey: .nursery)
+        try box.encode(Data(waterLevels), forKey: .water)
+        try box.encode(restless.sorted { ($0.y, $0.x) < ($1.y, $1.x) }, forKey: .restless)
     }
 
     public init(from decoder: any Decoder) throws {
@@ -324,12 +356,14 @@ extension World {
         hidden = try box.decode([HiddenFind].self, forKey: .hidden)
         vents = try box.decode([Vent].self, forKey: .vents)
         nursery = try box.decodeIfPresent(Cell.self, forKey: .nursery)
+        waterLevels = Array(try box.decode(Data.self, forKey: .water))
+        restless = Set(try box.decode([Cell].self, forKey: .restless))
         let bytes = try box.decode(Data.self, forKey: .tiles)
         let damage = try box.decode([Int: Double].self, forKey: .damage)
         func corrupt(_ reason: String) -> DecodingError {
             .dataCorruptedError(forKey: .tiles, in: box, debugDescription: reason)
         }
-        guard width > 0, height > 0, bytes.count == width * height else { throw corrupt("wrong size") }
+        guard width > 0, height > 0, bytes.count == width * height, waterLevels.count == bytes.count else { throw corrupt("wrong size") }
         tiles = try bytes.map { byte in
             guard let material = Material(rawValue: byte & 15) else { throw corrupt("bad tile") }
             guard byte >> 4 > 0 else { return Tile(material) }

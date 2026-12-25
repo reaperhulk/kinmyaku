@@ -66,10 +66,19 @@ extension Place {
 public enum Ability: String, Codable, Sendable, CaseIterable, Hashable {
     /// A second jump in mid-air.
     case springBoots
+    /// A line that catches on rock and pulls the player to it.
+    case grapple
+    /// A beam that opens sealed vaults.
+    case mirrorLamp
+    /// Air to stay under water for as long as they like.
+    case divingBell
 
     public var layer: Layer {
         switch self {
         case .springBoots: .fireAndIce
+        case .grapple: .roseCity
+        case .mirrorLamp: .redEarth
+        case .divingBell: .edgeOfTheSea
         }
     }
 }

@@ -20,6 +20,8 @@ struct Scene {
     var script: [Moment]
     var elara: Vec2?
     var finn: Vec2?
+    /// Where the companion stands at each moment, in tiles across.
+    var companion: ((Double) -> Double)?
     var events: [(time: Double, event: Event)] = []
     /// Changes the player that the puppet sees, for moments the rules reach only in a long game.
     var adjust: ((inout Player, Double) -> Void)?
@@ -81,6 +83,11 @@ let scenes = [
         .init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.24), .init(time: 8, move: Vec2(-0.5, 0)), .init(time: 8.9),
         .init(time: 13.4, move: left), .init(time: 14)],
           finn: Vec2(15.2, 4)),
+    Scene(name: "family", rows: hall, seconds: 14, script: [.init(time: 0), .init(time: 9.5, move: Vec2(0.22, 0)), .init(time: 12.5)],
+          companion: { t in
+              func ease(_ a: Double, _ b: Double) -> Double { let s = min(max((t - a) / (b - a), 0), 1); return s * s * (3 - 2 * s) }
+              return 15.2 - 4.05 * ease(0.8, 4.6) + 3.6 * ease(9.3, 12.8)
+          }),
     Scene(name: "stamp", rows: hall, seconds: 3, script: [.init(time: 0)], events: [(1, .found(.stamp(.iceland)))]),
     Scene(name: "full", rows: hall, seconds: 2.4, script: [.init(time: 0)], events: [(1, .packFull(Cell(0, 0)))]),
     Scene(name: "dark", rows: hall, seconds: 4, script: [.init(time: 0)], events: [(1.5, .lampOut)],
@@ -95,6 +102,7 @@ let wanted = CommandLine.arguments.dropFirst(3)
 for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
     var game = Game(world: makeWorld(scene.rows))
     var miner = Miner(), elara = scene.elara.map(Elara.init(sleepingAt:)), finn = scene.finn.map { Finn(at: $0) }
+    var companion = scene.companion.map { _ in Companion(facing: -1) }, waved = false
     var minerMesh = Mesh(), elaraMesh = Mesh()
     var out = Writer()
     var metFinn = false, spent = Duration.zero, steps = 0, broken: [Cell] = [], sent = 0
@@ -131,6 +139,12 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         if finn != nil {
             finn!.update(1 / rate, miner: player.position)
             finn!.draw(into: &elaraMesh)
+        }
+        if let path = scene.companion {
+            if now > 6.6, !waved { companion!.wave(); miner.cheer(); waved = true }
+            miner.carriesElara = true
+            companion!.update(1 / rate, position: Vec2(path(now), player.position.y), friend: now < 9 ? player.position : nil)
+            companion!.draw(into: &elaraMesh)
         }
         spent += ContinuousClock.now - start
         out.put(SIMD8<Float>(Float(now), Float(player.position.x), Float(player.position.y), Float(miner.lamp.x), Float(miner.lamp.y), Float(miner.lampBrightness), Float(miner.fade), Float(broken.count)))

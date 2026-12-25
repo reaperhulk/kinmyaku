@@ -3,7 +3,9 @@ public struct Input: Sendable, Equatable {
     public var move = Vec2.zero
     /// True while the jump button is held.
     public var jump = false
-    public init(move: Vec2 = .zero, jump: Bool = false) { self.move = move; self.jump = jump }
+    /// True while the button of the grapple line is held.
+    public var tool = false
+    public init(move: Vec2 = .zero, jump: Bool = false, tool: Bool = false) { (self.move, self.jump, self.tool) = (move, jump, tool) }
 }
 
 /// Things that happened during a step, for sound, vibration and particles.
@@ -22,6 +24,12 @@ public enum Event: Equatable, Sendable {
     /// The first time the player gets to a layer or the Seam.
     case reached(LiftStop)
     case hurt, fainted, lampOut
+    case grappled(Cell), grappleMissed
+    /// The mirror lamp has found a seal, and the seal has crumbled.
+    case sealLit(Cell), sealBroken([Cell])
+    /// Loose sand slid out of a tile.
+    case poured(Cell)
+    case splashed(speed: Double), surfaced, swam
 }
 
 public struct Player: Codable, Sendable, Equatable {
@@ -37,6 +45,10 @@ public struct Player: Codable, Sendable, Equatable {
     public var health: Int
     public var lampLeft: Double
     public var invulnerable = 0.0
+    public var line: Line?
+    /// Seconds of air left under water.
+    public var breath = Feel.breath
+    public internal(set) var isSwimming = false
 }
 
 public struct Boulder: Codable, Sendable, Equatable {
@@ -64,6 +76,10 @@ public struct Game: Codable, Sendable {
     private var steerLock = 0.0
     /// Set by the jump in mid-air, until the player next touches something.
     private var hasSprung = false
+    var toolWasHeld = false
+    /// Seconds that a seal has been lit.
+    public internal(set) var mirrorHeat = 0.0
+    private var flowClock = 0.0
     private var hasSentPack = false
     private var hasUsedSpareWick = false
 
@@ -126,9 +142,13 @@ public struct Game: Codable, Sendable {
         time += dt
         updateLamp(dt, &events)
         rideSteam(&events)
+        useLine(input, dt, &events)
         movePlayer(input, dt, &events)
         dig(input, dt, &events)
         updateBoulders(dt, &events)
+        flow(dt, &events)
+        breathe(dt, &events)
+        shineMirror(input, dt, &events)
         collectFinds(&events)
         noticeArrival(&events)
         return events
@@ -154,8 +174,9 @@ public struct Game: Codable, Sendable {
 
         steerLock = max(0, steerLock - dt)
         if steerLock == 0 {
-            let rate = (player.grounded ? Feel.groundGrip : Feel.airGrip) * dt
-            let change = (steerIntoHole(input) ?? stick * progress.runSpeed) - player.velocity.x
+            let rate = (player.grounded ? Feel.groundGrip : player.line != nil ? Feel.lineGrip : Feel.airGrip) * dt
+            let speed = progress.runSpeed * (player.isSwimming && !progress.has(.divingBell) ? Feel.waterSpeed : 1)
+            let change = (steerIntoHole(input) ?? stick * speed) - player.velocity.x
             player.velocity.x += min(max(change, -rate), rate)
         }
 
@@ -164,7 +185,19 @@ public struct Game: Codable, Sendable {
         jumpWasHeld = input.jump
         if player.grounded || player.wall != 0 { hasSprung = false }
         if jumpBuffer > 0 {
-            if coyote > 0 {
+            if player.line != nil {
+                // Letting go with a jump carries the swing along.
+                player.line = nil
+                player.velocity.y = min(player.velocity.y, 0) - progress.jumpSpeed * Feel.lineJump
+                (jumpBuffer, hasSprung) = (0, false)
+                events.append(.jumped)
+            } else if player.isSwimming {
+                // A stroke of the arms. Near the surface it is a jump out of the water.
+                let isNearTop = world.waterLine(at: player.mouth) == nil
+                player.velocity.y = isNearTop ? -progress.jumpSpeed * 0.92 : min(player.velocity.y, 0) * 0.4 - Feel.stroke
+                (jumpBuffer, coyote) = (0, 0)
+                events.append(isNearTop ? .jumped : .swam)
+            } else if coyote > 0 {
                 player.velocity.y = -progress.jumpSpeed
                 (jumpBuffer, coyote) = (0, 0)
                 events.append(.jumped)
@@ -179,17 +212,50 @@ public struct Game: Codable, Sendable {
             }
         }
 
-        // Letting go of jump early gives a shorter hop. Holding it while falling slows the fall.
-        let isRising = player.velocity.y < 0
-        player.velocity.y += dt * (input.jump ? (isRising ? Feel.gravity : Feel.floatGravity) : (isRising ? Feel.hopGravity : Feel.gravity))
-        let sliding = player.wall != 0 && Double(player.wall) * stick > 0
-        let top = sliding ? Feel.topSlide : input.jump ? Feel.topFloat : Feel.topFall
-        // Eases down to a lower top speed, so that pressing jump in a long fall is not a jolt.
-        player.velocity.y = min(player.velocity.y, sliding ? top : max(top, player.velocity.y - Feel.hopGravity * dt), Feel.topFall)
+        fall(input, sliding: player.wall != 0 && Double(player.wall) * stick > 0, dt)
+        pullLine(dt)
 
         moveHorizontally(player.velocity.x * dt)
         moveVertically(player.velocity.y * dt, &events)
         player.wall = player.grounded ? 0 : touchingWall()
+
+        let wasSwimming = player.isSwimming
+        player.isSwimming = swimLine != nil
+        if player.isSwimming, !wasSwimming { events.append(.splashed(speed: player.velocity.y)) }
+        if wasSwimming, !player.isSwimming { events.append(.surfaced) }
+    }
+
+    private mutating func fall(_ input: Input, sliding: Bool, _ dt: Double) {
+        if player.isSwimming {
+            player.velocity.y += Feel.waterGravity * dt
+            // Water slows whatever falls in, within a few tenths of a second.
+            if player.velocity.y > Feel.topSink { player.velocity.y = max(Feel.topSink, player.velocity.y - 60 * dt) }
+            return
+        }
+        // Letting go of jump early gives a shorter hop. Holding it while falling slows the fall.
+        let isRising = player.velocity.y < 0
+        let isHeld = input.jump || player.line != nil
+        player.velocity.y += dt * (isHeld ? (isRising ? Feel.gravity : Feel.floatGravity) : (isRising ? Feel.hopGravity : Feel.gravity))
+        let top = sliding ? Feel.topSlide : input.jump ? Feel.topFloat : Feel.topFall
+        // Eases down to a lower top speed, so that pressing jump in a long fall is not a jolt.
+        player.velocity.y = min(player.velocity.y, sliding ? top : max(top, player.velocity.y - Feel.hopGravity * dt), Feel.topFall)
+    }
+
+    /// Sand and water, a tile at a time.
+    private mutating func flow(_ dt: Double, _ events: inout [Event]) {
+        flowClock += dt
+        guard flowClock >= World.flowInterval else { return }
+        flowClock -= World.flowInterval
+        let p = player.position, boulders = falling
+        let moves = world.flow { cell in
+            let isPlayer = p.x + Player.halfWidth > Double(cell.x) && p.x - Player.halfWidth < Double(cell.x + 1)
+                && p.y > Double(cell.y) && p.y - Player.height < Double(cell.y + 1)
+            return isPlayer || boulders.contains { $0.x == cell.x && abs($0.y - Double(cell.y)) < 1 }
+        }
+        for move in moves {
+            events.append(.poured(move.from))
+            loosenBoulder(above: move.from, &events)
+        }
     }
 
     /// Digging down while standing across two tiles opens only one of them. Slide over it, so the player drops in.
@@ -359,12 +425,13 @@ public struct Game: Codable, Sendable {
                 events.append(.packFull(cell))
             }
         }
+        world.disturb(cell)
         loosenBoulder(above: cell, &events)
     }
 
     // MARK: Boulders
 
-    private mutating func loosenBoulder(above cell: Cell, _ events: inout [Event]) {
+    mutating func loosenBoulder(above cell: Cell, _ events: inout [Event]) {
         let above = Cell(cell.x, cell.y - 1)
         guard world[above.x, above.y].material == .boulder,
               !falling.contains(where: { $0.x == above.x && $0.y == Double(above.y) })
@@ -382,6 +449,7 @@ public struct Game: Codable, Sendable {
                 if boulder.shake <= 0 {
                     let cell = Cell(boulder.x, Int(boulder.y))
                     world[cell.x, cell.y] = Tile(.air)
+                    world.disturb(cell)
                     loosenBoulder(above: cell, &events)
                 }
                 remaining.append(boulder)
@@ -392,6 +460,7 @@ public struct Game: Codable, Sendable {
             let below = Int(next.rounded(.down)) + 1
             if world.isSolid(boulder.x, below) {
                 world[boulder.x, below - 1] = Tile(.boulder)
+                world.pushWater(outOf: Cell(boulder.x, below - 1))
                 events.append(.boulderLanded(Cell(boulder.x, below - 1)))
                 if hits(boulder) { crush(by: Cell(boulder.x, below - 1), &events) }
             } else {
@@ -416,6 +485,7 @@ public struct Game: Codable, Sendable {
     /// A boulder that comes to rest on the player shatters, so nobody is ever trapped inside one.
     private mutating func crush(by cell: Cell, _ events: inout [Event]) {
         world[cell.x, cell.y] = Tile(.air)
+        world.disturb(cell)
         events.append(.broke(cell, .boulder))
         struck(&events)
     }
@@ -424,7 +494,7 @@ public struct Game: Codable, Sendable {
         if !progress.wears(.rapaNui) { hurt(&events) }
     }
 
-    private mutating func hurt(_ events: inout [Event]) {
+    mutating func hurt(_ events: inout [Event]) {
         guard player.invulnerable == 0 else { return }
         player.invulnerable = 1.2
         player.health -= 1
@@ -441,6 +511,8 @@ public struct Game: Codable, Sendable {
         player.position = villageSpot
         player.velocity = .zero
         player.wall = 0
+        player.line = nil
+        player.breath = Feel.breath
         rest()
     }
 

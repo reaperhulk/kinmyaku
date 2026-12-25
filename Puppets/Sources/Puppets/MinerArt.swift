@@ -31,15 +31,17 @@ enum MinerArt {
     static let neckSkin = Shape("M-10,-352L-11,-326C-3,-318 8,-320 13,-330L11,-352Z")
     static let neckLines = [[Point(-10, -352), Point(-11, -326)], [Point(11, -352), Point(13, -330)]]
     static let face = head(
-        "M206,96C206,70 230,62 252,66C270,73 276,92 278,108C281,114 285,119 283,124C282,128 278,127 277,131"
-            + "C279,135 279,138 276,141C278,150 270,161 258,162C234,160 212,140 206,112Z")
+        "M206,104C202,72 226,52 250,53C270,56 277,84 278,108C281,114 285,119 283,124C282,128 278,127 277,131"
+            + "C279,135 279,138 276,142C277,152 269,163 256,164C234,163 212,144 206,112Z")
+    /// Full hair, parted and swept back so that the whole forehead shows.
     static let cap = head(
-        "M282,96C284,62 256,36 220,38C178,40 158,76 156,118C156,132 160,146 170,154C190,164 206,160 213,144"
-            + "C206,128 212,110 226,97C242,100 254,94 260,82C266,90 274,96 282,96Z")
-    static let capLine = headLine(
-        "M157,118C158,76 178,40 220,38C256,36 284,62 282,96C274,96 266,90 260,82C254,94 242,100 226,97C212,110 206,128 213,144")
-    static let parting = headLine("M202,108C198,130 197,148 190,162")
-    static let headband = [onHead(192, 58), onHead(220, 68), onHead(252, 70), onHead(281, 84)]
+        "M274,66C268,36 240,22 210,26C168,32 144,70 143,116C142,140 148,160 164,168C186,176 204,168 212,152"
+            + "C205,136 206,118 215,104C222,92 226,78 240,70C250,64 262,62 274,66Z")
+    static let capLine = Array(headLine(
+        "M144,122C143,74 168,32 210,26C240,22 268,36 274,66C262,62 250,64 240,70C226,78 222,92 215,104C206,118 205,136 212,152").dropFirst(4).dropLast(2))
+    static let parting = headLine("M246,30C240,42 239,54 242,68")
+    /// The band is tied over the crown, behind the hairline.
+    static let headband = [onHead(150, 88), onHead(178, 62), onHead(216, 47), onHead(262, 42)]
     static let headbandEdges = ribbon(smooth(headband), width: { _ in 6.5 })
 
     static let blush = ellipse(onHead(246, 138), 6, 3.4)
@@ -47,8 +49,9 @@ enum MinerArt {
     static let lid = headLine("M242,114C246,103 262,100 271,109")
     static let shut = headLine("M243,112C249,119 261,119 270,112")
     static let happy = headLine("M243,116C250,106 262,106 270,115")
-    static let brow = headLine("M242,96C250,89 262,89 271,94")
-    static let smile = headLine("M260,146C265,150 270,150 275,145")
+    static let brow = headLine("M243,98C251,92 262,91 271,96")
+    static let smile = head("M247,138C256,144 268,144 278,137C279,149 270,157 262,156C253,155 248,147 247,138Z")
+    static let teeth = head("M250,141C258,145.5 268,145.5 276.5,140.5C275,147 269,149.5 263,149.5C257,149 252,146 250,141Z")
     static let firm = headLine("M262,147C267,146 272,146 275,146")
     static let open = head("M262,144C266,143 272,143 276,144C276,152 264,154 262,144Z")
 
@@ -73,48 +76,55 @@ enum MinerArt {
         return [Point(-w, y), Point(0, y + 6), Point(w, y)]
     }
 
-    /// Purple streaks painted on the crown, as the edges of bands.
+    /// Colour painted on the crown, as the edges of bands. The roots stay dark.
     static let crownStreaks: [(edges: [Point], ink: Ink)] = {
         func streak(_ a: Point, _ b: Point, _ c: Point, _ d: Point, _ width: Double, _ ink: Ink) -> (edges: [Point], ink: Ink) {
-            let line = (0..<12).map { i -> Point in
-                let t = Double(i) / 11, u = 1 - t
+            let line = (0..<14).map { i -> Point in
+                let t = Double(i) / 13, u = 1 - t
                 let p = a * (u * u * u) + b * (3 * u * u * t) + c * (3 * u * t * t) + d * (t * t * t)
                 return onHead(p.x, p.y)
             }
-            return (ribbon(line, width: { width * headScale * pow(sin(.pi * ($0 * 0.93 + 0.05)), 0.7) }), ink)
+            // Roots start wide at the parting. Lights swell in the middle.
+            let swell = ink == .hair ? { (t: Double) in (1 - t) * min(1, 0.15 + t * 7) } : { (t: Double) in pow(sin(.pi * (t * 0.96 + 0.02)), 0.8) }
+            return (ribbon(line, width: { width * headScale * swell($0) }), ink)
         }
         return [
-            streak(Point(226, 44), Point(190, 58), Point(168, 98), Point(166, 186), 12, .streak),
-            streak(Point(244, 42), Point(272, 54), Point(278, 74), Point(280, 90), 9, .streak),
-            streak(Point(236, 50), Point(214, 64), Point(198, 92), Point(190, 176), 11, .streak),
-            streak(Point(214, 44), Point(184, 58), Point(172, 100), Point(178, 186), 6, .streak2),
-            streak(Point(256, 48), Point(266, 58), Point(271, 70), Point(271, 84), 5, .streak2),
-            streak(Point(196, 48), Point(170, 70), Point(160, 100), Point(158, 170), 7, .streak),
+            streak(Point(190, 36), Point(164, 54), Point(150, 84), Point(147, 128), 22, .hair),
+            streak(Point(206, 33), Point(180, 50), Point(164, 82), Point(164, 138), 24, .hair),
+            streak(Point(222, 33), Point(196, 54), Point(182, 86), Point(182, 142), 24, .hair),
+            streak(Point(238, 34), Point(214, 56), Point(200, 88), Point(200, 146), 24, .hair),
+            streak(Point(254, 38), Point(236, 56), Point(222, 78), Point(208, 124), 24, .hair),
+            streak(Point(236, 40), Point(248, 44), Point(256, 52), Point(262, 66), 22, .hair),
+            streak(Point(190, 48), Point(166, 72), Point(152, 108), Point(160, 168), 9, .streak),
+            streak(Point(212, 50), Point(184, 74), Point(170, 114), Point(180, 172), 10, .streak),
+            streak(Point(234, 54), Point(206, 80), Point(194, 116), Point(200, 166), 8, .streak),
+            streak(Point(204, 56), Point(180, 80), Point(166, 118), Point(170, 164), 4, .streak2),
+            streak(Point(250, 60), Point(230, 74), Point(218, 92), Point(208, 126), 4, .streak2),
         ]
     }()
 
-    /// Where a lock of hair grows, how it falls, and the streaks along it.
+    /// Where a lock of hair grows, how it falls, and how it waves.
     struct Lock {
-        struct Streak { let shift: Double, width: Double, from: Double, to: Double, ink: Ink }
         let root: Point, length: Double, from: Double, to: Double, width: Double
-        let streaks: [Streak]
+        /// How far the wave swings, how many times, and where it starts.
+        let wave: Double, turns: Double, phase: Double
+        /// How far down the dark root reaches, from 0 to 1.
+        let dark: Double
     }
-    /// Lengths reach a little past the shoulders. Change them all together to change the haircut.
-    static let locks: [Lock] = {
-        let one = [Lock.Streak(shift: 0.18, width: 5.5, from: 0, to: 0.95, ink: .streak), .init(shift: -0.26, width: 3.4, from: 0.1, to: 0.85, ink: .streak)]
-        let two = [Lock.Streak(shift: 0.10, width: 6.5, from: 0, to: 0.97, ink: .streak), .init(shift: -0.24, width: 3.2, from: 0.05, to: 0.8, ink: .streak2)]
-        let three = [Lock.Streak(shift: -0.12, width: 5, from: 0, to: 0.9, ink: .streak)]
-        return [
-            Lock(root: onHead(172, 84), length: 104, from: 126, to: 90, width: 27, streaks: two),
-            Lock(root: onHead(166, 104), length: 100, from: 112, to: 86, width: 28, streaks: three),
-            Lock(root: onHead(176, 126), length: 88, from: 100, to: 84, width: 26, streaks: one),
-            Lock(root: onHead(168, 80), length: 98, from: 132, to: 93, width: 25, streaks: one),
-            Lock(root: onHead(164, 100), length: 92, from: 116, to: 89, width: 26, streaks: two),
-            Lock(root: onHead(168, 122), length: 80, from: 104, to: 86, width: 25, streaks: three),
-            Lock(root: onHead(178, 138), length: 68, from: 96, to: 84, width: 22, streaks: two),
-            Lock(root: onHead(192, 146), length: 58, from: 90, to: 82, width: 17, streaks: three),
-        ]
-    }()
-    /// The first locks hang behind the body and the rest in front of the coat.
-    static let locksBehind = 3
+    /// Lengths reach the upper chest. Change them all together to change the haircut.
+    static let locks: [Lock] = [
+        // Behind the body.
+        Lock(root: onHead(170, 82), length: 112, from: 122, to: 86, width: 38, wave: 7, turns: 1.6, phase: 0.2, dark: 0.30),
+        Lock(root: onHead(178, 100), length: 114, from: 104, to: 84, width: 38, wave: 7, turns: 1.5, phase: 2.0, dark: 0.55),
+        Lock(root: onHead(192, 126), length: 100, from: 90, to: 80, width: 34, wave: 6, turns: 1.4, phase: 4.0, dark: 0.75),
+        // In front of the coat.
+        Lock(root: onHead(166, 78), length: 104, from: 126, to: 92, width: 32, wave: 7.5, turns: 1.7, phase: 1.1, dark: 0.24),
+        Lock(root: onHead(166, 100), length: 104, from: 110, to: 88, width: 33, wave: 8, turns: 1.6, phase: 3.0, dark: 0.22),
+        Lock(root: onHead(174, 116), length: 102, from: 100, to: 85, width: 33, wave: 7.5, turns: 1.6, phase: 5.0, dark: 0.26),
+        Lock(root: onHead(186, 126), length: 95, from: 95, to: 83, width: 30, wave: 7, turns: 1.5, phase: 0.6, dark: 0.22),
+        Lock(root: onHead(200, 128), length: 86, from: 92, to: 81, width: 24, wave: 6, turns: 1.5, phase: 2.4, dark: 0.18),
+        // On the far side of her face, over the far shoulder.
+        Lock(root: onHead(234, 134), length: 72, from: 82, to: 92, width: 23, wave: 5, turns: 1.4, phase: 3.6, dark: 0.5),
+    ]
+    static let locksBehind = 0..<3, locksInFront = 3..<8, lockBeyond = 8..<9
 }
