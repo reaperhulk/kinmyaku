@@ -357,6 +357,74 @@ private let down = Input(move: Vec2(0, 1))
         #expect(one < two && sprung < plain - 1)
     }
 
+    /// Rises for `hold` seconds with jump held, lets go or not, and returns the top and the seconds in the air.
+    private func jump(hold: Double) -> (top: Double, time: Double) {
+        var game = Game(world: World(width: 9, height: 20, fill: .soil))
+        _ = run(&game, seconds: 0.2) { _, _ in Input() }
+        var top = 0.0
+        for i in 0..<1_000 {
+            let landed = game.advance(Input(jump: Double(i) * Game.step < hold)).contains { if case .landed = $0 { true } else { false } }
+            top = min(top, game.player.position.y)
+            if landed { return (-top, Double(i) * Game.step) }
+        }
+        return (-top, .infinity)
+    }
+
+    @Test func holdingJumpFallsSlowerAndATapHopsLower() {
+        let held = jump(hold: 9), released = jump(hold: 0.36), tapped = jump(hold: 0.05)
+        #expect(abs(held.top - released.top) < 0.02)      // the same height, with a longer way down
+        #expect(held.time > released.time + 0.05 && held.time < released.time * 1.3)
+        #expect(tapped.top < held.top * 0.6 && tapped.time < released.time * 0.7)
+    }
+
+    @Test func pressingJumpInALongFallSlowsItWithoutAJolt() {
+        var world = World(width: 9, height: 90, fill: .soil)
+        for y in 0..<80 { for x in 1...7 { world[x, y] = Tile(.air) } }
+        var game = Game(world: world)
+        game.player.position = Vec2(4.5, 1)
+        _ = run(&game, seconds: 1) { _, _ in Input() }
+        #expect(game.player.velocity.y == Feel.topFall)
+        var speed = game.player.velocity.y
+        for _ in 0..<60 {
+            _ = game.advance(Input(jump: true))
+            #expect(abs(game.player.velocity.y - speed) < 1)
+            speed = game.player.velocity.y
+        }
+        #expect(speed == Feel.topFloat)
+    }
+
+    @Test func holdingJumpDoesNotSlowASlideOrCarryOverSteam() {
+        var world = World(width: 9, height: 60, fill: .stone)
+        for y in 0..<50 { for x in 3...5 { world[x, y] = Tile(.air) } }
+        var game = Game(world: world)
+        game.player.position = Vec2(5.5, 10)
+        _ = run(&game, seconds: 1) { _, _ in Input(move: Vec2(0.4, 0), jump: true) }
+        #expect(game.player.velocity.y <= Feel.topSlide)
+
+        world.vents = [Vent(cell: Cell(4, 49), offset: 0)]
+        func highest(jump: Bool) -> Double {
+            var game = Game(world: world), top = 50.0
+            game.player.position = Vec2(4.5, 50)
+            for _ in 0..<240 { _ = game.advance(Input(jump: jump)); top = min(top, game.player.position.y) }
+            return top
+        }
+        #expect(highest(jump: false) < 50 - Vent.reach && highest(jump: true) < 50 - Vent.reach)
+    }
+
+    /// A one-tile hole in the ceiling is easy to jump into, from a little to either side.
+    @Test(arguments: [4.14, 4.3, 4.5, 4.7, 4.86]) func jumpsSlipRoundCorners(x: Double) {
+        var world = World(width: 9, height: 20, fill: .soil)
+        for column in 1...7 { for y in 8..<10 { world[column, y] = Tile(.air) } }
+        for y in 4..<8 { world[4, y] = Tile(.air) }
+        var game = Game(world: world)
+        game.player.position = Vec2(x, 10)
+        _ = run(&game, seconds: 0.1) { _, _ in Input() }
+        var top = 10.0
+        for _ in 0..<60 { _ = game.advance(Input(jump: true)); top = min(top, game.player.position.y) }
+        #expect(top < 8.5)
+        #expect(!game.world.isSolid(Int(game.player.position.x), Int(game.player.position.y - 0.4)))
+    }
+
     @Test func strongPickaxeStrikesThrough() {
         var game = Game(world: World(width: 9, height: 20, fill: .soil))
         game.progress.coins = 100_000

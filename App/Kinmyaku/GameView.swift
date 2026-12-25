@@ -1,5 +1,6 @@
 import GameCore
 import OSLog
+import Scenery
 import UIKit
 
 /// Owns the Metal layer, touches, layout and the frame loop.
@@ -15,7 +16,6 @@ final class GameView: UIView {
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
     private var hingeOpenness = 1.0
-    private var lamps = Lamps()
     private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "layout")
 
     #if DEBUG
@@ -111,56 +111,65 @@ final class GameView: UIView {
         let steps = loop.advance(to: link.targetTimestamp)
         if session.isPaused { controls.releaseAll() }
         let stick = controls.vector
-        let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld)
+        let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
         for _ in 0..<steps { session.step(input) }
+        if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         session.frame(elapsed: elapsed)
         lastFrame = link.targetTimestamp
-        drawScene(elapsed: elapsed)
+        drawScene(input, elapsed: elapsed)
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)
         #endif
     }
 
-    private func drawScene(elapsed: Double) {
-        let feet = session.playerPosition(blend: Double(loop.blend))
+    private func drawScene(_ input: Input, elapsed: Double) {
+        let feet = session.isFinaleShown ? Finale.watcher : session.playerPosition(blend: Double(loop.blend))
         let play = screenLayout.playArea
-        let reachX = Float(play.width / ScreenLayout.tileSize / 2)
-        let reachY = Float(play.height / ScreenLayout.tileSize / 2)
+        // Only the ending moves the eye away from the tiles' own size, to take in the whole hall.
+        let shot = session.scenery.finale.map(Finale.camera)
+        let tile = shot.map { min(ScreenLayout.tileSize, play.width / CGFloat($0.across)) } ?? ScreenLayout.tileSize
+        let reachX = Float(play.width / tile / 2)
+        let reachY = Float(play.height / tile / 2)
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
-        let camera = SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
-        lamps.update(feet: feet, facing: Float(session.game.player.facing), elapsed: Float(elapsed))
-        let shapes = SceneBuilder.shapes(
-            for: session.game, player: feet, blend: session.isPaused ? 1 : Double(loop.blend),
-            columns: Int((camera.x - reachX).rounded(.down)) ... Int((camera.x + reachX).rounded(.down)),
-            rows: Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down)))
+        let camera = shot?.middle ?? SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
+        session.pose(at: feet, input: input, elapsed: elapsed, reach: SIMD2(reachX, reachY))
+        let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
+
+        renderer.prepare(session.scenery.sets(near: camera.y, isEndingNear: session.isEndingNear))
+        let reach = SIMD2(reachX, reachY)
+        let scenery = session.scenery.picture(session.game, View(camera: camera, reach: reach), time: session.clock,
+                                              blend: session.isPaused ? 1 : Double(loop.blend))
 
         let stick = controls.stick
-        let jump = screenLayout.jumpCenter
+        let jump = screenLayout.jumpCenter, tool = screenLayout.toolCenter
         let uniforms = FrameUniforms(
             play: SIMD4(play),
             stick: SIMD4(Float(stick?.base.x ?? 0), Float(stick?.base.y ?? 0),
                          Float(stick?.knob.x ?? 0), Float(stick?.knob.y ?? 0)),
             jump: SIMD4(Float(jump.x), Float(jump.y), Float(ScreenLayout.jumpRadius),
                         controls.isJumpHeld ? 1 : 0),
+            tool: SIMD4(Float(tool.x), Float(tool.y), session.status.hasLine ? Float(ScreenLayout.toolRadius) : 0,
+                        controls.isToolHeld ? 1 : 0),
             size: SIMD2(Float(bounds.width), Float(bounds.height)),
             camera: camera,
             scale: Float(metalLayer.contentsScale),
-            tile: Float(ScreenLayout.tileSize),
+            tile: Float(tile),
             stickVisible: stick == nil ? 0 : 1)
         renderer.draw(Frame(
             uniforms: uniforms,
-            map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock),
-            lamps: lamps.list(for: session.game, feet: feet, time: session.clock, reach: SIMD2(reachX, reachY)),
-            shapes: shapes, time: session.clock), to: metalLayer)
+            map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
+            lamps: Lamps.list(for: session.game, feet: feet, lantern: SIMD2<Float>(session.shownCast.miner.lamp),
+                              brightness: Float(session.shownCast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows),
+            scenery: scenery, figures: session.shownCast.figures, time: session.clock), to: metalLayer)
     }
 
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
-            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout)
+            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine)
         }
     }
 

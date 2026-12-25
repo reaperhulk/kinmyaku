@@ -39,6 +39,7 @@ extension Game {
     public mutating func rideLift(to stop: LiftStop) -> Bool {
         guard liftDestinations.contains(stop) else { return false }
         player.velocity = .zero
+        player.line = nil
         if stop == .village {
             player.position = villageSpot
         } else {

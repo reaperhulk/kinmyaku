@@ -1,0 +1,52 @@
+# Puppets
+
+The miner, the companion, Elara and Finn: drawn as shapes and posed by code for the exact moment of each frame. The package needs only `GameCore`. It has no Metal in it, so it builds and runs its tests on Linux too.
+
+## Use
+
+Each character has an `update` for every drawn frame and a `draw(into:)` that fills a `Mesh` you keep.
+
+```swift
+var miner = Miner(), minerMesh = Mesh()
+miner.update(dt, position: drawnPosition, player: game.player, input: input,
+             pack: game.progress.pack, capacity: game.progress.packCapacity, digging: game.digTarget(input),
+             friend: finn?.position, events: eventsSinceLastFrame)
+miner.draw(into: &minerMesh)
+```
+
+- **Triangles.** `mesh.vertices` and `mesh.indices` (32-bit), back to front, in the game's tiles with y down. Move each vertex by `offset * lineThickness`. `Puppet.lineThickness` suits a view about 8 tiles wide.
+- **Colours.** `ink` is an `Ink` raw value, and `Ink.hex` gives its sRGB colour. Values from 64 up give off light, so draw them at full strength in the dark.
+- **Light.** Put the lantern's light at `miner.lamp` with strength `miner.lampBrightness`.
+- **Also read** `miner.fade` (opacity after being hurt), `miner.pickTip` (where chips fly from) and `footfalls` (dust and footsteps).
+- **Order.** Draw Elara and Finn first, then the miner, so that her arm goes round them.
+- **Tools and water.** `update` also takes `water` (the row of the surface when her mouth is under it, from `World.waterLine`), `hasBell` for the helmet, and `mirrorHeat`. The grapple line, its hook and her bubbles are part of her mesh, so it can reach 7 tiles from her.
+- Call `miner.cheer()` for buying a tool or mending the village.
+
+### Elara
+
+Make `Elara(sleepingAt:)` for each hidden Elara near the screen, at the middle of her tile's floor. Update her with the miner's position and `miner.basketRim`. On `.found(.elara)` call `found()` and keep her: she hops over, is petted, and jumps into the basket. When `isInBasket` turns true, set `miner.carriesElara = true` and drop her. The miner carries her until the surface. Use `Elara(sittingAt:)` for the village.
+
+### Finn
+
+Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. His bear is part of his mesh.
+
+### The companion
+
+For the scene after the ending. The companion carries Finn on their shoulders, holding his feet. Make `Companion(facing:)` and pass the position to stand at on every frame, with `friend:` set to the miner's position. Move that position to make them walk: the steps follow it, so the feet never slide. A calm pace is up to about 1.5 tiles a second. Both of them wave on `wave()`. This Finn is part of the companion's mesh, so do not draw another. They stand about 1.35 tiles tall together. The `family` scene in PuppetPreview shows it all.
+
+## Check
+
+```sh
+swift test
+swift run -c release PuppetPreview OUT 60 finn elara     # writes every frame's triangles; no names means all scenes
+python3 Tools/preview.py sheet OUT sheet.png finn:0.5,2,4.4
+python3 Tools/preview.py film OUT film.mp4 elara finn
+```
+
+The scenes play the real rules. `Tools/preview.py` needs numpy, skia-python and ffmpeg.
+
+## Hands and limbs
+
+`Hand` in `Hands.swift` has four shapes: `relaxed`, `open`, `flat` and `grip`. Blend them with `mixed`, then `draw(_:at:way:side:size:_:)` puts one at the end of an arm. Size 1.08 suits the miner, 1.2 the companion and 0.8 Finn.
+
+Hands follow their goals through `Swing` (round the shoulder, at the speed of an arm) or `Follower` (a point with some weight). `limbsNeverFlail` and `armsNeverFlail` check that no hand or foot jumps between frames and no elbow or knee bends backward.

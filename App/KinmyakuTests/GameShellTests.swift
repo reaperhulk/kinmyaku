@@ -1,67 +1,36 @@
+import AVFoundation
 import Foundation
 import GameCore
+import Metal
+import Puppets
+import Scenery
 import Testing
 @testable import Kinmyaku
 
-struct SceneBuilderTests {
-    @Test func drawsOresBouldersAndThePlayer() {
-        let game = Game(world: World(seed: 7))
-        let shapes = SceneBuilder.shapes(for: game, player: SIMD2(20, 0), columns: 0...39, rows: 0...59)
-        var boulders = 0, ores = 0
-        for y in 0...59 { for x in 0...39 {
-            if game.world[x, y].material == .boulder { boulders += 1 }
-            if game.world[x, y].ore != nil { ores += 1 }
-        } }
-        #expect(boulders > 0 && ores > 0)
-        #expect(shapes.count { $0.half == SIMD2(0.5, 0.5) } == boulders)
-        #expect(shapes.count { $0.half == SIMD2(0.24, 0.24) } == ores)
-        #expect(shapes.contains { $0.colour.x == Palette.hair.x })
-        #expect(zip(shapes, shapes.dropFirst()).allSatisfy { $0.depth >= $1.depth })
+@MainActor struct PictureTests {
+    /// Reads every picture, so a missing or damaged one is found here and not at the bottom of the mountain.
+    @Test func everySetOfPartsLoads() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
+        for set in SceneName.allCases {
+            let pages = PartPages(set, device: device, queue: queue), sheet = PartPages.sheet(set)
+            #expect(pages.pages.arrayLength == sheet.pages && pages.glows.arrayLength == sheet.pages)
+            #expect(pages.flowInks.length >= sheet.flows.count * MemoryLayout<FlowInks>.stride)
+        }
+    }
+
+    @Test func everyPlaceHasItsStamp() {
+        for place in Place.allCases { #expect(StampPictures.shared["stamp_\(place.partName)"] != nil, "\(place)") }
+        #expect(StampPictures.shared["stamp_empty"] != nil)
     }
 
     @Test func layoutsMatchTheShaders() {
-        #expect(MemoryLayout<Shape>.stride == 48)
-        #expect(MemoryLayout<FrameUniforms>.stride == 96)
+        #expect(MemoryLayout<FrameUniforms>.stride == 112)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
+        #expect(MemoryLayout<PartInstance>.stride == 96)
+        #expect(MemoryLayout<Puppets.Vertex>.stride == 24)
+        #expect(MemoryLayout<FlowInks>.stride == 96)
         #expect(MemoryLayout<MaterialInks>.stride == 144)
-    }
-}
-
-struct GroundMapTests {
-    @Test func everySolidTileHasAMaterial() {
-        let world = World(seed: 7)
-        let map = GroundMap(world, cuts: FreshCuts(), at: 0)
-        #expect(map.texels.count == world.width * world.height)
-        for y in 0..<world.height { for x in 0..<world.width {
-            let texel = map.texels[y * world.width + x], material = world[x, y].material
-            #expect((texel.x == 0) == (material == .air || material == .boulder))
-            #expect(Int(texel.x) <= Materials.names.count && Int(texel.y) < Materials.names.count)
-        } }
-    }
-
-    @Test func aCutIsFreshOnlyForAMoment() {
-        var cuts = FreshCuts()
-        cuts.add(Cell(3, 4), at: 10)
-        #expect(cuts.freshness(of: Cell(3, 4), at: 10) == 255)
-        #expect(cuts.freshness(of: Cell(3, 4), at: 11) == 0)
-        #expect(cuts.freshness(of: Cell(4, 4), at: 10) == 0)
-    }
-}
-
-struct LampsTests {
-    @Test func theLanternLagsThenCatchesUp() {
-        let game = Game(world: World(seed: 7))
-        var lamps = Lamps()
-        func place(_ feet: SIMD2<Float>) -> Float {
-            lamps.list(for: game, feet: feet, time: 0, reach: SIMD2(4, 8))[0].position.x
-        }
-        lamps.update(feet: SIMD2(20, 0), facing: 1, elapsed: 1 / 120)
-        let start = place(SIMD2(20, 0))
-        lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120)
-        #expect(abs(place(SIMD2(20, 0)) - start) < 0.1)
-        for _ in 0..<240 { lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120) }
-        #expect(abs(start - place(SIMD2(20, 0)) - 0.64) < 0.02)
     }
 }
 
@@ -82,6 +51,21 @@ struct SoundTableTests {
         #expect(played == [true, false, true, false, true, false])
     }
 
+    /// Anything the rules can send must have a file, or it would be silent without anyone noticing.
+    @Test func everyRockAndOreHasItsSounds() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil)), cell = Cell(0, 0)
+        var events: [Event] = [.grappled(cell), .grappleMissed, .sealLit(cell), .sealBroken([cell]), .poured(cell), .splashed(speed: 3),
+                               .splashed(speed: 12), .surfaced, .swam, .hurt, .fainted, .lampOut, .packFull(cell), .steamLift]
+        for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
+        events += Ore.allCases.map { .collected($0) }
+        for event in events {
+            let cue = table.cue(for: event)
+            let name = try #require(cue, "\(event)").name
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
+        }
+    }
+
     @Test func nurseryWaitsForElara() {
         var table = SoundTable()
         #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2))
@@ -89,6 +73,17 @@ struct SoundTableTests {
         #expect(table.cue(for: .reached(.roseCity))?.name == "reached_layer")
         #expect(table.cue(for: .landed(speed: 12))?.name == "landed_hard")
         #expect(table.cue(for: .landed(speed: 5))?.name == "landed_soft")
+    }
+
+    @Test func everyPlaceHasMusicAndABackgroundSoundThatLoop() throws {
+        struct Entry: Decodable { let name: String; let loop: [Int64]? }
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
+        let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: folder.appending(path: "sounds.json")))
+        for name in SoundMix.places.flatMap({ ["music_\($0)", "ambient_\($0)"] }) {
+            let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
+            let file = try AVAudioFile(forReading: folder.appending(path: "\(name).m4a"))
+            #expect(loop.count == 2 && loop[0] < loop[1] && loop[1] <= file.length, "\(name)")
+        }
     }
 
     @Test func villageMusicPlaysAtTheSurface() {
@@ -127,5 +122,8 @@ struct SoundTableTests {
         #expect(session.game.time == time)
         session.close()
         #expect(!session.isPaused)
+        session.isAskingToGoHome = true
+        session.step(Input())
+        #expect(session.game.time == time)
     }
 }

@@ -16,6 +16,9 @@ struct KinmyakuApp: App {
             .persistentSystemOverlays(.hidden)
             .defersSystemGestures(on: [])
             .preferredColorScheme(.dark)
+            #if DEBUG || MEASURE
+            .task { await Measurement.runIfAsked() }
+            #endif
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

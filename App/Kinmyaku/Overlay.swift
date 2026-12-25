@@ -1,4 +1,5 @@
 import GameCore
+import struct Scenery.PartSheet // Not the whole module: its `View` would hide the one in SwiftUI.
 import SwiftUI
 
 /// HUD and menus. Everything stays inside the control area, clear of the fold.
@@ -8,11 +9,11 @@ struct Overlay: View {
     var body: some View {
         let area = session.layout.controlArea
         ZStack(alignment: .top) {
-            HUD(session: session).opacity(session.isPaused ? 0 : 1)
+            HUD(session: session).opacity(session.screen == .play ? 1 : 0)
             switch session.screen {
             case .play: EmptyView()
-            case .village: Card { VillageScreen(session: session) }
-            case .lift: Card { LiftScreen(session: session) }
+            case .village: Card(title: "Village", close: session.close) { VillageScreen(session: session) }
+            case .lift: Card(title: "Lift", close: session.close) { LiftScreen(session: session) }
             case .riding: EmptyView()
             case .ending(let messageShown): if messageShown { Card { Message(session: session) } }
             }
@@ -55,6 +56,23 @@ private struct HUD: View {
             .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
 
+            if let bubbles = status.bubbles {
+                HStack(spacing: 5) {
+                    ForEach(0..<Status.mostBubbles, id: \.self) { index in
+                        Image(systemName: index < bubbles ? "circle.fill" : "circle")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(bubbles <= 2 ? .orange : .white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.black.opacity(0.5), in: .capsule)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement()
+                .accessibilityLabel("Air \(bubbles) of \(Status.mostBubbles)")
+                .allowsHitTesting(false)
+            }
+
             if session.layout.arrangement != .full {
                 PackList(status: status).allowsHitTesting(false)
             }
@@ -80,7 +98,7 @@ private struct HUD: View {
             }
         }
         .padding(.top, 8)
-        .disabled(session.isPaused)
+        .disabled(session.screen != .play)
     }
 }
 
@@ -108,16 +126,23 @@ private struct PackList: View {
 }
 
 private struct Card<Content: View>: View {
+    var title: String?
+    var close: () -> Void = {}
     @ViewBuilder let content: Content
 
     var body: some View {
-        // Fits its content, and scrolls only when there is too much for the screen.
-        ViewThatFits(in: .vertical) {
-            stack
-            ScrollView { stack }
+        VStack(spacing: 0) {
+            // Outside the scrolling part, so Close is always in reach.
+            if let title { Header(title: title, close: close).padding([.top, .horizontal], 20).padding(.bottom, 8) }
+            // Fits its content, and scrolls only when there is too much for the screen.
+            ViewThatFits(in: .vertical) {
+                stack
+                ScrollView { stack }
+            }
         }
         .frame(maxWidth: 420)
-        .background(Color(white: 0.12), in: .rect(cornerRadius: 20))
+        .background(Color(white: 0.12))
+        .clipShape(.rect(cornerRadius: 20))
         .padding(12)
         .frame(maxHeight: .infinity)
     }
@@ -136,7 +161,6 @@ private struct VillageScreen: View {
         // Reading `status` keeps this screen in step with the rules.
         let status = session.status
         let progress = session.game.progress
-        Header(title: "Village", close: session.close)
         Text("\(status.coins) coins, \(status.gold) gold")
             .font(.subheadline.monospacedDigit())
             .opacity(0.8)
@@ -155,6 +179,7 @@ private struct VillageScreen: View {
 
         let stamps = Place.allCases.filter { progress.finds.contains(.stamp($0)) }
         if !stamps.isEmpty {
+            StampBook(found: Set(stamps))
             Text("Charms, \(status.charms.count) of \(progress.charmSlots) worn").font(.headline)
             ForEach(stamps, id: \.self) { place in
                 Row(title: place.title, detail: place.charm, price: progress.wears(place) ? "Take off" : "Wear",
@@ -177,7 +202,7 @@ private struct VillageScreen: View {
         }
     }
 
-    private static func detail(_ tool: Tool, _ progress: Progress) -> String {
+    private static func detail(_ tool: Tool, _ progress: GameCore.Progress) -> String {
         let level = "Level \(progress.level(tool) + 1)"
         let isWaiting = progress.price(tool) != nil && !progress.canMake(tool)
         return isWaiting ? "\(level). Better ones need another repair" : level
@@ -221,7 +246,6 @@ private struct LiftScreen: View {
     let session: GameSession
 
     var body: some View {
-        Header(title: "Lift", close: session.close)
         ForEach(session.status.liftDestinations, id: \.self) { stop in
             Button { session.ride(to: stop) } label: {
                 Text(stop.title).frame(maxWidth: .infinity)
@@ -244,16 +268,36 @@ private struct Message: View {
 
 /// Always offered below ground, so there is a way home from any spot.
 private struct GoHome: View {
-    let session: GameSession
-    @State private var isAsking = false
+    @Bindable var session: GameSession
 
     var body: some View {
-        Button("Go home", systemImage: "house.fill") { isAsking = true }
+        Button("Go home", systemImage: "house.fill") { session.isAskingToGoHome = true }
             .labelStyle(.iconOnly)
-            .confirmationDialog("Go straight home?", isPresented: $isAsking, titleVisibility: .visible) {
+            .confirmationDialog("Go straight home?", isPresented: $session.isAskingToGoHome, titleVisibility: .visible) {
                 Button("Leave half the ore and go", role: .destructive, action: session.giveUp)
             } message: {
                 Text("The ore you leave settles back into the rock. You keep all of your gold.")
             }
+    }
+}
+
+/// The fifteen travel stamps, with empty places for those still hidden.
+private struct StampBook: View {
+    let found: Set<Place>
+
+    var body: some View {
+        Text("Travel stamps, \(found.count) of \(Place.allCases.count)").font(.headline)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+            ForEach(Place.allCases, id: \.self) { place in
+                let isFound = found.contains(place)
+                if let picture = StampPictures.shared[isFound ? "stamp_\(place.partName)" : "stamp_empty"] {
+                    Image(uiImage: picture)
+                        .resizable()
+                        .scaledToFit()
+                        .opacity(isFound ? 1 : 0.35)
+                        .accessibilityLabel(isFound ? place.title : "Not found yet")
+                }
+            }
+        }
     }
 }

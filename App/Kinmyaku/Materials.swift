@@ -1,7 +1,7 @@
 import Accelerate
 import CoreGraphics
 import Foundation
-import GameCore
+import Scenery
 import ImageIO
 import Metal
 import simd
@@ -19,14 +19,6 @@ struct MaterialInks {
 
 /// The printed ground: one texture and a set of inks for each material in Assets/World/Ground.
 struct Materials {
-    /// File names. A material's place here is its number in the ground map.
-    static let names = [
-        "soil", "clay", "stone", "hard", "wall1", "wall2",
-        "snow", "ice", "basalt", "ember", "icewall", "basaltwall",
-        "sand", "rose", "zellige", "rosewall", "tombwall", "seamrock",
-    ]
-    static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
-
     private struct Entry: Decodable {
         let inks: [String]
         let second: [String]?
@@ -48,7 +40,7 @@ struct Materials {
         } catch {
             fatalError("Ground materials are missing: \(error)")
         }
-        let list = Self.names.map { name in
+        let list = GroundMaterial.names.map { name in
             let entry = entries[name]!
             return MaterialInks(
                 first: Self.four(entry.inks), second: Self.four(entry.second ?? entry.inks),
@@ -56,7 +48,7 @@ struct Materials {
         }
         inks = list.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
 
-        let images = Self.names.map { Pixels(ground.appending(path: "\($0).png")) }
+        let images = GroundMaterial.names.map { Pixels(ground.appending(path: "\($0).png")) }
         textures = Self.texture(images, device)
         // The grain is a file of its own because iOS multiplies colours by alpha when it opens a PNG.
         var smooth = Pixels(world.appending(path: "noise.png"))
@@ -72,10 +64,7 @@ struct Materials {
     }
 
     private static func four(_ hex: [String]) -> MaterialInks.Four {
-        let c = hex.map { text in
-            let value = UInt32(text, radix: 16)!
-            return SIMD4(Float(value >> 16 & 255), Float(value >> 8 & 255), Float(value & 255), 255) / 255
-        }
+        let c = hex.map(SIMD4<Float>.init(hex:))
         return (c[0], c[1], c[2], c[3])
     }
 
@@ -94,6 +83,14 @@ struct Materials {
                             withBytes: image.bytes, bytesPerRow: image.width * 4, bytesPerImage: image.bytes.count)
         }
         return texture
+    }
+}
+
+extension SIMD4<Float> {
+    /// An ink written as six digits, such as "14284a".
+    init(hex: String) {
+        let value = UInt32(hex, radix: 16)!
+        self = SIMD4(Float(value >> 16 & 255), Float(value >> 8 & 255), Float(value & 255), 255) / 255
     }
 }
 

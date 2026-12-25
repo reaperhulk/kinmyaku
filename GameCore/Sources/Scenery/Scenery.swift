@@ -1,0 +1,513 @@
+import Foundation
+import GameCore
+
+/// Everything drawn from packed parts, put together once a frame.
+public struct Scenery: Sendable {
+    /// A run of instances that share a set of pages.
+    public struct Batch: Sendable, Equatable {
+        public let set: SceneName
+        public let range: Range<Int>
+        /// Drawn after the player.
+        public let inFront: Bool
+    }
+
+    public struct Glow: Sendable {
+        public let place: SIMD2<Float>, radius, strength: Float
+        public init(place: SIMD2<Float>, radius: Float, strength: Float) { (self.place, self.radius, self.strength) = (place, radius, strength) }
+    }
+
+    public struct Picture: Sendable {
+        public var instances: [PartInstance] = []
+        public var batches: [Batch] = []
+        public var glows: [Glow] = []
+
+        public init() {}
+
+        /// Everything that is drawn from one set, on top of what came before.
+        public mutating func batch(_ set: SceneName, inFront: Bool = false, _ body: (inout [PartInstance]) -> Void) {
+            let start = instances.count
+            body(&instances)
+            guard instances.count > start else { return }
+            if let last = batches.last, last.set == set, last.inFront == inFront {
+                batches[batches.count - 1] = Batch(set: set, range: last.range.lowerBound..<instances.count, inFront: inFront)
+            } else {
+                batches.append(Batch(set: set, range: start..<instances.count, inFront: inFront))
+            }
+        }
+    }
+
+    public private(set) var effects = Effects()
+    private let sheets: [SceneName: PartSheet]
+    private let common, extras: PartSheet
+    private let villageBack, villageFront: Stage
+    private let buildings: [Repair: [Building]]
+    /// Seconds since each repair that was made a moment ago.
+    private var mending: [Repair: Float] = [:]
+    private var dressing: Dressing
+    private var breeze = Breeze()
+    private let hall: SeamHall?
+    private let distances: [Layer?: [Band]]
+    /// Finn's room, once it is open.
+    private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
+    /// Seconds since the ending began, while it is shown.
+    public private(set) var finale: Float?
+
+    private struct Building: Sendable { let middle, half: SIMD2<Float> }
+    private static let mendingTime: Float = 2.4
+
+    public init(_ world: World, sheets: [SceneName: PartSheet]) {
+        guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
+            fatalError("The common parts, the extras and the village are always needed")
+        }
+        self.sheets = sheets
+        self.common = common
+        self.extras = extras
+        func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
+        let (back, front) = (places.filter { !isNear($0) }, places.filter(isNear))
+        villageBack = Stage(village, back, groups: back.map(Self.group))
+        villageFront = Stage(village, front, groups: front.map(Self.group))
+        var buildings: [Repair: [Building]] = [:]
+        for place in places where place.mended && place.part.hasSuffix("_mended") {
+            guard let repair = place.repair, let part = village.parts[place.part] else { continue }
+            let half = part.size * place.scale / 2
+            buildings[repair, default: []].append(Building(middle: SIMD2(place.x, place.y - half.y), half: half))
+        }
+        self.buildings = buildings
+        dressing = Dressing(world, sheets)
+        hall = SeamHall(sheets[.theSeam])
+        distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
+        openNursery(world)
+    }
+
+    private mutating func openNursery(_ world: World) {
+        guard nursery == nil, let cell = world.nursery, let sheet = sheets[.nursery], let room = sheet.scenes["nursery"] else { return }
+        // The middle of the floor in the example room is at 9.5, 6.
+        let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1))
+        nursery = (Stage(sheet, room, offset: middle - SIMD2(9.5, 6)), (middle - SIMD2(3.6, 4.2), middle + SIMD2(3.6, 0.2)))
+    }
+
+    /// Nothing else may hang or grow in Finn's room.
+    private func isInNursery(_ x: Float, _ y: Float) -> Bool {
+        guard let box = nursery?.box else { return false }
+        return x > box.low.x && x < box.high.x && y > box.low.y && y < box.high.y
+    }
+
+    // MARK: The ending
+
+    /// Shows the great bowl being mended, from the start.
+    public mutating func startFinale() { finale = 0 }
+    public mutating func endFinale() { finale = nil }
+
+    /// 0 for what always stands there, and otherwise a number for each repair, broken and mended.
+    private static func group(_ placement: Placement) -> Int {
+        guard let repair = placement.repair, let index = Repair.allCases.firstIndex(of: repair) else { return 0 }
+        return index * 2 + (placement.mended ? 2 : 1)
+    }
+
+    /// Call when a repair is made. Light and gold burst from the building while it changes.
+    public mutating func mend(_ repair: Repair) {
+        mending[repair] = 0
+        for building in buildings[repair] ?? [] { effects.mended(at: building.middle, half: building.half) }
+    }
+
+    public mutating func handle(_ event: Event, player: SIMD2<Float>, time: Double) {
+        effects.handle(event, player: player)
+        if case .broke(let cell, _) = event { dressing.dug(cell, at: time) }
+    }
+
+    /// A little dust where a foot comes down.
+    public mutating func footfall(at place: SIMD2<Float>) { effects.footfall(at: place) }
+
+    public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
+        breeze.update(player: player, speed: speed, elapsed: elapsed)
+        effects.update(elapsed: elapsed, world: world, player: player)
+        openNursery(world)
+        if let age = finale {
+            finale = age + elapsed
+            for place in hall?.sparks(from: age, to: age + elapsed) ?? [] { effects.mended(at: place.middle, half: place.half) }
+        }
+        for (repair, age) in mending { mending[repair] = age + elapsed < Self.mendingTime ? age + elapsed : nil }
+    }
+
+    /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
+    /// `isEndingNear` gets the Seam ready while the player is still in the village.
+    public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
+        var sets: Set<SceneName> = [.common, .extras]
+        if row + 24 > SeamHall.top || isEndingNear { sets.formUnion([.theSeam, .backTheSeam]) }
+        if finale != nil { sets.insert(.village) }
+        if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
+        if row < 24 { sets.insert(.village) }
+        for edge in [row - 24, row + 24] {
+            let layer = Layer.at(depth: Int(max(edge, 0)))
+            sets.formUnion([SceneName(layer), SceneName(behind: layer)])
+        }
+        return sets
+    }
+
+    // MARK: One frame
+
+    /// `blend` is how far the frame is between the last two steps, 0 to 1.
+    public func picture(_ game: Game, _ view: View, time: Double, blend: Double) -> Picture {
+        var picture = Picture()
+        // Small enough for Float to stay smooth.
+        let t = Float(time.truncatingRemainder(dividingBy: 3600))
+        let rooms = dressing.rooms.filter { room in
+            let top = Float(room.layer.rawValue * Layer.rows)
+            return view.camera.y + view.reach.y > top - 1 && view.camera.y - view.reach.y < top + Float(Layer.rows) + 1
+        }
+        let hasSky = view.camera.y - view.reach.y < 0
+
+        let groups = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
+
+        for room in rooms { addDistance(room.layer, view, t, to: &picture) }
+        if hasSky {
+            picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) }
+            for (repair, age) in mending {
+                let strength = 1.6 * min(1, age * 8) * (1 - age / Self.mendingTime)
+                for building in buildings[repair] ?? [] {
+                    picture.glows.append(Glow(place: building.middle, radius: building.half.x + 3, strength: strength))
+                }
+            }
+        }
+        for room in rooms {
+            let style = CaveStyle.of(room.layer)
+            let shows = { (index: Int) in isShown(room.decor[index], game.world) }
+            picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: shows) }
+            if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
+            for decor in room.decor {
+                guard let light = decor.light else { continue }
+                let place = SIMD2(decor.placement.x, decor.placement.y + light.down)
+                if view.shows(place, within: light.radius), isShown(decor, game.world) {
+                    picture.glows.append(Glow(place: place, radius: light.radius, strength: light.strength))
+                }
+            }
+        }
+        if let nursery, view.shows((nursery.box.low + nursery.box.high) / 2, within: 5) {
+            picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }
+            picture.glows.append(Glow(place: nursery.box.low + SIMD2(5.7, 1.1), radius: 4.6, strength: 0.9))
+        }
+        let showsHall = view.camera.y + view.reach.y > SeamHall.top - 1
+        // Mended for good once the story is over.
+        let age = finale ?? (game.progress.isFinished ? .infinity : 0)
+        if showsHall, let hall {
+            addDistance(nil, view, t, to: &picture)
+            hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
+        }
+        picture.batch(.common) { list in
+            addOre(game, view, t, to: &list)
+            addBoulders(game, view, blend, to: &list)
+        }
+        addFinds(game.world, view, t, to: &picture)
+
+        for room in rooms {
+            let style = CaveStyle.of(room.layer)
+            let shows = { (index: Int) in isShown(room.decor[index], game.world) }
+            picture.batch(style.set, inFront: true) { list in
+                room.front.add(to: &list, view, time: t, breeze: breeze, where: shows)
+                addFlying(style, room, game.world, view, t, to: &list)
+                addFish(style, room, game.world, view, t, to: &list)
+            }
+        }
+        picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
+        if showsHall { hall?.addInFront(to: &picture, view, time: t, breeze: breeze) }
+        if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) } }
+        picture.batch(.common, inFront: true) { list in
+            for room in rooms { addDrips(room, game.world, view, t, to: &list) }
+            addGlints(game, view, t, to: &list)
+            effects.add(to: &list, common, view)
+        }
+        return picture
+    }
+
+    private func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {
+        Dressing.isStanding(decor, in: world) && !isInNursery(decor.placement.x, decor.placement.y)
+    }
+
+    private func tiles(_ view: View) -> (columns: ClosedRange<Int>, rows: ClosedRange<Int>) {
+        (Int(view.camera.x - view.reach.x) - 1 ... Int(view.camera.x + view.reach.x) + 1,
+         max(0, Int(view.camera.y - view.reach.y) - 1) ... max(0, Int(view.camera.y + view.reach.y) + 1))
+    }
+
+    /// Rows from one distant view to the next. The shader keeps the wall shut where they meet.
+    static let bandHeight = 12
+
+    /// Distant views behind the openings in the wall, sliding more slowly than the wall does.
+    private func addDistance(_ layer: Layer?, _ view: View, _ t: Float, to picture: inout Picture) {
+        guard let bands = distances[layer] else { return }
+        for band in bands where abs(band.middle - view.camera.y) < view.reach.y + band.half {
+            picture.batch(SceneName(behind: layer)) { list in
+                let start = list.count
+                band.stage.add(to: &list, view, time: t, breeze: nil)
+                for index in start..<list.count {
+                    list[index].flags = list[index].flags & ~PartInstance.sky | PartInstance.beyond
+                    // The rows it may cover take the place of the waves of a bend.
+                    list[index].bend = SIMD4(0, 1, 0, 0)
+                    list[index].waves = SIMD2(band.middle - band.half, band.middle + band.half)
+                }
+            }
+        }
+    }
+
+    private struct Band: Sendable { let stage: Stage, middle, half: Float }
+
+    private static func bands(_ layer: Layer?, _ sheets: [SceneName: PartSheet]) -> [Band] {
+        guard let sheet = sheets[SceneName(behind: layer)], let scene = sheet.scenes.values.first else { return [] }
+        guard let layer else {
+            return [Band(stage: Stage(sheet, scene, offset: SeamHall.offset), middle: SeamHall.top + 4, half: 5)]
+        }
+        return (0..<(Layer.rows / bandHeight)).map { index in
+            let top = Float(layer.rawValue * Layer.rows + index * bandHeight)
+            // Each starts a little to one side, so that no two look alike.
+            return Band(stage: Stage(sheet, scene, offset: SIMD2(Float(index * 5 % 14) - 5, top)), middle: top + 6, half: 5.8)
+        }
+    }
+
+    // MARK: Hidden things
+
+    /// Signs where stamps wait and tools on their stones. The cats and Finn are drawn as figures.
+    private func addFinds(_ world: World, _ view: View, _ t: Float, to picture: inout Picture) {
+        for hidden in world.hidden {
+            let floor = SIMD2(Float(hidden.cell.x) + 0.5, Float(hidden.cell.y + 1))
+            guard view.shows(floor, within: 3) else { continue }
+            let name: String
+            switch hidden.find {
+            case .stamp(let place): name = "sign_\(place.partName)"
+            case .ability(let ability):
+                name = "tool_\(ability.partName)"
+                picture.glows.append(Glow(place: floor - SIMD2(0, 0.7), radius: 2.4, strength: 0.7 + 0.1 * sin(t * 1.7)))
+            case .elara, .finn: continue
+            }
+            guard let part = extras.parts[name] else { continue }
+            picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor + SIMD2(0, 0.04), scale: 0.72)) }
+            guard case .ability = hidden.find, let glint = common.parts["glint"] else { continue }
+            picture.batch(.common) { list in
+                for index in 0..<3 {
+                    let beat = (t * 0.5 + Float(index) / 3).truncatingRemainder(dividingBy: 1), side = scatter(hidden.cell.x, Int(t * 0.5 + Float(index) / 3), index) - 0.5
+                    list.append(PartInstance(glint, common, at: floor + SIMD2(side, -0.5 - beat * 0.7), scale: 0.5 * sin(beat * .pi), angle: beat))
+                }
+            }
+        }
+    }
+
+    // MARK: Ore and boulders
+
+    /// Neighbours above, right, below and left as bits 1, 2, 4 and 8.
+    static let veins: [(name: String, links: Int, kinds: Int)] =
+        [("e", 2, 2), ("ew", 10, 3), ("es", 6, 3), ("esw", 14, 2), ("nesw", 15, 1)]
+
+    /// The piece of vein that links to these neighbours, and how many quarter turns it needs.
+    static func vein(_ links: Int) -> (name: String, turns: Int, kinds: Int)? {
+        for vein in veins {
+            for turns in 0..<4 where (vein.links << turns | vein.links >> (4 - turns)) & 15 == links {
+                return (vein.name, turns, vein.kinds)
+            }
+        }
+        return nil
+    }
+
+    private func addOre(_ game: Game, _ view: View, _ t: Float, to list: inout [PartInstance]) {
+        let (columns, rows) = tiles(view)
+        for y in rows { for x in columns {
+            guard let ore = game.world[x, y].ore else { continue }
+            let middle = SIMD2(Float(x) + 0.5, Float(y) + 0.5)
+            let roll = scatter(x, y, 1)
+            var name: String?, angle: Float = 0, scale: Float = 0.86
+            switch ore {
+            case .copper: name = "ore_copper_\(1 + Int(roll * 3))"
+            case .silver: name = "ore_silver_\(1 + Int(roll * 3))"
+            case .amethyst: name = "ore_amethyst_\(1 + Int(roll * 3))"
+            case .gold:
+                var links = 0
+                for (bit, step) in [(1, (0, -1)), (2, (1, 0)), (4, (0, 1)), (8, (-1, 0))]
+                where game.world[x + step.0, y + step.1].ore == .gold { links |= bit }
+                if let vein = Self.vein(links) {
+                    name = "vein_\(vein.name)_\(1 + Int(roll * Float(vein.kinds)))"
+                    angle = Float(vein.turns) * .pi / 2
+                    scale = 1
+                } else {
+                    name = "ore_gold_\(1 + Int(roll * 3))"
+                }
+            case .opal: name = "ore_opal_\(1 + Int(roll * 3))"
+            case .pearl: name = "ore_pearl_\(1 + Int(roll * 3))"
+            }
+            guard let name, let part = common.parts[name] else { continue }
+            var instance = PartInstance(part, common, at: middle, scale: scale, angle: angle)
+            instance.flags |= PartInstance.inRock
+            // A bright lamp makes gold glint from inside the dark rock.
+            if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
+            list.append(instance)
+        } }
+    }
+
+    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, to list: inout [PartInstance]) {
+        func add(_ x: Int, _ y: Float, shake: Float = 0, turn: Float = 0) {
+            guard let part = common.parts[scatter(x, 0, 2) < 0.5 ? "boulder_1" : "boulder_2"] else { return }
+            list.append(PartInstance(part, common, at: SIMD2(Float(x) + 0.5 + shake, y + 0.5), scale: 0.9, angle: turn))
+        }
+        var shaking: Set<Cell> = []
+        for boulder in game.falling {
+            let isShaking = boulder.shake > 0
+            if isShaking { shaking.insert(Cell(boulder.x, Int(boulder.y))) }
+            let y = isShaking ? boulder.y : boulder.y - boulder.speed * Game.step * (1 - blend)
+            let shake = isShaking ? Float(sin(game.time * 70)) * 0.05 : 0
+            add(boulder.x, Float(y), shake: shake, turn: shake * 1.5)
+        }
+        let (columns, rows) = tiles(view)
+        for y in rows { for x in columns where game.world[x, y].material == .boulder && !shaking.contains(Cell(x, y)) {
+            if (0..<game.world.width).contains(x) { add(x, Float(y)) }
+        } }
+    }
+
+    /// A star of light on gold and crystals now and then.
+    private func addGlints(_ game: Game, _ view: View, _ t: Float, to list: inout [PartInstance]) {
+        guard let part = common.parts["glint"] else { return }
+        let (columns, rows) = tiles(view)
+        for y in rows { for x in columns {
+            guard let ore = game.world[x, y].ore, ore == .gold || ore.isGem else { continue }
+            let period = 3.5 + 4 * scatter(x, y, 3)
+            let beat = t / period + scatter(x, y, 4)
+            let part01 = (beat - beat.rounded(.down)) * period / 0.7
+            guard part01 < 1 else { continue }
+            let turn = Int(beat)
+            let place = SIMD2(Float(x) + 0.25 + 0.5 * scatter(x, y, turn + 5), Float(y) + 0.25 + 0.5 * scatter(x, y, turn + 6))
+            var instance = PartInstance(part, common, at: place, scale: 0.75 * sin(part01 * .pi), angle: part01 * 0.8)
+            instance.flags |= PartInstance.inRock
+            if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
+            list.append(instance)
+        } }
+    }
+
+    // MARK: Steam
+
+    private func addVents(_ room: Dressing.Room, _ game: Game, _ view: View, to picture: inout Picture) {
+        let vents = game.world.vents.filter { vent in
+            view.shows(SIMD2(Float(vent.cell.x), Float(vent.cell.y)), within: 5) && game.world.isSolid(vent.cell.x, vent.cell.y + 1)
+        }
+        guard let part = room.sheet.parts["steam_vent"] else { return }
+        picture.batch(.fireAndIce) { list in
+            for vent in vents {
+                list.append(PartInstance(part, room.sheet, at: SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 1.05), scale: 0.8))
+            }
+        }
+        for vent in vents {
+            picture.glows.append(Glow(place: SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 0.4), radius: 2.6, strength: 0.5))
+        }
+        picture.batch(.common) { list in
+            for vent in vents { addSteam(vent, game.time, to: &list) }
+        }
+    }
+
+    /// A column of puffs that rises as the vent starts to blow and thins out as it ends.
+    private func addSteam(_ vent: Vent, _ time: Double, to list: inout [PartInstance]) {
+        let height: Float = 4.2, speed: Float = 6, gap: Float = 0.38
+        let beat = Float((time + vent.offset).truncatingRemainder(dividingBy: Vent.period))
+        let floor = SIMD2(Float(vent.cell.x) + 0.5, Float(vent.cell.y) + 0.85)
+        for index in 0..<Int(height / gap) + Int(Float(Vent.blowing) * speed / gap) {
+            // Each puff leaves at its own moment while the vent blows.
+            let age = beat - Float(index) * gap / speed
+            guard age > 0, Float(index) * gap / speed < Float(Vent.blowing) else { continue }
+            let up = age * speed / (1 + age * 0.55)
+            guard up < height, let part = common.parts["puff_\(1 + index % 3)"] else { continue }
+            let fade = min(1, (height - up) * 0.9)
+            let place = floor + SIMD2(sin(up * 2.3 + Float(index)) * 0.10 * up / 2, -up)
+            list.append(PartInstance(part, common, at: place, scale: (0.22 + up * 0.13) * fade, angle: age * 1.5 + Float(index)))
+        }
+    }
+
+    // MARK: Small life
+
+    private func addGrowth(_ world: World, _ view: View, _ time: Double, _ t: Float, to list: inout [PartInstance]) {
+        let (columns, rows) = tiles(view)
+        for y in rows { for x in columns {
+            guard let growth = dressing.growth(at: x, y, world, time), !isInNursery(growth.x, growth.y), let part = extras.parts[growth.part] else { continue }
+            let wind = growth.wind(part, t, breeze)
+            var instance = PartInstance(part, extras, growth.pose(part, t, wind: wind))
+            instance.setBend(growth, part, t, wind: wind)
+            list.append(instance)
+        } }
+    }
+
+    /// Fish that swim to and fro while there is water for them, each at its own pace.
+    private func addFish(_ style: CaveStyle, _ room: Dressing.Room, _ world: World, _ view: View, _ t: Float,
+                         to list: inout [PartInstance]) {
+        guard !style.swimming.isEmpty else { return }
+        for cell in room.pools {
+            let home = SIMD2(Float(cell.x) + 1, Float(cell.y) + 0.6)
+            guard view.shows(home, within: 2) else { continue }
+            let phase = scatter(cell.x, cell.y, 21) * 40, pace = 0.35 + 0.3 * scatter(cell.x, cell.y, 22)
+            let place = home + SIMD2(sin(t * pace + phase) * 0.7, sin(t * 0.9 + phase * 2) * 0.12)
+            guard world.water(Int(place.x.rounded(.down)), Int(place.y.rounded(.down))) >= World.fullWater,
+                  let part = room.sheet.parts[style.swimming[Int(phase) % style.swimming.count]] else { continue }
+            var instance = PartInstance(part, room.sheet, at: place, scale: 0.55, angle: sin(t * 2 + phase) * 0.06)
+            // They turn round slowly at each end.
+            instance.axes.x *= min(max(cos(t * pace + phase) * 5, -1), 1)
+            instance.axes.y *= min(max(cos(t * pace + phase) * 5, -1), 1)
+            list.append(instance)
+        }
+    }
+
+    /// Fireflies or snow that wander through the open air.
+    private func addFlying(_ style: CaveStyle, _ room: Dressing.Room, _ world: World, _ view: View, _ t: Float,
+                           to list: inout [PartInstance]) {
+        guard let name = style.flying else { return }
+        let falls = name.hasPrefix("snow"), flutters = name.hasPrefix("butterfly")
+        for cell in room.air {
+            let home = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            guard view.shows(home, within: 2) else { continue }
+            let phase = scatter(cell.x, cell.y, 20) * 40
+            var place = home + SIMD2(sin(t * 0.43 + phase) + 0.4 * sin(t * 1.1 + phase * 2), 0.5 * sin(t * 0.61 + phase * 3)) * 0.8
+            if falls { place.y = home.y - 0.5 + (t * 0.25 + phase).truncatingRemainder(dividingBy: 2) }
+            guard !world.isSolid(Int(place.x.rounded(.down)), Int(place.y.rounded(.down))),
+                  let part = room.sheet.parts[falls ? "snowflake_\(1 + Int(phase) % 3)" : name] else { continue }
+            var instance = PartInstance(part, room.sheet, at: place, scale: falls ? 0.3 : flutters ? 0.65 : 0.8,
+                                        angle: falls ? t * 0.5 + phase : 0)
+            // Wings open and close.
+            if flutters { instance.axes.x *= 0.55 + 0.45 * sin(t * 13 + phase) }
+            list.append(instance)
+        }
+    }
+
+    /// Drops that gather on stalactites and icicles, fall, and splash on whatever is below.
+    private func addDrips(_ room: Dressing.Room, _ world: World, _ view: View, _ t: Float, to list: inout [PartInstance]) {
+        guard let drop = common.parts["spray_1"] else { return }
+        for decor in room.decor where decor.placement.part.contains("stalactite") || decor.placement.part.hasPrefix("icicles") {
+            let placement = decor.placement
+            let tip = SIMD2(placement.x, placement.y + decor.part.size.y * (1 - decor.part.pivot.y) * placement.scale - 0.05)
+            guard view.shows(tip, within: 6), Dressing.isStanding(decor, in: world) else { continue }
+            let period = 2.5 + 5 * placement.phase
+            let beat = (t / period + placement.phase * 7).truncatingRemainder(dividingBy: 1) * period
+            let column = Int(tip.x)
+            var row = Int(tip.y)
+            while row < Int(tip.y) + 9, !world.isSolid(column, row) { row += 1 }
+            let drop01 = max(0, Float(row) - tip.y), falling = (2 * drop01 / 20).squareRoot()
+            if beat < 0.8 {
+                list.append(PartInstance(drop, common, at: tip, scale: 0.35 * beat / 0.8))
+            } else if beat < 0.8 + falling {
+                let age = beat - 0.8
+                list.append(PartInstance(drop, common, at: tip + SIMD2(0, 10 * age * age), scale: 0.35))
+            } else if beat < 0.8 + falling + 0.3 {
+                let age = beat - 0.8 - falling
+                for side: Float in [-1, 0.2, 1] {
+                    let place = SIMD2(tip.x + side * age * 1.1, Float(row) - (2.2 - abs(side) * 0.6) * age + 8 * age * age)
+                    list.append(PartInstance(drop, common, at: place, scale: 0.28 * (1 - age / 0.3)))
+                }
+            }
+        }
+    }
+}
+
+extension Place {
+    /// As in the names of its sign and stamp.
+    public var partName: String { self == .rapaNui ? "rapa_nui" : rawValue }
+}
+
+extension Ability {
+    var partName: String {
+        switch self {
+        case .springBoots: "boots"
+        case .grapple: "line"
+        case .mirrorLamp: "mirror"
+        case .divingBell: "bell"
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 The hall is eight tiles high. In the middle stands a great tea bowl, broken into seven pieces that float a little
 apart. Around it are five pillars, one for each layer of the journey. The last repair goes in this order:
-  1. great_bowl_1..7 slide from their `mended=False` places to their `mended=True` places and stop moving
+  1. great_bowl_1..7 slide to their places in the scene the_seam_joined and stop moving
   2. great_bowl (whole, with dark cracks) takes the place of the pieces
   3. bowl_seam_1..7 fade in over it one at a time, at their own places
   4. each pillar_X_broken changes to pillar_X_mended, with a pillar_flame lit on top
@@ -180,6 +180,17 @@ for i, (c, d) in enumerate(SHIFT): P(f'great_bowl_{i+1}', 9.6 + (c + d)[0] * BS 
 P('great_bowl', 9.6, BY, 'bowl', True, scale=BS); [P(f'bowl_seam_{i+1}', 9.6 + MID[i][0] * BS / UNIT, BY + MID[i][1] * BS / UNIT, 'bowl', True, scale=BS) for i in range(7)]
 for i, (x, y, s) in enumerate(((6.4, 7.2, .8), (12.8, 7.4, .8), (7.2, 4.2, .7), (12.2, 3.9, .7), (6.2, 5.6, .55))): P(f'shard_{i+1}', x, y, 'bowl', False, scale=s)
 P('gold_dust_1', 7.6, 5.4); P('gold_dust_2', 11.6, 5.); P('crane_strings_1', 6.0, 2.0); P('crane_strings_2', 13.3, 2.0, scale=.9); P('gold_lantern', 4.4 + 1.0, 2.0); P('gold_lantern', 14.4, 2.); P('gold_lantern', 9.6, 2.0); P('gold_stalactite_2', 3.2, 2.); P('gold_stalactite_1', 11.35, 2.0, scale=.8); P('gold_stalactite_1', 16.2, 2.); P('shard_heap', 6.1, 10.03, scale=.8); P('gold_stalagmite', 13.2, 10.03, scale=.7); P('paper_crane_1', 8.2, 3.5, scale=.8); P('paper_crane_3', 11.0, 3.2, scale=.7)
+S = 'the_seam_joined'
+for i, (c, d) in enumerate(SHIFT): P(f'great_bowl_{i+1}', 9.6 + c[0] * BS / UNIT, BY + c[1] * BS / UNIT, scale=BS)
+# The hall in the game is 40 tiles wide, so this fills both ends. The lift stops on the far left.
+S = 'the_seam_sides'
+for x in (-2.8, 24.6): P('gold_fall', x, 1.9, scale=1.94); P('gold_splash', x, 10.05, scale=1.7)
+for x, y, s in ((-5.6, 2., 1.), (-.4, 2., 1.2), (21.8, 2., 1.1), (28.2, 2., 1.)): P('gold_stalactite_2', x, y, scale=s)
+for x, s in ((-7., .8), (-1.2, .7), (22.4, .8), (26.8, 1.)): P('gold_stalactite_1', x, 2., scale=s)
+for x, s in ((-.2, .8), (22.2, .9), (27.6, 1.1)): P('gold_stalagmite', x, 10.03, scale=s)
+for x in (-4.8, .9, 20.6, 26.4): P('gold_lantern', x, 2.)
+P('shard_heap', -5., 10.03, scale=.9); P('shard_heap', 26.2, 10.03, scale=.7); P('gold_vein_1', -5.8, 6.4); P('gold_vein_2', 27.2, 6.4); P('plate_1', -.6, 5.2, scale=.8); P('plate_2', 22.2, 5., scale=.9)
+P('paper_crane_2', -6.2, 4.4, scale=.8); P('paper_crane_1', 21.2, 4., scale=.7); P('paper_crane_3', 27.8, 4.8, scale=.8); P('gold_dust_1', -4.2, 6.); P('gold_dust_2', 26.2, 5.4)
 S = 'the_seam_more'
 P('message_scroll', 4, 4.2); P('gold_fall', 8, 2); P('gold_splash', 8, 6); P('gold_pool', 0, 7, repeat=True); P('stone_steps', 10, 7); P('paper_crane_2', 10, 4)
 if __name__ == '__main__': export(sys.argv[1], sys.argv[2:])

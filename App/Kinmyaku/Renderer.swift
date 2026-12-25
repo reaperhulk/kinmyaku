@@ -1,5 +1,7 @@
 import Metal
+import Puppets
 import QuartzCore
+import Scenery
 import simd
 
 /// Must match `FrameUniforms` in Shaders.metal.
@@ -9,6 +11,8 @@ struct FrameUniforms {
     var stick: SIMD4<Float>
     /// Centre x, y, radius, then 1 while held.
     var jump: SIMD4<Float>
+    /// The same for the button of the grapple line. Its radius is 0 until the line has been found.
+    var tool: SIMD4<Float> = .zero
     var panel = SIMD4(Palette.panel, 1)
     var size: SIMD2<Float>
     var camera: SIMD2<Float>
@@ -46,8 +50,10 @@ struct Frame {
     var uniforms: FrameUniforms
     var map: GroundMap
     var lamps: [Lamp]
-    /// Things in the world, farthest first.
-    var shapes: [Shape]
+    /// Scenery, some of it in front of the player.
+    var scenery: Scenery.Picture
+    /// People and cats between the scenery behind and in front, farthest first.
+    var figures: [Cast.Figure]
     var time: Double
 }
 
@@ -60,14 +66,20 @@ final class Renderer {
 
     private static let framesInFlight = 3
     private static let samples = 4
+    /// Must match `partVertices` in Parts.h.
+    private static let partVertices = 22
 
     private let device: any MTLDevice
     private let queue: any MTLCommandQueue
     private let materials: Materials
-    private let lightPipeline, mountainPipeline, shapePipeline: any MTLRenderPipelineState
+    private let parts: PartLibrary
+    private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
     private let wearPipeline, controlsPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
-    private var shapeBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var cornerBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var orderBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private let figureInks: any MTLBuffer
     private var maps: [(any MTLTexture)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var frameIndex = 0
     private var targets: Targets?
@@ -83,9 +95,21 @@ final class Renderer {
         self.device = device
         self.queue = queue
         materials = Materials(device: device, queue: queue)
+        parts = PartLibrary(device: device, queue: queue)
+
+        // Looked up by the number of the ink.
+        var inks = [SIMD4<Float>](repeating: .zero, count: Int(Ink.allCases.map(\.rawValue).max() ?? 0) + 1)
+        for ink in Ink.allCases {
+            let hex = ink.hex
+            inks[Int(ink.rawValue)] = SIMD4(Float(hex >> 16 & 255), Float(hex >> 8 & 255), Float(hex & 255), 255) / 255
+        }
+        guard let figureInks = device.makeBuffer(bytes: inks, length: inks.count * MemoryLayout<SIMD4<Float>>.stride) else {
+            fatalError("Out of graphics memory")
+        }
+        self.figureInks = figureInks
 
         func pipeline(_ vertex: String, _ fragment: String, format: MTLPixelFormat = .bgra8Unorm,
-                      samples: Int = 1, blends: Bool = false) -> any MTLRenderPipelineState {
+                      samples: Int = 1, blends: Bool = false, keepsWear: Bool = false, fades: Bool = false) -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.label = fragment
             descriptor.vertexFunction = library.makeFunction(name: vertex)
@@ -100,6 +124,16 @@ final class Renderer {
                 target.destinationRGBBlendFactor = .oneMinusSourceAlpha
                 target.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             }
+            // The whole figure fades by one amount, which each draw sets. Its alpha is wear.
+            if fades {
+                target.isBlendingEnabled = true
+                target.sourceRGBBlendFactor = .blendAlpha
+                target.sourceAlphaBlendFactor = .blendAlpha
+                target.destinationRGBBlendFactor = .oneMinusBlendAlpha
+                target.destinationAlphaBlendFactor = .oneMinusBlendAlpha
+            }
+            // The picture's alpha says how worn it is, and scenery is as worn as the rock behind it.
+            if keepsWear { target.writeMask = [.red, .green, .blue] }
             do {
                 return try device.makeRenderPipelineState(descriptor: descriptor)
             } catch {
@@ -108,14 +142,36 @@ final class Renderer {
         }
         lightPipeline = pipeline("fullScreenVertex", "lightFragment", format: .rgba16Float)
         mountainPipeline = pipeline("fullScreenVertex", "mountainFragment", samples: Self.samples)
-        shapePipeline = pipeline("shapeVertex", "shapeFragment", samples: Self.samples)
+        partPipeline = pipeline("partVertex", "partFragment", samples: Self.samples, blends: true, keepsWear: true)
+        figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
+        waterPipeline = pipeline("fullScreenVertex", "waterFragment", samples: Self.samples, blends: true, keepsWear: true)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
         controlsPipeline = pipeline("fullScreenVertex", "controlsFragment", blends: true)
     }
 
+    /// Has the pictures for these places ready before they are needed, and lets go of the others.
+    func prepare(_ sets: Set<SceneName>) { parts.keep(sets) }
+
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
-        let targets = targets(width: drawable.texture.width, height: drawable.texture.height)
+        encode(frame, into: drawable.texture, buffer)
+        buffer.present(drawable)
+        buffer.commit()
+    }
+
+    #if DEBUG || MEASURE
+    /// Draws into a texture, waits for it, and returns the seconds the graphics chip was busy.
+    func measure(_ frame: Frame, into texture: any MTLTexture) -> Double {
+        guard let buffer = queue.makeCommandBuffer() else { return .nan }
+        encode(frame, into: texture, buffer)
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        return buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : .nan
+    }
+    #endif
+
+    private func encode(_ frame: Frame, into screen: any MTLTexture, _ buffer: any MTLCommandBuffer) {
+        let targets = targets(width: screen.width, height: screen.height)
         inFlight.wait()
         buffer.addCompletedHandler { [inFlight] _ in inFlight.signal() }
         frameIndex = (frameIndex + 1) % Self.framesInFlight
@@ -144,8 +200,12 @@ final class Renderer {
             encoder.setRenderPipelineState(lightPipeline)
             frame.lamps.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
             encoder.setFragmentTexture(map, index: 0)
+            encoder.setFragmentTexture(materials.noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
+        let instances = upload(frame.scenery.instances, &partBuffers)
+        let corners = upload(frame.figures.flatMap(\.mesh.vertices), &cornerBuffers)
+        let order = upload(frame.figures.flatMap(\.mesh.indices), &orderBuffers)
         pass(targets.samples, resolve: targets.picture) { encoder in
             encoder.setRenderPipelineState(mountainPipeline)
             encoder.setFragmentBuffer(materials.inks, offset: 0, index: 1)
@@ -154,15 +214,34 @@ final class Renderer {
             encoder.setFragmentTexture(materials.noise, index: 2)
             encoder.setFragmentTexture(targets.light, index: 3)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-            if let shapes = upload(frame.shapes) {
-                encoder.setRenderPipelineState(shapePipeline)
-                encoder.setVertexBuffer(shapes, offset: 0, index: 0)
-                encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
-                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
-                                       instanceCount: frame.shapes.count)
+            encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
+            drawParts(of: frame.scenery, inFront: false, instances, encoder)
+            if let corners, let order {
+                encoder.setRenderPipelineState(figurePipeline)
+                encoder.setVertexBuffer(corners, offset: 0, index: 0)
+                encoder.setFragmentBuffer(figureInks, offset: 0, index: 1)
+                var firstCorner = 0, firstIndex = 0
+                for figure in frame.figures {
+                    encoder.setBlendColor(red: 0, green: 0, blue: 0, alpha: figure.opacity)
+                    for var isRim in [true, false] {
+                        encoder.setVertexBytes(&isRim, length: 1, index: 2)
+                        encoder.setFragmentBytes(&isRim, length: 1, index: 3)
+                        encoder.drawIndexedPrimitives(
+                            type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint32, indexBuffer: order,
+                            indexBufferOffset: firstIndex * MemoryLayout<UInt32>.stride, instanceCount: 1,
+                            baseVertex: firstCorner, baseInstance: 0)
+                    }
+                    firstCorner += figure.mesh.vertices.count
+                    firstIndex += figure.mesh.indices.count
+                }
+            }
+            drawParts(of: frame.scenery, inFront: true, instances, encoder)
+            if frame.map.hasWater {
+                encoder.setRenderPipelineState(waterPipeline)
+                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             }
         }
-        pass(drawable.texture) { encoder in
+        pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
             encoder.setFragmentTexture(materials.noise, index: 2)
@@ -170,8 +249,23 @@ final class Renderer {
             encoder.setRenderPipelineState(controlsPipeline)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
-        buffer.present(drawable)
-        buffer.commit()
+    }
+
+    private func drawParts(of scenery: Scenery.Picture, inFront: Bool, _ instances: (any MTLBuffer)?,
+                           _ encoder: any MTLRenderCommandEncoder) {
+        guard let instances else { return }
+        encoder.setRenderPipelineState(partPipeline)
+        encoder.setVertexBuffer(instances, offset: 0, index: 0)
+        encoder.setFragmentBuffer(instances, offset: 0, index: 1)
+        for batch in scenery.batches where batch.inFront == inFront {
+            guard let pages = parts.pages(batch.set) else { continue }
+            encoder.setFragmentBuffer(pages.flowInks, offset: 0, index: 3)
+            encoder.setFragmentTexture(pages.pages, index: 4)
+            encoder.setFragmentTexture(pages.glows, index: 5)
+            encoder.setFragmentTexture(pages.flow, index: 6)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: Self.partVertices,
+                                   instanceCount: batch.range.count, baseInstance: batch.range.lowerBound)
+        }
     }
 
     // MARK: Uploads. One copy for each frame in flight.
@@ -191,14 +285,14 @@ final class Renderer {
         return texture
     }
 
-    private func upload(_ shapes: [Shape]) -> (any MTLBuffer)? {
-        guard !shapes.isEmpty else { return nil }
-        let length = shapes.count * MemoryLayout<Shape>.stride
-        if (shapeBuffers[frameIndex]?.length ?? 0) < length {
-            shapeBuffers[frameIndex] = device.makeBuffer(length: length * 3 / 2, options: .storageModeShared)
+    private func upload<Item: BitwiseCopyable>(_ items: [Item], _ buffers: inout [(any MTLBuffer)?]) -> (any MTLBuffer)? {
+        guard !items.isEmpty else { return nil }
+        let length = items.count * MemoryLayout<Item>.stride
+        if (buffers[frameIndex]?.length ?? 0) < length {
+            buffers[frameIndex] = device.makeBuffer(length: length * 3 / 2, options: .storageModeShared)
         }
-        guard let buffer = shapeBuffers[frameIndex] else { return nil }
-        shapes.withUnsafeBytes { buffer.contents().copyMemory(from: $0.baseAddress!, byteCount: length) }
+        guard let buffer = buffers[frameIndex] else { return nil }
+        items.withUnsafeBytes { buffer.contents().copyMemory(from: $0.baseAddress!, byteCount: length) }
         return buffer
     }
 

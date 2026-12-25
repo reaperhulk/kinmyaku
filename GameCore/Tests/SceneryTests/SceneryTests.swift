@@ -1,5 +1,5 @@
 import Foundation
-import GameCore
+@testable import GameCore
 import Testing
 @testable import Scenery
 
@@ -56,6 +56,155 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
                 for (a, b) in zip(spans, spans.dropFirst()) { #expect(abs(a.1 - b.0) < 0.001) }
             }
         }
+    }
+
+    /// The street must show each repair in one state and never both.
+    @Test func everyRepairIsSeenBrokenAndMended() throws {
+        let street = try #require(try sheet(.village).scenes["street"]), all = try sheets()
+        for repair in Repair.allCases {
+            for mended in [false, true] { #expect(street.contains { $0.repair == repair && $0.mended == mended }, "\(repair) \(mended)") }
+        }
+        var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: all)
+        let view = View(camera: SIMD2(20, -2), reach: SIMD2(22, 8))
+        func count(_ game: Game) -> Int { scenery.picture(game, view, time: 5, blend: 1).batches.filter { $0.set == .village }.map(\.range.count).reduce(0, +) }
+        let broken = count(game), always = street.filter { $0.repair == nil }.count
+        #expect(broken > always / 2)
+        for repair in Repair.allCases {
+            let before = count(game)
+            game.progress.repairs.insert(repair)
+            let change = street.filter { $0.repair == repair }.map { $0.mended ? 1 : -1 }.reduce(0, +)
+            #expect(count(game) == before + change, "\(repair)")
+        }
+        // Making a repair lights it up for a moment.
+        #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty)
+        scenery.mend(.bathhouse)
+        scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.2)
+        #expect(!scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && !scenery.effects.particles.isEmpty)
+        for _ in 0..<300 { scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.01) }
+        #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
+    }
+
+    private func sheets() throws -> [SceneName: PartSheet] {
+        Dictionary(uniqueKeysWithValues: try SceneName.allCases.map { ($0, try sheet($0)) })
+    }
+
+    /// Nothing floats, blocks a hidden thing, or stands where the player cannot see it.
+    @Test(arguments: 1...12) func decorStandsOnFirmGround(seed: Int) throws {
+        let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
+        let hidden = Set(world.hidden.map(\.cell))
+        #expect(dressing.rooms.count == Layer.allCases.count)
+        for room in dressing.rooms {
+            #expect(room.decor.count > 40, "\(room.layer) has only \(room.decor.count)")
+            #expect(room.decor.contains { $0.light != nil })
+            for decor in room.decor {
+                #expect(Dressing.isStanding(decor, in: world))
+                #expect(Layer.at(depth: decor.open.y) == room.layer)
+                #expect(decor.front || !hidden.contains(decor.open) || decor.placement.part == "mushroom_shelf")
+            }
+        }
+    }
+
+    /// Looks all over many mountains, wide open Duo included, and checks every picture.
+    @Test(arguments: 1...8) func everyViewCanBeDrawn(seed: Int) throws {
+        let game = Game(world: World(seed: UInt64(seed))), scenery = Scenery(game.world, sheets: try sheets())
+        var random = SplitMix64(seed: UInt64(seed))
+        for _ in 0..<40 {
+            let camera = SIMD2(Float.random(in: 4...36, using: &random), Float.random(in: 0...305, using: &random))
+            let view = View(camera: camera, reach: SIMD2(8.5, 8.5))
+            let picture = scenery.picture(game, view, time: Double.random(in: 0...20_000, using: &random), blend: 0.5)
+            #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
+            #expect(picture.batches.count <= 14)
+            #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
+            #expect(picture.batches.allSatisfy { scenery.sets(near: camera.y).contains($0.set) })
+            for part in picture.instances {
+                #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
+            }
+        }
+    }
+
+    /// The bowl starts in pieces, ends whole and shining, and every moment between can be drawn.
+    @Test func theEndingMendsTheBowl() throws {
+        var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: try sheets())
+        let hall = View(camera: SeamHall.bowl, reach: SIMD2(9, 9))
+        func parts() -> Int { scenery.picture(game, hall, time: 3, blend: 1).batches.filter { $0.set == .theSeam }.map(\.range.count).reduce(0, +) }
+        let broken = parts()
+        #expect(scenery.sets(near: 20, isEndingNear: true).contains(.theSeam) && !scenery.sets(near: 20).contains(.theSeam))
+        scenery.startFinale()
+        #expect(parts() == broken)
+        var sparkles = 0, last = Finale.camera(0).across
+        for _ in 0..<(13 * 60) {
+            scenery.update(game.world, player: Finale.watcher, speed: 0, elapsed: 1 / 60)
+            sparkles = max(sparkles, scenery.effects.particles.count)
+            let across = Finale.camera(scenery.finale!).across
+            #expect(across >= last && across - last < 0.1)
+            last = across
+            #expect(scenery.sets(near: Finale.camera(scenery.finale!).middle.y).isSuperset(of: [.theSeam, .village]))
+        }
+        let mended = parts()
+        #expect(sparkles > 20 && mended != broken)
+        scenery.endFinale()
+        #expect(parts() == broken)
+        for repair in Repair.allCases { game.progress.repairs.insert(repair) }
+        #expect(game.progress.isFinished && parts() == mended)
+        #expect(Finale.watcher.y == Float(game.world.height))
+    }
+
+    @Test func finnsRoomIsDrawnWhereItOpens() throws {
+        var world = World(seed: 7)
+        world.openNursery(awayFrom: Vec2(30, 60))
+        let game = Game(world: world), scenery = Scenery(world, sheets: try sheets()), cell = try #require(world.nursery)
+        let picture = scenery.picture(game, View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(5, 9)), time: 3, blend: 1)
+        #expect(picture.batches.contains { $0.set == .nursery } && scenery.sets(near: Float(cell.y)).contains(.nursery))
+        #expect(!scenery.sets(near: 200).contains(.nursery))
+    }
+
+    @Test func everyHiddenThingHasItsPicture() throws {
+        let extras = try sheet(.extras)
+        for place in Place.allCases { #expect(extras.parts["sign_\(place.partName)"] != nil) }
+        for ability in Ability.allCases { #expect(extras.parts["tool_\(ability.partName)"] != nil) }
+    }
+
+    @Test func everyGoldLinkHasItsPieceOfVein() throws {
+        let common = try sheet(.common)
+        #expect(Scenery.vein(0) == nil)
+        for links in 1..<16 {
+            let vein = try #require(Scenery.vein(links))
+            #expect(links == 5 ? vein.name == "ew" && vein.turns == 1 : true)
+            for kind in 1...vein.kinds { #expect(common.parts["vein_\(vein.name)_\(kind)"] != nil) }
+        }
+    }
+
+    @Test func tunnelsComeAliveSlowly() throws {
+        var world = World(width: 40, height: 60, fill: .clay)
+        var dressing = Dressing(world, try sheets())
+        for x in 1..<39 { world[x, 20] = Tile(.air); dressing.dug(Cell(x, 20), at: 100) }
+        func grown(_ time: Double) -> [Float] { (3..<37).compactMap { dressing.growth(at: $0, 20, world, time)?.scale } }
+        #expect(grown(101).isEmpty)
+        #expect(grown(112).count > 2 && grown(400).count >= grown(112).count)
+        #expect(grown(112).reduce(0, +) < grown(400).reduce(0, +))
+        for x in 1..<39 { world[x, 19] = Tile(.air); world[x, 21] = Tile(.air) }
+        #expect(grown(400).isEmpty)
+    }
+
+    @Test(arguments: Layer.allCases) func everyLayerHasItsGrowthAndOre(layer: Layer) throws {
+        let extras = try sheet(.extras), common = try sheet(.common), name = CaveStyle.of(layer).growth
+        for part in ["floor_1", "floor_2", "floor_3", "ceiling_1", "ceiling_2", "wall_1", "wall_2"] { #expect(extras.parts["grow_\(name)_\(part)"] != nil) }
+        for ore in Ore.allCases {
+            #expect(common.parts[Effects.piece(ore)] != nil)
+            for kind in 1...3 { #expect(common.parts["ore_\(ore)_\(kind)"] != nil) }
+        }
+    }
+
+    @Test func splashesEndAndNeverPileUp() {
+        let world = World(width: 9, height: 40, fill: .soil)
+        var effects = Effects()
+        for step in 0..<600 {
+            effects.handle(.broke(Cell(4, 5), .soil), player: SIMD2(4.5, 5))
+            effects.update(elapsed: 1 / 120, world: world, player: SIMD2(4.5, 5))
+            #expect(effects.particles.count <= Effects.most, "step \(step)")
+        }
+        for _ in 0..<240 { effects.update(elapsed: 1 / 120, world: world, player: SIMD2(4.5, 5)) }
+        #expect(effects.particles.isEmpty)
     }
 
     @Test func instancesMatchTheShader() {

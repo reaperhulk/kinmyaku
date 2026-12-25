@@ -13,3 +13,5 @@ jobs:
       - uses: actions/checkout@v5
       - run: swift test
         working-directory: GameCore
+      - run: swift test
+        working-directory: Puppets

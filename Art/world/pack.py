@@ -3,6 +3,7 @@
 Usage: pack.py            packs every scene in Art/parts into Assets/World/Parts, which takes a few seconds
 
 Parts that every layer needs, such as ore and splashes, go into a set of their own called Common.
+The signs of hidden stamps go into Extras.
 Writes page_N.png with fill and line already printed together, glow_N.png at half size, flow.raw with
 the running-water fields as pairs of 16-bit numbers at half size, and parts.json with the places.
 """
@@ -17,6 +18,7 @@ from scipy.ndimage import distance_transform_edt
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE, TARGET = ROOT / "Art/parts", ROOT / "Assets/World/Parts"
 COMMON = ("ore_", "piece_", "vein_", "boulder_", "crack_", "glint", "chip_", "puff_", "spray_")
+EXTRA = ("sign_",)                                       # needed in every layer, but drawn elsewhere
 SIDE, GAP = 2048, 8
 INK = np.array([0x14, 0x28, 0x4a], np.float32) / 255
 
@@ -83,6 +85,11 @@ def main():
         assert not shared.keys() & common.keys(), "a common part is drawn twice"
         common |= shared; data["parts"] = {n: p for n, p in data["parts"].items() if n not in shared}
         data["scenes"] = {k: [q for q in v if q["part"] not in shared] for k, v in data["scenes"].items()}; sets[file.parent.name] = data
+    for name, data in sets.items():
+        if name == "Extras": continue
+        moved = {n: p for n, p in data["parts"].items() if n.startswith(EXTRA)}; sets["Extras"]["parts"] |= moved
+        data["parts"] = {n: p for n, p in data["parts"].items() if n not in moved}
+        data["scenes"] = {k: kept for k, v in data["scenes"].items() if (kept := [q for q in v if q["part"] not in moved])}
     sets["Common"] = dict(home=9.6, parts=common, scenes={})
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(pack, sets.keys(), sets.values()): print(line)

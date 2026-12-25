@@ -1,0 +1,122 @@
+// Writes what the app would draw at one place and moment, for Art/preview/preview.py.
+// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS]
+// Sizes in tiles, X and Y at the feet
+// A negative X looks for the most open place within ten rows of Y.
+import Foundation
+import GameCore
+import Puppets
+import Scenery
+
+let words = CommandLine.arguments
+let numbers = words.dropFirst(3).compactMap(Double.init)
+guard numbers.count >= 6 else { fatalError("see the top of main.swift") }
+var feet = SIMD2(Float(numbers[1]), Float(numbers[2]))
+let reach = SIMD2(Float(numbers[3]), Float(numbers[4])) / 2, time = numbers[5]
+
+var sheets: [SceneName: PartSheet] = [:]
+for set in SceneName.allCases {
+    sheets[set] = try PartSheet(contentsOf: URL(filePath: words[1]).appending(path: "\(set.rawValue)/parts.json"))
+}
+
+var game = Game(world: World(seed: UInt64(numbers[0])))
+var scenery = Scenery(game.world, sheets: sheets)
+var cuts = FreshCuts()
+if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
+    // The nearest place of this kind that can be stood in or beside.
+    search: for y in Int(feet.y)..<game.world.height { for x in 5..<35 {
+        let isThere = switch kind {
+        case "pool": game.world.water(x, y) > 0 && game.world.water(x, y - 1) == 0 && !game.world.isSolid(x, y - 1) && game.world.water(x + 1, y + 1) > 0
+        case "sand": game.world[x, y].material == .sand && game.world[x + 1, y].material == .sand
+        default: game.world[x, y].material == .seal
+        }
+        if isThere { feet = SIMD2(Float(x) + 0.5, Float(y + 1)); break search }
+    } }
+} else if feet.x < 0 {
+    var best = 0
+    let middle = Int(feet.y)
+    for y in max(middle - 10, 2)...(middle + 10) { for x in 3..<37 where !game.world.isSolid(x, y) && game.world.isSolid(x, y + 1) {
+        var open = 0
+        for dy in -4...2 { for dx in -4...4 where !game.world.isSolid(x + dx, y + dy) { open += 1 } }
+        if open > best { (best, feet) = (open, SIMD2(Float(x) + 0.5, Float(y + 1))) }
+    } }
+}
+if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFirst(6)) : nil {
+    // Only the rules may make a repair, so change the saved game instead.
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    var progress = saved["progress"] as! [String: Any]
+    progress["repairs"] = Repair.allCases.prefix(count).map(\.rawValue)
+    saved["progress"] = progress
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+if words.last == "nursery" {
+    // Finn's room, as it is when every Elara has been found.
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    var world = saved["world"] as! [String: Any]
+    var tiles = Data(base64Encoded: world["tiles"] as! String)!
+    for y in 21...24 { for x in 3..<10 { tiles[y * game.world.width + x] = 0 } }
+    for x in 3..<10 { tiles[25 * game.world.width + x] = GameCore.Material.clay.rawValue }
+    world["tiles"] = tiles.base64EncodedString()
+    world["nursery"] = ["x": 6, "y": 24]
+    saved["world"] = world
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+    feet = SIMD2(4.4, 25)
+    scenery.update(game.world, player: feet, speed: 0, elapsed: 0.01)
+}
+if words.last == "dig" {
+    // Dig down and to the side from the village, then show the moment as it is.
+    for step in 0..<(120 * 7) {
+        let input = Input(move: step % 360 < 240 ? Vec2(0, 1) : Vec2(1, 0))
+        let place = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+        for event in game.advance(input) {
+            scenery.handle(event, player: place, time: time)
+            if case .broke(let cell, _) = event { cuts.add(cell, at: time) }
+        }
+        scenery.update(game.world, player: place, speed: Float(game.player.velocity.x), elapsed: 1 / 120)
+    }
+}
+if let word = words.last, let age = word.hasPrefix("finale") ? Float(word.dropFirst(6)) : nil {
+    // The ending, as it is seen `age` seconds after it began.
+    scenery.startFinale()
+    for _ in 0..<Int(age * 60) { scenery.update(game.world, player: Finale.watcher, speed: 0, elapsed: 1 / 60) }
+    feet = Finale.watcher
+}
+let place = words.last == "dig" ? SIMD2(Float(game.player.position.x), Float(game.player.position.y)) : feet
+let shot = scenery.finale.map(Finale.camera)
+let view = View(camera: shot?.middle ?? place - SIMD2(0, 0.44), reach: shot.map { reach * ($0.across / 2 / reach.x) } ?? reach)
+let clock = ContinuousClock.now
+let picture = scenery.picture(game, view, time: time, blend: 1)
+let map = GroundMap(game.world, cuts: cuts, at: time,
+                    rows: Int(view.camera.y - reach.y) - 1 ... Int(view.camera.y + reach.y) + 1)
+var cast = Cast(seat: shot == nil ? Cast.porch : Vec2(Double(Finale.cat.x), Double(Finale.cat.y)))
+let input = Input(move: words.last == "dig" ? Vec2(0, 1) : .zero)
+for _ in 0..<90 {
+    cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
+}
+let lamps = Lamps.list(for: game, feet: place, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
+                       time: time, reach: reach, glows: picture.glows)
+print("\(picture.instances.count) parts, \(picture.batches.count) batches, \(lamps.count) lamps, built in \(ContinuousClock.now - clock)")
+
+var data = Data()
+@MainActor func put<T>(_ values: [T]) { values.withUnsafeBytes { data.append(contentsOf: $0) } }
+put([Int32(map.width), Int32(map.height), Int32(lamps.count), Int32(picture.instances.count), Int32(picture.batches.count)])
+put([view.camera.x, view.camera.y, place.x, place.y, Float(time), (shot?.across).map { $0 } ?? 1320 / 168])
+put(map.texels)
+for lamp in lamps { put([lamp.position.x, lamp.position.y, lamp.radius, lamp.strength, lamp.violet, 0]) }
+put(picture.instances)
+for batch in picture.batches {
+    put([Int32(SceneName.allCases.firstIndex(of: batch.set)!), Int32(batch.range.lowerBound), Int32(batch.range.count), batch.inFront ? 1 : 0])
+}
+let inks = (0..<128).map { raw in Ink(rawValue: UInt32(raw)).map { SIMD4<Float>(inkHex: $0.hex) } ?? .zero }
+put(inks)
+put([Int32(cast.figures.count)])
+for figure in cast.figures {
+    put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
+    put([figure.opacity])
+    put(figure.mesh.vertices)
+    put(figure.mesh.indices)
+}
+try data.write(to: URL(filePath: words[2]))
+
+extension SIMD4<Float> {
+    init(inkHex value: UInt32) { self = SIMD4(Float(value >> 16 & 255), Float(value >> 8 & 255), Float(value & 255), 255) / 255 }
+}

@@ -1,0 +1,202 @@
+import Foundation
+
+/// A point in drawing units: x right, y down. `Puppet.unitsPerTile` of them make one tile.
+typealias Point = SIMD2<Double>
+
+let degrees = Double.pi / 180
+
+func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
+func lerp(_ a: Point, _ b: Point, _ t: Double) -> Point { a + (b - a) * t }
+func clamp(_ x: Double, _ low: Double = 0, _ high: Double = 1) -> Double { min(max(x, low), high) }
+func length(_ p: Point) -> Double { (p.x * p.x + p.y * p.y).squareRoot() }
+
+/// 0 below `low`, 1 above `high`, and a smooth rise between.
+func ramp(_ low: Double, _ high: Double, _ x: Double) -> Double {
+    let t = clamp((x - low) / (high - low))
+    return t * t * (3 - 2 * t)
+}
+
+/// Turns a point about the origin. Positive angles go clockwise on screen.
+func turned(_ p: Point, _ angle: Double) -> Point {
+    let (c, s) = (cos(angle), sin(angle))
+    return Point(p.x * c - p.y * s, p.x * s + p.y * c)
+}
+
+/// How far a value moves toward its goal in `dt`, the same at any frame rate.
+func share(_ rate: Double, _ dt: Double) -> Double { 1 - exp(-rate * dt) }
+
+/// A damped spring. `damping` 1 settles without overshoot; less swings.
+struct Spring {
+    let speed: Double
+    let damping: Double
+    var value = 0.0
+    var velocity = 0.0
+
+    init(hertz: Double, damping: Double) {
+        speed = 2 * .pi * hertz
+        self.damping = damping
+    }
+
+    mutating func step(toward goal: Double = 0, _ dt: Double) {
+        velocity += (speed * speed * (goal - value) - 2 * damping * speed * velocity) * dt
+        value += velocity * dt
+    }
+}
+
+/// A point that follows a goal with some weight, and settles without overshoot.
+struct Follower {
+    private(set) var place = Point.zero
+    private var speed = Point.zero
+    private var isSet = false
+
+    mutating func step(toward goal: Point, hertz: Double = 3.6, _ dt: Double) {
+        guard isSet else { (place, isSet) = (goal, true); return }
+        let rate = 2 * .pi * hertz
+        speed += ((goal - place) * (rate * rate) - speed * (2 * rate)) * dt
+        place += speed * dt
+    }
+}
+
+/// Reads an SVG path of absolute M, C, L and Z commands into points.
+func outline(_ path: String, origin: Point = .zero, scale: Double = 1, detail: Int = 7) -> [Point] {
+    var points: [Point] = []
+    var numbers: [Double] = []
+    var command: Character = "M"
+    var text = ""
+
+    func endNumber() {
+        guard !text.isEmpty else { return }
+        guard let number = Double(text) else { preconditionFailure("Bad number \(text) in a drawing") }
+        numbers.append(number)
+        text = ""
+        let needed = command == "C" ? 6 : 2
+        guard numbers.count == needed else { return }
+        let p = stride(from: 0, to: needed, by: 2).map { (Point(numbers[$0], numbers[$0 + 1]) - origin) * scale }
+        numbers = []
+        guard command == "C", let start = points.last else { return points.append(p[0]) }
+        for i in 1...detail {
+            let t = Double(i) / Double(detail), u = 1 - t
+            points.append(start * (u * u * u) + p[0] * (3 * u * u * t) + p[1] * (3 * u * t * t) + p[2] * (t * t * t))
+        }
+    }
+    for character in path {
+        switch character {
+        case "M", "C", "L", "Z": endNumber(); command = character
+        case ",", " ": endNumber()
+        case "-": endNumber(); text = "-"
+        default: text.append(character)
+        }
+    }
+    endNumber()
+    // A closed path that returns to its start would leave a corner with no direction.
+    if points.count > 2, let first = points.first, let last = points.last, length(first - last) < 0.01 { points.removeLast() }
+    return points
+}
+
+func ellipse(_ center: Point, _ rx: Double, _ ry: Double, detail: Int = 18) -> [Point] {
+    (0..<detail).map { i in
+        let a = 2 * .pi * Double(i) / Double(detail)
+        return center + Point(rx * cos(a), ry * sin(a))
+    }
+}
+
+/// A smooth curve through all the points.
+func smooth(_ points: [Point], detail: Int = 3) -> [Point] {
+    var out: [Point] = []
+    out.reserveCapacity(points.count * detail)
+    let last = points.count - 1
+    for i in 0..<last {
+        let a = points[max(i - 1, 0)], b = points[i], c = points[i + 1], d = points[min(i + 2, last)]
+        for j in 0..<detail {
+            let t = Double(j) / Double(detail)
+            let linear = (c - a) * t
+            let square = (a * 2 - b * 5 + c * 4 - d) * (t * t)
+            let cube = (b * 3 - a - c * 3 + d) * (t * t * t)
+            out.append((b * 2 + linear + square + cube) * 0.5)
+        }
+    }
+    out.append(points[last])
+    return out
+}
+
+/// A soft bend from `a` to `b` past a joint, so that cloth creases without folding over itself.
+func bend(_ a: Point, _ joint: Point, _ b: Point, fullness: Double, detail: Int = 14) -> [Point] {
+    let control = joint + (joint - (a + b) * 0.5) * fullness
+    return (0...detail).map { i in
+        let t = Double(i) / Double(detail)
+        return lerp(lerp(a, control, t), lerp(control, b, t), t)
+    }
+}
+
+/// The two edges of a band along a line: down one side, then back up the other.
+/// `width` and `shift` are read at 0 to 1 along the band. `from` and `to` cut out part of the line.
+func ribbon(
+    _ line: [Point], from: Double = 0, to: Double = 1,
+    width: (Double) -> Double, shift: (Double) -> Double = { _ in 0 }
+) -> [Point] {
+    let last = line.count - 1
+    let first = Int(from * Double(last)), end = Int(to * Double(last))
+    var left: [Point] = [], right: [Point] = []
+    left.reserveCapacity(2 * (end - first + 1))
+    for i in first...end {
+        let along = line[min(i + 1, last)] - line[max(i - 1, 0)]
+        let normal = Point(-along.y, along.x) / (length(along) + 1e-6)
+        let half = width(Double(i - first) / Double(max(end - first, 1))) / 2
+        let middle = line[i] + normal * shift(Double(i) / Double(last))
+        left.append(middle + normal * half)
+        right.append(middle - normal * half)
+    }
+    return left + right.reversed()
+}
+
+/// Bends a two-part limb so that its end reaches for `goal`. Returns the joint and the end.
+func reach(from a: Point, to goal: Point, _ upper: Double, _ lower: Double, bend side: Double) -> (joint: Point, end: Point) {
+    let gap = goal - a
+    let distance = clamp(length(gap), abs(upper - lower) + 1, (upper + lower) * 0.998)
+    let direction = gap / (length(gap) + 1e-6)
+    let cosine = (upper * upper + distance * distance - lower * lower) / (2 * upper * distance)
+    let angle = atan2(direction.y, direction.x) + side * acos(clamp(cosine, -1, 1))
+    return (a + Point(cos(angle), sin(angle)) * upper, a + direction * distance)
+}
+
+/// Cuts a simple outline into triangles by clipping ears.
+func triangulate(_ points: [Point]) -> [Int] {
+    func cross(_ a: Point, _ b: Point, _ c: Point) -> Double { (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) }
+    var left = Array(points.indices)
+    let area = points.indices.reduce(0.0) { sum, i in
+        let a = points[i], b = points[(i + 1) % points.count]
+        return sum + a.x * b.y - b.x * a.y
+    }
+    if area < 0 { left.reverse() }
+    var out: [Int] = []
+    var start = 0
+    while left.count > 3 {
+        let n = left.count
+        let ear = (0..<n).map { ($0 + start) % n }.first { i in
+            let (a, b, c) = (points[left[(i + n - 1) % n]], points[left[i]], points[left[(i + 1) % n]])
+            guard cross(a, b, c) > 1e-9 else { return false }
+            return !left.contains { k in
+                let p = points[k]
+                guard p != a, p != b, p != c else { return false }
+                return cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0
+            }
+        } ?? start % n
+        out += [left[(ear + n - 1) % n], left[ear], left[(ear + 1) % n]]
+        left.remove(at: ear)
+        start = ear
+    }
+    return out + left
+}
+
+/// A drawing cut into triangles once. Moving its points keeps the same triangles.
+struct Shape: Sendable {
+    let points: [Point]
+    let triangles: [Int]
+    init(_ points: [Point]) {
+        self.points = points
+        triangles = triangulate(points)
+    }
+    init(_ path: String, origin: Point = .zero, scale: Double = 1) {
+        self.init(outline(path, origin: origin, scale: scale))
+    }
+}

@@ -1,0 +1,145 @@
+// Scenery cut out as parts: how they bend, and how they are printed. Compiles as C++ like Print.h.
+#pragma once
+#include "Print.h"
+
+// Must match `PartInstance` in PartInstance.swift, which explains each number.
+struct PartInstance {
+    float4 axes;
+    float4 box;
+    float4 page;
+    float4 bend;
+    float2 origin;
+    float2 waves;
+    uint pageNumber;
+    uint flags;
+    float opacity;
+    uint flow;
+};
+
+constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32;
+
+// Must match `FlowInks` in PartPages.swift.
+struct FlowInks {
+    float4 gap;
+    float4 band;
+    float4 third;
+    float4 place;       // on the flow picture, from 0 to 1
+    float4 shape;       // bands, speed, wobble, waves
+    float4 more;        // run, rough
+};
+
+constexpr sampler pageSampler(address::clamp_to_edge, filter::linear, mip_filter::linear);
+
+/// Strips across a part, so that bends are smooth.
+constant uint partStrips = 10;
+constant uint partVertices = (partStrips + 1) * 2;
+
+/// Corner of the part, from 0 to 1 each way.
+static inline float2 partCorner(uint vertexID, constant PartInstance &part) {
+    float along = float(vertexID / 2) / float(partStrips), side = float(vertexID & 1);
+    return (part.flags & bendsAlongX) != 0 ? float2(along, side) : float2(side, along);
+}
+
+/// World place of a point on the part. The same sum as `PartInstance.place` in Swift, where it is tested.
+static inline float2 partPlace(float2 corner, constant PartInstance &part) {
+    const float turn = 6.2831853;
+    float2 p = part.box.xy + corner * part.box.zw;
+    bool alongX = (part.flags & bendsAlongX) != 0;
+    if (part.bend.x != 0) {
+        float far = min(abs(alongX ? p.x / part.box.z : p.y / part.box.w), 1.2);
+        float wave = sin(turn * (part.waves.x - part.bend.z * far)) + 0.35 * sin(turn * (part.waves.y - part.bend.z * far));
+        float push = part.bend.x * pow(far, part.bend.y) * (wave + part.bend.w);
+        if (alongX) p.y += push; else p.x += push;
+    }
+    return part.origin + part.axes.xy * p.x + part.axes.zw * p.y;
+}
+
+/// Which band a point of running water is in, as a number that grows across the bands, and how far across the water it is.
+static inline float2 bandAt(float2 corner, constant FlowInks &inks, float time, texture2d<float> flow) {
+    const float turn = 6.2831853;
+    float2 f = flow.sample(stretching, inks.place.xy + corner * inks.place.zw).xy;
+    float band = f.x * inks.shape.x - time * inks.shape.y + inks.shape.z * sin(turn * (f.y * inks.shape.w - time * inks.more.x))
+        + inks.more.y * sin(turn * (f.y * inks.shape.w * 2.6 + f.x * 1.7 - time * inks.more.x * 1.6));
+    return float2(band, f.x);
+}
+
+/// `across` and `down` are how far one pixel of the screen moves on the part.
+static inline float3 running(float2 corner, float2 across, float2 down, constant FlowInks &inks, float time, texture2d<float> flow) {
+    const float turn = 6.2831853;
+    float2 f = flow.sample(stretching, inks.place.xy + corner * inks.place.zw).xy;
+    float2 here = bandAt(corner, inks, time, flow);
+    float2 right = bandAt(corner + across, inks, time, flow) - here, below = bandAt(corner + down, inks, time, flow) - here;
+    float q = here.x, step = max(length(float2(right.x, below.x)), 0.0001);
+    float band = floor(q), within = q - band;
+    float width = 0.74 + 0.16 * sin(band * 2.3 + turn * (f.y * 0.8 - time * 0.06));
+    float edge = min(abs(within - width), min(within, 1 - within));
+    // The bands stop short of both sides. In pixels from there, so that the cut is smooth and gets a line too.
+    float side = min(f.x - 0.045, 0.955 - f.x) / max(length(float2(right.y, below.y)), 0.0001);
+    float inside = saturate(side + 0.5);
+    float kind = band - 3 * floor(band / 3);
+    float3 colour = kind > 0.5 && kind < 1.5 ? inks.third.xyz : inks.band.xyz;
+    colour = mix(inks.gap.xyz, colour, saturate((width - within) / step + 0.5) * inside);
+    float line = max(saturate(1.1 - edge / step) * inside, saturate(1.6 - abs(side))) * (1 - smoothstep(0.86, 0.97, f.y)) * 0.95;
+    return mix(colour, lineLit, line);
+}
+
+/// The printed part at a point, with its colour already multiplied by how solid it is.
+static inline float4 printedPart(float2 corner, float2 across, float2 down, float2 p, float4 light, constant PartInstance &part,
+                                 constant FlowInks *flows, float time, texture2d_array<float> pages,
+                                 texture2d_array<float> glows, texture2d<float> flow) {
+    bool beyond = (part.flags & isBeyond) != 0;
+    if ((part.flags & stopsAtGround) != 0 && p.y > 0) return float4(0, 0, 0, 0);
+    if (beyond && (light.w < 0.494 || p.y < part.waves.x || p.y > part.waves.y)) return float4(0, 0, 0, 0);
+    float2 uv = part.page.xy + corner * part.page.zw;
+    float4 colour = pages.sample(pageSampler, uv, part.pageNumber);
+    // Cut along the same edge as the opening in the wall.
+    if (beyond) colour *= saturate((light.w - 0.5) / 0.012 + 0.5);
+    float solid = colour.w * part.opacity;
+    if (solid <= 0) return float4(0, 0, 0, 0);
+    float glow = glows.sample(pageSampler, uv, part.pageNumber).x;
+    float3 ink = colour.xyz;
+    if ((part.flags & hasFlow) != 0) {
+        float line = ink.x / colour.w;
+        ink = mix(running(corner, across, down, flows[part.flow], time, flow), lineLit, line) * colour.w;
+    }
+
+    bool inRock = (part.flags & setInRock) != 0;
+    float level = inRock ? light.y : light.x;
+    level = max(level, 1 - smoothstep(-0.2, 0.8, p.y));
+    if ((part.flags & shines) != 0) level = max(level, 0.30);
+    // What is set in the rock only shows once lamplight reaches it.
+    if (inRock) { float seen = cuts(level).x; ink *= seen; solid *= seen; }
+    ink *= part.opacity;
+    ink = mix(ink * spriteTint(level, 1), ink, min(glow, 1.0));
+    return float4(ink, solid);
+}
+
+// MARK: Characters, made of triangles
+
+// Must match `Vertex` in the Puppets package.
+struct FigureVertex {
+    float2 position;
+    float2 offset;
+    uint ink;
+    uint spare;
+};
+
+/// Inks from this number up give off light.
+constant uint firstGlowingInk = 64;
+constant float figureLine = 0.0115;
+
+/// A figure is drawn twice: first with thick paper-coloured lines, for a rim of bare paper that sets it
+/// apart from what is behind, and then as itself.
+constant float rimLine = 0.036;
+
+static inline float2 figurePlace(constant FigureVertex &corner, bool isRim) {
+    return corner.position + corner.offset * (isRim ? rimLine : figureLine);
+}
+
+/// People keep more of their own colour in the dark than scenery does, so that they never get lost.
+static inline float3 figureColour(uint ink, constant float4 *inks, float2 p, float4 light, bool isRim) {
+    float3 colour = isRim ? paper : inks[ink].xyz;
+    if (!isRim && ink >= firstGlowingInk) return colour;
+    float level = max(light.x, 1 - smoothstep(-0.2, 0.8, p.y));
+    return colour * mix(float3(1, 1, 1), spriteTint(level, 1), isRim ? 0.95 : 0.7);
+}

@@ -62,6 +62,24 @@ public struct Part: Sendable, Decodable {
     public let motion: [Motion]
     public let gust: Bool
     public let repeats: Bool?
+    /// Place of its water among the flows of the sheet.
+    public private(set) var flowNumber: UInt32 = 0
+
+    private enum CodingKeys: String, CodingKey { case page, rect, flow, size, pivot, motion, gust, repeats }
+
+    fileprivate func numbered(_ number: Int) -> Part {
+        var part = self
+        part.flowNumber = UInt32(number)
+        return part
+    }
+
+    /// The same part at rest.
+    var withoutMotion: Part { Part(self, motion: []) }
+
+    private init(_ part: Part, motion: [Motion]) {
+        (page, rect, flow, size, pivot, gust, repeats) = (part.page, part.rect, part.flow, part.size, part.pivot, part.gust, part.repeats)
+        (self.motion, flowNumber) = (motion, part.flowNumber)
+    }
 
     public var running: Motion.Flow? {
         for case .flow(let flow) in motion { return flow }
@@ -81,12 +99,17 @@ public struct Placement: Sendable, Decodable {
     public var parent: String?
     public var tag: String?
     public var `repeat` = false
+    /// Shown only while this part of the village is broken, or only once it is `mended`.
+    public var repair: Repair?
+    public var mended = false
+    /// What it belongs to when that is not a repair, such as the great bowl of the Seam.
+    public var piece: String?
 
     public init(_ part: String, x: Float, y: Float, phase: Float = 0, scale: Float = 1, flip: Bool = false) {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
     }
 
-    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat` }
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: Keys.self)
@@ -100,6 +123,10 @@ public struct Placement: Sendable, Decodable {
         parent = try box.decodeIfPresent(String.self, forKey: .parent)
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
+        let owner = try box.decodeIfPresent(String.self, forKey: .repair)
+        repair = owner.flatMap(Repair.init)
+        piece = repair == nil ? owner : nil
+        mended = try box.decodeIfPresent(Bool.self, forKey: .mended) ?? false
     }
 }
 
@@ -110,27 +137,54 @@ public struct PartSheet: Sendable, Decodable {
     public let flowSize: [Float]
     /// Tile at the middle of the screen when every depth lines up.
     public let home: Float
-    public let parts: [String: Part]
+    public private(set) var parts: [String: Part]
     public let scenes: [String: [Placement]]
+    /// Parts with running water, in the order that `flowNumber` counts them.
+    public private(set) var flows: [Part] = []
+
+    private enum CodingKeys: String, CodingKey { case side, pages, flowSize, home, parts, scenes }
 
     public init(contentsOf url: URL) throws {
         self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        for name in parts.keys.sorted() where parts[name]!.flow != nil {
+            parts[name] = parts[name]!.numbered(flows.count)
+            flows.append(parts[name]!)
+        }
     }
 }
 
 /// The sets of packed parts. Common ones are needed everywhere.
 public enum SceneName: String, Sendable, CaseIterable {
-    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity"
+    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth", edgeOfTheSea = "EdgeOfTheSea"
+    /// Growth in new tunnels, icons, and what marks hidden things. Needed everywhere too.
+    case extras = "Extras"
+    case nursery = "Nursery", theSeam = "TheSeam"
+    /// The great distances behind the caves.
+    case backCedarRoots = "BackCedarRoots", backFireAndIce = "BackFireAndIce", backRoseCity = "BackRoseCity"
+    case backRedEarth = "BackRedEarth", backEdgeOfTheSea = "BackEdgeOfTheSea", backTheSeam = "BackTheSeam"
 }
 
 extension SceneName {
-    /// The set that dresses the caves of a layer. Red Earth and Edge of the Sea are still bare.
-    public init?(_ layer: Layer) {
-        switch layer {
-        case .cedarRoots: self = .cedarRoots
-        case .fireAndIce: self = .fireAndIce
-        case .roseCity: self = .roseCity
-        case .redEarth, .edgeOfTheSea: return nil
+    /// The set that is seen through the openings in the walls of a layer, or of the Seam.
+    init(behind layer: Layer?) {
+        self = switch layer {
+        case .cedarRoots: .backCedarRoots
+        case .fireAndIce: .backFireAndIce
+        case .roseCity: .backRoseCity
+        case .redEarth: .backRedEarth
+        case .edgeOfTheSea: .backEdgeOfTheSea
+        case nil: .backTheSeam
+        }
+    }
+
+    /// The set that dresses the caves of a layer.
+    public init(_ layer: Layer) {
+        self = switch layer {
+        case .cedarRoots: .cedarRoots
+        case .fireAndIce: .fireAndIce
+        case .roseCity: .roseCity
+        case .redEarth: .redEarth
+        case .edgeOfTheSea: .edgeOfTheSea
         }
     }
 }

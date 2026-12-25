@@ -52,10 +52,12 @@ static inline float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7
 // MARK: The shape of the ground
 
 /// The map holds one texel a tile: ground material + 1 (0 for open), wall material, damage, freshness of a cut.
+/// Open tiles have the depth of the water in them where rock has its damage.
 static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
     if (tile.y < 0) return uint4(0, 0, 0, 0);
-    if (tile.x < 0 || tile.x >= size.x || tile.y >= size.y) return uint4(255, 0, 0, 0);
-    return map.read(uint2(tile));
+    if (tile.x < 0 || tile.x >= size.x) return uint4(255, 0, 0, 0);
+    // The last row stands for all the rock below it.
+    return map.read(uint2(tile.x, min(tile.y, size.y - 1)));
 }
 
 static inline float isSolid(texture2d<uint> map, float2 size, float2 tile) { return tileAt(map, size, tile).x > 0 ? 1.0 : 0.0; }
@@ -82,8 +84,26 @@ static inline float2 handCut(texture2d<float> noise, float2 p) {
 
 // MARK: Lamplight. Drawn small, because only its cut edges need to be sharp and those are made later.
 
-/// Returns light on open space, light on rock, and how violet it is.
-static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map) {
+/// Rows from one distant view to the next. Must match `Scenery.bandHeight`.
+constant float bandHeight = 12;
+
+/// Above one half where the cave wall opens on to farther caves. Openings keep well away from the rock.
+/// It has to change smoothly, because it is worked out at a quarter of the size and a jump would show as steps.
+static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
+    if (p.y < 2) return 0;
+    float2 cut = handCut(noise, p);
+    float near = 0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) near += solidity(map, u.mapSize, cut + float2(float(x), float(y)) * 0.62);
+    float slow = noise.sample(wrapping, p / float2(27, 21) + 0.83).x - 0.5;
+    float fine = noise.sample(wrapping, p / 6.3).y - 0.5;
+    // Shut where one distant view ends and the next begins.
+    float band = abs(fract(p.y / bandHeight + 0.5) - 0.5) * bandHeight;
+    return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20 - saturate(near - 2) - 0.6 * saturate(1.7 - band));
+}
+
+/// Returns light on open space, light on rock, how violet it is, and the openings in the wall.
+static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map,
+                                 texture2d<float> noise) {
     float open = 0, rock = 0, violet = 0, plain = 0;
     for (int i = 0; i < u.lampCount; i++) {
         Lamp lamp = lamps[i];
@@ -100,7 +120,7 @@ static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant L
         open = max(open, lit);
         rock = max(rock, through);
     }
-    return float4(open, rock, saturate((violet - plain) * 60), 1);
+    return float4(open, rock, saturate((violet - plain) * 60), opening(p, u, map, noise));
 }
 
 // MARK: Inks
@@ -139,6 +159,17 @@ static inline float3 printed(float2 p, int index, float level, constant Material
         ink = mix(ink, second, block.z);
     }
     return mix(ink, lineColour(level), line * lineStrength(level));
+}
+
+// MARK: Sprites in lamplight
+
+/// Things standing in the open are tinted by the same steps of light as the wall behind them.
+static inline float3 spriteTint(float level, float amount) {
+    float3 c = cuts(level);
+    float3 tint = mix(float3(.40, .50, .66), float3(.62, .70, .80), c.x);
+    tint = mix(tint, float3(.94, .92, .86), c.y);
+    tint = mix(tint, float3(1.02, .99, .92), c.z);
+    return mix(float3(1, 1, 1), tint, amount);
 }
 
 // MARK: Ground
@@ -244,7 +275,7 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
         }
         rock = mix(rock, lineColour(level), border * lineStrength(level) * (1 - rim));
         uint4 tile = tileAt(map, u.mapSize, floor(q));
-        rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
+        if (tile.x > 0) rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
 
         float lip = foam(q, u, map);
         float seen = cuts(level).y;
@@ -254,12 +285,16 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     }
     if (under < 1) {
         float level = light.x; level += wobble * smoothstep(0.0, 0.2, level);
-        int wall = int(tileAt(map, u.mapSize, floor(clamp(p, float2(0, 0), u.mapSize - 1))).y);
+        int wall = int(tileAt(map, u.mapSize, floor(clamp(p + (slow.xy - 0.5) * 3.0 + wobble * 6, float2(0, 0), u.mapSize - 1))).y);
         // Walls sit behind the rock, so they slide a little slower than it does.
         float2 behind = p - (u.camera - u.mapSize * 0.5) * 0.10;
         float beside = saturate((edge + 0.10 + 0.05 * swell) * 60);
         cave = printed(behind, wall, level * mix(1.0, 0.45, beside), materials, textures);
         cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+        // Openings show pale distance. The farther caves are drawn over it as parts.
+        float3 distance = mix(materials[wall].first[2].xyz, paper, 0.25) * spriteTint(light.x, 1);
+        cave = mix(cave * mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10)), distance, saturate((light.w - 0.5) / 0.012 + 0.5));
+        cave = mix(cave, lineColour(level), saturate(1.4 - abs(light.w - 0.492) / 0.012) * 0.85);
     }
     float3 colour = mix(cave, rock, under);
 
@@ -270,15 +305,73 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     return mix(colour, lineLit, saturate((outline - abs(edge)) / u.pixel + 0.5) * 0.95);
 }
 
-// MARK: Sprites in lamplight
+// MARK: Water, drawn over everything that stands in it
 
-/// Things standing in the open are tinted by the same steps of light as the wall behind them.
-static inline float3 spriteTint(float level, float amount) {
-    float3 c = cuts(level);
-    float3 tint = mix(float3(.40, .50, .66), float3(.62, .70, .80), c.x);
-    tint = mix(tint, float3(.94, .92, .86), c.y);
-    tint = mix(tint, float3(1.02, .99, .92), c.z);
-    return mix(float3(1, 1, 1), tint, amount);
+/// Depth of the water in a tile, from 0 to 1, or -1 in rock.
+static inline float depthAt(texture2d<uint> map, float2 size, float2 tile) {
+    uint4 t = tileAt(map, size, tile);
+    return t.x > 0 ? -1.0 : float(t.z) / 255;
+}
+
+static inline float wander3(texture2d<float> noise, float2 p, float time) {
+    return (noise.sample(wrapping, float2(p.x / 4, p.y / 2 - time * 1.2)).y - 0.5) * 0.12;
+}
+
+/// Premultiplied ink of the water at a point. Clear where there is none.
+static inline float4 water(float2 p, float4 light, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
+    if (p.y < 0) return float4(0, 0, 0, 0);
+    float2 q = handCut(noise, p);
+    float open = 0.5 - (solidity(map, u.mapSize, q) - 0.5) * rounding / u.pixel;
+    if (open <= 0) return float4(0, 0, 0, 0);
+    // The bent edge of the rock may reach into a tile that is solid. The water there belongs to the tile beside it.
+    float2 tile = floor(q), f = q - tile;
+    float own = depthAt(map, u.mapSize, tile);
+    if (own < 0) {
+        float2 side = float2(f.x < 0.5 ? -1.0 : 1.0, 0), end = float2(0, f.y < 0.5 ? -1.0 : 1.0);
+        bool sideFirst = abs(f.x - 0.5) > abs(f.y - 0.5);
+        float2 first = sideFirst ? side : end, other = sideFirst ? end : side;
+        float2 move = depthAt(map, u.mapSize, tile + first) >= 0 ? first : other;
+        tile += move; f -= move;
+        own = depthAt(map, u.mapSize, tile);
+    }
+    if (own <= 0) return float4(0, 0, 0, 0);
+
+    float above = depthAt(map, u.mapSize, tile + float2(0, -1)), below = depthAt(map, u.mapSize, tile + float2(0, 1));
+    float into = 1;     // tiles below the surface
+    if (above <= 0) {
+        // Slope gently from the middle of one tile to the next.
+        float2 way = float2(f.x < 0.5 ? -1.0 : 1.0, 0);
+        float beside = depthAt(map, u.mapSize, tile + way);
+        float depth = beside > 0 ? mix(own, beside, abs(f.x - 0.5)) : own;
+        float wave = sin(p.x * 3.1 + u.time * 1.7) * 0.030 + sin(p.x * 7.3 - u.time * 2.3) * 0.012;
+        into = f.y - (1 - depth) + wave * saturate(depth * 4);
+    }
+    if (above < 0 && own > 0.99) into = 1;      // full to the ceiling, with no surface to see
+    bool falls = below >= 0 && below < 0.9 && own < 0.95;
+    if (falls) {
+        float wander = (noise.sample(wrapping, float2(p.x / 5, p.y / 3 - u.time * 0.9)).x - 0.5) * 0.16;
+        into = 0.13 + own * 0.32 - abs(f.x - 0.5 + wander);
+    }
+    float inside = saturate(into / u.pixel + 0.5) * saturate(open);
+    if (inside <= 0) return float4(0, 0, 0, 0);
+
+    float level = max(light.x, light.y * 0.6);
+    float3 lit = cuts(level);
+    float3 ink = mix(mix(float3(.043, .118, .235), float3(.094, .255, .420), lit.x), float3(.176, .427, .533), lit.y);
+    float cover = mix(0.62, 0.40, lit.y);
+    // Long bands that drift, as the sea is cut in the old prints.
+    float bend = (noise.sample(wrapping, p / float2(9, 5) + float2(u.time * 0.010, 0)).x - 0.5) * 1.5;
+    float band = falls ? sin((f.x + wander3(noise, p, u.time)) * 34) : sin((p.y + bend + sin(p.x * 1.1 + u.time * 0.6) * 0.06) * 15);
+    float mark = saturate((band - 0.80) * 9) * (falls ? 0.9 : 0.55);
+    ink = mix(ink, mix(float3(.145, .322, .478), foamDim, lit.y), mark);
+    cover = mix(cover, 0.70, mark);
+    // The surface is a line of foam with an inked edge.
+    float crest = saturate((0.050 - into) / u.pixel + 0.5), edge = saturate((u.point * 0.8 - into) / u.pixel + 0.5);
+    if (above > 0 && !falls) { crest = 0; edge = 0; }
+    ink = mix(ink, mix(foamDim * 0.55, paper, lit.y), crest);
+    ink = mix(ink, lineLit, edge);
+    cover = max(cover, crest * 0.95);
+    return float4(ink, 1) * cover * inside;
 }
 
 // MARK: Wear. Fixed to the mountain or the screen, so nothing flickers.

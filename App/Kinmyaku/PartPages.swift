@@ -1,0 +1,156 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Metal
+import OSLog
+import Scenery
+import simd
+
+/// Must match `FlowInks` in Parts.h.
+struct FlowInks {
+    var gap, band, third: SIMD4<Float>
+    /// Place on the flow picture, from 0 to 1.
+    var place: SIMD4<Float>
+    /// Bands, speed, wobble, waves, then run and rough.
+    var shape: SIMD4<Float>, more: SIMD4<Float>
+
+    init(_ part: Part, _ size: [Float]) {
+        let flow = part.running!, rect = part.flow!
+        let inks = (flow.colors ?? ["1d3f68", "44708f", "93b0b0"]).map(SIMD4<Float>.init(hex:))
+        (gap, band, third) = (inks[0], inks[1], inks[2])
+        place = SIMD4(rect[0] / size[0], rect[1] / size[1], rect[2] / size[0], rect[3] / size[1])
+        shape = SIMD4(flow.bands, flow.speed, flow.wobble ?? 0.22, flow.waves ?? 1.3)
+        more = SIMD4(flow.run ?? 0.09, flow.rough ?? 0, 0, 0)
+    }
+}
+
+/// The pictures of one set of parts, ready to draw.
+struct PartPages: @unchecked Sendable {
+    let pages, glows, flow: any MTLTexture
+    let flowInks: any MTLBuffer
+
+    /// Slow, so it runs away from the main thread once the game is going.
+    init(_ set: SceneName, device: any MTLDevice, queue: any MTLCommandQueue) {
+        let folder = Self.folder(set)
+        let sheet = Self.sheet(set)
+        let side = Int(sheet.side)
+        let ink = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "page_\($0).png"), side, isGrey: false) }
+        let glow = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "glow_\($0).png"), side / 2, isGrey: true) }
+        pages = Self.texture(ink, side, .rgba8Unorm, 4, device)
+        glows = Self.texture(glow, side / 2, .r8Unorm, 1, device)
+
+        let hasFlow = !sheet.flows.isEmpty
+        let width = hasFlow ? Int(sheet.flowSize[0]) : 1, height = hasFlow ? Int(sheet.flowSize[1]) : 1
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rg16Unorm, width: width, height: height, mipmapped: false)
+        let flow = device.makeTexture(descriptor: descriptor)!
+        if hasFlow {
+            let data = try! Data(contentsOf: folder.appending(path: "flow.raw"))
+            precondition(data.count == width * height * 4)
+            data.withUnsafeBytes {
+                flow.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
+                             withBytes: $0.baseAddress!, bytesPerRow: width * 4)
+            }
+        }
+        let inks = sheet.flows.map { FlowInks($0, sheet.flowSize) }
+        let length = max(inks.count, 1) * MemoryLayout<FlowInks>.stride
+        let flowInks = device.makeBuffer(length: length)!
+        inks.withUnsafeBytes { if let start = $0.baseAddress { flowInks.contents().copyMemory(from: start, byteCount: $0.count) } }
+
+        self.flow = flow
+        self.flowInks = flowInks
+
+        let buffer = queue.makeCommandBuffer()!
+        let blit = buffer.makeBlitCommandEncoder()!
+        blit.generateMipmaps(for: pages)
+        blit.generateMipmaps(for: glows)
+        blit.endEncoding()
+        buffer.commit()
+    }
+
+    private static func folder(_ set: SceneName) -> URL {
+        Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World/Parts/\(set.rawValue)")
+    }
+
+    static func sheet(_ set: SceneName) -> PartSheet {
+        do {
+            return try PartSheet(contentsOf: folder(set).appending(path: "parts.json"))
+        } catch {
+            fatalError("Parts of \(set.rawValue) are missing: \(error)")
+        }
+    }
+
+    /// Colours come out multiplied by alpha, which is what the blending expects.
+    private static func pixels(_ url: URL, _ side: Int, isGrey: Bool) -> [UInt8] {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == side, image.height == side
+        else { fatalError("Cannot read \(url.lastPathComponent)") }
+        let bytes = isGrey ? 1 : 4
+        var pixels = [UInt8](repeating: 0, count: side * side * bytes)
+        pixels.withUnsafeMutableBytes {
+            // The picture's own colour space, so that no colour is converted.
+            let context = CGContext(data: $0.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * bytes,
+                                    space: image.colorSpace!,
+                                    bitmapInfo: isGrey ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.premultipliedLast.rawValue)!
+            context.setBlendMode(.copy)
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+        return pixels
+    }
+
+    private static func texture(_ images: [[UInt8]], _ side: Int, _ format: MTLPixelFormat, _ bytes: Int,
+                                _ device: any MTLDevice) -> any MTLTexture {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: side, height: side, mipmapped: true)
+        // Parts sit close together on a page, and smaller copies would run into each other.
+        descriptor.mipmapLevelCount = 3
+        descriptor.textureType = .type2DArray
+        descriptor.arrayLength = images.count
+        let texture = device.makeTexture(descriptor: descriptor)!
+        for (slice, image) in images.enumerated() {
+            texture.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, slice: slice,
+                            withBytes: image, bytesPerRow: side * bytes, bytesPerImage: image.count)
+        }
+        return texture
+    }
+}
+
+/// Holds the pictures of the places near the player and loads the next ones in the background.
+@MainActor
+final class PartLibrary {
+    private let device: any MTLDevice
+    private let queue: any MTLCommandQueue
+    private var ready: [SceneName: PartPages] = [:]
+    private var loading: Set<SceneName> = []
+    private var wanted: Set<SceneName> = []
+    private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "parts")
+
+    init(device: any MTLDevice, queue: any MTLCommandQueue) {
+        self.device = device
+        self.queue = queue
+    }
+
+    func pages(_ set: SceneName) -> PartPages? { ready[set] }
+
+    func keep(_ sets: Set<SceneName>) {
+        guard sets != wanted else { return }
+        let isFirst = wanted.isEmpty
+        wanted = sets
+        for set in ready.keys where !sets.contains(set) { ready[set] = nil }
+        for set in sets where ready[set] == nil && !loading.contains(set) {
+            // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
+            if isFirst { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
+        }
+    }
+
+    private func load(_ set: SceneName) {
+        loading.insert(set)
+        let (device, queue) = (device, queue)
+        Task {
+            let start = ContinuousClock.now
+            let pages = await Task.detached(priority: .userInitiated) { PartPages(set, device: device, queue: queue) }.value
+            loading.remove(set)
+            if wanted.contains(set) { ready[set] = pages }
+            log.info("loaded \(set.rawValue) in \(ContinuousClock.now - start)")
+        }
+    }
+}

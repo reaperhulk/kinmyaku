@@ -1,6 +1,7 @@
 """Mixes tours of the game's sound, for listening only.
 
 out/preview.m4a visits every place with its music, its ambience and some effects.
+out/preview_tools.m4a is a run of the tools, sand and water, without music.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
 import subprocess
@@ -68,6 +69,28 @@ def save(name, x):
     wav.unlink()
 
 
+def tools():
+    """(second, sound), and for a loop how long to play it."""
+    cues = [(0.4 + 0.33 * k, f"step_{k % 4 + 1}") for k in range(8)]
+    for m, material in enumerate(["sand", "denserock", "ancientrock"]):
+        cues += [(3.6 + 1.9 * m + 0.2 * k, f"hit_{material}_{k + 1}") for k in range(3)] + [(4.2 + 1.9 * m, f"broke_{material}_1")]
+    cues += [(9.6 + 0.5 * k, f"sand_pour_{k % 3 + 1}") for k in range(5)]
+    cues += [(13, "grapple_miss"), (14, "grapple_hit"), (14.15, "grapple_reel", 1.4)]
+    cues += [(16.6, "seal_lit"), (17.4, "seal_broken"), (19.6, "collected_opal")]
+    cues += [(21.6, "splash_in"), (22, "underwater", 6)] + [(22.8 + 0.8 * k, f"swim_{k % 3 + 1}") for k in range(5)]
+    cues += [(25.4, "collected_pearl"), (27, "breath_low"), (28, "splash_out"), (29.6, "splash_in_hard")]
+    out = np.zeros((2, int(31.5 * SR)))
+    for at, name, *length in cues:
+        x = loop(name, 0, int(length[0] * SR)) if length else load(name)
+        if length:
+            edge = np.minimum(np.arange(x.shape[1]), np.arange(x.shape[1])[::-1]) / (0.3 * SR)
+            x = x * np.minimum(1, edge)
+        i = int(at * SR)
+        out[:, i:i + x.shape[1]] += x
+    return out * 0.85 / np.abs(out).max()
+
+
 if __name__ == "__main__":
+    save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))

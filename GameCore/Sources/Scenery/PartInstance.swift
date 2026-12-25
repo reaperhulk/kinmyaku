@@ -1,7 +1,7 @@
 import Foundation
 
 /// One part ready to draw. Must match `PartInstance` in Parts.h.
-public struct PartInstance: Sendable, Equatable {
+public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     /// World direction of the part's own x, then of its y.
     public var axes: SIMD4<Float>
     /// Own corner and size around the pivot, in tiles.
@@ -29,6 +29,8 @@ public struct PartInstance: Sendable, Equatable {
     public static let flows: UInt32 = 8
     /// Shines by itself.
     public static let shines: UInt32 = 16
+    /// Seen through the openings in the cave wall. `waves` then holds the first and last row it may cover.
+    public static let beyond: UInt32 = 32
 }
 
 /// Wind in the village and the air that a running player stirs up.
@@ -131,7 +133,10 @@ extension PartInstance {
         page = SIMD4(part.rect[0], part.rect[1], part.rect[2], part.rect[3]) / sheet.side
         origin = pose.origin
         pageNumber = UInt32(part.page)
-        if part.flow != nil { flags |= Self.flows }
+        if part.flow != nil {
+            flags |= Self.flows
+            flow = part.flowNumber
+        }
     }
 
     mutating func setBend(_ placement: Placement, _ part: Part, _ time: Float, wind: Float) {
