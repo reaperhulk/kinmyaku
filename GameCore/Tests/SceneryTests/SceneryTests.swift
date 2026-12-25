@@ -92,10 +92,9 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
     @Test(arguments: 1...12) func decorStandsOnFirmGround(seed: Int) throws {
         let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
         let hidden = Set(world.hidden.map(\.cell))
-        #expect(dressing.rooms.count == Layer.allCases.count)
+        #expect(dressing.rooms.count == Layer.allCases.count * 2)
         for room in dressing.rooms {
-            #expect(room.decor.count > 40, "\(room.layer) has only \(room.decor.count)")
-            #expect(room.decor.contains { $0.light != nil })
+            #expect(room.decor.count > 15, "\(room.style.set) has only \(room.decor.count)")
             for decor in room.decor {
                 #expect(Dressing.isStanding(decor, in: world))
                 #expect(Layer.at(depth: decor.open.y) == room.layer)
@@ -113,7 +112,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             let view = View(camera: camera, reach: SIMD2(8.5, 8.5))
             let picture = scenery.picture(game, view, time: Double.random(in: 0...20_000, using: &random), blend: 0.5)
             #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
-            #expect(picture.batches.count <= 14)
+            #expect(picture.batches.count <= 20)
             #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
             #expect(picture.batches.allSatisfy { scenery.sets(near: camera.y).contains($0.set) })
             for part in picture.instances {

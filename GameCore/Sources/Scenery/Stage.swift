@@ -26,11 +26,14 @@ public struct Stage: Sendable {
     private var items: [Item] = []
     /// World place of the scene's own zero.
     private let offset: SIMD2<Float>
+    /// Set on every part, such as `PartInstance.onWall`.
+    private let flags: UInt32
 
     /// `groups` gives each placement a number that `add` can leave out, such as everything on one tile.
-    public init(_ sheet: PartSheet, _ placements: [Placement], groups: [Int] = [], offset: SIMD2<Float> = .zero) {
+    public init(_ sheet: PartSheet, _ placements: [Placement], groups: [Int] = [], offset: SIMD2<Float> = .zero, flags: UInt32 = 0) {
         self.sheet = sheet
         self.offset = offset
+        self.flags = flags
         // A tail is behind the animal it belongs to, so a parent may come later in the list.
         let known = placements.filter { sheet.parts[$0.part] != nil }
         let tags = Dictionary(known.enumerated().compactMap { index, placement in placement.tag.map { ($0, index) } },
@@ -84,6 +87,7 @@ public struct Stage: Sendable {
 
         var instance = PartInstance(part, sheet, pose)
         instance.setBend(placement, part, time, wind: wind)
+        instance.flags |= flags
         if far, placement.y <= 0 { instance.flags |= PartInstance.sky }
         guard placement.repeat else {
             if view.shows(pose.origin, within: item.radius) { list.append(instance) }
