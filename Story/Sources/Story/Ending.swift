@@ -10,7 +10,7 @@ struct Ending: Act {
     static let shrine: Float = 10
     private static let closing = 3.4
 
-    let sets: Set<SceneName> = [.common, .extras, .village, .theSeam, .moreTheSeam, .backTheSeam, .story]
+    let sets: Set<SceneName> = [.common, .extras, .village, .shrine, .theSeam, .moreTheSeam, .backTheSeam, .story]
     private(set) var end: Double?
     private var closed: Double?
     var skip: Double? { closed == nil ? Self.open + 0.05 : nil }

@@ -1,40 +1,93 @@
 import GameCore
 
-/// The street of the village with everything that any sky may bring to it, in the order it is drawn.
+/// The street of the village with everything that the sky, the shrine and the festival may bring to it, in the order it is drawn.
 enum VillageStreet {
-    struct Item { var placement: Placement, look = Look.always }
+    /// When a part of the street is there.
+    struct Condition: Hashable, Sendable {
+        var look = Look.always
+        var repair: Repair?, mended = false
+        /// The stages of the shrine that it is there for.
+        var shrine: ClosedRange<Int>?
+        var isFestive = false
 
-    static func dressed(_ street: [Placement], weather: PartSheet?, snow: PartSheet?) -> [Item] {
-        func scene(_ sheet: PartSheet?, _ name: String, _ look: Look) -> [Item] { (sheet?.scenes[name] ?? []).map { Item(placement: $0, look: look) } }
+        func strength(_ repairs: Set<Repair>, _ sky: (Look) -> Float) -> Float {
+            if let repair, repairs.contains(repair) != mended { return 0 }
+            if let shrine, !shrine.contains(VillageStreet.shrineStage(repairs)) { return 0 }
+            if isFestive, !VillageStreet.isFestival(repairs) { return 0 }
+            return sky(look)
+        }
+    }
+
+    struct Item {
+        var placement: Placement, condition: Condition
+
+        init(_ placement: Placement, _ look: Look = .always, shrine: ClosedRange<Int>? = nil, isFestive: Bool = false) {
+            self.placement = placement
+            condition = Condition(look: look, repair: placement.repair, mended: placement.repair != nil && placement.mended, shrine: shrine, isFestive: isFestive)
+        }
+    }
+
+    /// One more for each layer whose four repairs are done, and 6 once the shrine itself is mended.
+    static func shrineStage(_ repairs: Set<Repair>) -> Int {
+        if repairs.contains(.shrine) { return 6 }
+        return Layer.allCases.count { layer in Repair.allCases.allSatisfy { $0.layer != layer || repairs.contains($0) } }
+    }
+
+    static func isFestival(_ repairs: Set<Repair>) -> Bool { repairs.count == Repair.allCases.count }
+
+    /// The sets that have to be loaded near the village for these repairs.
+    static func sets(_ repairs: Set<Repair>) -> Set<SceneName> {
+        var sets: Set<SceneName> = shrineStage(repairs) > 0 ? [.shrine] : []
+        if isFestival(repairs) { sets.insert(.festival) }
+        return sets
+    }
+
+    static func dressed(_ street: [Placement], _ sheets: [SceneName: PartSheet]) -> [Item] {
+        func scene(_ set: SceneName, _ name: String, _ look: Look = .always) -> [Item] { (sheets[set]?.scenes[name] ?? []).map { Item($0, look) } }
         func lone(_ part: String, _ x: Float, _ y: Float, _ depth: Float, _ look: Look) -> Item {
             var placement = Placement(part, x: x, y: y)
             placement.depth = depth
-            return Item(placement: placement, look: look)
+            return Item(placement, look)
         }
         // Snow lies on one thing each, and moves with what that moves with.
-        let lying = Dictionary(uniqueKeysWithValues: (snow?.scenes["street_snow"] ?? []).compactMap { placement -> (Int, Placement)? in
+        let lying = Dictionary(uniqueKeysWithValues: (sheets[.villageSnow]?.scenes["street_snow"] ?? []).compactMap { placement -> (Int, Placement)? in
             guard let over = placement.over else { return nil }
             var placement = placement
             placement.parent = placement.rides
             return (over, placement)
         })
+        let festival = (sheets[.festival]?.scenes["festival"] ?? []).map { Item($0, isFestive: true) }
 
-        var list = scene(weather, "stars", .stars)
+        var list = scene(.weather, "stars", .stars)
         list += [lone("sun", 13.4, -1.5, 0, .risingSun), lone("sun_pale", 13.4, -4.4, 0, .highSun), lone("sun", 11.4, -1.9, 0, .settingSun)]
-        // Trees stand behind the houses of the lower street.
-        let firstHouse = street.firstIndex { $0.depth >= 1 && $0.part.hasSuffix("_mended") && $0.y > -0.5 }
+        // Trees stand behind the houses of the lower street, and lanterns float on the sea in front of the waves.
+        let firstHouse = street.firstIndex { $0.depth >= 1 && $0.part.hasSuffix("_mended") && $0.y > -0.5 }, shore = street.firstIndex { $0.depth >= 1 }
+        let lastOfShrine = street.lastIndex { $0.repair == .shrine }
         for (index, placement) in street.enumerated() {
             if index == 5 { list += (0..<8).map { lone("storm_cloud_\(1 + $0 % 2)", Float($0) * 4.2, -4.3 - 0.4 * Float($0 % 3), 0.12, .rain) } }
-            if index == firstHouse { list += scene(weather, "cherry", .cherry) + scene(weather, "maple", .maple) }
-            list.append(Item(placement: placement, look: placement.part == "moon" ? .moon : placement.part.hasPrefix("pine_") ? .pine : .always))
-            if let cover = lying[index] { list.append(Item(placement: cover, look: .snow)) }
+            if index == shore { list += festival.filter { $0.placement.depth < 1 } }
+            if index == firstHouse { list += scene(.weather, "cherry", .cherry) + scene(.weather, "maple", .maple) }
+            let isRuin = placement.part == "shrine_broken"
+            if isRuin { list += (sheets[.shrine]?.scenes["blessing"] ?? []).map { Item($0, shrine: 6...6) } }
+            let look: Look = placement.part == "moon" ? .moon : placement.part.hasPrefix("pine_") ? .pine : .always
+            list.append(Item(placement, look, shrine: isRuin ? 0...0 : nil))
+            if isRuin {
+                for stage in 1...5 {
+                    guard var step = sheets[.shrine]?.scenes["shrine_\(stage)"]?.first else { continue }
+                    step.tag = nil
+                    list.append(Item(step, shrine: stage...stage))
+                }
+            }
+            if let cover = lying[index] { list.append(Item(cover, .snow)) }
+            // What the village brings to the shrine stands in front of it, after the last part of the shrine itself.
+            if index == lastOfShrine { list += (sheets[.shrine]?.scenes["gifts"] ?? []).map { Item($0, shrine: ($0.stage ?? 1)...6) } }
         }
-        return list
+        return list + festival.filter { $0.placement.depth >= 1 }
     }
 
     /// What lies on the ground itself, and has to go where she digs.
-    static func lying(weather: PartSheet?, snow: PartSheet?) -> [Item] {
-        (weather?.scenes["puddles"] ?? []).map { Item(placement: $0, look: .rain) }
-            + (snow?.scenes["street_ground_snow"] ?? []).filter { !$0.repeat }.map { Item(placement: $0, look: .snow) }
+    static func lying(_ sheets: [SceneName: PartSheet]) -> [Item] {
+        (sheets[.weather]?.scenes["puddles"] ?? []).map { Item($0, .rain) }
+            + (sheets[.villageSnow]?.scenes["street_ground_snow"] ?? []).filter { !$0.repeat }.map { Item($0, .snow) }
     }
 }

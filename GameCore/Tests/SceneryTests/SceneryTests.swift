@@ -74,7 +74,9 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         for repair in Repair.allCases {
             let before = count(game)
             game.progress.repairs.insert(repair)
-            let change = street.filter { $0.repair == repair }.map { $0.mended ? 1 : -1 }.reduce(0, +)
+            // The ruin of the shrine gives way to its first stage when the first layer is done.
+            let ruin = repair == .teahouse ? -1 : repair == .shrine ? 1 : 0
+            let change = street.filter { $0.repair == repair }.map { $0.mended ? 1 : -1 }.reduce(0, +) + ruin
             #expect(count(game) == before + change, "\(repair)")
         }
         // Making a repair lights it up for a moment.
@@ -84,6 +86,54 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(!scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && !scenery.effects.particles.isEmpty)
         for _ in 0..<300 { scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.01) }
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
+    }
+
+    @Test func theLiftHasADoorAtEveryStop() throws {
+        var game = Game(world: World(seed: 7))
+        let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!
+        for stop in LiftStop.allCases.dropFirst() {
+            let floor = Float(stop.floor), view = View(camera: SIMD2(4, floor - 1), reach: SIMD2(4, 6))
+            func leaves() -> [PartInstance] {
+                let picture = scenery.picture(game, view, time: 5, blend: 1)
+                #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: floor)))
+                return picture.batches.filter { $0.set == .landings }.flatMap { picture.instances[$0.range] }.filter { $0.box.z == leaf.size.x && $0.box.w == leaf.size.y }
+            }
+            game.progress.repairs = []
+            game.player.position = Vec2(2.5, Double(stop.floor))
+            let shut = leaves()
+            #expect(shut.count == 2 && shut.allSatisfy { abs($0.origin.y - floor) < 0.01 && $0.origin.x > 2 && $0.origin.x < 3 })
+            // The Seam always offers the way home.
+            if stop != .seam { #expect(shut.allSatisfy { abs($0.axes.x) > 0.8 }) }
+            game.progress.repairs = [.lift]
+            #expect(leaves().allSatisfy { abs($0.axes.x) < 0.25 })
+            game.player.position.x = 8
+            #expect(leaves().allSatisfy { abs($0.axes.x) > 0.8 })
+        }
+        #expect(!scenery.sets(near: 20).contains(.landings))
+    }
+
+    @Test func theShrineGrowsAndTheFestivalComes() throws {
+        var game = Game(world: World(seed: 7))
+        let all = try sheets(), scenery = Scenery(game.world, sheets: all), view = View(camera: SIMD2(20, -2), reach: SIMD2(24, 8))
+        /// The names of everything drawn from a set.
+        func drawn(_ set: SceneName) -> Set<String> {
+            let sheet = all[set]!, picture = scenery.picture(game, view, time: 5, blend: 1)
+            #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: 0, repairs: game.progress.repairs)))
+            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map { [$0.page.x * sheet.side, $0.page.y * sheet.side, Float($0.pageNumber)] })
+            return Set(sheet.parts.filter { part in pages.contains { abs($0[0] - part.value.rect[0]) < 0.1 && abs($0[1] - part.value.rect[1]) < 0.1 && Int($0[2]) == part.value.page } }.keys)
+        }
+        #expect(drawn(.shrine).isEmpty && drawn(.village).contains("shrine_broken"))
+        for layer in Layer.allCases {
+            for repair in Repair.allCases where repair.layer == layer {
+                #expect(drawn(.shrine).filter { $0.hasPrefix("shrine_stage") } == (layer.rawValue == 0 ? [] : ["shrine_stage_\(layer.rawValue)"]))
+                game.progress.repairs.insert(repair)
+            }
+            #expect(!drawn(.village).contains("shrine_broken") && drawn(.shrine).contains("offering_box"))
+        }
+        #expect(drawn(.shrine).contains("shrine_stage_5") && !drawn(.shrine).contains("blessing_halo") && drawn(.festival).isEmpty)
+        game.progress.repairs.insert(.shrine)
+        #expect(!drawn(.shrine).contains("shrine_stage_5") && drawn(.shrine).isSuperset(of: ["blessing_halo", "paper_wishes"]))
+        #expect(drawn(.village).contains("shrine_mended") && drawn(.festival).isSuperset(of: ["stall_frame", "great_drum", "sea_lantern_1"]))
     }
 
     private func sheets() throws -> [SceneName: PartSheet] {
