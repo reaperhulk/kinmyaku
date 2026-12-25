@@ -50,11 +50,19 @@ public struct Stage: Sendable {
 
     public func add(to list: inout [PartInstance], _ view: View, time: Float, breeze: Breeze?,
                     where isShown: (Int) -> Bool = { _ in true }) {
-        for item in items { add(item, to: &list, view, time, breeze, isShown) }
+        for item in items { add(item, to: &list, view, time, breeze) { isShown($0) ? 1 : 0 } }
+    }
+
+    /// The same for a sheet that was joined from several. `strength` says how solid each group is, from 0 to 1.
+    func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
+             strength: (Int) -> Float) {
+        for item in items where strength(item.group) > 0 {
+            picture.batch(item.part.set ?? set, inFront: inFront) { add(item, to: &$0, view, time, breeze, strength) }
+        }
     }
 
     private func add(_ item: Item, to list: inout [PartInstance], _ view: View, _ time: Float,
-                     _ breeze: Breeze?, _ isShown: (Int) -> Bool) {
+                     _ breeze: Breeze?, _ strength: (Int) -> Float) {
         let (placement, part) = (item.placement, item.part)
         // Things behind the village slide against it: at depth 0 they follow the camera all the way.
         let far = placement.depth < 1
@@ -64,7 +72,8 @@ public struct Stage: Sendable {
 
         if !far, item.parent == nil, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
            !view.shows(SIMD2(placement.x, placement.y), within: item.radius) { return }
-        guard isShown(item.group) else { return }
+        let opacity = strength(item.group)
+        guard opacity > 0 else { return }
 
         let wind = placement.wind(part, time, breeze)
         var pose = placement.pose(part, time, wind: wind)
@@ -88,7 +97,12 @@ public struct Stage: Sendable {
         var instance = PartInstance(part, sheet, pose)
         instance.setBend(placement, part, time, wind: wind)
         instance.flags |= flags
-        if far, placement.y <= 0 { instance.flags |= PartInstance.sky }
+        instance.opacity = opacity
+        if far {
+            if placement.y <= 0 { instance.flags |= PartInstance.sky }
+            instance.flags |= UInt32((1 - placement.depth) * 127) << PartInstance.distance
+        }
+        if placement.isHeavenly { instance.flags |= PartInstance.heavenly }
         guard placement.repeat else {
             if view.shows(pose.origin, within: item.radius) { list.append(instance) }
             return

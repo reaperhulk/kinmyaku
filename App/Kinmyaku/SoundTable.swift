@@ -1,5 +1,6 @@
 import Foundation
 import GameCore
+import Scenery
 
 /// Which sound goes with which event, from Audio/README.md.
 struct SoundTable {
@@ -102,16 +103,23 @@ enum SoundMix {
     static let village = [("music_village_broken", 0), ("music_village_waking", 2), ("music_village", 6),
                           ("music_village_lively", 11), ("music_village_festival", 17)]
 
+    /// Some skies have their own piece, with the same chords, once the village has come back to life.
+    static let skies: [SkyName: String] = [.night: "music_village_night", .snow: "music_village_snow", .blossom: "music_village_blossom"]
+    static let skyRepairs = 6
+
+    static func ambient(_ sky: SkyName) -> String { sky == .evening ? "ambient_village" : "ambient_village_\(sky)" }
+
     /// `round` goes up as the music repeats, and layers take turns between their two pieces.
-    static func volumes(for game: Game, round: Int = 0) -> [String: Float] {
+    static func volumes(for game: Game, round: Int = 0, sky: SkyName = .evening, isInShop: Bool = false) -> [String: Float] {
         let depth = Int(game.player.position.y)
         let place = if game.isAtSurface { 0 }
             else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }
             else { Layer.at(depth: depth).rawValue + 1 }
         let home = village.last { $0.1 <= game.progress.repairs.count }!.0
-        var volumes: [String: Float] = ["ambient_\(places[place])": 1]
+        var volumes: [String: Float] = [place == 0 ? ambient(sky) : "ambient_\(places[place])": 1]
         guard place > 0 else {
-            volumes[home] = 1
+            let piece = game.progress.repairs.count >= skyRepairs ? skies[sky] ?? home : home
+            volumes[isInShop ? "music_shop" : piece] = 1
             return volumes
         }
         // Half as loud under water, where everything sounds far away.
@@ -121,6 +129,9 @@ enum SoundMix {
         if let tension {
             volumes[tension] = music
             music *= 0.7
+        } else if let special = special(for: game) {
+            volumes[special] = music
+            return volumes
         }
         if place < places.count - 1, round % 2 == 1 {
             // The second pieces have other chords, which the village's would clash with.
@@ -130,5 +141,12 @@ enum SoundMix {
             volumes[home] = 0.25 * music
         }
         return volumes
+    }
+
+    /// Finn's room and the hand-made rooms have a piece that plays alone.
+    private static func special(for game: Game) -> String? {
+        let feet = game.player.position, cell = Cell(Int(feet.x.rounded(.down)), Int((feet.y - 0.5).rounded(.down)))
+        if let door = game.world.nursery, abs(door.x - cell.x) <= 3, abs(door.y - cell.y) <= 3 { return "music_finns_room" }
+        return game.world.room(at: cell.x, cell.y) == nil ? nil : "music_rooms"
     }
 }

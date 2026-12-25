@@ -89,6 +89,8 @@ final class GameSession {
 
     @ObservationIgnored private(set) var game: Game
     @ObservationIgnored private(set) var clock = 0.0
+    /// When to look at the real clock again.
+    @ObservationIgnored private var nextSky = 0.0
     @ObservationIgnored private(set) var cuts = FreshCuts()
     @ObservationIgnored private(set) var scenery: Scenery
     @ObservationIgnored private(set) var cast = Cast()
@@ -144,10 +146,20 @@ final class GameSession {
         previous = game.player
         status = Status(game)
         sheets = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) })
-        scenery = Scenery(game.world, sheets: sheets, digging: PartPages.digging())
+        var scenery = Scenery(game.world, sheets: sheets, digging: PartPages.digging(), skies: PartPages.skies())
+        scenery.show(Self.skyNow, atOnce: true)
+        self.scenery = scenery
         if opensWithTitle { screen = .title }
         if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
         settingsChanged()
+    }
+
+    /// The village has the hour and the season of the real clock. In debug builds `-sky snow` shows one of the nine skies.
+    private static var skyNow: SkyState {
+        #if DEBUG
+        if let name = UserDefaults.standard.string(forKey: "sky").flatMap(SkyName.init) { return SkyState(name) }
+        #endif
+        return SkyState(at: .now)
     }
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
@@ -187,6 +199,10 @@ final class GameSession {
         clock += elapsed
         let player = game.player
         scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
+        if clock > nextSky {
+            nextSky = clock + 30
+            scenery.show(Self.skyNow)
+        }
         if let toast, !toast.isEmpty, game.time > toastEnd { self.toast = nil }
         if !finds.isEmpty, clock > findEnd {
             finds.removeFirst()
@@ -372,7 +388,7 @@ final class GameSession {
         } else if isStoryNear {
             sound.setMusic(storyMusic, fade: 1)
         } else {
-            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3)
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village), fade: 3)
         }
 
         let feet = game.player.position

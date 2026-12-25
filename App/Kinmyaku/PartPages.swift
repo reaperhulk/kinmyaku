@@ -83,6 +83,16 @@ struct PartPages: @unchecked Sendable {
         }
     }
 
+    /// The skies over the village.
+    static func skies() -> Skies {
+        let url = Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World/skies.json")
+        do {
+            return try JSONDecoder().decode(Skies.self, from: Data(contentsOf: url))
+        } catch {
+            fatalError("The skies are missing: \(error)")
+        }
+    }
+
     /// Colours come out multiplied by alpha, which is what the blending expects.
     private static func pixels(_ url: URL, _ side: Int, isGrey: Bool) -> [UInt8] {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),

@@ -79,9 +79,10 @@ family('edge_of_the_sea', 'ireland', 5, 3, 4, [('winter_beam', 0, -138, False, d
 # ==== Scotland: a steam train that crosses a curved line of arches
 def viaduct():
     a = Art(); a.fill('M-420,8C-400,-60 -350,-110 -300,-120L-280,8ZM420,8C400,-60 350,-110 300,-120L280,8Z', 'leaf').fill('M-420,8C-404,-40 -370,-70 -340,-84C-352,-50 -350,-20 -346,8ZM420,8C404,-40 370,-70 340,-84C352,-50 350,-20 346,8Z', 'am2', .8)
-    n = 7; w = 560 / n; body = Art(); box(body, -290, -286, 290, 8, 'marb2'); a.add(body, 0, 0)
+    n = 7; w = 560 / n; q = w / 2 - 12; mid = [-280 + w * (i + .5) for i in range(n)]          # the arches are open, so that the distance shows through
+    a.fill('M-290,-286H290V8H-290Z' + ''.join(f'M{x+q:.1f},4V{-254+q:.1f}A{q:.1f},{q:.1f} 0 0,0 {x-q:.1f},{-254+q:.1f}V4Z' for x in mid), 'marb2')
     for i in range(n):
-        x = -280 + w * (i + .5); arch(a, x, 7, w - 24, 261, 'sea1', 1); arch(a, x + 5, 6, w - 34, 254, 'farsea2', 0); [a.line(f'M{x + (w/2-12)*math.cos(t):.1f},{-254 + (w/2-12) + -(w/2-12)*math.sin(t):.1f}L{x + (w/2-3)*math.cos(t):.1f},{-254 + (w/2-12) - (w/2-3)*math.sin(t):.1f}', .6) for t in np.linspace(.2, 2.94, 9)]
+        x = -280 + w * (i + .5); a.fill(f'M{x-q:.1f},4V{-254+q:.1f}A{q:.1f},{q:.1f} 0 0,1 {x:.1f},-254C{x-q*.5:.1f},-246 {x-q+9:.1f},{-250+q:.1f} {x-q+9:.1f},{-240+q:.1f}V4Z', 'stone2', .5); [a.line(f'M{x + (w/2-12)*math.cos(t):.1f},{-254 + (w/2-12) + -(w/2-12)*math.sin(t):.1f}L{x + (w/2-3)*math.cos(t):.1f},{-254 + (w/2-12) - (w/2-3)*math.sin(t):.1f}', .6) for t in np.linspace(.2, 2.94, 9)]
         for y in range(-200, 6, 25): a.line(f'M{x+w/2-11:.0f},{y}h{10 + 6 * (y % 2)}', .5)
         a.poly([(x - w / 2 + 12, 10), (x - w / 2 + 12, -10 - 7 * (i % 2)), (x, -18), (x + w / 2 - 12, -8), (x + w / 2 - 12, 10)], 'leaf2', .6)
     box(a, -300, -300, 300, -284, 'marb1'); box(a, -304, -318, 304, -300, 'marb2'); [a.line(f'M{x},-316v14', .5) for x in range(-280, 300, 26)]; return a

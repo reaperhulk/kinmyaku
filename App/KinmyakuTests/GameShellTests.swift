@@ -88,8 +88,11 @@ struct SoundTableTests {
         struct Entry: Decodable { let name: String; let loop: [Int64]? }
         let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
         let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: folder.appending(path: "sounds.json")))
-        let layers = SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
-        for name in SoundMix.places.flatMap({ ["music_\($0)", "ambient_\($0)"] }) + SoundMix.village.map(\.0) + layers + ["music_danger", "music_low_lamp"] {
+        var names = SoundMix.places.flatMap { ["music_\($0)", "ambient_\($0)"] } + SoundMix.village.map(\.0)
+        names += SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
+        names += Array(SoundMix.skies.values) + SkyName.allCases.map(SoundMix.ambient)
+        names += ["music_shop", "music_rooms", "music_finns_room", "music_danger", "music_low_lamp"]
+        for name in names {
             let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
             let file = try AVAudioFile(forReading: folder.appending(path: "\(name).m4a"))
             #expect(loop.count == 2 && loop[0] < loop[1] && loop[1] <= file.length, "\(name)")
@@ -101,6 +104,8 @@ struct SoundTableTests {
 
     @Test func aBrokenVillageHasItsOwnMusic() {
         #expect(SoundMix.volumes(for: Game(world: World(seed: 7))) == ["music_village_broken": 1, "ambient_village": 1])
+        #expect(SoundMix.volumes(for: Game(world: World(seed: 7)), sky: .snow) == ["music_village_broken": 1, "ambient_village_snow": 1])
+        #expect(SoundMix.volumes(for: Game(world: World(seed: 7)), isInShop: true) == ["music_shop": 1, "ambient_village": 1])
     }
 }
 

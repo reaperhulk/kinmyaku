@@ -185,6 +185,7 @@ final class Renderer {
             guard let encoder = buffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
             encoder.setFragmentBytes(&print, length: MemoryLayout<PrintUniforms>.stride, index: 0)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 2)
+            frame.scenery.sky.values.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 4) }
             body(encoder)
             encoder.endEncoding()
         }

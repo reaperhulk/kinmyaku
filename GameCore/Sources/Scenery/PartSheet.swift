@@ -64,6 +64,8 @@ public struct Part: Sendable, Decodable {
     public let repeats: Bool?
     /// Place of its water among the flows of the sheet.
     public private(set) var flowNumber: UInt32 = 0
+    /// Where it comes from, in a sheet that was put together from several.
+    public private(set) var set: SceneName?
 
     private enum CodingKeys: String, CodingKey { case page, rect, flow, size, pivot, motion, gust, repeats }
 
@@ -73,12 +75,18 @@ public struct Part: Sendable, Decodable {
         return part
     }
 
+    fileprivate func from(_ set: SceneName) -> Part {
+        var part = self
+        part.set = set
+        return part
+    }
+
     /// The same part at rest.
     var withoutMotion: Part { Part(self, motion: []) }
 
     private init(_ part: Part, motion: [Motion]) {
         (page, rect, flow, size, pivot, gust, repeats) = (part.page, part.rect, part.flow, part.size, part.pivot, part.gust, part.repeats)
-        (self.motion, flowNumber) = (motion, part.flowNumber)
+        (self.motion, flowNumber, set) = (motion, part.flowNumber, part.set)
     }
 
     public var running: Motion.Flow? {
@@ -99,9 +107,13 @@ public struct Placement: Sendable, Decodable {
     public var parent: String?
     public var tag: String?
     public var `repeat` = false
+    /// The number of the placement that this one is drawn right after, such as snow on its roof, and the tag it moves with.
+    public var over: Int?, rides: String?
     /// Shown only while this part of the village is broken, or only once it is `mended`.
     public var repair: Repair?
     public var mended = false
+    /// The sun, the moon and the stars.
+    var isHeavenly: Bool { depth < 0.03 }
     /// What it belongs to when that is not a repair, such as the great bowl of the Seam.
     public var piece: String?
 
@@ -109,7 +121,7 @@ public struct Placement: Sendable, Decodable {
         (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
     }
 
-    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended }
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat`, repair, mended, over, rides }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: Keys.self)
@@ -123,6 +135,8 @@ public struct Placement: Sendable, Decodable {
         parent = try box.decodeIfPresent(String.self, forKey: .parent)
         tag = try box.decodeIfPresent(String.self, forKey: .tag)
         `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
+        over = try box.decodeIfPresent(Int.self, forKey: .over)
+        rides = try box.decodeIfPresent(String.self, forKey: .rides)
         let owner = try box.decodeIfPresent(String.self, forKey: .repair)
         repair = owner.flatMap(Repair.init)
         piece = repair == nil ? owner : nil
@@ -151,6 +165,15 @@ public struct PartSheet: Sendable, Decodable {
             flows.append(parts[name]!)
         }
     }
+
+    /// This sheet with the parts of others added, so that one scene can use them all. Parts that share a name keep the first.
+    func joined(with others: [(set: SceneName, sheet: PartSheet?)]) -> PartSheet {
+        var whole = self
+        for case (let set, let sheet?) in others {
+            whole.parts.merge(sheet.parts.mapValues { $0.from(set) }) { first, _ in first }
+        }
+        return whole
+    }
 }
 
 /// The sets of packed parts. Common ones are needed everywhere.
@@ -171,6 +194,8 @@ public enum SceneName: String, Sendable, CaseIterable {
     /// The gates where one layer meets the next.
     case thresholds = "Thresholds"
     case stamps = "Stamps"
+    /// What the sky brings to the village, and the snow that lies on it.
+    case weather = "Weather", villageSnow = "VillageSnow"
     /// What only the story scenes need.
     case story = "Story"
 }
