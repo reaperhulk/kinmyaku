@@ -48,7 +48,7 @@ a = jar(43, 20, 88, 'white', 'marb2'); a.fill('M-20,-86H20V-76H-20Z', 'glaze', .
 L['seam'] = (Art().fill('M-24,3C-22,-10 22,-10 24,3Z', 'glaze').ell(0, -11, 6, 6, 'gold', .6), -88); O['seam'] = broken(36, 42, 'white', 'marb2', 17); O['seam'].fill(taper([(-22, -28), (-8, -16), (-12, 2)], [4, 5, 4]), 'glow_seam', .3)
 BITS = dict(cedar=('cream', 'dry1', 'wood'), ice=('sp1', 'sp2', 'sp3'), rose=('st1', 'st2', 'st3'), red=('dry1', 'dry2', 'boot'), sea=('teal', 'teal2', 'basalt3'), seam=('white', 'marb2', 'glaze'))
 for i, k in enumerate(W):
-    part(f'stash_{k}', W[k]); lid, y = L[k]; part(f'stash_{k}_lid', lid, motion=[sway(1.6, 2.7 + i * .31), bob(0, 1.2, 1.9 + i * .23)]); part(f'stash_{k}_open', O[k])
+    part(f'stash_{k}', W[k]); lid, y = L[k]; part(f'stash_{k}_lid', lid, motion=[sway(1.6, 2.7 + i * .31), bob(0, .012, 1.9 + i * .23)]); part(f'stash_{k}_open', O[k])
     place(f'stash_{k}', f'stash_{k}', 0, 0); place(f'stash_{k}', f'stash_{k}_lid', 0, y / UNIT); r = random.Random(40 + i)
     for j in range(3):
         b = Art().poly([(-24 + 4 * j, -5), (22, -7), (17, 0), (25 - 3 * j, 6), (-20, 6), (-15, 1)], BITS[k][j], 1) if k in ('red', 'sea') and j < 2 else shard(r, (15, 20, 25)[j], BITS[k], .8, 4 + j % 2); part(f'stash_{k}_bit_{j+1}', b)
