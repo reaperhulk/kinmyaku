@@ -26,7 +26,7 @@ extension World {
     /// The stashes for a mountain that was saved before there were any.
     func newStashes() -> [Stash] {
         guard seed != 0 else { return [] }
-        return World(seed: seed, width: width, hasRooms: !rooms.isEmpty).stashes.filter { canStand($0) }
+        return asNew.stashes.filter { canStand($0) }
     }
 
     /// False once its ground is dug away, or something has come to rest in its place.

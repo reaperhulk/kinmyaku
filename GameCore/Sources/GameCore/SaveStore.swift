@@ -28,8 +28,12 @@ public struct SaveStore: Sendable {
             world["rooms"] = [Any]()
             game["world"] = world
         },
-        // Things to break open. The world puts them where they fit when it finds none in the save.
-        4: { _ in },
+        // The passage into the Seam, which only new mountains have. The world itself adds things to break open where they fit.
+        4: { game in
+            var world = game["world"] as? [String: Any] ?? [:]
+            world["plan"] = (world["rooms"] as? [Any] ?? []).isEmpty ? 1 : 2
+            game["world"] = world
+        },
     ]
 
     private let current: URL

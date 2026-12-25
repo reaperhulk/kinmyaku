@@ -500,7 +500,7 @@ public struct Creatures: Codable, Sendable {
         guard world.seed != 0 else { return }
         // Its own random numbers, so that adding a creature never changes a mountain.
         var random = SplitMix64(seed: world.seed ^ 0xC4EA_7075)
-        let fresh = World(seed: world.seed, width: world.width)
+        let fresh = world.asNew
         for kind in CreatureKind.allCases {
             var spots = Self.spots(for: kind, in: fresh)
             spots.shuffle(using: &random)
@@ -525,6 +525,8 @@ public struct Creatures: Codable, Sendable {
         let space = kind.canHurt ? 4 : 1
         var spots: [Vec2] = []
         for y in top..<bottom { for x in 2..<(world.width - 2) where isOpen(x, y) {
+            // The last gate is a quiet place.
+            guard world.seamCave?.contains(x, y) != true else { continue }
             guard kept.allSatisfy({ abs($0.x - x) >= space || abs($0.y - y) >= 2 }) else { continue }
             let suits = switch kind.home {
             // Room to walk, and room for the player to jump over whatever walks there.
