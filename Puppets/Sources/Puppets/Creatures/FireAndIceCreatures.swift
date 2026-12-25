@@ -110,10 +110,10 @@ extension CreaturePuppet {
     func drawFox(_ mesh: inout Mesh, _ ground: Frame) {
         let leap = max(act, 0.2) * (isGrounded ? 0 : 1) * (mood == .act ? 1 : 0.4)
         let shake = settle * ramp(0.25, 0.4, moodTime) * (1 - ramp(0.75, 1, moodTime))
-        let sit = clamp(stand.value, 0, 1.05) * (1 - walk) * (1 - act) * (1 - settle)
+        let sit = clamp(stand.value, 0, 1.05) * (1 - pow(walk, 3)) * (1 - act) * (1 - settle)
         let dive = leap * clamp(rise * 0.16, -0.6, 0.95) + 0.80 * buried
         let gallop = clamp(pace - 2, 0, 1)
-        let body = ground.part(30 * sit, -18 * leap - 7 * trot * (0.4 + gallop) + 8 * bounce.value - 20 * buried, turn: dive - 0.62 * sit + 0.10 * gallop * sin(stride * 2 * .pi))
+        let body = ground.part(30 * sit, -18 * leap - 7 * trot * (0.4 + gallop) + 8 * bounce.value - 20 * buried - 14 * sit, turn: dive - 0.62 * sit + 0.10 * gallop * sin(stride * 2 * .pi))
         func local(_ p: Point) -> Point { let a = body(p) - ground.origin; return Point(a.x / ground.across.x, a.y) }
 
         // The tail is as long as the fox.
@@ -122,8 +122,10 @@ extension CreaturePuppet {
             let flow = clamp(trail.value, -0.7, 0.7)
             // Out behind, or along the ground and round its feet.
             let free = [Point(-66, -98), Point(-112, -108 - 14 * flow), Point(-158, -96 + wave - 34 * flow), Point(-204, -102 + wave * 1.7 - 56 * flow)].map(local)
-            let resting = [Point(-52, -34), Point(-82, -24), Point(-44, -13), Point(26, -11 + wave * 0.3)]
-            let brush = Tube((0..<4).map { lerp(free[$0], resting[$0], curl) }, [26, 52, 66, 24], in: ground)
+            let resting = [Point(-78, -26), Point(-46, -22), Point(-8, -20), Point(34, -13 + wave * 0.3)], wide = [26.0, 52, 66, 24], curled = [30.0, 42, 38, 16]
+            // It sweeps round behind on its way from one to the other.
+            let swing = sin(clamp(curl) * .pi)
+            let brush = Tube((0..<4).map { lerp(free[$0], resting[$0], curl) + Point(-28, 6) * (Double($0) * swing) }, (0..<4).map { wide[$0] + (curled[$0] - wide[$0]) * curl }, in: ground)
             mesh.tube(brush, .white, line: 0)
             mesh.patch(brush, 0, 0.9, across: 0.66, 1, .steel)
             mesh.outline(brush)

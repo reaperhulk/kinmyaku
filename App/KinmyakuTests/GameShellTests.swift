@@ -62,6 +62,19 @@ struct SoundTableTests {
         }
     }
 
+    @Test func everyGroundHasItsSounds() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil)), cell = Cell(0, 0)
+        #expect(table.grounds.count > 20)
+        for (name, _) in table.grounds {
+            #expect(GroundMaterial.names.contains(name), "\(name)")
+            let cues = [Event.hit(cell, .stone), .broke(cell, .stone), .landed(speed: 5)].compactMap { table.cue(for: $0, ground: name) } + [table.footstep(on: name)]
+            for cue in cues { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(cue.name).wav").path), "\(cue.name)") }
+        }
+        // The hardest rocks sound the same everywhere, because that tells the player how hard they are.
+        #expect(table.cue(for: .hit(cell, .denseRock), ground: "ice")?.name.hasPrefix("hit_denserock_") == true)
+    }
+
     @Test func nurseryWaitsForElara() {
         var table = SoundTable()
         #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2))
