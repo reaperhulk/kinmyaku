@@ -108,6 +108,8 @@ let scenes = [
         .init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.24), .init(time: 8, move: Vec2(-0.5, 0)), .init(time: 8.9),
         .init(time: 13.4, move: left), .init(time: 14)],
           finn: Vec2(15.2, 4)),
+    // She walks past him, and waits on one knee until he gets there.
+    Scene(name: "hug", rows: nursery, seconds: 9, script: [.init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.78)], finn: Vec2(15.2, 4)),
     Scene(name: "family", rows: hall, seconds: 14, script: [.init(time: 0), .init(time: 9.5, move: Vec2(0.22, 0)), .init(time: 12.5)],
           companion: { t in
               func ease(_ a: Double, _ b: Double) -> Double { let s = min(max((t - a) / (b - a), 0), 1); return s * s * (3 - 2 * s) }
@@ -167,7 +169,6 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         let start = ContinuousClock.now
         miner.update(1 / rate, position: player.position, player: player, input: input, pack: [.copper: min(frame / 20, 7), .gold: 2], digging: game.digTarget(input), friend: finn?.position ?? scene.elara,
                      water: game.world.waterLine(at: Vec2(player.position.x, player.position.y - 0.78)), hasBell: scene.abilities.contains(.divingBell), mirrorHeat: game.mirrorHeat, events: events)
-        miner.draw(into: &minerMesh)
         elaraMesh = Mesh()
         if elara != nil {
             elara!.update(1 / rate, miner: player.position, basket: miner.basketRim)
@@ -175,8 +176,8 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         }
         if finn != nil {
             finn!.update(1 / rate, miner: player.position)
-            finn!.draw(into: &elaraMesh)
         }
+        miner.draw(into: &minerMesh, with: finn)
         if let path = scene.companion {
             if now > 6.6, !waved { companion!.wave(); miner.cheer(); waved = true }
             miner.carriesElara = true

@@ -62,7 +62,8 @@ public struct Miner: Sendable {
     private var pickHold = 0.0
     private var steadySpeed = Point.zero
     private var last: Point?
-    private var friendSide = 0.0
+    /// How far to the right Elara or Finn is, in tiles.
+    private var toFriend: Double?
 
     var crouch = Spring(hertz: 4.2, damping: 0.42)
     var stretch = Spring(hertz: 5, damping: 0.4)
@@ -149,7 +150,7 @@ public struct Miner: Sendable {
 
         let start = last ?? Point(position.x, position.y), end = Point(position.x, position.y)
         last = end
-        friendSide = friend.map { $0.x < position.x ? -1 : 1 } ?? 0
+        toFriend = friend.map { $0.x - position.x }
         let direction: Direction? = digging.map { _ in
             abs(input.move.x) >= abs(input.move.y) ? .side : input.move.y > 0 ? .down : .up
         }
@@ -253,8 +254,8 @@ public struct Miner: Sendable {
         time += dt
         sinceHit += dt
         speed = Point(player.velocity.x, player.velocity.y)
-        let kneels = act.map { $0.kind == .kneel || $0.kind == .hug } ?? false
-        facing = kneels && friendSide != 0 ? friendSide : player.facing
+        let kneels = act.map { $0.kind == .kneel || $0.kind == .hug && $0.time > 0 } ?? false
+        facing = if kneels, let toFriend { toFriend < 0 ? -1 : 1 } else { player.facing }
         turn += clamp(facing - turn, -dt / 0.055, dt / 0.055)
         airTime = player.grounded || sits ? 0 : airTime + dt
         lampLit += ((player.lampLeft > 0 ? 1 : 0) - lampLit) * share(5, dt)
@@ -305,9 +306,11 @@ public struct Miner: Sendable {
 
         if let current = act {
             // Finding something is worth a pause, but the player can always walk out of it.
-            let left = [.cheer, .showStamp, .kneel, .hug, .wake].contains(current.kind) && current.time > 0.25 && (moving || digs || !player.grounded)
-            let rate = left ? 5.0 : 1
-            act = (current.kind, current.time + dt * rate)
+            let busy = moving || digs || !player.grounded, away = abs(toFriend ?? 0)
+            let left = [.cheer, .showStamp, .kneel, .hug, .wake].contains(current.kind) && current.time > 0.25 && busy
+            // She stops before she kneels to Finn, and if she has walked past him she holds her arms out until he gets there.
+            let waits = current.kind == .hug && away < 2.5 && (current.time == 0 ? busy : current.time > 0.6 && away > 0.5)
+            act = (current.kind, current.time + dt * (left ? 5 : waits ? 0 : 1))
             if act!.time > current.kind.duration { act = nil }
         }
         carry = max(0, carry - dt / 0.22)
