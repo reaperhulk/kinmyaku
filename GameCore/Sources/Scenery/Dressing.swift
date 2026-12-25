@@ -56,7 +56,7 @@ struct CaveStyle {
     static func more(_ layer: Layer, _ sheet: PartSheet) -> CaveStyle {
         let floating = ["maple_leaf", "spark", "floating_seed", "gold_mote"], wet = ["sunken_boat", "clam_lower", "sponge", "pool_rocks"]
         let flames = ["camp_flame", "oil_flame", "candle_flame", "snow_lantern", "ember_plant"]
-        let scene = sheet.scenes.values.first ?? []
+        let scene = sheet.scenes.first { $0.key.hasPrefix("more_") }?.value ?? []
         let choices = scene.filter { $0.parent == nil && !floating.contains($0.part) }.compactMap { host -> Choice? in
             guard let part = sheet.parts[host.part] else { return nil }
             let family = [host.part] + scene.filter { $0.parent != nil && $0.parent == host.tag }.map(\.part)
@@ -273,7 +273,7 @@ public struct Dressing: Sendable {
         // A saved mountain has been dug, so make the new one again to see its own caves.
         let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
-        var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell))
+        var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
         gates = Gates(fresh, sheets[.thresholds], taken: kept)
         kept.formUnion(gates.gates.flatMap(\.tiles))
         for layer in Layer.allCases {

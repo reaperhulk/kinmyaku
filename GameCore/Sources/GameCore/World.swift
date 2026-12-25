@@ -78,6 +78,9 @@ public struct World: Codable, Sendable {
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
+    /// What waits to be broken open, and where the broken ones stood. See Stashes.swift.
+    public internal(set) var stashes: [Stash] = []
+    public internal(set) var opened: [Cell] = []
     /// Water in each tile. See Flow.swift.
     var waterLevels: [UInt8]
     /// Sand and water that may be about to move.
@@ -142,6 +145,7 @@ public struct World: Codable, Sendable {
         hideFinds(&random)
         placeVents(&random)
         placePools(&random)
+        placeStashes(&random)
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -232,7 +236,7 @@ public struct World: Codable, Sendable {
         }
     }
 
-    private static func pickOre(layer: Layer, roll: Double) -> Ore {
+    static func pickOre(layer: Layer, roll: Double) -> Ore {
         switch layer {
         case .cedarRoots: roll < 0.68 ? .copper : roll < 0.88 ? .silver : .gold
         case .fireAndIce: roll < 0.25 ? .copper : roll < 0.70 ? .silver : roll < 0.84 ? .amethyst : .gold
@@ -343,7 +347,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, rooms, water, restless }
+    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -357,6 +361,8 @@ extension World {
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
         try box.encodeIfPresent(nursery, forKey: .nursery)
+        try box.encode(stashes, forKey: .stashes)
+        try box.encode(opened, forKey: .opened)
         try box.encode(rooms, forKey: .rooms)
         try box.encode(Data(waterLevels), forKey: .water)
         try box.encode(restless.sorted { ($0.y, $0.x) < ($1.y, $1.x) }, forKey: .restless)
@@ -386,5 +392,7 @@ extension World {
             return Tile(material, ore: ore)
         }
         for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
+        opened = try box.decodeIfPresent([Cell].self, forKey: .opened) ?? []
+        stashes = try box.decodeIfPresent([Stash].self, forKey: .stashes) ?? newStashes()
     }
 }

@@ -91,6 +91,47 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
     }
 
+    @Test func everyLayerHasRocksOfItsOwn() throws {
+        let game = Game(world: World(seed: 7)), all = try sheets(), scenery = Scenery(game.world, sheets: all)
+        for layer in Layer.allCases {
+            let rows = layer.rawValue * Layer.rows + 8 ..< (layer.rawValue + 1) * Layer.rows
+            let cell = rows.lazy.flatMap { y in (0..<game.world.width).map { Cell($0, y) } }.first { game.world[$0.x, $0.y].material == .boulder }!
+            let view = View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(4, 6)), set = layer == .cedarRoots ? SceneName.common : SceneName(more: layer)
+            let kinds = (1...2).map { all[set]!.parts[layer == .cedarRoots ? "boulder_\($0)" : "rock_\(layer.shortName)_\($0)"]! }
+            let picture = scenery.picture(game, view, time: 5, blend: 1), middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            #expect(scenery.sets(near: view.camera.y).contains(set))
+            #expect(picture.batches.contains { batch in
+                batch.set == set && picture.instances[batch.range].contains { rock in
+                    abs(rock.origin.x - middle.x) < 0.01 && abs(rock.origin.y - middle.y) < 0.01 && kinds.contains { $0.size == SIMD2(rock.box.z, rock.box.w) }
+                }
+            })
+        }
+    }
+
+    @Test func stashesStandUntilTheyAreBroken() throws {
+        for layer in Layer.allCases {
+            var game = Game(world: World(seed: 7))
+            let all = try sheets(), sheet = all[SceneName(more: layer)]!, stash = game.world.stashes.first { Layer.at(depth: $0.cell.y) == layer }!
+            var scenery = Scenery(game.world, sheets: all)
+            let foot = SIMD2(Float(stash.cell.x) + 0.5, Float(stash.cell.y + 1)), view = View(camera: foot, reach: SIMD2(4, 6))
+            func count(_ name: String) -> Int {
+                let picture = scenery.picture(game, view, time: 5, blend: 1), part = sheet.parts["stash_\(layer.shortName)\(name)"]!
+                var count = 0
+                for batch in picture.batches where batch.set == SceneName(more: layer) {
+                    for piece in picture.instances[batch.range] where piece.box.z == part.size.x && piece.box.w == part.size.y && abs(piece.origin.x - foot.x) < 1 { count += 1 }
+                }
+                return count
+            }
+            #expect(count("") == 1 && count("_open") == 0)
+            game.player.position = Vec2(Double(foot.x), Double(foot.y))
+            for event in game.advance(Input()) { scenery.handle(event, player: foot, time: 5) }
+            scenery.update(game.world, player: foot, speed: 0, elapsed: 0.05)
+            #expect(count("") == 0 && count("_open") == 1 && count("_bit_3") > 0)
+            scenery.update(game.world, player: foot, speed: 0, elapsed: 2)
+            #expect(count("_open") == 1 && count("_bit_3") == 0)
+        }
+    }
+
     @Test func theLiftHasADoorAtEveryStop() throws {
         var game = Game(world: World(seed: 7))
         let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!

@@ -169,7 +169,7 @@ public struct Miner: Sendable {
 
     private mutating func react(to event: Event, _ input: Input) {
         switch event {
-        case .hit, .broke:
+        case .hit, .broke, .smashed:
             strike(bounced: false)
         case .tooHard:
             strike(bounced: true)

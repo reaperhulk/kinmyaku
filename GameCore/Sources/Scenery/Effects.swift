@@ -54,6 +54,13 @@ public struct Effects: Sendable {
                 puff(at: SIMD2(Float(cell.x) + 0.5 + side * 0.4, Float(cell.y) + 0.95), spread: 0.08, size: 0.5, rise: 0.35, drift: side * 1.6)
             }
             fling(debris, at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.9), count: 7, from: nil, power: 4)
+        case .smashed(let cell):
+            let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.6)
+            for _ in 0..<4 { puff(at: middle, spread: 0.35, size: 0.4, rise: 0.4) }
+            for _ in 0..<6 {
+                add(Particle(part: "glint", place: middle, speed: SIMD2(any(-1.5...1.5), any(-3...(-1))), angle: any(-3...3), spin: any(-2...2),
+                             scale: any(0.25...0.5), drag: 2, life: any(0.4...0.9)))
+            }
         case .poured(let cell):
             puff(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.8), spread: 0.35, size: 0.22, rise: -0.4, of: "sand")
         case .grappled(let cell): fling(debris, at: Self.face(of: cell, toward: player), count: 4, from: player, power: 2.6)

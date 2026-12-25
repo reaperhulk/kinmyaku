@@ -3,7 +3,7 @@ import Foundation
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
     private struct Envelope: Codable { var version: Int; var game: Game }
-    public static let version = 4
+    public static let version = 5
 
     /// Turns the game in a save of each older version into the next version, as plain JSON.
     /// Once a version has been on her phone it needs a step here and a file in Tests/GameCoreTests/Saves.
@@ -28,6 +28,8 @@ public struct SaveStore: Sendable {
             world["rooms"] = [Any]()
             game["world"] = world
         },
+        // Things to break open. The world puts them where they fit when it finds none in the save.
+        4: { _ in },
     ]
 
     private let current: URL

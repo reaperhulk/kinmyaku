@@ -17,6 +17,8 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
   description of the motion. Export to `Art/parts/<Set>/`, then run `Art/world/pack.py`, which writes `Assets/World/Parts/<Set>/`.
 - One set is loaded for each place. A page of 2048 x 2048 costs 22 MB of memory, so aim for at most 4 pages in a set.
   Things that every layer needs belong in `Extras`, which has room to spare. `COMMON` and `EXTRA` in `pack.py` move parts by name.
+- Small things that belong to one layer go into its second set (`More...`), which has room. `LAYERS` in `pack.py` moves parts named
+  `rock_LAYER_...` and `stash_LAYER...` and the scenes `life_LAYER` there, where LAYER is cedar, ice, rose, red or sea.
 - A new set needs one line in `SceneName` (`PartSheet.swift`) and one in `SETS` in `Art/preview/preview.py`, in the same order.
 - Decoration in caves: add a line to the layer's `CaveStyle` in `Dressing.swift` with the part names, spot, width, height, chance and most.
 - The nine skies are in `Assets/World/skies.json` and `Sky.swift`. `SkyState(at:)` picks one from the clock and the season, and

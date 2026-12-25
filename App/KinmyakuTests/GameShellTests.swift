@@ -54,6 +54,7 @@ struct SoundTableTests {
         var events: [Event] = [.grappled(cell), .grappleMissed, .sealLit(cell), .sealBroken([cell]), .poured(cell), .splashed(speed: 3),
                                .splashed(speed: 12), .surfaced, .swam, .found(.ability(.grapple)), .hurt, .fainted, .lampOut, .packFull(cell), .steamLift]
         for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
+        events += Layer.allCases.map { .smashed(Cell(0, $0.rawValue * Layer.rows)) }
         events += Ore.allCases.map { .collected($0) } + Layer.allCases.map { .found(.elara($0)) }
         for event in events {
             let cue = table.cue(for: event)

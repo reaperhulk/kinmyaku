@@ -4,6 +4,8 @@ Usage: pack.py            packs every scene in Art/parts into Assets/World/Parts
 
 Parts that every layer needs, such as ore and splashes, go into a set of their own called Common.
 The signs of hidden stamps go into Extras.
+Falling rocks, things to break open and small animals go into the second set of their layer, which has room
+and is loaded wherever they are seen. Those of the Seam go with the landings.
 Writes page_N.png with fill and line already printed together, glow_N.png at half size, flow.raw with
 the running-water fields as pairs of 16-bit numbers at half size, and parts.json with the places.
 """
@@ -20,6 +22,8 @@ SOURCE, TARGET = ROOT / "Art/parts", ROOT / "Assets/World/Parts"
 COMMON = ("ore_", "piece_", "vein_", "boulder_", "crack_", "glint", "chip_", "puff_", "spray_",
           "bits_", "powder_", "split_", "swing_", "hit_", "sparkle_", "splash_")
 EXTRA = ("sign_",)                                       # needed in every layer, but drawn elsewhere
+LAYERS = dict(cedar="MoreCedarRoots", ice="MoreFireAndIce", rose="MoreRoseCity", red="MoreRedEarth", sea="MoreEdgeOfTheSea", seam="Landings")
+BY_LAYER = ("rock", "stash")                             # the layer is the second word of the name
 SIDE, GAP = 2048, 8
 INK = np.array([0x14, 0x28, 0x4a], np.float32) / 255
 
@@ -91,6 +95,11 @@ def main():
         moved = {n: p for n, p in data["parts"].items() if n.startswith(EXTRA)}; sets["Extras"]["parts"] |= moved
         data["parts"] = {n: p for n, p in data["parts"].items() if n not in moved}
         data["scenes"] = {k: kept for k, v in data["scenes"].items() if (kept := [q for q in v if q["part"] not in moved])}
+    homes = {n: LAYERS[n.split("_")[1]] for data in sets.values() for n in data["parts"] if n.split("_")[0] in BY_LAYER}
+    homes |= {q["part"]: LAYERS[k[5:]] for k, v in sets["SmallLife"]["scenes"].items() for q in v}
+    for name, data in list(sets.items()):
+        for n in [n for n in data["parts"] if homes.get(n, name) != name]: sets[homes[n]]["parts"][n] = data["parts"].pop(n)
+        for k in [k for k, v in data["scenes"].items() if homes.get(v[0]["part"], name) != name]: v = data["scenes"].pop(k); sets[homes[v[0]["part"]]]["scenes"][k] = v
     sets = {name: data for name, data in sets.items() if data["parts"]}
     sets["Common"] = dict(home=9.6, parts=common, scenes={})
     with ProcessPoolExecutor(4) as pool:
