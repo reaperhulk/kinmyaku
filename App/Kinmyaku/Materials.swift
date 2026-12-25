@@ -49,18 +49,11 @@ struct Materials {
         inks = list.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
 
         let images = GroundMaterial.names.map { Pixels(ground.appending(path: "\($0).png")) }
-        textures = Self.texture(images, device)
+        textures = Self.texture(images, device, queue)
         // The grain is a file of its own because iOS multiplies colours by alpha when it opens a PNG.
         var smooth = Pixels(world.appending(path: "noise.png"))
         smooth.setAlpha(from: Pixels(world.appending(path: "grain.png")))
-        noise = Self.texture([smooth], device)
-
-        let buffer = queue.makeCommandBuffer()!
-        let blit = buffer.makeBlitCommandEncoder()!
-        blit.generateMipmaps(for: textures)
-        blit.generateMipmaps(for: noise)
-        blit.endEncoding()
-        buffer.commit()
+        noise = Self.texture([smooth], device, queue)
     }
 
     private static func four(_ hex: [String]) -> MaterialInks.Four {
@@ -68,7 +61,7 @@ struct Materials {
         return (c[0], c[1], c[2], c[3])
     }
 
-    private static func texture(_ images: [Pixels], _ device: any MTLDevice) -> any MTLTexture {
+    private static func texture(_ images: [Pixels], _ device: any MTLDevice, _ queue: any MTLCommandQueue) -> any MTLTexture {
         let first = images[0]
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .rgba8Unorm, width: first.width, height: first.height, mipmapped: true)
@@ -76,13 +69,8 @@ struct Materials {
             descriptor.textureType = .type2DArray
             descriptor.arrayLength = images.count
         }
-        let texture = device.makeTexture(descriptor: descriptor)!
-        for (slice, image) in images.enumerated() {
-            precondition(image.width == first.width && image.height == first.height)
-            texture.replace(region: MTLRegionMake2D(0, 0, image.width, image.height), mipmapLevel: 0, slice: slice,
-                            withBytes: image.bytes, bytesPerRow: image.width * 4, bytesPerImage: image.bytes.count)
-        }
-        return texture
+        precondition(images.allSatisfy { $0.width == first.width && $0.height == first.height })
+        return TextureUpload.texture(descriptor, images.map(\.bytes), bytesPerPixel: 4, device, queue)
     }
 }
 

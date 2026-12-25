@@ -33,6 +33,7 @@ struct CaveStyle {
 
     let set: SceneName
     /// Tried in this order, so large and rare things come first.
+    /// Animals that also live in `Creatures` are left out, because a still one beside a live one looks like a statue.
     let choices: [Choice]
     /// Names the small things that grow in freshly dug tunnels, in the set of extras.
     let growth: String
@@ -97,7 +98,6 @@ struct CaveStyle {
             .init(parts: ["lantern_hung"], chance: 0.05, spot: .ceiling, height: 3, scale: 0.9...1, most: 7,
                   light: Light(down: 0.82, radius: 4.6, strength: 0.9)),
             .init(parts: ["lost_kite", "lantern_lost_hung"], chance: 0.04, spot: .ceiling, height: 3, most: 4),
-            .init(parts: ["bat"], chance: 0.07, spot: .ceiling, height: 2, scale: 0.7...0.9),
             .init(parts: ["old_root_1", "old_root_2", "root_3"], chance: 0.14, spot: .ceiling, height: 3, scale: 0.7...0.9),
             .init(parts: ["root_1", "root_2"], chance: 0.28, spot: .ceiling, height: 2, scale: 0.6...0.9),
             .init(parts: ["root_hair_1", "root_hair_2", "root_hair_3", "moss_hanging"], chance: 0.5, spot: .ceiling, scale: 0.6...0.9),
@@ -114,7 +114,6 @@ struct CaveStyle {
                   light: Light(down: -0.4, radius: 3, strength: 0.5)),
             .init(parts: ["longship"], chance: 0.08, width: 3, height: 3, scale: 0.85...0.9, most: 1),
             .init(parts: ["tent"], chance: 0.10, width: 3, height: 2, scale: 0.75...0.8, most: 2),
-            .init(parts: [], chance: 0.12, height: 2, most: 6, family: "pen0"),
             .init(parts: [], chance: 0.08, height: 1, most: 4, family: "puf"),
             .init(parts: ["penguin_chick"], chance: 0.05, scale: 0.55...0.6, most: 5),
             .init(parts: ["sled"], chance: 0.05, width: 2, scale: 0.7...0.8, most: 3),
@@ -146,7 +145,7 @@ struct CaveStyle {
             .init(parts: ["obelisk", "mummy_case", "column"], chance: 0.14, height: 2, scale: 0.7...0.9),
             .init(parts: ["cat_statue"], chance: 0.06, height: 2, scale: 0.75...0.85, most: 4),
             .init(parts: ["tomb_jar_1", "tomb_jar_2", "tomb_jar_3", "column_broken", "column_drum"], chance: 0.24, scale: 0.6...0.8),
-            .init(parts: ["teapot", "tagine", "lizard", "scarab"], chance: 0.14, scale: 0.6...0.75),
+            .init(parts: ["teapot", "tagine", "lizard"], chance: 0.14, scale: 0.6...0.75),
             .init(parts: ["sand_pile_1"], chance: 0.70, scale: 0.6...0.9, front: true),
             .init(parts: ["brass_lamp_1", "brass_lamp_2"], chance: 0.10, spot: .ceiling, height: 3, scale: 0.8...0.95, most: 8,
                   light: Light(down: 0.75, radius: 4.6, strength: 0.9)),
@@ -169,15 +168,13 @@ struct CaveStyle {
             .init(parts: [], chance: 0.10, width: 3, height: 2, most: 3, family: "ele"),
             .init(parts: [], chance: 0.10, height: 2, most: 3, family: "calf"),
             .init(parts: [], chance: 0.10, width: 2, height: 2, most: 4, family: "roo"),
-            .init(parts: [], chance: 0.10, most: 5, family: "mk0"),
-            .init(parts: [], chance: 0.08, most: 4, family: "mk2"),
             .init(parts: [], chance: 0.08, height: 2, most: 4, family: "lem"),
             .init(parts: [], chance: 0.06, width: 2, most: 3, family: "chameleon"),
             .init(parts: ["baobab_root_arch", "dugout_canoe"], chance: 0.08, width: 3, scale: 0.7...0.8, most: 4),
             .init(parts: ["termite_mound_1", "road_sign", "red_stalagmite"], chance: 0.16, height: 2, scale: 0.6...0.8),
             .init(parts: ["opal_big"], chance: 0.06, width: 2, scale: 0.6...0.75, most: 5,
                   light: Light(down: -0.4, radius: 2, strength: 0.34)),
-            .init(parts: ["echidna", "drum", "egg_nest", "red_boulder"], chance: 0.14, scale: 0.55...0.7),
+            .init(parts: ["drum", "egg_nest", "red_boulder"], chance: 0.14, scale: 0.55...0.7),
             .init(parts: ["papyrus_1", "papyrus_2"], chance: 0.14, height: 2, scale: 0.6...0.8),
             .init(parts: ["dry_grass_1", "dry_grass_2", "dry_grass_3"], chance: 0.5, scale: 0.6...0.95, front: true),
             .init(parts: ["miner_lamp"], chance: 0.10, spot: .ceiling, height: 2, scale: 0.85...1, most: 8,
@@ -293,7 +290,8 @@ public struct Dressing: Sendable {
         func isOpen(_ x: Int, _ y: Int) -> Bool { rows.contains(y) && !world.isSolid(x, y) }
         func isFirm(_ x: Int, _ y: Int) -> Bool { world.isSolid(x, y) && world[x, y].material != .boulder }
 
-        for y in rows { for x in 0..<world.width where isOpen(x, y) {
+        // Rooms made by hand bring their own things.
+        for y in rows { for x in 0..<world.width where isOpen(x, y) && world.room(at: x, y) == nil {
             if scatter(x, y, 90) < 0.10, isOpen(x - 1, y), isOpen(x + 1, y), isOpen(x, y - 1) { room.air.append(Cell(x, y)) }
             if world.water(x, y) > 0, world.water(x + 1, y) > 0, scatter(x, y, 91) < 0.16 { room.pools.append(Cell(x, y)) }
             for (index, choice) in style.choices.enumerated() {

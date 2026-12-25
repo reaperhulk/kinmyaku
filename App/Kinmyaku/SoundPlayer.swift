@@ -24,7 +24,7 @@ final class SoundPlayer {
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
     /// One long loop, played straight from its file. Only the frames in `loop` repeat; the second on either side is padding.
-    private final class Track {
+    @MainActor private final class Track {
         let node = AVAudioPlayerNode()
         let file: AVAudioFile
         let loop: Range<AVAudioFramePosition>
@@ -211,27 +211,32 @@ final class SoundPlayer {
     /// Goes up every second time round, when a layer may change to its other piece.
     var musicRound: Int { Int((CACurrentMediaTime() - beginning) / 244) }
 
+    /// From the settings, 0 to 1.
+    var musicLevel: Float = 1
+    var soundLevel: Float = 1
+
     // MARK: Playing
 
-    func play(_ name: String, varied: Bool = false) {
+    func play(_ name: String, varied: Bool = false, volume: Float = 1) {
         guard engine.isRunning else { return }
         if buffers[name] == nil, let url = url(name, "wav") { load([url]) }
         guard let buffer = buffers[name] else { return }
         let rate: Float = varied ? .random(in: 0.96...1.04) : 1
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
-            Self.play(buffer, rate, seconds, on: &monoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
         } else {
-            Self.play(buffer, rate, seconds, on: &stereoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
         }
     }
 
     /// Uses the voice that has been free longest, or the one nearest its end.
-    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ seconds: Double, on voices: inout [Voice]) {
+    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ seconds: Double, on voices: inout [Voice]) {
         guard let index = voices.indices.min(by: { voices[$0].busyUntil < voices[$1].busyUntil }) else { return }
         voices[index].busyUntil = CACurrentMediaTime() + seconds
         voices[index].speed.rate = rate
         voices[index].node.stop()
+        voices[index].node.volume = volume
         voices[index].node.scheduleBuffer(buffer, at: nil)
         // Fails only if the engine stopped a moment ago, and then silence is right.
         try? voices[index].node.playAudio()
@@ -249,7 +254,7 @@ final class SoundPlayer {
     func update(elapsed: Float) {
         for name in Set(musicTarget.keys).union(tracks.keys) {
             guard let track = track(name) else { continue }
-            let target = musicTarget[name] ?? 0
+            let target = (musicTarget[name] ?? 0) * (name.hasPrefix("music_") ? musicLevel : soundLevel)
             if target > 0, !track.isRunning, engine.isRunning { run(track) }
             track.node.volume = Self.approach(track.node.volume, target, elapsed / musicFade)
             if target == 0, track.node.volume == 0, track.isRunning {
@@ -259,7 +264,7 @@ final class SoundPlayer {
             }
         }
         for (kind, node) in ambience {
-            node.volume = Self.approach(node.volume, ambienceTarget[kind] ?? 0, elapsed / 0.3)
+            node.volume = Self.approach(node.volume, (ambienceTarget[kind] ?? 0) * soundLevel, elapsed / 0.3)
         }
     }
 

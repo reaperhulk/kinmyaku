@@ -2,7 +2,7 @@ import CoreGraphics
 import simd
 
 /// A floating stick, a jump button and the button of the grapple line. Each follows its own touch, so all work at once.
-struct TouchControls {
+struct TouchControls: Equatable {
     typealias TouchID = ObjectIdentifier
 
     struct Stick: Equatable {

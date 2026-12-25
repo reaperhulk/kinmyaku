@@ -43,14 +43,24 @@ struct Status: Equatable {
     }
 }
 
+struct Speech: Equatable {
+    let text: String
+    /// Just above whoever speaks, in tiles.
+    let place: SIMD2<Float>
+    let isNote: Bool
+    let end: Double
+}
+
 /// Joins the rules to the screen, sound and saved game.
 @MainActor @Observable
 final class GameSession {
     enum Screen: Equatable {
-        case play, village, lift, riding
+        case title, play, village, lift, riding
+        case pause, map, stamps, settings
         case ending(messageShown: Bool)
     }
 
+    private static let settingsKey = "settings"
     private static let liftBell = 1.65
     /// The screen goes dark for this long on the way to the Seam and back.
     private static let blink = 0.4
@@ -59,7 +69,20 @@ final class GameSession {
     private(set) var screen = Screen.play
     private(set) var status: Status
     private(set) var toast: String?
+    /// Cards for things found, shown one at a time.
+    private(set) var finds: [Find] = []
+    /// The layer whose name is shown on arrival.
+    private(set) var arrival: LiftStop?
     var layout = ScreenLayout(size: .zero)
+    /// The fingers on the screen, for drawing the stick and buttons.
+    var touch = TouchControls()
+    var villageTab = VillageTab.shop
+    var settings = ScreenSettings() { didSet { settingsChanged() } }
+    /// What a villager says, or a note on the door of a broken building.
+    private(set) var speech: Speech?
+    private(set) var speechPoint = CGPoint.zero
+    /// Made when the map opens, and kept up to date on a half-open Duo.
+    private(set) var map = MapState()
 
     @ObservationIgnored private(set) var game: Game
     @ObservationIgnored private(set) var clock = 0.0
@@ -75,32 +98,53 @@ final class GameSession {
     @ObservationIgnored private let sound: SoundPlayer?
     @ObservationIgnored private var sounds = SoundTable()
     @ObservationIgnored private var toastEnd = 0.0
+    /// Whoever spoke last. They speak again once the miner has walked away and come back.
+    @ObservationIgnored private var spokeAt: Repair?
+    @ObservationIgnored private var stoodStill = 0.0
+    @ObservationIgnored private var visits: [Repair: Int] = [:]
+    @ObservationIgnored private var newNeighbour: Repair?
+    @ObservationIgnored private var findEnd = 0.0
+    @ObservationIgnored private var arrivalEnd = 0.0
+    @ObservationIgnored private var mapAge = 0.0
+    /// Where closing the map, the stamps or the settings leads.
+    @ObservationIgnored private var behind = Screen.play
+    @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored private var haptics = Haptics()
     @ObservationIgnored private var blowing: Set<Cell> = []
     @ObservationIgnored private var wasShort = false
     @ObservationIgnored private var isFinalePlaying = false
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
-    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?) {
-        let game = store?.load() ?? Game(world: World(seed: seed))
+    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil) {
+        let saved = store?.load()
+        let game = saved ?? Game(world: World(seed: seed))
+        hasGame = saved != nil
+        self.defaults = defaults
         self.game = game
         self.store = store
         self.sound = sound
         previous = game.player
         status = Status(game)
-        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
+        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }), digging: PartPages.digging())
+        if opensWithTitle { screen = .title }
+        if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
+        settingsChanged()
     }
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
     static func standard() -> GameSession {
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
-            return GameSession(store: nil, seed: seed, sound: SoundPlayer())
+            return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
         }
         #endif
         let folder = URL.applicationSupportDirectory
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return GameSession(store: SaveStore(directory: folder), sound: SoundPlayer())
+        return GameSession(store: SaveStore(directory: folder), sound: SoundPlayer(), opensWithTitle: true, defaults: .standard)
     }
+
+    /// There is a mountain to go back to, so the title says so.
+    let hasGame: Bool
 
     // MARK: Steps
 
@@ -122,9 +166,24 @@ final class GameSession {
         let player = game.player
         scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
         if let toast, !toast.isEmpty, game.time > toastEnd { self.toast = nil }
+        if !finds.isEmpty, clock > findEnd {
+            finds.removeFirst()
+            findEnd = clock + Self.findTime
+        }
+        if arrival != nil, clock > arrivalEnd { arrival = nil }
         let new = Status(game)
         if new != status { status = new }
+        mapAge += elapsed
+        if layout.arrangement != .full, !isPaused, mapAge > 0.25 { updateMap() }
         updateSound(elapsed)
+    }
+
+    private static let findTime = 3.2
+
+    private func updateMap() {
+        mapAge = 0
+        let new = MapState(world: game.world, progress: game.progress, player: game.player.position)
+        if new != map { map = new }
     }
 
     /// Moves everyone to where they are in the frame about to be drawn.
@@ -137,15 +196,58 @@ final class GameSession {
         }
         cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach)
         recent.removeAll(keepingCapacity: true)
+        listen(at: position, elapsed)
         for foot in cast.footfalls {
             scenery.footfall(at: SIMD2<Float>(foot))
             sound?.play(sounds.footstep().name, varied: true)
         }
     }
 
+    /// Villagers speak to someone who stops beside them, and a broken building shows the note on its door.
+    private func listen(at position: Vec2, _ elapsed: Double) {
+        guard game.isAtSurface, screen == .play else {
+            if speech != nil { speech = nil }
+            return
+        }
+        stoodStill = abs(game.player.velocity.x) < 0.1 ? stoodStill + elapsed : 0
+        let x = position.x
+        if let speech, clock > speech.end || abs(Double(speech.place.x) - x) > 2.5 { self.speech = nil }
+        if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.repair == repair }), villager.opacity == 1 {
+            newNeighbour = nil
+            say(repair.lines.thanks, by: repair, "thanks", at: villager.speechPoint)
+        } else if let villager = cast.villagers.neighbour(of: position) {
+            guard speech == nil, spokeAt != villager.repair, stoodStill > 0.35 else { return }
+            let visit = visits[villager.repair, default: 0]
+            visits[villager.repair] = visit + 1
+            say(villager.repair.lines.chat(visit: visit, isFinished: game.progress.isFinished), by: villager.repair,
+                ["hello", "hum", "wonder"][visit % 3], at: villager.speechPoint)
+        } else if let door = scenery.building(at: Float(x), among: Repair.allCases.filter { !game.progress.repairs.contains($0) }) {
+            guard speech == nil, spokeAt != door.repair, stoodStill > 0.35 else { return }
+            spokeAt = door.repair
+            speech = Speech(text: door.repair.lines.note, place: SIMD2(door.top.x, max(door.top.y, -2.2)), isNote: true, end: clock + 6)
+        } else if speech == nil {
+            spokeAt = nil
+        }
+    }
+
+    private func say(_ text: String, by repair: Repair, _ tone: String, at place: SIMD2<Double>) {
+        let length = 2 + Double(text.count) / 18
+        spokeAt = repair
+        speech = Speech(text: text, place: SIMD2<Float>(place), isNote: false, end: clock + length)
+        cast.speak(repair, for: min(length - 1, 3.5))
+        sound?.play("villager_\(repair.voice)_\(tone)", varied: true, volume: 0.8)
+    }
+
+    /// Where the words belong on the screen, in points. The game view sets it, because it knows the camera.
+    func moveSpeech(_ convert: (SIMD2<Float>) -> CGPoint) {
+        guard let speech else { return }
+        let point = convert(speech.place)
+        if abs(point.x - speechPoint.x) + abs(point.y - speechPoint.y) > 0.25 { speechPoint = point }
+    }
+
     var isFinaleShown: Bool { scenery.finale != nil }
-    /// The shrine can be mended now, so the Seam should be ready to draw.
-    var isEndingNear: Bool { screen == .village && game.progress.isAvailable(.shrine) }
+    /// The shrine can be mended now, so the Seam should be ready to draw. It has to stay ready through the dark before the ending.
+    var isEndingNear: Bool { isFinalePlaying || screen == .village && game.progress.isAvailable(.shrine) }
     var shownCast: Cast { isFinaleShown ? finaleCast : cast }
 
     /// The player's feet between the last two steps, in tiles.
@@ -161,17 +263,30 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event)) }
+        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
         if let cue = SoundTable.echo(of: event) { play(cue) }
+        if settings.vibration { haptics.feel(event) }
+        if case .found(let find) = event {
+            if finds.isEmpty { findEnd = clock + Self.findTime }
+            finds.append(find)
+        }
+        if case .reached(let stop) = event { (arrival, arrivalEnd) = (stop, clock + 2.6) }
         if let text = Self.message(for: event) {
             toast = text
             toastEnd = game.time + 2.5
         }
     }
 
-    private func play(_ cue: SoundTable.Cue, varied: Bool = false) {
+    /// Animals grow quiet with distance. Everything else happens to the miner herself.
+    private func volume(of event: Event) -> Float {
+        guard case .creature(_, _, let place) = event else { return 1 }
+        let away = hypot(place.x - game.player.position.x, place.y - game.player.position.y)
+        return Float(max(0, 1 - away / 12)) * 0.8
+    }
+
+    private func play(_ cue: SoundTable.Cue, varied: Bool = false, volume: Float = 1) {
         guard cue.delay > 0 else {
-            sound?.play(cue.name, varied: varied)
+            sound?.play(cue.name, varied: varied, volume: volume)
             return
         }
         Task {
@@ -191,12 +306,7 @@ final class GameSession {
         switch event {
         case .packFull: "Your pack is full"
         case .tooHard: "Too hard for this pickaxe"
-        case .found(.elara): "You found Elara"
-        case .found(.stamp(let place)): "Travel stamp: \(place.title)"
-        case .found(.finn): "You found Finn"
-        case .found(.ability(let ability)): "\(ability.title): \(ability.use)"
         case .nurseryOpened: "Somewhere above, a door has opened"
-        case .reached(let stop): stop.title
         case .fainted: "You wake up in the village"
         case .lampOut: "Your lamp has gone out"
         default: nil
@@ -205,7 +315,11 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
-        if !isFinalePlaying { sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3) }
+        if screen == .title || (screen == .settings && behind == .title) {
+            sound.setMusic(["music_title": 1], fade: 2)
+        } else if !isFinalePlaying {
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3)
+        }
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -230,6 +344,47 @@ final class GameSession {
         sound.update(elapsed: Float(elapsed))
     }
 
+    // MARK: Title, pause and settings
+
+    func start() {
+        guard screen == .title else { return }
+        sound?.play("menu_select")
+        screen = .play
+    }
+
+    func pause() {
+        guard screen == .play else { return }
+        sound?.play("menu_open")
+        screen = .pause
+    }
+
+    /// The map, the stamps or the settings. Closing them leads back to where they were opened.
+    func open(_ page: Screen) {
+        guard screen == .pause || screen == .title, [.map, .stamps, .settings].contains(page) else { return }
+        if page == .map { updateMap() }
+        behind = screen
+        sound?.play("menu_open")
+        screen = page
+    }
+
+    func askToGoHome() {
+        guard !game.isAtSurface, screen == .play || screen == .pause else { return }
+        sound?.play("menu_open")
+        screen = .play
+        isAskingToGoHome = true
+    }
+
+    /// False only when the settings were opened from the title.
+    var isPausedInPlay: Bool { behind != .title }
+    var liftStop: LiftStop? { game.liftStop }
+    var catsLeft: Int { Layer.allCases.count { !game.progress.finds.contains(.elara($0)) } }
+
+    private func settingsChanged() {
+        sound?.musicLevel = Float(settings.music)
+        sound?.soundLevel = Float(settings.sounds)
+        if let data = try? JSONEncoder().encode(settings) { defaults?.set(data, forKey: Self.settingsKey) }
+    }
+
     // MARK: Village
 
     func openVillage() {
@@ -245,9 +400,12 @@ final class GameSession {
     }
 
     func close() {
-        guard screen == .village || screen == .lift else { return }
+        switch screen {
+        case .village, .lift, .pause: screen = .play
+        case .map, .stamps, .settings: screen = behind
+        default: return
+        }
         sound?.play("menu_close")
-        screen = .play
     }
 
     func rest() {
@@ -292,6 +450,7 @@ final class GameSession {
         if repair == .shrine { return playEnding() }
         sound?.play("repair")
         play(SoundTable.mended(repair))
+        newNeighbour = repair
     }
 
     private func changedInVillage() {
