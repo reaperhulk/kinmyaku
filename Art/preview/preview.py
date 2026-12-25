@@ -21,13 +21,17 @@ def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
 def picture(im): return struct.pack("2i", im.shape[1], im.shape[0]) + np.ascontiguousarray(im).tobytes()
 
 def stacked(folder, sheet):
-    """The used rows of every page on top of each other, as `strips` in PartSheet.swift counts them, with the colours multiplied by alpha, and the glow."""
+    """The used rows of every page in one or two columns, as `strips` in PartSheet.swift counts them, with the colours multiplied by alpha, and the glow."""
     ink, glow = [], []
     for i in range(sheet["pages"]):
         end = max(p["rect"][1] + p["rect"][3] for p in sheet["parts"].values() if p["page"] == i); rows = min((end + 4 + 7) // 8 * 8, sheet["side"])
         page = np.asarray(Image.open(folder / f"page_{i}.png"))[:rows].astype(np.uint16); ink.append(np.dstack([page[..., :3] * page[..., 3:] // 255, page[..., 3]]).astype("u1"))
         glow.append(np.asarray(Image.open(folder / f"glow_{i}.png").convert("RGBA"))[:rows // 2])
-    return np.vstack(ink), np.vstack(glow)
+    rows = [len(i) for i in ink]; columns = [[] for _ in range(2 if sum(rows) > 8192 else 1)]
+    for i in sorted(range(len(rows)), key=lambda i: (-rows[i], i)) if len(columns) == 2 else range(len(rows)): min(columns, key=lambda c: sum(rows[k] for k in c)).append(i)
+    high = max(sum(rows[i] for i in c) for c in columns)
+    def stand(pages, high): return np.hstack([np.pad(c, ((0, high - len(c)), (0, 0), (0, 0))) for c in (np.vstack([pages[i] for i in c]) for c in columns)])
+    return stand(ink, high), stand(glow, high // 2)
 
 def flow_inks(sheet, part):
     m = next(m for m in part["motion"] if m["type"] == "flow"); w, h = sheet["flowSize"]; x, y, a, b = part["flow"]

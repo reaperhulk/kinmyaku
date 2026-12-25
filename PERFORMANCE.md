@@ -17,7 +17,8 @@ everything costs now to `GameCore/.build/costs.txt`.
 - **Layers** cost the most graphics time, because every covered pixel is worked out again. Cut a large part close to its
   shape, and prefer several small parts over one large part that is mostly empty.
 - **Memory** follows the used rows of a set's pages, so a set may be small, but a set with much empty space inside its
-  pages still pays for it. A set is 2,048 pixels wide and at most 16,384 high.
+  pages still pays for it. A set is 2,048 pixels wide, or 4,096 in two columns
+  once it would be more than 8,192 high, which is all the simulator takes.
 - Before raising a limit, write here why, and what it cost on a phone.
 
 What the app itself takes, with times and memory on real devices, is in `App/PERFORMANCE.md`.

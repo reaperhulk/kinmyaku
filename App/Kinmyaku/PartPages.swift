@@ -110,10 +110,10 @@ struct PartPages: @unchecked Sendable {
         // The glow is drawn at half the size.
         let part = isGrey ? 2 : 1, side = Int(sheet.side) / part
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: side, height: sheet.height / part, mipmapped: true)
+            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: sheet.width / part, height: sheet.height / part, mipmapped: true)
         // Parts sit close together on a page, and smaller copies would run into each other.
         descriptor.mipmapLevelCount = 3
-        let pieces = sheet.strips.map { TextureUpload.Piece(top: $0.top / part, rows: $0.rows / part) }
+        let pieces = sheet.strips.map { TextureUpload.Piece(left: $0.left / part, top: $0.top / part, width: side, rows: $0.rows / part) }
         return TextureUpload.texture(descriptor, pieces: pieces, bytesPerPixel: isGrey ? 1 : 4, device, queue) { index, bytes in
             read(folder.appending(path: "\(name)_\(index).png"), side, rows: pieces[index].rows, isGrey: isGrey, into: bytes)
         }

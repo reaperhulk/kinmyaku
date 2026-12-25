@@ -39,11 +39,14 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
                 if let parent = placement.parent { #expect(placements.contains { $0.tag == parent }) }
             }
         }
-        // The largest picture that the graphics chip of a phone takes.
-        #expect(sheet.height <= 16_384 && sheet.strips.count == sheet.pages)
+        #expect(sheet.width <= PartSheet.highest && sheet.height <= PartSheet.highest && sheet.strips.count == sheet.pages)
+        for (i, a) in sheet.strips.enumerated() {
+            #expect(a.top + a.rows <= sheet.height)
+            for b in sheet.strips[(i + 1)...] where a.left == b.left { #expect(a.top + a.rows <= b.top || b.top + b.rows <= a.top) }
+        }
         for part in sheet.parts.values {
             #expect(part.page < sheet.pages)
-            #expect(part.rect[1] + part.rect[3] <= Float(sheet.strips[part.page].rows) && part.place.y + part.place.w <= 1)
+            #expect(part.rect[1] + part.rect[3] <= Float(sheet.strips[part.page].rows) && part.place.x + part.place.z <= 1 && part.place.y + part.place.w <= 1)
             #expect(part.rect[0] + part.rect[2] <= sheet.side && part.rect[1] + part.rect[3] <= sheet.side)
         }
     }

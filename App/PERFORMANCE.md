@@ -7,6 +7,24 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Only the used rows, and grounds from a table, 25 December 2026
+
+Before / after on the 18 Pro Max. The pictures are counted without compression, as on the simulator.
+
+| Place | Pictures of parts, MB | All pictures, MB | Million instructions | Million cycles |
+|---|---|---|---|---|
+| Festival in the snow | 381 / 288 | 649 / 557 | 10.1 / 9.7 | 6.8 / 6.4 |
+| Honeycomb | 201 / 106 | 469 / 374 | 8.0 / 5.0 | 4.9 / 3.5 |
+| Cave in Cedar Roots | 201 / 121 | 469 / 389 | 6.0 / 4.7 | 4.1 / 3.6 |
+| Cave in Fire and Ice | 313 / 179 | 581 / 447 | 8.3 / 6.3 | 5.1 / 4.6 |
+| Cave in Rose City | 290 / 168 | 559 / 437 | 6.7 / 4.5 | 4.3 / 3.6 |
+| Cave in Red Earth | 313 / 222 | 581 / 490 | 7.3 / 4.8 | 4.5 / 3.7 |
+| Cave in Edge of the Sea | 179 / 136 | 447 / 405 | 7.6 / 4.4 | 4.8 / 3.7 |
+| The Seam | 313 / 229 | 581 / 497 | 5.3 / 4.0 | 3.7 / 3.4 |
+
+150 frames into each place the picture is the same as before, apart from new animals, ores and rooms. The festival, where nothing
+is new, differs by at most one step of colour on the Pro Max.
+
 ## Faster figures, 25 December 2026
 
 The same picture to the last bit, checked with a sum over 350 million corners. Before / after, on the same simulators:

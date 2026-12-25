@@ -22,7 +22,7 @@ import Testing
     }
 
     /// A phone keeps a colour in two bytes instead of four, a glow is a quarter of the pixels at one byte, and there are two smaller copies.
-    private static func memory(_ sheet: PartSheet) -> Float { sheet.side * Float(sheet.height) * (2 + 0.25) * 1.3125 / 1_000_000 }
+    private static func memory(_ sheet: PartSheet) -> Float { Float(sheet.width) * Float(sheet.height) * (2 + 0.25) * 1.3125 / 1_000_000 }
 
     private static func cost(_ picture: Scenery.Picture, _ view: View) -> Cost {
         let low = view.camera - view.reach, high = view.camera + view.reach
@@ -88,7 +88,7 @@ import Testing
         }
         for (set, size) in memory.sorted(by: { $0.value > $1.value }) {
             let sheet = sheets[set]!, whole = sheet.side * Float(sheet.pages)
-            lines.append(String(format: "  %@: %.0f MB, %.0f %% of its whole pages", set.rawValue, size, 100 * Float(sheet.height) / whole))
+            lines.append(String(format: "  %@: %.0f MB, %.0f %% of its whole pages", set.rawValue, size, 100 * Float(sheet.width / Int(sheet.side) * sheet.height) / whole))
         }
         try lines.joined(separator: "\n").write(to: root.appending(path: "../../GameCore/.build/costs.txt").standardizedFileURL, atomically: true, encoding: .utf8)
     }

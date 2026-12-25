@@ -182,13 +182,15 @@ public struct PartSheet: Sendable, Decodable {
     public let scenes: [String: [Placement]]
     /// Parts with running water, in the order that `flowNumber` counts them.
     public private(set) var flows: [Part] = []
-    /// The rows of each page that hold something. They stand on top of each other in one picture, `side` wide, so that
-    /// no memory goes to the empty end of a page.
+    /// The rows of each page that hold something. They stand on top of each other in one picture, so that no memory goes
+    /// to the empty end of a page. A set that would get too high for that stands in two columns.
     public private(set) var strips: [Strip] = []
-    public var height: Int { strips.last.map { $0.top + $0.rows } ?? 0 }
+    public private(set) var width = 0, height = 0
+    /// The simulator takes no higher picture. A phone takes twice that.
+    public static let highest = 8192
 
-    /// The first `rows` rows of a page, which start at row `top` of the picture.
-    public struct Strip: Sendable { public let page, top, rows: Int }
+    /// The first `rows` rows of a page. Their first corner is at `left` and `top` in the picture.
+    public struct Strip: Sendable { public let page: Int, left: Int, top: Int, rows: Int }
 
     private enum CodingKeys: String, CodingKey { case side, pages, flowSize, home, parts, scenes }
 
@@ -198,14 +200,23 @@ public struct PartSheet: Sendable, Decodable {
             parts[name] = parts[name]!.numbered(flows.count)
             flows.append(parts[name]!)
         }
-        for page in 0..<pages {
+        let rows = (0..<pages).map { page in
             // With the border under the lowest part, in whole steps of the smallest copy of the glow.
             let end = parts.values.filter { $0.page == page }.map { $0.rect[1] + $0.rect[3] }.max() ?? 0
-            strips.append(Strip(page: page, top: height, rows: min((Int(end) + 4 + 7) / 8 * 8, Int(side))))
+            return min((Int(end) + 4 + 7) / 8 * 8, Int(side))
         }
-        let size = SIMD4(side, Float(height), side, Float(height))
+        var columns = Array(repeating: 0, count: rows.reduce(0, +) > Self.highest ? 2 : 1), tops = Array(repeating: (left: 0, top: 0), count: pages)
+        // The longest first, each into the column that is shorter so far, which keeps them about even.
+        for page in columns.count == 1 ? Array(0..<pages) : (0..<pages).sorted(by: { (rows[$0], $1) > (rows[$1], $0) }) {
+            let column = columns.indices.min { columns[$0] < columns[$1] }!
+            tops[page] = (column * Int(side), columns[column])
+            columns[column] += rows[page]
+        }
+        strips = (0..<pages).map { Strip(page: $0, left: tops[$0].left, top: tops[$0].top, rows: rows[$0]) }
+        (width, height) = (columns.count * Int(side), columns.max()!)
+        let size = SIMD4(Float(width), Float(height), Float(width), Float(height))
         for (name, part) in parts {
-            parts[name] = part.placed(SIMD4(part.rect[0], Float(strips[part.page].top) + part.rect[1], part.rect[2], part.rect[3]) / size)
+            parts[name] = part.placed(SIMD4(Float(strips[part.page].left) + part.rect[0], Float(strips[part.page].top) + part.rect[1], part.rect[2], part.rect[3]) / size)
         }
     }
 
