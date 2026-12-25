@@ -37,6 +37,28 @@ struct MaterialInks {
     float spare;
 };
 
+// Must match `SkyInks` in Sky.swift.
+struct SkyInks {
+    float4 stops[8];    // ink, and its height from 0 at the top of the sky to 1 at the ground
+    float4 light;       // what the street is multiplied by, and how bright lit paper is
+    float4 far;         // the same for things far away
+    float4 haze;        // ink, and how much of it covers the farthest things
+};
+
+#ifndef __METAL_VERSION__
+/// `SkyInks.evening` in Sky.swift, for pictures drawn without the app.
+static const SkyInks eveningSky = {
+    {{0.1373f, 0.2902f, 0.4392f, 0.f},
+     {0.2353f, 0.3922f, 0.5176f, 0.07f},
+     {0.6627f, 0.6980f, 0.6275f, 0.24f},
+     {0.8627f, 0.8039f, 0.6353f, 0.36f},
+     {0.8392f, 0.7804f, 0.6196f, 0.55f},
+     {0.6078f, 0.6471f, 0.6118f, 0.74f},
+     {0.3725f, 0.4784f, 0.5333f, 0.9f},
+     {0.3725f, 0.4784f, 0.5333f, 1.f}},
+    {1, 1, 1, 1}, {1, 1, 1, 0}, {0.8627f, 0.8039f, 0.6353f, 0}};
+#endif
+
 struct LightLevel { float level; float violet; };
 
 constexpr sampler wrapping(address::repeat, filter::linear, mip_filter::linear);
@@ -237,22 +259,29 @@ static inline float cracks(float2 q, float damage) {
     return saturate((0.03 + 0.10 * damage - (second - nearest)) * 22) * saturate((damage + reach - 0.75) * 5);
 }
 
-static inline float3 skyColour(float height) {
-    // height is 0 at the top of the picture and 1 at the ground.
-    const float stops[8] = {0, .07, .24, .36, .55, .74, .90, 1.01};
-    const float3 inks[8] = {
-        float3(.137, .290, .439), float3(.235, .392, .518), float3(.663, .698, .627), float3(.863, .800, .635),
-        float3(.839, .780, .620), float3(.608, .647, .612), float3(.373, .478, .533), float3(.373, .478, .533)};
-    float3 colour = inks[0];
-    for (int i = 1; i < 8; i++) colour = mix(colour, inks[i], saturate((height - stops[i - 1]) / (stops[i] - stops[i - 1])));
+/// `height` is 0 at the top of the picture and 1 at the ground.
+static inline float3 skyColour(float height, constant SkyInks &sky) {
+    float3 colour = sky.stops[0].xyz;
+    for (int i = 1; i < 8; i++) {
+        float low = sky.stops[i - 1].w;
+        colour = mix(colour, sky.stops[i].xyz, saturate((height - low) / max(sky.stops[i].w - low, 0.0001)));
+    }
     return colour;
 }
 
+/// 1 under the open sky and 0 a little way below the ground.
+static inline float outdoors(float y) { return 1 - smoothstep(-0.2, 0.8, y); }
+
+/// What the light of the sky does to something at this place. Her lantern takes some of it away.
+static inline float3 skyTint(float3 light, float y, float lamplight, float amount) {
+    return mix(float3(1, 1, 1), light, amount * outdoors(y) * (1 - 0.6 * cuts(lamplight).y));
+}
+
 /// Sky above the village, and the rock and caves below it. `light` is the small light picture at this point.
-static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u, constant MaterialInks *materials,
+static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u, constant SkyInks &sky, constant MaterialInks *materials,
                               texture2d<uint> map, texture2d_array<float> textures, texture2d<float> noise) {
     float3 slow = noise.sample(wrapping, p / 5.0).xyz;
-    if (p.y < 0) return skyColour(saturate(1 + p.y / u.skyHeight + (slow.x - 0.5) * 0.05));
+    if (p.y < 0) return skyColour(saturate(1 + p.y / u.skyHeight + (slow.x - 0.5) * 0.05), sky);
 
     float2 q = handCut(noise, p);
     float edge = (solidity(map, u.mapSize, q) - 0.5) * rounding;     // positive inside the rock
@@ -303,7 +332,7 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
 
     // Dusk reaches a little way below the ground line.
     float lit = cuts(max(light.x, light.y)).y;
-    colour = mix(colour, mix(float3(.290, .424, .533), float3(.416, .416, .408), under), exp(-1.5 * p.y) * 0.55 * (1 - lit));
+    colour = mix(colour, mix(float3(.290, .424, .533), float3(.416, .416, .408), under) * sky.light.xyz, exp(-1.5 * p.y) * 0.55 * (1 - lit));
     float outline = u.point * (0.55 + 0.55 * swell);
     return mix(colour, lineLit, saturate((outline - abs(edge)) / u.pixel + 0.5) * 0.95);
 }

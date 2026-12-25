@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
             };
             auto level = [](float ratio) { return std::clamp(int(std::floor(std::log2(std::max(ratio, 1.f)) + .35f)), 0, levels - 1); };
             const auto &ground = textures[level(168 / tilePixels)];
-            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float2 pixel(x + .5f, y + .5f); image[size_t(y) * W + x] = mountain(u.origin + pixel * u.pixel, lightAt(pixel), u, inks.data(), map, ground, noise); }
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float2 pixel(x + .5f, y + .5f); image[size_t(y) * W + x] = mountain(u.origin + pixel * u.pixel, lightAt(pixel), u, eveningSky, inks.data(), map, ground, noise); }
             std::fill(clean.begin(), clean.end(), 0.f);
             struct Box { int x0, x1, y0, y1; };
             auto box = [&](const float2 *p) { return Box{std::max(0, int(std::min({p[0].x, p[1].x, p[2].x}))), std::min(W - 1, int(std::max({p[0].x, p[1].x, p[2].x}))), std::max(0, int(std::min({p[0].y, p[1].y, p[2].y}))), std::min(H - 1, int(std::max({p[0].y, p[1].y, p[2].y})))}; };
@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
                         int inside = 0; for (int n = 0; n < 16; n++) { float2 d = float2(x + (n % 4 + .5f) / 4, y + (n / 4 + .5f) / 4) - p[0]; float s = (d.x * h.y - d.y * h.x) / area, t = (e.x * d.y - e.y * d.x) / area; inside += s >= 0 && t >= 0 && s + t <= 1; }
                         if (!inside) continue;
                         float2 pixel(x + .5f, y + .5f); size_t at = size_t(y) * W + x; float a = g.opacity * inside / 16;
-                        image[at] = mix(image[at], figureColour(ink, figureInks.data(), u.origin + pixel * u.pixel, lightAt(pixel), rim), a); clean[at] = mix(clean[at], .75f, a);
+                        image[at] = mix(image[at], figureColour(ink, figureInks.data(), u.origin + pixel * u.pixel, lightAt(pixel), rim, eveningSky), a); clean[at] = mix(clean[at], .75f, a);
                     }
                 }
             };
@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
                         for (int y = b.y0; y <= b.y1; y++) for (int x = b.x0; x <= b.x1; x++) {
                             float2 pixel(x + .5f, y + .5f), d = pixel - p[0]; float s = (d.x * g.y - d.y * g.x) / area, t = (e.x * d.y - e.y * d.x) / area;
                             if (s < 0 || t <= 0 || s + t > 1) continue;
-                            float4 ink = printedPart(c[0] + ce * s + cg * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), time, set.pages[l], set.glows[l], set.flow);
+                            float4 ink = printedPart(c[0] + ce * s + cg * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), eveningSky, time, set.pages[l], set.glows[l], set.flow);
                             float3 &under = image[size_t(y) * W + x]; under = under * (1 - ink.w) + float3(ink.x, ink.y, ink.z);
                         }
                     }

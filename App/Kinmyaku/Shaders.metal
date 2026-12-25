@@ -45,13 +45,14 @@ fragment float4 mountainFragment(float4 position [[position]],
                                  constant PrintUniforms &u [[buffer(0)]],
                                  constant MaterialInks *materials [[buffer(1)]],
                                  constant FrameUniforms &f [[buffer(2)]],
+                                 constant SkyInks &sky [[buffer(4)]],
                                  texture2d<uint> map [[texture(0)]],
                                  texture2d_array<float> textures [[texture(1)]],
                                  texture2d<float> noise [[texture(2)]],
                                  texture2d<float> light [[texture(3)]]) {
     if (!isInPlay(position.xy / f.scale, f)) return float4(f.panel.rgb, 0);
     float2 p = u.origin + position.xy * u.pixel;
-    return float4(mountain(p, lightAt(position.xy, light), u, materials, map, textures, noise), 1);
+    return float4(mountain(p, lightAt(position.xy, light), u, sky, materials, map, textures, noise), 1);
 }
 
 struct PartVertex {
@@ -77,6 +78,7 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
                              constant PartInstance *parts [[buffer(1)]],
                              constant FrameUniforms &f [[buffer(2)]],
                              constant FlowInks *flows [[buffer(3)]],
+                             constant SkyInks &sky [[buffer(4)]],
                              texture2d<float> light [[texture(3)]],
                              texture2d_array<float> pages [[texture(4)]],
                              texture2d_array<float> glows [[texture(5)]],
@@ -84,7 +86,7 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
     float2 across = dfdx(in.corner), down = dfdy(in.corner);
     if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
     return printedPart(in.corner, across, down, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light),
-                       parts[in.instance], flows, u.time, pages, glows, flow);
+                       parts[in.instance], flows, sky, u.time, pages, glows, flow);
 }
 
 struct FigurePoint {
@@ -106,9 +108,10 @@ fragment float4 figureFragment(FigurePoint in [[stage_in]],
                                constant float4 *inks [[buffer(1)]],
                                constant FrameUniforms &f [[buffer(2)]],
                                constant bool &isRim [[buffer(3)]],
+                               constant SkyInks &sky [[buffer(4)]],
                                texture2d<float> light [[texture(3)]]) {
     if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
-    return float4(figureColour(in.ink, inks, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light), isRim), 0.25);
+    return float4(figureColour(in.ink, inks, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light), isRim, sky), 0.25);
 }
 
 fragment float4 waterFragment(float4 position [[position]],
