@@ -7,12 +7,13 @@ from play import _chunk
 from sheet import pick
 from scipy.ndimage import distance_transform_edt as EDT, map_coordinates, gaussian_filter as G
 from PIL import Image
-MAPS = dict(cedar_roots=dict(kinds=dict(s='soil', c='clay', t='stone', h='hard', B='stone'), walls=('wall1', 'wall2'), split=7))
-LAMPS = [('lantern_hung', 0, .82, 5.2, .95), ('stone_lantern', 0, -.80, 2.4, .5), ('mushroom_glow', 0, -.3, 1.5, .26), ('lantern_big', 0, .7, 5, .95)]
+FAR = dict(rose_city=('a8685e', 'f0d0a0'), cedar_roots=('5f8c9c', '8faea8'), fire_and_ice=('234a70', 'a9c4b8'))
+MAPS = dict(rose_city=dict(kinds=dict(s='sand', c='rose', t='zellige', h='rose', B='zellige'), walls=('rosewall', 'tombwall'), split=8), fire_and_ice=dict(kinds=dict(s='snow', c='ice', t='basalt', h='ember', B='basalt'), walls=('icewall', 'basaltwall'), split=8), cedar_roots=dict(kinds=dict(s='soil', c='clay', t='stone', h='hard', B='stone'), walls=('wall1', 'wall2'), split=7))
+LAMPS = [('lantern_hung', 0, .82, 5.2, .95), ('stone_lantern', 0, -.80, 2.4, .5), ('mushroom_glow', 0, -.3, 1.5, .26), ('lantern_big', 0, .7, 5, .95), ('brass_lamp_1', 0, .8, 5, .95), ('brass_lamp_2', 0, .75, 4.6, .9), ('brass_lamp_3', 0, .7, 3.6, .7), ('treasury', 0, -.5, 2.2, .5), ('ice_lantern', 0, -.25, 5.2, .95), ('turf_house', 0, -.4, 3, .5), ('lava_fall', 0, 1.2, 5.4, .95), ('steam_vent', 0, -.8, 2.6, .5)]
 
 class Room(Stage):
     def __init__(self, folder, ground, scene, rows, x0, x1, y0, lamp=None):
-        super().__init__(folder, scene, y0=y0); self.M = json.load(open(ground + '/materials.json')); mp = MAPS[scene]; self.ox, self.lamp = min(x0, x1) - .5, lamp
+        super().__init__(folder, scene, y0=y0); self.M = json.load(open(ground + '/materials.json')); mp = MAPS[scene]; self.scene = scene; self.ox, self.lamp = min(x0, x1) - .5, lamp
         W, H = int((abs(x1 - x0) + 1) * 168) + self.w, self.h; y, x = np.mgrid[0:H, 0:W].astype(f); wx, wy = x / 168 + self.ox, y / 168 + y0; g = np.array([list(r) for r in rows]); r = np.random.default_rng(3); n = lambda s: (lambda a: a / a.std())(G(r.standard_normal((H, W)).astype(f), s))
         cx, cy = np.clip(np.floor(wx).astype(int), 0, g.shape[1] - 1), np.clip(np.floor(wy + 1).astype(int), 0, g.shape[0] - 1); q = 3; so = (g != '.')[cy, cx].astype(f); solid = cv2.resize(G(so[::q, ::q], 168 * .13 / q), (W, H)) + .05 * n(20) > .5; self.sd = ((EDT(solid) - EDT(~solid)) / 168).astype(f)
         tex = {k: np.asarray(Image.open(f'{ground}/{k}.png')).astype(f) / 255 for k in {*mp['kinds'].values(), *mp['walls']}}; tx, ty = np.round(wx * 1024 / 6).astype(int) % 1024, np.round((wy + 60) * 1024 / 6).astype(int) % 1024
@@ -35,7 +36,7 @@ class Room(Stage):
         return L
     def frame(self, back, cam, t):
         x0 = int(round((cam - self.ox) * 168)); c = slice(x0, x0 + self.w); L = np.clip(self.light(x0, t) + self.wob[:, c] * .8, 0, 1); B = [np.clip((L - s) / .012 + .5, 0, 1) for s in (.055, .19, .46)]; im = np.zeros((self.h, self.w, 3), f); hole = np.clip(self.holed[:, c] + .5, 0, 1)
-        far = np.zeros_like(im) + hexc('5f8c9c'); v = np.linspace(0, 1, self.h)[:, None, None]; far = far * (1 - v) + hexc('8fae a8'.replace(' ', '')) * v; self.sub = [p for p in self.list if p['depth'] < 1]; far = self.sprites(far, cam, t, None, self.sub)
+        far = np.zeros_like(im) + hexc(FAR[self.scene][0]); v = np.linspace(0, 1, self.h)[:, None, None]; far = far * (1 - v) + hexc(FAR[self.scene][1]) * v; self.sub = [p for p in self.list if p['depth'] < 1]; far = self.sprites(far, cam, t, None, self.sub)
         for m, T, w in self.mats:
             w = w[:, c]
             if not w.any(): continue

@@ -231,5 +231,177 @@
   ],
   "glow": false,
   "tiles": 6
+ },
+ "redearth": {
+  "inks": [
+   "2a2448",
+   "5c3448",
+   "b4502f",
+   "e08a50"
+  ],
+  "second": [
+   "3a3454",
+   "7a5458",
+   "cf9464",
+   "f0c890"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "opal": {
+  "inks": [
+   "241f40",
+   "4c3448",
+   "8a5440",
+   "c08a5c"
+  ],
+  "second": [
+   "1c4a68",
+   "3c8a94",
+   "8cc8b4",
+   "f0dcc4"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "fossil": {
+  "inks": [
+   "2c3050",
+   "5e586c",
+   "b89c78",
+   "e2c998"
+  ],
+  "second": [
+   "3c4260",
+   "7c7880",
+   "d8c49c",
+   "f4e6c0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "baobab": {
+  "inks": [
+   "28284c",
+   "544058",
+   "9a6a50",
+   "cf9e70"
+  ],
+  "second": [
+   "3a3050",
+   "6e4c50",
+   "b88058",
+   "e8bc84"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "redwall": {
+  "inks": [
+   "1c1c40",
+   "4a2e4a",
+   "b06a48",
+   "ecb884"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "rootwall": {
+  "inks": [
+   "1a1e40",
+   "40344e",
+   "947058",
+   "d8b080"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "causeway": {
+  "inks": [
+   "16263e",
+   "34495c",
+   "707e80",
+   "b4b096"
+  ],
+  "second": [
+   "1c4a68",
+   "3a7c8c",
+   "7cb8b0",
+   "c8dcc0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "limestone": {
+  "inks": [
+   "26405a",
+   "5c7888",
+   "b0b4a0",
+   "e6dcb8"
+  ],
+  "second": [
+   "24587a",
+   "4c90a0",
+   "94c8be",
+   "dcecd0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "mossbank": {
+  "inks": [
+   "14384a",
+   "2e5c58",
+   "648a58",
+   "a8b870"
+  ],
+  "second": [
+   "26405a",
+   "5c7888",
+   "a4a898",
+   "d8d0b0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "mosaic": {
+  "inks": [
+   "2a4058",
+   "64788a",
+   "d0c4a0",
+   "f2e6c4"
+  ],
+  "second": [
+   "143a66",
+   "225f8c",
+   "2e84a0",
+   "58b0b0"
+  ],
+  "glow": false,
+  "tiles": 6
+ },
+ "seawall": {
+  "inks": [
+   "0e2442",
+   "1f4c6e",
+   "5c9298",
+   "cfdcb8"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
+ },
+ "grottowall": {
+  "inks": [
+   "0c2640",
+   "1c5068",
+   "4c9094",
+   "b4d4b8"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6
  }
 }

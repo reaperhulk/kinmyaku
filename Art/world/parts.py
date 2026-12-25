@@ -8,7 +8,8 @@ Every part has one attachment point (its pivot). Motion is described, not drawn:
   drift   moves along x at `speed` tiles a second and starts again after `wrap` tiles
   squash  scales about the pivot between the two values of x and y
   spin    turns steadily, degrees a second
-  flow    draws moving bands from the part's _flow.png (see wave.py)
+  flow    draws moving bands from the part's _flow.png: `bands` across it, sliding sideways at `speed`, with a
+          wobble that travels along it at `run`, uneven by `rough`; `colors` are the gap, the bands and every third band (see play.py)
 Periods are seconds. Each placed copy has its own phase from 0 to 1. `gust` parts also give way to a
 passing gust or to the player. `parent` parts ride on another part.
 """
@@ -27,7 +28,7 @@ cu1:e0a47a cu2:b86a44 cu3:7c4236 ag1:ece4c8 ag2:a9bab8 ag3:5f7a90 au1:f4dd92 au2
 sea1:1d3f68 sea2:44708f sea3:93b0b0 foam:efe2bf foam2:a3bab4 cloud:e8d9b2 cloud2:c3c3a8 moon:f3e6c0 red:b8492f red2:8a3a34 pine:2c5450 pine2:4a7464 bark:6a4a40 bark2:4a3840 shade:7a5a3c
 ice1:e6ecd2 ice2:a4cfcc ice3:5a94aa ice4:2a5c80 basalt1:8d8c84 basalt2:5a6472 basalt3:323f58 glow_lava:f0923e glow_hot:fbdc84 crust:463a4c crust2:2c2c44 steam:d6dcc8
 rose1:f0c6a0 rose2:d08e70 rose3:a45c56 rose4:62405c sand1:f0d8a0 sand2:d4ac70 sand3:a27a54 teal:3c8490 teal2:2c5c84 brass:cf9a48 brass1:f0d080 brass2:8a5c34 glow_glass:f2b45c glow_teal:7cc4b8 glow_rose:e07858 glow_blue:5c8cc0
-glow_gold:f0c050 glow_gold1:fdeeb0 palm:5a7f5c palm2:86a06c palm3:35594e bone:e6dab4 bone2:b9ab8a far1:2c5070 far2:3d6684 far3:4a7890 far4:5d8c9e aurora1:8fd0a8 aurora2:6aa8c0 aurora3:9a7cb8 orange:d87c3c'''.split()))
+glow_gold:f0c050 glow_gold1:fdeeb0 palm:5a7f5c palm2:86a06c palm3:35594e bone:e6dab4 bone2:b9ab8a far1:2c5070 far2:3d6684 far3:4a7890 far4:5d8c9e farice1:3f7690 farice2:5a94a6 farice3:6ba3b0 farice4:86b8bc farrose1:7a4a5e farrose2:9c6468 farrose3:b47c70 farrose4:cc9a80 aurora0:d4e4c4 aurora1:86bea4 aurora2:6a9fb4 aurora3:8a7cac orange:d87c3c'''.split()))
 PARTS, PLACES = {}, {}
 
 def part(name, art, pivot=(0, 0), motion=(), gust=False, period=None, weight=2.6, extra=None, cell=False):

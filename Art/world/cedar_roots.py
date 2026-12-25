@@ -194,10 +194,20 @@ for sides, n in (('ew', 3), ('es', 3), ('e', 2), ('esw', 2), ('nesw', 1)):
 # ---- water
 def rill(name, out, W, Hh, ox, oy):
     import cv2; y, x = np.mgrid[0:Hh, 0:W]; w = 40 * D; g = np.dstack([np.zeros((Hh, W)), (y - PAD) / (Hh - 2 * PAD), ((x - ox) / w + 1) / 2]); cv2.imwrite(f'{out}/{name}_flow.png', (g.clip(0, 1) * 65535).astype('u2')); return dict(flow=f'{name}_flow.png')
-part('waterfall', Art().fill('M-38,-10C-34,60 -40,160 -38,284H38C40,160 34,60 38,-10Z', 'sea2'), motion=[dict(type='flow', bands=7, speed=0, wobble=.55, waves=1.6, run=.8)], extra=rill)
+part('waterfall', Art().fill('M-34,-10C-30,70 -42,150 -36,250C-32,340 -42,430 -40,564H40C44,430 32,340 38,250C42,150 30,70 34,-10Z', 'sea2'), motion=[dict(type='flow', bands=7, speed=0, wobble=.45, waves=2.4, run=1.1, rough=.4)], extra=rill)
 part('waterfall_foam', Art().add(claw(44, 5, 4, 1), -30, -8, 1, False, 150).add(claw(44, 6, 4, -1), 30, -8, 1, False, -150).add(claw(40, 7, 4, 1), 0, -8, 1, False, 180).ell(-34, 0, 30, 15, 'foam', .7).ell(32, 0, 32, 15, 'foam', .7).ell(0, 2, 40, 14, 'foam', 0), motion=[squash(.9, x=(.94, 1.06), y=(.9, 1.12))])
 def pool(): a = Art(); xs = np.linspace(-20, 6 * UNIT + 20, 200); a.poly([(x, 3.5 * math.sin(x / UNIT * 6.283 / 1.5)) for x in xs] + [(xs[-1], 90), (xs[0], 90)], 'sea1'); [a.fill(taper([(x, 14 + 15 * j + 4 * math.sin(x / UNIT * 6.283 / 1.5 + j)) for x in xs], 5 + 3 * np.sin(xs / UNIT * 6.283 / 3 + j * 2)), 'sea2' if j % 2 else 'sea3', .5) for j in range(4)]; return a
 part('pool', pool(), period=6 * UNIT, motion=[drift(.09, 6), bob(0, .012, 3.1)])
+
+def bent_strip(seed, w, L, cols):
+    """A frozen or cloth-like fall: long folds side by side, from 0,0 down."""
+    r = random.Random(seed); a = Art(); n = 5
+    for i in sorted(range(n), key=lambda i: r.random()): x = (i - (n - 1) / 2) * w * .42; l = L * r.uniform(.72, 1); q = w * r.uniform(.42, .6); a.fill(f'M{x-q*.4},-10C{x-q*.7},{l*.4} {x-q*.5},{l*.8} {x-q*.1},{l}C{x+q*.4},{l*.9} {x+q*.7},{l*.4} {x+q*.4},-10Z', cols[1]).fill(f'M{x-q*.32},-8C{x-q*.55},{l*.4} {x-q*.38},{l*.75} {x-q*.1},{l*.93}C{x-q*.2},{l*.6} {x-q*.2},{l*.3} {x-q*.08},-8Z', cols[0], 0).fill(f'M{x+q*.2},-8C{x+q*.35},{l*.4} {x+q*.2},{l*.8} {x},{l*.96}C{x+q*.36},{l*.86} {x+q*.6},{l*.4} {x+q*.38},-8Z', cols[2], 0)
+    return a
+
+def drop_base(a, n=2):
+    """The same drawing without its first n shapes."""
+    b = Art(); b.items = a.items[n:]; return b
 
 # ---- shapes behind the walls, for depth
 def far(seed, col, line, gap):
