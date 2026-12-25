@@ -18,7 +18,7 @@ miner.draw(into: &minerMesh)
 - **Colours.** `ink` is an `Ink` raw value, and `Ink.hex` gives its sRGB colour. Values from 64 up give off light, so draw them at full strength in the dark.
 - **Light.** Put the lantern's light at `miner.lamp` with strength `miner.lampBrightness`.
 - **Also read** `miner.fade` (opacity after being hurt), `miner.pickTip` (where chips fly from) and `footfalls` (dust and footsteps).
-- **Order.** Draw Elara and Finn first, then the miner, so that her arm goes round them.
+- **Order.** Draw Elara first, then the miner. Pass Finn to the miner's `draw(into:with:)` instead of drawing him: he stands in front of her with her arm round him, so that his face shows.
 - **Tools and water.** `update` also takes `water` (the row of the surface when her mouth is under it, from `World.waterLine`), `hasBell` for the helmet, and `mirrorHeat`. The grapple line, its hook and her bubbles are part of her mesh, so it can reach 7 tiles from her.
 - **Sitting.** Set `miner.sits` or `companion.sits` for a scene. `position` is then the middle of the seat. Their feet are bare and hang about 0.25 tiles below it and 0.25 tiles in front, and they can still wave and cheer. The pickaxe is put aside.
 - Call `miner.cheer()` for buying a tool or mending the village.
@@ -29,11 +29,30 @@ Make `Elara(sleepingAt:)` for each hidden Elara near the screen, at the middle o
 
 ### Finn
 
-Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. His bear is part of his mesh.
+Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. If she walks on, the hug waits until she stops and he has caught up. His bear is part of his mesh.
 
 ### The companion
 
 For the scene after the ending. The companion carries Finn on their shoulders, holding his feet. Make `Companion(facing:)` and pass the position to stand at on every frame, with `friend:` set to the miner's position. Move that position to make them walk: the steps follow it, so the feet never slide. A calm pace is up to about 1.5 tiles a second. Both of them wave on `wave()`. This Finn is part of the companion's mesh, so do not draw another. They stand about 1.35 tiles tall together. The `family` scene in PuppetPreview shows it all.
+
+### The villagers
+
+One comes back for each repair, works beside the building, strolls, waves when the miner stops near, and says thank you when the building is mended. Keep one `VillagerCast`:
+
+```swift
+villagers.update(dt, game, position: drawnPosition, reach: reach)
+let figures = villagers.figures        // draw after the buildings, before Elara and the miner
+```
+
+- **Words.** `repair.lines` in `VillagerLines.swift` holds a note for the door while the building is broken, the first thank you, some chat with hints, and a line for the ending. `repair.villager` is their name. `villagers.neighbour(of:)` finds whom to talk to, `speak(_:for:)` moves their mouth, and the bubble goes at `speechPoint`.
+- **Digging.** They move aside when the ground beneath them is dug away, and go indoors if there is none left nearby.
+- **Colours.** The villagers added nine `Ink` cases, from indigo to umber2, after pine2.
+- **Change them** in `VillagerLook.swift` (who they are), `VillagerWork.swift` (how they work) and `VillagerTools.swift` (what they work with).
+
+```sh
+swift run -c release VillagerPreview OUT 60 street visit forge
+python3 Tools/villagers.py film OUT film.mp4 visit forge
+```
 
 ## Check
 

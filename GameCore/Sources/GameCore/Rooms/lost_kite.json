@@ -1,0 +1,35 @@
+{
+  "name": "lost_kite",
+  "kind": "puzzle",
+  "layer": 0,
+  "needs": [
+    "springBoots"
+  ],
+  "rows": [
+    "###########",
+    "#g.......g#",
+    "#1......e*#",
+    "#####.#####",
+    "#.........#",
+    "#.........#",
+    "d.........d",
+    "d.........d",
+    "###########"
+  ],
+  "scenery": [
+    {"set": "CedarRoots", "part": "lost_kite", "x": 6.6, "y": 1.3, "scale": 0.8},
+    {"set": "CedarRoots", "part": "root_3", "x": 2.6, "y": 1.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "lantern_lost", "x": 3.0, "y": 3.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "fern_2", "x": 7.2, "y": 3.02, "scale": 0.6},
+    {"set": "CedarRoots", "part": "moss_hanging", "x": 3.4, "y": 4.0},
+    {"set": "CedarRoots", "part": "moss_hanging", "x": 7.4, "y": 4.0},
+    {"set": "CedarRoots", "part": "root_hair_2", "x": 1.8, "y": 4.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 8.6, "y": 4.0, "scale": 0.9},
+    {"set": "CedarRoots", "part": "mushroom_1", "x": 2.4, "y": 8.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "fern_1", "x": 8.0, "y": 8.02, "scale": 0.8},
+    {"set": "CedarRoots", "part": "moss_1", "x": 5.0, "y": 8.03, "scale": 0.8},
+    {"set": "CedarRoots", "part": "crate", "x": 3.8, "y": 8.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "firefly", "x": 5.5, "y": 5.4},
+    {"set": "CedarRoots", "part": "firefly", "x": 4.4, "y": 2.2}
+  ]
+}

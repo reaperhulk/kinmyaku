@@ -95,8 +95,13 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
         let hidden = Set(world.hidden.map(\.cell))
         #expect(dressing.rooms.count == Layer.allCases.count * 2)
+        for layer in Layer.allCases {
+            // Hand-made rooms take some of the caves, and bring things of their own.
+            let grown = dressing.rooms.filter { $0.layer == layer }.reduce(0) { $0 + $1.decor.count }
+            let made = world.rooms.compactMap { Room.named($0.name) }.filter { $0.home == layer }.reduce(0) { $0 + $1.scenery.count }
+            #expect(grown > 10 && grown + made > 60, "\(layer) has only \(grown) and \(made)")
+        }
         for room in dressing.rooms {
-            #expect(room.decor.count > 15, "\(room.style.set) has only \(room.decor.count)")
             for decor in room.decor {
                 #expect(Dressing.isStanding(decor, in: world))
                 #expect(Layer.at(depth: decor.open.y) == room.layer)
@@ -130,6 +135,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         func parts() -> Int { scenery.picture(game, hall, time: 3, blend: 1).batches.filter { $0.set == .theSeam }.map(\.range.count).reduce(0, +) }
         let broken = parts()
         #expect(scenery.sets(near: 20, isEndingNear: true).contains(.theSeam) && !scenery.sets(near: 20).contains(.theSeam))
+        #expect(scenery.sets(near: 0, isEndingNear: true).isSuperset(of: scenery.sets(near: Finale.camera(0).middle.y)))
         scenery.startFinale()
         #expect(parts() == broken)
         var sparkles = 0, last = Finale.camera(0).across

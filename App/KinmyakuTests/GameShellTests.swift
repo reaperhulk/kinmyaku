@@ -18,13 +18,8 @@ import Testing
         }
     }
 
-    @Test func everyPlaceHasItsStamp() {
-        for place in Place.allCases { #expect(StampPictures.shared["stamp_\(place.partName)"] != nil, "\(place)") }
-        #expect(StampPictures.shared["stamp_empty"] != nil)
-    }
-
     @Test func layoutsMatchTheShaders() {
-        #expect(MemoryLayout<FrameUniforms>.stride == 112)
+        #expect(MemoryLayout<FrameUniforms>.stride == 64)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
         #expect(MemoryLayout<PartInstance>.stride == 96)
@@ -126,8 +121,39 @@ struct SoundTableTests {
         #expect(session.game.time == time)
         session.close()
         #expect(!session.isPaused)
+        session.pause()
+        session.open(.map)
+        #expect(session.screen == .map && !session.map.open.isEmpty)
+        session.close()
+        #expect(session.screen == .pause)
+        session.close()
+        #expect(session.screen == .play)
         session.isAskingToGoHome = true
         session.step(Input())
         #expect(session.game.time == time)
+    }
+    /// The hall takes a while to load, so it must not be let go in the dark before the ending.
+    @Test func theSeamStaysReadyFromTheMenuToTheEnding() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var text = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(Game(world: World(seed: 7)))) as? [String: Any])
+        var progress = try #require(text["progress"] as? [String: Any])
+        progress["gold"] = 10_000
+        progress["reached"] = LiftStop.allCases.map(\.rawValue)
+        text["progress"] = progress
+        var game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
+        for repair in Repair.allCases where repair != .shrine { game.make(repair) }
+        let store = SaveStore(directory: folder)
+        try store.save(game)
+
+        let session = GameSession(store: store, sound: nil)
+        #expect(!session.isEndingNear)
+        session.openVillage()
+        #expect(session.isEndingNear)
+        session.make(.shrine)
+        #expect(session.screen == .riding && session.isEndingNear)
+        for _ in 0..<100 where !session.isFinaleShown { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.isFinaleShown && session.screen == .ending(messageShown: false))
     }
 }

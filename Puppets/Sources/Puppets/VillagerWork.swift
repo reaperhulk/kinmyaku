@@ -50,27 +50,27 @@ extension Repair {
     /// Where the tools lie when nobody holds them.
     var laidDown: (tool: Placement, second: Placement?) {
         switch self {
-        case .lanterns: (Placement(52, -140, -86), nil)
+        case .lanterns: (Placement(56, -150, -84), nil)
         case .workshop: (Placement(66, -186, 0), nil)
         case .lift: (Placement(78, -222, 0), nil)
         case .teahouse: (Placement(84, -168, 0), nil)
         case .bathhouse: (Placement(56, -205, 72), nil)
         case .forge: (Placement(66, -166, -8), Placement(66, -160, 0))
         case .stampOffice: (Placement(76, -196, 0), nil)
-        case .assayOffice: (Placement(76, -276, 0), nil)
+        case .assayOffice: (Placement(72, -274, 0), nil)
         case .storehouse: (Placement(88, -166, 0), nil)
         case .carpenter: (Placement(62, -184, 4), nil)
         case .toolmaker: (Placement(76, -186, 0), nil)
-        case .herbGarden: (Placement(66, -148, 0), nil)
+        case .herbGarden: (Placement(62, -158, 0), nil)
         case .observatory: (Placement(74, -178, -4), nil)
         case .glassworks: (Placement(50, -200, 24), nil)
         case .pottery: (Placement(74, -186, 0), nil)
         case .windmill: (Placement(54, -190, 52), nil)
         case .fishMarket: (Placement(80, -186, 0), nil)
-        case .boathouse: (Placement(70, -206, 60), nil)
+        case .boathouse: (Placement(56, -196, 86), nil)
         case .pagoda: (Placement(62, -190, 0), nil)
-        case .festivalHall: (Placement(60, -204, 80), Placement(68, -204, 84))
-        case .shrine: (Placement(46, -232, 68), nil)
+        case .festivalHall: (Placement(66, -240, -14), Placement(72, -244, -14))
+        case .shrine: (Placement(46, -254, 68), nil)
         }
     }
 
@@ -106,7 +106,7 @@ extension Repair {
             task.lean = 0.08 + 0.03 * s
         case .forge:
             let blow = blowing(t, 1.5)
-            task.tool = Placement(lerp(62, 40, blow.height), lerp(-190, -286, blow.height), lerp(10, -76, blow.height))
+            task.tool = Placement(lerp(62, 40, blow.height), lerp(-190, -258, blow.height), lerp(10, -48, blow.height))
             task.second = Placement(66, -172, 12)
             hands.far = .second(.zero)
             task.lean = lerp(0.16, 0.02, blow.height); task.since = blow.since
@@ -131,8 +131,8 @@ extension Repair {
         case .carpenter:
             let s = swing(t, 1.3)
             task.tool = Placement(64 + 15 * s, -200 + 5 * s, 18)
-            hands.far = .at(Point(92, -183), .flat)
-            task.lean = 0.16 + 0.05 * s; task.nod = 0.08
+            hands.far = .at(Point(76, -188), .flat)
+            task.lean = 0.25 + 0.04 * s; task.nod = 0.08
         case .toolmaker:
             let s = swing(t, 1.5)
             task.tool = Placement(74 + 14 * s, -190, 0)
@@ -170,7 +170,6 @@ extension Repair {
         case .boathouse:
             let s = swing(t, 2.1)
             task.tool = Placement(70 + 13 * s, -226 - 7 * s, 58 - 12 * s)
-            hands.far = .at(Point(90, -178), .flat)
             task.lean = 0.12 + 0.04 * s; task.nod = 0.08
         case .pagoda:
             let blow = blowing(t, 3.8)

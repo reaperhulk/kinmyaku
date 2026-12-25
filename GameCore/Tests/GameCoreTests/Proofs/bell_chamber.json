@@ -1,0 +1,18 @@
+[
+  {
+    "door" : 5,
+    "goal" : {
+      "x" : 7,
+      "y" : 5
+    },
+    "moves" : "E3B45E3BE4BN5E44E4B"
+  },
+  {
+    "door" : 5,
+    "goal" : {
+      "x" : 10,
+      "y" : 5
+    },
+    "moves" : "E3BE4GN>D"
+  }
+]

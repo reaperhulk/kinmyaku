@@ -3,8 +3,11 @@ import GameCore
 
 extension Miner {
     /// Replaces the mesh with the current pose, in the same tile coordinates as the game.
-    public func draw(into mesh: inout Mesh) {
+    /// Finn stands in front of her with her near arm round him, under his chin, so that his face shows when she holds him.
+    /// His bear stays behind them both.
+    public func draw(into mesh: inout Mesh, with finn: Finn? = nil) {
         mesh.clear()
+        finn?.drawBear(&mesh)
         drawSmear(&mesh)
         // She puts the pickaxe aside to sit down.
         if pickOut < 0.5, weights.sit < 0.5 {
@@ -29,10 +32,12 @@ extension Miner {
         drawCrown(&mesh)
         drawHelmet(&mesh)
         drawRider(&mesh)
+        finn?.draw(.body, &mesh)
         if gripping { drawArm(&mesh, joints.farArm, farHand, holds: farHold, 1, sleeve: .coat2, skin: .skin2) }
         if pickOut >= 0.5 { drawPickaxe(&mesh, at: place(joints.nearArm.end), angle: joints.pickAngle) }
         drawStamp(&mesh)
         if !raised { drawArm(&mesh, joints.nearArm, nearHand, holds: pickWay, fitted, sleeve: .coat, skin: .skin) }
+        finn?.draw(.head, &mesh)
         drawBubbles(&mesh)
     }
 

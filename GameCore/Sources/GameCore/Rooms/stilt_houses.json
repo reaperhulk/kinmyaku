@@ -1,0 +1,37 @@
+{
+  "name": "stilt_houses",
+  "kind": "landmark",
+  "layer": 4,
+  "needs": [],
+  "stamp": "chile",
+  "rows": [
+    "???ttttttttt???",
+    "??t.........tt?",
+    "?t............t",
+    "d.............d",
+    "d.............d",
+    "tt..........ttt",
+    "?t~~~~~~~~~~t??",
+    "?t~~~~~~~ttttt?",
+    "?tttt~~~tt.*.t?",
+    "????t~~~~~tttt?",
+    "????tttttttttt?"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "stilt_house_1", "x": 3.6, "y": 7.6, "scale": 0.95},
+    {"set": "EdgeOfTheSea", "part": "stilt_house_2", "x": 6.2, "y": 7.6, "scale": 0.95},
+    {"set": "EdgeOfTheSea", "part": "stilt_house_3", "x": 8.8, "y": 7.2, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "guanaco", "x": 12.6, "y": 5.0, "scale": 0.75, "flip": true, "tag": "t3"},
+    {"set": "EdgeOfTheSea", "part": "guanaco_head", "x": 12.359, "y": 4.25, "scale": 0.75, "flip": true, "parent": "t3"},
+    {"set": "EdgeOfTheSea", "part": "copihue_vine", "x": 4.0, "y": 1.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "copihue_vine", "x": 9.6, "y": 1.1, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 6.4, "y": 1.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 11.4, "y": 8.0, "scale": 0.5},
+    {"set": "EdgeOfTheSea", "part": "crab", "x": 7.0, "y": 10.0, "scale": 0.7, "tag": "t8"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 7.125, "y": 9.9, "scale": 0.7, "parent": "t8"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 6.875, "y": 9.9, "scale": 0.7, "flip": true, "parent": "t8"},
+    {"set": "EdgeOfTheSea", "part": "kelp_1", "x": 5.6, "y": 10.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "fish_1", "x": 6.6, "y": 8.8, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "shells", "x": 12.3, "y": 9.0, "scale": 0.5}
+  ]
+}

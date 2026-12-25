@@ -50,11 +50,11 @@ extension CreaturePuppet {
 
     /// Waddles, honks, flops on its belly and tobogganed away it goes.
     func drawPenguin(_ mesh: inout Mesh, _ ground: Frame) {
-        let slide = act > 0.02 ? ramp(0.05, 0.32, mood == .act ? moodTime : 1) * act : 0
+        let slide = clamp(lying.value, 0, 1.05)
         let rock = 0.12 * walk * sin(stride * 2 * .pi)
         let honk = notice * max(0, sin(moodTime * 16))
         // It turns about its feet, then lies along the ice with its belly down.
-        let body = ground.part(-46 * slide, -52 * slide + 4 * abs(rock) * -20, turn: rock + 1.42 * slide - 0.12 * notice + 0.5 * settle * exp(-moodTime * 4) + 0.03 * slide * sin(time * 13),
+        let body = ground.part(-46 * slide, -52 * slide + 4 * abs(rock) * -20, turn: rock + 1.42 * slide - 0.12 * notice + 0.03 * slide * sin(time * 13),
                                high: 1 - 0.03 * bounce.value)
 
         // Feet: walking, or trailing behind.
@@ -67,7 +67,7 @@ extension CreaturePuppet {
                 mesh.blob([Point(-9, -2), Point(9, -2), Point(12, 24), Point(-11, 24)], .apricot, in: body.part(x, -4, turn: kick))
             }
         }
-        let far = body.part(30, -160, turn: -0.35 - 0.9 * notice - 0.4 * slide - 0.20 * sin(time * 1.6) - honk * 0.7)
+        let far = body.part(30, -160, turn: -0.35 - 0.9 * notice + 0.9 * slide - 0.20 * sin(time * 1.6) - honk * 0.7)
         flipper(&mesh, far, .dark)
         mesh.blob([Point(-28, -8), Point(-54, -22), Point(-36, -34)], .dark, line: 0.9, in: body)
         let fat = 2 * breath
@@ -77,9 +77,10 @@ extension CreaturePuppet {
         mesh.blob([Point(10, -170), Point(26, -186), Point(39, -176), Point(42, -148), Point(24, -150)], .gold, line: 0, in: body)
         mesh.stroke(rounded(shape).map { body($0) }, .key, 1, closed: true)
 
-        let head = body.part(8, -196, turn: 0.18 * look.y - 0.35 * notice * (0.5 + 0.5 * honk) - 0.85 * slide)
-        mesh.oval(-6, -8, 40, 35, .dark, line: 0, in: head, detail: 20)
-        mesh.stroke(ellipse(Point(-6, -8), 40, 35, detail: 26).enumerated().filter { !(3...9).contains($0.offset) }.map { head($0.element) }.rotated(by: 7), .key, 1)
+        let head = body.part(8, -196, turn: 0.18 * look.y - 0.35 * notice * (0.5 + 0.5 * honk) - 1.25 * slide)
+        mesh.oval(-6, -8, 40, 35, .dark, in: head, detail: 24)
+        // Black over the seam, so that the neck runs into the head.
+        mesh.oval(-16, 20, 27, 22, .dark, line: 0, in: head)
         mesh.blob([Point(2, -16), Point(16, -24), Point(28, -12), Point(24, 6), Point(6, 10)], .white, line: 0, in: head)
         mesh.oval(-12, 6, 11, 14, .gold, line: 0, in: head, detail: 12)
         mesh.eye(14, -8, 8.5, open: slide > 0.5 ? 0 : eyes, look: look, in: head)
@@ -107,40 +108,37 @@ extension CreaturePuppet {
 
     /// Trots after the light, sits with its tail round its feet, and dives nose first into the snow.
     func drawFox(_ mesh: inout Mesh, _ ground: Frame) {
-        let leap = act * (isGrounded ? 0 : 1), buried = mood == .act && isGrounded && moodTime > 0.3 ? 1.0 : settle * (moodTime < 0.25 ? 1 : 0)
+        let leap = max(act, 0.2) * (isGrounded ? 0 : 1) * (mood == .act ? 1 : 0.4)
         let shake = settle * ramp(0.25, 0.4, moodTime) * (1 - ramp(0.75, 1, moodTime))
         let sit = clamp(stand.value, 0, 1.05) * (1 - walk) * (1 - act) * (1 - settle)
         let dive = leap * clamp(rise * 0.16, -0.6, 0.95) + 0.80 * buried
         let gallop = clamp(pace - 2, 0, 1)
-        let body = ground.part(-26 * sit, -18 * leap - 7 * trot * (0.4 + gallop) + 8 * bounce.value - 20 * buried, turn: dive - 0.62 * sit + 0.10 * gallop * sin(stride * 2 * .pi))
+        let body = ground.part(30 * sit, -18 * leap - 7 * trot * (0.4 + gallop) + 8 * bounce.value - 20 * buried, turn: dive - 0.62 * sit + 0.10 * gallop * sin(stride * 2 * .pi))
         func local(_ p: Point) -> Point { let a = body(p) - ground.origin; return Point(a.x / ground.across.x, a.y) }
 
         // The tail is as long as the fox.
         let wave = 9 * sin(time * 1.8), curl = sit
         func tail() {
-            let line = [
-                Point(-72, -96), lerp(Point(-112, -104 - 22 * trail.value), Point(-104, -52), curl),
-                lerp(Point(-156, -92 + wave - 50 * trail.value + 34 * buried), Point(-92, -10), curl),
-                lerp(Point(-200, -100 + wave * 1.7 - 80 * trail.value - 40 * buried), Point(-38, 2 + wave * 0.2), curl),
-            ]
-            let brush = Tube(line.enumerated().map { i, p in curl > 0.5 && i > 0 ? lerp(p, unsit(p), curl) : p }, [22, 46, 58, 26], in: body)
+            let flow = clamp(trail.value, -0.7, 0.7)
+            // Out behind, or along the ground and round its feet.
+            let free = [Point(-66, -98), Point(-112, -108 - 14 * flow), Point(-158, -96 + wave - 34 * flow), Point(-204, -102 + wave * 1.7 - 56 * flow)].map(local)
+            let resting = [Point(-52, -34), Point(-82, -24), Point(-44, -13), Point(26, -11 + wave * 0.3)]
+            let brush = Tube((0..<4).map { lerp(free[$0], resting[$0], curl) }, [26, 52, 66, 24], in: ground)
             mesh.tube(brush, .white, line: 0)
             mesh.patch(brush, 0, 0.9, across: 0.66, 1, .steel)
             mesh.outline(brush)
         }
-        // Undoes the slope of a sitting body, so that the tail lies along the ground.
-        func unsit(_ p: Point) -> Point { turned(p + Point(0, 0), 0.62) + Point(8, 0) }
-        tail()
+        if curl < 0.5 { tail() }
 
         func legs(_ far: Bool) {
             for (hip, offset, front) in [(Point(-50, -78), far ? 0.5 : 0, false), (Point(46, -76), far ? 0.05 + 0.3 * gallop : 0.55 + 0.1 * gallop, true)] {
                 let start = local(hip), step = foot(offset, lift: 26 + 12 * gallop), x = far ? 13.0 : 0
                 var toe = Point(front ? 52 + x : -54 + x, -7) + step
-                toe = lerp(toe, front ? Point(44 + x, -7) : Point(-24 + x, -7), sit)
+                toe = lerp(toe, front ? Point(33 + x, -7) : Point(-14 + x, -7), sit)
                 // Front feet reach for the snow, and hind feet trail.
                 toe = lerp(toe, start + turned(front ? Point(40, 44) : Point(-34, 50), dive * 0.4), leap)
                 if buried > 0.5, !front { toe = start + turned(Point(-30 + 12 * sin(time * 22 + offset * 6), 46), 0.3) }
-                leg(&mesh, from: start, to: toe, 40 + (front ? 10 * sit : 0), 40 + (front ? 8 * sit : 0), knee: front ? 1 : -1, widths: [40, 23, 17], far ? .steel : .white, in: ground)
+                leg(&mesh, from: start, to: toe, 40 + (front ? 14 * sit : 0), 40 + (front ? 12 * sit : 0), knee: front ? 1 : -1, widths: [40, 23, 17], far ? .steel : .white, in: ground)
                 mesh.oval(toe.x + 6, toe.y + 1, 13, 8, far ? .steel : .white, line: 0.9, in: ground, detail: 12)
             }
         }
@@ -150,6 +148,7 @@ extension CreaturePuppet {
         mesh.patch(trunk, 0.04, 0.86, across: 0.70, 1, .steel)
         mesh.outline(trunk)
         legs(false)
+        if curl >= 0.5 { tail() }
         // Fur on its chest.
         mesh.plate([Point(42, -118), Point(70, -110), Point(74, -92), Point(64, -88), Point(66, -76), Point(54, -78), Point(50, -66), Point(40, -80)], .white, line: 0, in: body)
         mesh.line([Point(74, -98), Point(70, -86), Point(66, -88)], .steel, 1, in: body)
@@ -171,7 +170,8 @@ extension CreaturePuppet {
         if shake > 0.1 {
             for i in 0..<8 {
                 let a = Double(i) * 0.8 + 3.3, t = clamp((moodTime - 0.25) / 0.7), far = 40 + 90 * t
-                mesh.oval(far * cos(a), -10 + far * 0.7 * sin(a) + 70 * t * t, 7 * (1 - t) + 1, 7 * (1 - t) + 1, .white, line: 0.6, in: head, detail: 8)
+                let size = 7 * (1 - t)
+                if size > 2 { mesh.oval(far * cos(a), -10 + far * 0.7 * sin(a) + 70 * t * t, size, size, .white, line: 0.6, in: head, detail: 8) }
             }
         }
     }
@@ -184,9 +184,4 @@ extension CreaturePuppet {
             mesh.oval(at.x + 8 + far * cos(a), -20 + far * sin(a) + 90 * t * t, 10 * (1 - t) + 1, 10 * (1 - t) + 1, .white, line: 0.7, in: ground, detail: 8)
         }
     }
-}
-
-private extension Array {
-    /// The same ring, starting somewhere else.
-    func rotated(by n: Int) -> [Element] { Array(self[(n % count)...] + self[..<(n % count)]) }
 }

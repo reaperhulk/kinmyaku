@@ -20,10 +20,10 @@ extension CreaturePuppet {
 
         // Six beads and a sting, held in a curl over its back. Striking throws the curl forward.
         let shiver = notice * 0.05 * sin(time * 52)
-        var at = Point(-62, -8), angle = lerp(-2.72, -2.25, threat) + 0.06 * sin(time * 1.3)
+        var at = Point(-62, -8), angle = lerp(-2.72, -2.25, threat) + 0.85 * strike + 0.06 * sin(time * 1.3)
         var beads: [(Point, Double)] = []
         for i in 0..<6 {
-            let bend = lerp(0.50 + 0.03 * sin(time * 1.3 + Double(i)), 0.40, threat) + shiver - 0.10 * strike * (i < 3 ? -1.6 : 1.4)
+            let bend = lerp(0.50 + 0.03 * sin(time * 1.3 + Double(i)), 0.40, threat) + shiver - 0.13 * strike
             at += Point(cos(angle), sin(angle)) * (i == 5 ? 25 : 27)
             beads.append((at, angle))
             angle += bend
@@ -47,10 +47,10 @@ extension CreaturePuppet {
         }
         mesh.outline(trunk)
         for x in [48.0, 64] {
-            mesh.oval(x, -23, 8.5, 8.5, .white, line: 0.7, in: body, detail: 12)
-            mesh.oval(x + 2 + 2 * look.x, -22 + 2 * look.y, 4.2, 5 * max(eyes, 0.15), .dark, line: 0, in: body, detail: 10)
+            mesh.oval(x, -29, 9, 9, .white, line: 0.7, in: body, detail: 12)
+            mesh.oval(x + 2 + 2 * look.x, -28 + 2 * look.y, 4.2, 5 * max(eyes, 0.15), .dark, line: 0, in: body, detail: 10)
         }
-        if threat > 0.4 { mesh.line([Point(40, -37), Point(56, -31)], .key, 1.4, in: body); mesh.line([Point(76, -36), Point(61, -31)], .key, 1.4, in: body) }
+        if threat > 0.4 { mesh.line([Point(40, -44), Point(56, -37)], .key, 1.4, in: body); mesh.line([Point(76, -43), Point(61, -37)], .key, 1.4, in: body) }
         legs(false)
         arm(&mesh, body, far: false, threat, strike)
     }
@@ -71,14 +71,14 @@ extension CreaturePuppet {
         // The ball turns exactly as far as it has travelled.
         let ball = Frame(origin: ground(52, -r + 2 * tuck))
         let angle = roll * Puppet.unitsPerTile / r
-        mesh.round((0..<22).map { i in let a = 2 * .pi * Double(i) / 22; return ball(turned(Point(r + 1.8 * sin(a * 5), 0), a + angle)) }, .bear, line: 0)
+        mesh.round((0..<36).map { i in let a = 2 * .pi * Double(i) / 36; return ball(turned(Point(r + 1.3 * sin(a * 5), 0), a + angle)) }, .bear, line: 0)
         mesh.round(ellipse(Point(8 * turn, -10), r * 0.72, r * 0.66).map { ball($0) }, .boot, line: 0)
         for (a, d, l) in [(0.3, 24.0, 20.0), (1.7, 28, 15), (2.9, 20, 22), (4.0, 30, 14), (5.2, 25, 18)] {
             let p = turned(Point(d, 0), a + angle), q = turned(Point(l, 5), a + 1.4 + angle)
             mesh.stroke([p - q * 0.5, p + Point(q.y, -q.x) * 0.16, p + q * 0.5].map { ball($0) }, .bear2, 1.4)
         }
         mesh.round((0..<5).map { i in ball(turned(Point(30, 0), angle + 0.9) + turned(Point(7, 0), Double(i) * 1.257)) }, .straw, line: 0)
-        mesh.stroke((0..<22).map { i in let a = 2 * .pi * Double(i) / 22; return ball(turned(Point(r + 1.8 * sin(a * 5), 0), a + angle)) }, .key, 1, closed: true)
+        mesh.stroke((0..<36).map { i in let a = 2 * .pi * Double(i) / 36; return ball(turned(Point(r + 1.3 * sin(a * 5), 0), a + angle)) }, .key, 1, closed: true)
 
         let push = walk * 3 * sin(stride * 4 * .pi)
         let body = ground.part(-46 + 6 * tuck, -30 + 15 * tuck + push + 5 * bounce.value, turn: lerp(-0.34, 0.05, tuck) + 0.03 * sin(time * 1.4), high: 1 + 0.015 * breath)

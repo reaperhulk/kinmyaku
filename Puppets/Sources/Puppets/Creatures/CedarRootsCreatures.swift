@@ -84,7 +84,7 @@ extension CreaturePuppet {
         let swing = (1 - fly) * 0.06 * sin(time * 1.1) + 0.18 * notice * sin(time * 24)
         // It hangs from its feet, so the whole body turns over about them.
         let upright = 1 - fly
-        let hang = claws.part(0, 72 * fly - 8 * flap, turn: swing + .pi * upright + 0.5 * fly * clamp(pace * 0.12, -0.5, 0.5))
+        let hang = claws.part(0, 72 * fly - 8 * flap, turn: swing + .pi * upright + 0.5 * fly * clamp(drift * 0.22, -0.5, 0.5))
         let body = hang.part(0, -74 * upright, high: 1 + 0.02 * breath)
 
         let awake = max(notice, fly)
@@ -112,10 +112,10 @@ extension CreaturePuppet {
             mesh.blob([Point(2, -30), Point(-26, -24), Point(-28, 6), Point(-16, 44), Point(-4, 34), Point(5, 0)], .streak, line: 0.8, in: body)
         }
         for x in [-8.0, 8] {
-            mesh.line([Point(x, 32), Point(x, 46 + 28 * upright)], .key, 1.6, in: body)
+            mesh.tube(Tube([Point(x, 30), Point(x * 0.8, 46 + 26 * upright)], [11, 7], in: body), .hair, line: 0.7)
             mesh.line([Point(x - 5, 46 + 28 * upright), Point(x, 42 + 28 * upright), Point(x + 5, 46 + 28 * upright)], .key, 1.4, in: body)
         }
-        let head = body.part(0, -48, turn: 0.16 * look.x * awake + 0.08 * sin(time * 0.8))
+        let head = body.part(0, -48, turn: 0.16 * look.x * turn * awake + 0.08 * sin(time * 0.8))
         for side in [-1.0, 1] {
             let twitch = 0.12 * sin(time * 1.7 + side) + 0.35 * notice * sin(time * 30)
             let ear = head.part(side * 15, -14, turn: side * (0.42 + twitch * 0.4))
@@ -125,7 +125,7 @@ extension CreaturePuppet {
         mesh.blob([Point(0, -26), Point(22, -18), Point(27, 2), Point(15, 20), Point(0, 24), Point(-15, 20), Point(-27, 2), Point(-22, -18)], .streak, in: head)
         for side in [-1.0, 1] {
             if awake > 0.4 { mesh.oval(side * 11, -2, 8.5, 9.5 * eyes, .cream, line: 0, in: head, detail: 12) }
-            mesh.eye(side * 11, -1, 7, open: awake > 0.4 ? eyes : 0, look: look, in: head)
+            mesh.eye(side * 11 + 2 * look.x * turn * awake, -1, 7, open: awake > 0.4 ? eyes : 0, look: look, in: head)
         }
         mesh.plate([Point(-4, 8), Point(4, 8), Point(0, 13)], .nose, line: 0, in: head)
         for x in [-4.0, 4] where fly > 0.4 { mesh.plate([Point(x - 2, 16), Point(x + 2, 16), Point(x, 21)], .white, line: 0, in: head) }
@@ -146,7 +146,7 @@ extension CreaturePuppet {
             let t = since / 0.7
             for i in 0..<9 {
                 let a = Double(i) * 0.7 + 0.2, far = 40 + 105 * (1 - pow(1 - t, 3)), size = (34 + Double(i % 3) * 9) * (1 - t * t) * min(1, since / 0.06)
-                mesh.oval(far * cos(a), -90 + far * 0.72 * sin(a) - 26 * t, size, size * 0.86, i % 2 == 0 ? .cream : .white, line: 0.8, in: ground, detail: 12)
+                mesh.oval(far * cos(a), -90 + far * 0.72 * sin(a) - 26 * t, size, size * 0.86, i % 2 == 0 ? .cream : .white, line: 0.8, in: ground, detail: 20)
             }
         }
     }
@@ -162,7 +162,7 @@ extension CreaturePuppet {
 
     private func drawTanukiAwake(_ mesh: inout Mesh, _ ground: Frame) {
         let sit = clamp(stand.value) * (1 - walk) * (1 - notice), up = 0.62 * sit
-        let body = ground.part(-34 * sit, 4 * trot - 14 * sit, turn: -up + tilt.value * 0.4)
+        let body = ground.part(26 * sit, 4 * trot - 4 * sit, turn: -up + tilt.value * 0.4)
         let flat = Frame(origin: ground.origin, across: ground.across, down: ground.down)
         drawTanukiTail(&mesh, body.part(-70, -76, turn: 0.6 * up))
 
@@ -170,10 +170,10 @@ extension CreaturePuppet {
             for (hip, offset, front) in [(Point(-48, -62), far ? 0.5 : 0, false), (Point(44, -60), far ? 0.02 : 0.52, true)] {
                 let step = foot(offset, lift: 20), spread = far ? 12.0 : 0
                 // When it sits, its hind feet slide forward under it.
-                let toe = Point(front ? 50 + spread - 22 * sit : -46 + spread + 34 * sit, -9) + step
+                let toe = Point(front ? 50 + spread - 12 * sit : -46 + spread + 38 * sit, -9) + step
                 let a = body(hip), start = Point((a.x - flat.origin.x) / flat.across.x, (a.y - flat.origin.y) / flat.down.y)
                 let paw = far || !front ? toe : toe + Point(16, -46) * notice
-                leg(&mesh, from: start, to: paw, 34 + (front ? 20 * sit : 0), 32 + (front ? 14 * sit : 0), knee: front ? 1 : -1, widths: [36, 28, 22], .seal, in: flat)
+                leg(&mesh, from: start, to: paw, 34 + (front ? 16 * sit : 0), 32 + (front ? 12 * sit : 0), knee: front ? 1 : -1, widths: [36, 28, 22], .seal, in: flat)
                 mesh.oval(paw.x + 6, paw.y + 1, 15, 9, .seal, in: flat, detail: 12)
             }
         }

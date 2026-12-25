@@ -31,7 +31,7 @@ extension CreaturePuppet {
         // A pale belly with a wavy edge.
         let belly = (0...12).map { i -> Point in let k = Double(i) / 12, a = lerp(0.18, .pi - 0.12, k); return Point(rx * cos(a), ry * sin(a)) }
         let edge = (0...12).map { i -> Point in let k = Double(i) / 12, p = belly[i]; return Point(p.x, ry * 0.20 + 4 * sin(k * 19)) }
-        mesh.band(edge + belly.reversed(), .cream, line: 0)
+        mesh.band((edge + belly.reversed()).map { body($0) }, .cream, line: 0)
         for (x, y, r) in [(-0.62, -0.30, 8.0), (-0.30, -0.62, 9), (-0.18, -0.20, 7), (0.10, -0.76, 7), (-0.66, 0.02, 5), (-0.42, -0.05, 6)] {
             mesh.oval(x * rx, y * ry, r * (1 + 0.3 * full), r * 0.85 * (1 + 0.3 * full), .boot, line: 0, in: body, detail: 10)
         }
@@ -66,37 +66,37 @@ extension CreaturePuppet {
         // It points where it swims, and hangs upright in the water when it watches.
         let heading = atan2(rise, max(abs(pace), 0.25)) * speed
         let loop = mood == .act ? -2 * .pi * ramp(0, 1.25, moodTime) : 0
-        let body = water.part(0, 5 * sin(time * 1.3), turn: (loop == 0 ? clamp(heading, -1.2, 1.2) : loop) - 0.62 * idle * (1 - act) + 0.04 * sin(time * 1.1))
+        let body = water.part(0, 5 * sin(time * 1.3), turn: clamp(heading, -1.2, 1.2) * (1 - act) + loop - 0.62 * idle * (1 - act) + 0.04 * sin(time * 1.1))
         let beat = time * (3 + 5 * speed)
         func wave(_ k: Double) -> Double { (5 + 13 * speed) * k * k * sin(beat - k * 2.4) }
 
         // Hind flippers, together like a fishtail.
         let hip = Point(-142, 4 + wave(1)), steer = 0.10 * cos(beat - 2.4) * (1 + 3 * speed)
-        for (k, ink) in [(1.0, Ink.slate), (-1, .silver)] {
+        for (k, ink) in [(1.0, Ink.trousers2), (-1, .slate)] {
             mesh.blob([Point(6, -8), Point(-22, -13), Point(-54, -20), Point(-62, -4), Point(-34, 4), Point(6, 8)], ink, in: body.part(hip.x, hip.y, turn: steer + 0.24 * k))
         }
-        flipperOfSeal(&mesh, body.part(38, 26, turn: 0.35 + 0.35 * sin(beat * 0.7 + 1)), .slate)
+        flipperOfSeal(&mesh, body.part(38, 26, turn: 0.35 + 0.35 * sin(beat * 0.7 + 1)), .trousers2)
         let trunk = Tube([Point(-146, 4 + wave(1)), Point(-96, 2 + wave(0.72)), Point(-38, 0 + wave(0.4)), Point(24, 0), Point(74, -8), Point(104, -14)], [22, 58, 92 + 2 * breath, 104 + 2 * breath, 78, 64], in: body)
-        mesh.tube(trunk, .silver, line: 0)
-        mesh.patch(trunk, 0.04, 1, across: 0.64, 1, .steel)
+        mesh.tube(trunk, .slate, line: 0)
+        mesh.patch(trunk, 0.04, 1, across: 0.64, 1, .trim)
         for (t, a, r) in [(0.22, 0.24, 6.0), (0.34, 0.14, 7), (0.38, 0.40, 6), (0.48, 0.24, 8), (0.58, 0.10, 6), (0.60, 0.42, 6), (0.70, 0.22, 6)] {
             let p = trunk.point(t, across: a)
-            mesh.round(ellipse(.zero, r * 1.2, r * 0.8, detail: 10).map { p + $0 }, .slate, line: 0)
+            mesh.round(ellipse(.zero, r * 1.2, r * 0.8, detail: 10).map { p + $0 }, .trousers2, line: 0)
         }
         mesh.outline(trunk)
 
         let head = body.part(116, -20, turn: 0.32 * idle + 0.22 * look.y - clamp(heading, -0.4, 0.4) * 0.4 + 0.05 * sin(time * 0.9))
         let face = [Point(-38, 8), Point(-34, -24), Point(-4, -40), Point(28, -32), Point(44, -8), Point(54, 8), Point(40, 25), Point(6, 32), Point(-26, 27)]
-        mesh.blob(face, .silver, line: 0, in: head)
-        mesh.blob([Point(8, 6), Point(26, -5), Point(48, -3), Point(54, 9), Point(40, 24), Point(16, 24)], .steel, line: 0, in: head)
+        mesh.blob(face, .slate, line: 0, in: head)
+        mesh.blob([Point(8, 6), Point(26, -5), Point(48, -3), Point(54, 9), Point(40, 24), Point(16, 24)], .trim, line: 0, in: head)
         // The neck runs into the head without a line.
-        mesh.stroke(smooth(Array(rounded(face)[3..<33]).map { head($0) }, detail: 1), .key, 1)
+        mesh.stroke(smooth(Array(rounded(face)[6..<27]).map { head($0) }, detail: 1), .key, 1)
         mesh.eye(12, -13, 11.5, open: eyes, look: look, in: head)
         mesh.oval(51, -1, 7, 6, .dark, line: 0, in: head, detail: 12)
         mesh.line([Point(49, 5), Point(42, 12), Point(28, 11)], in: head)
         for k in [-1.0, 0, 1] { mesh.line([Point(38, 5), Point(60 - 4 * abs(k), 13 + 9 * k + 2 * sin(time * 2))], .white, 0.7, in: head) }
         for (x, y) in [(33.0, 5.0), (30, 0), (37, 0)] { mesh.oval(x, y, 1.6, 1.6, .dark, line: 0, in: head, detail: 6) }
-        flipperOfSeal(&mesh, body.part(24, 34, turn: 0.55 + 0.45 * sin(beat * 0.7) - 0.4 * speed + 0.3), .silver)
+        flipperOfSeal(&mesh, body.part(24, 34, turn: 0.55 + 0.45 * sin(beat * 0.7) - 0.4 * speed + 0.3), .slate)
         // A few bubbles from its nose.
         for i in 0..<3 {
             let t = (time * 0.45 + Double(i) * 0.12).truncatingRemainder(dividingBy: 1)

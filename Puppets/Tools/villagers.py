@@ -2,13 +2,14 @@
 
 Usage: villagers.py row    FOLDER OUT.png SCENE TIME FROM TO [HEIGHT]      one moment of the street, between two places in tiles
        villagers.py strip  FOLDER OUT.png TIME,TIME,... SCENE [SCENE...]   one row for each scene
-       villagers.py film   FOLDER OUT.mp4 SCENE [SCENE...]
+       villagers.py film   FOLDER OUT.mp4 SCENE[:FROM-TO] [SCENE...]
 Needs numpy, skia-python and ffmpeg.
 """
 import struct, subprocess, sys
 from pathlib import Path
 import numpy as np, skia
-from preview import VERTEX, PAPER, GROUND, LINE, inks
+from preview import VERTEX, PAPER, inks
+GROUND, LINE = (0xb0, 0x6a, 0x48), (0x14, 0x28, 0x4a)
 
 def frames(folder, scene):
     """Yields (time, middle) and every figure's mesh."""
@@ -55,7 +56,9 @@ def film(folder, out, *scenes, size=(1280, 720)):
     table = inks(folder); scale = size[1] / 1.7
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '%dx%d' % size, '-r', '60', '-i', '-', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
     for scene in scenes:
+        scene, _, part = scene.partition(':'); start, end = map(float, part.split('-')) if part else (0, 1e9)
         for (t, middle), meshes in frames(folder, scene):
+            if not start - 1e-4 <= t < end - 1e-4: continue
             pipe.stdin.write(picture(size, lambda c: draw(c, table, meshes, scale, middle - size[0] / scale / 2, size[1] * .9, size)).toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
     pipe.stdin.close(); pipe.wait()
 

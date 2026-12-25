@@ -1,0 +1,27 @@
+{
+  "name": "mirror_hall",
+  "kind": "tool",
+  "layer": 3,
+  "needs": [],
+  "tool": "mirrorLamp",
+  "rows": [
+    "????#########",
+    "?ttt#ggSS...#",
+    "t...#44SS...#",
+    "t...######..#",
+    "d...........d",
+    "d..*........d",
+    "ttttttttttttt"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "sun_door", "x": 9.4, "y": 6.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "mirror_stand", "x": 5.4, "y": 6.0, "tag": "t1"},
+    {"set": "RedEarth", "part": "mirror", "x": 5.4, "y": 5.381, "parent": "t1"},
+    {"set": "RedEarth", "part": "sun_disc_dim", "x": 7.4, "y": 6.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 2.0, "y": 2.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 6.8, "y": 4.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 10.6, "y": 1.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "red_stalagmite", "x": 11.0, "y": 6.0, "scale": 0.6},
+    {"set": "RedEarth", "part": "dry_grass_1", "x": 2.0, "y": 6.03}
+  ]
+}
