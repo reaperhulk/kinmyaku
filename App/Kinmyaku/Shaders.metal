@@ -169,6 +169,16 @@ fragment float4 shapeFragment(ShapeVertex in [[stage_in]],
     return float4(colour, in.wear);
 }
 
+fragment float4 waterFragment(float4 position [[position]],
+                              constant PrintUniforms &u [[buffer(0)]],
+                              constant FrameUniforms &f [[buffer(2)]],
+                              texture2d<uint> map [[texture(0)]],
+                              texture2d<float> noise [[texture(2)]],
+                              texture2d<float> light [[texture(3)]]) {
+    if (!isInPlay(position.xy / f.scale, f)) return float4(0);
+    return water(u.origin + position.xy * u.pixel, lightAt(position.xy, light), u, map, noise);
+}
+
 // MARK: Final step: wear, then the touch controls
 
 fragment float4 wearFragment(float4 position [[position]],

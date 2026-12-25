@@ -19,6 +19,10 @@ struct CaveStyle {
         /// Takes the whole family of this tag from the example room, such as a penguin with its flippers.
         var family: String?
         var light: Light?
+        /// Lives under water, and is gone when the water is.
+        var isWet = false
+        /// Tiles above the floor, for things that float.
+        var lift: Float = 0
     }
 
     struct Light { var down: Float, radius: Float, strength: Float }
@@ -28,6 +32,8 @@ struct CaveStyle {
     let choices: [Choice]
     /// Names the small things that grow in freshly dug tunnels, in the set of extras.
     let growth: String
+    /// Things that swim to and fro in the water.
+    var swimming: [String] = []
     /// Pictures behind the openings in the wall, far then near.
     let distance: [(part: String, depth: Float)]
     /// Things that float in the air, one to a few in each cave.
@@ -175,6 +181,11 @@ struct CaveStyle {
             .init(parts: ["harp", "spiral_stone", "anchor", "diver_helmet"], chance: 0.08, width: 2, height: 2, scale: 0.65...0.75, most: 5),
             .init(parts: ["sea_column", "sea_column_broken"], chance: 0.14, height: 2, scale: 0.75...0.95),
             .init(parts: ["amphora", "amphora_fallen", "bottle"], chance: 0.12, scale: 0.6...0.75),
+            .init(parts: ["octopus"], chance: 0.10, width: 2, height: 2, scale: 0.6...0.7, most: 2, isWet: true),
+            .init(parts: ["jellyfish"], chance: 0.10, height: 2, scale: 0.55...0.7, most: 4, isWet: true, lift: 1.5),
+            .init(parts: ["seahorse"], chance: 0.08, height: 2, scale: 0.6...0.7, most: 3, isWet: true, lift: 1),
+            .init(parts: ["kelp_1", "kelp_2", "kelp_3"], chance: 0.35, scale: 0.6...0.9, isWet: true),
+            .init(parts: ["coral_1", "coral_2", "sea_fan", "anemone"], chance: 0.40, scale: 0.55...0.8, isWet: true),
             .init(parts: ["sea_stalagmite", "causeway_1"], chance: 0.22, scale: 0.55...0.75),
             .init(parts: ["shells"], chance: 0.40, scale: 0.5...0.75, front: true),
             .init(parts: ["ship_lantern"], chance: 0.12, spot: .ceiling, height: 2, scale: 0.85...1, most: 8,
@@ -184,6 +195,7 @@ struct CaveStyle {
             .init(parts: ["sea_stalactite_1", "sea_stalactite_2"], chance: 0.45, spot: .ceiling, scale: 0.5...0.75),
         ],
         growth: "sea",
+        swimming: ["fish_1", "fish_2", "fish_3"],
         distance: [("far_sea_2", 0.55), ("far_sea_1", 0.72)], flying: nil)
 }
 
@@ -205,6 +217,7 @@ public struct Dressing: Sendable {
         /// It goes when any of these tiles is dug, or filled by a boulder.
         let stands: [Cell], open: Cell
         let front: Bool
+        let isWet: Bool
         let light: (down: Float, radius: Float, strength: Float)?
     }
 
@@ -216,6 +229,8 @@ public struct Dressing: Sendable {
         var back: Stage, front: Stage
         /// Middles of open areas, where things can fly.
         var air: [Cell] = []
+        /// Places in the water where fish swim.
+        var pools: [Cell] = []
     }
 
     private(set) var rooms: [Room] = []
@@ -247,12 +262,14 @@ public struct Dressing: Sendable {
 
         for y in rows { for x in 0..<world.width where isOpen(x, y) {
             if scatter(x, y, 90) < 0.10, isOpen(x - 1, y), isOpen(x + 1, y), isOpen(x, y - 1) { room.air.append(Cell(x, y)) }
+            if world.water(x, y) > 0, world.water(x + 1, y) > 0, scatter(x, y, 91) < 0.16 { room.pools.append(Cell(x, y)) }
             for (index, choice) in style.choices.enumerated() {
                 guard counts[index] < choice.most, scatter(x, y, index) < choice.chance else { continue }
                 let columns = x..<(x + choice.width)
                 let up = choice.spot == .floor ? -1 : 1
                 let cells = columns.flatMap { cx in (0..<choice.height).map { Cell(cx, y + up * $0) } }
-                guard cells.allSatisfy({ isOpen($0.x, $0.y) && !taken.contains($0) }) else { continue }
+                guard cells.allSatisfy({ isOpen($0.x, $0.y) && !taken.contains($0) }),
+                      choice.front || (world.water(x, y) > 0) == choice.isWet else { continue }
                 var stands = columns.map { Cell($0, y - up) }
                 var flip = scatter(x, y, index + 40) < 0.5
                 if choice.spot == .wall {
@@ -268,7 +285,7 @@ public struct Dressing: Sendable {
                 let middle = Float(x) + Float(choice.width) / 2
                 let slide = choice.width == 1 ? (scatter(x, y, index + 120) - 0.5) * 0.4 : 0
                 let spot: SIMD2<Float> = switch choice.spot {
-                case .floor: SIMD2(middle + slide, Float(y + 1) + 0.05)
+                case .floor: SIMD2(middle + slide, Float(y + 1) + 0.05 - choice.lift)
                 case .ceiling: SIMD2(middle + slide, Float(y) - 0.06)
                 case .wall: SIMD2(flip ? Float(x + 1) + 0.04 : Float(x) - 0.04, Float(y) + 0.5)
                 }
@@ -291,7 +308,7 @@ public struct Dressing: Sendable {
                 // Moss and roots leave room for other things. Anything larger keeps its place to itself.
                 if !choice.front, choice.spot != .wall { taken.formUnion(cells) }
                 room.decor.append(Decor(
-                    placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front,
+                    placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front, isWet: choice.isWet,
                     light: choice.light.map { ($0.down * placement.scale, $0.radius, $0.strength) }))
                 if choice.spot != .wall { break }
             }
@@ -320,7 +337,7 @@ public struct Dressing: Sendable {
 
     /// True until the ground it stands on is dug away, or a boulder lands in its place.
     static func isStanding(_ decor: Decor, in world: World) -> Bool {
-        !world.isSolid(decor.open.x, decor.open.y) && decor.stands.allSatisfy { world.isSolid($0.x, $0.y) }
+        !world.isSolid(decor.open.x, decor.open.y) && (!decor.isWet || world.water(decor.open.x, decor.open.y) > 0) && decor.stands.allSatisfy { world.isSolid($0.x, $0.y) }
     }
 
     // MARK: Growth on what the player digs

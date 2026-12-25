@@ -149,6 +149,7 @@ public struct Scenery: Sendable {
             picture.batch(style.set, inFront: true) { list in
                 room.front.add(to: &list, view, time: t, breeze: breeze, where: isShown)
                 addFlying(style, room, game.world, view, t, to: &list)
+                addFish(style, room, game.world, view, t, to: &list)
             }
         }
         picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
@@ -330,6 +331,25 @@ public struct Scenery: Sendable {
             instance.setBend(growth, part, t, wind: wind)
             list.append(instance)
         } }
+    }
+
+    /// Fish that swim to and fro while there is water for them, each at its own pace.
+    private func addFish(_ style: CaveStyle, _ room: Dressing.Room, _ world: World, _ view: View, _ t: Float,
+                         to list: inout [PartInstance]) {
+        guard !style.swimming.isEmpty else { return }
+        for cell in room.pools {
+            let home = SIMD2(Float(cell.x) + 1, Float(cell.y) + 0.6)
+            guard view.shows(home, within: 2) else { continue }
+            let phase = scatter(cell.x, cell.y, 21) * 40, pace = 0.35 + 0.3 * scatter(cell.x, cell.y, 22)
+            let place = home + SIMD2(sin(t * pace + phase) * 0.7, sin(t * 0.9 + phase * 2) * 0.12)
+            guard world.water(Int(place.x.rounded(.down)), Int(place.y.rounded(.down))) >= World.fullWater,
+                  let part = room.sheet.parts[style.swimming[Int(phase) % style.swimming.count]] else { continue }
+            var instance = PartInstance(part, room.sheet, at: place, scale: 0.55, angle: sin(t * 2 + phase) * 0.06)
+            // They turn round slowly at each end.
+            instance.axes.x *= min(max(cos(t * pace + phase) * 5, -1), 1)
+            instance.axes.y *= min(max(cos(t * pace + phase) * 5, -1), 1)
+            list.append(instance)
+        }
     }
 
     /// Fireflies or snow that wander through the open air.

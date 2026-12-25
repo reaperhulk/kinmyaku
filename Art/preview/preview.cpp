@@ -105,6 +105,9 @@ int main(int argc, char **argv) {
     }
     if (!drawn) drawFigures();
     rows(H, [&](int y) { for (int x = 0; x < W; x++) {
+        float2 pixel(x + .5f, y + .5f); float4 w = water(u.origin + pixel * u.pixel, lightAt(pixel), u, map, noise); float3 &c = image[size_t(y) * W + x]; c = c * (1 - w.w) + float3(w.x, w.y, w.z);
+    } });
+    rows(H, [&](int y) { for (int x = 0; x < W; x++) {
         float2 pixel(x + .5f, y + .5f); float3 c = wear(image[size_t(y) * W + x], clean[size_t(y) * W + x], u.origin + pixel * u.pixel, pixel / scale, float2(W, H) / scale, u, noise);
         for (int k = 0; k < 3; k++) out[(size_t(y) * W + x) * 3 + k] = (unsigned char)(std::clamp(c[k], 0.f, 1.f) * 255 + .5f);
     } });
