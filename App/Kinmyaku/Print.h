@@ -27,14 +27,14 @@ struct PrintUniforms {
     int spare;
 };
 
-// Must match `MaterialInks` in Materials.swift.
+// Must match `MaterialInks` in Grounds.swift.
 struct MaterialInks {
     float4 first[4];
     float4 second[4];
     float hasSecond;
     float glows;
     float tiles;        // tiles covered by one repeat of the texture
-    float spare;
+    float slot;         // slice of the texture that holds its picture
 };
 
 // Must match `SkyInks` in Sky.swift.
@@ -176,8 +176,8 @@ static inline float3 printed(float2 p, int index, float level, constant Material
     float2 uv = p / m.tiles;
     float shift = 1.0 / 1024.0;
     // Colour is printed slightly off the lines, as on paper.
-    float3 block = textures.sample(wrapping, uv - float2(2, 1) * shift, uint(index)).xyz;
-    float line = textures.sample(wrapping, uv, uint(index)).x;
+    float3 block = textures.sample(wrapping, uv - float2(2, 1) * shift, uint(m.slot)).xyz;
+    float line = textures.sample(wrapping, uv, uint(m.slot)).x;
     float3 ink = pickForm(m.first, level, block.y);
     if (m.hasSecond > 0.5) {
         float3 second = m.glows > 0.5 ? pick(m.second, max(level, 0.1) * 1.6) : pickForm(m.second, level, block.y);

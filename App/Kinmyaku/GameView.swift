@@ -15,6 +15,9 @@ final class GameView: UIView {
     private let session: GameSession
     private var lastFrame: TimeInterval?
     private var hasDrawn = false
+    /// The grounds near the eye, and the group of rows that they were last looked up for.
+    private var grounds = GroundSet(), groundRow = Int.min
+    private var lastRow: Float = 0
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
     private var hingeOpenness = 1.0
@@ -140,7 +143,7 @@ final class GameView: UIView {
                           scale: Float(metalLayer.contentsScale), tile: tile)
         }
         if let story = session.storyFrame(size) {
-            load(session.neededSets(near: story.view.camera.y))
+            load(near: story.view.camera.y)
             renderer.draw(Frame(uniforms: uniforms(story.view.camera, story.tile), map: story.map, lamps: story.lamps, scenery: story.scenery,
                                 figures: story.figures, time: story.time), to: metalLayer)
             return
@@ -161,7 +164,7 @@ final class GameView: UIView {
         session.pose(at: feet, input: input, elapsed: elapsed, reach: reach, seen: left...right)
         let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
 
-        load(session.neededSets(near: camera.y))
+        load(near: camera.y)
         let view = View(camera: camera, reach: reach)
         var scenery = session.scenery.picture(session.game, view, time: session.clock, blend: session.isPaused ? 1 : Double(loop.blend))
         session.moment?.add(to: &scenery, view, tile: tile, sheets: session.sheets)
@@ -176,9 +179,17 @@ final class GameView: UIView {
                             lamps: lamps, scenery: scenery, figures: session.cast.figures, time: session.clock), to: metalLayer)
     }
 
-    private func load(_ sets: Set<SceneName>) {
-        renderer.prepare(sets)
-        session.arePicturesReady = renderer.isReady(sets)
+    private func load(near row: Float) {
+        var sets = session.neededSets(near: row)
+        let next = session.nextRow
+        if let next { sets.formUnion(session.neededSets(near: next)) }
+        // A few rows at a time are enough, because there is much more around them.
+        let group = Int((next ?? row) / 4)
+        if groundRow != group { (groundRow, grounds) = (group, GroundMap.grounds(session.game.world, near: next ?? row)) }
+        // After a jump, as when she faints, the last picture stays until the new one is complete.
+        renderer.prepare(sets, grounds, waits: abs(row - lastRow) > 12)
+        lastRow = row
+        session.arePicturesReady = renderer.isReady(sets) && (next == nil || renderer.isReady(grounds))
     }
 
     // MARK: Touches

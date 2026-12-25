@@ -126,6 +126,10 @@ final class GameSession {
     @ObservationIgnored private var storyMusic: [String: Float] = [:]
     /// The game view sets this when everything it was asked to load is there.
     @ObservationIgnored var arePicturesReady = false
+    /// The row where the lift is about to stop.
+    @ObservationIgnored private var liftGoal: Float?
+    /// The row where she may suddenly be next, so that everything there can be loaded before.
+    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) }
     private(set) var canSkipStory = false
     /// The scene has reached its last picture and stays there until she goes on.
     private(set) var isStoryWaiting = false
@@ -537,8 +541,12 @@ final class GameSession {
         guard screen == .lift, game.liftDestinations.contains(stop) else { return }
         screen = .riding
         sound?.play("lift_ride")
+        liftGoal = Float(stop.floor)
         Task {
             try? await Task.sleep(for: .seconds(Self.liftBell))
+            // It stays dark until everything down there can be drawn.
+            for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }
+            liftGoal = nil
             game.rideLift(to: stop)
             previous = game.player
             screen = .play

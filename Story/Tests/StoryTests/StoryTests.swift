@@ -32,6 +32,8 @@ struct StoryTests {
         let cues = play(scene, every: 0.4) { frame, time in
             #expect(frame.lamps.count <= Lamps.most && frame.veil >= 0 && frame.veil <= 1)
             #expect(frame.scenery.batches.allSatisfy { sets.contains($0.set) }, "at \(time)")
+            // As many as the app keeps, in `Grounds.slots`.
+            #expect(frame.map.grounds.count <= 24, "at \(time)")
             // The app's pages are bound once for each side of the figures.
             let front = frame.scenery.batches.map(\.inFront)
             #expect(front == front.sorted { !$0 && $1 }, "at \(time)")

@@ -1,75 +1,20 @@
 import Accelerate
 import CoreGraphics
 import Foundation
-import Scenery
 import ImageIO
 import Metal
 import simd
 
-/// Must match `MaterialInks` in Print.h.
-struct MaterialInks {
-    typealias Four = (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>)
-    var first: Four
-    var second: Four
-    var hasSecond: Float
-    var glows: Float
-    var tiles: Float
-    var spare: Float = 0
-}
-
-/// The printed ground: one texture and a set of inks for each material in Assets/World/Ground.
-struct Materials {
-    private struct Entry: Decodable {
-        let inks: [String]
-        let second: [String]?
-        let glow: Bool
-        let tiles: Float
-    }
-
-    let inks: any MTLBuffer
-    let textures: any MTLTexture
-    let noise: any MTLTexture
-
-    init(device: any MTLDevice, queue: any MTLCommandQueue) {
-        let world = Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World")
-        let ground = world.appending(path: "Ground")
-        let entries: [String: Entry]
-        do {
-            entries = try JSONDecoder().decode([String: Entry].self,
-                                               from: Data(contentsOf: ground.appending(path: "materials.json")))
-        } catch {
-            fatalError("Ground materials are missing: \(error)")
-        }
-        let list = GroundMaterial.names.map { name in
-            let entry = entries[name]!
-            return MaterialInks(
-                first: Self.four(entry.inks), second: Self.four(entry.second ?? entry.inks),
-                hasSecond: entry.second == nil ? 0 : 1, glows: entry.glow ? 1 : 0, tiles: entry.tiles)
-        }
-        inks = list.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count)! }
-
-        let files = GroundMaterial.names.map { ground.appending(path: "\($0).png") }
-        textures = Self.texture(files.count, side: 1024, device, queue) { index, bytes in Pixels.read(files[index], side: 1024, into: bytes) }
-        // The grain is a file of its own because iOS multiplies colours by alpha when it opens a PNG.
-        noise = Self.texture(1, side: 512, device, queue) { _, bytes in
-            Pixels.read(world.appending(path: "noise.png"), side: 512, into: bytes)
-            Pixels.readAlpha(world.appending(path: "grain.png"), side: 512, into: bytes)
-        }
-    }
-
-    private static func four(_ hex: [String]) -> MaterialInks.Four {
-        let c = hex.map(SIMD4<Float>.init(hex:))
-        return (c[0], c[1], c[2], c[3])
-    }
-
-    private static func texture(_ count: Int, side: Int, _ device: any MTLDevice, _ queue: any MTLCommandQueue,
-                                fill: @Sendable (Int, UnsafeMutableRawBufferPointer) -> Void) -> any MTLTexture {
+/// The noise that everything printed is made uneven with, and the grain of the paper.
+enum Noise {
+    static func texture(device: any MTLDevice, queue: any MTLCommandQueue) -> any MTLTexture {
+        let world = Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World"), side = 512
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: side, height: side, mipmapped: true)
-        if count > 1 {
-            descriptor.textureType = .type2DArray
-            descriptor.arrayLength = count
+        return TextureUpload.texture(descriptor, pieces: [.init(width: side, rows: side)], bytesPerPixel: 4, device, queue) { _, bytes in
+            Pixels.read(world.appending(path: "noise.png"), side: side, into: bytes)
+            // The grain is a file of its own because iOS multiplies colours by alpha when it opens a PNG.
+            Pixels.readAlpha(world.appending(path: "grain.png"), side: side, into: bytes)
         }
-        return TextureUpload.texture(descriptor, pieces: (0..<count).map { .init(slice: $0, width: side, rows: side) }, bytesPerPixel: 4, device, queue, fill: fill)
     }
 }
 
@@ -82,7 +27,7 @@ extension SIMD4<Float> {
 }
 
 /// The exact numbers in a PNG without alpha. Drawing it into a context would change them, and these are masks, not pictures.
-private enum Pixels {
+enum Pixels {
     /// Fills `bytes` with four bytes for each pixel, the last of them 255. The picture is a square.
     static func read(_ url: URL, side: Int, into bytes: UnsafeMutableRawBufferPointer) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),

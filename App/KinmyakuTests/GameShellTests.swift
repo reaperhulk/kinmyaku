@@ -19,6 +19,43 @@ import Testing
         }
     }
 
+    private func wait(for buffer: any MTLCommandBuffer) { buffer.waitUntilCompleted() }
+
+    /// Jumps about the mountain as lifts and stories do, and reads back what the shader would find in every slot.
+    @Test func everyGroundIsInItsSlot() async throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
+        let grounds = Grounds(device: device, queue: queue), world = World(seed: 7), side = 1024, length = side * side * 4
+        let folder = Bundle.main.url(forResource: "Assets", withExtension: nil)!.appending(path: "World/Ground")
+        var right: [Int: [UInt8]] = [:]
+        for (step, row) in [0, 20, 62, 0, 118, 180, 121, 300, 4, 240, 296, 60].enumerated() {
+            grounds.prepare(GroundMap.grounds(world, near: Float(row)), waits: step % 4 == 3)
+            // Now and then the pictures get the time to arrive by themselves.
+            if step % 3 == 1 { try await Task.sleep(for: .milliseconds(300)) }
+            let needed = GroundMap(world, cuts: FreshCuts(), at: 0, rows: row - 9...row + 9).grounds
+            grounds.require(needed)
+            #expect(grounds.isReady(needed))
+            let copy = try #require(device.makeBuffer(length: length * needed.count, options: .storageModeShared))
+            let buffer = try #require(queue.makeCommandBuffer()), blit = try #require(buffer.makeBlitCommandEncoder())
+            for (index, material) in needed.numbers.enumerated() {
+                blit.copy(from: grounds.texture, sourceSlice: Int(grounds.inks[material].slot), sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                          sourceSize: MTLSize(width: side, height: side, depth: 1), to: copy, destinationOffset: index * length,
+                          destinationBytesPerRow: side * 4, destinationBytesPerImage: length)
+            }
+            blit.endEncoding()
+            buffer.commit()
+            wait(for: buffer)
+            for (index, material) in needed.numbers.enumerated() {
+                if right[material] == nil {
+                    var bytes = [UInt8](repeating: 0, count: length)
+                    bytes.withUnsafeMutableBytes { Pixels.read(folder.appending(path: "\(GroundMaterial.names[material]).png"), side: side, into: $0) }
+                    right[material] = bytes
+                }
+                let isRight = right[material]!.withUnsafeBytes { memcmp($0.baseAddress!, copy.contents() + index * length, length) == 0 }
+                #expect(isRight, "\(GroundMaterial.names[material]) near row \(row)")
+            }
+        }
+    }
+
     @Test func layoutsMatchTheShaders() {
         #expect(MemoryLayout<FrameUniforms>.stride == 64)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)

@@ -16,6 +16,17 @@ public enum GroundMaterial {
     public static func number(_ name: String) -> UInt8 { numbers[name]! }
 }
 
+/// Some of the materials, by number.
+public struct GroundSet: Equatable, Sendable {
+    private var bits: UInt64 = 0
+    public init() {}
+
+    public var count: Int { bits.nonzeroBitCount }
+    public var numbers: [Int] { (0..<64).filter(contains) }
+    public func contains(_ number: Int) -> Bool { bits >> UInt64(number) & 1 == 1 }
+    public mutating func insert(_ number: UInt8) { bits |= 1 << UInt64(number) }
+}
+
 /// The mountain as the ground shader sees it: four bytes a tile, for material + 1, wall, damage
 /// or water, and freshness.
 public struct GroundMap: Sendable {
@@ -23,6 +34,9 @@ public struct GroundMap: Sendable {
     public private(set) var texels: [SIMD4<UInt8>]
     /// True when some of the rows hold water.
     public private(set) var hasWater = false
+    /// Every material that the shader can find in the map. The empty rows hold number 0.
+    public private(set) var grounds = GroundMap.nothing
+    private static let nothing = { var set = GroundSet(); set.insert(0); return set }()
 
     /// Rows beyond the screen that the shader may look at, for bent edges and for lamps just out of sight.
     private static let margin = 6
@@ -32,6 +46,10 @@ public struct GroundMap: Sendable {
         precondition(texels.count == width * height)
         (self.width, self.height, self.texels) = (width, height, texels)
         hasWater = texels.contains { $0.x == 0 && $0.z > 0 }
+        for texel in texels {
+            if texel.x > 0 { grounds.insert(texel.x - 1) }
+            grounds.insert(texel.y)
+        }
     }
 
     /// Fills in only the rows that can be seen. The rest of the mountain is left open.
@@ -50,11 +68,28 @@ public struct GroundMap: Sendable {
                 let damage = tile.damage / (tile.material.toughness ?? 1)
                 let water = open ? min(world.water(x, y), World.fullWater) * 255 / World.fullWater : 0
                 if water > 0 { hasWater = true }
+                let ground = open ? 0 : Self.numbers.ground(tile.material, x, y) + 1, wall = Self.numbers.wall(x, y)
+                if ground > 0 { grounds.insert(ground - 1) }
+                grounds.insert(wall)
                 texels[y * width + x] = SIMD4(
-                    open ? 0 : Self.numbers.ground(tile.material, x, y) + 1, Self.numbers.wall(x, y),
+                    ground, wall,
                     open ? UInt8(water) : UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
             }
         }
+    }
+
+    /// What maps will hold while the eye is no more than about ten rows from here.
+    public static func grounds(_ world: World, near row: Float) -> GroundSet {
+        var near = nothing
+        let last = world.height
+        for y in min(max(0, Int(row) - 27), last)...min(max(0, Int(row) + 27), last) {
+            for x in 0..<world.width {
+                let material = world[x, y].material
+                if material != .air, material != .boulder { near.insert(numbers.ground(material, x, y)) }
+                near.insert(numbers.wall(x, y))
+            }
+        }
+        return near
     }
 
     /// Every answer of `ground` and `wall` for the mountain, worked out once, because the map is made anew for each frame.

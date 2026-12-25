@@ -138,14 +138,14 @@ final class PartLibrary {
     func pages(_ set: SceneName) -> PartPages? { ready[set] }
     var textures: [any MTLTexture] { ready.values.flatMap { [$0.pages, $0.glows, $0.flow] } }
 
-    func keep(_ sets: Set<SceneName>) {
-        guard sets != wanted else { return }
-        let isFirst = wanted.isEmpty
+    func keep(_ sets: Set<SceneName>, waits: Bool) {
+        guard sets != wanted || waits else { return }
+        let waits = waits || wanted.isEmpty
         wanted = sets
         for set in ready.keys where !sets.contains(set) { ready[set] = nil }
-        for set in sets where ready[set] == nil && !loading.contains(set) {
+        for set in sets where ready[set] == nil && (waits || !loading.contains(set)) {
             // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
-            if isFirst { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
+            if waits { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
         }
     }
 
@@ -156,7 +156,7 @@ final class PartLibrary {
             let start = ContinuousClock.now
             let pages = await Task.detached(priority: .userInitiated) { PartPages(set, device: device, queue: queue) }.value
             loading.remove(set)
-            if wanted.contains(set) { ready[set] = pages }
+            if wanted.contains(set), ready[set] == nil { ready[set] = pages }
             log.info("loaded \(set.rawValue) in \(ContinuousClock.now - start)")
         }
     }

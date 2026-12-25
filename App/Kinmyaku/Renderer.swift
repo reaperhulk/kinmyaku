@@ -64,12 +64,14 @@ final class Renderer {
 
     private let device: any MTLDevice
     private let queue: any MTLCommandQueue
-    private let materials: Materials
+    private let grounds: Grounds
+    private let noise: any MTLTexture
     private let parts: PartLibrary
     private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
     private let wearPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
     private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var inkBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var cornerBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var orderBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private let figureInks: any MTLBuffer
@@ -87,7 +89,8 @@ final class Renderer {
         layer.framebufferOnly = true
         self.device = device
         self.queue = queue
-        materials = Materials(device: device, queue: queue)
+        grounds = Grounds(device: device, queue: queue)
+        noise = Noise.texture(device: device, queue: queue)
         parts = PartLibrary(device: device, queue: queue)
 
         // Looked up by the number of the ink.
@@ -142,7 +145,12 @@ final class Renderer {
     }
 
     /// Has the pictures for these places ready before they are needed, and lets go of the others.
-    func prepare(_ sets: Set<SceneName>) { parts.keep(sets) }
+    /// Loads in the background, unless it `waits`.
+    func prepare(_ sets: Set<SceneName>, _ near: GroundSet, waits: Bool) {
+        parts.keep(sets, waits: waits)
+        grounds.prepare(near, waits: waits)
+    }
+    func isReady(_ near: GroundSet) -> Bool { grounds.isReady(near) }
     func isReady(_ sets: Set<SceneName>) -> Bool { sets.allSatisfy { parts.pages($0) != nil } }
 
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
@@ -165,7 +173,7 @@ final class Renderer {
             } / 1_048_576
         }
         let parts = size(parts.textures)
-        return (parts, parts + size([materials.textures, materials.noise] + (targets.map { [$0.light, $0.picture] } ?? []) + maps.compactMap { $0 }))
+        return (parts, parts + size([grounds.texture, noise] + (targets.map { [$0.light, $0.picture] } ?? []) + maps.compactMap { $0 }))
     }
 
     /// Draws into a texture and waits for it. Returns the seconds spent on writing the commands, and those the graphics chip was busy.
@@ -182,6 +190,7 @@ final class Renderer {
 
     private func encode(_ frame: Frame, into screen: any MTLTexture, _ buffer: any MTLCommandBuffer) {
         let targets = targets(width: screen.width, height: screen.height)
+        grounds.require(frame.map.grounds)
         inFlight.wait()
         buffer.addCompletedHandler { [inFlight] _ in inFlight.signal() }
         frameIndex = (frameIndex + 1) % Self.framesInFlight
@@ -211,18 +220,19 @@ final class Renderer {
             encoder.setRenderPipelineState(lightPipeline)
             frame.lamps.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
             encoder.setFragmentTexture(map, index: 0)
-            encoder.setFragmentTexture(materials.noise, index: 2)
+            encoder.setFragmentTexture(noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
+        let inks = upload([grounds.inks], &inkBuffers)
         let instances = upload([frame.scenery.instances], &partBuffers)
         let corners = upload(frame.figures.map(\.mesh.vertices), &cornerBuffers)
         let order = upload(frame.figures.map(\.mesh.indices), &orderBuffers)
         pass(targets.samples, resolve: targets.picture) { encoder in
             encoder.setRenderPipelineState(mountainPipeline)
-            encoder.setFragmentBuffer(materials.inks, offset: 0, index: 1)
+            encoder.setFragmentBuffer(inks, offset: 0, index: 1)
             encoder.setFragmentTexture(map, index: 0)
-            encoder.setFragmentTexture(materials.textures, index: 1)
-            encoder.setFragmentTexture(materials.noise, index: 2)
+            encoder.setFragmentTexture(grounds.texture, index: 1)
+            encoder.setFragmentTexture(noise, index: 2)
             encoder.setFragmentTexture(targets.light, index: 3)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
@@ -255,7 +265,7 @@ final class Renderer {
         pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
-            encoder.setFragmentTexture(materials.noise, index: 2)
+            encoder.setFragmentTexture(noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
     }

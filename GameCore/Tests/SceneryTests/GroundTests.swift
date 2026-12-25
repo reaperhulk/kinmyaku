@@ -75,4 +75,29 @@ struct LampsTests {
             }
         }
     }
+
+    /// The app keeps this many pictures of the ground (`Grounds.slots`), and a place with more could not be drawn.
+    private static let slots = 24
+
+    @Test(arguments: 1...12) func fewGroundsAreNeededInOnePlace(_ seed: Int) {
+        let world = World(seed: UInt64(seed))
+        for row in stride(from: 0, through: world.height, by: 4) {
+            let near = GroundMap.grounds(world, near: Float(row))
+            #expect(near.count <= Self.slots, "\(near.count) near row \(row)")
+            // As far as the tallest screen shows, and four rows on, because the app looks only now and then.
+            for step in [-4, 0, 4] {
+                let map = GroundMap(world, cuts: FreshCuts(), at: 0, rows: row + step - 9 ... row + step + 9)
+                #expect(map.grounds.numbers.allSatisfy(near.contains), "row \(row + step)")
+            }
+        }
+    }
+
+    @Test func theMapNamesAllItsGrounds() {
+        let world = World(seed: 3), map = GroundMap(world, cuts: FreshCuts(), at: 0, rows: 50...70)
+        for texel in map.texels {
+            #expect(texel.x == 0 || map.grounds.contains(Int(texel.x) - 1))
+            #expect(map.grounds.contains(Int(texel.y)))
+        }
+        #expect(GroundMaterial.names.count <= 64)
+    }
 }

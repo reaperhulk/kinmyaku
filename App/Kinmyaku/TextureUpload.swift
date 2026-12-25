@@ -5,7 +5,7 @@ import Metal
 enum TextureUpload {
     /// Pictures on their way at any moment, in the whole game. Each needs a few times its own size until it has arrived.
     private static let lanes = 4
-    private static let free = DispatchSemaphore(value: lanes)
+    static let free = DispatchSemaphore(value: lanes)
 
     /// A part of one slice that comes from one file.
     struct Piece {
@@ -13,13 +13,17 @@ enum TextureUpload {
         let width: Int, rows: Int
     }
 
+    static func empty(_ descriptor: MTLTextureDescriptor, bytesPerPixel: Int, _ device: any MTLDevice) -> any MTLTexture {
+        descriptor.storageMode = .private
+        if bytesPerPixel == 4, device.supportsFamily(.apple8) { descriptor.compressionType = .lossy }
+        return device.makeTexture(descriptor: descriptor)!
+    }
+
     /// Fills the largest size piece by piece and makes the smaller ones from it. `fill` writes one piece into memory that
     /// starts out with anything in it, and is called from several threads at once. Waits until everything has arrived.
     static func texture(_ descriptor: MTLTextureDescriptor, pieces: [Piece], bytesPerPixel: Int, _ device: any MTLDevice, _ queue: any MTLCommandQueue,
                         fill: @Sendable (Int, UnsafeMutableRawBufferPointer) -> Void) -> any MTLTexture {
-        descriptor.storageMode = .private
-        if bytesPerPixel == 4, device.supportsFamily(.apple8) { descriptor.compressionType = .lossy }
-        let texture = device.makeTexture(descriptor: descriptor)!
+        let texture = empty(descriptor, bytesPerPixel: bytesPerPixel, device)
         nonisolated(unsafe) let target = texture
 
         DispatchQueue.concurrentPerform(iterations: pieces.count) { index in

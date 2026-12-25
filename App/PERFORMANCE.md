@@ -7,6 +7,24 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Only the grounds nearby, 25 December 2026
+
+The array of ground pictures has 24 slots instead of one for each of the 47 materials, and `MaterialInks.slot` says where a
+picture is. The ground map knows every material that the shader can find in it. A frame waits for any that are missing, so it
+never shows a wrong ground. In play they are loaded in the background well before. Tests check that no place on 12
+mountains and no moment of a story needs more than 24, and read back what is in the slots after jumping about.
+
+| | Before | After |
+|---|---|---|
+| Ground pictures, without compression, MB | 251 | 128 |
+| All pictures, festival in the snow, MB | 557 | 434 |
+| All pictures, caves, MB | 389 to 490 | 266 to 367 |
+| Title after, seconds, middle of 5 starts | 2.31 | 2.18 |
+
+The work for a frame has not changed. Eight places on the Pro Max are the same to the last bit, except for the crumbs that
+fly at random in the honeycomb. The lift now loads the place it goes to while it is dark, and "Go home" while it asks.
+After a faint the last picture stays until the village is complete.
+
 ## Only the used rows, and grounds from a table, 25 December 2026
 
 Before / after on the 18 Pro Max. The pictures are counted without compression, as on the simulator.
