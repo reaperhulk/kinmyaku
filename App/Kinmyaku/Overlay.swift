@@ -5,6 +5,10 @@ import SwiftUI
 struct Overlay: View {
     @Bindable var session: GameSession
 
+    /// Hides the world without covering it completely. The system stops taking pictures from a view that cannot be seen at all,
+    /// and the game would stand still for a second, waiting to hand over the next one.
+    static let cover = 0.99
+
     var body: some View {
         let layout = session.layout
         ZStack(alignment: .topLeading) {
@@ -83,7 +87,7 @@ struct Overlay: View {
         switch session.screen {
         case .village, .map, .stamps: waves(session.layout.controlHalf)
         case .pause, .settings, .lift: Color.black.opacity(0.58)
-        case .riding: Color.black.transition(.opacity.animation(.easeInOut(duration: 0.4)))
+        case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
         case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
         default: EmptyView()
         }
@@ -144,7 +148,7 @@ private struct StoryPage: View {
     var body: some View {
         let play = session.layout.playArea
         ZStack(alignment: .topLeading) {
-            ScreenArt.paper.opacity(Double(session.storyVeil)).allowsHitTesting(false)
+            ScreenArt.paper.opacity(min(Double(session.storyVeil), Overlay.cover)).allowsHitTesting(false)
             if let place = session.storyMessage {
                 ViewThatFits(in: .vertical) {
                     words
@@ -159,7 +163,9 @@ private struct StoryPage: View {
         .clipped()
         .offset(x: play.minX, y: play.minY)
         let area = session.layout.controlArea
-        ZStack(alignment: session.isStoryWaiting ? .bottom : .bottomTrailing) {
+        // Under the scroll, or beside it where the screen is too low for that.
+        let isLow = session.layout.arrangement == .full && play.width > play.height
+        ZStack(alignment: session.isStoryWaiting && !isLow ? .bottom : .bottomTrailing) {
             Color.clear.allowsHitTesting(false)
             if session.isStoryWaiting {
                 Button("Go on", action: session.closeStory).buttonStyle(InkButtonStyle(kind: .gold, height: 54))
