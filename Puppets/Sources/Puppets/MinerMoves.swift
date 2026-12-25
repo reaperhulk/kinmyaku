@@ -158,6 +158,26 @@ extension Miner {
         return out
     }
 
+    /// Puts the hips on the seat and lets the lower legs swing, whatever the arms are doing.
+    private func seated(_ pose: Pose) -> Pose {
+        var out = pose
+        let drop = 192.0, swing = 0.10 * sin(time * 1.7), other = 0.10 * sin(time * 1.7 + 2.4)
+        out.hips = Point(pose.hips.x * 0.3, drop)
+        out.lean = pose.lean * 0.4 - 0.03
+        // The hands keep their height above the hips. At rest, one lies on her knee.
+        out.hand.y += drop * 0.4
+        out.lampHand.y += drop * 0.24
+        if act == nil { out.hand = Point(66, -156 + 1.5 * sin(time * 2.1)) }
+        func foot(_ knee: Double, _ angle: Double) -> Pose.Foot {
+            let ankle = Point(knee + 88 * sin(angle), -8 + 88 * cos(angle)), turn = -0.4 * angle + 0.12
+            let ball = ankle + turned(Point(MinerArt.ballOfFoot, MinerArt.sole), turn)
+            return .init(ball.x, ball.y, turn / degrees)
+        }
+        out.near = foot(92, swing + 0.05)
+        out.far = foot(80, other - 0.10)
+        return pose.mixed(out, weights.sit)
+    }
+
     private func skidding() -> Pose {
         var out = Pose(hips: Point(-12, 30), lean: 0.22, bend: 0.12, head: -0.16)
         out.near = .init(80, 0, -8)
@@ -292,6 +312,7 @@ extension Miner {
         out = out.mixed(flying(), w.air).mixed(slidingDownWall(), w.wall).mixed(onSteam(), w.steam)
         out = out.mixed(swimming(), w.swim).mixed(hanging(), w.line)
         if let act { out = playing(act.kind, act.time, over: out) }
+        if w.sit > 0 { out = seated(out) }
         if carry > 0 { out = out.mixed(carried, ramp(0, 1, carry)) }
         posed = out
         out = out.mixed(digging(over: out, k), w.dig * (1 - 0.55 * w.air))

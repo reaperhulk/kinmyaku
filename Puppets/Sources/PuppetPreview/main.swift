@@ -21,6 +21,8 @@ struct Scene {
     var abilities: [Ability] = []
     /// Row of her feet at the start, for scenes with a roof.
     var floor = 0
+    /// Everybody sits on the edge of a bath.
+    var sits = false
     var script: [Moment]
     var elara: Vec2?
     var finn: Vec2?
@@ -111,6 +113,9 @@ let scenes = [
               func ease(_ a: Double, _ b: Double) -> Double { let s = min(max((t - a) / (b - a), 0), 1); return s * s * (3 - 2 * s) }
               return 15.2 - 4.05 * ease(0.8, 4.6) + 3.6 * ease(9.3, 12.8)
           }),
+    Scene(name: "bath", rows: ["#..................#", "#..................#", "#..................#", "#..................#", "#cccccccc~~ccccccc.#", "#cccccccc~~ccccccc.#", "####################"], seconds: 8, sits: true,
+          script: [.init(time: 0)], companion: { _ in 10.95 },
+          events: [], adjust: { player, _ in player.position = Vec2(9.05, 4); player.facing = 1; player.grounded = true }),
     Scene(name: "stamp", rows: hall, seconds: 3, script: [.init(time: 0)], events: [(1, .found(.stamp(.iceland)))]),
     Scene(name: "full", rows: hall, seconds: 2.4, script: [.init(time: 0)], events: [(1, .packFull(Cell(0, 0)))]),
     Scene(name: "line", rows: cave, seconds: 8.5, abilities: [.grapple], floor: 6, script: [
@@ -136,6 +141,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
     var minerMesh = Mesh(), elaraMesh = Mesh()
     var out = Writer()
     var metFinn = false, spent = Duration.zero, steps = 0, broken: [Cell] = [], sent = 0
+    miner.sits = scene.sits
     for frame in 0..<Int(scene.seconds * rate) {
         let now = Double(frame) / rate
         let moment = scene.script.last { $0.time <= now }!
@@ -174,6 +180,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         if let path = scene.companion {
             if now > 6.6, !waved { companion!.wave(); miner.cheer(); waved = true }
             miner.carriesElara = true
+            companion!.sits = scene.sits
             companion!.update(1 / rate, position: Vec2(path(now), player.position.y), friend: now < 9 ? player.position : nil)
             companion!.draw(into: &elaraMesh)
         }

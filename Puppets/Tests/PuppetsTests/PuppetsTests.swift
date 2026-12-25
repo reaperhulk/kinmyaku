@@ -155,6 +155,23 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         }
     }
 
+    @Test func sitsDownAndGetsUpSmoothly() {
+        var stage = Stage(), last: Joints?
+        stage.play(1)
+        for sits in [true, false] {
+            stage.miner.sits = sits
+            stage.play(1.2, extra: sits ? [.found(.stamp(.iceland))] : []) { s in
+                check(s.mesh, near: s.game.player.position)
+                if let last {
+                    #expect(length(s.miner.joints.nearLeg.end - last.nearLeg.end) / Puppet.unitsPerTile < 0.12)
+                    #expect(length(s.miner.joints.nearArm.end - last.nearArm.end) / Puppet.unitsPerTile < 0.2)
+                }
+                last = s.miner.joints
+            }
+            #expect(abs(stage.miner.joints.hips.y - (sits ? -22 : MinerArt.hips)) < 16)
+        }
+    }
+
     @Test func holdsTheLanternOutToASeal() {
         var stage = toolStage()
         stage.game.player.position = Vec2(12.5, 12)
