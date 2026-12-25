@@ -1,7 +1,7 @@
 import Foundation
 
 /// One part ready to draw. Must match `PartInstance` in Parts.h.
-public struct PartInstance: Sendable, Equatable {
+public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     /// World direction of the part's own x, then of its y.
     public var axes: SIMD4<Float>
     /// Own corner and size around the pivot, in tiles.

@@ -52,7 +52,7 @@ let input = Input(move: words.last == "dig" ? Vec2(0, 1) : .zero)
 for _ in 0..<90 {
     cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
 }
-let lamps = Lamps.list(for: game, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
+let lamps = Lamps.list(for: game, feet: place, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
                        time: time, reach: reach, glows: picture.glows)
 print("\(picture.instances.count) parts, \(picture.batches.count) batches, \(lamps.count) lamps, built in \(ContinuousClock.now - clock)")
 

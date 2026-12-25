@@ -158,7 +158,7 @@ final class GameView: UIView {
         renderer.draw(Frame(
             uniforms: uniforms,
             map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
-            lamps: Lamps.list(for: session.game, lantern: SIMD2<Float>(session.cast.miner.lamp),
+            lamps: Lamps.list(for: session.game, feet: feet, lantern: SIMD2<Float>(session.cast.miner.lamp),
                               brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows),
             scenery: scenery, shapes: shapes, figures: session.cast.figures, time: session.clock), to: metalLayer)
     }

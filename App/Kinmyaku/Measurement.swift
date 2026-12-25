@@ -75,7 +75,7 @@ enum Measurement {
             if index % 6 == 0 { scenery.handle(.broke(Cell(Int(feet.x) + 1, Int(feet.y)), .clay), player: feet, time: time) }
             scenery.update(game.world, player: feet, speed: 5, elapsed: 1 / 120)
             let picture = scenery.picture(game, View(camera: camera, reach: reach), time: time, blend: 1)
-            var lamps = Lamps.list(for: game, lantern: SIMD2<Float>(cast.miner.lamp), brightness: 1, time: time, reach: reach, glows: picture.glows)
+            var lamps = Lamps.list(for: game, feet: feet, lantern: SIMD2<Float>(cast.miner.lamp), brightness: 1, time: time, reach: reach, glows: picture.glows)
             lamps[0].radius = 11      // the best lamp with the charm that widens it
             for index in lamps.indices.dropFirst() { lamps[index].radius = 3 }
             let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))

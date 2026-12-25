@@ -43,7 +43,7 @@ struct PartPages: @unchecked Sendable {
         let width = hasFlow ? Int(sheet.flowSize[0]) : 1, height = hasFlow ? Int(sheet.flowSize[1]) : 1
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .rg16Unorm, width: width, height: height, mipmapped: false)
-        flow = device.makeTexture(descriptor: descriptor)!
+        let flow = device.makeTexture(descriptor: descriptor)!
         if hasFlow {
             let data = try! Data(contentsOf: folder.appending(path: "flow.raw"))
             precondition(data.count == width * height * 4)
@@ -54,8 +54,11 @@ struct PartPages: @unchecked Sendable {
         }
         let inks = sheet.flows.map { FlowInks($0, sheet.flowSize) }
         let length = max(inks.count, 1) * MemoryLayout<FlowInks>.stride
-        flowInks = device.makeBuffer(length: length)!
+        let flowInks = device.makeBuffer(length: length)!
         inks.withUnsafeBytes { if let start = $0.baseAddress { flowInks.contents().copyMemory(from: start, byteCount: $0.count) } }
+
+        self.flow = flow
+        self.flowInks = flowInks
 
         let buffer = queue.makeCommandBuffer()!
         let blit = buffer.makeBlitCommandEncoder()!

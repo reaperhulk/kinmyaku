@@ -1,4 +1,4 @@
-import GameCore
+@testable import GameCore
 import Testing
 @testable import Scenery
 
@@ -37,11 +37,30 @@ struct GroundMapTests {
 
 struct LampsTests {
     @Test func theLanternComesFirstAndTheRestAreNear() {
-        let game = Game(world: World(seed: 7)), spot = SIMD2<Float>(20, 100)
-        let glows = (0..<30).map { Scenery.Glow(place: SIMD2(Float($0), 100), radius: 3, strength: 0.5) }
-        let lamps = Lamps.list(for: game, lantern: spot, brightness: 0.9, time: 3, reach: SIMD2(8, 8), glows: glows)
+        let game = Game(world: World(seed: 7)), spot = SIMD2<Float>(20, -0.5)
+        let glows = (0..<30).map { Scenery.Glow(place: SIMD2(Float($0), -1), radius: 3, strength: 0.5) }
+        let lamps = Lamps.list(for: game, feet: SIMD2(20, 0), lantern: spot, brightness: 0.9, time: 3, reach: SIMD2(8, 8), glows: glows)
         #expect(lamps.count == Lamps.most)
         #expect(lamps[0].position == spot && lamps[0].strength == 0.9)
         #expect(lamps.dropFirst().allSatisfy { abs($0.position.x - 20) < 9 })
+    }
+
+    /// Rock over the lantern would put out the light in the whole cave.
+    @Test func theLightStaysOutOfTheRock() {
+        var game = Game(world: World(seed: 7))
+        var checked = 0
+        for y in 3..<game.world.height - 1 { for x in 2..<game.world.width - 2 where !game.world.isSolid(x, y) && game.world.isSolid(x, y + 1) {
+            for facing in [-1, 1] where game.world.isSolid(x + facing, y) {
+                // Pressed against the wall, with the lantern swinging into it.
+                let wall = Double(facing > 0 ? x + 1 : x)
+                game.player.position = Vec2(wall - Double(facing) * Player.halfWidth, Double(y + 1))
+                let swing = SIMD2(Float(game.player.position.x) + Float(facing) * 0.5, Float(y + 1) - 0.4)
+                let light = Lamps.list(for: game, feet: SIMD2(Float(game.player.position.x), Float(y + 1)), lantern: swing, brightness: 1, time: 0, reach: SIMD2(4, 8))[0].position
+                #expect(abs(Float(wall) - light.x) >= Lamps.clearance - 0.001)
+                #expect(Float(y + 1) - light.y >= Lamps.clearance - 0.001)
+                checked += 1
+            }
+        } }
+        #expect(checked > 100)
     }
 }

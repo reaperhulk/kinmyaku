@@ -66,7 +66,7 @@ public enum Ink: UInt32, CaseIterable, Sendable {
     }
 }
 
-public struct Vertex: Sendable, Equatable {
+public struct Vertex: Sendable, Equatable, BitwiseCopyable {
     /// In tiles, in the same space as `Player.position`.
     public var position: SIMD2<Float>
     /// Add this times the line thickness, in tiles, to the position. Zero for fills.
