@@ -18,7 +18,7 @@ miner.draw(into: &minerMesh)
 - **Colours.** `ink` is an `Ink` raw value, and `Ink.hex` gives its sRGB colour. Values from 64 up give off light, so draw them at full strength in the dark.
 - **Light.** Put the lantern's light at `miner.lamp` with strength `miner.lampBrightness`.
 - **Also read** `miner.fade` (opacity after being hurt), `miner.pickTip` (where chips fly from) and `footfalls` (dust and footsteps).
-- **Order.** Draw Elara and Finn first, then the miner, so that her arm goes round them.
+- **Order.** Draw Elara first, then the miner. Pass Finn to the miner's `draw(into:with:)` instead of drawing him: he stands in front of her with her arm round him, so that his face shows.
 - **Tools and water.** `update` also takes `water` (the row of the surface when her mouth is under it, from `World.waterLine`), `hasBell` for the helmet, and `mirrorHeat`. The grapple line, its hook and her bubbles are part of her mesh, so it can reach 7 tiles from her.
 - **Sitting.** Set `miner.sits` or `companion.sits` for a scene. `position` is then the middle of the seat. Their feet are bare and hang about 0.25 tiles below it and 0.25 tiles in front, and they can still wave and cheer. The pickaxe is put aside.
 - Call `miner.cheer()` for buying a tool or mending the village.
@@ -29,7 +29,7 @@ Make `Elara(sleepingAt:)` for each hidden Elara near the screen, at the middle o
 
 ### Finn
 
-Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. His bear is part of his mesh.
+Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. If she walks on, the hug waits until she stops and he has caught up. His bear is part of his mesh.
 
 ### The companion
 

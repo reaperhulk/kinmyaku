@@ -88,8 +88,10 @@ public struct Cast: Sendable {
         for figure in villagers.figures + creatures.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
-        if hasFinn { next(&figures) { finn!.draw(into: &$0) } }
-        next(&figures, miner.fade) { miner.draw(into: &$0) }
+        // He is part of her figure, unless she is fading away: he stays.
+        let isBesideHer = hasFinn && miner.fade == 1
+        if hasFinn, !isBesideHer { next(&figures) { finn!.draw(into: &$0) } }
+        next(&figures, miner.fade) { miner.draw(into: &$0, with: isBesideHer ? finn : nil) }
         figures.removeLast(figures.count - used)
     }
 }
