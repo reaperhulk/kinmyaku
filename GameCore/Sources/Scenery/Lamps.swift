@@ -8,6 +8,10 @@ public struct Lamp: Sendable {
     public var strength: Float
     public var violet: Float = 0
     public var spare: Float = 0
+
+    public init(position: SIMD2<Float>, radius: Float, strength: Float, violet: Float = 0) {
+        (self.position, self.radius, self.strength, self.violet) = (position, radius, strength, violet)
+    }
 }
 
 /// The lights near the player: the lantern, crystals, and lamps that hang in the caves.

@@ -18,12 +18,17 @@ from pathlib import Path
 import numpy as np
 
 import ambience
-import creatures  # this, neighbours and story add their sounds to effects.EFFECTS
+import creatures  # this, ground, neighbours, props, story, weather and work add their sounds to effects.EFFECTS
 import story
 import effects
+import ground
 import music
 import neighbours
 import pieces
+import props
+import seasons  # adds to pieces.PIECES
+import weather
+import work
 from synth import SR
 
 HERE = Path(__file__).resolve().parent.parent
@@ -98,6 +103,8 @@ def main(names):
             print(entry["name"], entry["seconds"], "s", entry["lufs"], "LUFS", entry["peak"], "dBTP")
     entries = [known[n] for n in every if n in known]
     listing.write_text(json.dumps(entries, indent=1))
+    grounds = {name: {"dig": dig, "step": step} for name, (dig, step) in ground.GROUNDS.items()}
+    (OUT / "grounds.json").write_text(json.dumps(grounds, indent=1))
     rows = ["| File | Length (s) | Frames | Channels | Loop start | Loop end |", "| --- | --- | --- | --- | --- | --- |"]
     for e in entries:
         start, end = e["loop"] or ("", "")

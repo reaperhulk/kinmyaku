@@ -74,14 +74,13 @@ final class SoundPlayer {
         Bundle.main.url(forResource: name, withExtension: type, subdirectory: Self.folder)
     }
 
-    /// Heard now and then, so they are read when they are first played. Together they would take 60 MB.
-    private static let rare = ["repair_", "charm_", "villager_", "creature_", "music_", "finale", "firework", "found_elara_", "finn_", "quake",
-                               "bowl_", "spark_", "scroll_", "book_", "shop_"]
+    /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 180 MB.
+    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "too_hard_", "menu_"] + Ambience.allCases.map(\.rawValue)
 
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
         if urls.isEmpty { log.error("No sound files in the app") }
-        load(urls.filter { url in !Self.rare.contains { url.lastPathComponent.hasPrefix($0) } })
+        load(urls.filter { url in Self.common.contains { url.lastPathComponent.hasPrefix($0) } })
     }
 
     private func load(_ urls: [URL]) {
@@ -215,6 +214,12 @@ final class SoundPlayer {
     var musicLevel: Float = 1
     var soundLevel: Float = 1
 
+    func hasLoop(_ name: String) -> Bool { loops[name] != nil }
+
+    /// Lets the long sounds that are playing now fade away.
+    func hush(_ seconds: Double) { hushing = Float(max(seconds, 0.05)) }
+    private var hushing: Float?
+
     // MARK: Playing
 
     func play(_ name: String, varied: Bool = false, volume: Float = 1) {
@@ -226,6 +231,7 @@ final class SoundPlayer {
         if buffer.format.channelCount == 1 {
             Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
         } else {
+            hushing = nil
             Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
         }
     }
@@ -262,6 +268,10 @@ final class SoundPlayer {
                 track.run += 1
                 track.node.stop()
             }
+        }
+        if let seconds = hushing {
+            for voice in stereoVoices { voice.node.volume = Self.approach(voice.node.volume, 0, elapsed / seconds) }
+            if stereoVoices.allSatisfy({ $0.node.volume == 0 }) { hushing = nil }
         }
         for (kind, node) in ambience {
             node.volume = Self.approach(node.volume, (ambienceTarget[kind] ?? 0) * soundLevel, elapsed / 0.3)

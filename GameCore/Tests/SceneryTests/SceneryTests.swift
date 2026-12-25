@@ -26,7 +26,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             Stage(village, family).add(to: &list, view, time: row[1], breeze: nil)
             let gap = try #require(list.last).place(SIMD2(row[4], row[5])) - SIMD2(row[2], row[3])
             // Bending and swaying are applied in the other order here, which moves these slightly.
-            #expect((gap * gap).sum().squareRoot() < (bendsAndSways ? 0.05 : 0.01),
+            #expect((gap * gap).sum().squareRoot() < (bendsAndSways ? 0.04 : 0.01),
                     "\(placement.part) at \(row[1]) is off by \(gap)")
         }
     }

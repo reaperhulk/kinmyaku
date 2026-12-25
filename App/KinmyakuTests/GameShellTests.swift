@@ -4,6 +4,7 @@ import GameCore
 import Metal
 import Puppets
 import Scenery
+import SwiftUI
 import Testing
 @testable import Kinmyaku
 
@@ -152,8 +153,34 @@ struct SoundTableTests {
         session.openVillage()
         #expect(session.isEndingNear)
         session.make(.shrine)
-        #expect(session.screen == .riding && session.isEndingNear)
-        for _ in 0..<100 where !session.isFinaleShown { try await Task.sleep(for: .milliseconds(50)) }
-        #expect(session.isFinaleShown && session.screen == .ending(messageShown: false))
+        #expect(session.screen == .riding)
+        #expect(session.neededSets(near: 0).isSuperset(of: [.theSeam, .story]))
+        session.arePicturesReady = true
+        for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.story?.scene == .ending && session.screen == .story)
+        // It waits with the message open, and then gives the game back.
+        for _ in 0..<400 where !session.isStoryWaiting { session.frame(elapsed: 0.1) }
+        #expect(session.isStoryWaiting && session.storyFrame(SIMD2(440, 956))?.message != nil)
+        session.closeStory()
+        for _ in 0..<400 where session.story != nil { session.frame(elapsed: 0.1) }
+        #expect(session.screen == .play && session.game.progress.isFinished)
+    }
+}
+
+/// Turns and opens the phone. The world and the display must follow to every new size.
+@MainActor struct WindowTests {
+    @Test func theDisplayFollowsTheScreen() async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let session = GameSession(store: nil, seed: 7, sound: nil)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: GameWindow(session: session))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        // Not the size of any screen, because UIKit would put its own in place of that.
+        for size in [CGSize(width: 400, height: 800), CGSize(width: 800, height: 400), CGSize(width: 700, height: 900), CGSize(width: 400, height: 800)] {
+            window.frame = CGRect(origin: .zero, size: size)
+            for _ in 0..<40 where session.layout.size != size { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(session.layout.size == size)
+        }
     }
 }

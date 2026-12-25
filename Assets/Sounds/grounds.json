@@ -1,0 +1,134 @@
+{
+ "soil": {
+  "dig": null,
+  "step": null
+ },
+ "clay": {
+  "dig": null,
+  "step": null
+ },
+ "stone": {
+  "dig": null,
+  "step": "rock"
+ },
+ "hard": {
+  "dig": null,
+  "step": "rock"
+ },
+ "gravel": {
+  "dig": "gravel",
+  "step": "gravel"
+ },
+ "strata": {
+  "dig": null,
+  "step": null
+ },
+ "mossbank": {
+  "dig": "moss",
+  "step": "moss"
+ },
+ "drystone": {
+  "dig": "limestone",
+  "step": "rock"
+ },
+ "snow": {
+  "dig": "snow",
+  "step": "snow"
+ },
+ "ice": {
+  "dig": "ice",
+  "step": "ice"
+ },
+ "frostroot": {
+  "dig": "wood",
+  "step": "snow"
+ },
+ "basalt": {
+  "dig": "basalt",
+  "step": "rock"
+ },
+ "ember": {
+  "dig": "ember",
+  "step": "rock"
+ },
+ "meltstone": {
+  "dig": "basalt",
+  "step": "rock"
+ },
+ "ash": {
+  "dig": "ash",
+  "step": "snow"
+ },
+ "sand": {
+  "dig": "sand",
+  "step": "sand"
+ },
+ "rose": {
+  "dig": "sandstone",
+  "step": "rock"
+ },
+ "zellige": {
+  "dig": "tile",
+  "step": "tile"
+ },
+ "mudbrick": {
+  "dig": "brick",
+  "step": "rock"
+ },
+ "redearth": {
+  "dig": "redearth",
+  "step": null
+ },
+ "redsand": {
+  "dig": "sand",
+  "step": "sand"
+ },
+ "ochre": {
+  "dig": "redearth",
+  "step": null
+ },
+ "opal": {
+  "dig": "opal",
+  "step": "rock"
+ },
+ "quartz": {
+  "dig": "opal",
+  "step": "rock"
+ },
+ "fossil": {
+  "dig": "limestone",
+  "step": "rock"
+ },
+ "baobab": {
+  "dig": "wood",
+  "step": "wood"
+ },
+ "limestone": {
+  "dig": "limestone",
+  "step": "rock"
+ },
+ "coralrock": {
+  "dig": "limestone",
+  "step": "gravel"
+ },
+ "causeway": {
+  "dig": "basalt",
+  "step": "rock"
+ },
+ "tidemud": {
+  "dig": "moss",
+  "step": "wet"
+ },
+ "mosaic": {
+  "dig": "tile",
+  "step": "tile"
+ },
+ "seamrock": {
+  "dig": "gold",
+  "step": "rock"
+ },
+ "goldreef": {
+  "dig": "gold",
+  "step": "tile"
+ }
+}

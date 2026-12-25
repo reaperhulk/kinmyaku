@@ -1,6 +1,7 @@
 import GameCore
 import OSLog
 import Scenery
+import Story
 import UIKit
 
 /// Owns the Metal layer, touches, layout and the frame loop.
@@ -130,39 +131,49 @@ final class GameView: UIView {
     }
 
     private func drawScene(_ input: Input, elapsed: Double) {
-        let feet = session.isFinaleShown ? Finale.watcher : session.playerPosition(blend: Double(loop.blend))
-        let play = screenLayout.playArea
-        // Only the ending moves the eye away from the tiles' own size, to take in the whole hall.
-        let shot = session.scenery.finale.map(Finale.camera)
-        let tile = shot.map { min(ScreenLayout.tileSize, play.width / CGFloat($0.across)) } ?? ScreenLayout.tileSize
-        let reachX = Float(play.width / tile / 2)
-        let reachY = Float(play.height / tile / 2)
+        let play = screenLayout.playArea, size = SIMD2(Float(play.width), Float(play.height))
+        func uniforms(_ camera: SIMD2<Float>, _ tile: Float) -> FrameUniforms {
+            FrameUniforms(play: SIMD4(play), size: SIMD2(Float(bounds.width), Float(bounds.height)), camera: camera,
+                          scale: Float(metalLayer.contentsScale), tile: tile)
+        }
+        if let story = session.storyFrame(size) {
+            load(session.neededSets(near: story.view.camera.y))
+            renderer.draw(Frame(uniforms: uniforms(story.view.camera, story.tile), map: story.map, lamps: story.lamps, scenery: story.scenery,
+                                figures: story.figures, time: story.time), to: metalLayer)
+            return
+        }
+
+        let feet = session.playerPosition(blend: Double(loop.blend))
+        var tile = Float(ScreenLayout.tileSize)
+        var reach = size / tile / 2
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
-        let camera = shot?.middle ?? SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
-        session.pose(at: feet, input: input, elapsed: elapsed, reach: SIMD2(reachX, reachY))
-        let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
+        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), feet.y - 0.44)
+        let place = Vec2(Double(feet.x), Double(feet.y))
+        if let shot = session.moment?.camera(feet: place, size) {
+            (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)
+        }
+        session.pose(at: feet, input: input, elapsed: elapsed, reach: reach)
+        let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
 
-        renderer.prepare(session.scenery.sets(near: camera.y, isEndingNear: session.isEndingNear))
-        let reach = SIMD2(reachX, reachY)
-        let scenery = session.scenery.picture(session.game, View(camera: camera, reach: reach), time: session.clock,
-                                              blend: session.isPaused ? 1 : Double(loop.blend))
+        load(session.neededSets(near: camera.y))
+        let view = View(camera: camera, reach: reach)
+        var scenery = session.scenery.picture(session.game, view, time: session.clock, blend: session.isPaused ? 1 : Double(loop.blend))
+        session.moment?.add(to: &scenery, view, tile: tile, sheets: session.sheets)
+        var lamps = Lamps.list(for: session.game, feet: feet, lantern: SIMD2<Float>(session.cast.miner.lamp),
+                               brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows)
+        if let lamp = session.moment?.lamp(feet: place) { lamps = [lamp] + lamps.prefix(Lamps.most - 1) }
 
         session.moveSpeech { place in
-            CGPoint(x: play.midX + CGFloat(place.x - camera.x) * tile, y: play.midY + CGFloat(place.y - camera.y) * tile)
+            CGPoint(x: play.midX + CGFloat((place.x - camera.x) * tile), y: play.midY + CGFloat((place.y - camera.y) * tile))
         }
-        let uniforms = FrameUniforms(
-            play: SIMD4(play),
-            size: SIMD2(Float(bounds.width), Float(bounds.height)),
-            camera: camera,
-            scale: Float(metalLayer.contentsScale),
-            tile: Float(tile))
-        renderer.draw(Frame(
-            uniforms: uniforms,
-            map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
-            lamps: Lamps.list(for: session.game, feet: feet, lantern: SIMD2<Float>(session.shownCast.miner.lamp),
-                              brightness: Float(session.shownCast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows),
-            scenery: scenery, figures: session.shownCast.figures, time: session.clock), to: metalLayer)
+        renderer.draw(Frame(uniforms: uniforms(camera, tile), map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
+                            lamps: lamps, scenery: scenery, figures: session.cast.figures, time: session.clock), to: metalLayer)
+    }
+
+    private func load(_ sets: Set<SceneName>) {
+        renderer.prepare(sets)
+        session.arePicturesReady = renderer.isReady(sets)
     }
 
     // MARK: Touches

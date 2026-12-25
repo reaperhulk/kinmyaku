@@ -15,4 +15,4 @@ Work happens on one branch per area, merged into `main`. This repository is publ
 
 ## Before merging into `main`
 
-Run every test: `swift test` in `GameCore/`, and the app's tests in Xcode. `InvariantTests.swift` holds the promises that must survive every change: each mountain can be finished, nothing is lost for good, there is always a way home, and old saves still load.
+Before each push, run `./test.sh`, which is also what GitHub runs. The app's own tests run in Xcode. `InvariantTests.swift` holds the promises that must survive every change: each mountain can be finished, nothing is lost for good, there is always a way home, and old saves still load.
