@@ -33,9 +33,8 @@ struct PartPages: @unchecked Sendable {
     init(_ set: SceneName, device: any MTLDevice, queue: any MTLCommandQueue) {
         let folder = Self.folder(set)
         let sheet = Self.sheet(set)
-        let side = Int(sheet.side)
-        pages = Self.texture("page", folder, sheet.pages, side, isGrey: false, device, queue)
-        glows = Self.texture("glow", folder, sheet.pages, side / 2, isGrey: true, device, queue)
+        pages = Self.texture("page", folder, sheet, isGrey: false, device, queue)
+        glows = Self.texture("glow", folder, sheet, isGrey: true, device, queue)
 
         let hasFlow = !sheet.flows.isEmpty
         let width = hasFlow ? Int(sheet.flowSize[0]) : 1, height = hasFlow ? Int(sheet.flowSize[1]) : 1
@@ -91,30 +90,32 @@ struct PartPages: @unchecked Sendable {
         }
     }
 
-    /// Colours come out multiplied by alpha, which is what the blending expects.
-    private static func read(_ url: URL, _ side: Int, isGrey: Bool, into pixels: UnsafeMutableRawBufferPointer) {
+    /// The first rows of a picture. Colours come out multiplied by alpha, which is what the blending expects.
+    private static func read(_ url: URL, _ side: Int, rows: Int, isGrey: Bool, into pixels: UnsafeMutableRawBufferPointer) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == side, image.height == side
         else { fatalError("Cannot read \(url.lastPathComponent)") }
         let bytes = isGrey ? 1 : 4
         // The picture's own colour space, so that no colour is converted.
-        let context = CGContext(data: pixels.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * bytes,
+        let context = CGContext(data: pixels.baseAddress, width: side, height: rows, bitsPerComponent: 8, bytesPerRow: side * bytes,
                                 space: image.colorSpace!,
                                 bitmapInfo: isGrey ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.setBlendMode(.copy)
-        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        // Heights count from the bottom here, and what does not fit falls off below.
+        context.draw(image, in: CGRect(x: 0, y: rows - side, width: side, height: side))
     }
 
-    private static func texture(_ name: String, _ folder: URL, _ count: Int, _ side: Int, isGrey: Bool,
+    private static func texture(_ name: String, _ folder: URL, _ sheet: PartSheet, isGrey: Bool,
                                 _ device: any MTLDevice, _ queue: any MTLCommandQueue) -> any MTLTexture {
+        // The glow is drawn at half the size.
+        let part = isGrey ? 2 : 1, side = Int(sheet.side) / part
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: side, height: side, mipmapped: true)
+            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: side, height: sheet.height / part, mipmapped: true)
         // Parts sit close together on a page, and smaller copies would run into each other.
         descriptor.mipmapLevelCount = 3
-        descriptor.textureType = .type2DArray
-        descriptor.arrayLength = count
-        return TextureUpload.texture(descriptor, slices: count, bytesPerPixel: isGrey ? 1 : 4, device, queue) { index, bytes in
-            read(folder.appending(path: "\(name)_\(index).png"), side, isGrey: isGrey, into: bytes)
+        let pieces = sheet.strips.map { TextureUpload.Piece(top: $0.top / part, rows: $0.rows / part) }
+        return TextureUpload.texture(descriptor, pieces: pieces, bytesPerPixel: isGrey ? 1 : 4, device, queue) { index, bytes in
+            read(folder.appending(path: "\(name)_\(index).png"), side, rows: pieces[index].rows, isGrey: isGrey, into: bytes)
         }
     }
 }

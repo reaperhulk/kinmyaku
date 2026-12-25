@@ -8,6 +8,8 @@ Work on a branch of your own that starts from `main`. Add new files rather than 
 change in a shared file, keep it to a line or two and say so when you ask for a merge. `SceneName`, `Cast`, `Scenery`,
 `Dressing` and `GameSession` are the ones where branches meet.
 
+**Every view has a budget** for parts, batches, overdraw and picture memory. `PERFORMANCE.md` says what it is, and the tests check it.
+
 **Before every push, run `./test.sh` and see it pass.** It runs exactly what GitHub runs: every package, on 1,000 mountains.
 A plain `swift test` tries only 120 mountains, so passing that is not enough. Merge `main` first, so that you have its fixes.
 When a test fails, fix the cause; do not loosen a limit without saying so when you ask for a merge.
