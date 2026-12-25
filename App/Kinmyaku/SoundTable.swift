@@ -14,7 +14,7 @@ struct SoundTable {
         switch event {
         case .hit(_, let material): Cue(name: variant("hit_\(Self.name(material))"))
         case .broke(_, let material): Cue(name: variant("broke_\(Self.name(material))"))
-        case .collected(let ore): Cue(name: "collected_\(ore)")
+        case .collected(let ore): Cue(name: "collected_\(Self.name(ore))")
         case .packFull: Cue(name: "pack_full")
         case .tooHard: tooHard()
         case .jumped: Cue(name: variant("jumped"))
@@ -22,7 +22,7 @@ struct SoundTable {
         case .boulderLoosened: Cue(name: "boulder_loosened")
         case .boulderLanded: Cue(name: "boulder_landed")
         case .found(.elara): Cue(name: "found_elara")
-        case .found(.stamp): Cue(name: "found_stamp")
+        case .found(.stamp), .found(.ability): Cue(name: "found_stamp")
         case .found(.finn): Cue(name: "found_finn")
         case .nurseryOpened: Cue(name: "nursery_opened", delay: 2)
         case .steamLift: Cue(name: "steam_lift")
@@ -48,19 +48,38 @@ struct SoundTable {
         return "\(base)_\(pick)"
     }
 
+    /// The hardest rocks share the hard rock's sounds until they have their own.
     private static func name(_ material: GameCore.Material) -> String {
-        material == .hardRock ? "hardrock" : "\(material)"
+        switch material {
+        case .hardRock, .denseRock, .ancientRock: "hardrock"
+        default: "\(material)"
+        }
+    }
+
+    private static func name(_ ore: Ore) -> String {
+        switch ore {
+        case .opal: "amethyst"
+        case .pearl: "silver"
+        default: "\(ore)"
+        }
     }
 }
 
-/// How loud each of the four music loops should be: village, then the three layers.
-enum MusicMix {
-    static let silent: [Float] = [0, 0, 0, 0]
+/// How loud the music and background sound of each place should be.
+enum SoundMix {
+    static let places = ["village", "layer1_cedar_roots", "layer2_fire_and_ice", "layer3_rose_city",
+                         "layer4_red_earth", "layer5_edge_of_the_sea", "seam"]
+    static let silent = [Float](repeating: 0, count: places.count * 2)
 
     static func volumes(for game: Game) -> [Float] {
-        guard !game.isAtSurface else { return [1, 0, 0, 0] }
-        var volumes: [Float] = [0.25, 0, 0, 0]
-        volumes[1 + Layer.at(depth: Int(game.player.position.y)).rawValue] = 1
+        var volumes = silent
+        let depth = Int(game.player.position.y)
+        let place = if game.isAtSurface { 0 }
+            else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }
+            else { Layer.at(depth: depth).rawValue + 1 }
+        if place > 0 { volumes[0] = 0.25 }
+        volumes[place] = 1
+        volumes[places.count + place] = 1
         return volumes
     }
 }

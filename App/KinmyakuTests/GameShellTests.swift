@@ -92,7 +92,7 @@ struct SoundTableTests {
     }
 
     @Test func villageMusicPlaysAtTheSurface() {
-        #expect(MusicMix.volumes(for: Game(world: World(seed: 7))) == [1, 0, 0, 0])
+        #expect(SoundMix.volumes(for: Game(world: World(seed: 7))) == [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])
     }
 }
 

@@ -13,6 +13,8 @@ struct Status: Equatable {
     var depth = 0
     var isAtSurface = true
     var liftDestinations: [LiftStop] = []
+    var canSendPack = false
+    var charms: [Place] = []
 
     init(_ game: Game) {
         health = game.player.health
@@ -26,6 +28,8 @@ struct Status: Equatable {
         depth = max(0, Int(game.player.position.y))
         isAtSurface = game.isAtSurface
         liftDestinations = game.liftDestinations
+        canSendPack = game.canSendPack
+        charms = game.progress.charms
     }
 }
 
@@ -141,6 +145,7 @@ final class GameSession {
         case .found(.elara): "You found Elara"
         case .found(.stamp(let place)): "Travel stamp: \(place.title)"
         case .found(.finn): "You found Finn"
+        case .found(.ability(let ability)): "\(ability.title): \(ability.use)"
         case .nurseryOpened: "Somewhere above, a door has opened"
         case .reached(let stop): stop.title
         case .fainted: "You wake up in the village"
@@ -151,7 +156,7 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
-        if !isFinalePlaying { sound.setMusic(MusicMix.volumes(for: game), fade: 3) }
+        if !isFinalePlaying { sound.setMusic(SoundMix.volumes(for: game), fade: 3) }
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -202,6 +207,19 @@ final class GameSession {
         changedInVillage()
     }
 
+    func toggle(_ charm: Place) {
+        game.toggleCharm(charm)
+        sound?.play("menu_tap")
+        changedInVillage()
+    }
+
+    func sendPack() {
+        guard screen == .play, game.sendPack() > 0 else { return }
+        sound?.play("coins")
+        toast = "The storehouse took your pack home"
+        toastEnd = game.time + 2.5
+    }
+
     func make(_ repair: Repair) {
         guard game.make(repair) else { return }
         changedInVillage()
@@ -231,7 +249,7 @@ final class GameSession {
     private func playEnding() {
         isFinalePlaying = true
         screen = .ending(messageShown: false)
-        sound?.setMusic(MusicMix.silent, fade: 1)
+        sound?.setMusic(SoundMix.silent, fade: 1)
         sound?.play("finale")
         Task {
             try? await Task.sleep(for: .seconds(Self.finaleChord))
@@ -270,12 +288,76 @@ extension Place {
     var title: String { self == .rapaNui ? "Rapa Nui" : rawValue.capitalized }
 }
 
+extension Ability {
+    var title: String {
+        switch self {
+        case .springBoots: "Spring boots"
+        }
+    }
+
+    var use: String {
+        switch self {
+        case .springBoots: "jump again in mid-air"
+        }
+    }
+}
+
+extension Repair {
+    var title: String {
+        switch self {
+        case .lanterns: "Street lanterns"
+        case .workshop: "Workshop"
+        case .lift: "Lift"
+        case .teahouse: "Teahouse"
+        case .bathhouse: "Bathhouse"
+        case .forge: "Forge"
+        case .stampOffice: "Stamp office"
+        case .assayOffice: "Assay office"
+        case .storehouse: "Storehouse"
+        case .carpenter: "Carpenter"
+        case .toolmaker: "Toolmaker"
+        case .herbGarden: "Herb garden"
+        case .observatory: "Observatory"
+        case .glassworks: "Glassworks"
+        case .pottery: "Pottery"
+        case .windmill: "Windmill"
+        case .fishMarket: "Fish market"
+        case .boathouse: "Boathouse"
+        case .pagoda: "Pagoda"
+        case .festivalHall: "Festival hall"
+        case .shrine: "Shrine"
+        }
+    }
+
+    var use: String {
+        switch self {
+        case .lanterns: "The lamp burns longer"
+        case .workshop: "Makes level 3 tools"
+        case .forge: "Makes level 4 tools"
+        case .toolmaker: "Makes level 5 tools"
+        case .glassworks: "Makes the best tools"
+        case .lift: "Rides to every layer you have reached"
+        case .teahouse, .bathhouse, .herbGarden, .pagoda: "One more heart"
+        case .stampOffice, .pottery: "Wear one more charm"
+        case .assayOffice, .fishMarket: "Ore sells for more"
+        case .storehouse: "Takes one load home on each trip"
+        case .carpenter, .boathouse: "More room in the pack"
+        case .observatory: "Shows where hidden things are"
+        case .windmill: "A spare wick on each trip"
+        case .festivalHall: "Fainting loses nothing"
+        case .shrine: "The last repair"
+        }
+    }
+}
+
 extension LiftStop {
     var title: String {
         switch self {
         case .village: "Village"
         case .fireAndIce: "Fire and Ice"
         case .roseCity: "Rose City"
+        case .redEarth: "Red Earth"
+        case .edgeOfTheSea: "Edge of the Sea"
         case .seam: "The Seam"
         }
     }

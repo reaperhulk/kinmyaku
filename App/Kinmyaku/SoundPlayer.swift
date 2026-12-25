@@ -1,15 +1,11 @@
 import AVFoundation
 import OSLog
 
-/// Plays the music loops, the effects and two steady background sounds.
+/// Plays the music and background loops of every place, the effects and two steady sounds.
 /// If the sound files are missing the game runs silent.
 @MainActor
 final class SoundPlayer {
-    /// Frames of each music file that repeat. The second on either side is only padding.
-    nonisolated static let musicLoop: Range<AVAudioFramePosition> = 48_000..<5_808_000
     private static let folder = "Assets/Sounds"
-    private static let musicNames = ["music_village", "music_layer1_cedar_roots",
-                                     "music_layer2_fire_and_ice", "music_layer3_rose_city"]
 
     private struct Voice {
         let node = AVAudioPlayerNode()
@@ -27,12 +23,19 @@ final class SoundPlayer {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
-    private var music: [(node: AVAudioPlayerNode, file: AVAudioFile)] = []
+    /// One long loop. Only the frames in `loop` repeat; the second on either side is padding.
+    private struct Track {
+        let node = AVAudioPlayerNode()
+        let file: AVAudioFile
+        let loop: Range<AVAudioFramePosition>
+    }
+    /// The music of every place, then the background sound of every place, in the order of `SoundMix.places`.
+    private var tracks: [Track] = []
     private var ambience: [Ambience: AVAudioPlayerNode] = [:]
-    /// Goes up when the music restarts, so late callbacks from the old run are ignored.
+    /// Goes up when the loops restart, so late callbacks from the old run are ignored.
     private var musicRun = 0
 
-    private var musicTarget = MusicMix.silent
+    private var musicTarget = SoundMix.silent
     private var musicFade: Float = 3
     private var ambienceTarget: [Ambience: Float] = [:]
 
@@ -109,13 +112,23 @@ final class SoundPlayer {
             node.volume = 0
             ambience[kind] = node
         }
-        for name in Self.musicNames {
-            guard let url = url(name, "m4a"), let file = try? AVAudioFile(forReading: url) else { continue }
-            let node = AVAudioPlayerNode()
-            engine.attach(node)
-            try engine.connectNode(node, to: mixer, format: file.processingFormat)
-            node.volume = 0
-            music.append((node, file))
+        let loops = try loopPoints()
+        for name in SoundMix.places.map({ "music_\($0)" }) + SoundMix.places.map({ "ambient_\($0)" }) {
+            guard let url = url(name, "m4a"), let loop = loops[name] else { throw CocoaError(.fileNoSuchFile) }
+            let track = Track(file: try AVAudioFile(forReading: url), loop: loop)
+            engine.attach(track.node)
+            try engine.connectNode(track.node, to: mixer, format: track.file.processingFormat)
+            track.node.volume = 0
+            tracks.append(track)
+        }
+    }
+
+    private func loopPoints() throws -> [String: Range<AVAudioFramePosition>] {
+        struct Entry: Decodable { let name: String; let loop: [AVAudioFramePosition]? }
+        guard let url = url("sounds", "json") else { throw CocoaError(.fileNoSuchFile) }
+        let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: url))
+        return entries.reduce(into: [:]) { loops, entry in
+            if let loop = entry.loop, loop.count == 2 { loops[entry.name] = loop[0]..<loop[1] }
         }
     }
 
@@ -130,14 +143,14 @@ final class SoundPlayer {
                 try node.playAudio()
             }
             musicRun += 1
-            for index in music.indices {
-                music[index].node.stop()
+            for index in tracks.indices {
+                tracks[index].node.stop()
                 queueLoop(index, run: musicRun)
                 queueLoop(index, run: musicRun)
             }
-            // One shared start time keeps all four loops on the same beat.
+            // One shared start time keeps all the music on the same beat.
             let begin = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.2))
-            for track in music { try track.node.playAudio(at: begin) }
+            for track in tracks { try track.node.playAudio(at: begin) }
         } catch {
             log.error("Audio engine: \(error)")
         }
@@ -147,12 +160,12 @@ final class SoundPlayer {
         if !engine.isRunning { start() }
     }
 
-    /// Two loops are always queued, played straight from the file. Holding all four decoded takes 180 MB.
+    /// Two loops are always queued, played straight from the file. Decoded, each piece of music takes 45 MB.
     private func queueLoop(_ index: Int, run: Int) {
-        let track = music[index]
+        let track = tracks[index]
         track.node.scheduleSegment(
-            track.file, startingFrame: Self.musicLoop.lowerBound,
-            frameCount: AVAudioFrameCount(Self.musicLoop.count), at: nil,
+            track.file, startingFrame: track.loop.lowerBound,
+            frameCount: AVAudioFrameCount(track.loop.count), at: nil,
             completionCallbackType: .dataPlayedBack
         ) { [weak self] _ in
             Task { @MainActor in
@@ -186,6 +199,7 @@ final class SoundPlayer {
         try? voices[index].node.playAudio()
     }
 
+    /// One volume for each track: the music of every place, then its background sound.
     func setMusic(_ volumes: [Float], fade: Float) {
         musicTarget = volumes
         musicFade = fade
@@ -195,7 +209,7 @@ final class SoundPlayer {
 
     /// Moves every volume a little towards its target. Call once a frame.
     func update(elapsed: Float) {
-        for (index, track) in music.enumerated() {
+        for (index, track) in tracks.enumerated() {
             track.node.volume = Self.approach(track.node.volume, musicTarget[index], elapsed / musicFade)
         }
         for (kind, node) in ambience {

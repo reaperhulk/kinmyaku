@@ -38,6 +38,15 @@ struct GroundMap {
         case (.roseCity, .soil), (.roseCity, .clay): "sand"
         case (.roseCity, .stone): "rose"
         case (.roseCity, .hardRock): "zellige"
+        // Red Earth and Edge of the Sea borrow materials until their own are drawn.
+        case (.redEarth, .soil), (.redEarth, .clay): "clay"
+        case (.redEarth, .stone): "rose"
+        case (.redEarth, .denseRock): "ember"
+        case (.edgeOfTheSea, .soil), (.edgeOfTheSea, .clay): "sand"
+        case (.edgeOfTheSea, .stone): "stone"
+        case (.edgeOfTheSea, .hardRock): "basalt"
+        case (.edgeOfTheSea, .denseRock): "ice"
+        case (.edgeOfTheSea, .ancientRock): "zellige"
         default: "hard"
         }
         return Materials.number(name)
@@ -50,6 +59,8 @@ struct GroundMap {
             case .cedarRoots: y < Layer.rows / 2 ? "wall1" : "wall2"
             case .fireAndIce: isFire(x, y) ? "basaltwall" : "icewall"
             case .roseCity: second ? "tombwall" : "rosewall"
+            case .redEarth: "rosewall"
+            case .edgeOfTheSea: second ? "basaltwall" : "wall2"
             }
         }
         return Materials.number(name)

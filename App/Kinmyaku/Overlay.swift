@@ -62,6 +62,7 @@ private struct HUD: View {
             HStack {
                 if status.isAtSurface { Button("Village", action: session.openVillage) }
                 if !status.liftDestinations.isEmpty { Button("Lift", action: session.openLift) }
+                if status.canSendPack { Button("Send pack home", action: session.sendPack) }
             }
             .buttonStyle(.borderedProminent)
             .tint(.indigo)
@@ -145,17 +146,26 @@ private struct VillageScreen: View {
 
         Text("Tools").font(.headline)
         ForEach(Tool.allCases, id: \.self) { tool in
-            Row(title: tool.rawValue.capitalized, detail: "Level \(progress.level(tool) + 1)",
+            Row(title: tool.rawValue.capitalized, detail: Self.detail(tool, progress),
                 price: progress.price(tool).map { "\($0) coins" } ?? "Best",
-                isEnabled: progress.price(tool).map { $0 <= progress.coins } ?? false
+                isEnabled: progress.canMake(tool) && progress.price(tool).map { $0 <= progress.coins } ?? false
             ) { session.buy(tool) }
+        }
+
+        let stamps = Place.allCases.filter { progress.finds.contains(.stamp($0)) }
+        if !stamps.isEmpty {
+            Text("Charms, \(status.charms.count) of \(progress.charmSlots) worn").font(.headline)
+            ForEach(stamps, id: \.self) { place in
+                Row(title: place.title, detail: place.charm, price: progress.wears(place) ? "Take off" : "Wear",
+                    isEnabled: true) { session.toggle(place) }
+            }
         }
 
         Text("Repairs").font(.headline)
         ForEach(Repair.allCases, id: \.self) { repair in
             let done = progress.repairs.contains(repair)
             if done || progress.isAvailable(repair) {
-                Row(title: repair.rawValue.capitalized, detail: done ? "Mended" : "Broken",
+                Row(title: repair.title, detail: repair.use,
                     price: done ? "Done" : "\(repair.gold) gold",
                     isEnabled: !done && progress.gold >= repair.gold
                 ) { session.make(repair) }
@@ -164,6 +174,12 @@ private struct VillageScreen: View {
         if progress.isFinished {
             Button("Read the message again", action: session.readMessage)
         }
+    }
+
+    private static func detail(_ tool: Tool, _ progress: Progress) -> String {
+        let level = "Level \(progress.level(tool) + 1)"
+        let isWaiting = progress.price(tool) != nil && !progress.canMake(tool)
+        return isWaiting ? "\(level). Better ones need another repair" : level
     }
 }
 

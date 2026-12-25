@@ -85,7 +85,7 @@ enum SceneBuilder {
             let mended = game.progress.repairs.contains(repair)
             let height: Float = mended ? 1.3 : 0.9
             shapes.append(Shape(
-                center: SIMD2(middle + (Float(index) - 1.5) * 4, -height), half: SIMD2(1.2, height),
+                center: SIMD2(middle + (Float(index) - 10) * 1.9, -height), half: SIMD2(0.8, height),
                 colour: mended ? Palette.hutMended : Palette.hutBroken,
                 depth: Depth.building))
         }
@@ -111,6 +111,7 @@ enum SceneBuilder {
             case .elara: (Palette.elara, SIMD2(0.32, 0.2))
             case .stamp: (Palette.stamp, SIMD2(0.18, 0.22))
             case .finn: (Palette.finn, SIMD2(0.2, 0.3))
+            case .ability: (Palette.lamp, SIMD2(0.3, 0.2))
             }
             shapes.append(Shape(.round, center: feet - SIMD2(0, half.y), half: half,
                                 colour: colour, depth: Depth.find))
