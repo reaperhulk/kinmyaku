@@ -17,7 +17,7 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
 ## Scenery parts
 - Draw with `part()` and `place()` from `Art/world/parts.py`: 168 px a tile, `fill` and `line` pictures, an optional glow, and a
   description of the motion. Export to `Art/parts/<Set>/`, then run `Art/world/pack.py`, which writes `Assets/World/Parts/<Set>/`.
-- One set is loaded for each place. A page of 2048 x 2048 costs 22 MB of memory, so aim for at most 4 pages in a set.
+- One set is loaded for each place. 1,000 rows of its picture cost 6 MB of memory on a phone, and `pack.py` says how many rows each has.
   Things that every layer needs belong in `Extras`, which has room to spare. `COMMON` and `EXTRA` in `pack.py` move parts by name.
 - Small things that belong to one layer go into its second set (`More...`), which has room. `LAYERS` in `pack.py` moves parts named
   `rock_LAYER_...` and `stash_LAYER...` and the scenes `life_LAYER` there, where LAYER is cedar, ice, rose, red or sea.
@@ -53,6 +53,9 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
 
 ## Sounds
 - `Audio/README.md` lists every file, its event and its loop points. `SoundTable.swift` joins events to names. A missing file is silent.
+- `SceneSounds.swift` in `Scenery` says what each part of the scenery sounds like, by the part's name. To give a new part a sound, add it
+  to `voices` there. Loops grow louder as she comes near. Single sounds come now and then, and `light` ones also when she brushes past.
+- `Repair.stroke` in `VillagerWork.swift` says when each trade makes its sound.
 
 ## Screens
 - New SwiftUI views go in `App/Kinmyaku/Screens/`, with their pictures in `Assets/Screens/`. Xcode picks up new files in both by itself.

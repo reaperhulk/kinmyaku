@@ -9,7 +9,7 @@ enum TextureUpload {
 
     /// A part of one slice that comes from one file.
     struct Piece {
-        var slice = 0, left = 0, top = 0
+        var slice = 0, top = 0
         let width: Int, rows: Int
     }
 
@@ -37,7 +37,7 @@ enum TextureUpload {
                 let buffer = queue.makeCommandBuffer()!, blit = buffer.makeBlitCommandEncoder()!
                 blit.copy(from: source, sourceOffset: 0, sourceBytesPerRow: row, sourceBytesPerImage: length,
                           sourceSize: MTLSize(width: piece.width, height: piece.rows, depth: 1),
-                          to: target, destinationSlice: piece.slice, destinationLevel: 0, destinationOrigin: MTLOrigin(x: piece.left, y: piece.top, z: 0))
+                          to: target, destinationSlice: piece.slice, destinationLevel: 0, destinationOrigin: MTLOrigin(x: 0, y: piece.top, z: 0))
                 blit.endEncoding()
                 buffer.commit()
                 buffer.waitUntilCompleted()

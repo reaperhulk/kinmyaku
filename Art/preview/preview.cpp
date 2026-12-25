@@ -10,7 +10,7 @@
 
 template <class T> void get(FILE *f, T *into, size_t count = 1) { if (fread((void *)into, sizeof(T), count, f) != count) { fputs("short input\n", stderr); exit(1); } }
 
-struct PartSet { texture2d<float> pages, glows, flow; vector<FlowInks> inks; };
+struct PartSet { texture2d<float> pages, glows, flow; vector<FlowInks> inks; vector<PartPiece> pieces; };
 
 int main(int argc, char **argv) {
     if (argc < 4) { fputs("usage: preview ART WIDTH SCENE.ppm...      each SCENE.bin is read from beside its picture\n", stderr); return 2; }
@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
     texture2d_array<float> textures; textures.layers->resize(materialCount); for (auto &t : *textures.layers) load(t);
     int setCount; get(f, &setCount); vector<PartSet> sets(setCount);
     for (auto &set : sets) {
-        int flows, w, h; load(set.pages); load(set.glows);
+        int flows, w, h; load(set.pages); load(set.glows); get(f, &flows); set.pieces.resize(flows); get(f, set.pieces.data(), flows);
         get(f, &flows); get(f, &w); get(f, &h); set.inks.resize(flows); for (auto &i : set.inks) get(f, (float *)&i, 24);
         if (!flows) continue;
         vector<unsigned short> raw(size_t(w) * h * 2); get(f, raw.data(), raw.size()); set.flow.w = w; set.flow.h = h; set.flow.wide->resize(size_t(w) * h);
@@ -89,8 +89,8 @@ int main(int argc, char **argv) {
         if (batches[b * 4 + 3] && !drawn) { drawFigures(); drawn = true; }
         PartSet &set = sets[batches[b * 4]];
         for (int i = batches[b * 4 + 1], end = i + batches[b * 4 + 2]; i < end; i++) for (uint v = 0; v + 2 < partVertices; v++) {
-            const PartInstance &part = parts[i]; float2 c[3], p[3];
-            for (int k = 0; k < 3; k++) { c[k] = partCorner(v + k, part); p[k] = (partPlace(c[k], part) - u.origin) * tilePixels; }
+            const PartInstance &part = parts[i]; float2 c[3], q[3], p[3];
+            for (int k = 0; k < 3; k++) { auto corner = partCorner(v + k, part, set.pieces.data()); c[k] = corner.onPart; q[k] = corner.onPage; p[k] = (partPlace(c[k], part) - u.origin) * tilePixels; }
             float2 e = p[1] - p[0], g = p[2] - p[0]; float area = e.x * g.y - e.y * g.x; if (abs(area) < 1e-5f) continue;
             float2 ce = c[1] - c[0], cg = c[2] - c[0], across = (ce * g.y - cg * e.y) / area, down = (cg * e.x - ce * g.x) / area;
             int x0 = std::max(0, int(std::min({p[0].x, p[1].x, p[2].x}))), x1 = std::min(W - 1, int(std::max({p[0].x, p[1].x, p[2].x})));
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
             auto line = [&](int y) { for (int x = x0; x <= x1; x++) {
                 float2 pixel(x + .5f, y + .5f), d = pixel - p[0]; float s = (d.x * g.y - d.y * g.x) / area, t = (e.x * d.y - e.y * d.x) / area;
                 if (s < 0 || t <= 0 || s + t > 1) continue;
-                float4 ink = printedPart(c[0] + ce * s + cg * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), sky, time, set.pages, set.glows, set.flow);
+                float4 ink = printedPart(c[0] + ce * s + cg * t, q[0] + (q[1] - q[0]) * s + (q[2] - q[0]) * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), sky, time, set.pages, set.glows, set.flow);
                 float3 &under = image[size_t(y) * W + x]; under = under * (1 - ink.w) + float3(ink.x, ink.y, ink.z);
             } };
             if (y1 - y0 > 60) rows(y1 - y0 + 1, [&](int y) { line(y0 + y); }); else for (int y = y0; y <= y1; y++) line(y);

@@ -12,13 +12,15 @@ everything costs now to `GameCore/.build/costs.txt`.
 | Parts drawn | 300 | 600 |
 | Batches | 24 | 80 |
 | Times the parts cover the screen | 5 | 5 |
-| Pictures in memory near one place | 140 MB | 175 MB |
+| Pictures in memory near one place | 100 MB | 100 MB |
 
 - **Layers** cost the most graphics time, because every covered pixel is worked out again. Cut a large part close to its
   shape, and prefer several small parts over one large part that is mostly empty.
-- **Memory** follows the used rows of a set's pages, so a set may be small, but a set with much empty space inside its
-  pages still pays for it. A set is 2,048 pixels wide, or 4,096 in two columns
-  once it would be more than 8,192 high, which is all the simulator takes.
+- **Memory** follows the rows of a set's picture, which is 2,048 pixels wide and at most 8,192 high, which is all the simulator takes. `Art/world/pack.py` cuts
+  every part close to what is printed on it, and a hollow one into up to four pieces, then packs the pieces tightly. So empty
+  paper inside a part costs little, and ink is what counts. The pieces of a part are still one instance and no extra work for
+  the processor. Parts that bend stay in one piece, and parts that turn are only cut where there is no ink.
+- A set that is only ever seen small belongs in `HALVED` in `pack.py`, as the stamps do.
 - Before raising a limit, write here why, and what it cost on a phone.
 
 What the app itself takes, with times and memory on real devices, is in `App/PERFORMANCE.md`.

@@ -47,6 +47,31 @@ private func blowing(_ t: Double, _ period: Double) -> (height: Double, since: D
 private func swing(_ t: Double, _ period: Double, _ shift: Double = 0) -> Double { sin(2 * .pi * (t / period + shift)) }
 
 extension Repair {
+    /// Seconds from one stroke of the trade to the next, and the share of that time at which it lands.
+    var stroke: (period: Double, at: Double) {
+        switch self {
+        case .lanterns, .assayOffice: (5.4, 0)
+        case .workshop: (1.15, 0.88)
+        case .lift: (2.8, 0)
+        case .teahouse: (5, 0)
+        case .bathhouse: (2.6, 0)
+        case .forge: (1.5, 0.88)
+        case .stampOffice: (2.4, 0.44)
+        case .storehouse: (5.6, 0)
+        case .carpenter: (1.3, 0)
+        case .toolmaker: (1.5, 0)
+        case .herbGarden: (5.2, 0)
+        case .observatory: (7, 0)
+        case .glassworks: (6.8, 0)
+        case .pottery: (8, 0)
+        case .windmill: (2, 0.88)
+        case .fishMarket, .shrine: (2.4, 0)
+        case .boathouse: (2.1, 0)
+        case .pagoda: (3.8, 0.88)
+        case .festivalHall: (1.2, 0.88)
+        }
+    }
+
     /// Where the tools lie when nobody holds them.
     var laidDown: (tool: Placement, second: Placement?) {
         switch self {

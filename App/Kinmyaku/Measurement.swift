@@ -185,6 +185,15 @@ enum Measurement {
             _ = show.frame { _ in }
             return CACurrentMediaTime() - start
         }
+        // What stands around her is asked for five times a second, for its sounds.
+        var sounds = SceneSounds()
+        let hearing = (0..<100).map { _ in
+            pause(0.004)
+            let start = CACurrentMediaTime(), ear = SIMD2(Float(show.game.player.position.x), show.row - 0.5)
+            _ = sounds.update(show.scenery.things(show.game, View(camera: ear, reach: SIMD2(9, 9))), listener: ear, isMoving: true,
+                              gate: show.scenery.gate(at: ear), sky: show.scenery.skyState, elapsed: 0.2)
+            return CACurrentMediaTime() - start
+        }
         var made = (count: 0, bytes: 0)
         for _ in 0..<30 {
             autoreleasepool {
@@ -196,7 +205,7 @@ enum Measurement {
             + "(step \(summary(times.step)), cast \(summary(times.cast)), scenery \(summary(times.scenery)), ground \(summary(times.ground)), "
             + "encoding \(summary(times.encoding))), graphics \(summary(times.graphics)), from sending to finished \(summary(times.finished)), "
             + String(format: "%.1f million instructions, %.1f million cycles, ", (after.instructions - before.instructions) / millions, (after.cycles - before.cycles) / millions)
-            + "without rest \(summary(flatOut)) before encoding, \(parts) parts, \(made.count / 30) allocations of \(made.bytes / 30 / 1024) KB, " + memory(renderer))
+            + "without rest \(summary(flatOut)) before encoding, sounds \(summary(hearing)), \(parts) parts, \(made.count / 30) allocations of \(made.bytes / 30 / 1024) KB, " + memory(renderer))
     }
 
     /// The night of fireworks at the end of the story.

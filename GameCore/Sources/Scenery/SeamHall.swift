@@ -10,6 +10,7 @@ struct SeamHall: Sendable {
 
     let sheet: PartSheet
     private let behind, inFront: Stage
+    var stages: [Stage] { [behind, inFront] }
     private let pieces: [(broken: Placement, joined: Placement, part: Part)]
     private let shards: [(Placement, Part)]
     private let whole, light: (Placement, Part)

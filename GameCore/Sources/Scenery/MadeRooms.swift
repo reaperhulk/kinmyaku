@@ -43,6 +43,8 @@ struct MadeRooms: Sendable {
         Set(rooms.filter { abs($0.middle.y - row) < $0.radius + 20 }.flatMap { $0.stages.map(\.set) })
     }
 
+    func stages(in view: View) -> [Stage] { rooms.filter { view.shows($0.middle, within: $0.radius) }.flatMap { $0.stages.map(\.stage) } }
+
     func add(to picture: inout Scenery.Picture, _ view: View, time: Float, breeze: Breeze) {
         for room in rooms where view.shows(room.middle, within: room.radius) {
             for (set, stage) in room.stages { picture.batch(set) { stage.add(to: &$0, view, time: time, breeze: breeze) } }

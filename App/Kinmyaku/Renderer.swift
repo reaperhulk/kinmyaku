@@ -278,6 +278,7 @@ final class Renderer {
         encoder.setFragmentBuffer(instances, offset: 0, index: 1)
         for batch in scenery.batches where batch.inFront == inFront {
             guard let pages = parts.pages(batch.set) else { continue }
+            encoder.setVertexBuffer(pages.pieces, offset: 0, index: 2)
             encoder.setFragmentBuffer(pages.flowInks, offset: 0, index: 3)
             encoder.setFragmentTexture(pages.pages, index: 4)
             encoder.setFragmentTexture(pages.glows, index: 5)

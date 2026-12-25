@@ -41,6 +41,8 @@ public struct Villager: Sendable {
     private(set) var engaged: Double
     private(set) var waving = 0.0, thanking = 0.0, talking = 0.0
     private(set) var worked: Double
+    /// How many strokes of the trade have landed that should be heard.
+    public private(set) var strokes = 0
     private(set) var sees = 0.0
     private(set) var gaze = Point(1, 0)
     private(set) var blink = 2.0
@@ -187,7 +189,13 @@ public struct Villager: Sendable {
         turn += clamp(side - turn, -dt / 0.16, dt / 0.16)
         let works = plan == .work && isHome && hop == nil && abs(turn - side) < 0.01
         engaged = clamp(engaged + (works ? dt : -dt) / 1.1)
-        if engaged > 0.9 { worked += dt }
+        if engaged > 0.9 {
+            let (period, share) = repair.stroke, before = (worked / period - share).rounded(.down)
+            worked += dt
+            let now = (worked / period - share).rounded(.down)
+            // Every second stroke of a quick trade is enough for the ear.
+            if now > before, period > 2 || Int(now) % 2 == 0 { strokes += 1 }
+        }
 
         func ease(_ value: inout Double, _ on: Bool, _ seconds: Double) { value = clamp(value + (on ? dt : -dt) / seconds) }
         let free = engaged < 0.05

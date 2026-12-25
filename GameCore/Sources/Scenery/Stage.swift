@@ -53,6 +53,14 @@ public struct Stage: Sendable {
         for item in items { add(item, to: &list, view, time, breeze) { isShown($0) ? 1 : 0 } }
     }
 
+    /// The name and the place at rest of everything in a view that stands in the world rather than far behind it.
+    func forEach(in view: View, where isShown: (Int) -> Bool, _ body: (String, SIMD2<Float>) -> Void) {
+        for item in items where item.placement.depth == 1 {
+            let place = SIMD2(item.placement.x, item.placement.y)
+            if view.shows(place, within: 0), isShown(item.group) { body(item.placement.part, place) }
+        }
+    }
+
     /// The same for a sheet that was joined from several. `strength` says how solid each group is, from 0 to 1.
     func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
              strength: (Int) -> Float) {

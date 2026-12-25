@@ -7,6 +7,28 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Parts cut close to their ink, 25 December 2026
+
+Each part is cut into up to four pieces without its empty paper, and the pieces of a set are packed tightly. Before / after on
+the 18 Pro Max, without compression:
+
+| Place | Pictures of parts, MB | All pictures, MB |
+|---|---|---|
+| Festival in the snow | 288 / 142 | 434 / 288 |
+| Honeycomb | 106 / 56 | 251 / 201 |
+| Cave in Cedar Roots | 121 / 62 | 266 / 207 |
+| Cave in Fire and Ice | 179 / 102 | 324 / 248 |
+| Cave in Rose City | 168 / 97 | 314 / 243 |
+| Cave in Red Earth | 222 / 123 | 367 / 269 |
+| Cave in Edge of the Sea | 136 / 78 | 282 / 224 |
+| The Seam | 229 / 134 | 374 / 280 |
+| Night of the ending | 303 / 177 | 448 / 322 |
+
+The work for a frame is the same as before. 144 pictures from before and after, of the whole mountain, every sky and every
+scene of the story, show no gaps along the cuts. Only the edges of parts differ, by the way they are smoothed.
+
+Asking what the scenery sounds like, five times a second, takes 0.10 ms in the festival and 0.01 to 0.05 ms below it.
+
 ## Only the grounds nearby, 25 December 2026
 
 The array of ground pictures has 24 slots instead of one for each of the 47 materials, and `MaterialInks.slot` says where a

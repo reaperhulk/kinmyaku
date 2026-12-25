@@ -100,6 +100,9 @@ final class GameSession {
     @ObservationIgnored private let store: SaveStore?
     @ObservationIgnored private let sound: SoundPlayer?
     @ObservationIgnored private var sounds = SoundTable()
+    @ObservationIgnored private var scene = SceneSounds()
+    @ObservationIgnored private var sceneAge = 0.0
+    @ObservationIgnored private var heardStrokes: [Repair: Int] = [:]
     @ObservationIgnored private var toastEnd = 0.0
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
     @ObservationIgnored private var spokeAt: Repair?
@@ -244,10 +247,39 @@ final class GameSession {
         cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
+        hearScene(at: feet, elapsed)
         for foot in cast.footfalls {
             scenery.footfall(at: SIMD2<Float>(foot))
             sound?.play(sounds.footstep(on: groundName(under: foot)).name, varied: true)
         }
+    }
+
+    /// The things around her, a few times a second, and the villagers at their work. Everything is silent in menus and scenes.
+    private func hearScene(at feet: SIMD2<Float>, _ elapsed: Double) {
+        guard let sound else { return }
+        guard screen == .play, !isPaused, !isStoryNear else {
+            sound.setScene([:])
+            return
+        }
+        for villager in cast.villagers.visible {
+            let strokes = villager.strokes
+            defer { heardStrokes[villager.repair] = strokes }
+            guard let heard = heardStrokes[villager.repair], strokes > heard else { continue }
+            let away = Float(villager.position.x) - feet.x, volume = 1 - hypot(away, feet.y) / 6
+            guard volume > 0 else { continue }
+            sound.play("work_\(villager.repair)_\(1 + strokes % 2)".lowercased(), varied: true, volume: volume, side: away / 9)
+        }
+        sceneAge += elapsed
+        guard sceneAge > 0.2 else { return }
+        let listener = feet - SIMD2(0, 0.5), cell = Cell(Int(feet.x.rounded(.down)), Int((feet.y - 0.5).rounded(.down)))
+        let cues = scene.update(scenery.things(game, View(camera: listener, reach: SIMD2(9, 9))), listener: listener, isMoving: abs(game.player.velocity.x) > 1,
+                                gate: scenery.gate(at: feet), room: game.world.room(at: cell.x, cell.y)?.name,
+                                sky: game.isAtSurface ? scenery.skyState : nil, elapsed: Float(sceneAge))
+        sceneAge = 0
+        // Under water everything else is far away.
+        let share: Float = game.isUnderWater ? 0.5 : 1
+        sound.setScene(scene.volumes.mapValues { $0 * share })
+        for cue in cues { sound.play(cue.name, varied: true, volume: cue.volume * share, side: cue.side) }
     }
 
     /// Villagers speak to someone who stops beside them, and a broken building shows the note on its door.

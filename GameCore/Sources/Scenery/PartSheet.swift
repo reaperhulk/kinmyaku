@@ -62,10 +62,19 @@ extension Layer {
     }
 }
 
+/// A box of a part that has something on it. The empty paper of a part is not kept. Must match `PartPiece` in Parts.h.
+public struct PartPiece: Sendable, Equatable, BitwiseCopyable {
+    /// Where it is on the part, from 0 to 1: x, y, width, height.
+    public var corner: SIMD4<Float>
+    /// The same in the picture of its set.
+    public var page: SIMD4<Float>
+}
+
 public struct Part: Sendable, Decodable {
-    public let page: Int
-    /// Place on the page: x, y, width, height in pixels.
-    public let rect: [Float]
+    /// Width and height as it was drawn, in pixels of its set.
+    let pixels: SIMD2<Float>
+    /// Each has its x, y, width and height on the part, then its x and y in the picture, all in pixels.
+    let pieces: [[Float]]
     /// The same in the flow picture, for parts with running water.
     public let flow: [Float]?
     /// In tiles.
@@ -75,14 +84,17 @@ public struct Part: Sendable, Decodable {
     public let motion: [Motion]
     public let gust: Bool
     public let repeats: Bool?
-    /// Place in the picture of its set, from 0 to 1: x, y, width, height.
-    public private(set) var place = SIMD4<Float>()
+    /// Which of the sheet's pieces are its own, as `PartInstance` wants them.
+    public private(set) var pieceNumbers: UInt32 = 0
     /// Place of its water among the flows of the sheet.
     public private(set) var flowNumber: UInt32 = 0
     /// Where it comes from, in a sheet that was put together from several.
     public private(set) var set: SceneName?
 
-    private enum CodingKeys: String, CodingKey { case page, rect, flow, size, pivot, motion, gust, repeats }
+    private enum CodingKeys: String, CodingKey { case pixels, pieces, flow, size, pivot, motion, gust, repeats }
+
+    /// Only one of its pieces, as `PartInstance` wants it.
+    func piece(_ index: Int) -> UInt32 { ((pieceNumbers >> PartInstance.pieceCountBits) + UInt32(index)) << PartInstance.pieceCountBits | 1 }
 
     fileprivate func numbered(_ number: Int) -> Part {
         var part = self
@@ -90,9 +102,9 @@ public struct Part: Sendable, Decodable {
         return part
     }
 
-    fileprivate func placed(_ place: SIMD4<Float>) -> Part {
+    fileprivate func cut(startingAt first: Int) -> Part {
         var part = self
-        part.place = place
+        part.pieceNumbers = UInt32(first) << PartInstance.pieceCountBits | UInt32(pieces.count)
         return part
     }
 
@@ -106,8 +118,8 @@ public struct Part: Sendable, Decodable {
     var withoutMotion: Part { Part(self, motion: []) }
 
     private init(_ part: Part, motion: [Motion]) {
-        (page, rect, flow, size, pivot, gust, repeats) = (part.page, part.rect, part.flow, part.size, part.pivot, part.gust, part.repeats)
-        (self.motion, place, flowNumber, set) = (motion, part.place, part.flowNumber, part.set)
+        (pixels, pieces, flow, size, pivot, gust, repeats) = (part.pixels, part.pieces, part.flow, part.size, part.pivot, part.gust, part.repeats)
+        (self.motion, pieceNumbers, flowNumber, set) = (motion, part.pieceNumbers, part.flowNumber, part.set)
     }
 
     public var running: Motion.Flow? {
@@ -173,8 +185,9 @@ public struct Placement: Sendable, Decodable {
 
 /// The parts.json of one packed scene in Assets/World/Parts.
 public struct PartSheet: Sendable, Decodable {
+    /// Size of the picture. It comes in pages of `side` rows, one below the other, of which the last may be partly empty.
     public let side: Float
-    public let pages: Int
+    public let height: Int
     public let flowSize: [Float]
     /// Tile at the middle of the screen when every depth lines up.
     public let home: Float
@@ -182,17 +195,17 @@ public struct PartSheet: Sendable, Decodable {
     public let scenes: [String: [Placement]]
     /// Parts with running water, in the order that `flowNumber` counts them.
     public private(set) var flows: [Part] = []
-    /// The rows of each page that hold something. They stand on top of each other in one picture, so that no memory goes
-    /// to the empty end of a page. A set that would get too high for that stands in two columns.
-    public private(set) var strips: [Strip] = []
-    public private(set) var width = 0, height = 0
-    /// The simulator takes no higher picture. A phone takes twice that.
-    public static let highest = 8192
+    /// The pieces of all parts, for the shader.
+    public private(set) var pieces: [PartPiece] = []
 
-    /// The first `rows` rows of a page. Their first corner is at `left` and `top` in the picture.
-    public struct Strip: Sendable { public let page: Int, left: Int, top: Int, rows: Int }
+    /// The first `rows` rows of a page, which start at row `top` of the picture.
+    public struct Strip: Sendable { public let page, top, rows: Int }
+    public var strips: [Strip] {
+        let side = Int(side)
+        return stride(from: 0, to: height, by: side).map { Strip(page: $0 / side, top: $0, rows: min(side, height - $0)) }
+    }
 
-    private enum CodingKeys: String, CodingKey { case side, pages, flowSize, home, parts, scenes }
+    private enum CodingKeys: String, CodingKey { case side, height, flowSize, home, parts, scenes }
 
     public init(contentsOf url: URL) throws {
         self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
@@ -200,23 +213,13 @@ public struct PartSheet: Sendable, Decodable {
             parts[name] = parts[name]!.numbered(flows.count)
             flows.append(parts[name]!)
         }
-        let rows = (0..<pages).map { page in
-            // With the border under the lowest part, in whole steps of the smallest copy of the glow.
-            let end = parts.values.filter { $0.page == page }.map { $0.rect[1] + $0.rect[3] }.max() ?? 0
-            return min((Int(end) + 4 + 7) / 8 * 8, Int(side))
-        }
-        var columns = Array(repeating: 0, count: rows.reduce(0, +) > Self.highest ? 2 : 1), tops = Array(repeating: (left: 0, top: 0), count: pages)
-        // The longest first, each into the column that is shorter so far, which keeps them about even.
-        for page in columns.count == 1 ? Array(0..<pages) : (0..<pages).sorted(by: { (rows[$0], $1) > (rows[$1], $0) }) {
-            let column = columns.indices.min { columns[$0] < columns[$1] }!
-            tops[page] = (column * Int(side), columns[column])
-            columns[column] += rows[page]
-        }
-        strips = (0..<pages).map { Strip(page: $0, left: tops[$0].left, top: tops[$0].top, rows: rows[$0]) }
-        (width, height) = (columns.count * Int(side), columns.max()!)
-        let size = SIMD4(Float(width), Float(height), Float(width), Float(height))
-        for (name, part) in parts {
-            parts[name] = part.placed(SIMD4(Float(strips[part.page].left) + part.rect[0], Float(strips[part.page].top) + part.rect[1], part.rect[2], part.rect[3]) / size)
+        let picture = SIMD4(side, Float(height), side, Float(height))
+        for name in parts.keys.sorted() {
+            let part = parts[name]!, whole = SIMD4(part.pixels.x, part.pixels.y, part.pixels.x, part.pixels.y)
+            parts[name] = part.cut(startingAt: pieces.count)
+            pieces += part.pieces.map { p in
+                PartPiece(corner: SIMD4(p[0], p[1], p[2], p[3]) / whole, page: SIMD4(p[4], p[5], p[2], p[3]) / picture)
+            }
         }
     }
 

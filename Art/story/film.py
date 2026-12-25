@@ -13,7 +13,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "preview"))
-from preview import NAMES, SETS, WORLD, flow_inks, picture, rgb, stacked
+from preview import NAMES, SETS, WORLD, flow_inks, picture, pieces, rgb, stacked
 
 CACHE = Path(os.environ.get("FILM_CACHE", Path(tempfile.gettempdir()) / "kinmyaku_film"))
 
@@ -35,7 +35,7 @@ def part_set(name):
     if is_new(out, folder.iterdir()): return out
     sheet = json.loads((folder / "parts.json").read_text()); data = [picture(p) for p in stacked(folder, sheet)]
     flows = [sheet["parts"][n] for n in sorted(sheet["parts"]) if "flow" in sheet["parts"][n]]; w, h = sheet["flowSize"]
-    out.write_bytes(b"".join(data) + struct.pack("3i", len(flows), w, h) + b"".join(flow_inks(sheet, p) for p in flows) + ((folder / "flow.raw").read_bytes() if flows else b""))
+    out.write_bytes(b"".join(data) + pieces(sheet) + struct.pack("3i", len(flows), w, h) + b"".join(flow_inks(sheet, p) for p in flows) + ((folder / "flow.raw").read_bytes() if flows else b""))
     return out
 
 def main(frames, width, wide, high, out, rate="30"):

@@ -42,27 +42,27 @@ public struct Scenery: Sendable {
     private let common, extras: PartSheet
     /// What each ground breaks into, by its number in the ground map.
     private let debris: [Debris]
-    private let villageBack, villageFront: Stage
+    let villageBack, villageFront: Stage
     /// When each part of the street is there. Its stages count their groups by this list.
-    private let conditions: [VillageStreet.Condition]
+    let conditions: [VillageStreet.Condition]
     /// Puddles and drifts of snow, and the look and the columns of each.
     private let villageGround: Stage
     private let groundItems: [(look: Look, columns: ClosedRange<Int>)]
     private let skies: Skies
-    private var sky = SkyShow()
+    private(set) var sky = SkyShow()
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
     private var mending: [Repair: Float] = [:]
     /// Seconds since each stash was broken a moment ago.
     private var smashing: [Cell: Float] = [:]
-    private var dressing: Dressing
+    private(set) var dressing: Dressing
     private var breeze = Breeze()
-    private let hall: SeamHall?
-    private let madeRooms: MadeRooms
+    let hall: SeamHall?
+    let madeRooms: MadeRooms
     private let landings: Landings
     private let distances: [Layer?: [Band]]
     /// Finn's room, once it is open.
-    private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
+    private(set) var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
     /// Seconds since the ending began, while it is shown.
     public private(set) var finale: Float?
 
@@ -300,11 +300,10 @@ public struct Scenery: Sendable {
         let wide = Int(part.size.x.rounded())
         picture.batch(.villageSnow) { list in
             for x in tiles(view).columns where world.isSolid(x, 0) {
-                var instance = PartInstance(part, sheet, at: SIMD2(Float(x), 0.06), scale: 1)
                 let column = ((x % wide) + wide) % wide
-                instance.box.z = 1
-                instance.page.z /= Float(wide)
-                instance.page.x += instance.page.z * Float(column)
+                var instance = PartInstance(part, sheet, at: SIMD2(Float(x - column), 0.06), scale: 1)
+                // Each tile of it is a piece of its own.
+                instance.pieces = part.piece(column)
                 instance.opacity = strength
                 list.append(instance)
             }
@@ -337,7 +336,7 @@ public struct Scenery: Sendable {
         }
     }
 
-    private func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {
+    func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {
         Dressing.isStanding(decor, in: world) && !isInNursery(decor.placement.x, decor.placement.y) && !landings.covers(decor.placement.x, decor.placement.y)
     }
 

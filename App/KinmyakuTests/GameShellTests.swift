@@ -14,7 +14,7 @@ import Testing
         let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
         for set in SceneName.allCases {
             let pages = PartPages(set, device: device, queue: queue), sheet = PartPages.sheet(set)
-            #expect(pages.pages.width == sheet.width && pages.pages.height == sheet.height && pages.glows.height == sheet.height / 2)
+            #expect(pages.pages.width == Int(sheet.side) && pages.pages.height == sheet.height && pages.glows.height == sheet.height / 2)
             #expect(pages.flowInks.length >= sheet.flows.count * MemoryLayout<FlowInks>.stride)
         }
     }
@@ -60,7 +60,8 @@ import Testing
         #expect(MemoryLayout<FrameUniforms>.stride == 64)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
-        #expect(MemoryLayout<PartInstance>.stride == 96)
+        #expect(MemoryLayout<PartInstance>.stride == 80)
+        #expect(MemoryLayout<PartPiece>.stride == 32)
         #expect(MemoryLayout<Puppets.Vertex>.stride == 24)
         #expect(MemoryLayout<FlowInks>.stride == 96)
         #expect(MemoryLayout<MaterialInks>.stride == 144)
