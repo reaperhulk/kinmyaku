@@ -16,6 +16,10 @@ public struct StoryFrame: Sendable {
     public var veil: Float = 0
     /// Where the words of the message go, in points from the play area's top left corner, once the scroll is open.
     public var message: (low: SIMD2<Float>, high: SIMD2<Float>)?
+
+    public init(view: View, tile: Float, map: GroundMap, lamps: [Lamp], scenery: Scenery.Picture, figures: [Cast.Figure], time: Double) {
+        (self.view, self.tile, self.map, self.lamps, self.scenery, self.figures, self.time) = (view, tile, map, lamps, scenery, figures, time)
+    }
 }
 
 /// Something for the sound player to do now.
