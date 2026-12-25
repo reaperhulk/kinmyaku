@@ -153,18 +153,21 @@ private struct GoHome: View {
 
 private struct Message: View {
     let session: GameSession
+    /// From the middle of the bowl to its rim at the end of the last scene, with a little air.
+    private static let halfBowl: CGFloat = 134
 
     var body: some View {
         GeometryReader { space in
-            // Clear of the mended bowl in the middle: under it, or beside it on a low screen.
-            let isLow = space.size.height < 500 && space.size.width > 700
+            // Clear of the mended bowl in the middle: under it, or beside it on a wide screen.
+            let layout = session.layout, isWide = layout.arrangement == .full && layout.size.width > layout.size.height
+            let beside = layout.controlArea.maxX - layout.playArea.midX - Self.halfBowl
             ViewThatFits(in: .vertical) {
                 sheet
                 ScrollView { sheet }.scrollIndicators(.hidden)
             }
-            .frame(maxWidth: isLow ? 258 : 420)
-            .padding(isLow ? 6 : 12)
-            .frame(width: space.size.width, height: space.size.height, alignment: isLow ? .trailing : .bottom)
+            .frame(maxWidth: isWide ? min(max(beside - 12, 190), 300) : 420)
+            .padding(isWide ? 6 : 12)
+            .frame(width: space.size.width, height: space.size.height, alignment: isWide ? .trailing : .bottom)
         }
     }
 

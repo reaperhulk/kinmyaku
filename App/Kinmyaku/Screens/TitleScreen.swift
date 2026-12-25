@@ -149,6 +149,7 @@ struct TitleScreen<Miner: View>: View {
                 .accessibilityLabel("Settings")
         }
         .padding(.bottom, isHalf ? 0 : place.isLow ? 6 : 14)
+        .padding(.trailing, !isHalf && place.isLow ? 10 : 0)
         // On a low screen the name needs the middle, so the buttons go to the corner, under the thumb.
         .frame(width: area.width, height: area.height, alignment: isHalf ? .center : place.isLow ? .bottomTrailing : .bottom)
         .offset(x: area.minX, y: area.minY)
@@ -168,10 +169,13 @@ private struct TitlePlace {
         size = layout.playArea.size
         let isTurned = size.width > size.height
         isLow = size.height < 500
-        scale = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
         line = size.height * (isLow ? 0.34 : 0.36)
         centre = layout.arrangement == .full ? layout.controlArea.midX : size.width / 2
         let bottom = layout.arrangement == .full ? layout.controlArea.maxY - 74 : size.height
+        let wanted = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
+        // Rather a little smaller than without the cave and the miner in it, as on an open Duo.
+        let fitting = (bottom - line) / (928 - 480)
+        scale = fitting >= 0.9 ? min(wanted, fitting) : wanted
         showsCave = line + (905 - 480) * scale <= bottom
     }
 
