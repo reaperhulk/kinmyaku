@@ -188,29 +188,14 @@ final class Renderer {
             encoder.setFragmentTexture(targets.light, index: 3)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
-            func drawParts(inFront: Bool) {
-                guard let instances else { return }
-                encoder.setRenderPipelineState(partPipeline)
-                encoder.setVertexBuffer(instances, offset: 0, index: 0)
-                encoder.setFragmentBuffer(instances, offset: 0, index: 1)
-                for batch in frame.scenery.batches where batch.inFront == inFront {
-                    guard let pages = parts.pages(batch.set) else { continue }
-                    encoder.setFragmentBuffer(pages.flowInks, offset: 0, index: 3)
-                    encoder.setFragmentTexture(pages.pages, index: 4)
-                    encoder.setFragmentTexture(pages.glows, index: 5)
-                    encoder.setFragmentTexture(pages.flow, index: 6)
-                    encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: Self.partVertices,
-                                           instanceCount: batch.range.count, baseInstance: batch.range.lowerBound)
-                }
-            }
-            drawParts(inFront: false)
+            drawParts(of: frame.scenery, inFront: false, instances, encoder)
             if let shapes = upload(frame.shapes, &shapeBuffers) {
                 encoder.setRenderPipelineState(shapePipeline)
                 encoder.setVertexBuffer(shapes, offset: 0, index: 0)
                 encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
                                        instanceCount: frame.shapes.count)
             }
-            drawParts(inFront: true)
+            drawParts(of: frame.scenery, inFront: true, instances, encoder)
         }
         pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
@@ -219,6 +204,23 @@ final class Renderer {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.setRenderPipelineState(controlsPipeline)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
+    }
+
+    private func drawParts(of scenery: Scenery.Picture, inFront: Bool, _ instances: (any MTLBuffer)?,
+                           _ encoder: any MTLRenderCommandEncoder) {
+        guard let instances else { return }
+        encoder.setRenderPipelineState(partPipeline)
+        encoder.setVertexBuffer(instances, offset: 0, index: 0)
+        encoder.setFragmentBuffer(instances, offset: 0, index: 1)
+        for batch in scenery.batches where batch.inFront == inFront {
+            guard let pages = parts.pages(batch.set) else { continue }
+            encoder.setFragmentBuffer(pages.flowInks, offset: 0, index: 3)
+            encoder.setFragmentTexture(pages.pages, index: 4)
+            encoder.setFragmentTexture(pages.glows, index: 5)
+            encoder.setFragmentTexture(pages.flow, index: 6)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: Self.partVertices,
+                                   instanceCount: batch.range.count, baseInstance: batch.range.lowerBound)
         }
     }
 

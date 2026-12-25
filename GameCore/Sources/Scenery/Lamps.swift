@@ -16,14 +16,17 @@ public struct Lamps: Sendable {
     /// Where the lantern hangs, measured from the feet and ahead of them.
     public static let hand = SIMD2<Float>(0.32, -0.38)
 
-    private var carried: SIMD2<Float>?
+    /// Closer to the rock than this, its bent edges could cover the lantern and shut in the light.
+    static let clearance: Float = 0.42
+
+    private(set) var carried: SIMD2<Float>?
     private var speed = SIMD2<Float>()
 
-    /// Moves the lantern on by one drawn frame. It is a weight on a spring, so it lags and sways.
     public init() {}
 
-    public mutating func update(feet: SIMD2<Float>, facing: Float, elapsed: Float) {
-        let rest = feet + SIMD2(Self.hand.x * facing, Self.hand.y)
+    /// Moves the lantern on by one drawn frame. It is a weight on a spring, so it lags and sways.
+    public mutating func update(feet: SIMD2<Float>, facing: Float, elapsed: Float, in world: World) {
+        let rest = Self.clear(of: world, feet + SIMD2(Self.hand.x * facing, Self.hand.y), feet)
         guard var place = carried, distance(place, rest) < 2 else {
             carried = rest
             speed = .zero
@@ -35,7 +38,19 @@ public struct Lamps: Sendable {
             speed += ((rest - place) * 260 - speed * 17) * h
             place += speed * h
         }
-        carried = place
+        carried = Self.clear(of: world, place, feet)
+    }
+
+    /// The nearest place to this one that keeps away from the rock around the player.
+    private static func clear(of world: World, _ place: SIMD2<Float>, _ feet: SIMD2<Float>) -> SIMD2<Float> {
+        let x = Int(feet.x.rounded(.down)), y = Int((feet.y + hand.y).rounded(.down))
+        let (left, top) = (Float(x), Float(y))
+        var place = place
+        if world.isSolid(x + 1, y) { place.x = min(place.x, left + 1 - clearance) }
+        if world.isSolid(x - 1, y) { place.x = max(place.x, left + clearance) }
+        if world.isSolid(x, y + 1) { place.y = min(place.y, top + 1 - clearance) }
+        if world.isSolid(x, y - 1) { place.y = max(place.y, top + clearance) }
+        return place
     }
 
     /// The player's own lamp, then the nearest of the other lights.

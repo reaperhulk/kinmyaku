@@ -42,11 +42,31 @@ struct LampsTests {
         func place(_ feet: SIMD2<Float>) -> Float {
             lamps.list(for: game, feet: feet, time: 0, reach: SIMD2(4, 8))[0].position.x
         }
-        lamps.update(feet: SIMD2(20, 0), facing: 1, elapsed: 1 / 120)
+        lamps.update(feet: SIMD2(20, 0), facing: 1, elapsed: 1 / 120, in: game.world)
         let start = place(SIMD2(20, 0))
-        lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120)
+        lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120, in: game.world)
         #expect(abs(place(SIMD2(20, 0)) - start) < 0.1)
-        for _ in 0..<240 { lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120) }
+        for _ in 0..<240 { lamps.update(feet: SIMD2(20, 0), facing: -1, elapsed: 1 / 120, in: game.world) }
         #expect(abs(start - place(SIMD2(20, 0)) - 0.64) < 0.02)
+    }
+    /// Rock over the lantern would put out the light in the whole cave.
+    @Test func theLanternStaysOutOfTheRock() {
+        let world = World(seed: 7)
+        var checked = 0
+        for y in 3..<world.height - 1 { for x in 2..<world.width - 2 where !world.isSolid(x, y) && world.isSolid(x, y + 1) {
+            for facing in [-1, 1] where world.isSolid(x + facing, y) {
+                // Running, then pressed against the wall.
+                let wall = Float(facing > 0 ? x + 1 : x)
+                let stop = wall - Float(facing) * Float(Player.halfWidth)
+                var lamps = Lamps()
+                for step in 0..<60 {
+                    let feet = SIMD2(stop - Float(facing) * max(0, 0.15 - Float(step) * 0.05), Float(y + 1))
+                    lamps.update(feet: feet, facing: Float(facing), elapsed: 1 / 120, in: world)
+                    #expect(abs(wall - lamps.carried!.x) >= Lamps.clearance - 0.001)
+                }
+                checked += 1
+            }
+        } }
+        #expect(checked > 100)
     }
 }

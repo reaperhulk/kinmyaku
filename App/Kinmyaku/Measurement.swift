@@ -68,7 +68,7 @@ enum Measurement {
             let camera = SIMD2(feet.x, feet.y - 0.44)
 
             let start = CACurrentMediaTime()
-            carried.update(feet: feet, facing: 1, elapsed: 1 / 120)
+            carried.update(feet: feet, facing: 1, elapsed: 1 / 120, in: game.world)
             // Digging all the time, so the air is full of splashes and puffs.
             if index % 6 == 0 { scenery.handle(.broke(Cell(Int(feet.x) + 1, Int(feet.y)), .clay), player: feet, time: time) }
             scenery.update(game.world, player: feet, speed: 5, elapsed: 1 / 120)

@@ -131,7 +131,7 @@ final class GameView: UIView {
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
         let camera = SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
-        lamps.update(feet: feet, facing: Float(session.game.player.facing), elapsed: Float(elapsed))
+        lamps.update(feet: feet, facing: Float(session.game.player.facing), elapsed: Float(elapsed), in: session.game.world)
         let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
         let shapes = SceneBuilder.shapes(
             for: session.game, player: feet,
