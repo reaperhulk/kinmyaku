@@ -22,18 +22,23 @@ import Testing
     }
 
     /// A phone keeps a colour in two bytes instead of four, a glow is a quarter of the pixels at one byte, and there are two smaller copies.
-    private static func memory(_ sheet: PartSheet) -> Float { Float(sheet.width) * Float(sheet.height) * (2 + 0.25) * 1.3125 / 1_000_000 }
+    private static func memory(_ sheet: PartSheet) -> Float { sheet.side * Float(sheet.height) * (2 + 0.25) * 1.3125 / 1_000_000 }
 
-    private static func cost(_ picture: Scenery.Picture, _ view: View) -> Cost {
+    private static func cost(_ picture: Scenery.Picture, _ sheets: [SceneName: PartSheet], _ view: View) -> Cost {
         let low = view.camera - view.reach, high = view.camera + view.reach
         var covered: Float = 0
-        for part in picture.instances where part.opacity > 0 {
-            let box = part.box
-            let corners = [SIMD2(box.x, box.y), SIMD2(box.x + box.z, box.y), SIMD2(box.x, box.y + box.w), SIMD2(box.x + box.z, box.y + box.w)].map(part.place)
-            var (from, to) = (corners[0], corners[0])
-            for corner in corners { (from, to) = (pointwiseMin(from, corner), pointwiseMax(to, corner)) }
-            let size = pointwiseMax(pointwiseMin(to, high) - pointwiseMax(from, low), .zero)
-            covered += size.x * size.y
+        for batch in picture.batches {
+            for part in picture.instances[batch.range] where part.opacity > 0 {
+                for piece in sheets[batch.set]!.pieces(of: part).map(\.corner) {
+                    let corners = [SIMD2(0, 0), SIMD2(1, 0), SIMD2(0, 1), SIMD2(1, 1)].map { (at: SIMD2<Float>) in
+                        part.place(SIMD2(part.box.x, part.box.y) + (SIMD2(piece.x, piece.y) + at * SIMD2(piece.z, piece.w)) * SIMD2(part.box.z, part.box.w))
+                    }
+                    var (from, to) = (corners[0], corners[0])
+                    for corner in corners { (from, to) = (pointwiseMin(from, corner), pointwiseMax(to, corner)) }
+                    let size = pointwiseMax(pointwiseMin(to, high) - pointwiseMax(from, low), .zero)
+                    covered += size.x * size.y
+                }
+            }
         }
         let screen = 4 * view.reach.x * view.reach.y
         return Cost(parts: picture.instances.count, batches: picture.batches.count, layers: covered / screen)
@@ -53,7 +58,7 @@ import Testing
             let used = scenery.sets(near: camera.y, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
             for reach in Self.screens {
                 let view = View(camera: camera, reach: reach)
-                var cost = Self.cost(scenery.picture(game, view, time: time, blend: 1), view)
+                var cost = Self.cost(scenery.picture(game, view, time: time, blend: 1), sheets, view)
                 cost.memory = used
                 costs[place, default: Cost()].grow(to: cost)
             }
@@ -79,7 +84,7 @@ import Testing
             #expect(cost.parts <= (isVillage ? 600 : 300), "\(place) draws \(cost.parts) parts")
             #expect(cost.batches <= (isVillage ? 80 : 24), "\(place) has \(cost.batches) batches")
             #expect(cost.layers <= 5, "\(place) covers the screen \(cost.layers) times")
-            #expect(cost.memory <= (isVillage ? 175 : 140), "\(place) needs \(cost.memory) MB of pictures")
+            #expect(cost.memory <= 100, "\(place) needs \(cost.memory) MB of pictures")
         }
         guard isReport else { return }
         var lines: [String] = []
@@ -87,8 +92,8 @@ import Testing
             lines.append(String(format: "%@: %d parts, %d batches, %.1f layers, %.0f MB", place, cost.parts, cost.batches, cost.layers, cost.memory))
         }
         for (set, size) in memory.sorted(by: { $0.value > $1.value }) {
-            let sheet = sheets[set]!, whole = sheet.side * Float(sheet.pages)
-            lines.append(String(format: "  %@: %.0f MB, %.0f %% of its whole pages", set.rawValue, size, 100 * Float(sheet.width / Int(sheet.side) * sheet.height) / whole))
+            let sheet = sheets[set]!, used = sheet.pieces.reduce(0) { $0 + $1.page.z * $1.page.w }
+            lines.append(String(format: "  %@: %.0f MB, %.0f %% of it pieces", set.rawValue, size, 100 * used))
         }
         try lines.joined(separator: "\n").write(to: root.appending(path: "../../GameCore/.build/costs.txt").standardizedFileURL, atomically: true, encoding: .utf8)
     }

@@ -6,15 +6,14 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public var axes: SIMD4<Float>
     /// Own corner and size around the pivot, in tiles.
     public var box: SIMD4<Float>
-    /// Place in the picture of its set, from 0 to 1.
-    public var page: SIMD4<Float>
     /// Push of the far end, power, ripple and wind.
     public var bend = SIMD4<Float>(0, 1, 0, 0)
     /// World place of the pivot.
     public var origin: SIMD2<Float>
     /// Where the two waves of a bend are, in turns.
     public var waves = SIMD2<Float>()
-    public var spare: UInt32 = 0
+    /// The number of its first piece among those of its set, then how many it has in the lowest bits.
+    public var pieces: UInt32
     public var flags: UInt32 = 0
     public var opacity: Float = 1
     /// Which running part this is, for its flow settings.
@@ -37,6 +36,8 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public static let heavenly: UInt32 = 128
     /// How far away it is, from 0 to 127, stands in the bits from here up.
     public static let distance: UInt32 = 8
+    /// How many bits of `pieces` hold the count.
+    public static let pieceCountBits: UInt32 = 3
 }
 
 /// Wind in the village and the air that a running player stirs up.
@@ -136,7 +137,7 @@ extension PartInstance {
     init(_ part: Part, _ sheet: PartSheet, _ pose: Pose) {
         axes = SIMD4(pose.across.x, pose.across.y, pose.down.x, pose.down.y)
         box = SIMD4(-part.pivot.x * part.size.x, -part.pivot.y * part.size.y, part.size.x, part.size.y)
-        page = part.place
+        pieces = part.pieceNumbers
         origin = pose.origin
         if part.flow != nil {
             flags |= Self.flows

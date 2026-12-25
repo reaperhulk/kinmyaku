@@ -27,7 +27,7 @@ struct FlowInks {
 /// The pictures of one set of parts, ready to draw.
 struct PartPages: @unchecked Sendable {
     let pages, glows, flow: any MTLTexture
-    let flowInks: any MTLBuffer
+    let flowInks, pieces: any MTLBuffer
 
     /// Slow, so it runs away from the main thread once the game is going.
     init(_ set: SceneName, device: any MTLDevice, queue: any MTLCommandQueue) {
@@ -49,13 +49,15 @@ struct PartPages: @unchecked Sendable {
                              withBytes: $0.baseAddress!, bytesPerRow: width * 4)
             }
         }
-        let inks = sheet.flows.map { FlowInks($0, sheet.flowSize) }
-        let length = max(inks.count, 1) * MemoryLayout<FlowInks>.stride
-        let flowInks = device.makeBuffer(length: length)!
-        inks.withUnsafeBytes { if let start = $0.baseAddress { flowInks.contents().copyMemory(from: start, byteCount: $0.count) } }
-
         self.flow = flow
-        self.flowInks = flowInks
+        flowInks = Self.buffer(sheet.flows.map { FlowInks($0, sheet.flowSize) }, device)
+        pieces = Self.buffer(sheet.pieces, device)
+    }
+
+    private static func buffer<Item>(_ items: [Item], _ device: any MTLDevice) -> any MTLBuffer {
+        let buffer = device.makeBuffer(length: max(items.count, 1) * MemoryLayout<Item>.stride)!
+        items.withUnsafeBytes { if let start = $0.baseAddress { buffer.contents().copyMemory(from: start, byteCount: $0.count) } }
+        return buffer
     }
 
     private static func folder(_ set: SceneName) -> URL {
@@ -110,10 +112,10 @@ struct PartPages: @unchecked Sendable {
         // The glow is drawn at half the size.
         let part = isGrey ? 2 : 1, side = Int(sheet.side) / part
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: sheet.width / part, height: sheet.height / part, mipmapped: true)
+            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: side, height: sheet.height / part, mipmapped: true)
         // Parts sit close together on a page, and smaller copies would run into each other.
         descriptor.mipmapLevelCount = 3
-        let pieces = sheet.strips.map { TextureUpload.Piece(left: $0.left / part, top: $0.top / part, width: side, rows: $0.rows / part) }
+        let pieces = sheet.strips.map { TextureUpload.Piece(top: $0.top / part, width: side, rows: $0.rows / part) }
         return TextureUpload.texture(descriptor, pieces: pieces, bytesPerPixel: isGrey ? 1 : 4, device, queue) { index, bytes in
             read(folder.appending(path: "\(name)_\(index).png"), side, rows: pieces[index].rows, isGrey: isGrey, into: bytes)
         }

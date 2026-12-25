@@ -6,15 +6,23 @@
 struct PartInstance {
     float4 axes;
     float4 box;
-    float4 page;
     float4 bend;
     float2 origin;
     float2 waves;
-    uint spare;
+    uint pieces;
     uint flags;
     float opacity;
     uint flow;
 };
+
+// Must match `PartPiece` in PartSheet.swift.
+struct PartPiece {
+    float4 corner;      // on the part, from 0 to 1: x, y, width, height
+    float4 page;        // the same in the picture of its set
+};
+
+/// How many bits of `pieces` hold the count.
+constant uint pieceCountBits = 3;
 
 constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32, isOnWall = 64, isHeavenly = 128;
 /// How far away a part is, from 0 to 127, stands in the bits from here up.
@@ -36,10 +44,31 @@ constexpr sampler pageSampler(address::clamp_to_edge, filter::linear, mip_filter
 constant uint partStrips = 10;
 constant uint partVertices = (partStrips + 1) * 2;
 
-/// Corner of the part, from 0 to 1 each way.
-static inline float2 partCorner(uint vertexID, constant PartInstance &part) {
-    float along = float(vertexID / 2) / float(partStrips), side = float(vertexID & 1);
-    return (part.flags & bendsAlongX) != 0 ? float2(along, side) : float2(side, along);
+/// A corner of a part's outline.
+struct PartCorner {
+    float2 onPart;      // from 0 to 1 each way
+    float2 onPage;
+};
+
+/// Only a part with one piece may bend. The corners of its strips are enough for four boxes in one ribbon, where the end of
+/// a box and the start of the next stand twice, so that nothing shows between them.
+static inline PartCorner partCorner(uint vertexID, constant PartInstance &part, constant PartPiece *pieces) {
+    uint first = part.pieces >> pieceCountBits, last = (part.pieces & ((1u << pieceCountBits) - 1)) - 1;
+    uint number = 0;
+    float2 at;
+    if (last == 0) {
+        float along = float(vertexID / 2) / float(partStrips), side = float(vertexID & 1);
+        at = (part.flags & bendsAlongX) != 0 ? float2(along, side) : float2(side, along);
+    } else {
+        uint corner = vertexID % 6;
+        number = vertexID / 6;
+        if (corner == 5) { number += 1; corner = 0; }
+        if (number > last) { number = last; corner = 3; }
+        if (corner > 3) corner = 3;
+        at = float2(float(corner & 1), float(corner >> 1));
+    }
+    constant PartPiece &piece = pieces[first + number];
+    return {piece.corner.xy + at * piece.corner.zw, piece.page.xy + at * piece.page.zw};
 }
 
 /// World place of a point on the part. The same sum as `PartInstance.place` in Swift, where it is tested.
@@ -85,14 +114,13 @@ static inline float3 running(float2 corner, float2 across, float2 down, constant
     return mix(colour, lineLit, line);
 }
 
-/// The printed part at a point, with its colour already multiplied by how solid it is.
-static inline float4 printedPart(float2 corner, float2 across, float2 down, float2 p, float4 light, constant PartInstance &part,
+/// The printed part at a point, with its colour already multiplied by how solid it is. `uv` is the point in the picture of its set.
+static inline float4 printedPart(float2 corner, float2 uv, float2 across, float2 down, float2 p, float4 light, constant PartInstance &part,
                                  constant FlowInks *flows, constant SkyInks &sky, float time, texture2d<float> pages,
                                  texture2d<float> glows, texture2d<float> flow) {
     bool beyond = (part.flags & isBeyond) != 0;
     if ((part.flags & stopsAtGround) != 0 && p.y > 0) return float4(0, 0, 0, 0);
     if (beyond && (light.w < 0.494 || p.y < part.waves.x || p.y > part.waves.y)) return float4(0, 0, 0, 0);
-    float2 uv = part.page.xy + corner * part.page.zw;
     float4 colour = pages.sample(pageSampler, uv);
     // Cut along the same edge as the opening in the wall.
     if (beyond) colour *= saturate((light.w - 0.5) / 0.012 + 0.5);

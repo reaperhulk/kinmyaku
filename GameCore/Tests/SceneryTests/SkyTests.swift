@@ -70,7 +70,13 @@ import Testing
         for (name, count) in [(SkyName.snow, before.0.count), (.rain, before.1.count)] {
             let left = try covers(game, name)
             #expect(left.count < count)
-            for part in left { #expect(!(8..<15.9).contains(part.origin.x + part.axes.x * (part.box.x + part.box.z / 2)), "\(name) at \(part.origin)") }
+            let sheet = try sheet(name == .snow ? .villageSnow : .weather)
+            for part in left {
+                // The middle of what is drawn, because each tile of the snow is one piece of a long strip.
+                let pieces = sheet.pieces(of: part).map(\.corner)
+                let middle = (pieces.map(\.x).min()! + pieces.map { $0.x + $0.z }.max()!) / 2
+                #expect(!(8..<15.9).contains(part.origin.x + part.axes.x * (part.box.x + part.box.z * middle)), "\(name) at \(part.origin)")
+            }
         }
     }
 
