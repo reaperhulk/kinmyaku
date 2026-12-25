@@ -252,6 +252,90 @@
   "peak": -8.8
  },
  {
+  "name": "music_village_night",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -23.1,
+  "peak": -10.3
+ },
+ {
+  "name": "music_village_snow",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -22.0,
+  "peak": -8.9
+ },
+ {
+  "name": "music_village_blossom",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -20.0,
+  "peak": -4.8
+ },
+ {
+  "name": "music_shop",
+  "channels": 2,
+  "frames": 2976000,
+  "seconds": 62.0,
+  "loop": [
+   48000,
+   2928000
+  ],
+  "lufs": -21.1,
+  "peak": -6.1
+ },
+ {
+  "name": "music_rooms",
+  "channels": 2,
+  "frames": 2976000,
+  "seconds": 62.0,
+  "loop": [
+   48000,
+   2928000
+  ],
+  "lufs": -21.0,
+  "peak": -8.2
+ },
+ {
+  "name": "music_finns_room",
+  "channels": 2,
+  "frames": 2976000,
+  "seconds": 62.0,
+  "loop": [
+   48000,
+   2928000
+  ],
+  "lufs": -22.0,
+  "peak": -8.1
+ },
+ {
+  "name": "music_credits",
+  "channels": 2,
+  "frames": 5856000,
+  "seconds": 122.0,
+  "loop": [
+   48000,
+   5808000
+  ],
+  "lufs": -19.0,
+  "peak": -4.3
+ },
+ {
   "name": "ambient_village",
   "channels": 2,
   "frames": 3648000,

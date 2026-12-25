@@ -4,6 +4,7 @@ out/preview.m4a visits every place with its music, its ambience and some effects
 out/preview_tools.m4a is a run of the tools, sand and water, without music.
 out/preview_music.m4a, preview_village.m4a and preview_creatures.m4a play the newer music and sounds one after another.
 out/preview_weather.m4a is the village's air at each hour and in each weather, much louder than in the game.
+out/preview_seasons.m4a is the music for the village at night, in snow and in spring, and for the shop, rooms and credits.
 out/preview_ground.m4a digs and walks on every kind of ground, and preview_scenery.m4a plays the things that move.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
@@ -77,6 +78,12 @@ def save(name, x):
     wav.unlink()
 
 
+def seasons():
+    """The village by night, in snow and in spring, then the shop, a hand-made room, Finn's room and the credits."""
+    return [("music_village_night", 60, 28), ("music_village_snow", 0, 26), ("music_village_blossom", 44, 30), ("music_shop", 14, 24),
+            ("music_rooms", 14, 24), ("music_finns_room", 0, 28), ("music_credits", 14, 74)], 2
+
+
 def album():
     """The newer music, a stretch of each piece. The village plays the same bars at every stage of its mending."""
     stops = [("music_village_broken", 0, 15), ("music_village_waking", 15, 15), ("music_village", 60, 15), ("music_village_lively", 60, 15),
@@ -106,7 +113,7 @@ def stamp(at):
     return f"{int(at // 60)}:{int(at % 60):02d}"
 
 
-def play_album():
+def play_album(album):
     stops, overlap = album()
     out, at = np.zeros((2, sum(n for *_, n in stops) * SR + overlap * SR)), 0
     ramp = np.sin(np.linspace(0, np.pi / 2, overlap * SR))
@@ -196,7 +203,8 @@ if __name__ == "__main__":
     save("preview_weather", skies())
     save("preview_ground", digging())
     save("preview_scenery", scenery())
-    save("preview_music", play_album())
+    save("preview_music", play_album(album))
+    save("preview_seasons", play_album(seasons))
     for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")])):
         x, marks = sequence(0.3, names)
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
