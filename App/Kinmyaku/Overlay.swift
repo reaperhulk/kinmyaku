@@ -8,7 +8,7 @@ struct Overlay: View {
     var body: some View {
         let area = session.layout.controlArea
         ZStack(alignment: .top) {
-            HUD(session: session)
+            HUD(session: session).opacity(session.isPaused ? 0 : 1)
             switch session.screen {
             case .play: EmptyView()
             case .village: Card { VillageScreen(session: session) }
@@ -109,15 +109,21 @@ private struct Card<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) { content }.padding(20)
+        // Fits its content, and scrolls only when there is too much for the screen.
+        ViewThatFits(in: .vertical) {
+            stack
+            ScrollView { stack }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: 420)
-        .fixedSize(horizontal: false, vertical: false)
         .background(Color(white: 0.12), in: .rect(cornerRadius: 20))
         .padding(12)
         .frame(maxHeight: .infinity)
+    }
+
+    private var stack: some View {
+        VStack(alignment: .leading, spacing: 12) { content }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
