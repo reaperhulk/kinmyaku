@@ -275,7 +275,8 @@ final class GameSession {
     var isEndingNear: Bool { screen == .village && game.progress.isAvailable(.shrine) }
     /// Everything that has to be loaded for what is on screen and what comes next.
     func neededSets(near row: Float) -> Set<SceneName> {
-        if isStoryNear, screen != .play { return storySets.union(scenery.sets(near: row)) }
+        // The eye travels, but it always comes back to her, and nothing may have to load at that moment.
+        if isStoryNear, screen != .play { return storySets.union(scenery.sets(near: row)).union(scenery.sets(near: Float(game.player.position.y))) }
         var sets = scenery.sets(near: row, isEndingNear: isEndingNear)
         // The seal of a layer is pressed on when it is reached for the first time.
         let next = LiftStop.allCases.contains { $0 != .village && !game.progress.reached.contains($0) && abs(Float($0.rawValue * Layer.rows) - row) < 24 }
@@ -318,7 +319,7 @@ final class GameSession {
     private func ground(of event: Event) -> String? {
         switch event {
         case .hit(let cell, let material), .broke(let cell, let material): GroundMap.name(of: material, at: cell.x, cell.y)
-        case .landed: groundName(under: SIMD2(game.player.position))
+        case .landed: groundName(under: SIMD2(game.player.position.x, game.player.position.y))
         default: nil
         }
     }
