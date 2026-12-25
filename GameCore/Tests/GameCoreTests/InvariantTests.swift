@@ -61,8 +61,16 @@ private struct Surveyor {
 }
 
 @Suite struct InvariantTests {
-    @Test(arguments: seeds) func everyMountainCanBeFinished(seed: Int) {
-        var survey = Surveyor(World(seed: UInt64(seed)))
+    /// One mountain is enough for all three, because making it takes the most time.
+    @Test(arguments: seeds) func everyMountainCanBePlayed(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        canBeFinished(world)
+        everyLayerOpensInTurn(world)
+        finnCanAlwaysBeReached(world)
+    }
+
+    private func canBeFinished(_ world: World) {
+        var survey = Surveyor(world)
         survey.playToTheEnd()
         let progress = survey.progress
         #expect(progress.isFinished, "mended \(progress.repairs.count) of \(Repair.allCases.count)")
@@ -75,17 +83,17 @@ private struct Surveyor {
     }
 
     /// A layer is reached with no better pickaxe than the ones the layers above can pay for.
-    @Test(arguments: seeds) func everyLayerOpensInTurn(seed: Int) {
-        var survey = Surveyor(World(seed: UInt64(seed)))
+    private func everyLayerOpensInTurn(_ world: World) {
+        var survey = Surveyor(world)
         survey.explore()
         #expect(survey.progress.reached.contains(.fireAndIce))
         #expect(survey.progress.coins >= Tool.pickaxe.prices[0])
     }
 
     /// Finn's room opens wherever the player happens to be when the last Elara is found.
-    @Test(arguments: seeds) func finnCanAlwaysBeReached(seed: Int) {
+    private func finnCanAlwaysBeReached(_ mountain: World) {
         for x in [3.5, 36.5] {
-            var world = World(seed: UInt64(seed))
+            var world = mountain
             world.openNursery(awayFrom: Vec2(x, 100))
             var survey = Surveyor(world)
             survey.playToTheEnd()
