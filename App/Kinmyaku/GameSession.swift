@@ -220,6 +220,14 @@ final class GameSession {
         toastEnd = game.time + 2.5
     }
 
+    func giveUp() {
+        guard screen == .play, !game.isAtSurface else { return }
+        game.giveUp()
+        previous = game.player
+        sound?.play("menu_tap")
+        changedInVillage()
+    }
+
     func make(_ repair: Repair) {
         guard game.make(repair) else { return }
         changedInVillage()

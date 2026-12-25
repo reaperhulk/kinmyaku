@@ -63,6 +63,7 @@ private struct HUD: View {
                 if status.isAtSurface { Button("Village", action: session.openVillage) }
                 if !status.liftDestinations.isEmpty { Button("Lift", action: session.openLift) }
                 if status.canSendPack { Button("Send pack home", action: session.sendPack) }
+                if !status.isAtSurface { GoHome(session: session) }
             }
             .buttonStyle(.borderedProminent)
             .tint(.indigo)
@@ -238,5 +239,21 @@ private struct Message: View {
         // Paul is writing the real message.
         Text("[Final message goes here]")
         Button("Continue", action: session.closeMessage).buttonStyle(.borderedProminent)
+    }
+}
+
+/// Always offered below ground, so there is a way home from any spot.
+private struct GoHome: View {
+    let session: GameSession
+    @State private var isAsking = false
+
+    var body: some View {
+        Button("Go home", systemImage: "house.fill") { isAsking = true }
+            .labelStyle(.iconOnly)
+            .confirmationDialog("Go straight home?", isPresented: $isAsking, titleVisibility: .visible) {
+                Button("Leave half the ore and go", role: .destructive, action: session.giveUp)
+            } message: {
+                Text("The ore you leave settles back into the rock. You keep all of your gold.")
+            }
     }
 }

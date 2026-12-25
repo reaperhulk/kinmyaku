@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "GameCore", targets: ["GameCore"])],
     targets: [
         .target(name: "GameCore"),
-        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"]),
+        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"], resources: [.copy("Saves")]),
     ]
 )
