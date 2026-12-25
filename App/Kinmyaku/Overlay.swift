@@ -152,11 +152,32 @@ private struct Message: View {
     let session: GameSession
 
     var body: some View {
-        PaperCard(width: 420) {
+        // Low, so that the mended bowl can be seen above it.
+        VStack(spacing: 10) {
             Text("The shrine is mended").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
             // The real message is still to be written.
             Text("[Final message goes here]").font(.printed(18))
             Button("Continue", action: session.closeMessage).buttonStyle(InkButtonStyle(kind: .gold, height: 54, fills: true))
         }
+        .padding(22)
+        .paperSheet(mended: true)
+        .frame(maxWidth: 420)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// The miner in the lit cave of the title. She only breathes.
+private struct TitleMiner: View {
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @State private var isBreathing = false
+
+    var body: some View {
+        ScreenArt.image("Title/miner").resizable().scaledToFit()
+            .scaleEffect(y: isBreathing ? 1.012 : 1, anchor: .bottom)
+            .onAppear {
+                guard !isStill else { return }
+                withAnimation(.easeInOut(duration: 1.7).repeatForever()) { isBreathing = true }
+            }
     }
 }

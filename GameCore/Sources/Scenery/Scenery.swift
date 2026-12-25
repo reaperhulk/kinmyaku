@@ -130,10 +130,11 @@ public struct Scenery: Sendable {
     }
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
-    /// `isEndingNear` gets the Seam ready while the player is still in the village.
+    /// `isEndingNear` gets the Seam and what is seen around it ready while the player is still in the village.
     public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
-        if row + 24 > SeamHall.top || isEndingNear { sets.formUnion([.theSeam, .backTheSeam]) }
+        if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
+        if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 { sets.insert(.village) }
