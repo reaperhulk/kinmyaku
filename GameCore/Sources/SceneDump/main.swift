@@ -44,7 +44,8 @@ let place = words.last == "dig" ? SIMD2(Float(game.player.position.x), Float(gam
 let view = View(camera: place - SIMD2(0, 0.44), reach: reach)
 let clock = ContinuousClock.now
 let picture = scenery.picture(game, view, time: time, blend: 1)
-let map = GroundMap(game.world, cuts: cuts, at: time)
+let map = GroundMap(game.world, cuts: cuts, at: time,
+                    rows: Int(view.camera.y - reach.y) - 1 ... Int(view.camera.y + reach.y) + 1)
 let lamps = Lamps().list(for: game, feet: place, time: time, reach: reach, glows: picture.glows)
 print("\(picture.instances.count) parts, \(picture.batches.count) batches, \(lamps.count) lamps, built in \(ContinuousClock.now - clock)")
 

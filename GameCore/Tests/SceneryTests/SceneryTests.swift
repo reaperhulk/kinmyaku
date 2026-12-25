@@ -58,6 +58,78 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         }
     }
 
+    private func sheets() throws -> [SceneName: PartSheet] {
+        Dictionary(uniqueKeysWithValues: try SceneName.allCases.map { ($0, try sheet($0)) })
+    }
+
+    /// Nothing floats, blocks a hidden thing, or stands where the player cannot see it.
+    @Test(arguments: 1...12) func decorStandsOnFirmGround(seed: Int) throws {
+        let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
+        let hidden = Set(world.hidden.map(\.cell))
+        #expect(dressing.rooms.count == 4)
+        for room in dressing.rooms {
+            #expect(room.decor.count > 40, "\(room.layer) has only \(room.decor.count)")
+            #expect(room.decor.contains { $0.light != nil })
+            for decor in room.decor {
+                #expect(Dressing.isStanding(decor, in: world))
+                #expect(Layer.at(depth: decor.open.y) == room.layer)
+                #expect(decor.front || !hidden.contains(decor.open) || decor.placement.part == "mushroom_shelf")
+            }
+        }
+    }
+
+    /// Looks all over many mountains, wide open Duo included, and checks every picture.
+    @Test(arguments: 1...8) func everyViewCanBeDrawn(seed: Int) throws {
+        let game = Game(world: World(seed: UInt64(seed))), scenery = Scenery(game.world, sheets: try sheets())
+        var random = SplitMix64(seed: UInt64(seed))
+        for _ in 0..<40 {
+            let camera = SIMD2(Float.random(in: 4...36, using: &random), Float.random(in: 0...305, using: &random))
+            let view = View(camera: camera, reach: SIMD2(8.5, 8.5))
+            let picture = scenery.picture(game, view, time: Double.random(in: 0...20_000, using: &random), blend: 0.5)
+            #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
+            #expect(picture.batches.count <= 10)
+            #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
+            #expect(picture.batches.allSatisfy { Scenery.sets(near: camera.y).contains($0.set) })
+            for part in picture.instances {
+                #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
+            }
+        }
+    }
+
+    @Test func everyGoldLinkHasItsPieceOfVein() throws {
+        let common = try sheet(.common)
+        #expect(Scenery.vein(0) == nil)
+        for links in 1..<16 {
+            let vein = try #require(Scenery.vein(links))
+            #expect(links == 5 ? vein.name == "ew" && vein.turns == 1 : true)
+            for kind in 1...vein.kinds { #expect(common.parts["vein_\(vein.name)_\(kind)"] != nil) }
+        }
+    }
+
+    @Test func tunnelsComeAliveSlowly() throws {
+        var world = World(width: 40, height: 60, fill: .clay)
+        var dressing = Dressing(world, try sheets())
+        for x in 1..<39 { world[x, 20] = Tile(.air); dressing.dug(Cell(x, 20), at: 100) }
+        func grown(_ time: Double) -> [Float] { (1..<39).compactMap { dressing.growth(at: $0, 20, world, time)?.placement.scale } }
+        #expect(grown(101).isEmpty)
+        #expect(grown(112).count > 2 && grown(400).count >= grown(112).count)
+        #expect(grown(112).reduce(0, +) < grown(400).reduce(0, +))
+        for x in 1..<39 { world[x, 19] = Tile(.air); world[x, 21] = Tile(.air) }
+        #expect(grown(400).isEmpty)
+    }
+
+    @Test func splashesEndAndNeverPileUp() {
+        let world = World(width: 9, height: 40, fill: .soil)
+        var effects = Effects()
+        for step in 0..<600 {
+            effects.handle(.broke(Cell(4, 5), .soil), player: SIMD2(4.5, 5))
+            effects.update(elapsed: 1 / 120, world: world, player: SIMD2(4.5, 5))
+            #expect(effects.particles.count <= Effects.most, "step \(step)")
+        }
+        for _ in 0..<240 { effects.update(elapsed: 1 / 120, world: world, player: SIMD2(4.5, 5)) }
+        #expect(effects.particles.isEmpty)
+    }
+
     @Test func instancesMatchTheShader() {
         #expect(MemoryLayout<PartInstance>.stride == 96)
     }

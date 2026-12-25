@@ -1,5 +1,6 @@
 import GameCore
 import OSLog
+import Scenery
 import SwiftUI
 
 /// What the HUD shows. Only changes when something in it does.
@@ -53,6 +54,7 @@ final class GameSession {
     @ObservationIgnored private(set) var game: Game
     @ObservationIgnored private(set) var clock = 0.0
     @ObservationIgnored private(set) var cuts = FreshCuts()
+    @ObservationIgnored private(set) var scenery: Scenery
     @ObservationIgnored private var previous: Player
     @ObservationIgnored private let store: SaveStore?
     @ObservationIgnored private let sound: SoundPlayer?
@@ -69,6 +71,7 @@ final class GameSession {
         self.sound = sound
         previous = game.player
         status = Status(game)
+        scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
     }
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
@@ -85,7 +88,9 @@ final class GameSession {
 
     // MARK: Steps
 
-    var isPaused: Bool { screen != .play }
+    /// True while the question about going home is open.
+    var isAskingToGoHome = false
+    var isPaused: Bool { screen != .play || isAskingToGoHome }
 
     func step(_ input: Input) {
         guard !isPaused else { return }
@@ -98,6 +103,8 @@ final class GameSession {
     /// Runs once a frame, whether or not the game is paused.
     func frame(elapsed: Double) {
         clock += elapsed
+        let player = game.player
+        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
         if let toast, !toast.isEmpty, game.time > toastEnd { self.toast = nil }
         let new = Status(game)
         if new != status { status = new }
@@ -115,6 +122,7 @@ final class GameSession {
 
     private func handle(_ event: Event) {
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
+        scenery.handle(event, player: SIMD2(game.player.position), time: clock)
         if let cue = sounds.cue(for: event) {
             if cue.delay > 0 {
                 Task {
@@ -221,6 +229,7 @@ final class GameSession {
     }
 
     func giveUp() {
+        isAskingToGoHome = false
         guard screen == .play, !game.isAtSurface else { return }
         game.giveUp()
         previous = game.player
@@ -290,6 +299,10 @@ final class GameSession {
     }
 
     func becameActive() { sound?.resume() }
+}
+
+private extension SIMD2<Float> {
+    init(_ v: Vec2) { self.init(Float(v.x), Float(v.y)) }
 }
 
 extension Place {

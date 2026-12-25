@@ -1,5 +1,6 @@
 import GameCore
 import OSLog
+import Scenery
 import UIKit
 
 /// Owns the Metal layer, touches, layout and the frame loop.
@@ -131,10 +132,16 @@ final class GameView: UIView {
         let width = Float(session.game.world.width)
         let camera = SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
         lamps.update(feet: feet, facing: Float(session.game.player.facing), elapsed: Float(elapsed))
+        let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
         let shapes = SceneBuilder.shapes(
-            for: session.game, player: feet, blend: session.isPaused ? 1 : Double(loop.blend),
+            for: session.game, player: feet,
             columns: Int((camera.x - reachX).rounded(.down)) ... Int((camera.x + reachX).rounded(.down)),
-            rows: Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down)))
+            rows: rows)
+
+        renderer.prepare(Scenery.sets(near: camera.y))
+        let reach = SIMD2(reachX, reachY)
+        let scenery = session.scenery.picture(session.game, View(camera: camera, reach: reach), time: session.clock,
+                                              blend: session.isPaused ? 1 : Double(loop.blend))
 
         let stick = controls.stick
         let jump = screenLayout.jumpCenter
@@ -151,9 +158,9 @@ final class GameView: UIView {
             stickVisible: stick == nil ? 0 : 1)
         renderer.draw(Frame(
             uniforms: uniforms,
-            map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock),
-            lamps: lamps.list(for: session.game, feet: feet, time: session.clock, reach: SIMD2(reachX, reachY)),
-            shapes: shapes, time: session.clock), to: metalLayer)
+            map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
+            lamps: lamps.list(for: session.game, feet: feet, time: session.clock, reach: reach, glows: scenery.glows),
+            scenery: scenery, shapes: shapes, time: session.clock), to: metalLayer)
     }
 
     // MARK: Touches

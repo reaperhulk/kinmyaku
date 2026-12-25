@@ -1,6 +1,7 @@
 #include <metal_stdlib>
 using namespace metal;
 #include "Print.h"
+#include "Parts.h"
 
 // Must match `FrameUniforms` in Renderer.swift.
 struct FrameUniforms {
@@ -65,6 +66,39 @@ fragment float4 mountainFragment(float4 position [[position]],
     if (!isInPlay(position.xy / f.scale, f)) return float4(f.panel.rgb, 0);
     float2 p = u.origin + position.xy * u.pixel;
     return float4(mountain(p, lightAt(position.xy, light), u, materials, map, textures, noise), 1);
+}
+
+struct PartVertex {
+    float4 position [[position]];
+    float2 corner;
+    uint instance [[flat]];
+};
+
+vertex PartVertex partVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
+                             constant PartInstance *parts [[buffer(0)]],
+                             constant FrameUniforms &f [[buffer(1)]]) {
+    PartVertex out;
+    out.corner = partCorner(vertexID, parts[instance]);
+    float2 points = f.play.xy + f.play.zw * 0.5 + (partPlace(out.corner, parts[instance]) - f.camera) * f.tile;
+    float2 clip = points / f.size * 2 - 1;
+    out.position = float4(clip.x, -clip.y, 0, 1);
+    out.instance = instance;
+    return out;
+}
+
+fragment float4 partFragment(PartVertex in [[stage_in]],
+                             constant PrintUniforms &u [[buffer(0)]],
+                             constant PartInstance *parts [[buffer(1)]],
+                             constant FrameUniforms &f [[buffer(2)]],
+                             constant FlowInks *flows [[buffer(3)]],
+                             texture2d<float> light [[texture(3)]],
+                             texture2d_array<float> pages [[texture(4)]],
+                             texture2d_array<float> glows [[texture(5)]],
+                             texture2d<float> flow [[texture(6)]]) {
+    float2 across = dfdx(in.corner), down = dfdy(in.corner);
+    if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
+    return printedPart(in.corner, across, down, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light),
+                       parts[in.instance], flows, u.time, pages, glows, flow);
 }
 
 struct ShapeVertex {

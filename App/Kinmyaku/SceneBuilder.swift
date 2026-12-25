@@ -27,68 +27,24 @@ struct Shape: Equatable {
     }
 }
 
-/// Turns the things in the game into shapes, in tiles, farthest first. The ground is drawn from `GroundMap`.
+/// Flat shapes for things that have no artwork yet, in tiles, farthest first. `Scenery` draws the rest.
 enum SceneBuilder {
     private enum Depth {
-        static let building: Float = 0.8, tile: Float = 0.6, ore: Float = 0.5
+        static let ore: Float = 0.5
         static let find: Float = 0.4, steam: Float = 0.35, player: Float = 0.3, detail: Float = 0.2
     }
 
-    /// `blend` is how far the frame is between the last two steps, 0 to 1.
-    static func shapes(for game: Game, player: SIMD2<Float>, blend: Double = 1, columns: ClosedRange<Int>,
-                       rows: ClosedRange<Int>) -> [Shape] {
+    static func shapes(for game: Game, player: SIMD2<Float>, columns: ClosedRange<Int>, rows: ClosedRange<Int>) -> [Shape] {
         var shapes: [Shape] = []
-        shapes.reserveCapacity(columns.count * rows.count + 64)
-        // A shaking boulder is still a tile, so draw it once, from the falling list.
-        let shaking = Set(game.falling.filter { $0.shake > 0 }.map { Cell($0.x, Int($0.y)) })
-        addTiles(game.world, columns, rows, skipping: shaking, to: &shapes)
-        addBoulders(game, blend, to: &shapes)
-        addVillage(game, to: &shapes)
+        for y in rows { for x in columns {
+            guard let ore = game.world[x, y].ore, ore == .opal || ore == .pearl else { continue }
+            shapes.append(Shape(.round, center: SIMD2(Float(x) + 0.5, Float(y) + 0.5), half: SIMD2(repeating: 0.24),
+                                colour: Palette.ore(ore), depth: Depth.ore))
+        } }
         addVentsAndFinds(game, to: &shapes)
         addPlayer(game.player, at: player, to: &shapes)
         shapes.sort { $0.depth > $1.depth }
         return shapes
-    }
-
-    private static func addTiles(_ world: World, _ columns: ClosedRange<Int>, _ rows: ClosedRange<Int>,
-                                 skipping shaking: Set<Cell>, to shapes: inout [Shape]) {
-        for y in rows {
-            for x in columns {
-                let tile = world[x, y]
-                let center = SIMD2(Float(x) + 0.5, Float(y) + 0.5)
-                if tile.material == .boulder, !shaking.contains(Cell(x, y)) {
-                    shapes.append(Shape(.round, center: center, half: SIMD2(repeating: 0.5),
-                                        colour: Palette.boulder, depth: Depth.tile))
-                }
-                if let ore = tile.ore {
-                    shapes.append(Shape(.round, center: center, half: SIMD2(repeating: 0.24),
-                                        colour: Palette.ore(ore), depth: Depth.ore))
-                }
-            }
-        }
-    }
-
-    private static func addBoulders(_ game: Game, _ blend: Double, to shapes: inout [Shape]) {
-        for boulder in game.falling {
-            let y = boulder.shake > 0 ? boulder.y : boulder.y - boulder.speed * Game.step * (1 - blend)
-            let shake = boulder.shake > 0 ? Float(sin(game.time * 70)) * 0.05 : 0
-            shapes.append(Shape(
-                .round, center: SIMD2(Float(boulder.x) + 0.5 + shake, Float(y) + 0.5),
-                half: SIMD2(repeating: 0.5), colour: Palette.boulder,
-                depth: Depth.tile))
-        }
-    }
-
-    private static func addVillage(_ game: Game, to shapes: inout [Shape]) {
-        let middle = Float(game.world.width) / 2
-        for (index, repair) in Repair.allCases.enumerated() {
-            let mended = game.progress.repairs.contains(repair)
-            let height: Float = mended ? 1.3 : 0.9
-            shapes.append(Shape(
-                center: SIMD2(middle + (Float(index) - 10) * 1.9, -height), half: SIMD2(0.8, height),
-                colour: mended ? Palette.hutMended : Palette.hutBroken,
-                depth: Depth.building))
-        }
     }
 
     private static func addVentsAndFinds(_ game: Game, to shapes: inout [Shape]) {
