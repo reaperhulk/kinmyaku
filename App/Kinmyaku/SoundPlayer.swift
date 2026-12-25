@@ -2,11 +2,12 @@ import AVFoundation
 import OSLog
 
 /// Plays the music loops, the effects and two steady background sounds.
-/// Without the sound files (they are not in git) the game runs silent.
+/// If the sound files are missing the game runs silent.
 @MainActor
 final class SoundPlayer {
     /// Frames of each music file that repeat. The second on either side is only padding.
     nonisolated static let musicLoop: Range<AVAudioFramePosition> = 48_000..<5_808_000
+    private static let folder = "Assets/Sounds"
     private static let musicNames = ["music_village", "music_layer1_cedar_roots",
                                      "music_layer2_fire_and_ice", "music_layer3_rose_city"]
 
@@ -62,11 +63,11 @@ final class SoundPlayer {
     // MARK: Setting up
 
     private func url(_ name: String, _ type: String) -> URL? {
-        Bundle.main.url(forResource: name, withExtension: type)
+        Bundle.main.url(forResource: name, withExtension: type, subdirectory: Self.folder)
     }
 
     private func loadEffects() {
-        let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? []
+        let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
         if urls.isEmpty { log.error("No sound files in the app") }
         for url in urls {
             do {

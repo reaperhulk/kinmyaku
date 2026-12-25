@@ -17,7 +17,7 @@ struct ScreenLayout: Equatable, Sendable {
     }
 
     /// Fixed on every screen. A bigger screen shows more world, not bigger tiles.
-    static let tileSize: CGFloat = 46
+    static let tileSize: CGFloat = 56
     static let jumpRadius: CGFloat = 44
 
     let size: CGSize

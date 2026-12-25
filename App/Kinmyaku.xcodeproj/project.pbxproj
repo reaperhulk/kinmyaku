@@ -4,6 +4,8 @@
 	classes = {};
 	objectVersion = 77;
 	objects = {
+		4B4D00000000000000100004 = {isa = PBXFileReference; lastKnownFileType = folder; name = Assets; path = ../Assets; sourceTree = "<group>"; };
+		4B4D00000000000000100005 = {isa = PBXBuildFile; fileRef = 4B4D00000000000000100004; };
 		4B4D00000000000000100001 = {isa = XCLocalSwiftPackageReference; relativePath = ../GameCore; };
 		4B4D00000000000000100002 = {isa = XCSwiftPackageProductDependency; productName = GameCore; };
 		4B4D00000000000000100003 = {isa = PBXBuildFile; productRef = 4B4D00000000000000100002; };
@@ -38,7 +40,7 @@
 			sourceTree = "<group>";
 		};
 		4B4D00000000000000000007 = {isa = PBXGroup;
-			children = (4B4D00000000000000000004, 4B4D00000000000000000005, 4B4D00000000000000000003, 4B4D00000000000000000006);
+			children = (4B4D00000000000000100004, 4B4D00000000000000000004, 4B4D00000000000000000005, 4B4D00000000000000000003, 4B4D00000000000000000006);
 			sourceTree = "<group>";
 		};
 		4B4D00000000000000000008 = {isa = PBXSourcesBuildPhase;
@@ -53,7 +55,7 @@
 		};
 		4B4D0000000000000000000A = {isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (4B4D00000000000000100005);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4B4D0000000000000000000B = {isa = PBXSourcesBuildPhase;
