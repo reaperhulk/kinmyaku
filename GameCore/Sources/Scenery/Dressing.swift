@@ -56,7 +56,7 @@ struct CaveStyle {
     static func more(_ layer: Layer, _ sheet: PartSheet) -> CaveStyle {
         let floating = ["maple_leaf", "spark", "floating_seed", "gold_mote"], wet = ["sunken_boat", "clam_lower", "sponge", "pool_rocks"]
         let flames = ["camp_flame", "oil_flame", "candle_flame", "snow_lantern", "ember_plant"]
-        let scene = sheet.scenes.values.first ?? []
+        let scene = sheet.scenes.first { $0.key.hasPrefix("more_") }?.value ?? []
         let choices = scene.filter { $0.parent == nil && !floating.contains($0.part) }.compactMap { host -> Choice? in
             guard let part = sheet.parts[host.part] else { return nil }
             let family = [host.part] + scene.filter { $0.parent != nil && $0.parent == host.tag }.map(\.part)

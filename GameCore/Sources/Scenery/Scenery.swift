@@ -257,8 +257,8 @@ public struct Scenery: Sendable {
         picture.batch(.common) { list in
             addSplits(game.world, view, to: &list)
             addOre(game, view, t, to: &list)
-            addBoulders(game, view, blend, to: &list)
         }
+        addBoulders(game, view, blend, to: &picture)
         addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
@@ -462,10 +462,12 @@ public struct Scenery: Sendable {
         } }
     }
 
-    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, to list: inout [PartInstance]) {
+    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, to picture: inout Picture) {
         func add(_ x: Int, _ y: Float, shake: Float = 0, turn: Float = 0) {
-            guard let part = common.parts[scatter(x, 0, 2) < 0.5 ? "boulder_1" : "boulder_2"] else { return }
-            list.append(PartInstance(part, common, at: SIMD2(Float(x) + 0.5 + shake, y + 0.5), scale: 0.9, angle: turn))
+            let layer = Layer.at(depth: Int(y)), kind = scatter(x, 0, 2) < 0.5 ? 1 : 2
+            let isFirst = layer == .cedarRoots, set = isFirst ? .common : SceneName(more: layer)
+            guard let sheet = sheets[set], let part = sheet.parts[isFirst ? "boulder_\(kind)" : "rock_\(layer.shortName)_\(kind)"] else { return }
+            picture.batch(set) { $0.append(PartInstance(part, sheet, at: SIMD2(Float(x) + 0.5 + shake, y + 0.5), scale: 0.9, angle: turn)) }
         }
         var shaking: Set<Cell> = []
         for boulder in game.falling {

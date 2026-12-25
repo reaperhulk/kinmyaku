@@ -49,6 +49,19 @@ public enum Motion: Sendable, Decodable {
     }
 }
 
+extension Layer {
+    /// How the names of parts say it.
+    var shortName: String {
+        switch self {
+        case .cedarRoots: "cedar"
+        case .fireAndIce: "ice"
+        case .roseCity: "rose"
+        case .redEarth: "red"
+        case .edgeOfTheSea: "sea"
+        }
+    }
+}
+
 public struct Part: Sendable, Decodable {
     public let page: Int
     /// Place on the page: x, y, width, height in pixels.

@@ -88,6 +88,23 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
     }
 
+    @Test func everyLayerHasRocksOfItsOwn() throws {
+        let game = Game(world: World(seed: 7)), all = try sheets(), scenery = Scenery(game.world, sheets: all)
+        for layer in Layer.allCases {
+            let rows = layer.rawValue * Layer.rows + 8 ..< (layer.rawValue + 1) * Layer.rows
+            let cell = rows.lazy.flatMap { y in (0..<game.world.width).map { Cell($0, y) } }.first { game.world[$0.x, $0.y].material == .boulder }!
+            let view = View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(4, 6)), set = layer == .cedarRoots ? SceneName.common : SceneName(more: layer)
+            let kinds = (1...2).map { all[set]!.parts[layer == .cedarRoots ? "boulder_\($0)" : "rock_\(layer.shortName)_\($0)"]! }
+            let picture = scenery.picture(game, view, time: 5, blend: 1), middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            #expect(scenery.sets(near: view.camera.y).contains(set))
+            #expect(picture.batches.contains { batch in
+                batch.set == set && picture.instances[batch.range].contains { rock in
+                    abs(rock.origin.x - middle.x) < 0.01 && abs(rock.origin.y - middle.y) < 0.01 && kinds.contains { $0.size == SIMD2(rock.box.z, rock.box.w) }
+                }
+            })
+        }
+    }
+
     @Test func theLiftHasADoorAtEveryStop() throws {
         var game = Game(world: World(seed: 7))
         let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!
