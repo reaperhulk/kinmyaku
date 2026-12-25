@@ -596,3 +596,31 @@ extension Game {
         }
     }
 }
+
+// MARK: For previews
+
+extension Game {
+    /// An empty room 24 tiles wide with one creature in the middle and the player at the left, for looking at how it moves.
+    public static func room(for kind: CreatureKind) -> Game {
+        var world = World(width: 24, height: 8)
+        for x in 0..<24 {
+            world[x, 0] = Tile(.soil)
+            for y in 5..<7 { world[x, y] = Tile(.clay) }
+            if kind.home == .water, (1..<23).contains(x) { for y in 1..<5 { world.setWater(x, y, World.fullWater) } }
+        }
+        for y in 0..<8 { world[0, y] = Tile(.bedrock); world[23, y] = Tile(.bedrock) }
+        var game = Game(world: world)
+        game.player.position = Vec2(3, 5)
+        let home = switch kind.home { case .floor: 5.0; case .ceiling: 1.0; case .water: 3.0 }
+        game.creatures.place(in: world)
+        game.creatures.all = [Creature(kind, at: Vec2(13, home), roll: 0.3)]
+        return game
+    }
+
+    /// Fresh air, a full lamp and every heart, for previews that go on for a while.
+    public mutating func refresh() {
+        player.breath = Feel.breath
+        player.lampLeft = progress.lampSeconds
+        player.health = progress.maxHealth
+    }
+}
