@@ -20,7 +20,17 @@ for set in SceneName.allCases {
 var game = Game(world: World(seed: UInt64(numbers[0])))
 var scenery = Scenery(game.world, sheets: sheets)
 var cuts = FreshCuts()
-if feet.x < 0 {
+if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
+    // The nearest place of this kind that can be stood in or beside.
+    search: for y in Int(feet.y)..<game.world.height { for x in 5..<35 {
+        let isThere = switch kind {
+        case "pool": game.world.water(x, y) > 0 && game.world.water(x, y - 1) == 0 && !game.world.isSolid(x, y - 1) && game.world.water(x + 1, y + 1) > 0
+        case "sand": game.world[x, y].material == .sand && game.world[x + 1, y].material == .sand
+        default: game.world[x, y].material == .seal
+        }
+        if isThere { feet = SIMD2(Float(x) + 0.5, Float(y + 1)); break search }
+    } }
+} else if feet.x < 0 {
     var best = 0
     let middle = Int(feet.y)
     for y in max(middle - 10, 2)...(middle + 10) { for x in 3..<37 where !game.world.isSolid(x, y) && game.world.isSolid(x, y + 1) {

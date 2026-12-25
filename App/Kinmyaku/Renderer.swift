@@ -73,7 +73,7 @@ final class Renderer {
     private let queue: any MTLCommandQueue
     private let materials: Materials
     private let parts: PartLibrary
-    private let lightPipeline, mountainPipeline, partPipeline, shapePipeline, figurePipeline: any MTLRenderPipelineState
+    private let lightPipeline, mountainPipeline, partPipeline, shapePipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
     private let wearPipeline, controlsPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
     private var shapeBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
@@ -146,6 +146,7 @@ final class Renderer {
         partPipeline = pipeline("partVertex", "partFragment", samples: Self.samples, blends: true, keepsWear: true)
         shapePipeline = pipeline("shapeVertex", "shapeFragment", samples: Self.samples)
         figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
+        waterPipeline = pipeline("fullScreenVertex", "waterFragment", samples: Self.samples, blends: true, keepsWear: true)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
         controlsPipeline = pipeline("fullScreenVertex", "controlsFragment", blends: true)
     }
@@ -243,6 +244,10 @@ final class Renderer {
                 }
             }
             drawParts(of: frame.scenery, inFront: true, instances, encoder)
+            if frame.map.hasWater {
+                encoder.setRenderPipelineState(waterPipeline)
+                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            }
         }
         pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)

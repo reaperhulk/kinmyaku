@@ -52,6 +52,7 @@ static inline float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7
 // MARK: The shape of the ground
 
 /// The map holds one texel a tile: ground material + 1 (0 for open), wall material, damage, freshness of a cut.
+/// Open tiles have the depth of the water in them where rock has its damage.
 static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
     if (tile.y < 0) return uint4(0, 0, 0, 0);
     if (tile.x < 0 || tile.x >= size.x || tile.y >= size.y) return uint4(255, 0, 0, 0);
@@ -268,7 +269,7 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
         }
         rock = mix(rock, lineColour(level), border * lineStrength(level) * (1 - rim));
         uint4 tile = tileAt(map, u.mapSize, floor(q));
-        rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
+        if (tile.x > 0) rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
 
         float lip = foam(q, u, map);
         float seen = cuts(level).y;
@@ -296,6 +297,75 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     colour = mix(colour, mix(float3(.290, .424, .533), float3(.416, .416, .408), under), exp(-1.5 * p.y) * 0.55 * (1 - lit));
     float outline = u.point * (0.55 + 0.55 * swell);
     return mix(colour, lineLit, saturate((outline - abs(edge)) / u.pixel + 0.5) * 0.95);
+}
+
+// MARK: Water, drawn over everything that stands in it
+
+/// Depth of the water in a tile, from 0 to 1, or -1 in rock.
+static inline float depthAt(texture2d<uint> map, float2 size, float2 tile) {
+    uint4 t = tileAt(map, size, tile);
+    return t.x > 0 ? -1.0 : float(t.z) / 255;
+}
+
+static inline float wander3(texture2d<float> noise, float2 p, float time) {
+    return (noise.sample(wrapping, float2(p.x / 4, p.y / 2 - time * 1.2)).y - 0.5) * 0.12;
+}
+
+/// Premultiplied ink of the water at a point. Clear where there is none.
+static inline float4 water(float2 p, float4 light, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
+    if (p.y < 0) return float4(0, 0, 0, 0);
+    float2 q = handCut(noise, p);
+    float open = 0.5 - (solidity(map, u.mapSize, q) - 0.5) * rounding / u.pixel;
+    if (open <= 0) return float4(0, 0, 0, 0);
+    // The bent edge of the rock may reach into a tile that is solid. The water there belongs to the tile beside it.
+    float2 tile = floor(q), f = q - tile;
+    float own = depthAt(map, u.mapSize, tile);
+    if (own < 0) {
+        float2 side = float2(f.x < 0.5 ? -1.0 : 1.0, 0), end = float2(0, f.y < 0.5 ? -1.0 : 1.0);
+        bool sideFirst = abs(f.x - 0.5) > abs(f.y - 0.5);
+        float2 first = sideFirst ? side : end, other = sideFirst ? end : side;
+        float2 move = depthAt(map, u.mapSize, tile + first) >= 0 ? first : other;
+        tile += move; f -= move;
+        own = depthAt(map, u.mapSize, tile);
+    }
+    if (own <= 0) return float4(0, 0, 0, 0);
+
+    float above = depthAt(map, u.mapSize, tile + float2(0, -1)), below = depthAt(map, u.mapSize, tile + float2(0, 1));
+    float into = 1;     // tiles below the surface
+    if (above <= 0) {
+        // Slope gently from the middle of one tile to the next.
+        float2 way = float2(f.x < 0.5 ? -1.0 : 1.0, 0);
+        float beside = depthAt(map, u.mapSize, tile + way);
+        float depth = beside > 0 ? mix(own, beside, abs(f.x - 0.5)) : own;
+        float wave = sin(p.x * 3.1 + u.time * 1.7) * 0.030 + sin(p.x * 7.3 - u.time * 2.3) * 0.012;
+        into = f.y - (1 - depth) + wave * saturate(depth * 4);
+    }
+    if (above < 0 && own > 0.99) into = 1;      // full to the ceiling, with no surface to see
+    bool falls = below >= 0 && below < 0.9 && own < 0.95;
+    if (falls) {
+        float wander = (noise.sample(wrapping, float2(p.x / 5, p.y / 3 - u.time * 0.9)).x - 0.5) * 0.16;
+        into = 0.13 + own * 0.32 - abs(f.x - 0.5 + wander);
+    }
+    float inside = saturate(into / u.pixel + 0.5) * saturate(open);
+    if (inside <= 0) return float4(0, 0, 0, 0);
+
+    float level = max(light.x, light.y * 0.6);
+    float3 lit = cuts(level);
+    float3 ink = mix(mix(float3(.043, .118, .235), float3(.094, .255, .420), lit.x), float3(.176, .427, .533), lit.y);
+    float cover = mix(0.62, 0.40, lit.y);
+    // Long bands that drift, as the sea is cut in the old prints.
+    float bend = (noise.sample(wrapping, p / float2(9, 5) + float2(u.time * 0.010, 0)).x - 0.5) * 1.5;
+    float band = falls ? sin((f.x + wander3(noise, p, u.time)) * 34) : sin((p.y + bend + sin(p.x * 1.1 + u.time * 0.6) * 0.06) * 15);
+    float mark = saturate((band - 0.80) * 9) * (falls ? 0.9 : 0.55);
+    ink = mix(ink, mix(float3(.145, .322, .478), foamDim, lit.y), mark);
+    cover = mix(cover, 0.70, mark);
+    // The surface is a line of foam with an inked edge.
+    float crest = saturate((0.050 - into) / u.pixel + 0.5), edge = saturate((u.point * 0.8 - into) / u.pixel + 0.5);
+    if (above > 0 && !falls) { crest = 0; edge = 0; }
+    ink = mix(ink, mix(foamDim * 0.55, paper, lit.y), crest);
+    ink = mix(ink, lineLit, edge);
+    cover = max(cover, crest * 0.95);
+    return float4(ink, 1) * cover * inside;
 }
 
 // MARK: Wear. Fixed to the mountain or the screen, so nothing flickers.

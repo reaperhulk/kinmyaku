@@ -43,6 +43,18 @@ public struct Effects: Sendable {
                 puff(at: SIMD2(Float(cell.x) + 0.5 + side * 0.4, Float(cell.y) + 0.95), spread: 0.08, size: 0.5, rise: 0.35, drift: side * 1.6)
             }
             splash(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.9), count: 8, from: nil, power: 4)
+        case .poured(let cell):
+            puff(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.8), spread: 0.35, size: 0.22, rise: -0.4)
+        case .grappled(let cell): splash(at: Self.face(of: cell, toward: player), count: 4, from: player, power: 2.6)
+        case .sealBroken(let cells):
+            for cell in cells {
+                let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+                splash(at: middle, count: 4, from: player, power: 3)
+                puff(at: middle, spread: 0.3, size: 0.4, rise: 0.4)
+            }
+        case .splashed(let speed): spray(at: player - SIMD2(0, 0.55), power: min(Float(speed) * 0.6, 7), count: 6 + Int(min(speed, 14)))
+        case .surfaced: spray(at: player - SIMD2(0, 0.55), power: 2.6, count: 5)
+        case .swam: spray(at: player - SIMD2(0, 0.3), power: 1.2, count: 3)
         case .steamLift: puff(at: player, spread: 0.2, size: 0.45, rise: 1.5)
         case .collected(let ore):
             add(Particle(part: Self.piece(ore), place: player + SIMD2(any(-0.5...0.5), -0.9), speed: SIMD2(any(-1.5...1.5), -3),
@@ -94,6 +106,15 @@ public struct Effects: Sendable {
                 part: isDrop ? "spray_\(1 + index % 3)" : "chip_\(1 + index % 4)", place: place + SIMD2(any(-0.25...0.25), any(-0.25...0.25)),
                 speed: speed, angle: any(-3...3), spin: any(-7...7), scale: isDrop ? any(0.35...0.8) : any(0.28...0.55),
                 gravity: 17, life: any(0.45...0.85)))
+        }
+    }
+
+    /// Drops thrown up from the water.
+    private mutating func spray(at place: SIMD2<Float>, power: Float, count: Int) {
+        for index in 0..<count {
+            let angle = any(-2.5...(-0.65))
+            add(Particle(part: "spray_\(1 + index % 3)", place: place + SIMD2(any(-0.25...0.25), 0), speed: SIMD2(cos(angle), sin(angle)) * any(power * 0.4...power),
+                         angle: any(-3...3), spin: any(-5...5), scale: any(0.35...0.8), gravity: 15, life: any(0.4...0.8)))
         }
     }
 

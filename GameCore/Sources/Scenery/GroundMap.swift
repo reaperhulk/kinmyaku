@@ -12,10 +12,13 @@ public enum GroundMaterial {
     public static func number(_ name: String) -> UInt8 { UInt8(names.firstIndex(of: name)!) }
 }
 
-/// The mountain as the ground shader sees it: four bytes a tile, for material + 1, wall, damage and freshness.
+/// The mountain as the ground shader sees it: four bytes a tile, for material + 1, wall, damage
+/// or water, and freshness.
 public struct GroundMap: Sendable {
     public let width, height: Int
     public private(set) var texels: [SIMD4<UInt8>]
+    /// True when some of the rows hold water.
+    public private(set) var hasWater = false
 
     /// Rows beyond the screen that the shader may look at, for bent edges and for lamps just out of sight.
     private static let margin = 6
@@ -33,9 +36,11 @@ public struct GroundMap: Sendable {
                 // Boulders are drawn as things, because they shake and fall.
                 let open = tile.material == .air || tile.material == .boulder
                 let damage = tile.damage / (tile.material.toughness ?? 1)
+                let water = open ? min(world.water(x, y), World.fullWater) * 255 / World.fullWater : 0
+                if water > 0 { hasWater = true }
                 texels[y * width + x] = SIMD4(
                     open ? 0 : Self.ground(tile.material, x, y) + 1, Self.wall(x, y),
-                    UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
+                    open ? UInt8(water) : UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
             }
         }
     }
@@ -45,14 +50,16 @@ public struct GroundMap: Sendable {
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if y >= seamTop { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
+        case (_, .seal): "zellige"
+        case (_, .sand): "sand"
         case (.cedarRoots, .soil): "soil"
         case (.cedarRoots, .clay): "clay"
         case (.cedarRoots, .stone): "stone"
         case (.fireAndIce, .soil), (.fireAndIce, .clay): "snow"
         case (.fireAndIce, .stone): isFire(x, y) ? "basalt" : "ice"
         case (.fireAndIce, .hardRock): "ember"
-        case (.roseCity, .soil), (.roseCity, .clay): "sand"
-        case (.roseCity, .stone): "rose"
+        case (.roseCity, .soil), (.roseCity, .clay): "rose"
+        case (.roseCity, .stone): patch(x, y, size: 6) > 0.62 ? "sand" : "rose"
         case (.roseCity, .hardRock): "zellige"
         case (.redEarth, .soil), (.redEarth, .clay): "redearth"
         case (.redEarth, .stone): patch(x, y, size: 7) > 0.55 ? "baobab" : "fossil"
