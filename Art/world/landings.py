@@ -37,7 +37,13 @@ def frame(kind):
     if kind == 'cedar':
         for g in (-1, 1): post(a, g * 92, g * 68, -226, 4, 'red'); post(a, g * 96, g * 64, -18, 4, 'wood2')
         a.fill('M-132,-262Q0,-238 132,-262L126,-234Q0,-214 -126,-234Z', 'red').fill('M-138,-272Q0,-246 138,-272L133,-258Q0,-234 -133,-258Z', 'wood2')
-    return a.fill('M-63,2V-210H63V2Z', 'dark', .9).fill('M-56,2V-203H56V2Z', 'crust2', 0).fill(ring(0, -190, 26, 21), 'iron2', 0)
+    # the shaft: a wheel with two cables, and the platform waiting at the bottom
+    a.fill('M-63,2V-210H63V2Z', 'dark', .9).fill('M-56,2V-203H56V2Z', 'crust2', 0)
+    for x in (-24, 24): post(a, x - 2, x + 2, -178, -20, 'iron2')
+    a.fill(ring(0, -178, 26, 20), 'iron2', .6); post(a, -20, 20, -180, -176, 'iron2'); post(a, -2, 2, -198, -158, 'iron2'); a.ell(0, -178, 6, 6, 'brass', .5)
+    for x in (-44, 40): post(a, x, x + 4, -56, -14, 'iron2')
+    post(a, -48, 48, -60, -55, 'brass'); post(a, -52, 52, -14, 0, 'wood2'); a.line('M-26,-14V0M0,-14V0M26,-14V0', .7)
+    return a
 LOOK = dict(cedar=('根', 'cream', 'sea1', 'wood'), ice=('氷', 'cream', 'ice4', 'wood'), rose=('薔', 'cream', 'red', 'rose4'), red=('土', 'dry1', 'red_e2', 'boot2'), sea=('海', 'cream', 'teal2', 'basalt3'), seam=('継', 'vault2', 'gold', 'gold2'))
 for k, q in LOOK.items(): part(f'landing_{k}', plate(frame(k), *q))
 a = Art(); box(a, -28, -198, 28, 2, 'wood'); box(a, -22, -192, 22, -92, 'glow_paper', .6); a.line('M0,-192V-92M-22,-167H22M-22,-142H22M-22,-117H22', .8); box(a, -22, -84, 22, -6, 'boot', .5); a.line('M-8,-84V-6M8,-84V-6', .4).ell(20, -84, 3.4, 5, 'gold', .5); part('door_leaf', a)
