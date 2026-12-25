@@ -270,7 +270,7 @@ public struct Dressing: Sendable {
         width = world.width
         height = world.height
         // A saved mountain has been dug, so make the new one again to see its own caves.
-        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width)
+        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)
@@ -290,7 +290,8 @@ public struct Dressing: Sendable {
         func isOpen(_ x: Int, _ y: Int) -> Bool { rows.contains(y) && !world.isSolid(x, y) }
         func isFirm(_ x: Int, _ y: Int) -> Bool { world.isSolid(x, y) && world[x, y].material != .boulder }
 
-        for y in rows { for x in 0..<world.width where isOpen(x, y) {
+        // Rooms made by hand bring their own things.
+        for y in rows { for x in 0..<world.width where isOpen(x, y) && world.room(at: x, y) == nil {
             if scatter(x, y, 90) < 0.10, isOpen(x - 1, y), isOpen(x + 1, y), isOpen(x, y - 1) { room.air.append(Cell(x, y)) }
             if world.water(x, y) > 0, world.water(x + 1, y) > 0, scatter(x, y, 91) < 0.16 { room.pools.append(Cell(x, y)) }
             for (index, choice) in style.choices.enumerated() {

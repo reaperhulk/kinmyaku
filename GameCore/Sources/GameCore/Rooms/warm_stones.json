@@ -1,0 +1,35 @@
+{
+  "name": "warm_stones",
+  "kind": "tool",
+  "layer": 1,
+  "needs": [],
+  "tool": "springBoots",
+  "rows": [
+    "##############",
+    "#gg.........g#",
+    "#33.........3#",
+    "######..######",
+    "#............#",
+    "#............#",
+    "d............d",
+    "d..*.........d",
+    "##############"
+  ],
+  "scenery": [
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 4.0, "y": 3.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "penguin_chick", "x": 9.6, "y": 3.0, "scale": 0.6},
+    {"set": "FireAndIce", "part": "icicles_2", "x": 3.6, "y": 4.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "icicles_1", "x": 10.8, "y": 4.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "steam_vent", "x": 5.0, "y": 8.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "cairn", "x": 2.0, "y": 8.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 6.4, "y": 8.0, "scale": 0.9},
+    {"set": "FireAndIce", "part": "turf_house", "x": 8.8, "y": 8.0, "scale": 0.85},
+    {"set": "FireAndIce", "part": "puffin", "x": 11.6, "y": 8.0, "scale": 0.7, "tag": "t8"},
+    {"set": "FireAndIce", "part": "puffin_wing", "x": 11.617, "y": 7.721, "scale": 0.7, "parent": "t8"},
+    {"set": "FireAndIce", "part": "snow_bank_1", "x": 6.6, "y": 8.03},
+    {"set": "FireAndIce", "part": "snowflake_1", "x": 5.0, "y": 5.4},
+    {"set": "FireAndIce", "part": "snowflake_2", "x": 9.0, "y": 5.0},
+    {"set": "FireAndIce", "part": "snowflake_3", "x": 7.0, "y": 6.0},
+    {"set": "FireAndIce", "part": "aurora_2", "x": 7.0, "y": 1.1, "scale": 0.6}
+  ]
+}

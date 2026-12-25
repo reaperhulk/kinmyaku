@@ -343,6 +343,30 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         #expect(abs(finn.position.x - 10) < 0.25 && finn.sit == 1)
     }
 
+    /// Whether she stops short of him, right on his spot or well past him, they end up in each other's arms.
+    @Test(arguments: [1.65, 1.9, 2.05, 2.3]) func theyHugWhereverSheStops(after walk: Double) {
+        var game = Stage().game, miner = Miner(), finn = Finn(at: Vec2(12, 4)), mesh = Mesh()
+        game.player.position = Vec2(8, 4)
+        var isFound = false, hugged = 0.0, last: Joints?
+        for frame in 0..<(60 * 9) {
+            let time = Double(frame) / 60, input = Input(move: Vec2(time < walk ? 0.5 : 0, 0))
+            for _ in 0..<2 { _ = game.advance(input) }
+            var events: [Event] = []
+            let place = game.player.position
+            if !isFound, abs(place.x - 12) < 0.8 { isFound = true; events = [.found(.finn)]; finn.found() }
+            miner.update(1 / 60, position: place, player: game.player, input: input, digging: nil, friend: finn.position, events: events)
+            finn.update(1 / 60, miner: place)
+            miner.draw(into: &mesh, with: finn)
+            check(mesh, near: place, within: 6)
+            let kneels = miner.joints.hips.y > MinerArt.hips + 90
+            if kneels, finn.cuddle > 0.8, abs(finn.position.x - place.x) < 0.4 { hugged += 1 / 60 }
+            if let last, kneels { #expect(length(miner.joints.nearArm.end - last.nearArm.end) / Puppet.unitsPerTile < 0.2) }
+            last = miner.joints
+        }
+        #expect(hugged > 1, "\(hugged) s, stopped at \(game.player.position.x)")
+        #expect(miner.act == nil && finn.cuddle < 0.1, "act \(String(describing: miner.act)), stopped at \(game.player.position.x), he is at \(finn.position.x)")
+    }
+
     @Test func armsNeverFlail() {
         var finn = Finn(at: Vec2(10, 4)), last: ([Point], [Double])?
         func look(_ finn: Finn) {

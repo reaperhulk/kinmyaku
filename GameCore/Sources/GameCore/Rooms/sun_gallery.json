@@ -1,0 +1,31 @@
+{
+  "name": "sun_gallery",
+  "kind": "puzzle",
+  "layer": 2,
+  "needs": [
+    "mirrorLamp"
+  ],
+  "rows": [
+    "##############",
+    "d...#...S...g#",
+    "d...#...S..*g#",
+    "###.#...SSSS##",
+    "###.#.......##",
+    "d...#.......##",
+    "d...........##",
+    "d...........##",
+    "##############"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "obelisk", "x": 1.6, "y": 3.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 5.8, "y": 1.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 9.6, "y": 1.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "sphinx", "x": 8.8, "y": 8.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "torch", "x": 2.4, "y": 6.4, "scale": 0.9, "tag": "t4"},
+    {"set": "RoseCity", "part": "flame", "x": 2.4, "y": 6.186, "scale": 0.9, "parent": "t4"},
+    {"set": "RoseCity", "part": "column", "x": 6.0, "y": 8.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "column", "x": 11.0, "y": 8.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "scarab", "x": 4.0, "y": 8.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "tomb_jar_2", "x": 1.4, "y": 8.0, "scale": 0.8}
+  ]
+}

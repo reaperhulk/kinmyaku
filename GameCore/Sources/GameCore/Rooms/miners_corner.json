@@ -1,0 +1,33 @@
+{
+  "name": "miners_corner",
+  "kind": "quiet",
+  "layer": 0,
+  "needs": [],
+  "rows": [
+    "??ttttttttt??",
+    "?t.........t?",
+    "d...........d",
+    "d....e......d",
+    "ttttttttttttt"
+  ],
+  "scenery": [
+    {"set": "CedarRoots", "part": "timber_frame", "x": 2.6, "y": 4.0, "scale": 0.95},
+    {"set": "CedarRoots", "part": "timber_frame", "x": 10.4, "y": 4.0, "scale": 0.95},
+    {"set": "CedarRoots", "part": "rail", "x": 4.0, "y": 4.0},
+    {"set": "CedarRoots", "part": "rail", "x": 5.0, "y": 4.0},
+    {"set": "CedarRoots", "part": "rail", "x": 6.0, "y": 4.0},
+    {"set": "CedarRoots", "part": "rail", "x": 7.0, "y": 4.0},
+    {"set": "CedarRoots", "part": "cart_wheel", "x": 5.15, "y": 3.86},
+    {"set": "CedarRoots", "part": "cart_wheel", "x": 5.85, "y": 3.86},
+    {"set": "CedarRoots", "part": "cart", "x": 5.5, "y": 3.78},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 4.0, "y": 1.0, "scale": 0.9},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 8.4, "y": 1.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "crate", "x": 8.3, "y": 4.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "daruma", "x": 8.3, "y": 3.56, "scale": 0.55},
+    {"set": "CedarRoots", "part": "old_pick", "x": 7.4, "y": 4.0, "scale": 0.9},
+    {"set": "CedarRoots", "part": "pot_mended", "x": 9.2, "y": 4.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "moss_hanging", "x": 6.2, "y": 1.0},
+    {"set": "CedarRoots", "part": "mole", "x": 11.4, "y": 4.05, "scale": 0.6},
+    {"set": "CedarRoots", "part": "mole_mound", "x": 11.4, "y": 4.02, "scale": 0.7}
+  ]
+}

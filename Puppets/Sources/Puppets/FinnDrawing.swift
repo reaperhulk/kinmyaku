@@ -72,6 +72,15 @@ extension Finn {
     public func draw(into mesh: inout Mesh) {
         mesh.clear()
         drawBear(&mesh)
+        draw(.body, &mesh)
+        draw(.head, &mesh)
+    }
+
+    /// Someone who holds him puts an arm between the two, so that it goes round him but never over his face.
+    enum Part { case body, head }
+
+    /// Draws a part of him over what is already in the mesh.
+    func draw(_ part: Part, _ mesh: inout Mesh) {
 
         let low = ramp(0, 1, sit), rising = sin(.pi * sit), swing = 2 * .pi * stride
         let side = turn < 0 ? -1.0 : 1
@@ -108,14 +117,16 @@ extension Finn {
                 drawMoose(&mesh, line[14], angle: tip, flip: flip)
             }
         }
-        if low < 0.5 { legs() }
-        drawShirt(&mesh, side, chest)
-        if low >= 0.5 { legs() }
+        if part == .body {
+            if low < 0.5 { legs() }
+            drawShirt(&mesh, side, chest)
+            if low >= 0.5 { legs() }
+            // The arm at his back passes under his chin, so that it never hides his face.
+            return drawArm(&mesh, -side, chest)
+        }
 
         let head = chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value)
         let tilt = bent * 0.35 + 0.05 * sin(time * 0.9) + side * (0.16 * cuddle - 0.10 * look.y * -0.6) - sway * 0.8
-        // The arm at his back passes under his chin, so that it never hides his face.
-        drawArm(&mesh, -side, chest)
         drawHead(&mesh, head, tilt)
         drawArm(&mesh, side, chest)
     }
@@ -328,7 +339,7 @@ extension Finn {
     }
 
     /// A brown bear nearly half his height, always sitting where he left it.
-    private func drawBear(_ mesh: inout Mesh) {
+    func drawBear(_ mesh: inout Mesh) {
         let seat = Point(home - 0.33, floor) * Puppet.unitsPerTile
         let tilt = -0.06 + 0.10 * bear.value
         func move(_ p: Point) -> Point { seat + turned(p, tilt) }

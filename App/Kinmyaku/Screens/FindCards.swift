@@ -6,7 +6,8 @@ struct FindCard: View {
     enum Picture: Equatable {
         case stamp(Place)
         case tool(Ability)
-        case cat
+        /// A round portrait: "elara" or "finn".
+        case portrait(String)
     }
 
     let picture: Picture
@@ -54,9 +55,9 @@ struct FindCard: View {
                 .opacity(hasLanded ? 1 : 0)
         case .tool(let ability):
             Drawing("Tools/\(ability.pictureName)", 70).scaleEffect(hasLanded ? 1 : 0.8)
-        case .cat:
-            Sign("paw", size: 56).foregroundStyle(ScreenArt.ink)
-                .rotationEffect(.degrees(hasLanded ? -10 : 0))
+        case .portrait(let name):
+            Drawing("Portraits/\(name)", 86)
+                .rotationEffect(.degrees(hasLanded ? -4 : 0))
                 .scaleEffect(hasLanded ? 1 : 0.6)
         }
     }
@@ -84,14 +85,14 @@ extension FindCard {
             let use = ability.use
             (picture, kind, title, detail) = (.tool(ability), "New tool", ability.title, use.prefix(1).uppercased() + use.dropFirst())
         case .elara:
-            (picture, kind, title) = (.cat, "You found", "Elara")
+            (picture, kind, title) = (.portrait("elara"), "You found", "Elara")
             detail = switch catsLeft {
             case 0: "That was her last hiding place"
             case 1: "One more place to look"
             default: "\(catsLeft) more places to look"
             }
         case .finn:
-            (picture, kind, title, detail) = (.cat, "You found", "Finn", "He was here all along")
+            (picture, kind, title, detail) = (.portrait("finn"), "You found", "Finn", "He was here all along")
         }
     }
 }

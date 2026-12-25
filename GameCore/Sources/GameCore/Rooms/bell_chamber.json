@@ -1,0 +1,29 @@
+{
+  "name": "bell_chamber",
+  "kind": "tool",
+  "layer": 4,
+  "needs": [],
+  "tool": "divingBell",
+  "rows": [
+    "???ttttttt???",
+    "??t.......t??",
+    "?t.........t?",
+    "d...........d",
+    "d...........d",
+    "d......*..e.d",
+    "tt...tttttttt",
+    "?t~~~t???????",
+    "?t~~5t???????",
+    "?ttttt???????"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "diving_bell", "x": 5.4, "y": 1.0, "scale": 1.15},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 3.0, "y": 1.2, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 9.4, "y": 1.2, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "anchor", "x": 10.0, "y": 6.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "fishing_net", "x": 8.0, "y": 1.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "bottle", "x": 11.4, "y": 6.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "kelp_1", "x": 2.4, "y": 9.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "fish_2", "x": 3.4, "y": 7.8, "scale": 0.6}
+  ]
+}

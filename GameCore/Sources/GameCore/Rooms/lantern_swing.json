@@ -1,0 +1,38 @@
+{
+  "name": "lantern_swing",
+  "kind": "challenge",
+  "layer": 2,
+  "needs": [
+    "grapple"
+  ],
+  "rows": [
+    "##################",
+    "#................#",
+    "d................#",
+    "d...............*#",
+    "###.........######",
+    "###..............#",
+    "###..............#",
+    "###..............#",
+    "d................#",
+    "d................#",
+    "##################"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 5.0, "y": 1.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 8.6, "y": 1.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 12.0, "y": 1.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 15.4, "y": 1.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "rug", "x": 14.0, "y": 1.2, "scale": 0.8},
+    {"set": "RoseCity", "part": "tomb_jar_3", "x": 15.0, "y": 4.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "sand_pile_2", "x": 6.0, "y": 10.03},
+    {"set": "RoseCity", "part": "column_broken", "x": 9.0, "y": 10.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "column_drum", "x": 10.6, "y": 10.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "sand_pile_1", "x": 13.0, "y": 10.03},
+    {"set": "RoseCity", "part": "fennec", "x": 14.8, "y": 10.0, "tag": "t10"},
+    {"set": "RoseCity", "part": "fennec_head", "x": 14.919, "y": 9.631, "parent": "t10"},
+    {"set": "RoseCity", "part": "torch", "x": 4.0, "y": 7.4, "tag": "t11"},
+    {"set": "RoseCity", "part": "flame", "x": 4.0, "y": 7.162, "parent": "t11"},
+    {"set": "RoseCity", "part": "mummy_case", "x": 16.4, "y": 10.0, "scale": 0.8}
+  ]
+}

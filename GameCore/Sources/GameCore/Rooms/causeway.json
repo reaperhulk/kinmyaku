@@ -1,0 +1,32 @@
+{
+  "name": "causeway",
+  "kind": "landmark",
+  "layer": 4,
+  "needs": [],
+  "stamp": "ireland",
+  "rows": [
+    "????tttttttt???",
+    "??tt........t??",
+    "?t...........t?",
+    "t........ttttt?",
+    "d........tt*.tt",
+    "d........tttstt",
+    "d.....ttt....tt",
+    "tttt.ttt......d",
+    "???ttt........d",
+    "????ttttttttttt"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "causeway_2", "x": 7.4, "y": 6.0, "scale": 0.6},
+    {"set": "EdgeOfTheSea", "part": "causeway_1", "x": 10.2, "y": 3.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "round_tower", "x": 1.4, "y": 7.0},
+    {"set": "EdgeOfTheSea", "part": "harp", "x": 2.9, "y": 7.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "sheep", "x": 12.0, "y": 3.0, "scale": 0.6, "flip": true, "tag": "t4"},
+    {"set": "EdgeOfTheSea", "part": "sheep_head", "x": 11.786, "y": 2.829, "scale": 0.6, "flip": true, "parent": "t4"},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 4.0, "y": 1.2, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 8.0, "y": 1.1, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 9.4, "y": 6.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "spiral_stone", "x": 10.6, "y": 9.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "causeway_1", "x": 13.0, "y": 9.0, "scale": 0.6}
+  ]
+}

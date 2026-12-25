@@ -18,6 +18,7 @@ struct Overlay: View {
                          jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
                          hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld)
             }
+            if let speech = session.speech, session.screen == .play { SpeechBubble(speech: speech, point: session.speechPoint, area: layout.playArea) }
             backdrop
             inArea { page }
             if session.screen == .title || (session.screen == .settings && !session.isPausedInPlay) { title }
@@ -28,6 +29,7 @@ struct Overlay: View {
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
         .animation(.easeOut(duration: 0.3), value: session.arrival)
         .animation(.easeOut(duration: 0.2), value: session.toast)
+        .animation(.easeOut(duration: 0.2), value: session.speech)
     }
 
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
@@ -51,8 +53,10 @@ struct Overlay: View {
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
         case .pause:
+            // With its type given, because the compiler gives up on a choice between nil and a method.
+            let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openSettings: { session.open(.settings) }, goHome: session.status.isAtSurface ? nil : session.askToGoHome)
+                        openSettings: { session.open(.settings) }, goHome: goHome)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
@@ -130,6 +134,48 @@ private struct PlayPage: View {
         // Always offered below ground, so there is a way home from any spot.
         if !status.isAtSurface { actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome)) }
         return actions
+    }
+}
+
+/// The words of a villager over their head, or the note on a door.
+private struct SpeechBubble: View {
+    let speech: Speech
+    let point: CGPoint
+    let area: CGRect
+
+    var body: some View {
+        let width: CGFloat = min(280, area.width - 24)
+        let x = min(max(point.x, area.minX + 12 + width / 2), area.maxX - 12 - width / 2)
+        Text(speech.text)
+            .font(.printed(16, .callout))
+            .foregroundStyle(ScreenArt.ink)
+            .multilineTextAlignment(speech.isNote ? .center : .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .paperSheet()
+            .overlay(alignment: .bottom) {
+                if !speech.isNote {
+                    Tail().fill(ScreenArt.paper).stroke(ScreenArt.ink, lineWidth: 1.5)
+                        .frame(width: 16, height: 11)
+                        .offset(x: min(max(point.x - x, -width / 2 + 24), width / 2 - 24), y: 9)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(width: width, height: 240, alignment: .bottom)
+            .position(x: x, y: point.y - 120 - 14)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+            .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private struct Tail: Shape {
+        func path(in rect: CGRect) -> Path {
+            Path { path in
+                path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+                path.addLine(to: CGPoint(x: rect.midX - 2, y: rect.maxY))
+                path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            }
+        }
     }
 }
 

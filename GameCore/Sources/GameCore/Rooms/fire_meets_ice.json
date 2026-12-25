@@ -1,0 +1,32 @@
+{
+  "name": "fire_meets_ice",
+  "kind": "quiet",
+  "layer": 1,
+  "needs": [],
+  "rows": [
+    "??tttttttttt??",
+    "?t..........t?",
+    "t............t",
+    "d............d",
+    "d..........e.d",
+    "ttt........ttt",
+    "??tttttttttt??"
+  ],
+  "scenery": [
+    {"set": "FireAndIce", "part": "lava_fall", "x": 9.4, "y": 1.0, "scale": 1.1},
+    {"set": "FireAndIce", "part": "lava_splash", "x": 9.4, "y": 6.0, "scale": 0.9},
+    {"set": "FireAndIce", "part": "lava_bubble", "x": 8.2, "y": 6.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "basalt_2", "x": 6.8, "y": 6.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "basalt_hung", "x": 11.0, "y": 1.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "basalt_1", "x": 12.8, "y": 5.0, "scale": 0.6},
+    {"set": "FireAndIce", "part": "frozen_fall", "x": 4.0, "y": 1.0, "scale": 1.1},
+    {"set": "FireAndIce", "part": "icicles_3", "x": 2.4, "y": 1.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "icicles_2", "x": 5.6, "y": 1.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "ice_shards_2", "x": 3.8, "y": 6.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "ice_shards_1", "x": 5.2, "y": 6.0, "scale": 0.6},
+    {"set": "FireAndIce", "part": "snow_bank_1", "x": 1.6, "y": 5.03, "scale": 0.7},
+    {"set": "FireAndIce", "part": "ammonite", "x": 6.6, "y": 2.7, "scale": 0.7},
+    {"set": "FireAndIce", "part": "puffin", "x": 1.0, "y": 5.0, "scale": 0.6, "tag": "t13"},
+    {"set": "FireAndIce", "part": "puffin_wing", "x": 1.014, "y": 4.761, "scale": 0.6, "parent": "t13"}
+  ]
+}

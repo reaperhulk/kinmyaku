@@ -1,0 +1,33 @@
+{
+  "name": "two_suns",
+  "kind": "puzzle",
+  "layer": 3,
+  "needs": [
+    "mirrorLamp"
+  ],
+  "rows": [
+    "###############",
+    "#4g...S...S...#",
+    "#4*...S...S...#",
+    "########..###S#",
+    "#............S#",
+    "#..#######SSSS#",
+    "d..#..........#",
+    "d..S..........#",
+    "d..S..........#",
+    "###############"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "mirror_stand", "x": 6.0, "y": 9.0, "scale": 0.9, "tag": "t0"},
+    {"set": "RedEarth", "part": "mirror", "x": 6.0, "y": 8.443, "scale": 0.9, "parent": "t0"},
+    {"set": "RedEarth", "part": "sun_disc_dim", "x": 2.0, "y": 9.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 1.8, "y": 4.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 7.0, "y": 6.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 4.4, "y": 1.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 8.6, "y": 1.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "sun_door", "x": 11.0, "y": 9.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "opal_big", "x": 4.0, "y": 3.0, "scale": 0.6},
+    {"set": "RedEarth", "part": "termite_mound_1", "x": 9.0, "y": 9.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "dry_grass_1", "x": 4.8, "y": 9.03}
+  ]
+}

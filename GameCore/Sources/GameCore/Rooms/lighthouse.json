@@ -1,0 +1,30 @@
+{
+  "name": "lighthouse",
+  "kind": "quiet",
+  "layer": 4,
+  "needs": [],
+  "rows": [
+    "????ttttttt???",
+    "??tt.......t??",
+    "?t..........t?",
+    "t...........t?",
+    "t...........t?",
+    "t.......e...tt",
+    "d....ttttt...d",
+    "d....ttttt...d",
+    "tttttttttttttt"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "lighthouse", "x": 6.4, "y": 6.0, "scale": 1.35, "tag": "t0"},
+    {"set": "EdgeOfTheSea", "part": "light_beam", "x": 6.4, "y": 3.196, "scale": 1.35, "parent": "t0"},
+    {"set": "EdgeOfTheSea", "part": "fishing_boat", "x": 2.7, "y": 8.05, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "anchor", "x": 11.4, "y": 8.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "fishing_net", "x": 3.4, "y": 1.6, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 2.6, "y": 2.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 10.4, "y": 1.2, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "crab", "x": 12.4, "y": 8.0, "scale": 0.7, "tag": "t6"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 12.525, "y": 7.9, "scale": 0.7, "parent": "t6"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 12.275, "y": 7.9, "scale": 0.7, "flip": true, "parent": "t6"},
+    {"set": "EdgeOfTheSea", "part": "shells", "x": 4.4, "y": 8.0, "scale": 0.6}
+  ]
+}

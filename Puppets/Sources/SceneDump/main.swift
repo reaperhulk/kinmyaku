@@ -19,7 +19,7 @@ for set in SceneName.allCases {
 }
 
 var game = Game(world: World(seed: UInt64(numbers[0])))
-var scenery = Scenery(game.world, sheets: sheets)
+var scenery = Scenery(game.world, sheets: sheets, digging: try JSONDecoder().decode([String: Debris].self, from: Data(contentsOf: URL(filePath: words[1]).appending(path: "../digging.json"))))
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     // The nearest place of this kind that can be stood in or beside.

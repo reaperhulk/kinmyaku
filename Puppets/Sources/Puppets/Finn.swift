@@ -107,11 +107,11 @@ public struct Finn: Sendable {
 
         // Until he is found he stays near his spot, so that the hug happens where the game expects it.
         let limits = isFound ? room : max(room.lowerBound, home - 0.3)...min(room.upperBound, home + 0.3)
-        let beside = miner.x - (gap < 0 ? -1 : 1) * (hugging == nil ? 0.42 : 0.30)
+        let beside = miner.x - (gap < 0 ? -1 : 1) * (hugging == nil ? 0.42 : 0.31)
         let goal = clamp(sees ? beside : home, limits.lowerBound, limits.upperBound)
         let left = goal - x
         let wantsToWalk = sees ? seen > 0.45 : alone > 2.2
-        if walks ? abs(left) < 0.03 : abs(left) > 0.16 { walks.toggle() }
+        if walks ? abs(left) < 0.03 : abs(left) > (hugging == nil ? 0.16 : 0.06) { walks.toggle() }
         plop = max(0, plop - dt)
         let sits = plop > 0.35 || (!sees && alone > 2.2 && abs(home - x) < 0.2)
         // Getting up takes a toddler a moment.
@@ -142,7 +142,8 @@ public struct Finn: Sendable {
         turn += clamp(facing - turn, -dt / 0.09, dt / 0.09)
 
         let close = abs(gap) < 0.62 && abs(miner.y - floor) < 0.4 && sit < 0.2
-        if let t = hugging { hugging = t > 2.7 || (t > 0.3 && abs(gap) > 0.85) ? nil : close || t > 0 ? t + dt : t }
+        // The hug waits for him if she has walked past, and is off if she leaves.
+        if let t = hugging { hugging = t > 2.4 || abs(gap) > 2.5 ? nil : close ? t + dt : 0 }
         together = close ? together + dt : 0
         let hugs = hugging != nil && close
         cuddle += ((hugs ? 1 : 0) - cuddle) * share(7, dt)

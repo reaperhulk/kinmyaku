@@ -60,7 +60,7 @@ enum Measurement {
         var building: [Double] = [], drawing: [Double] = [], waiting: [Double] = []
         var partCount = 0, lampCount = 0
         var cast = Cast()
-        var scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
+        var scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }), digging: PartPages.digging())
         renderer.prepare(scenery.sets(near: 210))
         var next = CACurrentMediaTime()
         for index in 0..<frames + 10 {

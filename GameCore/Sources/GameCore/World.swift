@@ -84,6 +84,8 @@ public struct World: Codable, Sendable {
     var restless: Set<Cell> = []
     /// Where Finn plays, once his room is open.
     public internal(set) var nursery: Cell?
+    /// Where the hand-made rooms are. See Room.swift.
+    public internal(set) var rooms: [PlacedRoom] = []
 
     /// An empty world with solid borders, for tests and hand-made rooms.
     public init(width: Int, height: Int, fill: Material = .air) {
@@ -109,7 +111,8 @@ public struct World: Codable, Sendable {
 
     public func isSolid(_ x: Int, _ y: Int) -> Bool { self[x, y].material != .air }
 
-    public init(seed: UInt64, width: Int = 40) {
+    /// `hasRooms` is false only for mountains from before there were hand-made rooms.
+    public init(seed: UInt64, width: Int = 40, hasRooms: Bool = true) {
         self.width = width
         self.seed = seed
         let depth = Layer.rows * Layer.allCases.count
@@ -132,6 +135,7 @@ public struct World: Codable, Sendable {
         placeSand(&random)
         sealVaults(&random)
         carveLandings()
+        if hasRooms { placeRooms(&random) }
         topUpOre(&random)
         placeBoulders(above: depth, &random)
         for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
@@ -151,14 +155,14 @@ public struct World: Codable, Sendable {
             let rows = (layer.rawValue * Layer.rows + 4)..<((layer.rawValue + 1) * Layer.rows)
             var (gold, worth) = (0, 0)
             for y in rows { for x in 0..<width {
-                guard let ore = self[x, y].ore, !isInVault(x, y) else { continue }
+                guard let ore = self[x, y].ore, !isInVault(x, y), !isInRoom(x, y) else { continue }
                 if ore == .gold { gold += 1 }
                 worth += ore.value
             } }
             while gold < Self.minimumGold[layer.rawValue] || worth < Self.minimumWorth[layer.rawValue] {
                 let x = Int(random.unit() * Double(width))
                 let y = rows.lowerBound + Int(random.unit() * Double(rows.count))
-                guard self[x, y].material.toughness != nil, self[x, y].material != .sand, self[x, y].ore == nil else { continue }
+                guard self[x, y].material.toughness != nil, self[x, y].material != .sand, self[x, y].ore == nil, !isInRoom(x, y) else { continue }
                 let ore = gold < Self.minimumGold[layer.rawValue] ? .gold : Self.pickOre(layer: layer, roll: random.unit())
                 self[x, y].ore = ore
                 if ore == .gold { gold += 1 }
@@ -241,8 +245,8 @@ public struct World: Codable, Sendable {
     private mutating func placeBoulders(above depth: Int, _ random: inout SplitMix64) {
         for y in 8..<(depth - 1) {
             for x in 0..<width where random.unit() < 0.012 {
-                let canRest = self[x, y + 1].material.toughness != nil
-                if canRest, self[x, y].material.toughness != nil, self[x, y].ore == nil {
+                let canRest = self[x, y + 1].material.toughness != nil && !isInRoom(x, y)
+                if canRest, self[x, y].material.toughness != nil, self[x, y].ore == nil, !isInRoom(x, y, margin: 2) {
                     self[x, y] = Tile(.boulder)
                 }
             }
@@ -258,7 +262,7 @@ extension World {
         let rows = (layer.rawValue * Layer.rows)..<((layer.rawValue + 1) * Layer.rows - 1)
         return rows.flatMap { y in
             (1..<(width - 1)).compactMap { x in
-                let canStand = !isSolid(x, y) && self[x, y + 1].material.toughness != nil
+                let canStand = !isSolid(x, y) && self[x, y + 1].material.toughness != nil && !isInRoom(x, y)
                 return canStand ? Cell(x, y) : nil
             }
         }
@@ -280,7 +284,7 @@ extension World {
             let finds = Ability.allCases.filter { $0.layer == layer }.map(Find.ability)
                 + Place.allCases.filter { $0.layer == layer }.map(Find.stamp) + [.elara(layer)]
             let ledges = ledges(in: layer)
-            for (index, find) in finds.enumerated() {
+            for (index, find) in finds.enumerated() where !hidden.contains(where: { $0.find == find }) {
                 let band = layer.rawValue * Layer.rows + index * Layer.rows / finds.count
                 let nearby = ledges.filter { ledge in
                     abs(ledge.y - band - 5) <= 7 && !hidden.contains { $0.cell == ledge }
@@ -292,10 +296,16 @@ extension World {
     }
 
     private mutating func digPocket(near row: Int, _ random: inout SplitMix64) -> Cell {
-        var cell = Cell(0, row)
-        // Never in or under the shell of a vault, where it could not be reached without the mirror lamp.
-        repeat { cell = Cell(Int.random(in: 2..<(width - 2), using: &random), row) }
-        while (-6...6).contains { step in (-4...4).contains { self[cell.x + step, row + $0].material == .seal } }
+        // Never in or under the shell of a vault, where it could not be reached without the mirror lamp, nor in a room.
+        // The nearest row from here down that has a place.
+        var cell = Cell(width / 2, row)
+        for y in row..<(row + 40) {
+            let free = (2..<(width - 2)).filter { x in
+                (-2...1).allSatisfy { !isInRoom(x, y + $0) }
+                    && !(-6...6).contains { step in (-4...4).contains { self[x + step, y + $0].material == .seal } }
+            }
+            if let x = free.randomElement(using: &random) { cell = Cell(x, y); break }
+        }
         self[cell.x, cell.y] = Tile(.air)
         self[cell.x, cell.y - 1] = Tile(.air)
         if self[cell.x, cell.y - 2].material == .boulder { self[cell.x, cell.y - 2] = Tile(.clay) }
@@ -333,7 +343,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, water, restless }
+    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents, nursery, rooms, water, restless }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -347,6 +357,7 @@ extension World {
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
         try box.encodeIfPresent(nursery, forKey: .nursery)
+        try box.encode(rooms, forKey: .rooms)
         try box.encode(Data(waterLevels), forKey: .water)
         try box.encode(restless.sorted { ($0.y, $0.x) < ($1.y, $1.x) }, forKey: .restless)
     }
@@ -359,6 +370,7 @@ extension World {
         hidden = try box.decode([HiddenFind].self, forKey: .hidden)
         vents = try box.decode([Vent].self, forKey: .vents)
         nursery = try box.decodeIfPresent(Cell.self, forKey: .nursery)
+        rooms = try box.decode([PlacedRoom].self, forKey: .rooms)
         waterLevels = Array(try box.decode(Data.self, forKey: .water))
         restless = Set(try box.decode([Cell].self, forKey: .restless))
         let bytes = try box.decode(Data.self, forKey: .tiles)

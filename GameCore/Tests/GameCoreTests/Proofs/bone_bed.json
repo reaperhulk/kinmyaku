@@ -1,0 +1,10 @@
+[
+  {
+    "door" : 3,
+    "goal" : {
+      "x" : 8,
+      "y" : 4
+    },
+    "moves" : "E3B43E3B4G5BE4BP<E4E4E4EP<B"
+  }
+]
