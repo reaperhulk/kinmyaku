@@ -1,6 +1,6 @@
 // Pictures of the screens. Usage: node shoot.js OUTDIR SCALE PHONE/SCREEN ...   (serve the repository on port 8123 first)
 const { chromium } = require('playwright');
-const D = { max: [440, 956], maxL: [956, 440], shut: [466, 678], open: [669, 951], openL: [951, 669], stack: [669, 951], side: [951, 669] };
+const D = { max: [440, 956], maxL: [956, 440], shutL: [678, 466], shut: [466, 678], open: [669, 951], openL: [951, 669], stack: [669, 951], side: [951, 669] };
 (async () => {
   const [out, scale, ...asks] = process.argv.slice(2), b = await chromium.launch();
   await Promise.all([0, 1, 2, 3].map(async n => {

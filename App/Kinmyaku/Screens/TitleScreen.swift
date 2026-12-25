@@ -35,7 +35,7 @@ struct TitleScreen<Miner: View>: View {
         ZStack(alignment: .topLeading) {
             // Below the drawn rock, on a very tall screen, the ink simply goes on.
             Color(red: 0.075, green: 0.145, blue: 0.282)
-            ForEach(TitleSheet.shared.layers) { layer in
+            ForEach(place.isSplit ? TitleSheet.shared.caveLast : TitleSheet.shared.layers) { layer in
                 if layer.name != "title_cave" || place.showsCave { drawn(layer, place, now) }
             }
             .accessibilityHidden(true)
@@ -43,7 +43,7 @@ struct TitleScreen<Miner: View>: View {
                 let height = 62 * place.scale
                 miner.frame(height: height)
                     .frame(width: 120 * place.scale, height: height, alignment: .bottom)
-                    .position(place.point(486, 907 - 31))
+                    .position(place.cavePoint(486, 907 - 31))
                     .accessibilityHidden(true)
             }
             Text("Kinmyaku")
@@ -53,7 +53,7 @@ struct TitleScreen<Miner: View>: View {
                 .shadow(color: ScreenArt.ink, radius: 3)
                 .shadow(color: ScreenArt.ink, radius: 7)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .position(place.point(480, place.isLow ? 736 : 742))
+                .position(place.wordPoint(480, place.isLow ? 736 : 742))
                 .accessibilityAddTraits(.isHeader)
         }
     }
@@ -162,6 +162,8 @@ private struct TitlePlace {
     let scale: CGFloat
     let isLow: Bool
     let showsCave: Bool
+    /// On its side there is no room for the cave under the name, so the two stand next to each other.
+    let isSplit: Bool
     private let centre: CGFloat
     private let line: CGFloat
 
@@ -171,12 +173,25 @@ private struct TitlePlace {
         isLow = size.height < 500
         line = size.height * (isLow ? 0.34 : 0.36)
         centre = layout.arrangement == .full ? layout.controlArea.midX : size.width / 2
-        let bottom = layout.arrangement == .full ? layout.controlArea.maxY - 74 : size.height
+        let bottom = layout.arrangement == .full ? layout.controlArea.maxY - 80 : size.height
         let wanted = min(max(size.width / 440, 1), isTurned ? 1 : 1.25, isLow ? 0.74 : .infinity, size.height / 600 + 0.2)
         // Rather a little smaller than without the cave and the miner in it, as on an open Duo.
         let fitting = (bottom - line) / (928 - 480)
         scale = fitting >= 0.9 ? min(wanted, fitting) : wanted
-        showsCave = line + (905 - 480) * scale <= bottom
+        let fitsBelow = line + (905 - 480) * scale <= bottom
+        isSplit = !fitsBelow && isTurned && size.width >= 2 * (Self.aside + 180) * scale
+        showsCave = fitsBelow || isSplit
+    }
+
+    /// How far the name and the cave each move from the middle when they stand next to each other, on the sheet.
+    private static let aside: CGFloat = 188
+    /// How far up the cave moves then, to stand level with the name.
+    private static let caveLift: CGFloat = 200
+
+    func wordPoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint { point(isSplit ? x - Self.aside : x, y) }
+
+    func cavePoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        isSplit ? point(x + Self.aside, y - Self.caveLift) : point(x, y)
     }
 
     func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
@@ -184,11 +199,15 @@ private struct TitlePlace {
     }
 
     func frame(_ layer: TitleSheet.Layer) -> CGRect {
-        var origin = point(layer.frame[0], layer.frame[1])
+        var origin = switch layer.name {
+        case "title_word", "title_glow", "title_vein": wordPoint(layer.frame[0], layer.frame[1])
+        case "title_cave": cavePoint(layer.frame[0], layer.frame[1])
+        default: point(layer.frame[0], layer.frame[1])
+        }
         if layer.name == "title_moon" {
-            // A low sky would hide the moon above the screen. Held down in view, it moves out from behind Fuji if there is room.
-            let aside = point(790, 0).x
-            if origin.y < 26, aside + layer.frame[2] * scale < size.width - 40 { origin.x = aside }
+            // A low sky would hide the moon above the screen. Held down in view, it moves clear of Fuji's peak.
+            let width = layer.frame[2] * scale
+            if origin.y < 26 { origin.x = max(origin.x, min(point(790, 0).x, size.width - width - 18)) }
             origin.y = max(origin.y, 26)
         }
         return CGRect(origin: origin, size: CGSize(width: layer.frame[2] * scale, height: layer.frame[3] * scale))
@@ -220,11 +239,14 @@ private struct TitleSheet {
 
     static let shared = TitleSheet()
     let layers: [Layer]
+    /// The same, with the cave in front of the gold veins that run past it.
+    let caveLast: [Layer]
 
     private init() {
         guard let data = ScreenArt.data("Title/title.json"), let file = try? JSONDecoder().decode(File.self, from: data) else {
             assertionFailure("No title.json")
             layers = []
+            caveLast = []
             return
         }
         layers = file.order.compactMap { name in
@@ -232,5 +254,6 @@ private struct TitleSheet {
             layer?.name = name
             return layer
         }
+        caveLast = layers.filter { $0.name != "title_cave" } + layers.filter { $0.name == "title_cave" }
     }
 }

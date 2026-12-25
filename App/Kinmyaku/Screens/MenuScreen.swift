@@ -68,9 +68,9 @@ struct MenuFrame<Content: View>: View {
     private func topTab(_ item: VillageTab, _ tab: Binding<VillageTab>, hasSign: Bool) -> some View {
         let isOn = tab.wrappedValue == item
         return Button { tab.wrappedValue = item } label: {
-            HStack(spacing: 5) {
-                if hasSign { Sign(item.rawValue, size: 18) }
-                Text(item.title).font(.carved(14, .subheadline)).lineLimit(1).minimumScaleFactor(0.6)
+            HStack(spacing: 4) {
+                if hasSign { Sign(item.rawValue, size: 16) }
+                Text(item.title).font(.carved(13, .subheadline)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(isOn ? ScreenArt.ink : ScreenArt.paper)
