@@ -1,0 +1,615 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "nursery_wall": {
+   "files": {
+    "fill": "nursery_wall.png",
+    "line": "nursery_wall_line.png"
+   },
+   "size": [
+    7.3393,
+    4.3869
+   ],
+   "pivot": [
+    0.5,
+    0.9583
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "handprints": {
+   "files": {
+    "fill": "handprints.png",
+    "line": "handprints_line.png"
+   },
+   "size": [
+    0.8571,
+    0.506
+   ],
+   "pivot": [
+    0.4598,
+    0.5678
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "low_bed": {
+   "files": {
+    "fill": "low_bed.png",
+    "line": "low_bed_line.png"
+   },
+   "size": [
+    2.5714,
+    1.0774
+   ],
+   "pivot": [
+    0.4994,
+    0.8285
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "rug": {
+   "files": {
+    "fill": "rug.png",
+    "line": "rug_line.png"
+   },
+   "size": [
+    2.8512,
+    0.506
+   ],
+   "pivot": [
+    0.5004,
+    0.5678
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_blocks": {
+   "files": {
+    "fill": "toy_blocks.png",
+    "line": "toy_blocks_line.png"
+   },
+   "size": [
+    1.0357,
+    1.006
+   ],
+   "pivot": [
+    0.518,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_block": {
+   "files": {
+    "fill": "toy_block.png",
+    "line": "toy_block_line.png"
+   },
+   "size": [
+    0.6429,
+    0.6488
+   ],
+   "pivot": [
+    0.5023,
+    0.7172
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_ball": {
+   "files": {
+    "fill": "toy_ball.png",
+    "line": "toy_ball_line.png"
+   },
+   "size": [
+    0.7143,
+    0.7202
+   ],
+   "pivot": [
+    0.5019,
+    0.7944
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 3.3
+    }
+   ],
+   "gust": false
+  },
+  "stacking_rings": {
+   "files": {
+    "fill": "stacking_rings.png",
+    "line": "stacking_rings_line.png"
+   },
+   "size": [
+    0.9286,
+    1.1131
+   ],
+   "pivot": [
+    0.5011,
+    0.8339
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_train": {
+   "files": {
+    "fill": "toy_train.png",
+    "line": "toy_train_line.png",
+    "glow": "toy_train_glow.png"
+   },
+   "size": [
+    2.3571,
+    1.006
+   ],
+   "pivot": [
+    0.5902,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "book_shelf": {
+   "files": {
+    "fill": "book_shelf.png",
+    "line": "book_shelf_line.png"
+   },
+   "size": [
+    1.6429,
+    1.75
+   ],
+   "pivot": [
+    0.5,
+    0.8966
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_boat": {
+   "files": {
+    "fill": "toy_boat.png",
+    "line": "toy_boat_line.png"
+   },
+   "size": [
+    0.8571,
+    0.8631
+   ],
+   "pivot": [
+    0.5013,
+    0.7867
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "toy_giraffe": {
+   "files": {
+    "fill": "toy_giraffe.png",
+    "line": "toy_giraffe_line.png"
+   },
+   "size": [
+    1.2857,
+    1.6131
+   ],
+   "pivot": [
+    0.5004,
+    0.8889
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 5,
+     "period": 2.9
+    }
+   ],
+   "gust": false
+  },
+  "mobile_arm": {
+   "files": {
+    "fill": "mobile_arm.png",
+    "line": "mobile_arm_line.png"
+   },
+   "size": [
+    1.5,
+    0.6488
+   ],
+   "pivot": [
+    0.5001,
+    0.2782
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2,
+     "period": 5.3
+    }
+   ],
+   "gust": false
+  },
+  "mobile_crane_1": {
+   "files": {
+    "fill": "mobile_crane_1.png",
+    "line": "mobile_crane_1_line.png"
+   },
+   "size": [
+    0.8571,
+    0.8631
+   ],
+   "pivot": [
+    0.4598,
+    0.1266
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 6,
+     "period": 3.1
+    },
+    {
+     "type": "squash",
+     "period": 6.1,
+     "x": [
+      0.55,
+      1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "mobile_crane_2": {
+   "files": {
+    "fill": "mobile_crane_2.png",
+    "line": "mobile_crane_2_line.png"
+   },
+   "size": [
+    0.8571,
+    0.9702
+   ],
+   "pivot": [
+    0.4598,
+    0.1126
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 6,
+     "period": 3.8
+    },
+    {
+     "type": "squash",
+     "period": 7.1,
+     "x": [
+      0.55,
+      1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "mobile_crane_3": {
+   "files": {
+    "fill": "mobile_crane_3.png",
+    "line": "mobile_crane_3_line.png"
+   },
+   "size": [
+    0.8571,
+    1.0417
+   ],
+   "pivot": [
+    0.4598,
+    0.1049
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 6,
+     "period": 4.5
+    },
+    {
+     "type": "squash",
+     "period": 8.1,
+     "x": [
+      0.55,
+      1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "bunting": {
+   "files": {
+    "fill": "bunting.png",
+    "line": "bunting_line.png"
+   },
+   "size": [
+    4.494,
+    0.7917
+   ],
+   "pivot": [
+    0.4997,
+    0.138
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.018,
+     "period": 4.2,
+     "power": 1.2,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "moon_light": {
+   "files": {
+    "fill": "moon_light.png",
+    "line": "moon_light_line.png",
+    "glow": "moon_light_glow.png"
+   },
+   "size": [
+    0.6131,
+    0.8631
+   ],
+   "pivot": [
+    0.5847,
+    0.4979
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 4.7,
+     "x": [
+      0.97,
+      1.03
+     ],
+     "y": [
+      0.97,
+      1.03
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "paper_star_lamp": {
+   "files": {
+    "fill": "paper_star_lamp.png",
+    "line": "paper_star_lamp_line.png",
+    "glow": "paper_star_lamp_glow.png"
+   },
+   "size": [
+    1.0,
+    1.3274
+   ],
+   "pivot": [
+    0.5009,
+    0.136
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 3,
+     "period": 4.4
+    }
+   ],
+   "gust": true
+  },
+  "nursery_door_closed": {
+   "files": {
+    "fill": "nursery_door_closed.png",
+    "line": "nursery_door_closed_line.png"
+   },
+   "size": [
+    1.5714,
+    1.4702
+   ],
+   "pivot": [
+    0.5,
+    0.8493
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "nursery_door_open": {
+   "files": {
+    "fill": "nursery_door_open.png",
+    "line": "nursery_door_open_line.png"
+   },
+   "size": [
+    1.5714,
+    1.5774
+   ],
+   "pivot": [
+    0.5,
+    0.7916
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "nursery": [
+   {
+    "part": "nursery_wall",
+    "x": 9.5,
+    "y": 5.98,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "bunting",
+    "x": 10.6,
+    "y": 2.2,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 0.72
+   },
+   {
+    "part": "moon_light",
+    "x": 7.25,
+    "y": 3.4,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "handprints",
+    "x": 8.35,
+    "y": 4.95,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.8
+   },
+   {
+    "part": "book_shelf",
+    "x": 12.25,
+    "y": 6.0,
+    "depth": 1.0,
+    "phase": 0.472,
+    "scale": 0.92
+   },
+   {
+    "part": "toy_boat",
+    "x": 12.4,
+    "y": 4.69,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.62
+   },
+   {
+    "part": "paper_star_lamp",
+    "x": 11.6,
+    "y": 2.05,
+    "depth": 1.0,
+    "phase": 0.708,
+    "scale": 0.8
+   },
+   {
+    "part": "mobile_arm",
+    "x": 7.45,
+    "y": 2.05,
+    "depth": 1.0,
+    "phase": 0.326,
+    "scale": 0.8,
+    "tag": "mobile"
+   },
+   {
+    "part": "mobile_crane_1",
+    "x": 6.95,
+    "y": 2.312,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.8,
+    "parent": "mobile"
+   },
+   {
+    "part": "mobile_crane_2",
+    "x": 7.45,
+    "y": 2.28,
+    "depth": 1.0,
+    "phase": 0.562,
+    "scale": 0.8,
+    "parent": "mobile"
+   },
+   {
+    "part": "mobile_crane_3",
+    "x": 7.95,
+    "y": 2.312,
+    "depth": 1.0,
+    "phase": 0.18,
+    "scale": 0.8,
+    "parent": "mobile"
+   },
+   {
+    "part": "low_bed",
+    "x": 7.3,
+    "y": 6.0,
+    "depth": 1.0,
+    "phase": 0.798,
+    "scale": 0.98
+   },
+   {
+    "part": "rug",
+    "x": 9.75,
+    "y": 6.02,
+    "depth": 1.0,
+    "phase": 0.416,
+    "scale": 0.9
+   },
+   {
+    "part": "toy_blocks",
+    "x": 11.2,
+    "y": 6.0,
+    "depth": 1.0,
+    "phase": 0.034,
+    "scale": 0.75
+   },
+   {
+    "part": "toy_ball",
+    "x": 8.65,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.652,
+    "scale": 0.7
+   }
+  ],
+  "nursery_more": [
+   {
+    "part": "nursery_door_closed",
+    "x": 1.2,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "nursery_door_open",
+    "x": 3.0,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.618
+   },
+   {
+    "part": "toy_train",
+    "x": 4.8,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "stacking_rings",
+    "x": 6.6,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "toy_giraffe",
+    "x": 8.4,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "toy_block",
+    "x": 10.2,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.09
+   }
+  ]
+ }
+}

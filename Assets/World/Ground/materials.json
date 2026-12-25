@@ -403,5 +403,21 @@
   "second": null,
   "glow": false,
   "tiles": 6
+ },
+ "seamwall": {
+  "inks": [
+   "161c40",
+   "343c68",
+   "8c8298",
+   "e8d0a4"
+  ],
+  "second": [
+   "a8782c",
+   "cc9a3c",
+   "e8bc5c",
+   "f8e4a4"
+  ],
+  "glow": true,
+  "tiles": 6
  }
 }

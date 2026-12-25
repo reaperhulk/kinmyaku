@@ -14,7 +14,7 @@ def gust(x, t):
     return sum(math.exp(-(((t * 3.2 - x + 40 + k * 26) % 52 - 26) / 2.2) ** 2) for k in (0,)) + .35 * math.exp(-(((t * 2.1 - x + 9) % 31 - 15) / 1.6) ** 2)
 
 class Stage:
-    def __init__(self, folder, scene, w=1344, h=1008, ppt=168, y0=-5.3, props=None):
+    def __init__(self, folder, scene, w=int(os.environ.get("WIDTH", 1344)), h=int(os.environ.get("HEIGHT", 1008)), ppt=168, y0=-5.3, props=None):
         d = json.load(open(folder + '/parts.json')); self.parts = d['parts']; self.list = d['scenes'][scene]; self.k = ppt / d['pixels_per_tile']; self.ppt = ppt; self.w, self.h, self.y0 = w, h, y0; self.tags = {p['tag']: p for p in self.list if 'tag' in p}; self.img = {}; self.dir = folder; self.home = d['home']
     def art(self, n):
         if n not in self.img:
