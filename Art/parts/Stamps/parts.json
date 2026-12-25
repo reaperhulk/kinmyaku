@@ -1,0 +1,841 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "sign_japan": {
+   "files": {
+    "fill": "sign_japan.png",
+    "line": "sign_japan_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_antarctica": {
+   "files": {
+    "fill": "sign_antarctica.png",
+    "line": "sign_antarctica_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4345
+   ],
+   "pivot": [
+    0.5008,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_australia": {
+   "files": {
+    "fill": "sign_australia.png",
+    "line": "sign_australia_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4702
+   ],
+   "pivot": [
+    0.5008,
+    0.8735
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_chile": {
+   "files": {
+    "fill": "sign_chile.png",
+    "line": "sign_chile_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4345
+   ],
+   "pivot": [
+    0.5008,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_madagascar": {
+   "files": {
+    "fill": "sign_madagascar.png",
+    "line": "sign_madagascar_line.png",
+    "glow": "sign_madagascar_glow.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_egypt": {
+   "files": {
+    "fill": "sign_egypt.png",
+    "line": "sign_egypt_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4345
+   ],
+   "pivot": [
+    0.5008,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_iceland": {
+   "files": {
+    "fill": "sign_iceland.png",
+    "line": "sign_iceland_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_ireland": {
+   "files": {
+    "fill": "sign_ireland.png",
+    "line": "sign_ireland_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_scotland": {
+   "files": {
+    "fill": "sign_scotland.png",
+    "line": "sign_scotland_line.png"
+   },
+   "size": [
+    1.0,
+    1.3988
+   ],
+   "pivot": [
+    0.5009,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_botswana": {
+   "files": {
+    "fill": "sign_botswana.png",
+    "line": "sign_botswana_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4345
+   ],
+   "pivot": [
+    0.5008,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_tanzania": {
+   "files": {
+    "fill": "sign_tanzania.png",
+    "line": "sign_tanzania_line.png"
+   },
+   "size": [
+    1.0714,
+    1.75
+   ],
+   "pivot": [
+    0.5008,
+    0.8966
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_rapa_nui": {
+   "files": {
+    "fill": "sign_rapa_nui.png",
+    "line": "sign_rapa_nui_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_jordan": {
+   "files": {
+    "fill": "sign_jordan.png",
+    "line": "sign_jordan_line.png",
+    "glow": "sign_jordan_glow.png"
+   },
+   "size": [
+    1.0,
+    1.3988
+   ],
+   "pivot": [
+    0.5009,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_italy": {
+   "files": {
+    "fill": "sign_italy.png",
+    "line": "sign_italy_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3988
+   ],
+   "pivot": [
+    0.5008,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sign_morocco": {
+   "files": {
+    "fill": "sign_morocco.png",
+    "line": "sign_morocco_line.png",
+    "glow": "sign_morocco_glow.png"
+   },
+   "size": [
+    1.1429,
+    1.4345
+   ],
+   "pivot": [
+    0.5006,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_empty": {
+   "files": {
+    "fill": "stamp_empty.png",
+    "line": "stamp_empty_line.png"
+   },
+   "size": [
+    3.6369,
+    3.6369
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_japan": {
+   "files": {
+    "fill": "stamp_japan.png",
+    "line": "stamp_japan_line.png"
+   },
+   "size": [
+    4.506,
+    4.506
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_antarctica": {
+   "files": {
+    "fill": "stamp_antarctica.png",
+    "line": "stamp_antarctica_line.png"
+   },
+   "size": [
+    4.506,
+    4.994
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_australia": {
+   "files": {
+    "fill": "stamp_australia.png",
+    "line": "stamp_australia_line.png"
+   },
+   "size": [
+    4.6726,
+    4.7202
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_chile": {
+   "files": {
+    "fill": "stamp_chile.png",
+    "line": "stamp_chile_line.png"
+   },
+   "size": [
+    4.7679,
+    4.7679
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_madagascar": {
+   "files": {
+    "fill": "stamp_madagascar.png",
+    "line": "stamp_madagascar_line.png"
+   },
+   "size": [
+    4.6726,
+    4.7202
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_egypt": {
+   "files": {
+    "fill": "stamp_egypt.png",
+    "line": "stamp_egypt_line.png"
+   },
+   "size": [
+    4.7679,
+    4.7679
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_iceland": {
+   "files": {
+    "fill": "stamp_iceland.png",
+    "line": "stamp_iceland_line.png"
+   },
+   "size": [
+    4.506,
+    4.506
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_ireland": {
+   "files": {
+    "fill": "stamp_ireland.png",
+    "line": "stamp_ireland_line.png"
+   },
+   "size": [
+    4.506,
+    4.506
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_scotland": {
+   "files": {
+    "fill": "stamp_scotland.png",
+    "line": "stamp_scotland_line.png"
+   },
+   "size": [
+    4.375,
+    4.375
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_botswana": {
+   "files": {
+    "fill": "stamp_botswana.png",
+    "line": "stamp_botswana_line.png"
+   },
+   "size": [
+    4.506,
+    4.994
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_tanzania": {
+   "files": {
+    "fill": "stamp_tanzania.png",
+    "line": "stamp_tanzania_line.png"
+   },
+   "size": [
+    4.7679,
+    4.7679
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_rapa_nui": {
+   "files": {
+    "fill": "stamp_rapa_nui.png",
+    "line": "stamp_rapa_nui_line.png"
+   },
+   "size": [
+    4.506,
+    4.506
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_jordan": {
+   "files": {
+    "fill": "stamp_jordan.png",
+    "line": "stamp_jordan_line.png"
+   },
+   "size": [
+    4.375,
+    4.375
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_italy": {
+   "files": {
+    "fill": "stamp_italy.png",
+    "line": "stamp_italy_line.png"
+   },
+   "size": [
+    4.6726,
+    4.7202
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stamp_morocco": {
+   "files": {
+    "fill": "stamp_morocco.png",
+    "line": "stamp_morocco_line.png"
+   },
+   "size": [
+    5.0774,
+    5.0774
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "stamps": [
+   {
+    "part": "stamp_empty",
+    "x": 2,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "stamp_japan",
+    "x": 2,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 6,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "stamp_antarctica",
+    "x": 6,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 10,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "stamp_australia",
+    "x": 10,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 14,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "stamp_chile",
+    "x": 14,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.326,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 18,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "stamp_madagascar",
+    "x": 18,
+    "y": 2,
+    "depth": 1.0,
+    "phase": 0.562,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 2,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.18
+   },
+   {
+    "part": "stamp_egypt",
+    "x": 2,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.798,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 6,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "stamp_iceland",
+    "x": 6,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.034,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 10,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.652
+   },
+   {
+    "part": "stamp_ireland",
+    "x": 10,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.27,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 14,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "stamp_scotland",
+    "x": 14,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.506,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 18,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.124
+   },
+   {
+    "part": "stamp_botswana",
+    "x": 18,
+    "y": 6,
+    "depth": 1.0,
+    "phase": 0.742,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 2,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.36
+   },
+   {
+    "part": "stamp_tanzania",
+    "x": 2,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.978,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 6,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.596
+   },
+   {
+    "part": "stamp_rapa_nui",
+    "x": 6,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.214,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 10,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.832
+   },
+   {
+    "part": "stamp_jordan",
+    "x": 10,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.45,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 14,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.068
+   },
+   {
+    "part": "stamp_italy",
+    "x": 14,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.686,
+    "scale": 0.8
+   },
+   {
+    "part": "stamp_empty",
+    "x": 18,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.304
+   },
+   {
+    "part": "stamp_morocco",
+    "x": 18,
+    "y": 10,
+    "depth": 1.0,
+    "phase": 0.922,
+    "scale": 0.8
+   }
+  ],
+  "stamp_signs": [
+   {
+    "part": "sign_japan",
+    "x": 1.0,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "sign_antarctica",
+    "x": 2.2,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.618
+   },
+   {
+    "part": "sign_australia",
+    "x": 3.4,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "sign_chile",
+    "x": 4.6,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "sign_madagascar",
+    "x": 5.8,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "sign_egypt",
+    "x": 7.0,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.09
+   },
+   {
+    "part": "sign_iceland",
+    "x": 8.2,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "sign_ireland",
+    "x": 9.4,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "sign_scotland",
+    "x": 10.6,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "sign_botswana",
+    "x": 11.8,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.562
+   },
+   {
+    "part": "sign_tanzania",
+    "x": 13.0,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.18
+   },
+   {
+    "part": "sign_rapa_nui",
+    "x": 14.2,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.798
+   },
+   {
+    "part": "sign_jordan",
+    "x": 15.4,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "sign_italy",
+    "x": 16.6,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "sign_morocco",
+    "x": 17.8,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.652
+   }
+  ]
+ }
+}
