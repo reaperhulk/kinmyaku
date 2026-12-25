@@ -10,7 +10,7 @@
 
 template <class T> void get(FILE *f, T *into, size_t count = 1) { if (fread((void *)into, sizeof(T), count, f) != count) { fputs("short input\n", stderr); exit(1); } }
 
-struct PartSet { texture2d_array<float> pages, glows; vector<FlowInks> inks; texture2d<float> flow; };
+struct PartSet { texture2d<float> pages, glows, flow; vector<FlowInks> inks; };
 
 int main(int argc, char **argv) {
     if (argc < 4) { fputs("usage: preview ART WIDTH SCENE.ppm...      each SCENE.bin is read from beside its picture\n", stderr); return 2; }
@@ -22,8 +22,7 @@ int main(int argc, char **argv) {
     texture2d_array<float> textures; textures.layers->resize(materialCount); for (auto &t : *textures.layers) load(t);
     int setCount; get(f, &setCount); vector<PartSet> sets(setCount);
     for (auto &set : sets) {
-        int pages, flows, w, h; get(f, &pages); set.pages.layers->resize(pages); set.glows.layers->resize(pages);
-        for (int i = 0; i < pages; i++) { load((*set.pages.layers)[i]); load((*set.glows.layers)[i]); }
+        int flows, w, h; load(set.pages); load(set.glows);
         get(f, &flows); get(f, &w); get(f, &h); set.inks.resize(flows); for (auto &i : set.inks) get(f, (float *)&i, 24);
         if (!flows) continue;
         vector<unsigned short> raw(size_t(w) * h * 2); get(f, raw.data(), raw.size()); set.flow.w = w; set.flow.h = h; set.flow.wide->resize(size_t(w) * h);

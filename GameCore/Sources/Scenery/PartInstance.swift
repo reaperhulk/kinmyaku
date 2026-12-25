@@ -6,7 +6,7 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public var axes: SIMD4<Float>
     /// Own corner and size around the pivot, in tiles.
     public var box: SIMD4<Float>
-    /// Place on the page, from 0 to 1.
+    /// Place in the picture of its set, from 0 to 1.
     public var page: SIMD4<Float>
     /// Push of the far end, power, ripple and wind.
     public var bend = SIMD4<Float>(0, 1, 0, 0)
@@ -14,7 +14,7 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public var origin: SIMD2<Float>
     /// Where the two waves of a bend are, in turns.
     public var waves = SIMD2<Float>()
-    public var pageNumber: UInt32
+    public var spare: UInt32 = 0
     public var flags: UInt32 = 0
     public var opacity: Float = 1
     /// Which running part this is, for its flow settings.
@@ -136,9 +136,8 @@ extension PartInstance {
     init(_ part: Part, _ sheet: PartSheet, _ pose: Pose) {
         axes = SIMD4(pose.across.x, pose.across.y, pose.down.x, pose.down.y)
         box = SIMD4(-part.pivot.x * part.size.x, -part.pivot.y * part.size.y, part.size.x, part.size.y)
-        page = SIMD4(part.rect[0], part.rect[1], part.rect[2], part.rect[3]) / sheet.side
+        page = part.place
         origin = pose.origin
-        pageNumber = UInt32(part.page)
         if part.flow != nil {
             flags |= Self.flows
             flow = part.flowNumber

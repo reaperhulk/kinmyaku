@@ -62,6 +62,8 @@ public struct Part: Sendable, Decodable {
     public let motion: [Motion]
     public let gust: Bool
     public let repeats: Bool?
+    /// Place in the picture of its set, from 0 to 1: x, y, width, height.
+    public private(set) var place = SIMD4<Float>()
     /// Place of its water among the flows of the sheet.
     public private(set) var flowNumber: UInt32 = 0
     /// Where it comes from, in a sheet that was put together from several.
@@ -72,6 +74,12 @@ public struct Part: Sendable, Decodable {
     fileprivate func numbered(_ number: Int) -> Part {
         var part = self
         part.flowNumber = UInt32(number)
+        return part
+    }
+
+    fileprivate func placed(_ place: SIMD4<Float>) -> Part {
+        var part = self
+        part.place = place
         return part
     }
 
@@ -86,7 +94,7 @@ public struct Part: Sendable, Decodable {
 
     private init(_ part: Part, motion: [Motion]) {
         (page, rect, flow, size, pivot, gust, repeats) = (part.page, part.rect, part.flow, part.size, part.pivot, part.gust, part.repeats)
-        (self.motion, flowNumber, set) = (motion, part.flowNumber, part.set)
+        (self.motion, place, flowNumber, set) = (motion, part.place, part.flowNumber, part.set)
     }
 
     public var running: Motion.Flow? {
@@ -158,6 +166,13 @@ public struct PartSheet: Sendable, Decodable {
     public let scenes: [String: [Placement]]
     /// Parts with running water, in the order that `flowNumber` counts them.
     public private(set) var flows: [Part] = []
+    /// The rows of each page that hold something. They stand on top of each other in one picture, `side` wide, so that
+    /// no memory goes to the empty end of a page.
+    public private(set) var strips: [Strip] = []
+    public var height: Int { strips.last.map { $0.top + $0.rows } ?? 0 }
+
+    /// The first `rows` rows of a page, which start at row `top` of the picture.
+    public struct Strip: Sendable { public let page, top, rows: Int }
 
     private enum CodingKeys: String, CodingKey { case side, pages, flowSize, home, parts, scenes }
 
@@ -166,6 +181,15 @@ public struct PartSheet: Sendable, Decodable {
         for name in parts.keys.sorted() where parts[name]!.flow != nil {
             parts[name] = parts[name]!.numbered(flows.count)
             flows.append(parts[name]!)
+        }
+        for page in 0..<pages {
+            // With the border under the lowest part, in whole steps of the smallest copy of the glow.
+            let end = parts.values.filter { $0.page == page }.map { $0.rect[1] + $0.rect[3] }.max() ?? 0
+            strips.append(Strip(page: page, top: height, rows: min((Int(end) + 4 + 7) / 8 * 8, Int(side))))
+        }
+        let size = SIMD4(side, Float(height), side, Float(height))
+        for (name, part) in parts {
+            parts[name] = part.placed(SIMD4(part.rect[0], Float(strips[part.page].top) + part.rect[1], part.rect[2], part.rect[3]) / size)
         }
     }
 

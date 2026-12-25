@@ -80,8 +80,8 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
                              constant FlowInks *flows [[buffer(3)]],
                              constant SkyInks &sky [[buffer(4)]],
                              texture2d<float> light [[texture(3)]],
-                             texture2d_array<float> pages [[texture(4)]],
-                             texture2d_array<float> glows [[texture(5)]],
+                             texture2d<float> pages [[texture(4)]],
+                             texture2d<float> glows [[texture(5)]],
                              texture2d<float> flow [[texture(6)]]) {
     float2 across = dfdx(in.corner), down = dfdy(in.corner);
     if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
