@@ -109,6 +109,16 @@ public struct Scenery: Sendable {
         return index * 2 + (placement.mended ? 2 : 1)
     }
 
+    /// The building whose door is at this place in the street, and the top of it.
+    public func building(at x: Float, among repairs: [Repair]) -> (repair: Repair, top: SIMD2<Float>)? {
+        for repair in repairs {
+            for building in buildings[repair] ?? [] where abs(building.middle.x - x) < min(building.half.x, 0.7) {
+                return (repair, building.middle - SIMD2(0, building.half.y))
+            }
+        }
+        return nil
+    }
+
     /// Call when a repair is made. Light and gold burst from the building while it changes.
     public mutating func mend(_ repair: Repair) {
         mending[repair] = 0

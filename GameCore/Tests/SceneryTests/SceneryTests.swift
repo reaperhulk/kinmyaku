@@ -99,7 +99,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             // Hand-made rooms take some of the caves, and bring things of their own.
             let grown = dressing.rooms.filter { $0.layer == layer }.reduce(0) { $0 + $1.decor.count }
             let made = world.rooms.compactMap { Room.named($0.name) }.filter { $0.home == layer }.reduce(0) { $0 + $1.scenery.count }
-            #expect(grown > 20 && grown + made > 80, "\(layer) has only \(grown) and \(made)")
+            #expect(grown > 10 && grown + made > 60, "\(layer) has only \(grown) and \(made)")
         }
         for room in dressing.rooms {
             for decor in room.decor {

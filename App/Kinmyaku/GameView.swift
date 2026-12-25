@@ -148,6 +148,9 @@ final class GameView: UIView {
         let scenery = session.scenery.picture(session.game, View(camera: camera, reach: reach), time: session.clock,
                                               blend: session.isPaused ? 1 : Double(loop.blend))
 
+        session.moveSpeech { place in
+            CGPoint(x: play.midX + CGFloat(place.x - camera.x) * tile, y: play.midY + CGFloat(place.y - camera.y) * tile)
+        }
         let uniforms = FrameUniforms(
             play: SIMD4(play),
             size: SIMD2(Float(bounds.width), Float(bounds.height)),
