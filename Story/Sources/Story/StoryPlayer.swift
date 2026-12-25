@@ -84,7 +84,7 @@ public struct StoryPlayer: Sendable {
     /// False when there is nothing left to skip, as when the message is open.
     public var canSkip: Bool { skipping == nil && (act.skip.map { time < $0 - Self.skipLength } ?? false) }
     /// True while the scene waits for a tap to go on.
-    public var isWaiting: Bool { act.end == nil && !canSkip && skipping == nil }
+    public var isWaiting: Bool { act.end == nil && skipping == nil && time >= act.skip ?? 0 }
 
     public mutating func update(_ dt: Double) -> [StoryCue] {
         guard dt > 0, !isFinished else { return [] }

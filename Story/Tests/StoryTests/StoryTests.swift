@@ -71,6 +71,15 @@ struct StoryTests {
     }
 
     /// The message stays for as long as it is read, has room on every screen, and then the scroll rolls up.
+    /// A way on that is offered must work, and the message must be there to read by then.
+    @Test func goingOnIsOfferedWhenItWorks() {
+        var player = player(.ending)
+        while !player.isWaiting, player.time < 30 { _ = player.update(1.0 / 60) }
+        #expect(player.isWaiting && player.frame(screens[0]).message != nil)
+        _ = player.close()
+        #expect(!player.isWaiting)
+    }
+
     @Test func theMessageWaits() throws {
         for screen in screens {
             var player = player(.ending)
