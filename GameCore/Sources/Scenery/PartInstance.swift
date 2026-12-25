@@ -33,6 +33,10 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public static let beyond: UInt32 = 32
     /// Painted or fixed on the cave wall, so it stops where the wall opens.
     public static let onWall: UInt32 = 64
+    /// The sun, the moon and the stars, which the light of the sky does not change.
+    public static let heavenly: UInt32 = 128
+    /// How far away it is, from 0 to 127, stands in the bits from here up.
+    public static let distance: UInt32 = 8
 }
 
 /// Wind in the village and the air that a running player stirs up.
