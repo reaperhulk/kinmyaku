@@ -51,8 +51,10 @@ struct Overlay: View {
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
         case .pause:
+            // With its type given, because the compiler gives up on a choice between nil and a method.
+            let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openSettings: { session.open(.settings) }, goHome: session.status.isAtSurface ? nil : session.askToGoHome)
+                        openSettings: { session.open(.settings) }, goHome: goHome)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
