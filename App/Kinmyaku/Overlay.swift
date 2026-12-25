@@ -51,8 +51,10 @@ struct Overlay: View {
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
         case .pause:
+            // With its type given, because the compiler gives up on a choice between nil and a method.
+            let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openSettings: { session.open(.settings) }, goHome: session.status.isAtSurface ? nil : session.askToGoHome)
+                        openSettings: { session.open(.settings) }, goHome: goHome)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
@@ -70,6 +72,7 @@ struct Overlay: View {
             TitleMiner()
         }
         .overlay { if session.screen == .settings { Color.black.opacity(0.58) } }
+        .accessibilityHidden(session.screen == .settings)
         .transition(.opacity.animation(.easeInOut(duration: 0.8)))
     }
 
@@ -150,20 +153,34 @@ private struct GoHome: View {
 
 private struct Message: View {
     let session: GameSession
+    /// From the middle of the bowl to its rim at the end of the last scene, with a little air.
+    private static let halfBowl: CGFloat = 134
 
     var body: some View {
-        // Low, so that the mended bowl can be seen above it.
+        GeometryReader { space in
+            // Clear of the mended bowl in the middle: under it, or beside it on a wide screen.
+            let layout = session.layout, isWide = layout.arrangement == .full && layout.size.width > layout.size.height
+            let beside = layout.controlArea.maxX - layout.playArea.midX - Self.halfBowl
+            ViewThatFits(in: .vertical) {
+                sheet
+                ScrollView { sheet }.scrollIndicators(.hidden)
+            }
+            .frame(maxWidth: isWide ? min(max(beside - 12, 190), 300) : 420)
+            .padding(isWide ? 6 : 12)
+            .frame(width: space.size.width, height: space.size.height, alignment: isWide ? .trailing : .bottom)
+        }
+    }
+
+    private var sheet: some View {
         VStack(spacing: 10) {
             Text("The shrine is mended").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
             // The real message is still to be written.
             Text("[Final message goes here]").font(.printed(18))
             Button("Continue", action: session.closeMessage).buttonStyle(InkButtonStyle(kind: .gold, height: 54, fills: true))
         }
+        .multilineTextAlignment(.center)
         .padding(22)
         .paperSheet(mended: true)
-        .frame(maxWidth: 420)
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 

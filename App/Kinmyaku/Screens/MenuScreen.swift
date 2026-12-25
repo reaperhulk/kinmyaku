@@ -123,8 +123,10 @@ struct Page<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) { content }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 18)
+                .padding(.vertical, 9)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // What scrolls away ends inside the border, not on it.
+        .padding(.vertical, 9)
     }
 }

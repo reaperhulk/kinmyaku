@@ -7,18 +7,14 @@ struct KinmyakuApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                GameScreen(session: session)
-                Overlay(session: session)
-            }
-            .ignoresSafeArea()
-            .statusBarHidden()
-            .persistentSystemOverlays(.hidden)
-            .defersSystemGestures(on: [])
-            .preferredColorScheme(.dark)
-            #if DEBUG || MEASURE
-            .task { await Measurement.runIfAsked() }
-            #endif
+            GameWindow(session: session)
+                .statusBarHidden()
+                .persistentSystemOverlays(.hidden)
+                .defersSystemGestures(on: [])
+                .preferredColorScheme(.dark)
+                #if DEBUG || MEASURE
+                .task { await Measurement.runIfAsked() }
+                #endif
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -27,6 +23,19 @@ struct KinmyakuApp: App {
             default: break
             }
         }
+    }
+}
+
+/// The world with the display over it.
+struct GameWindow: View {
+    let session: GameSession
+
+    var body: some View {
+        // The display has the size the world was last given. It must not take part in the layout,
+        // or it would hold the world at the old size when the phone is turned or opened.
+        GameScreen(session: session)
+            .overlay(alignment: .topLeading) { Overlay(session: session) }
+            .ignoresSafeArea()
     }
 }
 
