@@ -153,13 +153,30 @@ final class Renderer {
     }
 
     #if DEBUG || MEASURE
-    /// Draws into a texture, waits for it, and returns the seconds the graphics chip was busy.
-    func measure(_ frame: Frame, into texture: any MTLTexture) -> Double {
-        guard let buffer = queue.makeCommandBuffer() else { return .nan }
+    /// The graphics memory of all pictures, in megabytes. The simulator reports none, so there it is what they would take without
+    /// compression. A phone with an A15 or later keeps the coloured ones in half of that.
+    var pictureMemory: (parts: Double, all: Double) {
+        func size(_ textures: [any MTLTexture]) -> Double {
+            textures.reduce(0) { sum, texture in
+                if texture.allocatedSize > 0 { return sum + Double(texture.allocatedSize) }
+                let bytes = switch texture.pixelFormat { case .r8Unorm: 1.0; case .rgba16Float: 8.0; default: 4.0 }
+                let levels = (0..<texture.mipmapLevelCount).reduce(0) { $0 + pow(0.25, Double($1)) }
+                return sum + Double(texture.width * texture.height * texture.arrayLength) * bytes * levels
+            } / 1_048_576
+        }
+        let parts = size(parts.textures)
+        return (parts, parts + size([materials.textures, materials.noise] + (targets.map { [$0.light, $0.picture] } ?? []) + maps.compactMap { $0 }))
+    }
+
+    /// Draws into a texture and waits for it. Returns the seconds spent on writing the commands, and those the graphics chip was busy.
+    func measure(_ frame: Frame, into texture: any MTLTexture) -> (encoding: Double, graphics: Double) {
+        let start = CACurrentMediaTime()
+        guard let buffer = queue.makeCommandBuffer() else { return (.nan, .nan) }
         encode(frame, into: texture, buffer)
         buffer.commit()
+        let encoding = CACurrentMediaTime() - start
         buffer.waitUntilCompleted()
-        return buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : .nan
+        return (encoding, buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : .nan)
     }
     #endif
 

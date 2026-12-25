@@ -1,0 +1,52 @@
+#if DEBUG || MEASURE
+import Darwin
+import Foundation
+
+/// Outside, because a hook for C cannot hold on to anything.
+nonisolated(unsafe) private var allocationCount = 0
+nonisolated(unsafe) private var allocatedBytes = 0
+nonisolated(unsafe) private var countedThread = pthread_self()
+
+/// What the system says about this process.
+enum Meters {
+    /// The memory the system counts against the app, now and at its highest, in megabytes.
+    static var footprint: (now: Double, peak: Double) {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        guard result == KERN_SUCCESS else { return (.nan, .nan) }
+        return (Double(info.phys_footprint) / 1_048_576, Double(info.ledger_phys_footprint_peak) / 1_048_576)
+    }
+
+    /// Seconds since the system started this process.
+    static var age: Double {
+        var info = kinfo_proc(), size = MemoryLayout<kinfo_proc>.stride
+        var name: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        guard sysctl(&name, 4, &info, &size, nil, 0) == 0 else { return .nan }
+        let start = info.kp_proc.p_starttime
+        return Date.now.timeIntervalSince1970 - Double(start.tv_sec) - Double(start.tv_usec) / 1_000_000
+    }
+
+    /// When the title was first there, in seconds after the start.
+    @MainActor static var titleAge: Double?
+
+    /// Counts what `body` allocates on this thread. Uses the hook that Instruments uses, which makes everything slower, so never time this.
+    static func allocations(_ body: () -> Void) -> (count: Int, bytes: Int) {
+        typealias Hook = @convention(c) (UInt32, UInt, UInt, UInt, UInt, UInt32) -> Void
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "malloc_logger") else { return (-1, -1) }
+        let hook = symbol.assumingMemoryBound(to: Hook?.self)
+        (allocationCount, allocatedBytes, countedThread) = (0, 0, pthread_self())
+        // The kinds are 2 for new memory, 4 for freed and 8 when the first number is the zone.
+        hook.pointee = { kind, first, second, third, _, _ in
+            guard kind & 2 != 0, pthread_equal(pthread_self(), countedThread) != 0 else { return }
+            allocationCount += 1
+            allocatedBytes += Int(kind & 4 != 0 ? third : kind & 8 != 0 ? second : first)
+        }
+        body()
+        hook.pointee = nil
+        return (allocationCount, allocatedBytes)
+    }
+}
+#endif

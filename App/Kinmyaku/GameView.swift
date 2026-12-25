@@ -124,6 +124,9 @@ final class GameView: UIView {
         lastFrame = link.targetTimestamp
         // The title covers everything. One frame is drawn behind it, to have the pictures ready.
         if session.screen != .title || !hasDrawn { drawScene(input, elapsed: elapsed) }
+        #if DEBUG || MEASURE
+        if !hasDrawn { Meters.titleAge = Meters.age }
+        #endif
         hasDrawn = true
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)

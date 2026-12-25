@@ -135,6 +135,7 @@ final class PartLibrary {
     }
 
     func pages(_ set: SceneName) -> PartPages? { ready[set] }
+    var textures: [any MTLTexture] { ready.values.flatMap { [$0.pages, $0.glows, $0.flow] } }
 
     func keep(_ sets: Set<SceneName>) {
         guard sets != wanted else { return }
