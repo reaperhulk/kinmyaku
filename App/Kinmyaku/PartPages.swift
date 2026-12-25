@@ -27,7 +27,7 @@ struct FlowInks {
 /// The pictures of one set of parts, ready to draw.
 struct PartPages: @unchecked Sendable {
     let pages, glows, flow: any MTLTexture
-    let flowInks: any MTLBuffer
+    let flowInks, pieces: any MTLBuffer
 
     /// Slow, so it runs away from the main thread once the game is going.
     init(_ set: SceneName, device: any MTLDevice, queue: any MTLCommandQueue) {
@@ -49,13 +49,15 @@ struct PartPages: @unchecked Sendable {
                              withBytes: $0.baseAddress!, bytesPerRow: width * 4)
             }
         }
-        let inks = sheet.flows.map { FlowInks($0, sheet.flowSize) }
-        let length = max(inks.count, 1) * MemoryLayout<FlowInks>.stride
-        let flowInks = device.makeBuffer(length: length)!
-        inks.withUnsafeBytes { if let start = $0.baseAddress { flowInks.contents().copyMemory(from: start, byteCount: $0.count) } }
-
         self.flow = flow
-        self.flowInks = flowInks
+        flowInks = Self.buffer(sheet.flows.map { FlowInks($0, sheet.flowSize) }, device)
+        pieces = Self.buffer(sheet.pieces, device)
+    }
+
+    private static func buffer<Item>(_ items: [Item], _ device: any MTLDevice) -> any MTLBuffer {
+        let buffer = device.makeBuffer(length: max(items.count, 1) * MemoryLayout<Item>.stride)!
+        items.withUnsafeBytes { if let start = $0.baseAddress { buffer.contents().copyMemory(from: start, byteCount: $0.count) } }
+        return buffer
     }
 
     private static func folder(_ set: SceneName) -> URL {

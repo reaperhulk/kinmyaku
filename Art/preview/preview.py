@@ -21,13 +21,15 @@ def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
 def picture(im): return struct.pack("2i", im.shape[1], im.shape[0]) + np.ascontiguousarray(im).tobytes()
 
 def stacked(folder, sheet):
-    """The used rows of every page on top of each other, as `strips` in PartSheet.swift counts them, with the colours multiplied by alpha, and the glow."""
-    ink, glow = [], []
-    for i in range(sheet["pages"]):
-        end = max(p["rect"][1] + p["rect"][3] for p in sheet["parts"].values() if p["page"] == i); rows = min((end + 4 + 7) // 8 * 8, sheet["side"])
-        page = np.asarray(Image.open(folder / f"page_{i}.png"))[:rows].astype(np.uint16); ink.append(np.dstack([page[..., :3] * page[..., 3:] // 255, page[..., 3]]).astype("u1"))
-        glow.append(np.asarray(Image.open(folder / f"glow_{i}.png").convert("RGBA"))[:rows // 2])
-    return np.vstack(ink), np.vstack(glow)
+    """The pages below each other without the empty end, with the colours multiplied by alpha, and the glow."""
+    side, rows = sheet["side"], sheet["height"]; count = -(-rows // side)
+    page = np.vstack([np.asarray(Image.open(folder / f"page_{i}.png")) for i in range(count)])[:rows].astype(np.uint16)
+    return np.dstack([page[..., :3] * page[..., 3:] // 255, page[..., 3]]).astype("u1"), np.vstack([np.asarray(Image.open(folder / f"glow_{i}.png").convert("RGBA")) for i in range(count)])[:rows // 2]
+
+def pieces(sheet):
+    """The same as `pieces` in PartSheet.swift."""
+    size = np.array([sheet["side"], sheet["height"]] * 2); found = [(p, q) for _, p in sorted(sheet["parts"].items()) for q in p["pieces"]]
+    return struct.pack("i", len(found)) + b"".join(np.concatenate([np.array(q[:4]) / (p["pixels"] * 2), np.array(q[4:] + q[2:4]) / size]).astype("<f4").tobytes() for p, q in found)
 
 def flow_inks(sheet, part):
     m = next(m for m in part["motion"] if m["type"] == "flow"); w, h = sheet["flowSize"]; x, y, a, b = part["flow"]
@@ -36,7 +38,7 @@ def flow_inks(sheet, part):
 
 def sets_in(scene):
     """The numbers of the sets that a scene draws from."""
-    data = Path(scene).read_bytes(); w, h, lamps, parts, batches = struct.unpack_from("5i", data); at = 44 + w * h * 4 + lamps * 24 + parts * 96
+    data = Path(scene).read_bytes(); w, h, lamps, parts, batches = struct.unpack_from("5i", data); at = 44 + w * h * 4 + lamps * 24 + parts * 80
     return {struct.unpack_from("i", data, at + i * 16)[0] for i in range(batches)}
 
 def main(width, scenes):
@@ -51,6 +53,7 @@ def main(width, scenes):
     for number, s in enumerate(SETS):
         folder = WORLD / "Parts" / s; sheet = json.loads((folder / "parts.json").read_text())
         data += b"".join(map(picture, stacked(folder, sheet))) if number in used else picture(np.zeros((1, 1, 4), "u1")) * 2
+        data += pieces(sheet)
         flows = [sheet["parts"][n] for n in sorted(sheet["parts"]) if "flow" in sheet["parts"][n]]; w, h = sheet["flowSize"]
         data += struct.pack("3i", len(flows), w, h) + b"".join(flow_inks(sheet, p) for p in flows) + ((folder / "flow.raw").read_bytes() if flows else b"")
     with tempfile.TemporaryDirectory() as t:

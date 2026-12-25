@@ -8,6 +8,14 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
     return try PartSheet(contentsOf: root.appending(path: "\(scene.rawValue)/parts.json").standardizedFileURL)
 }
 
+extension PartSheet {
+    /// What the shader draws for a part.
+    func pieces(of part: PartInstance) -> ArraySlice<PartPiece> {
+        let first = Int(part.pieces >> PartInstance.pieceCountBits), count = Int(part.pieces & (1 << PartInstance.pieceCountBits - 1))
+        return pieces[first..<first + count]
+    }
+}
+
 @Suite struct SceneryTests {
     /// Compares with places worked out by Art/world/play.py, which the artwork was judged with.
     @Test func partsMoveTheWayTheyWereDrawn() throws {
@@ -40,11 +48,19 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             }
         }
         // The largest picture that the graphics chip of a phone takes.
-        #expect(sheet.height <= 16_384 && sheet.strips.count == sheet.pages)
-        for part in sheet.parts.values {
-            #expect(part.page < sheet.pages)
-            #expect(part.rect[1] + part.rect[3] <= Float(sheet.strips[part.page].rows) && part.place.y + part.place.w <= 1)
-            #expect(part.rect[0] + part.rect[2] <= sheet.side && part.rect[1] + part.rect[3] <= sheet.side)
+        #expect(sheet.height <= 16_384 && sheet.strips.map(\.rows).reduce(0, +) == sheet.height)
+        for (name, part) in sheet.parts {
+            // What the corners of one part are enough for, unless it is drawn tile by tile. Only a whole part can bend.
+            #expect(name == "snow_ground" ? part.pieces.count == Int(part.size.x.rounded()) : (1...4).contains(part.pieces.count))
+            if part.motion.contains(where: { if case .bend = $0 { true } else { false } }) { #expect(part.pieces.count == 1) }
+            for (index, piece) in part.pieces.enumerated() {
+                #expect(piece[0] + piece[2] <= part.pixels.x && piece[1] + piece[3] <= part.pixels.y)
+                #expect(piece[4] + piece[2] <= sheet.side && piece[5] + piece[3] <= Float(sheet.height))
+                let isApart = part.pieces[..<index].allSatisfy {
+                    piece[0] >= $0[0] + $0[2] || $0[0] >= piece[0] + piece[2] || piece[1] >= $0[1] + $0[3] || $0[1] >= piece[1] + piece[3]
+                }
+                #expect(isApart, "two pieces cover the same place")
+            }
         }
     }
 
@@ -176,8 +192,8 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         func drawn(_ set: SceneName) -> Set<String> {
             let sheet = all[set]!, picture = scenery.picture(game, view, time: 5, blend: 1)
             #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: 0, repairs: game.progress.repairs)))
-            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map(\.page))
-            return Set(sheet.parts.filter { pages.contains($0.value.place) }.keys)
+            let pieces = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map(\.pieces))
+            return Set(sheet.parts.filter { pieces.contains($0.value.pieceNumbers) }.keys)
         }
         #expect(drawn(.shrine).isEmpty && drawn(.village).contains("shrine_broken"))
         for layer in Layer.allCases {
@@ -369,6 +385,6 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
     }
 
     @Test func instancesMatchTheShader() {
-        #expect(MemoryLayout<PartInstance>.stride == 96)
+        #expect(MemoryLayout<PartInstance>.stride == 80 && MemoryLayout<PartPiece>.stride == 32)
     }
 }

@@ -18,7 +18,7 @@ static vector<unsigned char> whole(const char *name) {
 }
 
 const int levels = 4;
-struct PartSet { texture2d<float> pages[levels], glows[levels]; vector<FlowInks> inks; texture2d<float> flow; };
+struct PartSet { texture2d<float> pages[levels], glows[levels]; vector<FlowInks> inks; vector<PartPiece> pieces; texture2d<float> flow; };
 struct Figure { vector<FigureVertex> corners; vector<uint> order; float opacity; };
 
 static texture2d<float> half(const texture2d<float> &t) {
@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < n; i++) { load(r, textures[0].layers[i]); for (int l = 1; l < levels; l++) textures[l].layers[i] = half(textures[l - 1].layers[i]); }
     });
     for (int i = 6; i < argc; i++) loading.emplace_back([&, i] {
-        PartSet &set = sets[atoi(argv[i])]; auto data = whole(strchr(argv[i], ':') + 1); Reader r{data.data()}; int flows, w, h; load(r, set.pages[0]); load(r, set.glows[0]);
+        PartSet &set = sets[atoi(argv[i])]; auto data = whole(strchr(argv[i], ':') + 1); Reader r{data.data()}; int flows, w, h; load(r, set.pages[0]); load(r, set.glows[0]); r.get(&flows); set.pieces.resize(flows); r.get(set.pieces.data(), flows);
         for (int l = 1; l < levels; l++) { set.pages[l] = half(set.pages[l - 1]); set.glows[l] = half(set.glows[l - 1]); }
         r.get(&flows); r.get(&w); r.get(&h); set.inks.resize(flows); for (auto &i : set.inks) r.get((float *)&i, 24);
         if (!flows) return;
@@ -107,15 +107,16 @@ int main(int argc, char **argv) {
                 for (int i = batches[b * 4 + 1], stop = i + batches[b * 4 + 2]; i < stop; i++) {
                     const PartInstance &part = parts[i]; if (part.opacity <= 0) continue;
                     float size = glm::length(float2(part.axes.x, part.axes.y)) * part.box.z * tilePixels, tall = glm::length(float2(part.axes.z, part.axes.w)) * part.box.w * tilePixels;
-                    const auto &whole = set.pages[0]; int l = level(std::min(part.page.z * whole.w / std::max(size, .01f), part.page.w * whole.h / std::max(tall, .01f)));
+                    const auto &whole = set.pages[0]; const PartPiece &piece = set.pieces[part.pieces >> pieceCountBits];
+                    int l = level(std::min(piece.page.z / piece.corner.z * whole.w / std::max(size, .01f), piece.page.w / piece.corner.w * whole.h / std::max(tall, .01f)));
                     for (uint v = 0; v + 2 < partVertices; v++) {
-                        float2 c[3], p[3]; for (int k = 0; k < 3; k++) { c[k] = partCorner(v + k, part); p[k] = (partPlace(c[k], part) - u.origin) * tilePixels; }
+                        float2 c[3], q[3], p[3]; for (int k = 0; k < 3; k++) { auto corner = partCorner(v + k, part, set.pieces.data()); c[k] = corner.onPart; q[k] = corner.onPage; p[k] = (partPlace(c[k], part) - u.origin) * tilePixels; }
                         float2 e = p[1] - p[0], g = p[2] - p[0]; float area = e.x * g.y - e.y * g.x; if (abs(area) < 1e-5f) continue;
                         float2 ce = c[1] - c[0], cg = c[2] - c[0], across = (ce * g.y - cg * e.y) / area, down = (cg * e.x - ce * g.x) / area; Box b = box(p);
                         for (int y = b.y0; y <= b.y1; y++) for (int x = b.x0; x <= b.x1; x++) {
                             float2 pixel(x + .5f, y + .5f), d = pixel - p[0]; float s = (d.x * g.y - d.y * g.x) / area, t = (e.x * d.y - e.y * d.x) / area;
                             if (s < 0 || t <= 0 || s + t > 1) continue;
-                            float4 ink = printedPart(c[0] + ce * s + cg * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), eveningSky, time, set.pages[l], set.glows[l], set.flow);
+                            float4 ink = printedPart(c[0] + ce * s + cg * t, q[0] + (q[1] - q[0]) * s + (q[2] - q[0]) * t, across, down, u.origin + pixel * u.pixel, lightAt(pixel), part, set.inks.data(), eveningSky, time, set.pages[l], set.glows[l], set.flow);
                             float3 &under = image[size_t(y) * W + x]; under = under * (1 - ink.w) + float3(ink.x, ink.y, ink.z);
                         }
                     }

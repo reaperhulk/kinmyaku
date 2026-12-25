@@ -300,11 +300,10 @@ public struct Scenery: Sendable {
         let wide = Int(part.size.x.rounded())
         picture.batch(.villageSnow) { list in
             for x in tiles(view).columns where world.isSolid(x, 0) {
-                var instance = PartInstance(part, sheet, at: SIMD2(Float(x), 0.06), scale: 1)
                 let column = ((x % wide) + wide) % wide
-                instance.box.z = 1
-                instance.page.z /= Float(wide)
-                instance.page.x += instance.page.z * Float(column)
+                var instance = PartInstance(part, sheet, at: SIMD2(Float(x - column), 0.06), scale: 1)
+                // Each tile of it is a piece of its own.
+                instance.pieces = part.piece(column)
                 instance.opacity = strength
                 list.append(instance)
             }

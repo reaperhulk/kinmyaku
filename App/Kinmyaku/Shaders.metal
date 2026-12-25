@@ -58,14 +58,18 @@ fragment float4 mountainFragment(float4 position [[position]],
 struct PartVertex {
     float4 position [[position]];
     float2 corner;
+    float2 uv;
     uint instance [[flat]];
 };
 
 vertex PartVertex partVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
                              constant PartInstance *parts [[buffer(0)]],
-                             constant FrameUniforms &f [[buffer(1)]]) {
+                             constant FrameUniforms &f [[buffer(1)]],
+                             constant PartPiece *pieces [[buffer(2)]]) {
     PartVertex out;
-    out.corner = partCorner(vertexID, parts[instance]);
+    PartCorner corner = partCorner(vertexID, parts[instance], pieces);
+    out.corner = corner.onPart;
+    out.uv = corner.onPage;
     float2 points = f.play.xy + f.play.zw * 0.5 + (partPlace(out.corner, parts[instance]) - f.camera) * f.tile;
     float2 clip = points / f.size * 2 - 1;
     out.position = float4(clip.x, -clip.y, 0, 1);
@@ -85,7 +89,7 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
                              texture2d<float> flow [[texture(6)]]) {
     float2 across = dfdx(in.corner), down = dfdy(in.corner);
     if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
-    return printedPart(in.corner, across, down, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light),
+    return printedPart(in.corner, in.uv, across, down, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light),
                        parts[in.instance], flows, sky, u.time, pages, glows, flow);
 }
 
