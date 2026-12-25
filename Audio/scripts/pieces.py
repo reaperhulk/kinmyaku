@@ -112,12 +112,12 @@ def village_festival():
     for i, (root, chord) in enumerate(p.chords):
         at, full = i * 8, i not in (0, 7, 15)
         for beat, vel in [(0, 0.85), (3, 0.45), (3.5, 0.55), (4, 0.7)] + ([(1.5, 0.4), (6, 0.5), (7, 0.45), (7.5, 0.55)] if full else []):
-            p.at(at + beat, s.drum(60, vel, 1.7, 0.22, 0.3, 1.1, seed="taiko"), 0.33, -0.05, 0.35)
+            p.at(at + beat, s.drum(60, vel, 1.7, 0.60, 0.3, 1.1, seed="taiko"), 0.33, -0.05, 0.35)
         if full:
             for beat, vel in [(0.5, .4), (1, .55), (2, .4), (2.5, .5), (4.5, .4), (5, .55), (6.5, .4), (7, .5)]:
-                p.at(at + beat, s.tek(vel, 620, seed=int(beat * 2) % 4), 0.12, 0.35, 0.3)
+                p.at(at + beat, s.tek(vel, 620, seed=int(beat * 2) % 4), 0.19, 0.35, 0.3)
             for k in range(8):
-                p.at(at + k + 0.5, s.jingle(0.45, seed=k % 4), 0.06, -0.6, 0.35)
+                p.at(at + k + 0.5, s.jingle(0.45, seed=k % 4), 0.13, -0.6, 0.35)
         if 4 <= i < 12:
             for note in (chord[0], chord[2]):
                 p.at(at, s.choir(note, held(7.4) + 0.8, seed="street"), 0.055, send=0.6, loose=0.02)
@@ -125,7 +125,7 @@ def village_festival():
         if beat < 16:
             p.at(beat, s.oud(note - 12, 2.6, vel), 0.28, 0.4, 0.3)
         elif beat < 32:
-            p.at(beat, s.kalimba(note, vel), 0.24, 0.45, 0.35)
+            p.at(beat, s.kalimba(note, vel), 0.17, 0.45, 0.35)
         elif beat < 48 and beat % 1 == 0:
             p.at(beat, s.glass(note + 12, vel * 0.8), 0.09, 0.5, 0.6)
         elif beat >= 48:
@@ -190,14 +190,14 @@ def fire_and_ice_aurora():
         p.at(at, s.harp(low(root), 6, 0.6, "bass"), 0.26, 0, 0.4)
         ring = [chord[3], chord[1], chord[2]]
         for k in range(11 if high or i % 2 else 8):  # every three quarters of a beat
-            p.at(at + 0.75 * k, s.glass(ring[k % 3] + 12 + 12 * (k % 4 == 3), 0.6 - 0.12 * (k % 3 > 0), seed=k % 4), 0.11, 0.7 * np.sin(k * 1.3), 0.7)
+            p.at(at + 0.75 * k, s.glass(ring[k % 3] + 12 + 12 * (k % 4 == 3), 0.6 - 0.12 * (k % 3 > 0), seed=k % 4), 0.13, 0.7 * np.sin(k * 1.3), 0.7)
         for beat, vel in [(0, 0.7), (4, 0.35)] + ([(6, 0.35), (7, 0.5)] if high else []):
             p.at(at + beat, s.drum(54, vel, 2.0, 0.10, 0.25, 1.5), 0.33, 0, 0.5)
         if 4 <= i < 14:
             for note in (chord[0], chord[0] + 7 if root != 38 else 57):
                 p.at(at, s.choir(note, held(7.2) + 0.8, seed="far"), 0.055, send=0.9, loose=0.02)
     for beat, beats, note in AURORA:
-        p.at(beat, s.bowed(note, held(beats) + 0.35, vibrato=10), 0.085, -0.15, 0.8)
+        p.at(beat, s.bowed(note, held(beats) + 0.35, vibrato=10), 0.075, -0.15, 0.8)
         if 64 <= beat < 96:
             p.at(beat, s.flute(note, held(beats) + 0.1, breath=0.3), 0.05, 0.4, 0.9)
     return p, s.room("ice", 5.0, 4800, 0.035)
@@ -224,15 +224,15 @@ def rose_city_caravan():
         for beat, vel in [(0, .8), (1, .6), (4, .7)] + ([(5.5, .3)] if i % 2 else []):
             p.at(at + beat, s.drum(78, vel, 1.0, 0.4, 0.25, 0.7), 0.32, 0.05, 0.3)
         for beat, vel in [(3, .7), (6, .65), (7, .5)] + ([(2.5, .3), (3.5, .3), (6.5, .3), (7.5, .35)] if i > 1 else []):
-            p.at(at + beat, s.tek(vel, seed=int(beat * 2) % 5), 0.20, 0.25, 0.4)
+            p.at(at + beat, s.tek(vel, seed=int(beat * 2) % 5), 0.26, 0.25, 0.4)
         if i > 3:
             for k in range(16):
-                p.at(at + k / 2, s.jingle(0.2 + 0.2 * (k % 4 == 2), seed=k % 4), 0.06, -0.55, 0.3)
+                p.at(at + k / 2, s.jingle(0.2 + 0.2 * (k % 4 == 2), seed=k % 4), 0.11, -0.55, 0.3)
         # A zither shimmers behind the tune, and spreads out under the flute.
         for k in range(16 if night else 8):
             beat = k / 2 if night else 4 + k / 2
             note = [bright[3], bright[2], bright[1], bright[2]][k % 4] + (12 if k % 8 > 3 else 0)
-            p.at(at + beat, s.valiha(note, vel=0.38), 0.20, 0.5, 0.4)
+            p.at(at + beat, s.valiha(note, vel=0.38), 0.27, 0.5, 0.4)
     for beat, beats, note in CARAVAN + CARAVAN_END:
         slide = -60 if beats >= 2 else 0
         p.at(beat, s.oud(note, 2.6, 0.62 + 0.18 * (beats >= 1), slide=slide), 0.40, -0.25, 0.3)
@@ -240,7 +240,7 @@ def rose_city_caravan():
             for k in range(1, int(beats * 2)):
                 p.at(beat + k / 2, s.oud(note - 12 * (k % 2), 1.6, 0.3, seed=k), 0.24, -0.25, 0.3)
     for beat, beats, note in NIGHT:
-        p.at(beat, s.flute(note, held(beats) + 0.1, breath=0.5, scoop=-110, vibrato=22, reed=0.12), 0.080, 0.15, 0.65)
+        p.at(beat, s.flute(note, held(beats) + 0.1, breath=0.5, scoop=-110, vibrato=22, reed=0.12), 0.066, 0.15, 0.65)
     return p, s.room("hall", 3.4, 3200, 0.04)
 
 
@@ -261,12 +261,12 @@ def red_earth_gathering():
         first = [root + 12, chord[2], chord[1], chord[3], chord[2], chord[1]]
         for k in range(24):
             if k % 3 != 1 and (middle or k % 6 < 3):
-                p.at(at + k * THIRD, s.marimba(first[k % 6], 0.55 if k % 3 == 0 else 0.36), 0.22, -0.45, 0.25)
+                p.at(at + k * THIRD, s.marimba(first[k % 6], 0.55 if k % 3 == 0 else 0.36), 0.30, -0.45, 0.25)
             elif middle and k % 3 == 1:
-                p.at(at + k * THIRD, s.marimba(first[(k + 2) % 6] + 12, 0.36), 0.15, 0.45, 0.3)
+                p.at(at + k * THIRD, s.marimba(first[(k + 2) % 6] + 12, 0.36), 0.22, 0.45, 0.3)
         for beat, vel, f in [(0, .75, 92), (2, .4, 104), (2.67, .45, 128), (4, .65, 92), (6, .4, 104), (6.67, .5, 128)] + (
                 [(1.33, .3, 128), (3.33, .3, 104), (5.33, .3, 128), (7.33, .35, 104)] if middle else []):
-            p.at(at + beat, s.pot(vel, f), 0.32, 0.1, 0.2)
+            p.at(at + beat, s.pot(vel, f), 0.50, 0.1, 0.2)
         if middle:
             for k in range(24):
                 p.at(at + k * THIRD, s.shaker([0.48, 0.18, 0.34][k % 3], k % 5), 0.13, 0.6, 0.2)
@@ -276,12 +276,12 @@ def red_earth_gathering():
         chord = p.chords[int(beat) // 8][1]
         under = max((n + o for n in chord for o in (-12, 0, 12) if n + o < note - 2))
         for k, voice in enumerate((note, under)):
-            p.at(beat, s.choir(voice, held(beats) + 0.6, seed=k), 0.15 if k == 0 else 0.10, send=0.5, loose=0.02)
+            p.at(beat, s.choir(voice, held(beats) + 0.6, seed=k), 0.26 if k == 0 else 0.18, send=0.5, loose=0.02)
         # The answer is the same shape, drawn from the notes of the chord.
         near = min((n + o for n in chord for o in (0, 12)), key=lambda n: abs(n - note))
-        for octave, gain in ((0, 0.42), (12, 0.20)):
+        for octave, gain in ((0, 0.26), (12, 0.12)):
             p.at(beat + 4, s.kalimba(near + octave, 0.75, 3), gain, 0.2, 0.35)
-        p.at(beat + 4, s.valiha(near, vel=0.6), 0.32, 0.3, 0.35)
+        p.at(beat + 4, s.valiha(near, vel=0.6), 0.42, 0.3, 0.35)
     return p, s.room("red cave", 2.3, 3200, 0.02)
 
 
@@ -309,7 +309,7 @@ def edge_of_the_sea_dance():
                 p.at(at + beat, s.harp(note, 3, 0.32), 0.15, -0.4, 0.35)
         if middle:
             for k in range(24):
-                p.at(at + k * THIRD, s.drum(88, [.55, .24, .36][k % 3], 0.8, 0.35, 0.18, 0.5, seed="tipper"), 0.42, 0.2, 0.25)
+                p.at(at + k * THIRD, s.drum(88, [.55, .24, .36][k % 3], 0.8, 0.35, 0.18, 0.5, seed="tipper"), 0.55, 0.2, 0.25)
         p.at(at, s.drum(56, 0.5, 1.8, 0.08, 0.2, 1.3, seed="skin"), 0.26, 0, 0.4)
     for beat, beats, note in line(JIG, THIRD):
         long = beats >= 0.9
@@ -422,8 +422,8 @@ def low_lamp():
             p.at(at + beat + 0.4, s.drum(64, 0.35, 1.2, 0.10, decay=0.6), 0.40, 0, 0.35)
         for k in range(8):
             p.at(at + k, s.glass(86 if k % 4 else 87, 0.35 - 0.1 * (k % 2)), 0.07, 0.5 * (-1) ** k, 0.9)
-        p.at(at, s.bowed(74, held(8) + 1, vibrato=4), 0.040, -0.4, 0.9)
-        p.at(at + 4, s.bowed(75, held(3.5), vibrato=4, seed="near"), 0.030, 0.4, 0.9)
+        p.at(at, s.bowed(74, held(8) + 1, vibrato=4), 0.028, -0.4, 0.9)
+        p.at(at + 4, s.bowed(75, held(3.5), vibrato=4, seed="near"), 0.022, 0.4, 0.9)
         p.at(at, s.pad(50, held(8) + 2, seed=f"dim{i}", rolloff=1.4), 0.06, send=0.3)
     return p, s.room("dark", 3.6, 3000, 0.03)
 
@@ -440,7 +440,7 @@ def danger():
         for beat in (1, 3, 5, 7, 7.5, 7.75):
             p.at(at + beat, s.tek(0.5, 520, seed=int(beat)), 0.14, 0.45, 0.35)
         for beat, note in [(0, 62), (4, 63)]:
-            p.at(at + beat, s.bowed(note, held(4) + 0.2, vibrato=5), 0.065, 0.3, 0.5)
+            p.at(at + beat, s.bowed(note, held(4) + 0.2, vibrato=5), 0.045, 0.3, 0.5)
         p.at(at + 6, s.choir(50, held(2), seed="warn"), 0.08, send=0.6)
     return p, s.room("dark", 2.4, 3200, 0.02)
 

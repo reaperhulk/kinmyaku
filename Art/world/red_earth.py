@@ -1,6 +1,6 @@
 """Layer 4, Red Earth: Australia, Madagascar, Botswana and Tanzania. Usage: red_earth.py OUTDIR [PART ...]"""
 from parts import *
-from cedar_roots import blob, path, far, old_root, arc
+from cedar_roots import blob, path, old_root, arc
 PARTS.clear(); PLACES.clear(); S = 'red_earth'
 def limb(p, w0, w1): return taper(curve(*p), np.linspace(w0, w1, 24))
 
@@ -210,21 +210,8 @@ def devil():
 part('dust_devil', devil(), motion=[squash(.8, x=(.86, 1.12)), sway(5, 2.1), drift(.35, 12)])
 
 # ---- behind the walls
-def savanna():
-    """The plain under Kilimanjaro, with flat-topped trees, a line of elephants and a giraffe."""
-    a = Art(); L = 12 * UNIT; xs = np.linspace(-60, L + 60, 240); u = xs / L * 6.2832; a.poly([(260, 0), (520, -170), (690, -300), (740, -322), (860, -318), (920, -286), (1080, -160), (1400, 0)], 'farred1', .8).fill('M640,-262L690,-300L740,-322L860,-318L920,-286L962,-254L920,-262L890,-234L856,-266L822,-226L786,-262L744,-228L716,-262L678,-244Z', 'cream', .6)
-    a.poly([*zip(xs, -40 - 22 * np.sin(u * 2 + 1) - 10 * np.sin(u * 5)), (xs[-1], 80), (xs[0], 80)], 'farred3')
-    for x, s in ((140, 1.1), (470, .7), (1190, 1.25), (1480, .8)): a.fill(f'M{x-5*s},-20L{x-2*s},{-110*s}H{x+3*s}L{x+6*s},-20Z', 'farred1', 0).fill(f'M{x-86*s},{-108*s}C{x-70*s},{-140*s} {x+66*s},{-144*s} {x+90*s},{-110*s}C{x+40*s},{-100*s} {x-40*s},{-98*s} {x-86*s},{-108*s}Z', 'farred1', 0)
-    for x, s in ((760, 1.), (850, .85), (925, .55)): a.fill(f'M{x-34*s},-22V{-22-34*s}C{x-34*s},{-22-62*s} {x+22*s},{-22-64*s} {x+30*s},{-22-50*s}C{x+46*s},{-22-50*s} {x+48*s},{-22-26*s} {x+46*s},-24H{x+40*s}C{x+40*s},{-22-20*s} {x+36*s},{-22-26*s} {x+28*s},{-22-26*s}V-22H{x+16*s}V{-22-18*s}H{x-20*s}V-22Z', 'farred1', 0)
-    x = 330; a.fill(f'M{x-26},-20L{x-22},-76C{x-10},-92 {x+16},-94 {x+24},-104L{x+40},-164L{x+62},-160L{x+60},-152L{x+48},-152L{x+34},-88L{x+32},-20H{x+26}L{x+22},-66H{x-14}L{x-20},-20Z', 'farred1', 0)
-    return a.poly([*zip(xs, -4 - 16 * np.sin(u * 3 + 2) - 7 * np.sin(u * 7)), (xs[-1], 80), (xs[0], 80)], 'farred4')
-part('far_savanna', savanna(), period=12 * UNIT, weight=1.8); part('far_red_1', far(33, 'farred1', 'farred2', 4), period=12 * UNIT, weight=2.); part('far_red_2', far(37, 'farred3', 'farred4', 5), period=12 * UNIT, weight=1.6)
-
-# ---- an example room on the test map
 def P(n, x, y, **k): place(S, n, x, y, **k)
 def put_roo(x, y, s, tag, flip=False): u = s / UNIT; f_ = -1 if flip else 1; P('kangaroo_tail', x - f_ * 44 * u, y - 34 * u, scale=s, flip=flip, parent=tag); P('kangaroo_head', x + f_ * 6 * u, y - 176 * u, scale=s, flip=flip, parent=tag); P('kangaroo', x, y, scale=s, tag=tag, flip=flip); P('joey', x + f_ * 18 * u, y - 52 * u, scale=s * .72, flip=flip, parent=tag)
-P('far_savanna', 0, 6.4, depth=.35, repeat=True); P('far_savanna', 0, 10.6, depth=.35, repeat=True)
-for n, x, y, k in (('far_red_2', 0, 1.3, .55), ('far_red_1', 0, 1.5, .72), ('far_red_2', 0, 7.7, .55), ('far_red_1', 0, 7.9, .72)): P(n, x, y, depth=k, repeat=True)
 P('dugout', 6.65, 7.02, scale=.85); P('gum_branch_2', 6.0, 4.98); P('miner_lamp', 8.6, 4.0); P('gum_branch_1', 7.6, 3.98); P('red_stalactite_1', 11.5, 4.0); P('miner_lamp', 12.6, 3.98, scale=.9); P('kookaburra', 13.75, 6.78, scale=.7); P('red_boulder', 13.75, 7.02, scale=.35); put_roo(12.3, 7.0, .8, 'roo'); P('dry_grass_2', 11.6, 7.03); P('dry_grass_1', 5.05, 7.03); P('road_sign', 8.2, 7.02, scale=.62); P('dry_grass_1', 8.45, 7.03)
 P('baobab_root_1', 18.2, 6.95); P('baobab_root_2', 21.4, 6.95); P('miner_lamp', 19.4, 6.98); P('miner_lamp', 16.6, 6.98, scale=.9); P('weaver_nest', 20.4, 6.98, scale=.9); P('weaver_nest', 20.85, 6.98, scale=.75); P('weaver_bird', 20.5, 8.6, scale=.7); P('opal_big', 21.7, 11.04, scale=.7); put_elephant(18.9, 11.02, .82, 'ele'); put_elephant(16.9, 11.02, .44, 'calf')
 for i, x in enumerate((14.75, 15.2, 15.6)): P('meerkat', x, 11., scale=(.8, .66, .5)[i], tag=f'mk{i}'); P('meerkat_head', x + .015, 11 - .73 * (.8, .66, .5)[i], scale=(.8, .66, .5)[i], parent=f'mk{i}', flip=i == 1)

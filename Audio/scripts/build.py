@@ -18,8 +18,11 @@ from pathlib import Path
 import numpy as np
 
 import ambience
+import creatures  # this, neighbours and story add their sounds to effects.EFFECTS
+import story
 import effects
 import music
+import neighbours
 import pieces
 from synth import SR
 

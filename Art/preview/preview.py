@@ -12,6 +12,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 WORLD = HERE.parents[1] / "Assets/World"
 SETS = ["Common", "Village", "CedarRoots", "FireAndIce", "RoseCity", "RedEarth", "EdgeOfTheSea", "Extras", "Nursery", "TheSeam",
+        "MoreCedarRoots", "MoreFireAndIce", "MoreRoseCity", "MoreRedEarth", "MoreEdgeOfTheSea", "MoreTheSeam",
         "BackCedarRoots", "BackFireAndIce", "BackRoseCity", "BackRedEarth", "BackEdgeOfTheSea", "BackTheSeam"]     # as in SceneName
 NAMES = [n for n in __import__("re").search(r"names = \[(.*?)\]", (HERE.parents[1] / "GameCore/Sources/Scenery/GroundMap.swift").read_text(), 16).group(1).replace('"', "").replace("\n", "").replace(" ", "").split(",") if n]
 
@@ -23,7 +24,13 @@ def flow_inks(sheet, part):
     inks = sum((rgb(c) for c in m.get("colors", ["1d3f68", "44708f", "93b0b0"])), [])
     return struct.pack("24f", *inks, x / w, y / h, a / w, b / h, m["bands"], m["speed"], m.get("wobble", .22), m.get("waves", 1.3), m.get("run", .09), m.get("rough", 0), 0, 0)
 
+def sets_in(scene):
+    """The numbers of the sets that a scene draws from."""
+    data = Path(scene).read_bytes(); w, h, lamps, parts, batches = struct.unpack_from("5i", data); at = 44 + w * h * 4 + lamps * 24 + parts * 96
+    return {struct.unpack_from("i", data, at + i * 16)[0] for i in range(batches)}
+
 def main(width, scenes):
+    used = set().union(*(sets_in(s) for s in scenes))
     materials = json.loads((WORLD / "Ground/materials.json").read_text()); data = struct.pack("i", len(NAMES))
     for n in NAMES:
         m = materials[n]; inks = sum((rgb(c) for c in m["inks"] + (m["second"] or m["inks"])), [])
@@ -31,9 +38,10 @@ def main(width, scenes):
     noise = np.dstack([np.asarray(Image.open(WORLD / "noise.png").convert("RGB")), np.asarray(Image.open(WORLD / "grain.png").convert("L"))])
     data += picture(noise) + b"".join(picture(np.asarray(Image.open(WORLD / f"Ground/{n}.png").convert("RGBA"))) for n in NAMES)
     data += struct.pack("i", len(SETS))
-    for s in SETS:
+    for number, s in enumerate(SETS):
         folder = WORLD / "Parts" / s; sheet = json.loads((folder / "parts.json").read_text()); data += struct.pack("i", sheet["pages"])
         for i in range(sheet["pages"]):
+            if number not in used: data += picture(np.zeros((1, 1, 4), "u1")) * 2; continue
             page = np.asarray(Image.open(folder / f"page_{i}.png")).astype(np.uint16); page = np.dstack([page[..., :3] * page[..., 3:] // 255, page[..., 3]]).astype("u1")
             data += picture(page) + picture(np.asarray(Image.open(folder / f"glow_{i}.png").convert("RGBA")))
         flows = [sheet["parts"][n] for n in sorted(sheet["parts"]) if "flow" in sheet["parts"][n]]; w, h = sheet["flowSize"]
