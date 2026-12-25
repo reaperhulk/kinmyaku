@@ -39,8 +39,11 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
                 if let parent = placement.parent { #expect(placements.contains { $0.tag == parent }) }
             }
         }
+        // The largest picture that the graphics chip of a phone takes.
+        #expect(sheet.height <= 16_384 && sheet.strips.count == sheet.pages)
         for part in sheet.parts.values {
             #expect(part.page < sheet.pages)
+            #expect(part.rect[1] + part.rect[3] <= Float(sheet.strips[part.page].rows) && part.place.y + part.place.w <= 1)
             #expect(part.rect[0] + part.rect[2] <= sheet.side && part.rect[1] + part.rect[3] <= sheet.side)
         }
     }
@@ -173,8 +176,8 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         func drawn(_ set: SceneName) -> Set<String> {
             let sheet = all[set]!, picture = scenery.picture(game, view, time: 5, blend: 1)
             #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: 0, repairs: game.progress.repairs)))
-            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map { [$0.page.x * sheet.side, $0.page.y * sheet.side, Float($0.pageNumber)] })
-            return Set(sheet.parts.filter { part in pages.contains { abs($0[0] - part.value.rect[0]) < 0.1 && abs($0[1] - part.value.rect[1]) < 0.1 && Int($0[2]) == part.value.page } }.keys)
+            let pages = Set(picture.batches.filter { $0.set == set }.flatMap { picture.instances[$0.range] }.map(\.page))
+            return Set(sheet.parts.filter { pages.contains($0.value.place) }.keys)
         }
         #expect(drawn(.shrine).isEmpty && drawn(.village).contains("shrine_broken"))
         for layer in Layer.allCases {

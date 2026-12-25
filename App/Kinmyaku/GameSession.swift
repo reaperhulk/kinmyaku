@@ -589,6 +589,11 @@ final class GameSession {
         (story, storySets, isStoryNear) = (nil, [], false)
         (canSkipStory, isStoryWaiting, storyVeil, storyMessage) = (false, false, 0, nil)
         screen = .play
+        if scene == .opening || scene == .ending {
+            // These leave the village in their own evening, and the hour outside comes back slowly.
+            scenery.show(SkyState(), atOnce: true)
+            scenery.show(Self.skyNow)
+        }
         if scene == .ending || scene == .nursery { showFamily() }
     }
 

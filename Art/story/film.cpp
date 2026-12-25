@@ -18,7 +18,7 @@ static vector<unsigned char> whole(const char *name) {
 }
 
 const int levels = 4;
-struct PartSet { texture2d_array<float> pages[levels], glows[levels]; vector<FlowInks> inks; texture2d<float> flow; };
+struct PartSet { texture2d<float> pages[levels], glows[levels]; vector<FlowInks> inks; texture2d<float> flow; };
 struct Figure { vector<FigureVertex> corners; vector<uint> order; float opacity; };
 
 static texture2d<float> half(const texture2d<float> &t) {
@@ -44,12 +44,8 @@ int main(int argc, char **argv) {
         for (int i = 0; i < n; i++) { load(r, textures[0].layers[i]); for (int l = 1; l < levels; l++) textures[l].layers[i] = half(textures[l - 1].layers[i]); }
     });
     for (int i = 6; i < argc; i++) loading.emplace_back([&, i] {
-        PartSet &set = sets[atoi(argv[i])]; auto data = whole(strchr(argv[i], ':') + 1); Reader r{data.data()}; int pages, flows, w, h; r.get(&pages);
-        for (int l = 0; l < levels; l++) { set.pages[l].layers->resize(pages); set.glows[l].layers->resize(pages); }
-        for (int p = 0; p < pages; p++) {
-            load(r, set.pages[0].layers[p]); load(r, set.glows[0].layers[p]);
-            for (int l = 1; l < levels; l++) { set.pages[l].layers[p] = half(set.pages[l - 1].layers[p]); set.glows[l].layers[p] = half(set.glows[l - 1].layers[p]); }
-        }
+        PartSet &set = sets[atoi(argv[i])]; auto data = whole(strchr(argv[i], ':') + 1); Reader r{data.data()}; int flows, w, h; load(r, set.pages[0]); load(r, set.glows[0]);
+        for (int l = 1; l < levels; l++) { set.pages[l] = half(set.pages[l - 1]); set.glows[l] = half(set.glows[l - 1]); }
         r.get(&flows); r.get(&w); r.get(&h); set.inks.resize(flows); for (auto &i : set.inks) r.get((float *)&i, 24);
         if (!flows) return;
         vector<unsigned short> raw(size_t(w) * h * 2); r.get(raw.data(), raw.size()); set.flow.w = w; set.flow.h = h; set.flow.wide->resize(size_t(w) * h);
@@ -111,7 +107,7 @@ int main(int argc, char **argv) {
                 for (int i = batches[b * 4 + 1], stop = i + batches[b * 4 + 2]; i < stop; i++) {
                     const PartInstance &part = parts[i]; if (part.opacity <= 0) continue;
                     float size = glm::length(float2(part.axes.x, part.axes.y)) * part.box.z * tilePixels, tall = glm::length(float2(part.axes.z, part.axes.w)) * part.box.w * tilePixels;
-                    int side = set.pages[0].layers[part.pageNumber].w, l = level(std::min(part.page.z * side / std::max(size, .01f), part.page.w * side / std::max(tall, .01f)));
+                    const auto &whole = set.pages[0]; int l = level(std::min(part.page.z * whole.w / std::max(size, .01f), part.page.w * whole.h / std::max(tall, .01f)));
                     for (uint v = 0; v + 2 < partVertices; v++) {
                         float2 c[3], p[3]; for (int k = 0; k < 3; k++) { c[k] = partCorner(v + k, part); p[k] = (partPlace(c[k], part) - u.origin) * tilePixels; }
                         float2 e = p[1] - p[0], g = p[2] - p[0]; float area = e.x * g.y - e.y * g.x; if (abs(area) < 1e-5f) continue;

@@ -14,7 +14,7 @@ import Testing
         let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
         for set in SceneName.allCases {
             let pages = PartPages(set, device: device, queue: queue), sheet = PartPages.sheet(set)
-            #expect(pages.pages.arrayLength == sheet.pages && pages.glows.arrayLength == sheet.pages)
+            #expect(pages.pages.height == sheet.height && pages.glows.height == sheet.height / 2)
             #expect(pages.flowInks.length >= sheet.flows.count * MemoryLayout<FlowInks>.stride)
         }
     }

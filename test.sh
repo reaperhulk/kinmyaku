@@ -7,7 +7,7 @@ export SEEDS="${SEEDS:-1000}"
 if ! command -v swift >/dev/null; then
     docker=docker
     docker info >/dev/null 2>&1 || docker="sudo docker"
-    exec $docker run --rm -e SEEDS="$SEEDS" -v "$PWD:/kinmyaku" -w /kinmyaku swift:6.1-noble ./test.sh "$@"
+    exec $docker run --rm -e SEEDS="$SEEDS" ${REPORT:+-e REPORT=1} -v "$PWD:/kinmyaku" -w /kinmyaku swift:6.1-noble ./test.sh "$@"
 fi
 
 [ $# -gt 0 ] || set -- GameCore Puppets Story

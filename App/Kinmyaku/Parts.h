@@ -10,7 +10,7 @@ struct PartInstance {
     float4 bend;
     float2 origin;
     float2 waves;
-    uint pageNumber;
+    uint spare;
     uint flags;
     float opacity;
     uint flow;
@@ -87,19 +87,19 @@ static inline float3 running(float2 corner, float2 across, float2 down, constant
 
 /// The printed part at a point, with its colour already multiplied by how solid it is.
 static inline float4 printedPart(float2 corner, float2 across, float2 down, float2 p, float4 light, constant PartInstance &part,
-                                 constant FlowInks *flows, constant SkyInks &sky, float time, texture2d_array<float> pages,
-                                 texture2d_array<float> glows, texture2d<float> flow) {
+                                 constant FlowInks *flows, constant SkyInks &sky, float time, texture2d<float> pages,
+                                 texture2d<float> glows, texture2d<float> flow) {
     bool beyond = (part.flags & isBeyond) != 0;
     if ((part.flags & stopsAtGround) != 0 && p.y > 0) return float4(0, 0, 0, 0);
     if (beyond && (light.w < 0.494 || p.y < part.waves.x || p.y > part.waves.y)) return float4(0, 0, 0, 0);
     float2 uv = part.page.xy + corner * part.page.zw;
-    float4 colour = pages.sample(pageSampler, uv, part.pageNumber);
+    float4 colour = pages.sample(pageSampler, uv);
     // Cut along the same edge as the opening in the wall.
     if (beyond) colour *= saturate((light.w - 0.5) / 0.012 + 0.5);
     if ((part.flags & isOnWall) != 0) colour *= saturate((0.488 - light.w) / 0.012 + 0.5);
     float solid = colour.w * part.opacity;
     if (solid <= 0) return float4(0, 0, 0, 0);
-    float glow = glows.sample(pageSampler, uv, part.pageNumber).x;
+    float glow = glows.sample(pageSampler, uv).x;
     float3 ink = colour.xyz;
     if ((part.flags & hasFlow) != 0) {
         float line = ink.x / colour.w;

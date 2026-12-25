@@ -33,11 +33,8 @@ struct PartPages: @unchecked Sendable {
     init(_ set: SceneName, device: any MTLDevice, queue: any MTLCommandQueue) {
         let folder = Self.folder(set)
         let sheet = Self.sheet(set)
-        let side = Int(sheet.side)
-        let ink = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "page_\($0).png"), side, isGrey: false) }
-        let glow = (0..<sheet.pages).map { Self.pixels(folder.appending(path: "glow_\($0).png"), side / 2, isGrey: true) }
-        pages = Self.texture(ink, side, .rgba8Unorm, 4, device, queue)
-        glows = Self.texture(glow, side / 2, .r8Unorm, 1, device, queue)
+        pages = Self.texture("page", folder, sheet, isGrey: false, device, queue)
+        glows = Self.texture("glow", folder, sheet, isGrey: true, device, queue)
 
         let hasFlow = !sheet.flows.isEmpty
         let width = hasFlow ? Int(sheet.flowSize[0]) : 1, height = hasFlow ? Int(sheet.flowSize[1]) : 1
@@ -93,32 +90,33 @@ struct PartPages: @unchecked Sendable {
         }
     }
 
-    /// Colours come out multiplied by alpha, which is what the blending expects.
-    private static func pixels(_ url: URL, _ side: Int, isGrey: Bool) -> [UInt8] {
+    /// The first rows of a picture. Colours come out multiplied by alpha, which is what the blending expects.
+    private static func read(_ url: URL, _ side: Int, rows: Int, isGrey: Bool, into pixels: UnsafeMutableRawBufferPointer) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == side, image.height == side
         else { fatalError("Cannot read \(url.lastPathComponent)") }
         let bytes = isGrey ? 1 : 4
-        var pixels = [UInt8](repeating: 0, count: side * side * bytes)
-        pixels.withUnsafeMutableBytes {
-            // The picture's own colour space, so that no colour is converted.
-            let context = CGContext(data: $0.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * bytes,
-                                    space: image.colorSpace!,
-                                    bitmapInfo: isGrey ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.premultipliedLast.rawValue)!
-            context.setBlendMode(.copy)
-            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-        }
-        return pixels
+        // The picture's own colour space, so that no colour is converted.
+        let context = CGContext(data: pixels.baseAddress, width: side, height: rows, bitsPerComponent: 8, bytesPerRow: side * bytes,
+                                space: image.colorSpace!,
+                                bitmapInfo: isGrey ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setBlendMode(.copy)
+        // Heights count from the bottom here, and what does not fit falls off below.
+        context.draw(image, in: CGRect(x: 0, y: rows - side, width: side, height: side))
     }
 
-    private static func texture(_ images: [[UInt8]], _ side: Int, _ format: MTLPixelFormat, _ bytes: Int,
+    private static func texture(_ name: String, _ folder: URL, _ sheet: PartSheet, isGrey: Bool,
                                 _ device: any MTLDevice, _ queue: any MTLCommandQueue) -> any MTLTexture {
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: side, height: side, mipmapped: true)
+        // The glow is drawn at half the size.
+        let part = isGrey ? 2 : 1, side = Int(sheet.side) / part
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: isGrey ? .r8Unorm : .rgba8Unorm, width: side, height: sheet.height / part, mipmapped: true)
         // Parts sit close together on a page, and smaller copies would run into each other.
         descriptor.mipmapLevelCount = 3
-        descriptor.textureType = .type2DArray
-        descriptor.arrayLength = images.count
-        return TextureUpload.texture(descriptor, images, bytesPerPixel: bytes, device, queue)
+        let pieces = sheet.strips.map { TextureUpload.Piece(top: $0.top / part, rows: $0.rows / part) }
+        return TextureUpload.texture(descriptor, pieces: pieces, bytesPerPixel: isGrey ? 1 : 4, device, queue) { index, bytes in
+            read(folder.appending(path: "\(name)_\(index).png"), side, rows: pieces[index].rows, isGrey: isGrey, into: bytes)
+        }
     }
 }
 
