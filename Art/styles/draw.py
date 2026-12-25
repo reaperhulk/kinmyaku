@@ -139,8 +139,15 @@ def shoji(a, x, y, w, h, nx, ny):
     for j in range(1, ny): a.stroke(f'M{x},{y+h*j/ny}h{w}', 'wood2', 3)
     a.line(f'M{x},{y}h{w}v{h}h{-w}Z', 1)
 
-def house():
-    """Two-storey inn, about 800 wide, ground at y=0, x centred on 0."""
+def noren(i):
+    """One of the three curtain panels in the inn's doorway, hung from 0,0."""
+    a = Art(); a.fill('M-20.5,0h41v56q-20,7 -41,0Z', 'noren', .8)
+    if i == 1: a.ell(0, 26, 15, 15, 'white', 0); a.fill('M-6,38C-14,28 2,22 -3,12C10,20 12,30 6,38Z', 'noren', 0)       # hot-spring mark
+    return a
+HOUSE_LANTERNS = [(-124, -138), (124, -138)]; HOUSE_NOREN = [(-41.4, -166), (0, -166), (41.4, -166)]
+
+def house(loose=True):
+    """Two-storey inn, about 800 wide, ground at y=0, x centred on 0. loose=False leaves off the parts that move."""
     a = Art(); a.fill('M-330,-18H330V6H-330Z', 'stone')
     for x in range(-300, 330, 60): a.line(f'M{x},-18v22', .6)
     a.fill('M-300,-200H300V-18H-300Z', 'wall')
@@ -148,8 +155,6 @@ def house():
     for x in range(-290, 300, 20): a.line(f'M{x},-64v44', .4)
     for x in (-290, -175, 82, 197): shoji(a, x, -160, 100, 118, 4, 4)
     a.fill('M-62,-172H62V-18H-62Z', 'glow_core')
-    for i in range(3): x = -62 + i * 41.4; a.fill(f'M{x},-172h41v62q-20,7 -41,0Z', 'noren', .8)
-    a.ell(0, -140, 15, 15, 'white', 0); a.fill('M-6,-128C-14,-138 2,-144 -3,-154C10,-146 12,-136 6,-128Z', 'noren', 0)       # hot-spring mark
     for x in (-300, -180, -70, 70, 190, 300): a.fill(f'M{x-6},-206h12v190h-12Z', 'wood2', .7)
     a.fill('M-306,-178H306V-166H-306Z', 'wood2', .7)
     a.fill('M-186,-400H186V-268H-186Z', 'wall')
@@ -157,7 +162,9 @@ def house():
     a.fill('M-196,-290H196V-278H-196Z', 'wood', .7)
     for x in range(-190, 200, 19): a.line(f'M{x},-290v24', .5)
     roof(a, 0, -292, -190, 215, 400, cols=30); roof(a, 0, -500, -380, 120, 285, cols=20)
-    for x in (-124, 124): a.add(lantern(), x, -138, .34)
+    if loose:
+        for i, (x, y) in enumerate(HOUSE_NOREN): a.add(noren(i), x, y)
+        for x, y in HOUSE_LANTERNS: a.add(lantern(), x, y, .34)
     return a
 
 def bush(seed, w=110, h=70):
