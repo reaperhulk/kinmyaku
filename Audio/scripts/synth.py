@@ -123,6 +123,51 @@ def oud(midi, dur=2.2, vel=0.8, seed=0, slide=0.0):
     return fade(unit(x)[:int(dur * SR)] + 0.09 * vel * unit(pick)[:int(dur * SR)], 0.001, 0.25) * vel
 
 
+def valiha(midi, dur=2.6, vel=0.8, seed=0):
+    """Bamboo tube zither of Madagascar: thin metal strings, bright and quick to fade."""
+    f, r = hz(midi), rng(f"valiha{midi}{seed}")
+    x = string(f, dur, np.clip(2.6 * (260 / f) ** 0.5, 1.0, 3), 0.07, 0.09, 2600 + 4200 * vel, r)
+    x = body(x, [(330, 140, 0.8), (760, 260, 0.6), (1650, 500, 0.35)])
+    return fade(band(unit(x), 110), 0.0008, 0.25) * vel
+
+
+def harp(midi, dur=5.0, vel=0.8, seed=0):
+    """Wire-strung harp, plucked near the middle, which leaves it round and long-ringing."""
+    f, r = hz(midi), rng(f"harp{midi}{seed}")
+    x = string(f, dur, np.clip(5.5 * (220 / f) ** 0.4, 2.2, 7), 0.10, 0.37, 900 + 2600 * vel, r)
+    x += 0.35 * string(f * 1.0008, dur, 2.4, 0.2, 0.31, 1800, r)
+    x = body(x, [(170, 90, 0.6), (350, 140, 0.5)])
+    return fade(band(unit(x), 55), 0.0025, 0.6) * vel
+
+
+def mandolin(midi, dur, vel=0.8, seed=0):
+    """A held note on paired strings, kept alive by quick alternating strokes that swell and settle."""
+    f, r = hz(midi), rng(f"mandolin{midi}{dur}{seed}")
+    out = np.zeros(int((dur + 0.7) * SR))
+    strokes = [sum(string(f * d, 0.7, 0.9, 0.16, p, 3200, r) for d in (0.9993, 1.0008)) for p in (0.14, 0.18)]
+    strokes = [fade(unit(x), 0.001, 0.3) for x in strokes]
+    at, k = 0.0, 0
+    while at < dur - 0.04:
+        swell = 0.45 + 0.55 * np.sin(np.pi * min(1, at / dur * 0.9 + 0.12))
+        i = int(at * SR)
+        x = strokes[k % 2][:len(out) - i]
+        out[i:i + len(x)] += x * swell * (1 if k % 2 == 0 else 0.8) * r.uniform(0.88, 1.08)
+        at += r.normal(1, 0.05) / 11.5
+        k += 1
+    return fade(body(out, [(280, 120, 0.7), (620, 200, 0.5)]) / 3.5, 0.001, 0.3) * vel
+
+
+def kalimba(midi, vel=0.8, dur=2.4, seed=0):
+    """Thumb piano: a sprung metal tongue on a gourd, with a faint rattle of shells."""
+    f, r = hz(midi), rng(f"kalimba{midi}{seed}")
+    d = np.clip(1.9 * (260 / f) ** 0.5, 0.7, 2.6)
+    x = modal([1, 2.01, 5.42, 9.1], [1, 0.16, 0.17 * vel, 0.05 * vel], [d, d * 0.5, d * 0.16, d * 0.06], f, dur, r, 0.002)
+    t = seconds(dur)
+    x += 0.10 * vel * band(r.standard_normal(len(t)), 300, 1300) * np.exp(-t / 0.009)
+    x += 0.035 * vel * band(r.standard_normal(len(t)), 2500, 6500) * np.exp(-t / 0.11) * np.abs(np.sin(np.pi * f * t))
+    return fade(x, 0.0012, 0.3) * vel
+
+
 def marimba(midi, vel=0.8, dur=1.6, seed=0):
     r = rng(f"mar{midi}{seed}")
     f = hz(midi)
@@ -166,6 +211,25 @@ def drum(f=62, vel=0.8, dur=1.4, slap=0.25, drop=0.35, decay=0.9, seed=0):
     return fade(out / 1.8, 0.002, 0.1) * vel
 
 
+def pot(vel=0.7, f=92, seed=0):
+    """Clay water pot: the slap over the hole, and the air inside swallowing it."""
+    r = rng(f"pot{f}{seed}")
+    t = seconds(0.7)
+    p = f * (1 + 0.55 * np.clip(t / 0.16, 0, 1) ** 0.7)
+    x = np.sin(2 * np.pi * np.cumsum(p) / SR) * np.exp(-t / 0.10)
+    x += 0.35 * modal([1, 1.63, 2.41], [1, 0.5, 0.3], [0.16, 0.1, 0.07], f * 5.1, 0.7, r, 0.02)
+    x += 0.12 * band(r.standard_normal(len(t)), 500, 2600) * np.exp(-t / 0.008)
+    return fade(x / 1.3, 0.0015, 0.1) * vel
+
+
+def shaker(vel=0.5, seed=0):
+    """Seeds in a pod: they gather, then land together."""
+    r = rng(f"shaker{seed}")
+    t = seconds(0.16)
+    env = np.exp(-((t - 0.035) / 0.016) ** 2) + 0.35 * np.exp(-np.maximum(t - 0.035, 0) / 0.03) * (t > 0.035)
+    return fade(band(r.standard_normal(len(t)), 3800, 10500) * env, 0.003, 0.04) * vel
+
+
 def tek(vel=0.6, f=430, seed=0):
     """The rim stroke of a goblet drum."""
     r = rng(f"tek{f}{seed}")
@@ -185,8 +249,11 @@ def jingle(vel=0.5, seed=0):
 # Sustained sounds
 
 
-def flute(midi, dur, vel=0.8, breath=0.25, scoop=-70, vibrato=16, seed=0, reed=0.0):
-    """Bamboo flute. Notes slide in from below and the vibrato grows as they are held."""
+def flute(midi, dur, vel=0.8, breath=0.25, scoop=-70, vibrato=16, seed=0, reed=0.0, flick=0):
+    """Bamboo flute. Notes slide in from below and the vibrato grows as they are held.
+
+    `flick` lifts the pitch by that many cents for an instant, like a finger flicked off a whistle.
+    """
     f, r = hz(midi), rng(f"flute{midi}{dur}{seed}")
     t = seconds(dur)
     n = len(t)
@@ -194,6 +261,7 @@ def flute(midi, dur, vel=0.8, breath=0.25, scoop=-70, vibrato=16, seed=0, reed=0
     wob = np.sin(2 * np.pi * np.cumsum(4.3 + 0.8 * grow) / SR + r.uniform(0, 6))
     drift = unit(band(r.standard_normal(n + SR), hi=3)[SR:]) * 5
     cents = scoop * np.exp(-t / 0.07) + vibrato * grow * wob + drift
+    cents = cents + flick * np.exp(-((t - 0.085) / 0.022) ** 4)
     env = np.minimum(1, t / 0.11) ** 1.3 * np.minimum(1, (dur - t) / min(0.5, dur * 0.35)) ** 1.2
     env = env * (0.86 + 0.14 * np.sin(np.pi * np.clip(t / dur, 0, 1))) * (1 + 0.10 * grow * wob)
     phase = 2 * np.pi * np.cumsum(f * 2 ** (cents / 1200)) / SR
@@ -245,6 +313,45 @@ def choir(midi, dur, seed=0):
                 out[side] += g / k ** 0.4 * np.sin(k * phase + r.uniform(0, 6))
     env = np.sin(np.pi / 2 * np.clip(t / 0.9, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((dur - t) / 1.3, 0, 1)) ** 2
     return out * env / 5
+
+
+def bowed(midi, dur, vel=0.8, seed=0, vibrato=13):
+    """A fiddle, played long and quietly."""
+    f, r = hz(midi), rng(f"bowed{midi}{dur}{seed}")
+    t = seconds(dur)
+    n = len(t)
+    grow = np.clip((t - 0.35) / 0.9, 0, 1)
+    drift = unit(band(r.standard_normal(n + SR), hi=3)[SR:]) * 4
+    cents = -35 * np.exp(-t / 0.06) + vibrato * grow * np.sin(2 * np.pi * 5.2 * t + r.uniform(0, 6)) + drift
+    phase = 2 * np.pi * np.cumsum(f * 2 ** (cents / 1200)) / SR
+    env = np.sin(np.pi / 2 * np.clip(t / 0.28, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((dur - t) / 0.45, 0, 1)) ** 2
+    env = env * (0.72 + 0.28 * np.sin(np.pi * t / dur))
+    peaks = [(290, 60, 1.2), (470, 90, 1.0), (900, 260, 0.5), (2400, 700, 0.5)]
+    x = np.zeros(n)
+    for k in range(1, 30):
+        if f * k > 7500:
+            break
+        g = (0.35 + sum(a / (1 + ((f * k - c) / w) ** 2) for c, w, a in peaks)) / k ** 1.15
+        x += g * np.sin(k * phase + r.uniform(0, 6)) * env ** (1 + 0.06 * k)
+    x += 0.05 * band(r.standard_normal(n), 1200, 6000) * env
+    return fade(x / 1.8, 0.01, 0.03) * vel
+
+
+def drone(midi, dur, seed=0, pulse=1.0):
+    """A long hollow tube of breath. The mouth opens and closes over it `pulse` times a second."""
+    f, r = hz(midi), rng(f"drone{midi}{seed}")
+    t = seconds(dur)
+    mouth = 0.5 - 0.5 * np.cos(2 * np.pi * pulse * t)
+    centre = 380 + 900 * mouth ** 2 * (0.75 + 0.25 * np.sin(2 * np.pi * t * pulse / 4))
+    phase = 2 * np.pi * np.cumsum(f * 2 ** (6 * np.sin(2 * np.pi * 0.21 * t) / 1200)) / SR
+    x = np.zeros(len(t))
+    for k in range(1, 34):
+        if f * k > 2600:
+            break
+        g = (1.0 if k == 1 else 0.45 / k ** 0.6) + 0.9 / (1 + ((f * k - centre) / 130) ** 2) / k ** 0.35
+        x += g * np.sin(k * phase + r.uniform(0, 6))
+    env = np.sin(np.pi / 2 * np.clip(t / 0.8, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((dur - t) / 1.0, 0, 1)) ** 2
+    return x * env / 4
 
 
 def looping_noise(n, name, shape):
