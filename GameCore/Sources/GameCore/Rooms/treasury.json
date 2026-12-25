@@ -1,0 +1,38 @@
+{
+  "name": "treasury",
+  "kind": "landmark",
+  "layer": 2,
+  "needs": [],
+  "stamp": "jordan",
+  "rows": [
+    "????tttttt????",
+    "??tt......tt??",
+    "?t..........t?",
+    "t............t",
+    "t............t",
+    "t............t",
+    "d............d",
+    "d............d",
+    "d..tttttttt..d",
+    "t..tttttttt..t",
+    "t..t..*...s..t",
+    "tttttttttttttt"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "treasury", "x": 7.0, "y": 8.02, "scale": 1.15},
+    {"set": "RoseCity", "part": "column", "x": 3.6, "y": 8.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "column", "x": 10.4, "y": 8.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 3.0, "y": 2.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 11.0, "y": 2.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "column_drum", "x": 1.6, "y": 11.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "sand_pile_1", "x": 1.8, "y": 11.02, "scale": 0.8},
+    {"set": "RoseCity", "part": "torch", "x": 2.4, "y": 9.2, "scale": 0.9, "tag": "t7"},
+    {"set": "RoseCity", "part": "flame", "x": 2.4, "y": 8.986, "scale": 0.9, "parent": "t7"},
+    {"set": "RoseCity", "part": "torch", "x": 11.6, "y": 9.2, "scale": 0.9, "tag": "t8"},
+    {"set": "RoseCity", "part": "flame", "x": 11.6, "y": 8.986, "scale": 0.9, "parent": "t8"},
+    {"set": "RoseCity", "part": "tomb_jar_1", "x": 8.0, "y": 11.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "tomb_jar_3", "x": 8.7, "y": 11.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 5.0, "y": 10.0, "scale": 0.5},
+    {"set": "RoseCity", "part": "scarab", "x": 7.4, "y": 11.0, "scale": 0.7}
+  ]
+}

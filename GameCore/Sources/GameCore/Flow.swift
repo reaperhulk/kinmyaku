@@ -173,7 +173,7 @@ extension World {
                 edge += [Cell(cell.x + 1, cell.y), Cell(cell.x - 1, cell.y), Cell(cell.x, cell.y + 1), Cell(cell.x, cell.y - 1)]
             }
             // A pool that would run out into the Seam is not a pool.
-            guard pool.allSatisfy({ $0.y < bottom }) else { continue }
+            guard pool.allSatisfy({ $0.y < bottom && !isInRoom($0.x, $0.y) }) else { continue }
             for cell in pool { setWater(cell.x, cell.y, Self.fullWater) }
         } }
     }

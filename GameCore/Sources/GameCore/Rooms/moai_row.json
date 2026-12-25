@@ -1,0 +1,34 @@
+{
+  "name": "moai_row",
+  "kind": "landmark",
+  "layer": 4,
+  "needs": [],
+  "stamp": "rapaNui",
+  "rows": [
+    "????tttttttt???",
+    "??tt........tt?",
+    "?t...........t?",
+    "d.............d",
+    "d.............d",
+    "d.............d",
+    "tttttttttttsttt",
+    "?????????t..t??",
+    "?????????t.*t??",
+    "?????????tttt??"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "stone_platform", "x": 5.0, "y": 6.0, "scale": 1.25},
+    {"set": "EdgeOfTheSea", "part": "moai_plain", "x": 3.4, "y": 5.7, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "moai", "x": 5.0, "y": 5.7, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "moai_plain", "x": 6.6, "y": 5.7, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "moai_plain", "x": 8.6, "y": 6.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "moai_buried", "x": 11.6, "y": 6.04, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 4.0, "y": 1.1, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 9.6, "y": 1.1, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "sea_stalactite_2", "x": 6.6, "y": 1.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "causeway_1", "x": 1.0, "y": 6.0, "scale": 0.5},
+    {"set": "EdgeOfTheSea", "part": "crab", "x": 10.0, "y": 6.0, "scale": 0.7, "tag": "t10"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 10.125, "y": 5.9, "scale": 0.7, "parent": "t10"},
+    {"set": "EdgeOfTheSea", "part": "crab_claw", "x": 9.875, "y": 5.9, "scale": 0.7, "flip": true, "parent": "t10"}
+  ]
+}

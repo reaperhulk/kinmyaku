@@ -1,0 +1,39 @@
+{
+  "name": "river_delta",
+  "kind": "landmark",
+  "layer": 3,
+  "needs": [],
+  "stamp": "botswana",
+  "rows": [
+    "????ttttttt????",
+    "??tt.......tt??",
+    "?t...........t?",
+    "d.............d",
+    "d.............d",
+    "ttt.........ttt",
+    "??t~~~~~~~~~t??",
+    "??tt~~~~~*~tt??",
+    "???ttttttttt???"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "miner_lamp", "x": 4.4, "y": 1.2},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 10.6, "y": 1.2},
+    {"set": "RedEarth", "part": "baobab_root_2", "x": 8.0, "y": 1.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "weaver_nest", "x": 6.0, "y": 1.05, "scale": 0.8},
+    {"set": "RedEarth", "part": "weaver_nest", "x": 6.7, "y": 1.05, "scale": 0.6},
+    {"set": "RedEarth", "part": "weaver_bird", "x": 6.4, "y": 2.6, "scale": 0.8},
+    {"set": "RedEarth", "part": "elephant", "x": 1.4, "y": 5.0, "scale": 0.8, "tag": "t6"},
+    {"set": "RedEarth", "part": "elephant_trunk", "x": 2.124, "y": 4.333, "scale": 0.8, "parent": "t6"},
+    {"set": "RedEarth", "part": "elephant_head", "x": 1.81, "y": 4.219, "scale": 0.8, "parent": "t6"},
+    {"set": "RedEarth", "part": "elephant_ear", "x": 1.905, "y": 4.2, "scale": 0.8, "parent": "t6"},
+    {"set": "RedEarth", "part": "papyrus_1", "x": 3.8, "y": 7.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "papyrus_2", "x": 10.8, "y": 7.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "dugout_canoe", "x": 7.2, "y": 6.12, "scale": 0.9},
+    {"set": "RedEarth", "part": "meerkat", "x": 13.0, "y": 5.0, "scale": 0.7, "tag": "t10"},
+    {"set": "RedEarth", "part": "meerkat_head", "x": 13.012, "y": 4.487, "scale": 0.7, "parent": "t10"},
+    {"set": "RedEarth", "part": "meerkat", "x": 13.6, "y": 5.0, "scale": 0.55, "tag": "t11"},
+    {"set": "RedEarth", "part": "meerkat_head", "x": 13.61, "y": 4.597, "scale": 0.55, "parent": "t11"},
+    {"set": "RedEarth", "part": "butterfly_2", "x": 9.0, "y": 3.4},
+    {"set": "RedEarth", "part": "dry_grass_2", "x": 12.3, "y": 5.03, "scale": 0.7}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "opal_dugout",
+  "kind": "landmark",
+  "layer": 3,
+  "needs": [],
+  "stamp": "australia",
+  "rows": [
+    "????tttttttt???",
+    "??tt........tt?",
+    "?t............t",
+    "d.............d",
+    "d...e.........d",
+    "ttttt.........d",
+    "?t...s........d",
+    "?t.*4sttttttttt",
+    "?ttttt4?4??????"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "gum_branch_2", "x": 4.4, "y": 1.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "gum_branch_1", "x": 10.4, "y": 1.0, "scale": 0.9},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 3.0, "y": 2.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 7.6, "y": 1.0},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 12.4, "y": 2.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "dugout", "x": 2.6, "y": 5.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "road_sign", "x": 4.3, "y": 5.0, "scale": 0.5},
+    {"set": "RedEarth", "part": "windpump", "x": 7.6, "y": 7.0, "tag": "t7"},
+    {"set": "RedEarth", "part": "windpump_wheel", "x": 7.6, "y": 5.006, "scale": 0.9, "flip": true, "parent": "t7"},
+    {"set": "RedEarth", "part": "windlass", "x": 10.0, "y": 7.0, "scale": 0.9, "tag": "t8"},
+    {"set": "RedEarth", "part": "windlass_bucket", "x": 10.0, "y": 6.582, "scale": 0.558, "flip": true, "parent": "t8"},
+    {"set": "RedEarth", "part": "kangaroo", "x": 12.0, "y": 7.0, "scale": 0.8, "flip": true, "tag": "t9"},
+    {"set": "RedEarth", "part": "kangaroo_tail", "x": 12.21, "y": 6.838, "scale": 0.8, "flip": true, "parent": "t9"},
+    {"set": "RedEarth", "part": "kangaroo_head", "x": 11.971, "y": 6.162, "scale": 0.8, "flip": true, "parent": "t9"},
+    {"set": "RedEarth", "part": "joey", "x": 11.914, "y": 6.752, "scale": 0.576, "parent": "t9"},
+    {"set": "RedEarth", "part": "opal_1", "x": 2.4, "y": 8.0, "scale": 0.6},
+    {"set": "RedEarth", "part": "dry_grass_2", "x": 6.6, "y": 7.03, "scale": 0.8},
+    {"set": "RedEarth", "part": "dry_grass_1", "x": 13.4, "y": 7.03}
+  ]
+}

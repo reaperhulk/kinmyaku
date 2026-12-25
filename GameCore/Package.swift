@@ -9,9 +9,9 @@ let package = Package(
         .library(name: "Scenery", targets: ["Scenery"]),
     ],
     targets: [
-        .target(name: "GameCore"),
+        .target(name: "GameCore", resources: [.copy("Rooms")]),
         .target(name: "Scenery", dependencies: ["GameCore"]),
-        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"], resources: [.copy("Saves")]),
+        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"], resources: [.copy("Saves"), .copy("Proofs")]),
         .testTarget(name: "SceneryTests", dependencies: ["GameCore", "Scenery"], resources: [.copy("motion.json")]),
     ]
 )

@@ -1,0 +1,39 @@
+{
+  "name": "rope_well",
+  "kind": "puzzle",
+  "layer": 0,
+  "needs": [
+    "grapple"
+  ],
+  "rows": [
+    "###########",
+    "#g.......3#",
+    "#3..*....g#",
+    "#####.#####",
+    "#.........#",
+    "#.........#",
+    "#.........#",
+    "#.........#",
+    "d.........d",
+    "d.........d",
+    "###########"
+  ],
+  "scenery": [
+    {"set": "CedarRoots", "part": "root_3", "x": 7.4, "y": 1.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "lantern_lost_hung", "x": 2.6, "y": 1.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "fox_statue", "x": 6.8, "y": 3.0, "scale": 0.7, "flip": true},
+    {"set": "CedarRoots", "part": "stone_lantern", "x": 2.7, "y": 3.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "moss_hanging", "x": 3.4, "y": 4.0},
+    {"set": "CedarRoots", "part": "root_hair_3", "x": 7.0, "y": 4.1},
+    {"set": "CedarRoots", "part": "root_1", "x": 2.0, "y": 4.0, "scale": 0.9},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 8.4, "y": 4.0, "scale": 0.9},
+    {"set": "CedarRoots", "part": "fern_1", "x": 2.0, "y": 10.02, "scale": 0.8},
+    {"set": "CedarRoots", "part": "mushroom_1", "x": 3.4, "y": 10.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "moss_2", "x": 5.4, "y": 10.03},
+    {"set": "CedarRoots", "part": "crate", "x": 7.4, "y": 10.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "pot_broken", "x": 8.6, "y": 10.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "ladder", "x": 6.4, "y": 10.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "firefly", "x": 5.6, "y": 7.0},
+    {"set": "CedarRoots", "part": "firefly", "x": 3.6, "y": 6.0}
+  ]
+}

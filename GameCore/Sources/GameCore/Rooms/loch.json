@@ -1,0 +1,35 @@
+{
+  "name": "loch",
+  "kind": "landmark",
+  "layer": 4,
+  "needs": [],
+  "stamp": "scotland",
+  "rows": [
+    "????tttttttt????",
+    "??tt........tt??",
+    "?t............t?",
+    "d..............d",
+    "d..............d",
+    "ttt..........ttt",
+    "??t~~~~~~~~~~t??",
+    "??t~~~~~~~~~~t??",
+    "??tt~~~~~~~~tt??",
+    "???tt~~~*~~tt???",
+    "????tttttttt????"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "castle", "x": 13.6, "y": 5.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "highland_cow", "x": 1.7, "y": 5.0, "scale": 0.75, "tag": "t1"},
+    {"set": "EdgeOfTheSea", "part": "highland_tail", "x": 1.307, "y": 4.455, "scale": 0.75, "parent": "t1"},
+    {"set": "EdgeOfTheSea", "part": "highland_head", "x": 2.075, "y": 4.482, "scale": 0.75, "parent": "t1"},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 5.0, "y": 1.1, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 10.4, "y": 1.1, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "loch_monster", "x": 8.0, "y": 6.6, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "kelp_2", "x": 5.6, "y": 10.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "kelp_3", "x": 10.0, "y": 10.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "fish_1", "x": 6.0, "y": 8.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "fish_2", "x": 9.6, "y": 7.8, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "bottle", "x": 7.4, "y": 10.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "sea_stalactite_1", "x": 7.6, "y": 1.0, "scale": 0.7}
+  ]
+}

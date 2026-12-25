@@ -1,0 +1,41 @@
+{
+  "name": "riad",
+  "kind": "landmark",
+  "layer": 2,
+  "needs": [
+    "grapple"
+  ],
+  "stamp": "morocco",
+  "rows": [
+    "#############",
+    "#...........#",
+    "#..*........#",
+    "######.######",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "d...........d",
+    "d...........d",
+    "#############"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 4.0, "y": 1.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 9.0, "y": 1.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "teapot", "x": 8.4, "y": 3.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "tagine", "x": 9.8, "y": 3.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "rug", "x": 11.4, "y": 1.2, "scale": 0.8},
+    {"set": "RoseCity", "part": "tile_arch", "x": 3.0, "y": 11.0, "scale": 1.05},
+    {"set": "RoseCity", "part": "tile_arch", "x": 10.0, "y": 11.0, "scale": 1.05},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 2.6, "y": 4.0},
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 4.6, "y": 4.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 8.4, "y": 4.0, "scale": 1.1},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 10.6, "y": 4.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "awning", "x": 6.5, "y": 8.6},
+    {"set": "RoseCity", "part": "teapot", "x": 6.0, "y": 11.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "tagine", "x": 7.1, "y": 11.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "fennec", "x": 8.6, "y": 11.0, "scale": 0.8, "tag": "t14"},
+    {"set": "RoseCity", "part": "fennec_head", "x": 8.695, "y": 10.705, "scale": 0.8, "parent": "t14"}
+  ]
+}

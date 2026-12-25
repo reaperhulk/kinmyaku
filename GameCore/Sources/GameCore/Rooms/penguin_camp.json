@@ -1,0 +1,51 @@
+{
+  "name": "penguin_camp",
+  "kind": "landmark",
+  "layer": 1,
+  "needs": [
+    "springBoots"
+  ],
+  "stamp": "antarctica",
+  "rows": [
+    "##############",
+    "#............#",
+    "#............#",
+    "#*...........#",
+    "#tt..........#",
+    "######.#######",
+    "#............#",
+    "#............#",
+    "d............d",
+    "d............d",
+    "##############"
+  ],
+  "scenery": [
+    {"set": "FireAndIce", "part": "aurora_1", "x": 8.0, "y": 1.1, "scale": 0.8},
+    {"set": "FireAndIce", "part": "penguin", "x": 4.2, "y": 5.0, "scale": 0.7, "tag": "t1"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 4.013, "y": 4.383, "scale": 0.7, "parent": "t1"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 4.388, "y": 4.383, "scale": 0.7, "flip": true, "parent": "t1"},
+    {"set": "FireAndIce", "part": "penguin", "x": 8.4, "y": 5.0, "scale": 0.75, "flip": true, "tag": "t2"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 8.601, "y": 4.339, "scale": 0.75, "flip": true, "parent": "t2"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 8.199, "y": 4.339, "scale": 0.75, "parent": "t2"},
+    {"set": "FireAndIce", "part": "penguin_chick", "x": 9.2, "y": 5.0, "scale": 0.65},
+    {"set": "FireAndIce", "part": "iceberg", "x": 10.6, "y": 5.0, "scale": 0.55},
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 2.4, "y": 4.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "icicles_3", "x": 3.4, "y": 1.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "snow_bank_1", "x": 8.0, "y": 5.03},
+    {"set": "FireAndIce", "part": "snowflake_2", "x": 6.0, "y": 2.4},
+    {"set": "FireAndIce", "part": "snowflake_1", "x": 10.0, "y": 3.0},
+    {"set": "FireAndIce", "part": "icicles_2", "x": 2.4, "y": 6.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "icicles_1", "x": 9.0, "y": 6.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "icicles_3", "x": 11.6, "y": 6.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "tent", "x": 3.0, "y": 10.0, "scale": 0.9},
+    {"set": "FireAndIce", "part": "flag_pole", "x": 4.6, "y": 10.0, "scale": 0.9},
+    {"set": "FireAndIce", "part": "camp_flag", "x": 4.6, "y": 8.56, "scale": 0.9},
+    {"set": "FireAndIce", "part": "sled", "x": 7.4, "y": 10.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 6.0, "y": 10.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "snowman", "x": 9.4, "y": 10.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "penguin", "x": 11.0, "y": 10.0, "scale": 0.6, "tag": "t19"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 10.839, "y": 9.471, "scale": 0.6, "parent": "t19"},
+    {"set": "FireAndIce", "part": "penguin_flipper", "x": 11.161, "y": 9.471, "scale": 0.6, "flip": true, "parent": "t19"},
+    {"set": "FireAndIce", "part": "snow_bank_2", "x": 10.0, "y": 10.03, "scale": 0.8}
+  ]
+}
