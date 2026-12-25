@@ -155,18 +155,29 @@ private struct Message: View {
     let session: GameSession
 
     var body: some View {
-        // Low, so that the mended bowl can be seen above it.
+        GeometryReader { space in
+            // Clear of the mended bowl in the middle: under it, or beside it on a low screen.
+            let isLow = space.size.height < 500 && space.size.width > 700
+            ViewThatFits(in: .vertical) {
+                sheet
+                ScrollView { sheet }.scrollIndicators(.hidden)
+            }
+            .frame(maxWidth: isLow ? 258 : 420)
+            .padding(isLow ? 6 : 12)
+            .frame(width: space.size.width, height: space.size.height, alignment: isLow ? .trailing : .bottom)
+        }
+    }
+
+    private var sheet: some View {
         VStack(spacing: 10) {
             Text("The shrine is mended").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
             // The real message is still to be written.
             Text("[Final message goes here]").font(.printed(18))
             Button("Continue", action: session.closeMessage).buttonStyle(InkButtonStyle(kind: .gold, height: 54, fills: true))
         }
+        .multilineTextAlignment(.center)
         .padding(22)
         .paperSheet(mended: true)
-        .frame(maxWidth: 420)
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 
