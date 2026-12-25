@@ -16,8 +16,8 @@ t..tttttttt..t
 t..t..*...s..t
 tttttttttttttt
 ''', '''
-treasury 7 8.02 1.15; column 3.6 8 .7; column 10.4 8 .7; brass_lamp_1 3 2 .9; brass_lamp_2 11 2 .9; column_drum 1.6 11 .8
-sand_pile_1 1.8 11.02 .8
+@jordan 7 8.02 1.25
+brass_lamp_1 3 2 .9; brass_lamp_2 11 2 .9; column_drum 1.6 11 .8; sand_pile_1 1.8 11.02 .8
 torches 2.4 9.2 .9; torches 11.6 9.2 .9; tomb_jar_1 8 11 .7; tomb_jar_3 8.7 11 .7; brass_lamp_3 5 10 .5; scarab 7.4 11 .7
 ''', stamp='jordan')
 
@@ -28,12 +28,14 @@ d....#::::::###
 d....#::::::###
 ###..#::::::###
 ###..c::::::.*#
-d....##########
-d....##########
-d....##########
+d...###########
+d.........#####
+d.........#####
+d.........#####
 ###############
 ''', '''
-tomb_picture 1.9 7.8 .7; tomb_jar_1 1.2 8 .7; tomb_jar_2 2 8 .8; torches 4.6 6.4 .8; obelisk 1.6 3 .7; scarab 3.4 8 .8
+@egypt 7.1 9 .84
+tomb_jar_1 1.2 9 .7; tomb_jar_2 2 9 .8; torches 3 7.6 .8; obelisk 1.6 3 .7; scarab 3.4 9 .8
 brass_lamp_2 1.4 5 .6; brass_lamp_3 3.6 1 .8; cat_statue 2.7 3 .6
 ''', stamp='egypt')
 
@@ -52,9 +54,10 @@ d...........d
 d...........d
 #############
 ''', '''
+@morocco 6.5 11 1.05
 brass_lamp_3 4 1 .7; brass_lamp_1 9 1 .7; teapot 8.4 3 .8; tagine 9.8 3 .8; rug 11.4 1.2 .8
-tile_arch 3 11 1.05; tile_arch 10 11 1.05; brass_lamp_1 2.6 4; brass_lamp_2 4.6 4 .9; brass_lamp_3 8.4 4 1.1; brass_lamp_1 10.6 4 .9
-awning 6.5 8.6; teapot 6 11 .9; tagine 7.1 11 .9; fennecs 8.6 11 .8
+brass_lamp_1 2.6 4; brass_lamp_2 4.6 4 .9; brass_lamp_3 8.4 4 1.1; brass_lamp_1 10.6 4 .9
+teapot 1.8 11 .9; tagine 2.8 11 .9; fennecs 11 11 .8
 ''', needs=['grapple'], stamp='morocco')
 
 # A dry well. The line that was left here still holds.

@@ -21,21 +21,23 @@
     "#############"
   ],
   "scenery": [
+    {"set": "MarksRoseCity", "part": "kasbah_flag", "x": 6.754, "y": 7.486, "scale": 0.945, "phase": 0.742, "parent": "m0_morocco"},
+    {"set": "MarksRoseCity", "part": "morocco", "x": 6.5, "y": 11.0, "scale": 1.05, "phase": 0.36, "tag": "m0_morocco"},
+    {"set": "MarksRoseCity", "part": "stork", "x": 6.156, "y": 8.024, "scale": 0.84, "phase": 0.978, "parent": "m0_morocco"},
+    {"set": "MarksRoseCity", "part": "gate_lamp", "x": 5.767, "y": 9.878, "scale": 0.84, "phase": 0.596, "parent": "m0_morocco"},
+    {"set": "MarksRoseCity", "part": "gate_lamp", "x": 7.233, "y": 9.878, "scale": 0.84, "phase": 0.214, "parent": "m0_morocco"},
     {"set": "RoseCity", "part": "brass_lamp_3", "x": 4.0, "y": 1.0, "scale": 0.7},
     {"set": "RoseCity", "part": "brass_lamp_1", "x": 9.0, "y": 1.0, "scale": 0.7},
     {"set": "RoseCity", "part": "teapot", "x": 8.4, "y": 3.0, "scale": 0.8},
     {"set": "RoseCity", "part": "tagine", "x": 9.8, "y": 3.0, "scale": 0.8},
     {"set": "RoseCity", "part": "rug", "x": 11.4, "y": 1.2, "scale": 0.8},
-    {"set": "RoseCity", "part": "tile_arch", "x": 3.0, "y": 11.0, "scale": 1.05},
-    {"set": "RoseCity", "part": "tile_arch", "x": 10.0, "y": 11.0, "scale": 1.05},
     {"set": "RoseCity", "part": "brass_lamp_1", "x": 2.6, "y": 4.0},
     {"set": "RoseCity", "part": "brass_lamp_2", "x": 4.6, "y": 4.0, "scale": 0.9},
     {"set": "RoseCity", "part": "brass_lamp_3", "x": 8.4, "y": 4.0, "scale": 1.1},
     {"set": "RoseCity", "part": "brass_lamp_1", "x": 10.6, "y": 4.0, "scale": 0.9},
-    {"set": "RoseCity", "part": "awning", "x": 6.5, "y": 8.6},
-    {"set": "RoseCity", "part": "teapot", "x": 6.0, "y": 11.0, "scale": 0.9},
-    {"set": "RoseCity", "part": "tagine", "x": 7.1, "y": 11.0, "scale": 0.9},
-    {"set": "RoseCity", "part": "fennec", "x": 8.6, "y": 11.0, "scale": 0.8, "tag": "t14"},
-    {"set": "RoseCity", "part": "fennec_head", "x": 8.695, "y": 10.705, "scale": 0.8, "parent": "t14"}
+    {"set": "RoseCity", "part": "teapot", "x": 1.8, "y": 11.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "tagine", "x": 2.8, "y": 11.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "fennec", "x": 11.0, "y": 11.0, "scale": 0.8, "tag": "t12"},
+    {"set": "RoseCity", "part": "fennec_head", "x": 11.095, "y": 10.705, "scale": 0.8, "parent": "t12"}
   ]
 }

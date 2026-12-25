@@ -15,6 +15,9 @@
     "??????????tttt??"
   ],
   "scenery": [
+    {"set": "MarksRedEarth", "part": "balloon", "x": 9.228, "y": 3.077, "scale": 0.306, "phase": 0.652, "parent": "m0_tanzania"},
+    {"set": "MarksRedEarth", "part": "tanzania", "x": 10.6, "y": 5.0, "scale": 0.9, "phase": 0.27, "tag": "m0_tanzania"},
+    {"set": "MarksRedEarth", "part": "balloon", "x": 11.728, "y": 2.744, "scale": 0.666, "phase": 0.888, "parent": "m0_tanzania"},
     {"set": "RedEarth", "part": "paw_prints", "x": 2.4, "y": 4.98, "scale": 0.7},
     {"set": "RedEarth", "part": "paw_prints", "x": 4.0, "y": 4.98, "scale": 0.7},
     {"set": "RedEarth", "part": "paw_prints", "x": 5.6, "y": 4.98, "scale": 0.7},
@@ -22,21 +25,17 @@
     {"set": "RedEarth", "part": "paw_prints", "x": 8.8, "y": 4.98, "scale": 0.7},
     {"set": "RedEarth", "part": "paw_prints", "x": 10.4, "y": 4.98, "scale": 0.7},
     {"set": "RedEarth", "part": "paw_prints", "x": 12.0, "y": 4.98, "scale": 0.7},
-    {"set": "RedEarth", "part": "acacia", "x": 3.0, "y": 5.0, "tag": "t7"},
-    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 2.5, "y": 3.381, "parent": "t7"},
-    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 3.571, "y": 3.357, "parent": "t7"},
-    {"set": "RedEarth", "part": "acacia_canopy_1", "x": 3.024, "y": 3.214, "parent": "t7"},
-    {"set": "RedEarth", "part": "giraffe", "x": 6.0, "y": 5.0, "scale": 0.8, "tag": "t8"},
-    {"set": "RedEarth", "part": "giraffe_neck", "x": 6.214, "y": 3.848, "scale": 0.8, "parent": "t8"},
-    {"set": "RedEarth", "part": "acacia", "x": 10.4, "y": 5.0, "scale": 0.8, "tag": "t9"},
-    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 10.0, "y": 3.705, "scale": 0.8, "parent": "t9"},
-    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 10.857, "y": 3.686, "scale": 0.8, "parent": "t9"},
-    {"set": "RedEarth", "part": "acacia_canopy_1", "x": 10.419, "y": 3.571, "scale": 0.8, "parent": "t9"},
+    {"set": "RedEarth", "part": "acacia", "x": 3.0, "y": 5.0, "tag": "t8"},
+    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 2.5, "y": 3.381, "parent": "t8"},
+    {"set": "RedEarth", "part": "acacia_canopy_2", "x": 3.571, "y": 3.357, "parent": "t8"},
+    {"set": "RedEarth", "part": "acacia_canopy_1", "x": 3.024, "y": 3.214, "parent": "t8"},
+    {"set": "RedEarth", "part": "giraffe", "x": 6.0, "y": 5.0, "scale": 0.8, "tag": "t9"},
+    {"set": "RedEarth", "part": "giraffe_neck", "x": 6.214, "y": 3.848, "scale": 0.8, "parent": "t9"},
     {"set": "RedEarth", "part": "termite_mound_1", "x": 14.6, "y": 5.0, "scale": 0.7},
     {"set": "RedEarth", "part": "miner_lamp", "x": 5.0, "y": 1.05, "scale": 0.8},
-    {"set": "RedEarth", "part": "miner_lamp", "x": 8.6, "y": 1.05, "scale": 0.9},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 8.0, "y": 1.05, "scale": 0.9},
     {"set": "RedEarth", "part": "drum", "x": 1.2, "y": 5.0, "scale": 0.7},
     {"set": "RedEarth", "part": "dry_grass_2", "x": 7.8, "y": 5.03, "scale": 0.8},
-    {"set": "RedEarth", "part": "butterfly_1", "x": 8.4, "y": 2.8, "scale": 0.8}
+    {"set": "RedEarth", "part": "butterfly_1", "x": 7.4, "y": 2.8, "scale": 0.8}
   ]
 }
