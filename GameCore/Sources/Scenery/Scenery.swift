@@ -95,6 +95,8 @@ public struct Scenery: Sendable {
     /// Shows the great bowl being mended, from the start.
     public mutating func startFinale() { finale = 0 }
     public mutating func endFinale() { finale = nil }
+    /// Shows the bowl as it is `age` seconds into the mending. A scene that breaks it lets the age fall.
+    public mutating func showFinale(at age: Float) { finale = age }
 
     /// 0 for what always stands there, and otherwise a number for each repair, broken and mended.
     private static func group(_ placement: Placement) -> Int {

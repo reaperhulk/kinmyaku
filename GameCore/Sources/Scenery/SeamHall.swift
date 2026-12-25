@@ -120,9 +120,12 @@ struct SeamHall: Sendable {
     }
 }
 
-/// When each part of the ending happens, in seconds. The music's last chord lands as the light has risen.
+/// When each part of the ending happens, in seconds. They land on the music: a chord as the pieces meet, a note for
+/// each seam, and the last chord just after the light has risen.
 public enum Finale {
-    static let whole: Float = 4.7
+    static let whole: Float = 5.9
+    /// The moment the pieces have become one bowl, still with dark cracks.
+    public static let joined = whole
     /// The light has risen, and the message can be read.
     public static let end: Float = 11.9
 
@@ -131,18 +134,21 @@ public enum Finale {
         return part * part * (3 - 2 * part)
     }
 
-    static func piece(_ index: Int, _ age: Float) -> Float { ease(age, 1 + 0.32 * Float(index), 1.6) }
-    static func seamStart(_ index: Int) -> Float { 5 + 0.5 * Float(index) }
-    static func seam(_ index: Int, _ age: Float) -> Float { ease(age, seamStart(index), 0.6) }
-    static func pillarStart(_ index: Int) -> Float { 8.3 + 0.5 * Float(index) }
+    static func piece(_ index: Int, _ age: Float) -> Float { ease(age, 2.6 + 0.28 * Float(index), 1.6) }
+    static func seamStart(_ index: Int) -> Float { 9.1 + 0.4 * Float(index) }
+    static func seam(_ index: Int, _ age: Float) -> Float { ease(age, seamStart(index), 0.35) }
+    static func pillarStart(_ index: Int) -> Float { 6.7 + 0.45 * Float(index) }
     static func pillar(_ index: Int, _ age: Float) -> Bool { age >= pillarStart(index) }
-    static func light(_ age: Float) -> Float { ease(age, 10.6, 1.3) }
+    static func light(_ age: Float) -> Float { ease(age, 10.7, 1.2) }
 
     /// Where the eye is, and how many tiles it takes in from side to side: close to the bowl, then the whole hall.
     public static func camera(_ age: Float) -> (middle: SIMD2<Float>, across: Float) {
-        let back = ease(age, 7, 4)
+        let back = ease(age, 5.9, 3)
         return (SeamHall.bowl - SIMD2(0, 0.6 + 0.3 * back), 7.6 + 5.4 * back)
     }
+
+    /// Nothing in the hall changes after this.
+    public static let watched: Double = 13
 
     /// Where the miner stands to watch, and where Elara sits.
     public static let watcher = SIMD2<Float>(SeamHall.offset.x + 6.3, SeamHall.bottom)

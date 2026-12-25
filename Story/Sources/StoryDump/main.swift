@@ -1,0 +1,66 @@
+// Writes the frames of a scene, for Art/story/film.py.
+// Usage: StoryDump PARTS_FOLDER OUT.bin opening|ending|family WIDTH HEIGHT FRAMES_PER_SECOND FROM TO [STEP]
+// WIDTH and HEIGHT are the play area in points. FROM and TO are seconds. STEP seconds between frames makes stills instead.
+import Foundation
+import GameCore
+import Puppets
+import Scenery
+import Story
+
+let words = CommandLine.arguments
+let numbers = words.dropFirst(4).compactMap(Double.init)
+guard numbers.count >= 5 else { fatalError("see the top of main.swift") }
+let screen = SIMD2(Float(numbers[0]), Float(numbers[1])), rate = numbers[2], (from, to) = (numbers[3], numbers[4])
+let gap = numbers.count > 5 ? numbers[5] : 1 / rate
+
+var sheets: [SceneName: PartSheet] = [:]
+for set in SceneName.allCases { sheets[set] = try PartSheet(contentsOf: URL(filePath: words[1]).appending(path: "\(set.rawValue)/parts.json")) }
+
+let scene: StoryScene = switch words[3] { case "ending": .ending; case "family": .family; default: .opening }
+var game = Game(world: World(seed: 7))
+if scene != .opening {
+    // Only the rules may mend and find, so change the saved game instead.
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    var progress = saved["progress"] as! [String: Any]
+    progress["repairs"] = Repair.allCases.map(\.rawValue)
+    progress["finds"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Layer.allCases.map(Find.elara) + Place.allCases.map(Find.stamp) + [.finn]))
+    saved["progress"] = progress
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+var player = StoryPlayer(scene, game, Scenery(game.world, sheets: sheets), sheets: sheets)
+
+var data = Data()
+@MainActor func put<T>(_ values: [T]) { values.withUnsafeBytes { data.append(contentsOf: $0) } }
+let sets = SceneName.allCases.enumerated().filter { player.sets.contains($0.element) }.map { Int32($0.offset) }
+put([Int32(sets.count)] + sets)
+put((0..<128).map { raw -> SIMD4<Float> in
+    guard let ink = Ink(rawValue: UInt32(raw)) else { return .zero }
+    return SIMD4(Float(ink.hex >> 16 & 255), Float(ink.hex >> 8 & 255), Float(ink.hex & 255), 255) / 255
+})
+FileManager.default.createFile(atPath: words[2], contents: nil)
+let file = try FileHandle(forWritingTo: URL(filePath: words[2]))
+var next = from, frames = 0
+while next <= to + 1e-6 {
+    while player.time < next - 1e-6 {
+        for cue in player.update(min(1 / 60, next - player.time)) { print(String(format: "%6.2f", player.time), cue) }
+        if player.isFinished { break }
+    }
+    let frame = player.frame(screen)
+    put([Int32(frame.map.width), Int32(frame.map.height), Int32(frame.lamps.count), Int32(frame.scenery.instances.count), Int32(frame.scenery.batches.count), Int32(frame.figures.count)])
+    put([frame.view.camera.x, frame.view.camera.y, frame.tile, Float(frame.time), frame.veil])
+    put(frame.map.texels)
+    for lamp in frame.lamps { put([lamp.position.x, lamp.position.y, lamp.radius, lamp.strength, lamp.violet, 0]) }
+    put(frame.scenery.instances)
+    for batch in frame.scenery.batches { put([Int32(SceneName.allCases.firstIndex(of: batch.set)!), Int32(batch.range.lowerBound), Int32(batch.range.count), batch.inFront ? 1 : 0]) }
+    for figure in frame.figures {
+        put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
+        put([figure.opacity])
+        put(figure.mesh.vertices)
+        put(figure.mesh.indices)
+    }
+    try file.write(contentsOf: data)
+    data.removeAll(keepingCapacity: true)
+    frames += 1
+    next += gap
+}
+print(frames, "frames")

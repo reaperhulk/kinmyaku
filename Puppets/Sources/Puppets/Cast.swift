@@ -5,6 +5,7 @@ public struct Cast: Sendable {
     public struct Figure: Sendable {
         public var mesh = Mesh()
         public var opacity: Float = 1
+        public init() {}
     }
 
     /// Farthest first. The miner is always the last.

@@ -159,6 +159,9 @@ public enum SceneName: String, Sendable, CaseIterable {
     /// Growth in new tunnels, icons, and what marks hidden things. Needed everywhere too.
     case extras = "Extras"
     case nursery = "Nursery", theSeam = "TheSeam"
+    case stamps = "Stamps"
+    /// What only the story scenes need.
+    case story = "Story"
 }
 
 extension SceneName {
