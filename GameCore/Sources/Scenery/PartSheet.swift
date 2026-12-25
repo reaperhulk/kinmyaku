@@ -196,6 +196,8 @@ public enum SceneName: String, Sendable, CaseIterable {
     case weather = "Weather", villageSnow = "VillageSnow"
     /// The shrine on its way to being mended with what is brought to it, and the festival once everything is whole.
     case shrine = "Shrine", festival = "Festival"
+    /// The doorways where the lift stops.
+    case landings = "Landings"
     /// What only the story scenes need.
     case story = "Story"
 }

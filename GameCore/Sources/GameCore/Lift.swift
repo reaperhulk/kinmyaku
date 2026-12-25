@@ -9,7 +9,7 @@ public enum LiftStop: Int, Codable, Sendable, CaseIterable, Hashable {
     var row: Int { rawValue * Layer.rows }
 
     /// Row the player's feet rest on.
-    var floor: Int {
+    public var floor: Int {
         switch self {
         case .village: 0
         case .fireAndIce, .roseCity, .redEarth, .edgeOfTheSea: row + 2
@@ -67,7 +67,7 @@ extension Game {
 
 extension World {
     /// Columns the lift stops in.
-    static let landing = 1..<4
+    public static let landing = 1..<4
     /// Columns under the village shrine, which cannot be dug, so the village always has ground to stand on.
     static let shrineGround = 9..<11
     /// Open rows in the Seam, the hall below the last layer.

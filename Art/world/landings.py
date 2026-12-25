@@ -52,7 +52,7 @@ part('landing_bonsai', Art().fill('M-30,4L-34,-14H34L30,4Z', 'glaze').fill(taper
 for i, (k, small) in enumerate((('cedar', 'landing_bonsai'), ('ice', 'landing_kettle'), ('rose', 'landing_basket'), ('red', 'landing_case'), ('sea', 'landing_float'), ('seam', 'landing_bonsai'))):
     S = f'landing_{k}'; place(S, f'landing_{k}', 1.5, 0, scale=.86)
     for g in (-1, 1): place(S, 'door_leaf', 1.5 + g * .172, 0, scale=.86, flip=g > 0); PLACES[S][-1]['lift'] = True
-    place(S, f'landing_lamp_{k}', .42, -1.96, scale=.8); place(S, 'stamp_stand', 2.62, 0, scale=.8); place(S, small, .42, 0, scale=.72)
+    place(S, f'landing_lamp_{k}', *((.8, -1.27) if k == 'seam' else (.42, -1.96)), scale=.8); place(S, 'stamp_stand', 2.62, 0, scale=.8); place(S, small, .42, 0, scale=.72)
     if small == 'landing_kettle': place(S, 'landing_steam', .42 + 45 * .72 / UNIT, -.33, scale=.7)
 # ---- falling rocks: the outline and size of the two in cedar_roots.py, each in the stone of its layer
 def rock(seed, kind):

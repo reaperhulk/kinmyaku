@@ -88,6 +88,30 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
     }
 
+    @Test func theLiftHasADoorAtEveryStop() throws {
+        var game = Game(world: World(seed: 7))
+        let all = try sheets(), scenery = Scenery(game.world, sheets: all), leaf = all[.landings]!.parts["door_leaf"]!
+        for stop in LiftStop.allCases.dropFirst() {
+            let floor = Float(stop.floor), view = View(camera: SIMD2(4, floor - 1), reach: SIMD2(4, 6))
+            func leaves() -> [PartInstance] {
+                let picture = scenery.picture(game, view, time: 5, blend: 1)
+                #expect(Set(picture.batches.map(\.set)).isSubset(of: scenery.sets(near: floor)))
+                return picture.batches.filter { $0.set == .landings }.flatMap { picture.instances[$0.range] }.filter { $0.box.z == leaf.size.x && $0.box.w == leaf.size.y }
+            }
+            game.progress.repairs = []
+            game.player.position = Vec2(2.5, Double(stop.floor))
+            let shut = leaves()
+            #expect(shut.count == 2 && shut.allSatisfy { abs($0.origin.y - floor) < 0.01 && $0.origin.x > 2 && $0.origin.x < 3 })
+            // The Seam always offers the way home.
+            if stop != .seam { #expect(shut.allSatisfy { abs($0.axes.x) > 0.8 }) }
+            game.progress.repairs = [.lift]
+            #expect(leaves().allSatisfy { abs($0.axes.x) < 0.25 })
+            game.player.position.x = 8
+            #expect(leaves().allSatisfy { abs($0.axes.x) > 0.8 })
+        }
+        #expect(!scenery.sets(near: 20).contains(.landings))
+    }
+
     @Test func theShrineGrowsAndTheFestivalComes() throws {
         var game = Game(world: World(seed: 7))
         let all = try sheets(), scenery = Scenery(game.world, sheets: all), view = View(camera: SIMD2(20, -2), reach: SIMD2(24, 8))

@@ -57,6 +57,7 @@ public struct Scenery: Sendable {
     private var breeze = Breeze()
     private let hall: SeamHall?
     private let madeRooms: MadeRooms
+    private let landings: Landings
     private let distances: [Layer?: [Band]]
     /// Finn's room, once it is open.
     private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
@@ -98,6 +99,7 @@ public struct Scenery: Sendable {
         self.buildings = buildings
         dressing = Dressing(world, sheets)
         madeRooms = MadeRooms(world, sheets)
+        landings = Landings(sheets[.landings])
         hall = SeamHall(sheets[.theSeam])
         distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
         openNursery(world)
@@ -180,6 +182,7 @@ public struct Scenery: Sendable {
     public func sets(near row: Float, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
+        if landings.areNeeded(near: row) { sets.insert(.landings) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
@@ -250,6 +253,7 @@ public struct Scenery: Sendable {
             addDistance(nil, view, t, to: &picture)
             hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
         }
+        landings.add(to: &picture, game, view, time: t, breeze: breeze)
         picture.batch(.common) { list in
             addSplits(game.world, view, to: &list)
             addOre(game, view, t, to: &list)
@@ -324,7 +328,7 @@ public struct Scenery: Sendable {
     }
 
     private func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {
-        Dressing.isStanding(decor, in: world) && !isInNursery(decor.placement.x, decor.placement.y)
+        Dressing.isStanding(decor, in: world) && !isInNursery(decor.placement.x, decor.placement.y) && !landings.covers(decor.placement.x, decor.placement.y)
     }
 
     private func tiles(_ view: View) -> (columns: ClosedRange<Int>, rows: ClosedRange<Int>) {

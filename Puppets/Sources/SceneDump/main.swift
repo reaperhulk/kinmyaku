@@ -49,6 +49,10 @@ if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFi
     var progress = saved["progress"] as! [String: Any]
     progress["repairs"] = Repair.allCases.prefix(count).map(\.rawValue)
     saved["progress"] = progress
+    // Doors open for her, so the rules have to know where she is.
+    var player = saved["player"] as! [String: Any]
+    player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(feet.x), Double(feet.y))))
+    saved["player"] = player
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
 }
 if words.last == "nursery" {
