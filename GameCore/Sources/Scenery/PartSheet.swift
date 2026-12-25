@@ -1,0 +1,136 @@
+import Foundation
+import GameCore
+
+/// How a part moves. The words are explained in Art/world/parts.py.
+public enum Motion: Sendable, Decodable {
+    /// Turns about the pivot.
+    case sway(degrees: Float, period: Float)
+    /// Pushes the far end sideways, more with distance.
+    case bend(amount: Float, period: Float, power: Float, ripple: Float, alongX: Bool)
+    case bob(x: Float, y: Float, periodX: Float, periodY: Float)
+    case drift(speed: Float, wrap: Float)
+    case squash(period: Float, x: SIMD2<Float>, y: SIMD2<Float>)
+    case spin(speed: Float)
+    case flow(Flow)
+
+    /// Bands of water, lava or sand that run along a part.
+    public struct Flow: Sendable, Decodable {
+        public let bands, speed: Float
+        public let wobble, waves, run, rough: Float?
+        /// Colours of the gaps, the bands and every third band.
+        public let colors: [String]?
+    }
+
+    private enum Keys: String, CodingKey {
+        case type, degrees, period, amount, power, ripple, axis, x, y, period_x, speed, wrap
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: Keys.self)
+        func number(_ key: Keys) throws -> Float { try box.decode(Float.self, forKey: key) }
+        func pair(_ key: Keys) throws -> SIMD2<Float> {
+            let list = try box.decode([Float].self, forKey: key)
+            return SIMD2(list[0], list[1])
+        }
+        switch try box.decode(String.self, forKey: .type) {
+        case "sway": self = .sway(degrees: try number(.degrees), period: try number(.period))
+        case "bend":
+            self = .bend(amount: try number(.amount), period: try number(.period), power: try number(.power),
+                         ripple: try number(.ripple), alongX: try box.decode(String.self, forKey: .axis) == "x")
+        case "bob":
+            self = .bob(x: try number(.x), y: try number(.y), periodX: try number(.period_x), periodY: try number(.period))
+        case "drift": self = .drift(speed: try number(.speed), wrap: try number(.wrap))
+        case "squash": self = .squash(period: try number(.period), x: try pair(.x), y: try pair(.y))
+        case "spin": self = .spin(speed: try number(.speed))
+        case "flow": self = .flow(try Flow(from: decoder))
+        case let other:
+            throw DecodingError.dataCorruptedError(forKey: .type, in: box, debugDescription: "unknown motion \(other)")
+        }
+    }
+}
+
+public struct Part: Sendable, Decodable {
+    public let page: Int
+    /// Place on the page: x, y, width, height in pixels.
+    public let rect: [Float]
+    /// The same in the flow picture, for parts with running water.
+    public let flow: [Float]?
+    /// In tiles.
+    public let size: SIMD2<Float>
+    /// From 0 to 1 across the part.
+    public let pivot: SIMD2<Float>
+    public let motion: [Motion]
+    public let gust: Bool
+    public let repeats: Bool?
+
+    public var running: Motion.Flow? {
+        for case .flow(let flow) in motion { return flow }
+        return nil
+    }
+}
+
+/// One copy of a part standing in a scene.
+public struct Placement: Sendable, Decodable {
+    public var part: String
+    public var x, y: Float
+    /// 1 stands in the world. Less is farther away and slides more slowly.
+    public var depth: Float = 1
+    public var phase: Float = 0
+    public var scale: Float = 1
+    public var flip = false
+    public var parent: String?
+    public var tag: String?
+    public var `repeat` = false
+
+    public init(_ part: String, x: Float, y: Float, phase: Float = 0, scale: Float = 1, flip: Bool = false) {
+        (self.part, self.x, self.y, self.phase, self.scale, self.flip) = (part, x, y, phase, scale, flip)
+    }
+
+    private enum Keys: String, CodingKey { case part, x, y, depth, phase, scale, flip, parent, tag, `repeat` }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: Keys.self)
+        part = try box.decode(String.self, forKey: .part)
+        x = try box.decode(Float.self, forKey: .x)
+        y = try box.decode(Float.self, forKey: .y)
+        depth = try box.decodeIfPresent(Float.self, forKey: .depth) ?? 1
+        phase = try box.decodeIfPresent(Float.self, forKey: .phase) ?? 0
+        scale = try box.decodeIfPresent(Float.self, forKey: .scale) ?? 1
+        flip = try box.decodeIfPresent(Bool.self, forKey: .flip) ?? false
+        parent = try box.decodeIfPresent(String.self, forKey: .parent)
+        tag = try box.decodeIfPresent(String.self, forKey: .tag)
+        `repeat` = try box.decodeIfPresent(Bool.self, forKey: .repeat) ?? false
+    }
+}
+
+/// The parts.json of one packed scene in Assets/World/Parts.
+public struct PartSheet: Sendable, Decodable {
+    public let side: Float
+    public let pages: Int
+    public let flowSize: [Float]
+    /// Tile at the middle of the screen when every depth lines up.
+    public let home: Float
+    public let parts: [String: Part]
+    public let scenes: [String: [Placement]]
+
+    public init(contentsOf url: URL) throws {
+        self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+    }
+}
+
+/// The sets of packed parts. Common ones are needed everywhere.
+public enum SceneName: String, Sendable, CaseIterable {
+    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity"
+}
+
+extension SceneName {
+    /// The set that dresses the caves of a layer. Red Earth and Edge of the Sea are still bare.
+    public init?(_ layer: Layer) {
+        switch layer {
+        case .cedarRoots: self = .cedarRoots
+        case .fireAndIce: self = .fireAndIce
+        case .roseCity: self = .roseCity
+        case .redEarth, .edgeOfTheSea: return nil
+        }
+    }
+}

@@ -138,7 +138,7 @@ private let down = Input(move: Vec2(0, 1))
     @Test func faintingKeepsGoldAndHalfTheOre() {
         var progress = Progress()
         progress.pack = [.copper: 5, .gold: 3, .silver: 1]
-        progress.dropOre()
+        _ = progress.dropOre()
         #expect(progress.pack == [.copper: 2, .gold: 3])
     }
 

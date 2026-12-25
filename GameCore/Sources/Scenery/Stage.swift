@@ -1,0 +1,94 @@
+import Foundation
+
+/// The part of the world that is on screen, in tiles.
+public struct View: Sendable {
+    public var camera: SIMD2<Float>
+    /// From the middle to the edges.
+    public var reach: SIMD2<Float>
+    public init(camera: SIMD2<Float>, reach: SIMD2<Float>) { (self.camera, self.reach) = (camera, reach) }
+
+    func shows(_ spot: SIMD2<Float>, within radius: Float) -> Bool {
+        abs(spot.x - camera.x) < reach.x + radius && abs(spot.y - camera.y) < reach.y + radius
+    }
+}
+
+/// A list of placed parts that can be drawn at any moment. Nothing is remembered between frames.
+public struct Stage: Sendable {
+    private struct Item {
+        var placement: Placement
+        let part: Part
+        let parent: Int?
+        let radius: Float
+    }
+
+    public let sheet: PartSheet
+    private var items: [Item] = []
+    /// World place of the scene's own zero.
+    private let offset: SIMD2<Float>
+
+    public init(_ sheet: PartSheet, _ placements: [Placement], offset: SIMD2<Float> = .zero) {
+        self.sheet = sheet
+        self.offset = offset
+        var tags: [String: Int] = [:]
+        for var placement in placements {
+            guard let part = sheet.parts[placement.part] else { continue }
+            if placement.depth == 1 { placement.x += offset.x; placement.y += offset.y }
+            if let tag = placement.tag { tags[tag] = items.count }
+            let size = (part.size * part.size).sum().squareRoot()
+            items.append(Item(placement: placement, part: part, parent: placement.parent.flatMap { tags[$0] },
+                              radius: size * placement.scale * 1.15 + 0.35))
+        }
+    }
+
+    public func add(to list: inout [PartInstance], _ view: View, time: Float, breeze: Breeze?) {
+        for item in items { add(item, to: &list, view, time, breeze) }
+    }
+
+    private func add(_ item: Item, to list: inout [PartInstance], _ view: View, _ time: Float, _ breeze: Breeze?) {
+        let (placement, part) = (item.placement, item.part)
+        // Things behind the village slide against it: at depth 0 they follow the camera all the way.
+        let far = placement.depth < 1
+        let middle = view.camera.x - offset.x
+        let slide = far ? offset.x + (middle - sheet.home) * (1 - placement.depth) : 0
+        let lift = far ? offset.y : 0
+
+        if !far, item.parent == nil, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
+           !view.shows(SIMD2(placement.x, placement.y), within: item.radius) { return }
+
+        let wind = placement.wind(part, time, breeze)
+        var pose = placement.pose(part, time, wind: wind)
+        if let index = item.parent {
+            let (base, basePart) = (items[index].placement, items[index].part)
+            let baseWind = base.wind(basePart, time, breeze)
+            let whole = base.pose(basePart, time, wind: baseWind)
+            var carrier = PartInstance(basePart, sheet, whole)
+            carrier.setBend(base, basePart, time, wind: baseWind)
+            // Placed in the world, so first find it on the parent as it stands at rest.
+            let flip: Float = base.flip ? -1 : 1
+            pose = pose.then(Pose(across: SIMD2(flip / base.scale, 0), down: SIMD2(0, 1 / base.scale),
+                                  origin: SIMD2(-base.x * flip, -base.y) / base.scale))
+            // A parent that bends carries the child along without bending it too.
+            let spot = carrier.place(pose.origin)
+            pose = pose.then(whole)
+            pose.origin = spot
+        }
+        pose.origin += SIMD2(slide, lift)
+
+        var instance = PartInstance(part, sheet, pose)
+        instance.setBend(placement, part, time, wind: wind)
+        if far, placement.y <= 0 { instance.flags |= PartInstance.sky }
+        guard placement.repeat else {
+            if view.shows(pose.origin, within: item.radius) { list.append(instance) }
+            return
+        }
+        let width = part.size.x * placement.scale
+        let left = view.camera.x - view.reach.x
+        let first = ((left - pose.origin.x) / width).rounded(.down)
+        var x = pose.origin.x + first * width
+        while x < view.camera.x + view.reach.x {
+            instance.origin.x = x
+            list.append(instance)
+            x += width
+        }
+    }
+}
