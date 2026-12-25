@@ -1,0 +1,287 @@
+import Foundation
+import GameCore
+
+/// The main character. Call `update` once for each drawn frame, then `draw`.
+///
+/// Every pose is worked out for the exact moment it is drawn, so motion is smooth at any refresh rate.
+/// Moves are blended by weight, so no change between them ever jumps.
+public struct Miner: Sendable {
+    // MARK: For the renderer
+
+    /// Centre of the lantern, in tiles. Put the light here so that it swings with the lantern.
+    public var lamp: SIMD2<Double> { lampPoint / Puppet.unitsPerTile }
+    /// Strength of the lantern's light. It gutters when little is left, then goes out.
+    public private(set) var lampBrightness = 1.0
+    /// Tip of the pickaxe, in tiles. On the frame of a hit event this is where chips should fly from.
+    public var pickTip: SIMD2<Double> { place(joints.pickTip) / Puppet.unitsPerTile }
+    /// Drops and returns while the miner cannot be hurt again. Multiply the character's opacity by it.
+    public private(set) var fade = 1.0
+    /// Where a foot came down since the last update, in tiles, for dust and footstep sounds.
+    public private(set) var footfalls: [SIMD2<Double>] = []
+    /// Elara rides home in the miner's basket. Turns itself off at the surface.
+    public var carriesElara = false
+    /// Where Elara jumps to, in tiles.
+    public var basketRim: SIMD2<Double> { placeBody(Self.riderSeat) / Puppet.unitsPerTile }
+
+    // MARK: State
+
+    /// How much of each move is in the pose, from 0 to 1.
+    struct Weights {
+        var run = 0.0, air = 0.0, wall = 0.0, skid = 0.0, steam = 0.0
+        var dig = 0.0, side = 0.0, down = 0.0, up = 0.0
+    }
+    enum Direction { case side, down, up }
+    /// A short move that plays over the others.
+    enum Act { case hurt, wake, shrug, cheer, showStamp, kneel, hug }
+
+    var time = 0.0
+    var origin = Point.zero
+    var speed = Point.zero
+    var weights = Weights()
+    var facing = 1.0
+    /// 1 facing right, -1 facing left, and between while turning round.
+    var turn = 1.0
+    var stride = 0.0
+    var sinceHit = 9.0
+    var hits = 0
+    var bounced = false
+    var pickOut = 0.0
+    var idleTime = 0.0
+    var act: (kind: Act, time: Double)?
+    var look = 0.0
+    var blinkIn = 2.0
+    var lampLit = 1.0
+    private var airTime = 0.0
+    private var pickHold = 0.0
+    private var steadySpeed = Point.zero
+    private var last: Point?
+    private var friendSide = 0.0
+
+    var crouch = Spring(hertz: 4.2, damping: 0.42)
+    var stretch = Spring(hertz: 5, damping: 0.4)
+    var kick = Spring(hertz: 9, damping: 0.45)
+    var tilt = Spring(hertz: 3.4, damping: 0.5)
+    var nod = Spring(hertz: 3.2, damping: 0.4)
+    var lantern = Spring(hertz: 1.55, damping: 0.16)
+    var hem = Spring(hertz: 2.6, damping: 0.28)
+    var basket = Spring(hertz: 4, damping: 0.3)
+
+    var hair: [Chain]
+    var bandEnds: [Chain]
+    var sashEnds: [Chain]
+    var joints = Joints()
+    var smear: [(point: Point, age: Double)] = []
+    var rider = Elara(riding: true)
+    var lampPoint = Point.zero
+    /// The ore on show in the basket.
+    var load: [Ore] = []
+    static let sashRoots = [Point(-22, -250), Point(-19, -250)]
+
+    public init() {
+        hair = MinerArt.locks.enumerated().map { i, lock in
+            Chain(length: lock.length, links: 8, from: lock.from, to: lock.to, stiffness: (0.34, 0.010), wind: 1, seed: Double(i) * 0.7)
+        }
+        bandEnds = [(45.0, 170.0, 120.0), (38, 200, 130)].enumerated().map { i, band in
+            Chain(length: band.0, links: 5, from: band.1, to: band.2, stiffness: (0.10, 0.01), wind: 1.7, seed: Double(i) * 2.1)
+        }
+        sashEnds = [(48.0, 100.0, 92.0), (40, 84, 88)].enumerated().map { i, band in
+            Chain(length: band.0, links: 4, from: band.1, to: band.2, stiffness: (0.10, 0.02), wind: 0.7, seed: Double(4 + i))
+        }
+    }
+
+    // MARK: Update
+
+    /// Plays a short cheer, for buying a tool or mending part of the village.
+    public mutating func cheer() { act = (.cheer, 0) }
+
+    /// - Parameters:
+    ///   - dt: seconds since the last drawn frame.
+    ///   - position: where to draw the feet, interpolated between the last two game steps.
+    ///   - pack: `game.progress.pack`, and its capacity, to fill the basket.
+    ///   - digging: `game.digTarget(input)`.
+    ///   - friend: where Elara or Finn is, so that she turns to them when she kneels.
+    ///   - events: everything that happened since the last drawn frame.
+    public mutating func update(
+        _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, friend: Vec2? = nil, events: [Event]
+    ) {
+        footfalls.removeAll(keepingCapacity: true)
+        for event in events { react(to: event) }
+        if player.position.y <= 0.01 { carriesElara = false }
+        fillBasket(pack, capacity)
+
+        let start = last ?? Point(position.x, position.y), end = Point(position.x, position.y)
+        last = end
+        friendSide = friend.map { $0.x < position.x ? -1 : 1 } ?? 0
+        let direction: Direction? = digging.map { _ in
+            abs(input.move.x) >= abs(input.move.y) ? .side : input.move.y > 0 ? .down : .up
+        }
+        // Small inner steps of nearly equal length keep the hair the same at every refresh rate.
+        let count = max(1, Int((min(dt, 0.1) * 240).rounded()))
+        for i in 1...count {
+            origin = lerp(start, end, Double(i) / Double(count)) * Puppet.unitsPerTile
+            step(min(dt, 0.1) / Double(count), player, input, direction)
+        }
+
+        let low = player.lampLeft < 12 ? 0.80 + 0.12 * sin(time * 9.1) + 0.08 * sin(time * 23.7) : 1 + 0.012 * sin(time * 8.3)
+        lampBrightness = lampLit * low
+        fade = player.invulnerable > 0 ? 0.72 + 0.28 * cos(player.invulnerable * 2 * .pi * 5) : 1
+    }
+
+    private mutating func react(to event: Event) {
+        switch event {
+        case .hit, .broke:
+            strike(bounced: false)
+        case .tooHard:
+            strike(bounced: true)
+        case .jumped:
+            stretch.velocity += 2.6
+            crouch.value = 26
+        case .landed(let speed):
+            crouch.velocity += 90 + 75 * min(speed, 16)
+            stretch.velocity -= 0.10 * speed
+            nod.velocity += 0.25 * speed
+            lantern.velocity += 0.10 * speed
+            basket.velocity += 30 * speed
+        case .collected:
+            basket.velocity += 220
+        case .packFull:
+            act = (.shrug, 0)
+        case .found(.stamp):
+            act = (.showStamp, 0)
+        case .found(.elara):
+            act = (.kneel, 0)
+        case .found(.finn):
+            act = (.hug, 0)
+        case .hurt:
+            act = (.hurt, 0)
+            tilt.velocity -= 6
+        case .fainted:
+            act = (.wake, 0)
+        case .steamLift:
+            stretch.velocity += 3
+        case .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut:
+            break
+        }
+    }
+
+    /// Shows more lumps as the pack fills, with the best ore on top.
+    private mutating func fillBasket(_ pack: [Ore: Int], _ capacity: Int) {
+        let total = pack.values.reduce(0, +)
+        let shown = min((total * MinerArt.load.count + capacity - 1) / max(capacity, 1), MinerArt.load.count)
+        let kinds = Ore.allCases.filter { pack[$0, default: 0] > 0 }
+        load = (0..<shown).map { kinds[min($0 * kinds.count / shown, kinds.count - 1)] }
+    }
+
+    private mutating func strike(bounced: Bool) {
+        // Breaking a tile arrives as one event, so a hit never counts twice.
+        sinceHit = 0
+        smear.removeAll(keepingCapacity: true)
+        hits += 1
+        self.bounced = bounced
+        kick.velocity -= bounced ? 16 : 9
+        lantern.velocity += hits % 2 == 0 ? -1 : 1.6
+    }
+
+    private mutating func step(_ dt: Double, _ player: Player, _ input: Input, _ direction: Direction?) {
+        time += dt
+        sinceHit += dt
+        speed = Point(player.velocity.x, player.velocity.y)
+        let kneels = act.map { $0.kind == .kneel || $0.kind == .hug } ?? false
+        facing = kneels && friendSide != 0 ? friendSide : player.facing
+        turn += clamp(facing - turn, -dt / 0.055, dt / 0.055)
+        airTime = player.grounded ? 0 : airTime + dt
+        lampLit += ((player.lampLeft > 0 ? 1 : 0) - lampLit) * share(5, dt)
+
+        let pace = abs(speed.x), forward = speed.x * facing
+        let moving = pace > 0.25 && player.grounded
+        // Falling into the tile she just dug, she stays ready for the next one.
+        let digs = direction != nil || sinceHit < (player.grounded ? 0.16 : 0.45)
+        func blend(_ value: inout Double, _ on: Bool, _ rate: Double) { value += ((on ? 1 : 0) - value) * share(rate, dt) }
+        blend(&weights.run, moving, 16)
+        blend(&weights.air, airTime > 0.03, player.grounded ? 26 : 20)
+        blend(&weights.wall, player.wall != 0 && Double(player.wall) * facing > 0 && !player.grounded, 16)
+        blend(&weights.skid, moving && forward < -0.8, 22)
+        blend(&weights.steam, !player.grounded && speed.y < -12.2 || weights.steam > 0.3 && speed.y < 1, 12)
+        blend(&weights.dig, digs, digs ? 34 : 11)
+        if let direction {
+            blend(&weights.side, direction == .side, 26)
+            blend(&weights.down, direction == .down, 26)
+            blend(&weights.up, direction == .up, 26)
+        }
+        pickHold = digs ? 0.7 : max(0, pickHold - dt)
+        pickOut += clamp((pickHold > 0 ? 1 : 0) - pickOut, -dt / 0.2, dt / 0.05)
+
+        if pace > 0.1 {
+            let before = stride
+            stride += Self.cadence(max(pace, 0.6)) * dt * (forward < -0.1 ? -1 : 1)
+            if moving, (before * 2).rounded(.down) != (stride * 2).rounded(.down) {
+                let ahead = Point(facing * Self.reachAhead(pace), 0)
+                footfalls.append((origin + ahead) / Puppet.unitsPerTile)
+            }
+        }
+        let still = pace < 0.1 && player.grounded && !digs && act == nil
+        idleTime = still ? idleTime + dt : 0
+        let goal = still ? clamp(input.move.y, -1, 1) : 0
+        look += (goal - look) * share(9, dt)
+
+        if let current = act {
+            // Finding something is worth a pause, but the player can always walk out of it.
+            let left = [.cheer, .showStamp, .kneel, .hug, .wake].contains(current.kind) && current.time > 0.25 && (moving || digs || !player.grounded)
+            let rate = left ? 5.0 : 1
+            act = (current.kind, current.time + dt * rate)
+            if act!.time > current.kind.duration { act = nil }
+        }
+        blinkIn -= dt
+        if blinkIn < -0.14 { blinkIn = 1.4 + 3.1 * (sin(time * 91.7) + 1) / 2 }
+
+        // Smoothing first makes the push from speeding up the same at every refresh rate.
+        let push = (speed - steadySpeed) * 60
+        steadySpeed += (speed - steadySpeed) * share(60, dt)
+        crouch.step(dt)
+        stretch.step(dt)
+        kick.step(dt)
+        basket.step(dt)
+        tilt.step(toward: clamp(push.x * facing / 60, -1, 1) * 0.20, dt)
+        nod.step(toward: clamp(-speed.y * 0.012, -0.18, 0.18) * weights.air, dt)
+        lantern.step(toward: clamp(-speed.x * turn * 0.075 - push.x * facing * 0.004, -0.75, 0.75) + 0.035 * sin(time * 1.7), dt)
+        hem.step(toward: clamp(forward * 0.05, -0.5, 0.5) + clamp(speed.y * 0.02, -0.25, 0.35) - 0.6 * weights.steam, dt)
+
+        solve(pose())
+        follow(dt)
+    }
+
+    /// Moves everything that trails behind the body.
+    private mutating func follow(_ dt: Double) {
+        let lift = speed.y > 0 ? 620.0 : 170
+        let air = Point(-speed.x * 640, lerp(-speed.y * lift, -14000, weights.steam))
+        for i in hair.indices {
+            hair[i].step(root: placeHead(MinerArt.locks[i].root), tilt: joints.headAngle, facing: turn, air: air, time: time, dt)
+        }
+        for i in bandEnds.indices {
+            bandEnds[i].step(root: placeHead(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, time: time * 1.7, dt)
+        }
+        for i in sashEnds.indices {
+            sashEnds[i].step(root: placeBody(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, time: time, dt)
+        }
+        let swinging = weights.dig > 0.5 && pickOut > 0.9 && (0.13...0.205).contains(sinceHit)
+        for i in smear.indices { smear[i].age += dt }
+        smear.removeAll { $0.age > 0.05 }
+        if swinging { smear.append((place(joints.pickTip), 0)) }
+        lampPoint = place(joints.lamp)
+        if carriesElara { rider.ride(dt) }
+    }
+}
+
+extension Miner.Act {
+    var duration: Double {
+        switch self {
+        case .hurt: 0.55
+        case .shrug: 0.7
+        case .cheer: 1.1
+        case .showStamp: 1.5
+        case .kneel: 2.1
+        case .hug: 2.9
+        case .wake: 2.4
+        }
+    }
+}
