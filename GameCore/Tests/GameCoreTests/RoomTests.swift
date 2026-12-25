@@ -162,12 +162,16 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
     }
 
     /// The prize cannot be had without the ability it asks for, even with the best boots that anyone could own by then.
+    /// Spring boots and a run of well-timed wall jumps can stand in for the grapple line, as a reward for great skill.
     @Test(.enabled(if: isSearching), arguments: searched.filter { !$0.needs.isEmpty }) func asksForItsTool(room: Room) {
         let stage = RoomStage(room), exits = Set(stage.porches.joined())
+        var abilities = earlier(than: room.home).subtracting(room.needs)
+        if room.needs.contains(.grapple) { abilities.remove(.springBoots) }
         for goal in stage.room.cells(["*"]) { for door in [stage.porches.indices.last!] {
-            var player = RoomPlayer(stage.setting(goal).visitor(at: door, earlier(than: room.home).subtracting(room.needs), pickaxe: room.pickaxeLevel, boots: room.layer))
+            var player = RoomPlayer(stage.setting(goal).visitor(at: door, abilities, pickaxe: room.pickaxeLevel, boots: room.layer))
             let isFound = player.reach(.prize, exits: exits, digs: 6)
             #expect(!isFound, "reached from door \(door) in \(player.moves.count) moves")
+            if player.isCutShort { print("\(room.name): stopped before every way was tried") }
         } }
     }
 
@@ -186,11 +190,18 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
                 var search = RoomSearch(goal: .everything, exits: porch, limit: 120_000)
                 let start = stage.visitor(at: door, abilities, pickaxe: room.pickaxeLevel)
                 _ = search.run(from: start)
+                if !search.isExhausted { print("\(room.name), digging \(number), \(abilities.count) abilities: stopped before every way was tried") }
                 // States are rounded off, so anything that looks shut in is played on from exactly there.
                 var places: Set<Cell> = []
                 for stray in search.strays() where places.insert(RoomSearch.cell(search.game(stray))).inserted {
-                    var player = RoomPlayer(search.game(stray))
-                    let isOut = player.reach(.out, exits: porch, digs: 25)
+                    // Rounding can also end the second search early, right where it starts, so it gets a few beginnings:
+                    // at once, or after standing still for a while.
+                    let isOut = [0, 2, 5, 10].contains { wait in
+                        var game = search.game(stray)
+                        for _ in 0..<(wait * Move.ticks) { _ = game.advance(Input()) }
+                        var player = RoomPlayer(game)
+                        return player.reach(.out, exits: porch, limit: 500_000, digs: 25, hasAir: true)
+                    }
                     #expect(isOut, "shut in at \(RoomSearch.cell(search.game(stray))), digging \(number), \(abilities.count) abilities")
                     if places.count > 12 { break }
                 }

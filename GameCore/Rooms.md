@@ -33,7 +33,10 @@ Each room is a file in `Sources/GameCore/Rooms/`. `Art/rooms/rooms.py` writes th
 - On every `swift test`: recordings in `Tests/GameCoreTests/Proofs` go in at a door, reach the prize and leave, with level 0 boots and
   only the abilities asked for. Puzzles have a shell of bedrock, so nobody digs round them, and water stays in its basin.
 - In the long search: the recordings are made, the prize is out of reach without the ability it asks for, and from every place that anyone
-  can get to there is a way out or something left to dig, with 0, 25, 50, 75 and 100% of the loose ground dug away.
+  can get to there is a way out or something left to dig, with 0, 25, 50, 75 and 100% of the loose ground dug away. Large
+  rooms have more states than the search looks at, and then it says that it stopped early. Running out of air ends in the village, so
+  it never counts as a trap.
+- A room that asks for the grapple line may also be solved with spring boots and a run of well-timed wall jumps.
 
 After changing a room, run the long search for it and commit the new recording:
 

@@ -67,7 +67,7 @@ tt..........ttt
 ????t~~~~~tttt?
 ????tttttttttt?
 ''', '''
-stilt_house_1 3.6 7.6 .95; stilt_house_2 6.2 7.6 .95; stilt_house_3 8.8 7.2 .9; guanacos 12.6 5 .75 flip; copihue_vine 4 1 .8
+stilt_house_1 3.6 6.75 1.05; stilt_house_2 6.2 6.75 1.05; stilt_house_3 8.8 6.75 1.05; guanacos 12.6 5 .75 flip; copihue_vine 4 1 .8
 copihue_vine 9.6 1.1 .7; ship_lantern 6.4 1 .9; ship_lantern 11.4 8 .5; crabs 7 10 .7; kelp_1 5.6 10 .8; fish_1 6.6 8.8 .7
 shells 12.3 9 .5
 ''', stamp='chile')
@@ -77,23 +77,22 @@ room('sunken_villa', 4, 'landmark', '''
 ################
 d..............d
 d..............d
-##~~~###########
-#~~~~~~~~~~~~~~#
-#~~~~~~~~~~~~~~#
-############~~~#
-#~~~~~~~~~~~~~~#
-#~~~~~~~~~~~~~~#
-#~~~############
-#~~~~~~~~~~~~~~#
-#~~~~~~~~~~~~~*#
-#~~~~~~~~~~~~55#
+##~~############
+#~~~#~~~#~~~#~~#
+#~#~~~#~~~#~~~~#
+#############~~#
+#~~#~~~#~~~#~~~#
+#~~~~#~~~#~~~~~#
+#~~#############
+#~~#~~~#~~~#~~~#
+#~~~~#~~~#~~~~*#
+#~~~~#~~~#~~~###
 ################
 ''', '''
 amphora 7 3 .8; amphora 7.6 3 .6; lemon_branch 9 1 .9; ship_lantern 5 1 .6; ship_lantern 12 1 .8
-sea_column 6 6 .9; sea_column 10 6 .9; ship_lantern 8 4.02 .7; fish_1 5 5 .7; cat_mosaic 7.4 9 .8; sea_column 5 9 .9
-sea_column 10 9 .9; ship_lantern 12.4 7.02 .7; turtle 11.4 8.2 .7
-sea_column 5.4 13; sea_column_broken 8 13; amphora 10 13 .9; ship_lantern 6.8 10.02 .7; ship_lantern 12 10.02 .7; coral_1 3 13 .8
-anemone 11.6 13 .7; seahorse 9.2 11.4 .7
+sea_column_broken 4.5 6 .6; ship_lantern 6.5 4.02 .6; fish_1 9 5.4 .7; ship_lantern 13.8 4.02 .6
+cat_mosaic 7.5 9 .6; ship_lantern 5.5 7.02 .6; turtle 13.4 8.2 .7; ship_lantern 9.5 7.02 .6
+coral_1 2.5 13 .8; amphora 7.5 13 .8; ship_lantern 9.5 10.02 .6; anemone 11.6 13 .7; seahorse 13 11.6 .7
 ''', needs=['divingBell'], stamp='italy')
 
 # It was lowered down from somewhere, and nobody pulled it up again.
@@ -134,7 +133,7 @@ room('kelp_passage', 4, 'challenge', '''
 #############
 d...###...###
 d...###~~~###
-#~~####~~~#~#
+#~~####~~~###
 #~~~~~~~~~~~#
 #~~~~~~~~~~~#
 #########~~~#
