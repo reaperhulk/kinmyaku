@@ -1,0 +1,81 @@
+import CoreGraphics
+
+/// Where things go on screen, in the game view's own points.
+struct ScreenLayout: Equatable, Sendable {
+    enum Arrangement: Equatable, Sendable {
+        /// One surface: the world fills it and the controls float on top.
+        case full
+        /// Half open, horizontal fold: play above, controls below.
+        case stacked
+        /// Half open, vertical fold: play on the left, map and pack on the right.
+        case sideBySide
+    }
+
+    /// Space kept clear of the edges, from the safe area.
+    struct Insets: Equatable, Sendable {
+        var top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0
+    }
+
+    /// Fixed on every screen. A bigger screen shows more world, not bigger tiles.
+    static let tileSize: CGFloat = 46
+    static let jumpRadius: CGFloat = 44
+
+    let size: CGSize
+    let arrangement: Arrangement
+    let playArea: CGRect
+    let controlArea: CGRect
+    /// 0 is shut, 1 is flat. Always 1 on a phone without a hinge.
+    /// For effects only: the areas come from the fold's reserved region.
+    var hingeOpenness: Double
+
+    /// `fold` is the active division region, or nil when there is nothing to split around.
+    init(size: CGSize, insets: Insets = Insets(), fold: CGRect? = nil, hingeOpenness: Double = 1) {
+        self.size = size
+        self.hingeOpenness = min(max(hingeOpenness, 0), 1)
+        let bounds = CGRect(origin: .zero, size: size)
+
+        if let fold, fold.width > fold.height, fold.minY > 0, fold.maxY < size.height {
+            arrangement = .stacked
+            playArea = CGRect(x: 0, y: 0, width: size.width, height: fold.minY)
+            controlArea = CGRect(x: insets.left, y: fold.maxY,
+                                 width: max(0, size.width - insets.left - insets.right),
+                                 height: max(0, size.height - fold.maxY - insets.bottom))
+        } else if let fold, fold.height > fold.width, fold.minX > 0, fold.maxX < size.width {
+            arrangement = .sideBySide
+            playArea = CGRect(x: 0, y: 0, width: fold.minX, height: size.height)
+            controlArea = CGRect(x: fold.maxX, y: insets.top,
+                                 width: max(0, size.width - fold.maxX - insets.right),
+                                 height: max(0, size.height - insets.top - insets.bottom))
+        } else {
+            arrangement = .full
+            playArea = bounds
+            controlArea = CGRect(x: insets.left, y: insets.top,
+                                 width: max(0, size.width - insets.left - insets.right),
+                                 height: max(0, size.height - insets.top - insets.bottom))
+        }
+    }
+
+    /// A touch that starts here raises the floating stick under the thumb.
+    var stickZone: CGRect {
+        switch arrangement {
+        case .full: CGRect(x: 0, y: 0, width: size.width / 2, height: size.height)
+        case .stacked: CGRect(x: 0, y: controlArea.minY, width: size.width / 2,
+                              height: size.height - controlArea.minY)
+        case .sideBySide: playArea
+        }
+    }
+
+    var jumpCenter: CGPoint {
+        let margin = Self.jumpRadius + 24
+        return CGPoint(x: controlArea.maxX - margin, y: controlArea.maxY - margin)
+    }
+
+    func jumpContains(_ point: CGPoint) -> Bool {
+        hypot(point.x - jumpCenter.x, point.y - jumpCenter.y) <= Self.jumpRadius + 20
+    }
+
+    /// True when things moved, as opposed to the hinge only changing angle.
+    func hasSameAreas(as other: ScreenLayout) -> Bool {
+        size == other.size && playArea == other.playArea && controlArea == other.controlArea
+    }
+}

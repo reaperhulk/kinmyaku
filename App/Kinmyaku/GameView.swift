@@ -1,0 +1,184 @@
+import OSLog
+import UIKit
+
+/// Owns the Metal layer, touches, layout and the frame loop.
+final class GameView: UIView {
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+    private var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
+
+    private(set) var screenLayout = ScreenLayout(size: .zero)
+    private(set) var controls = TouchControls()
+    private var loop = FixedStepLoop()
+    private var world = PlaceholderWorld()
+    private lazy var renderer = Renderer(layer: metalLayer)
+    private var displayLink: CADisplayLink?
+    private var hingeOpenness = 1.0
+    private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "layout")
+
+    #if DEBUG
+    private let readout = UILabel()
+    private var stepCount = 0
+    private var frameCount = 0
+    private var readoutTime: TimeInterval = 0
+    #endif
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isMultipleTouchEnabled = true
+        // Mid-resize, show the old frame at its true size instead of stretching the tiles.
+        metalLayer.contentsGravity = .center
+        metalLayer.isOpaque = true
+
+        if #available(iOS 27.1, *) {
+            addInteraction(UIHingeInteraction { [weak self] _, update in
+                self?.hingeChanged(angle: update.hinge?.angle)
+            })
+        }
+
+        #if DEBUG
+        readout.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
+        readout.textColor = .white
+        readout.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        readout.numberOfLines = 0
+        addSubview(readout)
+        #endif
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("Not used") }
+
+    // MARK: Layout
+
+    /// The angle is in radians, with pi meaning flat. Nil means there is no hinge.
+    private func hingeChanged(angle: CGFloat?) {
+        hingeOpenness = angle.map { min(max(Double($0) / .pi, 0), 1) } ?? 1
+        screenLayout.hingeOpenness = hingeOpenness
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0 else { return }
+
+        var fold: CGRect?
+        if #available(iOS 27.1, *) {
+            fold = reservedRegions(kind: .division).first { $0.isActive }?.frame
+        }
+        let safe = safeAreaInsets
+        let new = ScreenLayout(
+            size: bounds.size,
+            insets: .init(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
+            fold: fold,
+            hingeOpenness: hingeOpenness)
+
+        let scale = traitCollection.displayScale
+        metalLayer.contentsScale = scale
+        metalLayer.drawableSize = CGSize(width: bounds.width * scale, height: bounds.height * scale)
+
+        if !new.hasSameAreas(as: screenLayout) {
+            loop.layoutChanged(at: CACurrentMediaTime())
+            controls.releaseAll()
+            log.info("size \(new.size.debugDescription) play \(new.playArea.debugDescription) control \(new.controlArea.debugDescription) fold \(fold?.debugDescription ?? "none")")
+        }
+        screenLayout = new
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    // MARK: Frames
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        displayLink?.invalidate()
+        displayLink = nil
+        guard window != nil else { return }
+        let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    @objc private func frame(_ link: CADisplayLink) {
+        guard screenLayout.size != .zero else { return }
+        let steps = loop.advance(to: link.targetTimestamp)
+        for _ in 0..<steps {
+            world.step(stick: controls.vector, jump: controls.isJumpHeld)
+        }
+        renderer.draw(uniforms(), to: metalLayer)
+        #if DEBUG
+        updateReadout(steps: steps, time: link.targetTimestamp)
+        #endif
+    }
+
+    private func uniforms() -> Uniforms {
+        let marker = world.drawnPosition(blend: loop.blend)
+        let stick = controls.stick
+        let jump = screenLayout.jumpCenter
+        return Uniforms(
+            play: SIMD4(screenLayout.playArea),
+            control: SIMD4(screenLayout.controlArea),
+            stick: SIMD4(Float(stick?.base.x ?? 0), Float(stick?.base.y ?? 0),
+                         Float(stick?.knob.x ?? 0), Float(stick?.knob.y ?? 0)),
+            jump: SIMD4(Float(jump.x), Float(jump.y), Float(ScreenLayout.jumpRadius),
+                        controls.isJumpHeld ? 1 : 0),
+            camera: marker,
+            marker: marker,
+            scale: Float(metalLayer.contentsScale),
+            tile: Float(ScreenLayout.tileSize),
+            stickVisible: stick == nil ? 0 : 1,
+            split: screenLayout.arrangement == .full ? 0 : 1)
+    }
+
+    // MARK: Touches
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout)
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches { controls.moved(ObjectIdentifier(touch), to: touch.location(in: self)) }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches { controls.ended(ObjectIdentifier(touch)) }
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches { controls.ended(ObjectIdentifier(touch)) }
+    }
+
+    // MARK: Debug readout
+
+    #if DEBUG
+    private func updateReadout(steps: Int, time: TimeInterval) {
+        stepCount += steps
+        frameCount += 1
+        let elapsed = time - readoutTime
+        guard elapsed >= 0.25 else { return }
+        let vector = controls.vector
+        let play = screenLayout.playArea
+        readout.text = String(
+            format: " %@ %.0fx%.0f  play %.0fx%.0f \n hinge %.2f  %.0f steps/s  %.0f fps%@ \n stick %+.2f %+.2f  jump %@  x %.1f ",
+            "\(screenLayout.arrangement)", screenLayout.size.width, screenLayout.size.height,
+            play.width, play.height, screenLayout.hingeOpenness,
+            Double(stepCount) / elapsed, Double(frameCount) / elapsed,
+            loop.isFrozen(at: time) ? "  FROZEN" : "",
+            vector.x, vector.y, controls.isJumpHeld ? "held" : "-", world.position.x)
+        readout.sizeToFit()
+        readout.frame.origin = CGPoint(x: safeAreaInsets.left + 12, y: safeAreaInsets.top + 8)
+        stepCount = 0
+        frameCount = 0
+        readoutTime = time
+    }
+    #endif
+}
+
+private extension SIMD4<Float> {
+    init(_ rect: CGRect) {
+        self.init(Float(rect.minX), Float(rect.minY), Float(rect.width), Float(rect.height))
+    }
+}
