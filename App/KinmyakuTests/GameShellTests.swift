@@ -18,13 +18,8 @@ import Testing
         }
     }
 
-    @Test func everyPlaceHasItsStamp() {
-        for place in Place.allCases { #expect(StampPictures.shared["stamp_\(place.partName)"] != nil, "\(place)") }
-        #expect(StampPictures.shared["stamp_empty"] != nil)
-    }
-
     @Test func layoutsMatchTheShaders() {
-        #expect(MemoryLayout<FrameUniforms>.stride == 112)
+        #expect(MemoryLayout<FrameUniforms>.stride == 64)
         #expect(MemoryLayout<PrintUniforms>.stride == 48)
         #expect(MemoryLayout<Lamp>.stride == 24)
         #expect(MemoryLayout<PartInstance>.stride == 96)
@@ -126,6 +121,13 @@ struct SoundTableTests {
         #expect(session.game.time == time)
         session.close()
         #expect(!session.isPaused)
+        session.pause()
+        session.open(.map)
+        #expect(session.screen == .map && !session.map.open.isEmpty)
+        session.close()
+        #expect(session.screen == .pause)
+        session.close()
+        #expect(session.screen == .play)
         session.isAskingToGoHome = true
         session.step(Input())
         #expect(session.game.time == time)

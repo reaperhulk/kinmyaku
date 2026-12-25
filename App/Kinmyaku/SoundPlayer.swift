@@ -211,6 +211,10 @@ final class SoundPlayer {
     /// Goes up every second time round, when a layer may change to its other piece.
     var musicRound: Int { Int((CACurrentMediaTime() - beginning) / 244) }
 
+    /// From the settings, 0 to 1.
+    var musicLevel: Float = 1
+    var soundLevel: Float = 1
+
     // MARK: Playing
 
     func play(_ name: String, varied: Bool = false, volume: Float = 1) {
@@ -220,9 +224,9 @@ final class SoundPlayer {
         let rate: Float = varied ? .random(in: 0.96...1.04) : 1
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
-            Self.play(buffer, rate, volume, seconds, on: &monoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
         } else {
-            Self.play(buffer, rate, volume, seconds, on: &stereoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
         }
     }
 
@@ -250,7 +254,7 @@ final class SoundPlayer {
     func update(elapsed: Float) {
         for name in Set(musicTarget.keys).union(tracks.keys) {
             guard let track = track(name) else { continue }
-            let target = musicTarget[name] ?? 0
+            let target = (musicTarget[name] ?? 0) * (name.hasPrefix("music_") ? musicLevel : soundLevel)
             if target > 0, !track.isRunning, engine.isRunning { run(track) }
             track.node.volume = Self.approach(track.node.volume, target, elapsed / musicFade)
             if target == 0, track.node.volume == 0, track.isRunning {
@@ -260,7 +264,7 @@ final class SoundPlayer {
             }
         }
         for (kind, node) in ambience {
-            node.volume = Self.approach(node.volume, ambienceTarget[kind] ?? 0, elapsed / 0.3)
+            node.volume = Self.approach(node.volume, (ambienceTarget[kind] ?? 0) * soundLevel, elapsed / 0.3)
         }
     }
 

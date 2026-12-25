@@ -6,16 +6,12 @@ using namespace metal;
 // Must match `FrameUniforms` in Renderer.swift.
 struct FrameUniforms {
     float4 play;        // x, y, width, height in points
-    float4 stick;       // base x, y then knob x, y
-    float4 jump;        // centre x, y, radius, then 1 while held
-    float4 tool;        // the same for the grapple line, with radius 0 to hide it
     float4 panel;
     float2 size;        // whole view in points
     float2 camera;      // tile at the middle of the play area
     float scale;        // pixels in a point
     float tile;         // points in a tile
-    float stickVisible;
-    float spare;
+    float2 spare;
 };
 
 static inline bool isInPlay(float2 point, constant FrameUniforms &f) {
@@ -125,7 +121,7 @@ fragment float4 waterFragment(float4 position [[position]],
     return water(u.origin + position.xy * u.pixel, lightAt(position.xy, light), u, map, noise);
 }
 
-// MARK: Final step: wear, then the touch controls
+// MARK: Final step: wear
 
 fragment float4 wearFragment(float4 position [[position]],
                              constant PrintUniforms &u [[buffer(0)]],
@@ -137,38 +133,4 @@ fragment float4 wearFragment(float4 position [[position]],
     if (!isInPlay(at, f)) return float4(colour.rgb, 1);
     float2 p = u.origin + position.xy * u.pixel;
     return float4(wear(colour.rgb, 1 - colour.a, p, at - f.play.xy, f.play.zw, u, noise), 1);
-}
-
-fragment float4 controlsFragment(float4 position [[position]],
-                                 constant FrameUniforms &f [[buffer(2)]]) {
-    float2 p = position.xy / f.scale;
-    float d = distance(p, f.jump.xy);
-    float alpha = 0;
-    if (f.jump.z > 0) {
-        alpha = saturate(f.jump.z - d + 0.5) * (0.15 + 0.35 * f.jump.w);
-        alpha = max(alpha, saturate(1.5 - abs(d - f.jump.z)) * 0.7);
-    }
-    if (f.tool.z > 0) {
-        float2 q = p - f.tool.xy;
-        d = length(q);
-        alpha = max(alpha, saturate(f.tool.z - d + 0.5) * (0.15 + 0.35 * f.tool.w));
-        alpha = max(alpha, saturate(1.5 - abs(d - f.tool.z)) * 0.7);
-        // A hook flying up and to the right, with an eye and a slack line behind it.
-        q = float2(q.x + q.y, q.y - q.x) * 0.7071 + float2(0, 5);
-        float hook = max(abs(q.x + 2.2 * sin((q.y - 12) * 0.42)) - 1.0, abs(q.y - 18) - 6.0);
-        hook = min(hook, abs(length(q - float2(0, 9.5)) - 2.6) - 1.0);
-        q.x = abs(q.x);
-        hook = min(hook, max(q.x - 1.4, abs(q.y + 3.5) - 10.5));
-        hook = min(hook, max(abs(length(q - float2(0, -5)) - 10) - 1.4, -q.y - 5));
-        // The barbs point inwards.
-        hook = min(hook, max(max(q.x - 11.4, -q.y - 11.5), max(q.y + 5, (11.4 - q.x) - (q.y + 11.5) * 0.9)));
-        alpha = max(alpha, saturate(0.5 - hook) * 0.85);
-    }
-    if (f.stickVisible > 0) {
-        d = distance(p, f.stick.xy);
-        alpha = max(alpha, saturate(56.5 - d) * 0.15);
-        alpha = max(alpha, saturate(1.5 - abs(d - 56)) * 0.6);
-        alpha = max(alpha, saturate(24.5 - distance(p, f.stick.zw)) * 0.7);
-    }
-    return float4(paper * alpha, alpha);
 }
