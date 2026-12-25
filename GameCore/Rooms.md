@@ -42,3 +42,9 @@ After changing a room, run the long search for it and commit the new recording:
 
     ROOMS=1 ROOM=lost_kite WRITE_PROOFS=$PWD/Tests/GameCoreTests/Proofs \
       swift test -c release -Xswiftc -enable-testing --filter RoomTests
+
+## Large landmarks and gates
+
+Each room with a stamp has the large landmark of its place as the centrepiece. In `Art/rooms`, `@jordan x y [scale]` places all of its
+moving pieces. The art of a layer's landmarks is loaded only near the rooms that show them. The gates between layers are not in room
+files: `Scenery/Gates.swift` finds natural passages for them near each border.

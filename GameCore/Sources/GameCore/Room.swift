@@ -23,6 +23,8 @@ public struct Room: Codable, Sendable {
         public var scale: Double?
         public var flip: Bool?
         public var depth: Double?
+        /// When its motion begins, 0 to 1. Pieces that move together share it.
+        public var phase: Double?
         public var parent: String?
         public var tag: String?
     }

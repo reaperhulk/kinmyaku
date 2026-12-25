@@ -97,7 +97,8 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         #expect(dressing.rooms.count == Layer.allCases.count * 2)
         for layer in Layer.allCases {
             // Hand-made rooms take some of the caves, and bring things of their own.
-            let grown = dressing.rooms.filter { $0.layer == layer }.reduce(0) { $0 + $1.decor.count }
+            let gates = dressing.gates.gates.count { Layer.at(depth: $0.foot.y) == layer }
+            let grown = dressing.rooms.filter { $0.layer == layer }.reduce(gates) { $0 + $1.decor.count }
             let made = world.rooms.compactMap { Room.named($0.name) }.filter { $0.home == layer }.reduce(0) { $0 + $1.scenery.count }
             #expect(grown > 10 && grown + made > 60, "\(layer) has only \(grown) and \(made)")
         }
@@ -125,6 +126,32 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             for part in picture.instances {
                 #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
             }
+        }
+    }
+
+    /// Every stamp room has its large landmark, which is loaded only near the rooms that show it.
+    @Test func landmarksLoadNearTheirRooms() throws {
+        let world = World(seed: 3), scenery = Scenery(world, sheets: try sheets())
+        for placed in world.rooms {
+            let room = try #require(Room.named(placed.name)), set = SceneName(marks: room.home)
+            guard room.stamp != nil else { continue }
+            #expect(room.scenery.contains { $0.set == set.rawValue }, "\(room.name)")
+            #expect(scenery.sets(near: Float(placed.corner.y)).contains(set), "\(room.name)")
+        }
+        for row in stride(from: Float(0), to: 300, by: 10) {
+            #expect(scenery.sets(near: row).count { $0.rawValue.hasPrefix("Marks") } <= 2)
+        }
+    }
+
+    /// A gate stands on firm ground near its border, in a passage that can be walked through.
+    @Test(arguments: 1...40) func gatesStandInPassages(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        for gate in Gates(world, nil).gates {
+            let foot = gate.foot
+            #expect(abs(foot.y - gate.border * Layer.rows) <= 10 && foot.y < Layer.allCases.count * Layer.rows)
+            for x in -1...1 { for y in 0...2 { #expect(!world.isSolid(foot.x + x, foot.y - y)) } }
+            #expect(gate.ground.contains { world.isSolid($0.x, $0.y) } && world.isSolid(foot.x, foot.y + 1))
+            #expect(gate.tiles.allSatisfy { world.room(at: $0.x, $0.y) == nil })
         }
     }
 

@@ -148,7 +148,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
             // The first door that works. Each door has to lead out again, which `neverTrapsAnyone` checks.
             let door = stage.porches.indices.last!
             var player = RoomPlayer(stage.setting(goal).visitor(at: door, earlier(than: room.home).union(room.needs), pickaxe: room.pickaxeLevel))
-            let isFound = player.reach(.prize, exits: exits)
+            let isFound = player.reach(.prize, exits: exits, digs: 200)
             try #require(isFound, "no way to \(goal)")
             let isOut = player.reach(.out, exits: exits)
             try #require(isOut, "no way out from \(goal)")

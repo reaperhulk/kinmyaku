@@ -2,12 +2,14 @@
 
 Usage: rooms.py            writes GameCore/Sources/GameCore/Rooms/*.json, one file for each room
 Rows are explained in GameCore/Rooms.md. Scenery is `part x y [scale] [flip]`, with y at the feet of what stands and
-at the top of what hangs, in tiles from the room's top left corner. Later things are drawn in front.
+at the top of what hangs, in tiles from the room's top left corner. Later things are drawn in front, but the large
+landmarks, `@jordan x y [scale]`, stand behind everything else, with all their moving pieces.
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/../../GameCore/Sources/GameCore/Rooms/'
 SETS = ['CedarRoots', 'FireAndIce', 'RoseCity', 'RedEarth', 'EdgeOfTheSea']; U = 168
 ROOMS = []
+MARKS = ['Marks' + s for s in SETS]
 
 # Things made of several parts: (part, x, y, scale, flip) in drawing units from the feet. The first is the body.
 def bodies(kind):
@@ -38,10 +40,31 @@ def bodies(kind):
         'lighthouses': [('lighthouse', 0, 0), ('light_beam', 0, -349)],
     }.get(kind)
 
+def landmark(layer, name, x, y, scale, tag):
+    """All pieces of a large landmark, placed as in the scene that its set shows."""
+    scene, = json.load(open(f'{HERE}/../parts/{MARKS[layer]}/parts.json'))['scenes'].values()
+    body = next(p for p in scene if p.get('tag') == name); near = {name} | ({'train'} if name == 'scotland' else set()); props = []
+    while True:         # pieces of pieces
+        more = {p['tag'] for p in scene if p.get('parent') in near and 'tag' in p} - near
+        if not more: break
+        near |= more
+    for p in scene:
+        if p is not body and p.get('parent') not in near and p.get('tag') not in near: continue
+        q = dict(set=MARKS[layer], part=p['part'], x=round(x + (p['x'] - body['x']) * scale, 3), y=round(y + (p['y'] - body['y']) * scale, 3))
+        size = round(p.get('scale', 1) * scale, 3)
+        if size != 1: q['scale'] = size
+        if p.get('flip'): q['flip'] = True
+        q['phase'] = p['phase']                                         # pieces that move together share it
+        for k in ('tag', 'parent'):
+            if k in p: q[k] = f'{tag}{p[k]}'
+        props.append(q)
+    return props
+
 def furnish(layer, text):
     props = []
     for number, line in enumerate(t for t in text.replace('\n', ';').split(';') if t.strip()):
         name, x, y, *more = line.split(); flip = 'flip' in more; scale = next((float(m) for m in more if m != 'flip'), 1.); x, y = float(x), float(y)
+        if name[0] == '@': props += landmark(layer, name[1:], x, y, scale, f'm{number}_'); continue
         family = bodies(name)
         for i, (part, dx, dy, *rest) in enumerate(family or [(name, 0, 0)]):
             q, f = (rest + [1, False])[:2] if len(rest) < 2 else rest
@@ -50,7 +73,7 @@ def furnish(layer, text):
             if flip != f: p['flip'] = True
             if family: p.update(dict(tag=f't{number}') if i == 0 else dict(parent=f't{number}'))
             props.append(p)
-    return props
+    return sorted(props, key=lambda p: not p['set'].startswith('Marks'))
 
 def room(name, layer, kind, rows, scenery='', needs=(), stamp=None, tool=None, pickaxe=None):
     rows = [r.strip() for r in rows.strip().split('\n')]; assert len({len(r) for r in rows}) == 1, (name, [(i, len(r)) for i, r in enumerate(rows)])
@@ -65,7 +88,7 @@ import cedar_roots, fire_and_ice, rose_city, red_earth, edge_of_the_sea  # noqa:
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); names = {r['name'] + '.json' for r in ROOMS}
     assert len(names) == len(ROOMS)
-    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + ['Extras']}
+    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + MARKS + ['Extras']}
     for r in ROOMS:
         for p in r['scenery']: assert p['part'] in parts[p['set']], (r['name'], p['part'])
         head = {k: v for k, v in r.items() if k not in ('rows', 'scenery')}

@@ -6,17 +6,18 @@ room('fox_shrine', 0, 'landmark', '''
 ????ssssssss????
 ??ss........ss??
 ?s............s?
+?s............s?
 d..............d
 d....tttttt....d
 tt...tttttt...tt
 ?t...s.*..t...t?
 ?tttttttttttttt?
 ''', '''
-root_arch 8 3.4 1.2; old_root_1 3.4 1.05 .9; old_root_2 12.8 1.05 .9; root_hair_2 6.4 1.05 .8; lantern_hung 5 1.0 .9
-lantern_hung 11 1.0 .9
-little_shrine 8.2 4; fox_statue 6 4 .8; fox_statue 9.9 4 .8; stone_lantern 3 7.02 .9; stone_lantern 12 7.02 .9
-fern_1 1.4 5.02 .7; fern_2 14.6 5.02 .7; moss_1 5.6 4.02 .7; mushroom_glow 11.2 7 .7; firefly 4 3; firefly 7.4 2.4; firefly 12.4 3.4
-moth 10.6 2.6 .7
+@japan 8 5 1
+old_root_1 3.4 1.05 .9; old_root_2 12.8 1.05 .9; root_hair_2 6.4 1.05 .8; lantern_hung 4 1.0 .9; lantern_hung 12 1.0 .9
+stone_lantern 3 8.02 .9; stone_lantern 12.6 8.02 .9
+fern_1 1.4 6.02 .7; fern_2 14.6 6.02 .7; moss_1 5.6 5.02 .7; mushroom_glow 11.6 8 .7; firefly 4 4; firefly 7.4 2.4; firefly 12.4 4.4
+moth 11.6 2.8 .7
 ''', stamp='japan')
 
 # Dig the earth from under the rock, and step aside.

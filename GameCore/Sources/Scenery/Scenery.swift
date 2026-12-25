@@ -161,6 +161,8 @@ public struct Scenery: Sendable {
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 { sets.insert(.village) }
+        sets.formUnion(madeRooms.sets(near: row))
+        if dressing.gates.isNear(row, within: 28) { sets.insert(.thresholds) }
         for edge in [row - 24, row + 24] {
             let layer = Layer.at(depth: Int(max(edge, 0)))
             sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
@@ -209,6 +211,7 @@ public struct Scenery: Sendable {
                 }
             }
         }
+        dressing.gates.add(to: &picture, game.world, view, time: t, breeze: breeze)
         madeRooms.add(to: &picture, view, time: t, breeze: breeze)
         if let nursery, view.shows((nursery.box.low + nursery.box.high) / 2, within: 5) {
             picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }

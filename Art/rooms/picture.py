@@ -14,9 +14,9 @@ ORE = {'1': 'copper', '2': 'silver', '3': 'amethyst', '4': 'opal', '5': 'pearl',
 class Picture(cave.Room):
     def __init__(self, room, lamp=None):
         parts = {}; layer = room['layer']; rows = room['rows']; w, h = len(rows[0]) + 2 * E, len(rows) + 2 * E
-        for s in ('Extras', 'CedarRoots', 'Stamps', SETS[layer]):
+        for s in ('Extras', 'CedarRoots', 'Stamps', 'Marks' + SETS[layer], SETS[layer]):
             for n, p in json.load(open(f'{ROOT}/Art/parts/{s}/parts.json'))['parts'].items(): parts[n] = dict(p, files={k: f'../{s}/{f}' for k, f in p['files'].items()})
-        props = [dict(p, x=p['x'] + E, y=p['y'] + E, depth=p.get('depth', 1.), phase=i * .618 % 1) for i, p in enumerate(room['scenery'])]
+        props = [dict(p, x=p['x'] + E, y=p['y'] + E, depth=p.get('depth', 1.), phase=p.get('phase', i * .618 % 1)) for i, p in enumerate(room['scenery'])]
         for y, r in enumerate(rows):
             for x, c in enumerate(r):
                 at = dict(x=x + E + .5, y=y + E + .5, depth=1., phase=0.)
