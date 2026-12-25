@@ -1,3 +1,4 @@
+import Foundation
 import GameCore
 
 /// Which sound goes with which event, from Audio/README.md.
@@ -7,19 +8,27 @@ struct SoundTable {
         var delay = 0.0
     }
 
+    /// The sounds of one kind of ground, from grounds.json. Without a name the ordinary sound is right.
+    struct Ground: Decodable, Equatable { var dig, step: String? }
+    var grounds = Self.allGrounds
+    static let allGrounds: [String: Ground] = Bundle.main.url(forResource: "grounds", withExtension: "json", subdirectory: "Assets/Sounds")
+        .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([String: Ground].self, from: $0) } ?? [:]
+
     private var lastVariant: [String: Int] = [:]
     private var tooHardCount = 0
     private var pourCount = 0
 
-    mutating func cue(for event: Event) -> Cue? {
-        switch event {
-        case .hit(_, let material): Cue(name: variant("hit_\(material)".lowercased()))
-        case .broke(_, let material): Cue(name: variant("broke_\(material)".lowercased()))
+    /// `ground` is the picture of the tile that was hit or landed on.
+    mutating func cue(for event: Event, ground: String? = nil) -> Cue? {
+        let ground = ground.flatMap { grounds[$0] }
+        return switch event {
+        case .hit(_, let material): Cue(name: variant(Self.dig("hit", material, ground)))
+        case .broke(_, let material): Cue(name: variant(Self.dig("broke", material, ground)))
         case .collected(let ore): Cue(name: "collected_\(ore)")
         case .packFull: Cue(name: "pack_full")
         case .tooHard: tooHard()
         case .jumped: Cue(name: variant("jumped"))
-        case .landed(let speed): Cue(name: speed >= 12 ? "landed_hard" : "landed_soft")
+        case .landed(let speed): Cue(name: speed >= 12 ? "landed_hard" : "landed_\(ground?.step ?? "soft")")
         case .boulderLoosened: Cue(name: "boulder_loosened")
         case .boulderLanded: Cue(name: "boulder_landed")
         case .found(.elara(let layer)): Cue(name: "found_elara_\(layer.rawValue + 1)")
@@ -67,7 +76,15 @@ struct SoundTable {
         return pourCount % 4 == 1 ? Cue(name: variant("sand_pour")) : nil
     }
 
-    mutating func footstep() -> Cue { Cue(name: variant("step", of: 4)) }
+    mutating func footstep(on ground: String? = nil) -> Cue {
+        Cue(name: variant(ground.flatMap { grounds[$0]?.step }.map { "step_\($0)" } ?? "step", of: 4))
+    }
+
+    /// The hardest rocks always sound like themselves, because that tells the player how hard they are.
+    private static func dig(_ verb: String, _ material: GameCore.Material, _ ground: Ground?) -> String {
+        let isPlain = ![.denseRock, .ancientRock, .boulder].contains(material)
+        return "\(verb)_\(isPlain ? ground?.dig ?? "\(material)" : "\(material)")".lowercased()
+    }
 
     /// One of a few takes, never the same one twice running.
     private mutating func variant(_ base: String, of count: Int = 3) -> String {

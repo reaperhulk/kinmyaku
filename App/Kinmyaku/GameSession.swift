@@ -225,7 +225,7 @@ final class GameSession {
         listen(at: position, elapsed)
         for foot in cast.footfalls {
             scenery.footfall(at: SIMD2<Float>(foot))
-            sound?.play(sounds.footstep().name, varied: true)
+            sound?.play(sounds.footstep(on: groundName(under: foot)).name, varied: true)
         }
     }
 
@@ -296,7 +296,7 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
+        if let cue = sounds.cue(for: event, ground: ground(of: event)) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
         if let cue = SoundTable.echo(of: event) { play(cue) }
         if settings.vibration { haptics.feel(event) }
         if case .found(let find) = event {
@@ -313,6 +313,20 @@ final class GameSession {
             toast = text
             toastEnd = game.time + 2.5
         }
+    }
+
+    private func ground(of event: Event) -> String? {
+        switch event {
+        case .hit(let cell, let material), .broke(let cell, let material): GroundMap.name(of: material, at: cell.x, cell.y)
+        case .landed: groundName(under: SIMD2(game.player.position))
+        default: nil
+        }
+    }
+
+    private func groundName(under foot: SIMD2<Double>) -> String? {
+        let cell = Cell(Int(foot.x.rounded(.down)), Int((foot.y + 0.1).rounded(.down)))
+        guard game.world.isSolid(cell.x, cell.y), foot.y > 0.5 else { return nil }
+        return GroundMap.name(of: game.world[cell.x, cell.y].material, at: cell.x, cell.y)
     }
 
     /// Animals grow quiet with distance. Everything else happens to the miner herself.
