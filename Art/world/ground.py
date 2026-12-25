@@ -191,6 +191,83 @@ MATERIALS.update(
  seawall=(seawall, I('0e2442', '1f4c6e', '5c9298', 'cfdcb8'), None), grottowall=(grottowall, I('0c2640', '1c5068', '4c9094', 'b4d4b8'), None),
  seamwall=(seamwall, I('161c40', '343c68', '8c8298', 'e8d0a4'), I('a8782c', 'cc9a3c', 'e8bc5c', 'f8e4a4')))
 GLOW = ('ember', 'seamrock', 'seamwall')
+# ---- more patterns, so that long layers do not look the same all the way down
+def gravel():
+    """An old river bed: round pebbles of many sizes, packed close."""
+    d1, d2, i, dx, dy = cells(1010, T * .30, 1, 1.35, 4); e = (d2 - d1) / 1.5; r = rnd(1011, i); vein = near(np.abs(dx * np.cos(6 * r) + dy * np.sin(6 * r)), 1.2) * (r > .72) * (e > 5)
+    return out3(np.maximum(near(e, 2.6 + 2 * swell), vein), ((dx * .5 + dy > T * .035) & (e > 3)) | (e < 3), (dx * .5 + dy < -T * .05) & (e > 5), aa((r < .26) & (e > 3)))
+def cedarwall():
+    """A cave wall held together by fine roots that run down it."""
+    c = 14; g = (xx + T * .20 * np.sin(TAU * yy / N * 2 + 1) + T * .34 * fbm(1020, T * .8, .7, 2)) * c / N; v = g % 1; i = np.floor(g).astype(int) % c; w = np.random.default_rng(1021).uniform(0, 1, c)[i]; root_ = np.abs(v - .5) * N / c; W = 3 + 8 * w; on = (w > .35) & (noise(1022, T * .6, .5, 2.6) > -.9 + .5 * w); L, lo, hi = wall(1023, 13, .5)[:2] + (None,)
+    ins = on & (root_ < W); return np.where(ins, 0, L) + near(np.abs(root_ - W), 1.4) * on, np.where(ins, np.where((v > .5), .0, .9), lo), aa(ins)
+def strata():
+    """Thin beds of clay and ash laid down one on another, broken by small slips."""
+    d1, d2, i, dx, dy = cells(1030, T * 1.9, 1, .8, 10); slip = rnd(1031, i, -.5, .5) * T * .34; rows = 30; g = (yy + slip + 5 * noise(1032, 60, 2, .7)) * rows / N; v = g % 1; k = np.floor(g).astype(int) % rows; q = np.random.default_rng(1033).random(rows)[k]; e = (d2 - d1) / 1.5
+    return out3(np.maximum(near(np.minimum(v, 1 - v) * N / rows, 1.3 + q), near(e, 1.2 + 1.2 * swell)), (q < .30), (q > .86) & (v < .6), aa((q > .62) & (q < .80)))
+def ash():
+    """Black ash with pale pumice stones floating in it."""
+    b, _, j, bx, by = cells(1040, T * .26, 1, 1.2, 5); r = rnd(1041, j); R = T * (.03 + .07 * r) * (r > .58); v, _ = bands(1042, .18, 18); gap = noise(1043, T * .4, 3, .4)
+    return out3(np.maximum.reduce([near(np.abs(b - R), 1.6) * (R > 0), near(np.abs(bx + by * .4 + R * .2), 1.1) * (b < R * .55) * (R > T * .06), near(np.minimum(v, 1 - v) * N / 18, 1.6 * smooth(gap, 0, 1)) * (gap > 0) * (b > R + 3)]), (b < R) & (by + bx * .5 > R * .25), (v < .2) & (gap > .4) & (b > R), aa(b < R))
+def bluewall():
+    """Old glacier ice: slow bands of blue with strings of trapped air."""
+    rows = 13; g = (yy + heave(1050, .5, 1, -1)) * rows / N; v = g % 1; k = np.floor(g).astype(int) % rows; gap = noise(1051, T * .6, 2.6, .4); h = N / rows; b, _, j, _, _ = cells(1052, T * .17, 1, 1); r = rnd(1053, j); q = np.random.default_rng(1054).random(rows)[k]; air = (q > .45) & (v > .25) & (v < .75)
+    return out3(np.maximum(near(np.minimum(v, 1 - v) * h, 2.2 * smooth(gap, -.6, 1)) * (gap > -.6) * .8, near(np.abs(b - 3 - 5 * r), 1.1) * (r > .55) * air * .8), (q < .34) & (v > .1), (v < .2) & (gap > .2))
+def mudbrick():
+    """Sun-dried bricks laid by hand, with straw in the clay and plaster left on some."""
+    rows, c = 18, 8; h, w = N / rows, N / c; y = yy + 3 * noise(1060, 70, 2, .7); j = np.floor(y / h).astype(int) % rows; x = xx + (j % 2) * w / 2 + 3 * noise(1061, 40); i = np.floor(x / w).astype(int) % c; u, v = x % w, y % h; e = np.minimum(np.minimum(u, w - u), np.minimum(v, h - v)) + 1.5 * noise(1062, 9); r = np.random.default_rng(1063).random((rows, c))[j, i]; b, _, k, bx, by = cells(1064, T * .15); s = rnd(1065, k); a = 3 * s; straw = near(np.abs(bx * np.sin(a) + by * np.cos(a)), .9) * (b < 9) * (s > .6) * (e > 4); skin = noise(1066, T * .5) + .2 * noise(1067, 20) > 1.05
+    return out3(np.where(skin, 0, np.maximum(near(e, 2.6), straw * .8)) + near(np.abs(noise(1066, T * .5) + .2 * noise(1067, 20) - 1.05) * 60, 1.4), ~skin & (((v > h * .78) & (e > 2)) | (r < .15)), ~skin & (r > .85) & (v < h * .5), aa(skin))
+def glyphwall():
+    """Rows of small carved signs between ruled lines: reeds, water, eyes, birds, suns. They are ornaments, not words."""
+    rows, c = 9, 12; h, w = N / rows, N / c; j, i = np.floor(yy / h).astype(int), np.floor(xx / w).astype(int); u, v = xx % w - w / 2, yy % h - h / 2; k = np.random.default_rng(1070).integers(0, 7, (rows, c))[j % rows, i % c]; d = np.hypot(u, v); R = w * .26; z = np.full(xx.shape, 9e9); seg = lambda x0, y0, x1, y1: (lambda t: np.hypot(u - x0 - t * (x1 - x0), v - y0 - t * (y1 - y0)))(np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)); m = np.minimum.reduce
+    shapes = [m([np.abs(d - R), np.abs(d - 3)]), m([np.where(np.abs(u) < R * 1.2, np.abs(v - q - 4 * np.abs(((u / 9) % 1) * 2 - 1)), 9e9) for q in (-12, 0, 12)]), m([seg(0, R, 0, -R), seg(0, -R, R * .6, -R * .5), seg(R * .6, -R * .5, 0, 0)]), m([np.where(np.abs(u) < R * 1.15, np.abs(np.abs(v) - R * .55 * np.cos(u / R * 1.36)), 9e9), np.abs(d - R * .3), seg(-R * .2, R * .4, -R * .5, R * 1.2)]), m([seg(-R, R * .9, 0, -R), seg(0, -R, R, R * .9), seg(-R, R * .9, R, R * .9)]), m([seg(-R * .8, -R * .2, R * .1, R * .2), seg(R * .1, R * .2, R * .9, -R * .1), seg(-R * .8, -R * .2, -R * 1.1, -R * .7), seg(-R * .1, R * .2, -R * .1, R), seg(R * .25, R * .2, R * .25, R)]), m([seg(0, -R * .1, 0, R), seg(-R * .7, R * .15, R * .7, R * .15), np.abs(np.hypot(u, v + R * .6) - R * .42)])]
+    for n, q in enumerate(shapes): z = np.where(k == n, q, z)
+    worn = fbm(1071, 36); keep = worn < .85; rule = near(np.minimum(yy % h, h - yy % h), 1.8) * (noise(1072, T * .5, 3, .4) > -1.2); return out3(np.maximum(near(z - 1.6, 1.1) * keep * .95, rule), (z < 5) & (u + v > 0) & keep, y_lit(z, u, v) & keep)
+def y_lit(z, u, v): return (z > 3) & (z < 6) & (u + v < 0)
+def ochre():
+    """Folded ribbons of ochre, white and red, like the painted hills."""
+    rows = 16; g = (yy + heave(1080, .55, 1, 1) + T * .10 * fbm(1081, T * .7)) * rows / N; v = g % 1; k = np.floor(g).astype(int) % rows; q = np.random.default_rng(1082).random(rows)[k]; b, _, j, _, _ = cells(1083, T * .2); r = rnd(1084, j)
+    return out3(np.maximum(near(np.minimum(v, 1 - v) * N / rows, 1.8 + 1.4 * swell), near(b, 1.4 + r) * (r > .7) * (q < .5)), (q > .32) & (q < .55) | (v > .86), (q < .12), aa(q > .64))
+def quartz():
+    """Red rock shot through with bright white quartz that breaks into points."""
+    d1, d2, i, dx, dy = cells(1090, T * .8, 1.3, .8, 12); e = (d2 - d1) / 1.5; r = rnd(1091, i); c1, c2, j, cx, cy = cells(1092, T * .30, 1.8, .7, 3); f_ = (c2 - c1) / 1.6; g = r > .55; s = rnd(1093, j)
+    return out3(np.maximum.reduce([near(e, 1.2 + 2.2 * swell), near(f_, 1.5) * g * (e > 4), near(np.abs(cx + .35 * cy), 1.1) * g * (f_ > 3) * (e > 4) * .8]), (g & (cx + .35 * cy > 0) & (e > 4)) | (~g & (dy > T * .1)), g & (cx + .35 * cy < 0) & (s > .5) & (e > 4), aa(g & (e > 3)))
+def coralrock():
+    """Old reef turned to stone: brain coral, stars and honeycomb pressed together."""
+    d1, d2, i, dx, dy = cells(1100, T * 1.0, 1, 1.1, 10); e = (d2 - d1) / 1.5; k = (rnd(1101, i) * 3).astype(int); m = noise(1102, 9); brain = near(np.abs(m) * 7, 1.6); c1, c2, _, _, _ = cells(1103, T * .13); comb = near((c2 - c1) / 1.6, 1.3); s, _, _, sx, sy = cells(1104, T * .24, 1, 1, 2); ray = np.abs(((np.arctan2(sy, sx) / TAU * 8) % 1) - .5); star = np.maximum(near(np.abs(s - 11), 1.3), near(ray * s * .7, 1.0) * (s < 11) * (s > 3)); ins = e > 5
+    return out3(np.maximum(near(np.abs(e - 2), 2.2), np.choose(k, [brain, comb, star]) * ins * .85), ((dx + dy > T * .28) & ins) | (e < 2), (dx + dy < -T * .3) & ins, aa(ins & (((k == 0) & (m > .2)) | ((k == 2) & (s < 11)))))
+def drystone():
+    """A field wall built without mortar: flat stones with small ones wedged between."""
+    rows = 11; h = N / rows; y = yy + 6 * noise(1110, 60, 2, .8); j = np.floor(y / h).astype(int) % rows; rr = np.random.default_rng(1111); cut = np.sort(rr.random((rows, 7)) * .5 / 7 + (np.arange(7) / 7)[None], 1) * N; X = (xx + 4 * noise(1112, 30))[..., None]; D = X - cut[j]; D = np.where(D < 0, D + N, D); i = D.argmin(-1); u = D.min(-1); w = -np.where(-D % N < 1e-3, -N, -((-D) % N)).max(-1); e = np.minimum(np.minimum(u, w), np.minimum(y % h, h - y % h)); e = e + 2.2 * noise(1113, 12); r = rr.random((rows, 7))[j, i]; q = ((yy + xx * .4) / 11) % 1
+    return out3(np.maximum(near(e, 2.4 + 2 * swell), near(np.abs(q - .5) * 11, 1.1) * (r < .3) * (y % h > h * .55) * (e > 5) * .7), ((y % h > h * .74) & (e > 3)) | (e < 2.4), (y % h < h * .3) & (e > 5) & (r > .4), aa((noise(1114, 18) + .5 * noise(1115, 50) > 1.25)))
+
+# ---- where one layer meets the next: each holds something of both
+def frostroot():
+    """Cedar Roots into Fire and Ice: brown soil gripped by frost ferns."""
+    L, F, S = soil(); d, _, i, dx, dy = cells(1210, T * .86, 1, 1, 8); r = rnd(1211, i); a = np.arctan2(dy, dx) + r * 6; arm = ((a / TAU * 6) % 1) - .5; t = np.abs(arm) * d * TAU / 6; side = np.abs(((d - t * 1.3) / 11) % 1 - .5) * 11; R = T * (.30 + .12 * r) * (r > .25); fern_ = np.maximum(near(t, 1.8), near(5.5 - side, 1.5) * (t < (R - d) * .5)) * (d < R); return np.maximum(L * (d > R), fern_), np.where(d < R, .5 + .5 * near(t, 6), F), np.maximum(aa(d < R) * near(t, R * .2 + 2), S * (d > R) * 0)
+def meltstone():
+    """Fire and Ice into Rose City: cooled basalt with warm sand blown into its joints."""
+    d1, d2, i, dx, dy = cells(1220, T * .72, 1, 1.2, 12); e = (d2 - d1) / 1.5; w = 3 + 13 * smooth(noise(1221, T * .8), -.8, 1); s = near(e, w); q = (yy + 5 * noise(1222, 30, 2, .6)) / 9; rip = near(np.abs(q % 1 - .5) * 9, 1.0) * (e < w - 3); o = (dy * .8 + dx * .5) / 11; return out3(np.maximum.reduce([near(np.abs(e - w - 1.2), 1.7), rip * .7, near(np.abs(o - np.round(o)) * 11, 1.2) * (dy > T * .08) * (e > w + 6) * .7]), (dy + .4 * dx > T * .1) & (e > w), (e > w + 2) & (e < w + 8) & (dy < 0), s)
+def redsand():
+    """Rose City into Red Earth: banded sandstone breaking up into red plates."""
+    L, F, S = rose(); d1, d2, i, dx, dy = cells(1230, T * .95, .7, 1.3, 14); e = (d2 - d1) / 1.5; r = rnd(1231, i); g = r > .45; return np.where(g, L, 0) * (e > 3) + near(e, 1.6 + 2.6 * swell), np.where(g, F, np.where(dy > T * .12, 0, np.where(dy < -T * .14, 1, .5))), np.where(g, S, 0) * (e > 3)
+def tidemud():
+    """Red Earth into Edge of the Sea: wet red mud with shells and the marks of small waves."""
+    rows = 13; g = (yy + T * .12 * np.abs(np.sin(TAU * xx / N * 3 + .8 * fbm(1240, 90)))) * rows / N; v = g % 1; gap = noise(1241, T * .5, 2.5, .4); b, _, j, bx, by = cells(1242, T * .42); r = rnd(1243, j); R = T * .085 * (.7 + .6 * r) * (r > .62); a = np.arctan2(by + R * .8, bx); fan = near(np.abs((a / TAU * 26) % 1 - .5) * np.hypot(bx, by + R * .8) * TAU / 26, 1.0) * (b < R)
+    return out3(np.maximum.reduce([near(np.minimum(v, 1 - v) * N / rows, 2.4 * smooth(gap, -1, .8)) * (gap > -1) * (b > R + 1), near(np.abs(b - R), 1.6) * (R > 0), fan * .9]), (v < .28) & (gap > -.4) & (b > R), (v > .8) & (gap > .6) & (b > R), aa(b < R))
+def goldreef():
+    """Edge of the Sea into the Seam: sea stone with the first thin threads of gold."""
+    L, F, S = coralrock(); d1, d2, i, dx, dy = cells(1250, T * 1.5, 1, 1, 18, ws=40); e = (d2 - d1) / 1.5; w = .6 + 4.2 * smooth(noise(1251, T * .6), -.6, 1.2); g = near(e, w); return np.where(e < w + 3, near(np.abs(e - w - 1), 1.3), L * .8), np.where(e < w + 2, .5, F), g
+MATERIALS.update(
+ gravel=(gravel, I('1c3452', '3f607c', '92a094', 'd4cba6'), I('20304c', '4c5670', 'b08a68', 'e4c496')), cedarwall=(cedarwall, I('12243f', '2b4a68', '86a09c', 'd8cb9c'), I('1c2440', '3c4058', '8c6a50', 'c49a6c')),
+ strata=(strata, I('1c3354', '3d5a74', 'a88c64', 'd6bc88'), I('24304e', '4e5a70', 'b4684a', 'e09c6c')), ash=(ash, I('141c36', '283650', '4e5a68', '8c8a80'), I('24466c', '5c7c94', 'b0b8b0', 'ece2c6')),
+ bluewall=(bluewall, I('0e2850', '1f5480', '62a4b8', 'cce2cc'), None), mudbrick=(mudbrick, I('2a2c50', '5c4c66', 'b88460', 'e4bc88'), I('34385a', '6c6a78', 'd4bc90', 'f2e4bc')),
+ glyphwall=(glyphwall, I('1c2648', '42486a', 'b8906c', 'ecca94'), None), ochre=(ochre, I('2a2044', '5c3046', 'b8623c', 'e89a5c'), I('38305a', '74606e', 'd8b884', 'f6e2b4')),
+ quartz=(quartz, I('2a2044', '542e46', 'a04a34', 'd0784c'), I('3a4468', '7880a0', 'd0ccc4', 'f8f0dc')), coralrock=(coralrock, I('1c3a5a', '46748a', 'a8b4a0', 'e4d8b4'), I('203458', '586080', 'c48878', 'f0b89c')),
+ drystone=(drystone, I('12283e', '2e4a5c', '788a86', 'c8c6a4'), I('123444', '2a5450', '5c8458', 'a4b46c')),
+ frostroot=(frostroot, I('1b3354', '3a5672', '92806a', 'c4b088'), I('24507c', '6498b0', 'c4dcd0', 'f4eed4')), meltstone=(meltstone, I('16243f', '323f5c', '6a7078', 'a89c88'), I('30385a', '6c6478', 'd4a870', 'f0d098')),
+ redsand=(redsand, I('2a2448', '5c3850', 'b4583c', 'e2905c'), I('342e50', '744e68', 'd49070', 'f2cca0')), tidemud=(tidemud, I('24284a', '4e3c54', '985444', 'c88a64'), I('344868', '7090a0', 'd8d0b8', 'f6ecd0')),
+ goldreef=(goldreef, I('142444', '30506e', '7c9498', 'c8c8b0'), I('c08a30', 'd8a640', 'eec468', 'f8e4a4')))
+GLOW = GLOW + ('goldreef',)
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for k in sys.argv[2:] or MATERIALS: Image.fromarray((np.stack(MATERIALS[k][0](), -1) * 255 + .5).astype('u1')).save(f'{out}/{k}.png')
