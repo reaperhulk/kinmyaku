@@ -19,6 +19,8 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
   Things that every layer needs belong in `Extras`, which has room to spare. `COMMON` and `EXTRA` in `pack.py` move parts by name.
 - A new set needs one line in `SceneName` (`PartSheet.swift`) and one in `SETS` in `Art/preview/preview.py`, in the same order.
 - Decoration in caves: add a line to the layer's `CaveStyle` in `Dressing.swift` with the part names, spot, width, height, chance and most.
+- The nine skies are in `Assets/World/skies.json` and `Sky.swift`. `SkyState(at:)` picks one from the clock and the season, and
+  `Scenery.skyName` says which there is. `VillageStreet.swift` adds what only some skies bring.
 - Parts of the village carry `repair` (a `Repair` name) and `mended`. Without them a part always shows.
 
 ## Jointed figures

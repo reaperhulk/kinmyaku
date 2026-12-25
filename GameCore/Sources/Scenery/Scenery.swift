@@ -20,6 +20,7 @@ public struct Scenery: Sendable {
         public var instances: [PartInstance] = []
         public var batches: [Batch] = []
         public var glows: [Glow] = []
+        public var sky = SkyInks.evening
 
         public init() {}
 
@@ -42,6 +43,11 @@ public struct Scenery: Sendable {
     /// What each ground breaks into, by its number in the ground map.
     private let debris: [Debris]
     private let villageBack, villageFront: Stage
+    /// Puddles and drifts of snow, and the look and the columns of each.
+    private let villageGround: Stage
+    private let groundItems: [(look: Look, columns: ClosedRange<Int>)]
+    private let skies: Skies
+    private var sky = SkyShow()
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
     private var mending: [Repair: Float] = [:]
@@ -58,7 +64,7 @@ public struct Scenery: Sendable {
     private struct Building: Sendable { let middle, half: SIMD2<Float> }
     private static let mendingTime: Float = 2.4
 
-    public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:]) {
+    public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:], skies: Skies = Skies()) {
         guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
             fatalError("The common parts, the extras and the village are always needed")
         }
@@ -67,9 +73,18 @@ public struct Scenery: Sendable {
         debris = GroundMaterial.names.map { digging[$0] ?? .plain }
         self.extras = extras
         func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
-        let (back, front) = (places.filter { !isNear($0) }, places.filter(isNear))
-        villageBack = Stage(village, back, groups: back.map(Self.group))
-        villageFront = Stage(village, front, groups: front.map(Self.group))
+        self.skies = skies
+        let whole = village.joined(with: [(.weather, sheets[.weather]), (.villageSnow, sheets[.villageSnow])])
+        let street = VillageStreet.dressed(places, weather: sheets[.weather], snow: sheets[.villageSnow])
+        let (back, front) = (street.filter { !isNear($0.placement) }, street.filter { isNear($0.placement) })
+        villageBack = Stage(whole, back.map(\.placement), groups: back.map(Self.group))
+        villageFront = Stage(whole, front.map(\.placement), groups: front.map(Self.group))
+        let ground = VillageStreet.lying(weather: sheets[.weather], snow: sheets[.villageSnow])
+        villageGround = Stage(whole, ground.map(\.placement), groups: Array(ground.indices))
+        groundItems = ground.map { item in
+            let half = (whole.parts[item.placement.part]?.size.x ?? 0) * item.placement.scale / 2 - 0.1
+            return (item.look, Int((item.placement.x - half).rounded(.down)) ... Int((item.placement.x + half).rounded(.down)))
+        }
         var buildings: [Repair: [Building]] = [:]
         for place in places where place.mended && place.part.hasSuffix("_mended") {
             guard let repair = place.repair, let part = village.parts[place.part] else { continue }
@@ -105,11 +120,20 @@ public struct Scenery: Sendable {
     /// Shows the bowl as it is `age` seconds into the mending. A scene that breaks it lets the age fall.
     public mutating func showFinale(at age: Float) { finale = age }
 
-    /// 0 for what always stands there, and otherwise a number for each repair, broken and mended.
-    private static func group(_ placement: Placement) -> Int {
-        guard let repair = placement.repair, let index = Repair.allCases.firstIndex(of: repair) else { return 0 }
-        return index * 2 + (placement.mended ? 2 : 1)
+    /// The look it belongs to, and with it 0 for what always stands there or a number for each repair, broken and mended.
+    private static func group(_ item: VillageStreet.Item) -> Int {
+        let looks = Look.allCases.count, placement = item.placement
+        guard let repair = placement.repair, let index = Repair.allCases.firstIndex(of: repair) else { return item.look.rawValue }
+        return (index * 2 + (placement.mended ? 2 : 1)) * looks + item.look.rawValue
     }
+
+    // MARK: The sky
+
+    /// Which of the nine skies there is over the village, or is on its way.
+    public var skyName: SkyName { sky.state.name }
+
+    /// Changes the sky slowly, or at once when nobody can see it change.
+    public mutating func show(_ state: SkyState, atOnce: Bool = false) { sky.change(to: state, atOnce: atOnce) }
 
     /// The building whose door is at this place in the street, and the top of it.
     public func building(at x: Float, among repairs: [Repair]) -> (repair: Repair, top: SIMD2<Float>)? {
@@ -144,6 +168,7 @@ public struct Scenery: Sendable {
     public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
+        sky.update(elapsed)
         openNursery(world)
         if let age = finale {
             finale = age + elapsed
@@ -160,7 +185,7 @@ public struct Scenery: Sendable {
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
-        if row < 24 { sets.insert(.village) }
+        if row < 24 { sets.formUnion(sky.sets.union([.village])) }
         for edge in [row - 24, row + 24] {
             let layer = Layer.at(depth: Int(max(edge, 0)))
             sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
@@ -181,11 +206,19 @@ public struct Scenery: Sendable {
         }
         let hasSky = view.camera.y - view.reach.y < 0
 
-        let groups = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
+        let states = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
+        let looks = Look.allCases.map(sky.strength)
+        let strength = { (group: Int) in states.contains(group / looks.count) ? looks[group % looks.count] : 0 }
+        picture.sky = sky.inks(skies)
 
         for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(layer, view, t, to: &picture) }
         if hasSky {
-            picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) }
+            villageBack.add(to: &picture, .village, view, time: t, breeze: breeze, strength: strength)
+            addGroundSnow(game.world, view, looks[Look.snow.rawValue], to: &picture)
+            villageGround.add(to: &picture, .village, view, time: t, breeze: breeze) { index in
+                let item = groundItems[index]
+                return item.columns.allSatisfy { game.world.isSolid($0, 0) } ? looks[item.look.rawValue] : 0
+            }
             for (repair, age) in mending {
                 let strength = 1.6 * min(1, age * 8) * (1 - age / Self.mendingTime)
                 for building in buildings[repair] ?? [] {
@@ -239,13 +272,59 @@ public struct Scenery: Sendable {
         }
         picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
         if showsHall { hall?.addInFront(to: &picture, view, time: t, breeze: breeze) }
-        if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) } }
+        if hasSky {
+            villageFront.add(to: &picture, .village, inFront: true, view, time: t, breeze: breeze, strength: strength)
+            addFalling(view, t, to: &picture)
+        }
         picture.batch(.common, inFront: true) { list in
             for room in rooms { addDrips(room, game.world, view, t, to: &list) }
             addGlints(game, view, t, to: &list)
             effects.add(to: &list, common, view)
         }
         return picture
+    }
+
+    /// The snow on the street, cut into tiles so that none of it hangs over a hole.
+    private func addGroundSnow(_ world: World, _ view: View, _ strength: Float, to picture: inout Picture) {
+        guard strength > 0, let sheet = sheets[.villageSnow], let part = sheet.parts["snow_ground"] else { return }
+        let wide = Int(part.size.x.rounded())
+        picture.batch(.villageSnow) { list in
+            for x in tiles(view).columns where world.isSolid(x, 0) {
+                var instance = PartInstance(part, sheet, at: SIMD2(Float(x), 0.06), scale: 1)
+                let column = ((x % wide) + wide) % wide
+                instance.box.z = 1
+                instance.page.z /= Float(wide)
+                instance.page.x += instance.page.z * Float(column)
+                instance.opacity = strength
+                list.append(instance)
+            }
+        }
+    }
+
+    /// Rain, snow, petals or leaves over the whole view, some nearer than others. They stop at the ground.
+    private func addFalling(_ view: View, _ t: Float, to picture: inout Picture) {
+        guard let sheet = sheets[.weather] else { return }
+        for (name, share) in sky.falling {
+            guard let kind = skies.falling[name] else { continue }
+            // They start and end out of sight.
+            let room = view.reach * 2 + 4, corner = view.camera - room / 2
+            func wrapped(_ value: Float, _ length: Float) -> Float { value - (value / length).rounded(.down) * length }
+            picture.batch(.weather, inFront: true) { list in
+                for index in 0..<Int(Float(kind.count) * room.x * room.y / 120) {
+                    let near = 0.7 + 0.6 * scatter(index, 2, 75), beat = scatter(index, 3, 75)
+                    let swing = (kind.sway ?? 0) * sin(2 * .pi * (t / (3 + 2 * beat) + beat))
+                    let place = SIMD2(wrapped(scatter(index, 0, 75) * room.x + (kind.right * t - corner.x) * near + swing, room.x),
+                                      wrapped(scatter(index, 1, 75) * room.y + (kind.down * t - corner.y) * near, room.y)) + corner
+                    let pick = kind.parts[Int(scatter(index, 4, 75) * Float(kind.parts.count))]
+                    guard place.y < 1.5, let part = sheet.parts[pick] else { continue }
+                    let turn = kind.turns == 0 ? 0 : kind.turns * sin(2 * .pi * (t * 0.31 * near + beat)) + beat
+                    var instance = PartInstance(part, sheet, at: place, scale: near, angle: 2 * .pi * turn + (kind.lean ?? 0) * .pi / 180)
+                    instance.flags |= PartInstance.sky
+                    instance.opacity = share
+                    list.append(instance)
+                }
+            }
+        }
     }
 
     private func isShown(_ decor: Dressing.Decor, _ world: World) -> Bool {

@@ -16,7 +16,9 @@ struct PartInstance {
     uint flow;
 };
 
-constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32, isOnWall = 64;
+constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32, isOnWall = 64, isHeavenly = 128;
+/// How far away a part is, from 0 to 127, stands in the bits from here up.
+constant uint distanceBits = 8;
 
 // Must match `FlowInks` in PartPages.swift.
 struct FlowInks {
@@ -85,7 +87,7 @@ static inline float3 running(float2 corner, float2 across, float2 down, constant
 
 /// The printed part at a point, with its colour already multiplied by how solid it is.
 static inline float4 printedPart(float2 corner, float2 across, float2 down, float2 p, float4 light, constant PartInstance &part,
-                                 constant FlowInks *flows, float time, texture2d_array<float> pages,
+                                 constant FlowInks *flows, constant SkyInks &sky, float time, texture2d_array<float> pages,
                                  texture2d_array<float> glows, texture2d<float> flow) {
     bool beyond = (part.flags & isBeyond) != 0;
     if ((part.flags & stopsAtGround) != 0 && p.y > 0) return float4(0, 0, 0, 0);
@@ -111,7 +113,15 @@ static inline float4 printedPart(float2 corner, float2 across, float2 down, floa
     // What is set in the rock only shows once lamplight reaches it.
     if (inRock) { float seen = cuts(level).x; ink *= seen; solid *= seen; }
     ink *= part.opacity;
-    ink = mix(ink * spriteTint(level, 1), ink, min(glow, 1.0));
+    float3 shaded = ink * spriteTint(level, 1);
+    if ((part.flags & isHeavenly) == 0) {
+        // The sky lights the village, and paper lanterns only show their own light when it is dark enough.
+        float far = float(part.flags >> distanceBits) / 127;
+        shaded *= skyTint(far > 0 ? sky.far.xyz : sky.light.xyz, p.y, light.x, 1);
+        ink = mix(ink, ink * float3(.784, .769, .690) * sky.light.xyz, (1 - sky.light.w) * outdoors(p.y));
+        ink = mix(shaded, ink, min(glow, 1.0));
+        ink = mix(ink, sky.haze.xyz * solid, sky.haze.w * far * outdoors(p.y));
+    } else ink = mix(shaded, ink, min(glow, 1.0));
     return float4(ink, solid);
 }
 
@@ -138,9 +148,9 @@ static inline float2 figurePlace(constant FigureVertex &corner, bool isRim) {
 }
 
 /// People keep more of their own colour in the dark than scenery does, so that they never get lost.
-static inline float3 figureColour(uint ink, constant float4 *inks, float2 p, float4 light, bool isRim) {
+static inline float3 figureColour(uint ink, constant float4 *inks, float2 p, float4 light, bool isRim, constant SkyInks &sky) {
     float3 colour = isRim ? paper : inks[ink].xyz;
     if (!isRim && ink >= firstGlowingInk) return colour;
     float level = max(light.x, 1 - smoothstep(-0.2, 0.8, p.y));
-    return colour * mix(float3(1, 1, 1), spriteTint(level, 1), isRim ? 0.95 : 0.7);
+    return colour * mix(float3(1, 1, 1), spriteTint(level, 1), isRim ? 0.95 : 0.7) * skyTint(sky.light.xyz, p.y, light.x, isRim ? 0.9 : 0.6);
 }

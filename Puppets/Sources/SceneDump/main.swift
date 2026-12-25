@@ -1,6 +1,7 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
 // Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS]
 // Sizes in tiles, X and Y at the feet
+// SKY=snow, or any of the nine names, shows that sky.
 // A negative X looks for the most open place within ten rows of Y.
 import Foundation
 import GameCore
@@ -19,7 +20,9 @@ for set in SceneName.allCases {
 }
 
 var game = Game(world: World(seed: UInt64(numbers[0])))
-var scenery = Scenery(game.world, sheets: sheets, digging: try JSONDecoder().decode([String: Debris].self, from: Data(contentsOf: URL(filePath: words[1]).appending(path: "../digging.json"))))
+var scenery = Scenery(game.world, sheets: sheets, digging: try JSONDecoder().decode([String: Debris].self, from: Data(contentsOf: URL(filePath: words[1]).appending(path: "../digging.json"))),
+                      skies: try JSONDecoder().decode(Skies.self, from: Data(contentsOf: URL(filePath: words[1]).appending(path: "../skies.json"))))
+if let name = ProcessInfo.processInfo.environment["SKY"].flatMap(SkyName.init) { scenery.show(SkyState(name), atOnce: true) }
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     // The nearest place of this kind that can be stood in or beside.
@@ -115,6 +118,7 @@ for figure in cast.figures {
     put(figure.mesh.vertices)
     put(figure.mesh.indices)
 }
+put(picture.sky.values)
 try data.write(to: URL(filePath: words[2]))
 
 extension SIMD4<Float> {
