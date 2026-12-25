@@ -103,6 +103,7 @@ public struct Stage: Sendable {
             instance.flags |= UInt32((1 - placement.depth) * 127) << PartInstance.distance
         }
         if placement.isHeavenly { instance.flags |= PartInstance.heavenly }
+        if placement.part.hasPrefix("blessing") { instance.flags |= PartInstance.sky }
         guard placement.repeat else {
             if view.shows(pose.origin, within: item.radius) { list.append(instance) }
             return

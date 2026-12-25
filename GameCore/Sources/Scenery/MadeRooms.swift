@@ -20,7 +20,7 @@ struct MadeRooms: Sendable {
             var glows: [Scenery.Glow] = []
             for (index, prop) in room.scenery.enumerated() {
                 guard let set = SceneName(rawValue: prop.set) else { continue }
-                var placement = Placement(prop.part, x: Float(prop.x), y: Float(prop.y), phase: scatter(place.corner.x, place.corner.y, index),
+                var placement = Placement(prop.part, x: Float(prop.x), y: Float(prop.y), phase: prop.phase.map(Float.init) ?? scatter(place.corner.x, place.corner.y, index),
                                           scale: Float(prop.scale ?? 1), flip: prop.flip ?? false)
                 (placement.parent, placement.tag) = (prop.parent, prop.tag)
                 lists[set, default: []].append(placement)
@@ -36,6 +36,11 @@ struct MadeRooms: Sendable {
             }
             return Dressed(place: place, middle: corner + size / 2, radius: max(size.x, size.y) / 2 + 2, stages: stages, glows: glows)
         }
+    }
+
+    /// The sets that the rooms around a row need, large landmarks included, so that no others have to be loaded.
+    func sets(near row: Float) -> Set<SceneName> {
+        Set(rooms.filter { abs($0.middle.y - row) < $0.radius + 20 }.flatMap { $0.stages.map(\.set) })
     }
 
     func add(to picture: inout Scenery.Picture, _ view: View, time: Float, breeze: Breeze) {

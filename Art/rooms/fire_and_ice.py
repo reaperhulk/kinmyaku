@@ -16,7 +16,7 @@ d..*.........d
 ice_lantern 4 3 .8; penguin_chick 9.6 3 .6; icicles_2 3.6 4 .8; icicles_1 10.8 4 .8; steam_vent 5 8 .8; cairn 2 8 .7
 ice_lantern 6.4 8 .9
 turf_house 8.8 8 .85; puffins 11.6 8 .7; snow_bank_1 6.6 8.03; snowflake_1 5 5.4; snowflake_2 9 5; snowflake_3 7 6
-aurora_2 7 1.1 .6
+
 ''', tool='springBoots')
 
 # A longship under the northern lights. Steam carries whoever waits for it.
@@ -31,19 +31,21 @@ ttttt.....ttttt
 t.............t
 t.............t
 t.............t
-d......^......d
+d........^....d
 ttttttttttttttt
 ''', '''
+@iceland 5.9 11 .95
 aurora_1 7 1.1 .9; aurora_3 9.6 2.1 .8; aurora_2 4 2.2 .7
-ice_lantern 3 5 .7; ice_lantern 11.6 5 .7; puffins 12.6 5 .6; turf_house 12 11 .85; longship 3.4 11 .95; steam_vent 7.5 11 .8
-ice_lantern 5.6 11 .8; ice_lantern 9.4 11 .8; puffins 10.2 11 .7
-icicles_2 11.6 7.02 .6; icicles_1 2.6 7.02 .7; snow_bank_1 9 11.03; snowflake_1 6 5; snowflake_2 8.4 4; snowflake_3 9 8
-snowflake_1 5 8.4
+ice_lantern 3 5 .7; ice_lantern 11.6 5 .7; puffins 12.6 5 .6; longship 1.9 11 .7; steam_vent 9.5 11 .8
+ice_lantern 12 11 .8; puffins 13 11 .7
+icicles_2 11.6 7.02 .6; icicles_1 2.6 7.02 .7; snow_bank_1 11.6 11.03 .8; snowflake_1 6 4; snowflake_2 8.4 3; snowflake_3 11 9
+snowflake_1 4.4 8.4
 ''', stamp='iceland')
 
 # The penguins got up there somehow.
 room('penguin_camp', 1, 'landmark', '''
 ##############
+#............#
 #............#
 #............#
 #*...........#
@@ -55,10 +57,11 @@ d............d
 d............d
 ##############
 ''', '''
-aurora_1 8 1.1 .8; penguins 4.2 5 .7; penguins 8.4 5 .75 flip; penguin_chick 9.2 5 .65; iceberg 10.6 5 .55; ice_lantern 2.4 4 .7
-icicles_3 3.4 1 .8; snow_bank_1 8 5.03; snowflake_2 6 2.4; snowflake_1 10 3
-icicles_2 2.4 6 .8; icicles_1 9 6 .8; icicles_3 11.6 6 .7; tent 3 10 .9; flag_pole 4.6 10 .9; camp_flag 4.6 8.56 .9; sled 7.4 10 .7
-ice_lantern 6 10 .8; snowman 9.4 10 .8; penguins 11 10 .6; snow_bank_2 10 10.03 .8
+@antarctica 10 6 .98
+penguins 4.2 6 .7; penguins 8 6 .65 flip; penguin_chick 8.7 6 .55; ice_lantern 2.4 5 .7
+icicles_3 3.4 1 .8; snow_bank_1 8 6.03; snowflake_2 6 2.4; snowflake_1 4.6 3
+icicles_2 2.4 7 .8; icicles_1 9 7 .8; icicles_3 11.6 7 .7; tent 3 11 .9; flag_pole 4.6 11 .9; camp_flag 4.6 9.56 .9; sled 7.4 11 .7
+ice_lantern 6 11 .8; snowman 9.4 11 .8; penguins 11 11 .6; snow_bank_2 10 11.03 .8
 ''', needs=['springBoots'], stamp='antarctica')
 
 # Three breaths of steam, one above another.
@@ -111,7 +114,7 @@ d............d
 tt....e.....tt
 ?tttttttttttt?
 ''', '''
-aurora_3 7 1.1 .8; whale_bones 7.4 6 1.1; snow_bank_1 4 6.03; snow_bank_1 10 6.03 .8; ice_lantern 2.6 6 .8; ice_lantern 11.4 6 .6
+whale_bones 7.4 6 1.1; snow_bank_1 4 6.03; snow_bank_1 10 6.03 .8; ice_lantern 2.6 6 .8; ice_lantern 11.4 6 .6
 icicles_2 4 1 .7; icicles_3 9 1 .7
 penguin_chick 1.4 5 .6; snowflake_1 5 3; snowflake_2 8 2.4; snowflake_3 10 3.6
 ''')
@@ -130,7 +133,7 @@ d.........d
 d.........d
 ###########
 ''', '''
-aurora_2 5.6 1 .6; ice_lantern 3.6 3 .7; penguin_chick 8.6 3 .5; icicles_3 2 4 .8; icicles_1 7.4 4 .8; icicles_2 3.8 4 .7
+ice_lantern 3.6 3 .7; penguin_chick 8.6 3 .5; icicles_3 2 4 .8; icicles_1 7.4 4 .8; icicles_2 3.8 4 .7
 frozen_fall 8.8 4 1.1
 ice_shards_1 2.2 10 .8; ice_shards_2 8.6 10 .7; snow_bank_2 5.4 10.03 .9; ice_lantern 4 10 .8; cairn 6.6 10 .7; snowflake_1 4 6
 snowflake_2 6 5.6; snowflake_3 3 7.6
