@@ -15,3 +15,5 @@ jobs:
         working-directory: GameCore
       - run: swift test
         working-directory: Puppets
+      - run: swift test
+        working-directory: Story

@@ -159,6 +159,9 @@ public enum SceneName: String, Sendable, CaseIterable {
     /// Growth in new tunnels, icons, and what marks hidden things. Needed everywhere too.
     case extras = "Extras"
     case nursery = "Nursery", theSeam = "TheSeam"
+    /// More things to find in the caves. What they are called says where they belong.
+    case moreCedarRoots = "MoreCedarRoots", moreFireAndIce = "MoreFireAndIce", moreRoseCity = "MoreRoseCity"
+    case moreRedEarth = "MoreRedEarth", moreEdgeOfTheSea = "MoreEdgeOfTheSea", moreTheSeam = "MoreTheSeam"
     /// The great distances behind the caves.
     case backCedarRoots = "BackCedarRoots", backFireAndIce = "BackFireAndIce", backRoseCity = "BackRoseCity"
     case backRedEarth = "BackRedEarth", backEdgeOfTheSea = "BackEdgeOfTheSea", backTheSeam = "BackTheSeam"
@@ -168,6 +171,17 @@ public enum SceneName: String, Sendable, CaseIterable {
 }
 
 extension SceneName {
+    /// The second set that dresses the caves of a layer.
+    init(more layer: Layer) {
+        self = switch layer {
+        case .cedarRoots: .moreCedarRoots
+        case .fireAndIce: .moreFireAndIce
+        case .roseCity: .moreRoseCity
+        case .redEarth: .moreRedEarth
+        case .edgeOfTheSea: .moreEdgeOfTheSea
+        }
+    }
+
     /// The set that is seen through the openings in the walls of a layer, or of the Seam.
     init(behind layer: Layer?) {
         self = switch layer {

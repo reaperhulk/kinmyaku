@@ -31,6 +31,8 @@ public struct PartInstance: Sendable, Equatable, BitwiseCopyable {
     public static let shines: UInt32 = 16
     /// Seen through the openings in the cave wall. `waves` then holds the first and last row it may cover.
     public static let beyond: UInt32 = 32
+    /// Painted or fixed on the cave wall, so it stops where the wall opens.
+    public static let onWall: UInt32 = 64
 }
 
 /// Wind in the village and the air that a running player stirs up.

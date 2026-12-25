@@ -81,10 +81,7 @@ enum Measurement {
             let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
             let frame = Frame(
                 uniforms: FrameUniforms(
-                    play: SIMD4(0, 0, points.x, points.y), stick: SIMD4(90, points.y - 120, 110, points.y - 120),
-                    jump: SIMD4(points.x - 70, points.y - 100, Float(ScreenLayout.jumpRadius), 1),
-                    tool: SIMD4(points.x - 144, points.y - 166, Float(ScreenLayout.toolRadius), 1),
-                    size: points, camera: camera, scale: 3, tile: Float(ScreenLayout.tileSize), stickVisible: 1),
+                    play: SIMD4(0, 0, points.x, points.y), size: points, camera: camera, scale: 3, tile: Float(ScreenLayout.tileSize)),
                 map: GroundMap(game.world, cuts: FreshCuts(), at: time, rows: rows), lamps: lamps,
                 scenery: picture, figures: cast.figures, time: time)
             let built = CACurrentMediaTime() - start

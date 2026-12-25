@@ -333,4 +333,7 @@ P('streamer_pole', 39.15, UP, tag='pole'); [P(n, 39.11, UP + y, flip=True) for n
 r = random.Random(5)
 [P(b, x, .02, scale=.8) for b, x in (('bush_1', 8.75), ('bush_2', 13.15), ('bush_1', 24.45), ('bush_2', 33.95), ('bush_1', 3.35))]; [P('plume_grass', x, .02, flip=x > 20, scale=.85) for x in (.15, 8.4, 11.3, 18.9, 24.2, 27.75, 36.9)]
 for i in range(56): x = i * .72 + r.uniform(-.3, .3); P(f'grass_{r.randrange(4)+1}', x, .02, flip=r.random() < .5, scale=.8)
+# the first village, which this street replaced, and the parts that only it used
+for n in ('inn', 'curtain_1', 'curtain_2', 'curtain_3', 'workshop', 'shrine', 'lift_frame'): del PARTS[n]
+del PLACES['village']
 if __name__ == '__main__': export(sys.argv[1], sys.argv[2:])

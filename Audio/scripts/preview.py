@@ -2,6 +2,7 @@
 
 out/preview.m4a visits every place with its music, its ambience and some effects.
 out/preview_tools.m4a is a run of the tools, sand and water, without music.
+out/preview_music.m4a, preview_village.m4a and preview_creatures.m4a play the newer music and sounds one after another.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
 import subprocess
@@ -9,6 +10,7 @@ import subprocess
 import numpy as np
 
 import ambience
+import effects
 from build import MARGIN, OUT, decode, write_wav
 from synth import SR, rng
 
@@ -69,6 +71,59 @@ def save(name, x):
     wav.unlink()
 
 
+def album():
+    """The newer music, a stretch of each piece. The village plays the same bars at every stage of its mending."""
+    stops = [("music_village_broken", 0, 15), ("music_village_waking", 15, 15), ("music_village", 60, 15), ("music_village_lively", 60, 15),
+             ("music_village_festival", 60, 22), ("music_title", 0, 32), ("music_layer1_cedar_roots_2", 45, 24), ("music_layer2_fire_and_ice_2", 52, 24),
+             ("music_layer3_rose_city_2", 22, 24), ("music_layer4_red_earth_2", 45, 24), ("music_layer5_edge_of_the_sea_2", 52, 24),
+             ("music_low_lamp", 0, 12), ("music_danger", 0, 14), ("music_opening", None, 26), ("music_family", 38, 44)]
+    return stops, 2
+
+
+def sequence(gap, names):
+    """Sounds one after another. A name may bring its own gap."""
+    at, out, marks = 0.3, [], []
+    for item in names:
+        name, wait = item if isinstance(item, tuple) else (item, gap)
+        x = load(name)
+        out.append((at, x))
+        marks.append((at, name))
+        at += x.shape[1] / SR + wait
+    total = np.zeros((2, int((at + 0.5) * SR)))
+    for start, x in out:
+        i = int(start * SR)
+        total[:, i:i + x.shape[1]] += x
+    return total * 0.85 / np.abs(total).max(), marks
+
+
+def stamp(at):
+    return f"{int(at // 60)}:{int(at % 60):02d}"
+
+
+def play_album():
+    stops, overlap = album()
+    out, at = np.zeros((2, sum(n for *_, n in stops) * SR + overlap * SR)), 0
+    ramp = np.sin(np.linspace(0, np.pi / 2, overlap * SR))
+    for name, start, length in stops:
+        n = (length + overlap) * SR
+        x = load(name) if start is None else loop(name, start, n)
+        x = np.pad(x, ((0, 0), (0, max(0, n - x.shape[1]))))[:, :n].copy()
+        if start is not None:
+            x[:, :len(ramp)] *= ramp
+        x[:, -len(ramp):] *= ramp[::-1]
+        out[:, at * SR:at * SR + n] += x
+        print(stamp(at), name)
+        at += length
+    return out * min(1, 0.85 / np.abs(out).max())
+
+
+def neighbourhood():
+    names = [n for n in effects.EFFECTS]
+    pick = lambda start: [n for n in names if n.startswith(start)]
+    return pick("repair_") + pick("charm_") + ["found_ability"] + pick("found_elara_") + pick("elara_") + pick("finn_") \
+        + pick("villager_") + pick("book_") + pick("page_") + pick("shop_") + ["tool_made", "message", "game_start"] + pick("menu_")
+
+
 def tools():
     """(second, sound), and for a loop how long to play it."""
     cues = [(0.4 + 0.33 * k, f"step_{k % 4 + 1}") for k in range(8)]
@@ -91,6 +146,11 @@ def tools():
 
 
 if __name__ == "__main__":
+    save("preview_music", play_album())
+    for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")])):
+        x, marks = sequence(0.3, names)
+        print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
+        save(title, x)
     save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))

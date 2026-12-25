@@ -13,6 +13,7 @@ final class GameView: UIView {
     private var loop = FixedStepLoop()
     private let session: GameSession
     private var lastFrame: TimeInterval?
+    private var hasDrawn = false
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
     private var hingeOpenness = 1.0
@@ -73,7 +74,8 @@ final class GameView: UIView {
             size: bounds.size,
             insets: .init(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
             fold: fold,
-            hingeOpenness: hingeOpenness)
+            hingeOpenness: hingeOpenness,
+            jumpOnLeft: session.settings.jumpOnLeft)
 
         let scale = traitCollection.displayScale
         metalLayer.contentsScale = scale
@@ -110,6 +112,8 @@ final class GameView: UIView {
         guard screenLayout.size != .zero else { return }
         let steps = loop.advance(to: link.targetTimestamp)
         if session.isPaused { controls.releaseAll() }
+        if screenLayout.jumpOnLeft != session.settings.jumpOnLeft { setNeedsLayout() }
+        if session.touch != controls { session.touch = controls }
         let stick = controls.vector
         let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
         for _ in 0..<steps { session.step(input) }
@@ -117,7 +121,9 @@ final class GameView: UIView {
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         session.frame(elapsed: elapsed)
         lastFrame = link.targetTimestamp
-        drawScene(input, elapsed: elapsed)
+        // The title covers everything. One frame is drawn behind it, to have the pictures ready.
+        if session.screen != .title || !hasDrawn { drawScene(input, elapsed: elapsed) }
+        hasDrawn = true
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)
         #endif
@@ -142,21 +148,12 @@ final class GameView: UIView {
         let scenery = session.scenery.picture(session.game, View(camera: camera, reach: reach), time: session.clock,
                                               blend: session.isPaused ? 1 : Double(loop.blend))
 
-        let stick = controls.stick
-        let jump = screenLayout.jumpCenter, tool = screenLayout.toolCenter
         let uniforms = FrameUniforms(
             play: SIMD4(play),
-            stick: SIMD4(Float(stick?.base.x ?? 0), Float(stick?.base.y ?? 0),
-                         Float(stick?.knob.x ?? 0), Float(stick?.knob.y ?? 0)),
-            jump: SIMD4(Float(jump.x), Float(jump.y), Float(ScreenLayout.jumpRadius),
-                        controls.isJumpHeld ? 1 : 0),
-            tool: SIMD4(Float(tool.x), Float(tool.y), session.status.hasLine ? Float(ScreenLayout.toolRadius) : 0,
-                        controls.isToolHeld ? 1 : 0),
             size: SIMD2(Float(bounds.width), Float(bounds.height)),
             camera: camera,
             scale: Float(metalLayer.contentsScale),
-            tile: Float(tile),
-            stickVisible: stick == nil ? 0 : 1)
+            tile: Float(tile))
         renderer.draw(Frame(
             uniforms: uniforms,
             map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),

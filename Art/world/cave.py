@@ -28,8 +28,9 @@ class Room(Stage):
         # openings in the wall, where the far caves show through
         o = n((130, 150)) - .9 * smooth(-self.sd, 1.1, .2); self.hole = (o + 9 * OPEN * smooth(-self.sd, .55, .75) > .45) & (self.sd < -.42); self.holed = (EDT(self.hole) - EDT(~self.hole)).astype(f)
         self.sky = FAR[scene]
-        if os.environ.get('BACK'):                                  # a folder written by backdrops.py takes the place of the far strips
-            b = json.load(open(os.environ['BACK'] + '/parts.json')); self.dir2 = os.environ['BACK']; self.sky = [c[1:] for c in b['sky']]; self.back = Stage(self.dir2, next(iter(b['scenes'])), y0=y0 - float(os.environ.get('BACKY', 0))); self.list = [p for p in self.list if p['depth'] >= 1]
+        d2 = os.environ.get('BACK') or f"{os.path.dirname(os.path.abspath(folder))}/Back{scene.title().replace('_', '')}"
+        if os.path.exists(d2):                                      # the distance, written by backdrops.py
+            b = json.load(open(d2 + '/parts.json')); self.dir2 = d2; self.sky = [c[1:] for c in b['sky']]; self.back = Stage(self.dir2, next(iter(b['scenes'])), y0=y0 - float(os.environ.get('BACKY', 0))); self.list = [p for p in self.list if p['depth'] >= 1]
         self.lights = []; occ = solid[::12, ::12].astype(f); oy, ox = np.mgrid[0:occ.shape[0], 0:occ.shape[1]].astype(f)
         src = [(p['x'] + dx, p['y'] + dy * p.get('scale', 1), rad, I, p['phase']) for p in self.list for n_, dx, dy, rad, I in LAMPS if p['part'] == n_] + ([lamp + (0,)] if lamp else [])
         for lx, ly, rad, I, ph in src:

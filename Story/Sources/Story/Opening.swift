@@ -10,7 +10,7 @@ struct Opening: Act {
     static let crack: Float = 20.85, porch = 19.25
     private static let layerTime = (hall - fall) / 5
 
-    let sets: Set<SceneName> = [.common, .extras, .village, .theSeam, .story]
+    let sets: Set<SceneName> = [.common, .extras, .village, .theSeam, .moreTheSeam, .backTheSeam, .story]
     let end: Double? = length, skip: Double? = length - 0.05
     let cues: [(time: Double, cue: StoryCue)] = [
         (0, .music("music_opening")), (shock, .play("quake")), (7, .play("lantern_out")),

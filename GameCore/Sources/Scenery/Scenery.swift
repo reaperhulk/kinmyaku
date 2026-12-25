@@ -132,16 +132,17 @@ public struct Scenery: Sendable {
     }
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
-    /// `isEndingNear` gets the Seam ready while the player is still in the village.
+    /// `isEndingNear` gets the Seam and what is seen around it ready while the player is still in the village.
     public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
-        if row + 24 > SeamHall.top || isEndingNear { sets.formUnion([.theSeam, .backTheSeam]) }
+        if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
+        if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 { sets.insert(.village) }
         for edge in [row - 24, row + 24] {
             let layer = Layer.at(depth: Int(max(edge, 0)))
-            sets.formUnion([SceneName(layer), SceneName(behind: layer)])
+            sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
         }
         return sets
     }
@@ -161,7 +162,7 @@ public struct Scenery: Sendable {
 
         let groups = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
 
-        for room in rooms { addDistance(room.layer, view, t, to: &picture) }
+        for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(layer, view, t, to: &picture) }
         if hasSky {
             picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) }
             for (repair, age) in mending {
@@ -172,10 +173,13 @@ public struct Scenery: Sendable {
             }
         }
         for room in rooms {
-            let style = CaveStyle.of(room.layer)
+            let style = room.style
             let shows = { (index: Int) in isShown(room.decor[index], game.world) }
-            picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: shows) }
-            if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
+            picture.batch(style.set) { list in
+                room.wall.add(to: &list, view, time: t, breeze: breeze, where: shows)
+                room.back.add(to: &list, view, time: t, breeze: breeze, where: shows)
+            }
+            if style.set == .fireAndIce { addVents(room, game, view, to: &picture) }
             for decor in room.decor {
                 guard let light = decor.light else { continue }
                 let place = SIMD2(decor.placement.x, decor.placement.y + light.down)
@@ -202,7 +206,7 @@ public struct Scenery: Sendable {
         addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
-            let style = CaveStyle.of(room.layer)
+            let style = room.style
             let shows = { (index: Int) in isShown(room.decor[index], game.world) }
             picture.batch(style.set, inFront: true) { list in
                 room.front.add(to: &list, view, time: t, breeze: breeze, where: shows)
