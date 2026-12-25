@@ -66,8 +66,10 @@ struct ScreenLayout: Equatable, Sendable {
     }
 
     var jumpCenter: CGPoint {
+        // Measured from the screen's edge, not the safe area: on a closed Duo that keeps a whole
+        // strip clear for the camera in the top corner, which would push the button off the thumb.
         let margin = Self.jumpRadius + 24
-        return CGPoint(x: controlArea.maxX - margin, y: controlArea.maxY - margin)
+        return CGPoint(x: size.width - margin, y: controlArea.maxY - margin)
     }
 
     func jumpContains(_ point: CGPoint) -> Bool {

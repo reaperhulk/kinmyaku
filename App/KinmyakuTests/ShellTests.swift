@@ -16,6 +16,11 @@ struct ScreenLayoutTests {
         #expect(layout.controlArea == CGRect(x: 0, y: 50, width: 700, height: 820))
     }
 
+    @Test func jumpStaysInTheThumbCornerBesideACamera() {
+        let layout = ScreenLayout(size: CGSize(width: 466, height: 678), insets: .init(bottom: 34, right: 84))
+        #expect(layout.jumpCenter == CGPoint(x: 398, y: 576))
+    }
+
     @Test func horizontalFoldStacks() {
         let layout = ScreenLayout(size: size, fold: CGRect(x: 0, y: 440, width: 700, height: 20))
         #expect(layout.arrangement == .stacked)

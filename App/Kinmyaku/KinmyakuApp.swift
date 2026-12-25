@@ -14,6 +14,7 @@ struct KinmyakuApp: App {
             .ignoresSafeArea()
             .statusBarHidden()
             .persistentSystemOverlays(.hidden)
+            .defersSystemGestures(on: [])
             .preferredColorScheme(.dark)
         }
         .onChange(of: scenePhase) { _, phase in
