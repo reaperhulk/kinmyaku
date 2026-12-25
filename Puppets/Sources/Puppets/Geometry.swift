@@ -43,6 +43,20 @@ struct Spring {
     }
 }
 
+/// A point that follows a goal with some weight, and settles without overshoot.
+struct Follower {
+    private(set) var place = Point.zero
+    private var speed = Point.zero
+    private var isSet = false
+
+    mutating func step(toward goal: Point, hertz: Double = 3.6, _ dt: Double) {
+        guard isSet else { (place, isSet) = (goal, true); return }
+        let rate = 2 * .pi * hertz
+        speed += ((goal - place) * (rate * rate) - speed * (2 * rate)) * dt
+        place += speed * dt
+    }
+}
+
 /// Reads an SVG path of absolute M, C, L and Z commands into points.
 func outline(_ path: String, origin: Point = .zero, scale: Double = 1, detail: Int = 7) -> [Point] {
     var points: [Point] = []
