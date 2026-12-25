@@ -162,6 +162,71 @@ private let down = Input(move: Vec2(0, 1))
         _ = run(&copy, seconds: 5) { _, i in Input(move: Vec2(1, 0), jump: i % 50 < 20) }
         #expect(copy.player == game.player)
         #expect(copy.progress == game.progress)
+        #expect(copy.world.hidden == game.world.hidden)
+    }
+
+    @Test(arguments: 1...30) func everythingIsHiddenOnceOnFirmGround(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        #expect(world.hidden.count == Place.allCases.count + Layer.allCases.count)
+        #expect(Set(world.hidden.map(\.find)).count == world.hidden.count)
+        #expect(Set(world.hidden.map(\.cell)).count == world.hidden.count)
+        for item in world.hidden {
+            #expect(!world.isSolid(item.cell.x, item.cell.y))
+            #expect(world.isSolid(item.cell.x, item.cell.y + 1))
+        }
+        #expect(world.vents.count >= 5)
+    }
+
+    @Test func findingEveryElaraOpensFinnsRoom() throws {
+        var game = Game(world: World(seed: 5))
+        var events: [Event] = []
+        for layer in Layer.allCases {
+            let cell = try #require(game.world.hidden.first { $0.find == .elara(layer) }).cell
+            game.player.position = Vec2(Double(cell.x) + 0.5, Double(cell.y + 1))
+            events += game.advance(Input())
+        }
+        #expect(events.filter { $0 == .nurseryOpened }.count == 1)
+        let room = try #require(game.world.hidden.first { $0.find == .finn }).cell
+        #expect(!game.world.isSolid(room.x, room.y))
+        game.player.position = Vec2(Double(room.x) + 0.5, Double(room.y + 1))
+        #expect(game.advance(Input()).contains(.found(.finn)))
+    }
+
+    @Test func steamLiftsHigherThanAJump() {
+        var world = World(width: 9, height: 20, fill: .stone)
+        for y in 0..<15 { for x in 3...5 { world[x, y] = Tile(.air) } }
+        world.vents = [Vent(cell: Cell(4, 14), offset: 0)]
+        var game = Game(world: world)
+        game.player.position = Vec2(4.5, 15)
+        var highest = 15.0
+        for _ in 0..<240 { _ = game.advance(Input()); highest = min(highest, game.player.position.y) }
+        #expect(highest < 15 - Vent.reach)
+    }
+
+    @Test func damagedSaveFallsBackToThePreviousOne() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        #expect(store.load()?.progress == nil)
+
+        var game = Game(world: World(seed: 2))
+        game.progress.coins = 10
+        try store.save(game)
+        game.progress.coins = 20
+        try store.save(game)
+        #expect(store.load()?.progress.coins == 20)
+
+        let file = folder.appending(path: "kinmyaku.save")
+        #expect(try Data(contentsOf: file).count < 40_000)
+        try Data("broken".utf8).write(to: file)
+        #expect(store.load()?.progress.coins == 10)
+
+        // Saving over a damaged file must not replace the good copy with it.
+        game.progress.coins = 30
+        try store.save(game)
+        try Data("broken".utf8).write(to: file)
+        #expect(store.load()?.progress.coins == 10)
     }
 
     /// Mashes the controls on many mountains and checks that the player never ends up inside rock.

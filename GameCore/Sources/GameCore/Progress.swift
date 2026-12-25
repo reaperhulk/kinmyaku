@@ -32,6 +32,7 @@ public struct Progress: Codable, Sendable, Equatable {
     public var pack: [Ore: Int] = [:]
     public private(set) var levels: [Tool: Int] = [:]
     public private(set) var repairs: Set<Repair> = []
+    public internal(set) var finds: Set<Find> = []
 
     public init() {}
 

@@ -15,6 +15,10 @@ public enum Event: Equatable, Sendable {
     case tooHard(Cell)
     case jumped, landed(speed: Double)
     case boulderLoosened(Cell), boulderLanded(Cell)
+    case found(Find)
+    /// Every Elara has been found and Finn's room is now open.
+    case nurseryOpened
+    case steamLift
     case hurt, fainted, lampOut
 }
 
@@ -47,6 +51,9 @@ public struct Game: Codable, Sendable {
     public internal(set) var player: Player
     public internal(set) var progress = Progress()
     public private(set) var falling: [Boulder] = []
+
+    /// Seconds simulated since the game began. Drives the steam vents.
+    public private(set) var time = 0.0
 
     private var digCooldown = 0.0
     private var coyote = 0.0
@@ -90,10 +97,13 @@ public struct Game: Codable, Sendable {
         var events: [Event] = []
         let dt = Self.step
         player.invulnerable = max(0, player.invulnerable - dt)
+        time += dt
         updateLamp(dt, &events)
+        rideSteam(&events)
         movePlayer(input, dt, &events)
         dig(input, dt, &events)
         updateBoulders(dt, &events)
+        collectFinds(&events)
         return events
     }
 
@@ -191,6 +201,36 @@ public struct Game: Codable, Sendable {
             if overlapsSolid(probe) { return side }
         }
         return 0
+    }
+
+    /// Steam throws the player upward, higher than any jump.
+    private mutating func rideSteam(_ events: inout [Event]) {
+        let p = player.position
+        for vent in world.vents where vent.isBlowing(at: time) {
+            let height = Double(vent.cell.y + 1) - p.y
+            guard abs(p.x - Double(vent.cell.x) - 0.5) < 0.6, height > -0.1, height < Vent.reach,
+                  world.isSolid(vent.cell.x, vent.cell.y + 1)
+            else { continue }
+            if player.velocity.y > -8 { events.append(.steamLift) }
+            player.velocity.y = min(player.velocity.y, -13)
+            player.grounded = false
+            coyote = 0
+            return
+        }
+    }
+
+    private mutating func collectFinds(_ events: inout [Event]) {
+        let p = player.position
+        guard let index = world.hidden.firstIndex(where: {
+            abs(p.x - Double($0.cell.x) - 0.5) < 0.8 && abs(p.y - Double($0.cell.y) - 1) < 0.9
+        }) else { return }
+        let find = world.hidden.remove(at: index).find
+        progress.finds.insert(find)
+        events.append(.found(find))
+        if case .elara = find, Layer.allCases.allSatisfy({ progress.finds.contains(.elara($0)) }) {
+            world.openNursery(awayFrom: p)
+            events.append(.nurseryOpened)
+        }
     }
 
     // MARK: Digging

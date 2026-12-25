@@ -68,7 +68,14 @@ d1,w1=seam(wy-(12.45+.42*np.sin(wx*.95+.4)+.13*np.sin(wx*2.9)+n1*.05),.4*np.cos(
 d2,w2=seam(wx-(10.6+.5*np.sin(wy*1.1)+.12*np.sin(wy*3.7)+n1*.05),.55*np.cos(wy*1.1)+.44*np.cos(wy*3.7),wy,np.clip((wy-12.5)*3,0,1)*.8)
 d3,w3=seam(wx-(14.75+.35*np.sin(wy*1.5+1)+n1*.05),.5*np.cos(wy*1.5+1),wy,np.clip((wy-3.4)/1.5,0,1)*np.clip((8.2-wy)*2,0,1)*.7)
 sm=np.maximum.reduce([np.clip((w-d)*T/1.5+.5,0,1)*(w>.01) for d,w in((d1,w1),(d2,w2),(d3,w3))])*a[...,0]; dseam=np.minimum(d1,np.where(wy>12.4,d2,9))
-gold=np.array([1.,.66,.20],f); gt=(.62+.38*np.clip(noise(91,T*.05)*.5+.5,0,1))*sm; alb=alb*(1-sm[...,None])+gold*gt[...,None]*.95; emi+=np.array([1.,.50,.09],f)*(gt*.50+.09*np.exp(-dseam*5)*a[...,0])[...,None]
+gold=np.array([1.,.60,.16],f)
+# Metal in rock: a dark crack, broken lumps with their own relief, and flecks scattered beside it
+ln=noise(88,T*.075)+.6*noise(89,T*.03); wm=np.where(w1-d1>w2-d2,w1-d1,w2-d2); wm=np.maximum(wm,w3-d3)
+body=wm+.022*ln; sm=np.clip(body*T/2.2+.5,0,1)*a[...,0]*np.clip((wm+.09)*30,0,1); crack=np.clip((wm+.10)*14,0,1)*a[...,0]
+fl=np.clip((noise(93,T*.028)-1.75)*4,0,1)*np.exp(-np.clip(-wm,0,9)*5.5)*a[...,0]; sm=np.maximum(sm,fl)
+hh=np.clip(body*9,0,1)**.5*.9+.42*ln*.35; hy,hx=np.gradient(hh*T*.16); gn=np.stack([-hx,-hy,np.full_like(hx,.62)],-1); gn/=np.linalg.norm(gn,axis=-1,keepdims=True)
+alb*=(1-.62*crack*(1-sm))[...,None]; alb=alb*(1-sm[...,None])+(gold*(.72+.22*np.clip(ln*.5+.5,0,1))[...,None])*sm[...,None]; nor=nor*(1-sm[...,None])+gn*sm[...,None]
+emi+=np.array([1.,.42,.06],f)*(sm*(.05+.10*np.clip(hh,0,1))+.045*np.exp(-np.clip(-wm,0,9)*4)*a[...,0])[...,None]
 # ---- sprites
 def put(name,cx,cy,w,emit=0,flip=False,rot=0,tint=1.,h=.5,glow=None):
     global alb,nor,emi,hgt
@@ -117,16 +124,23 @@ for lx,ly,lz,col,R,I in lights:
     att=np.clip(1-(d/R)**2,0,1)**2/(.80+d*d*.34)*s; nl=np.clip((nor[...,0]*dx+nor[...,1]*dy+nor[...,2]*dz)/d,0,1); col=np.array(col,f)
     light+=(att*(nl*.88+.12)*I)[...,None]*col
     hz=dz/d+1; hn=np.sqrt((dx/d)**2+(dy/d)**2+hz**2); nh=np.clip((nor[...,0]*dx/d+nor[...,1]*dy/d+nor[...,2]*hz)/hn,0,1)
-    spec+=(att*nh**38*I*(.20+.9*sm)*(1-.75*np.clip((hgt-.4)*9,0,1)))[...,None]*col; vol+=(np.clip(1-d/R,0,1)**2.2*s*I*(1-a[...,0]*.75)*.085)[...,None]*col
+    spec+=((att*nh**38*I*.20*(1-sm)+att*nh**14*I*1.5*sm)*(1-.75*np.clip((hgt-.4)*9,0,1)))[...,None]*(col*(1-sm[...,None])+col*gold*1.5*sm[...,None]); vol+=(np.clip(1-d/R,0,1)**2.2*s*I*(1-a[...,0]*.75)*.085)[...,None]*col
 steam=np.clip(.55+.42*fbm(40,T*.9),0,1.6); light=light*1.5/(1+light.max(-1,keepdims=True)*.42); sp2=np.clip((hgt-.4)*9,0,1)[...,None]; light=light*(1-.18*sp2)+sp2*np.array([.05,.06,.12],f); alb=alb*(1-.10*sp2); light*=1-.30*sp2; col=alb**(2.0+.35*sp2)*light*1.75+spec+emi*1.5+vol*steam[...,None]*(1-.8*np.clip((hgt-.4)*9,0,1))[...,None]*1.0
 # ---- sky and far mountains
 t=np.clip((wy-Y0)/(-Y0),0,1)[...,None]; sky=np.where(t<.55,np.array([.035,.035,.13])*(1-t/.55)+np.array([.26,.13,.36])*(t/.55),np.array([.26,.13,.36])*(1-(t-.55)/.45)+np.array([1.0,.43,.27])*((t-.55)/.45)).astype(f)
 sy=r.integers(0,int(3*T),240); sxx=r.integers(0,W,240); sky[sy,sxx]+=r.random((240,1))*.9
 md=np.hypot(wx-12.75,wy+4.25); sky+=np.clip((.42-md)*T/2,0,1)[...,None]*np.array([1.,.93,.78])*1.1+np.exp(-md*1.6)[...,None]*np.array([.22,.17,.20])
-fx=np.abs(wx-10.9); fy=-3.55+np.clip(fx-.38,0,9)**.82*1.02+.03*noise(77,T*.1); mk=np.clip((wy-fy)*T/1.5,0,1)[...,None]; snow=np.clip((-2.75+.16*np.sin(wx*9)+.1*np.sin(wx*23)-wy)*T/3,0,1)[...,None]
-sky=sky*(1-mk)+mk*((1-snow)*np.array([.115,.10,.235])+snow*np.array([.58,.50,.68])+np.clip((wy+2.6)/2.6,0,1)[...,None]*np.array([.36,.16,.17]))
-for b,h,c in((-1.35,31,[.10,.075,.17]),(-.75,33,[.055,.05,.105])):
-    l=b+.30*np.sin(wx*1.1+h)+.10*np.sin(wx*3.7)-.22*np.abs(np.sin(wx*7+h)); k=np.clip((wy-l)*T/1.5,0,1)[...,None]; sky=sky*(1-k)+np.array(c)*k
+rv=(wx-10.9)/np.maximum(wy+3.9,.25); rid=np.clip(np.sin(rv*9+1.2*noise(78,T*.25))*.6+.5*noise(79,T*.07)+np.sign(wx-10.9)*.55,-1.2,1.2); fx=np.abs(wx-10.9); fy=-3.55+np.clip(fx-.38,0,9)**.82*1.02+.03*noise(77,T*.1); mk=np.clip((wy-fy)*T/1.5,0,1)[...,None]; snow=np.clip((-2.75+.16*np.sin(wx*9)+.1*np.sin(wx*23)-wy)*T/3,0,1)[...,None]
+sky=sky*(1-mk)+mk*((1-snow)*np.array([.115,.10,.235])*(1+.45*rid)[...,None]+snow*np.array([.60,.50,.68])*(1+.22*rid)[...,None]+np.clip((wy+2.6)/2.6,0,1)[...,None]*np.array([.36,.16,.17]))
+for b,sd0,c,sc in((-1.45,31,[.135,.10,.225],.55),(-.95,33,[.085,.068,.155],.8),(-.35,35,[.045,.040,.085],1.15)):
+    # A ridge line crowded with cedar silhouettes, hazier with distance
+    q=np.random.default_rng(sd0); base=b+.26*np.sin(wx[0]*.9+sd0)+.10*np.sin(wx[0]*2.3+sd0*2); top=base.copy(); cover=np.zeros((H,W),bool)|(wy>base)
+    for cx in np.arange(X0-.3,X0+9.8,.17*sc):
+        cx+=q.uniform(-.06,.06); ht=q.uniform(.42,.85)*sc; bx=b+.26*np.sin(cx*.9+sd0)+.10*np.sin(cx*2.3+sd0*2)+.06; y0=bx-ht
+        ix0,ix1=max(0,int((cx-.3*sc-X0)*T)),min(W,int((cx+.3*sc-X0)*T)); iy0,iy1=max(0,int((y0-Y0)*T)),min(H,int((bx-Y0)*T))
+        if ix1<=ix0 or iy1<=iy0: continue
+        z=np.s_[iy0:iy1,ix0:ix1]; tt=(wy[z]-y0)/ht; tier=(tt*6)%1; cover[z]|=np.abs(wx[z]-cx)<sc*(.025+.20*tt)*(.55+.45*tier)
+    k=G(cover.astype(f),.7*max(scale,.5))[...,None]; haze=np.clip((wy-b)/1.6,0,1)[...,None]*np.array([.17,.08,.10]); sky=sky*(1-k)+(np.array(c)+haze)*k
 sp=(np.abs(alb-balb).sum(-1)>1e-3)|(hgt>.4); sprite=np.clip(hgt/.5,0,1)[...,None]; skym=(wy<.0)[...,None]*(1-np.maximum(sprite,((alb-balb*(1-a)-0).sum(-1,keepdims=True)*0)))
 gr=((alb[...,1]>alb[...,0]*1.3)&(wy<.06)&(hgt<.4))[...,None]; skym=skym*(1-a)*(1-gr); shaft=(wy>=0)[...,None]*(1-a)*np.exp(-np.clip(wy,0,9)*3.2)[...,None]
 col=col*(1-skym)+sky*skym+shaft*np.array([.18,.08,.10])

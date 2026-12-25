@@ -1,3 +1,5 @@
+import Foundation
+
 public enum Material: UInt8, Codable, Sendable, CaseIterable {
     case air, soil, clay, stone, hardRock, boulder, bedrock
 
@@ -61,6 +63,8 @@ public struct World: Codable, Sendable {
     public let height: Int
     public let seed: UInt64
     private var tiles: [Tile]
+    public internal(set) var hidden: [HiddenFind] = []
+    public internal(set) var vents: [Vent] = []
 
     /// An empty world with solid borders, for tests and hand-made rooms.
     public init(width: Int, height: Int, fill: Material = .air) {
@@ -104,6 +108,8 @@ public struct World: Codable, Sendable {
         placeVeins(&random)
         topUpGold(&random)
         placeBoulders(&random)
+        hideFinds(&random)
+        placeVents(&random)
     }
 
     /// Enough in every layer that all the village repairs can be made in any mountain.
@@ -190,5 +196,112 @@ public struct World: Codable, Sendable {
                 }
             }
         }
+    }
+}
+
+// MARK: Hidden things
+
+extension World {
+    /// Open tiles in a layer with firm ground below, which is where anything can stand.
+    func ledges(in layer: Layer) -> [Cell] {
+        let rows = (layer.rawValue * Layer.rows)..<((layer.rawValue + 1) * Layer.rows - 1)
+        return rows.flatMap { y in
+            (1..<(width - 1)).compactMap { x in
+                let canStand = !isSolid(x, y) && self[x, y + 1].material.toughness != nil
+                return canStand ? Cell(x, y) : nil
+            }
+        }
+    }
+
+    /// Every layer hides Elara once and a third of the stamps, spread from its top to its floor.
+    private mutating func hideFinds(_ random: inout SplitMix64) {
+        for layer in Layer.allCases {
+            let places = Place.allCases[(layer.rawValue * 5)..<(layer.rawValue * 5 + 5)]
+            let finds = places.map(Find.stamp) + [.elara(layer)]
+            let ledges = ledges(in: layer)
+            for (index, find) in finds.enumerated() {
+                let band = layer.rawValue * Layer.rows + index * Layer.rows / finds.count
+                let nearby = ledges.filter { ledge in
+                    abs(ledge.y - band - 5) <= 7 && !hidden.contains { $0.cell == ledge }
+                }
+                let cell = nearby.randomElement(using: &random) ?? digPocket(near: band + 5, &random)
+                hidden.append(HiddenFind(find: find, cell: cell))
+            }
+        }
+    }
+
+    private mutating func digPocket(near row: Int, _ random: inout SplitMix64) -> Cell {
+        let cell = Cell(Int.random(in: 2..<(width - 2), using: &random), row)
+        self[cell.x, cell.y] = Tile(.air)
+        self[cell.x, cell.y - 1] = Tile(.air)
+        if self[cell.x, cell.y - 2].material == .boulder { self[cell.x, cell.y - 2] = Tile(.clay) }
+        self[cell.x, cell.y + 1] = Tile(.stone)
+        return cell
+    }
+
+    private mutating func placeVents(_ random: inout SplitMix64) {
+        let taken = Set(hidden.map(\.cell))
+        var ledges = ledges(in: .fireAndIce).filter { ledge in
+            !taken.contains(ledge) && !isSolid(ledge.x, ledge.y - 1)
+        }
+        ledges.shuffle(using: &random)
+        for cell in ledges where vents.count < 14 {
+            guard vents.allSatisfy({ abs($0.cell.x - cell.x) + abs($0.cell.y - cell.y) > 5 }) else { continue }
+            vents.append(Vent(cell: cell, offset: random.unit() * Vent.period))
+        }
+    }
+
+    /// Opens Finn's nursery in the first layer, on the side away from the player.
+    mutating func openNursery(awayFrom player: Vec2) {
+        let left = player.x > Double(width) / 2 ? 3 : width - 10
+        let floor = 24
+        for y in (floor - 3)...floor { for x in left..<(left + 7) { self[x, y] = Tile(.air) } }
+        for x in left..<(left + 7) {
+            self[x, floor + 1] = Tile(.clay)
+            if self[x, floor - 4].material == .boulder { self[x, floor - 4] = Tile(.clay) }
+        }
+        hidden.append(HiddenFind(find: .finn, cell: Cell(left + 3, floor)))
+    }
+}
+
+// MARK: Saving
+
+/// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
+extension World {
+    private enum Keys: String, CodingKey { case width, height, seed, tiles, damage, hidden, vents }
+
+    public func encode(to encoder: any Encoder) throws {
+        var box = encoder.container(keyedBy: Keys.self)
+        try box.encode(width, forKey: .width)
+        try box.encode(height, forKey: .height)
+        try box.encode(seed, forKey: .seed)
+        let bytes = tiles.map { $0.material.rawValue | ($0.ore.map { $0.rawValue + 1 } ?? 0) << 4 }
+        try box.encode(Data(bytes), forKey: .tiles)
+        let damaged = tiles.indices.filter { tiles[$0].damage > 0 }
+        try box.encode(Dictionary(uniqueKeysWithValues: damaged.map { ($0, tiles[$0].damage) }), forKey: .damage)
+        try box.encode(hidden, forKey: .hidden)
+        try box.encode(vents, forKey: .vents)
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: Keys.self)
+        width = try box.decode(Int.self, forKey: .width)
+        height = try box.decode(Int.self, forKey: .height)
+        seed = try box.decode(UInt64.self, forKey: .seed)
+        hidden = try box.decode([HiddenFind].self, forKey: .hidden)
+        vents = try box.decode([Vent].self, forKey: .vents)
+        let bytes = try box.decode(Data.self, forKey: .tiles)
+        let damage = try box.decode([Int: Double].self, forKey: .damage)
+        func corrupt(_ reason: String) -> DecodingError {
+            .dataCorruptedError(forKey: .tiles, in: box, debugDescription: reason)
+        }
+        guard width > 0, height > 0, bytes.count == width * height else { throw corrupt("wrong size") }
+        tiles = try bytes.map { byte in
+            guard let material = Material(rawValue: byte & 15) else { throw corrupt("bad tile") }
+            guard byte >> 4 > 0 else { return Tile(material) }
+            guard let ore = Ore(rawValue: byte >> 4 - 1) else { throw corrupt("bad ore") }
+            return Tile(material, ore: ore)
+        }
+        for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
     }
 }

@@ -56,7 +56,7 @@ def lantern():
     for i in range(9): t=-1+2*i/8; ball((0,0,t*.30),(.30*math.sqrt(1-(t*.72)**2),)*2+(.052,),paper,sub=4)
     box((0,0,.36),(.24,.24,.06),blk); box((0,0,-.36),(.24,.24,.06),blk); tube([(0,0,.38),(0,0,.62)],.012,blk); tube([(0,0,-.38),(0,0,-.55)],.022,mat('d9482f')); render('lantern',0,.03,1.25,256,256)
 def house():
-    reset(); r=random.Random(5); wood=mat('5a3a28'); dkw=mat('3a241c'); wall=mat('d9c6a0',.9); win=mat('ffb75a',.6,2.2); tile=mat('3d4c63',.5); tile2=mat('4c5f7a',.5); cloth=mat('274a78',.9); red=mat('c8412c'); stone=mat('77736e',.9); gold=mat('ffc64a',.25,1.0); green=mat('55703a',.9)
+    reset(); r=random.Random(5); wood=mat('5a3a28'); dkw=mat('3a241c'); wall=mat('d9c6a0',.9); win=mat('ffb75a',.6,2.2); tile=mat('3d4c63',.5); tile2=mat('52657f',.45); dkt=mat('28333f',.7); cloth=mat('274a78',.9); red=mat('c8412c'); stone=mat('77736e',.9); gold=mat('ffc64a',.25,1.0); green=mat('55703a',.9)
     box((0,0,.12),(5.6,2.4,.24),stone); box((0,0,1.2),(5,2,2.0),wall)
     for x in(-2.5,-1.5,-.5,.5,1.5,2.5): box((x,-1.02,1.2),(.12,.1,2.05),wood)
     for z in(.3,1.5,2.2): box((0,-1.02,z),(5.1,.1,.1),wood)
@@ -68,13 +68,18 @@ def house():
     for k in(-.29,0,.29): box((k,-1.12,1.28),(.27,.03,.5),cloth)
     box((0,-1.14,1.55),(1.05,.05,.05),wood)
     def roof(z0,half,over,rise,depth):
-        n=26
-        for i in range(n):
-            x=-half+(2*half)*(i+.5)/n; 
-            for j in range(5):
-                t=j/4.; box((x*(1-.30*t),-depth*(1-t)-.05,z0+rise*(t**.8)+(.30*(abs(x)/half)**4)*(1-t)),(2*half/n*.94,.42,.09),tile if (i+j)%2 else tile2,(math.radians(-38),0,0),.02)
-        tube([(-half*.74,0,z0+rise+.14),(0,0,z0+rise+.08),(half*.74,0,z0+rise+.14)],.13,tile2)
-        for s in(-1,1): ball((s*half*.75,0,z0+rise+.2),(.15,.15,.2),tile2)
+        # Curved sheet with round ribs running down the slope, like fired kawara tiles
+        def at(x,t): return Vector((x*(1-.27*t),-depth*(1-t)-.05,z0+rise*(.55*t+.45*t*t)+.34*(abs(x)/half)**3.2*(1-t)**1.3))
+        n=int(half*9); m=9; verts=[at(-half+2*half*i/n,j/m) for i in range(n+1) for j in range(m+1)]
+        me=bpy.data.meshes.new('r'); me.from_pydata(verts,[],[(i*(m+1)+j,(i+1)*(m+1)+j,(i+1)*(m+1)+j+1,i*(m+1)+j+1) for i in range(n) for j in range(m)]); o=bpy.data.objects.new('r',me); S.collection.objects.link(o); fin(o,dkt,True); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.09
+        for i in range(n+1):
+            x=-half+2*half*i/n; pts=[at(x,j/7)+Vector((0,-.02,.05)) for j in range(8)]; tube(pts,.062,tile if i%3 else tile2,.05)
+            for j in range(1,7): e=pts[j]; ball(e,(.07,.028,.066),tile2,(math.radians(-35),0,0),2)
+            ball(pts[0]+Vector((0,-.03,0)),(.078,.03,.078),tile2,sub=2)
+        tube([at(-half+2*half*i/12,0)+Vector((0,.02,-.07)) for i in range(13)],.05,wood)
+        top=half*.73; tube([(-top-.1,0,z0+rise+.24),(-top*.6,0,z0+rise+.10),(0,0,z0+rise+.07),(top*.6,0,z0+rise+.10),(top+.1,0,z0+rise+.24)],.12,tile2)
+        for k in(-.07,.07): tube([(-top,-.1,z0+rise+.17+k),(0,-.1,z0+rise+.06+k),(top,-.1,z0+rise+.17+k)],.022,tile)
+        for q in(-1,1): tube([(q*(top+.02),-.05,z0+rise+.2),(q*(top+.2),-.05,z0+rise+.34),(q*(top+.13),-.05,z0+rise+.52)],.085,tile2,.02)
     roof(2.25,3.25,0,.85,1.75); box((0,.3,3.35),(2.6,1.2,.9),wall)
     for x0 in(-.8,0,.8): box((x0,-.32,3.4),(.5,.05,.55),win); box((x0,-.36,3.4),(.03,.03,.55),dkw); box((x0,-.36,3.4),(.5,.03,.03),dkw)
     roof(3.8,1.95,0,.75,1.25)
@@ -84,13 +89,31 @@ def house():
     for i in range(26): x=r.choice([-1,1])*r.uniform(2.2,2.95); ball((x,-1.25,.2+r.random()*.35),r.uniform(.1,.2),green,sub=2)
     render('house',0,2.4,7.2,1024,720,.12)
 def cat():
-    reset(); cream=mat('ead9c0',.8); seal=mat('3b2a26',.7); seal2=mat('5a4238',.8); blue=mat('58b8ff',.1,2.5); blk=mat('0b0b12',.2); pink=mat('b9767a')
-    ball((0,.05,.34),(.27,.25,.33),cream); ball((0,-.08,.25),(.22,.2,.25),cream); ball((0,-.12,.78),(.24,.21,.205),cream); ball((0,-.25,.74),(.15,.115,.13),seal); ball((0,-.35,.70),(.055,.04,.04),seal2); ball((0,-.385,.725),(.02,.012,.014),pink)
-    for s in(-1,1):
-        bpy.ops.mesh.primitive_cone_add(vertices=24,radius1=.115,radius2=.012,depth=.26,location=(s*.165,-.09,.98),rotation=(0,s*.33,0)); fin(bpy.context.object,seal,True)
-        ball((s*.095,-.325,.80),(.052,.03,.045),blue); ball((s*.095,-.353,.80),(.014,.008,.035),blk)
-        tube([(s*.1,-.2,.42),(s*.1,-.27,.18),(s*.1,-.29,.04)],.062,seal2,.055); ball((s*.1,-.32,.045),(.065,.09,.05),seal)
-        for k in(-1,0,1): tube([(s*.06,-.38,.70),(s*.3,-.4,.70+k*.05)],.004,cream)
-    tube([(.18,.15,.08),(.42,.05,.06),(.5,-.1,.16),(.42,-.15,.34),(.50,-.12,.46)],.05,seal,.035); render('cat',.08,.52,1.2,320,320)
+    """Elara sits side-on with her head turned to the viewer. One blended body, seal points painted by position."""
+    reset(); bod=mat('ffffff',.85); parts=[]
+    def b(p,q,rot=(0,0,0)): parts.append(ball(p,q,bod,rot,4)); return parts[-1]
+    def t(pts,r,r2=None):
+        o=tube(pts,r,bod,r2); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH'); parts.append(bpy.context.object)
+    b((-.17,0,.23),(.25,.2,.225)); b((-.05,0,.40),(.20,.165,.25),(0,.42,0)); b((.08,0,.55),(.135,.125,.2),(0,.25,0)); b((-.14,-.13,.16),(.17,.09,.15))
+    b((.13,-.04,.82),(.185,.165,.16)); b((.145,-.17,.775),(.082,.075,.062)); b((.05,-.10,.78),(.07,.06,.05)); b((.23,-.10,.78),(.07,.06,.05))
+    t([(.09,-.07,.48),(.135,-.08,.27),(.14,-.08,.05)],.062,.042); t([(.13,.06,.48),(.20,.05,.27),(.215,.05,.05)],.06,.04); b((.17,-.10,.035),(.07,.05,.035)); b((.245,.04,.035),(.065,.045,.035)); b((-.02,-.17,.035),(.10,.05,.035))
+    for q in(-1,1):
+        bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=.082,radius2=.008,depth=.21,location=(.13+q*.115,-.03,1.0),rotation=(.12,q*.36,0)); o=bpy.context.object; o.scale=(1,.5,1); parts.append(o)
+    t([(-.36,.02,.10),(-.52,.0,.05),(-.60,-.14,.045),(-.42,-.26,.045),(-.18,-.27,.04)],.05,.03)
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in parts]; o=bpy.context.view_layer.objects.active=parts[0]; bpy.ops.object.join(); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    q=o.modifiers.new('r','REMESH'); q.mode='VOXEL'; q.voxel_size=.0095; q.use_smooth_shade=True; q=o.modifiers.new('s','SMOOTH'); q.iterations=7; q.factor=.6
+    bpy.ops.object.modifier_apply(modifier='r'); bpy.ops.object.modifier_apply(modifier='s'); me=o.data; me.materials.clear()
+    pts=[((.145,-.19,.79),.085,.15),((.02,-.03,1.04),.10,.17),((.245,-.03,1.04),.10,.17),((.15,-.08,.04),.13,.27),((.225,.05,.04),.13,.27),((-.02,-.18,.03),.07,.17),((-.56,-.05,.05),.18,.30),((-.40,-.26,.05),.14,.24),((-.2,-.27,.04),.12,.17)]
+    ca=me.color_attributes.new('c','FLOAT_COLOR','POINT'); lin=lambda h:Vector([(int(h[i:i+2],16)/255)**2.2 for i in(0,2,4)]); A,B,C=lin('f1e3cd'),lin('38261f'),lin('c9ad8c')
+    for i,v in enumerate(me.vertices):
+        k=max(min(1,max(0,(r1-(v.co-Vector(c)).length)/(r1-r0))) for c,r0,r1 in pts); k=k*k*(3-2*k); sh=min(1,max(0,(.45-v.co.x*1.2-v.co.z*.55)))*.55; ca.data[i].color=(*(A.lerp(C,sh)).lerp(B,k),1)
+    m=mat('ffffff',.85); nt=m.node_tree; a=nt.nodes.new('ShaderNodeVertexColor'); a.layer_name='c'; nt.links.new(a.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color']); me.materials.append(m)
+    blue=mat('2f9dff',.1,.9); blk=mat('07070c',.2); white=mat('ffffff',.1,1); line=mat('241712')
+    for q in(-1,1):
+        x=.142+q*.074; ball((x,-.176,.845),(.040,.026,.036),line); ball((x,-.186,.845),(.034,.024,.031),blue); ball((x,-.207,.845),(.012,.007,.026),blk); ball((x-.012,-.212,.857),.007,white)
+        for k in(-1,0,1): tube([(.145+q*.05,-.235,.765),(.145+q*.17,-.24,.768+k*.022),(.145+q*.27,-.20,.755+k*.05)],.0028,white,.0012)
+    ball((.146,-.245,.795),(.018,.010,.012),mat('9b6a66')); 
+    tube([(.02,-.10,.655),(.10,-.155,.635),(.19,-.12,.65)],.017,mat('d9482f')); ball((.12,-.165,.615),.024,mat('ffc64a',.25,.1,.6))
+    render('cat',-.1,.53,1.18,384,384)
 jobs={'gold':lambda:ore('gold','ffb928',.75,.28,1),'copper':lambda:ore('copper','e0773a',.6,.35,2),'silver':lambda:ore('silver','cfdcec',.7,.25,5),'amethyst':amethyst,'lantern':lantern,'house':house,'cat':cat}
 for k in only or jobs: jobs[k]()
