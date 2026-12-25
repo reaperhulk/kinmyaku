@@ -15,7 +15,10 @@ struct Overlay: View {
             case .village: Card(title: "Village", close: session.close) { VillageScreen(session: session) }
             case .lift: Card(title: "Lift", close: session.close) { LiftScreen(session: session) }
             case .riding: EmptyView()
-            case .ending(let messageShown): if messageShown { Card { Message(session: session) } }
+            case .ending(let messageShown): if messageShown {
+                // Low, so that the mended bowl can be seen above it.
+                Card(alignment: .bottom) { Message(session: session) }
+            }
             }
         }
         .frame(width: area.width, height: area.height, alignment: .top)
@@ -56,6 +59,21 @@ private struct HUD: View {
             .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
 
+            if session.layout.arrangement != .full {
+                PackList(status: status).allowsHitTesting(false)
+            }
+
+            HStack {
+                if status.isAtSurface { Button("Village", action: session.openVillage) }
+                if !status.liftDestinations.isEmpty { Button("Lift", action: session.openLift) }
+                if status.canSendPack { Button("Send pack home", action: session.sendPack) }
+                if !status.isAtSurface { GoHome(session: session) }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.indigo)
+            .frame(maxWidth: .infinity)
+
+            // Below the buttons, so that they stay where they are when she dives.
             if let bubbles = status.bubbles {
                 HStack(spacing: 5) {
                     ForEach(0..<Status.mostBubbles, id: \.self) { index in
@@ -72,20 +90,6 @@ private struct HUD: View {
                 .accessibilityLabel("Air \(bubbles) of \(Status.mostBubbles)")
                 .allowsHitTesting(false)
             }
-
-            if session.layout.arrangement != .full {
-                PackList(status: status).allowsHitTesting(false)
-            }
-
-            HStack {
-                if status.isAtSurface { Button("Village", action: session.openVillage) }
-                if !status.liftDestinations.isEmpty { Button("Lift", action: session.openLift) }
-                if status.canSendPack { Button("Send pack home", action: session.sendPack) }
-                if !status.isAtSurface { GoHome(session: session) }
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.indigo)
-            .frame(maxWidth: .infinity)
 
             if let toast = session.toast {
                 Text(toast)
@@ -127,6 +131,7 @@ private struct PackList: View {
 
 private struct Card<Content: View>: View {
     var title: String?
+    var alignment = Alignment.center
     var close: () -> Void = {}
     @ViewBuilder let content: Content
 
@@ -144,7 +149,7 @@ private struct Card<Content: View>: View {
         .background(Color(white: 0.12))
         .clipShape(.rect(cornerRadius: 20))
         .padding(12)
-        .frame(maxHeight: .infinity)
+        .frame(maxHeight: .infinity, alignment: alignment)
     }
 
     private var stack: some View {
@@ -294,10 +299,12 @@ private struct StampBook: View {
                     Image(uiImage: picture)
                         .resizable()
                         .scaledToFit()
-                        .opacity(isFound ? 1 : 0.35)
                         .accessibilityLabel(isFound ? place.title : "Not found yet")
                 }
             }
         }
+        // The stamps are printed in dark inks, which need paper under them.
+        .padding(10)
+        .background(Color(red: 0.918, green: 0.851, blue: 0.690), in: .rect(cornerRadius: 10))
     }
 }
