@@ -1,0 +1,672 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "tile_fountain": {
+   "files": {
+    "fill": "tile_fountain.png",
+    "line": "tile_fountain_line.png"
+   },
+   "size": [
+    1.9286,
+    1.2917
+   ],
+   "pivot": [
+    0.4998,
+    0.8564
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "fountain_water": {
+   "files": {
+    "fill": "fountain_water.png",
+    "line": "fountain_water_line.png"
+   },
+   "size": [
+    0.9286,
+    0.6131
+   ],
+   "pivot": [
+    0.5011,
+    0.4105
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 0.7,
+     "x": [
+      0.97,
+      1.03
+     ],
+     "y": [
+      0.94,
+      1.05
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "spice_sacks": {
+   "files": {
+    "fill": "spice_sacks.png",
+    "line": "spice_sacks_line.png"
+   },
+   "size": [
+    1.6429,
+    0.9345
+   ],
+   "pivot": [
+    0.5,
+    0.8027
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "rolled_rugs": {
+   "files": {
+    "fill": "rolled_rugs.png",
+    "line": "rolled_rugs_line.png"
+   },
+   "size": [
+    1.1429,
+    1.4345
+   ],
+   "pivot": [
+    0.5006,
+    0.8704
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "incense_burner": {
+   "files": {
+    "fill": "incense_burner.png",
+    "line": "incense_burner_line.png",
+    "glow": "incense_burner_glow.png"
+   },
+   "size": [
+    0.7143,
+    0.8631
+   ],
+   "pivot": [
+    0.5019,
+    0.7867
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "incense_smoke": {
+   "files": {
+    "fill": "incense_smoke.png",
+    "line": "incense_smoke_line.png"
+   },
+   "size": [
+    0.5417,
+    1.3631
+   ],
+   "pivot": [
+    0.5304,
+    0.916
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.16,
+     "period": 4.3,
+     "power": 1.3,
+     "ripple": 0.8,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "cactus": {
+   "files": {
+    "fill": "cactus.png",
+    "line": "cactus_line.png"
+   },
+   "size": [
+    1.25,
+    1.5417
+   ],
+   "pivot": [
+    0.5432,
+    0.8561
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "prickly_pear": {
+   "files": {
+    "fill": "prickly_pear.png",
+    "line": "prickly_pear_line.png"
+   },
+   "size": [
+    1.25,
+    1.1488
+   ],
+   "pivot": [
+    0.5717,
+    0.808
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "olive_trunk": {
+   "files": {
+    "fill": "olive_trunk.png",
+    "line": "olive_trunk_line.png"
+   },
+   "size": [
+    0.8214,
+    1.2917
+   ],
+   "pivot": [
+    0.4798,
+    0.8013
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "olive_crown_1": {
+   "files": {
+    "fill": "olive_crown_1.png",
+    "line": "olive_crown_1_line.png"
+   },
+   "size": [
+    1.5714,
+    0.9345
+   ],
+   "pivot": [
+    0.4094,
+    0.6503
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2.2,
+     "period": 4.1
+    },
+    {
+     "type": "bob",
+     "x": 0.03,
+     "y": 0.015,
+     "period": 3.3,
+     "period_x": 3.3
+    }
+   ],
+   "gust": true
+  },
+  "olive_crown_2": {
+   "files": {
+    "fill": "olive_crown_2.png",
+    "line": "olive_crown_2_line.png"
+   },
+   "size": [
+    1.3571,
+    0.9345
+   ],
+   "pivot": [
+    0.5265,
+    0.5741
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2.2,
+     "period": 5.1
+    },
+    {
+     "type": "bob",
+     "x": 0.03,
+     "y": 0.015,
+     "period": 4.3,
+     "period_x": 4.3
+    }
+   ],
+   "gust": true
+  },
+  "mint_tea_table": {
+   "files": {
+    "fill": "mint_tea_table.png",
+    "line": "mint_tea_table_line.png"
+   },
+   "size": [
+    1.2143,
+    1.0417
+   ],
+   "pivot": [
+    0.5005,
+    0.8227
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "wise_bust": {
+   "files": {
+    "fill": "wise_bust.png",
+    "line": "wise_bust_line.png"
+   },
+   "size": [
+    0.9286,
+    1.3631
+   ],
+   "pivot": [
+    0.5011,
+    0.8638
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stele": {
+   "files": {
+    "fill": "stele.png",
+    "line": "stele_line.png"
+   },
+   "size": [
+    1.0714,
+    1.506
+   ],
+   "pivot": [
+    0.5008,
+    0.8528
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "falcon_statue": {
+   "files": {
+    "fill": "falcon_statue.png",
+    "line": "falcon_statue_line.png"
+   },
+   "size": [
+    0.8929,
+    1.6131
+   ],
+   "pivot": [
+    0.4813,
+    0.8844
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "chariot_wheel": {
+   "files": {
+    "fill": "chariot_wheel.png",
+    "line": "chariot_wheel_line.png"
+   },
+   "size": [
+    1.3214,
+    1.2917
+   ],
+   "pivot": [
+    0.4869,
+    0.8289
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "oil_lamp": {
+   "files": {
+    "fill": "oil_lamp.png",
+    "line": "oil_lamp_line.png"
+   },
+   "size": [
+    1.3929,
+    0.6845
+   ],
+   "pivot": [
+    0.4619,
+    0.7318
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "oil_flame": {
+   "files": {
+    "fill": "oil_flame.png",
+    "line": "oil_flame_line.png",
+    "glow": "oil_flame_glow.png"
+   },
+   "size": [
+    0.3631,
+    0.506
+   ],
+   "pivot": [
+    0.497,
+    0.779
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 0.9,
+     "x": [
+      0.9,
+      1.1
+     ],
+     "y": [
+      0.88,
+      1.1
+     ]
+    },
+    {
+     "type": "sway",
+     "degrees": 5,
+     "period": 1.7
+    }
+   ],
+   "gust": false
+  },
+  "date_basket": {
+   "files": {
+    "fill": "date_basket.png",
+    "line": "date_basket_line.png"
+   },
+   "size": [
+    1.0714,
+    0.8274
+   ],
+   "pivot": [
+    0.5008,
+    0.7776
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "hang_star_string": {
+   "files": {
+    "fill": "hang_star_string.png",
+    "line": "hang_star_string_line.png",
+    "glow": "hang_star_string_glow.png"
+   },
+   "size": [
+    2.3571,
+    0.8274
+   ],
+   "pivot": [
+    0.4995,
+    0.1321
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.2,
+     "period": 4.3
+    }
+   ],
+   "gust": true
+  },
+  "hang_dyed_wool": {
+   "files": {
+    "fill": "hang_dyed_wool.png",
+    "line": "hang_dyed_wool_line.png"
+   },
+   "size": [
+    1.8571,
+    1.3274
+   ],
+   "pivot": [
+    0.4998,
+    0.136
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.05,
+     "period": 3.3,
+     "power": 1.5,
+     "ripple": 0.1,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "hang_mint": {
+   "files": {
+    "fill": "hang_mint.png",
+    "line": "hang_mint_line.png"
+   },
+   "size": [
+    0.8571,
+    1.0417
+   ],
+   "pivot": [
+    0.5013,
+    0.1391
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 4,
+     "period": 3.1
+    }
+   ],
+   "gust": true
+  },
+  "wall_niche": {
+   "files": {
+    "fill": "wall_niche.png",
+    "line": "wall_niche_line.png",
+    "glow": "wall_niche_glow.png"
+   },
+   "size": [
+    1.0,
+    1.2917
+   ],
+   "pivot": [
+    0.5009,
+    0.5808
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "wall_mask": {
+   "files": {
+    "fill": "wall_mask.png",
+    "line": "wall_mask_line.png"
+   },
+   "size": [
+    1.1429,
+    1.6131
+   ],
+   "pivot": [
+    0.5006,
+    0.6416
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "more_rose_city": [
+   {
+    "part": "tile_fountain",
+    "x": 2.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "tag": "tile_fountain"
+   },
+   {
+    "part": "fountain_water",
+    "x": 2.5,
+    "y": 3.0885,
+    "depth": 1.0,
+    "phase": 0.618,
+    "parent": "tile_fountain"
+   },
+   {
+    "part": "spice_sacks",
+    "x": 5.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "rolled_rugs",
+    "x": 8.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "incense_burner",
+    "x": 11.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.472,
+    "tag": "incense_burner"
+   },
+   {
+    "part": "incense_smoke",
+    "x": 11.5,
+    "y": 3.5015,
+    "depth": 1.0,
+    "phase": 0.09,
+    "parent": "incense_burner"
+   },
+   {
+    "part": "cactus",
+    "x": 14.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "prickly_pear",
+    "x": 17.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "olive_trunk",
+    "x": 20.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.944,
+    "tag": "olive_trunk"
+   },
+   {
+    "part": "olive_crown_1",
+    "x": 20.3433,
+    "y": 3.0885,
+    "depth": 1.0,
+    "phase": 0.562,
+    "parent": "olive_trunk"
+   },
+   {
+    "part": "olive_crown_2",
+    "x": 20.7991,
+    "y": 3.06,
+    "depth": 1.0,
+    "phase": 0.18,
+    "scale": 0.95,
+    "parent": "olive_trunk"
+   },
+   {
+    "part": "olive_crown_2",
+    "x": 20.5427,
+    "y": 2.8606,
+    "depth": 1.0,
+    "phase": 0.798,
+    "scale": 1.05,
+    "parent": "olive_trunk"
+   },
+   {
+    "part": "mint_tea_table",
+    "x": 23.5,
+    "y": 4.0,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "wise_bust",
+    "x": 2.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "stele",
+    "x": 5.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.652
+   },
+   {
+    "part": "falcon_statue",
+    "x": 8.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.27
+   },
+   {
+    "part": "chariot_wheel",
+    "x": 11.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.888
+   },
+   {
+    "part": "oil_lamp",
+    "x": 14.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.506,
+    "tag": "oil_lamp"
+   },
+   {
+    "part": "oil_flame",
+    "x": 15.0839,
+    "y": 7.9294,
+    "depth": 1.0,
+    "phase": 0.124,
+    "parent": "oil_lamp"
+   },
+   {
+    "part": "date_basket",
+    "x": 17.5,
+    "y": 8.2,
+    "depth": 1.0,
+    "phase": 0.742
+   },
+   {
+    "part": "hang_star_string",
+    "x": 20.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.36
+   },
+   {
+    "part": "hang_dyed_wool",
+    "x": 23.5,
+    "y": 4.8,
+    "depth": 1.0,
+    "phase": 0.978
+   },
+   {
+    "part": "hang_mint",
+    "x": 2.5,
+    "y": 9.0,
+    "depth": 1.0,
+    "phase": 0.596
+   },
+   {
+    "part": "wall_niche",
+    "x": 5.5,
+    "y": 11.2,
+    "depth": 1.0,
+    "phase": 0.214
+   },
+   {
+    "part": "wall_mask",
+    "x": 8.5,
+    "y": 11.2,
+    "depth": 1.0,
+    "phase": 0.832
+   }
+  ]
+ }
+}

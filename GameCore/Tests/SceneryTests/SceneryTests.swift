@@ -11,7 +11,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
 @Suite struct SceneryTests {
     /// Compares with places worked out by Art/world/play.py, which the artwork was judged with.
     @Test func partsMoveTheWayTheyWereDrawn() throws {
-        let village = try sheet(.village), placements = village.scenes["village"]!
+        let village = try sheet(.village), placements = village.scenes["street"]!
         let url = try #require(Bundle.module.url(forResource: "motion", withExtension: "json"))
         let samples = try JSONDecoder().decode([[Float]].self, from: Data(contentsOf: url))
         let view = View(camera: SIMD2(village.home, 0), reach: SIMD2(1000, 1000))
@@ -19,7 +19,9 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         for row in samples {
             let placement = placements[Int(row[0])]
             let family = placements.filter { $0.tag != nil && $0.tag == placement.parent } + [placement]
-            let bendsAndSways = placement.part.hasPrefix("carp") || placement.part == "paper_streamer"
+            let motion = family.compactMap { village.parts[$0.part]?.motion }.joined()
+            let bendsAndSways = motion.contains { if case .bend = $0 { true } else { false } }
+                && motion.contains { if case .sway = $0 { true } else if case .squash = $0 { true } else { false } }
             var list: [PartInstance] = []
             Stage(village, family).add(to: &list, view, time: row[1], breeze: nil)
             let gap = try #require(list.last).place(SIMD2(row[4], row[5])) - SIMD2(row[2], row[3])
@@ -45,7 +47,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
 
     @Test func repeatedPartsFillTheScreen() throws {
         let village = try sheet(.village)
-        let sea = village.scenes["village"]!.filter { $0.part == "swell_near" }
+        let sea = village.scenes["street"]!.filter { $0.part == "swell_near" }
         let stage = Stage(village, sea, offset: SIMD2(8, 0))
         for camera: Float in [4, 20, 36] {
             for time: Float in [0, 7.3, 900] {
@@ -92,10 +94,9 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
     @Test(arguments: 1...12) func decorStandsOnFirmGround(seed: Int) throws {
         let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
         let hidden = Set(world.hidden.map(\.cell))
-        #expect(dressing.rooms.count == Layer.allCases.count)
+        #expect(dressing.rooms.count == Layer.allCases.count * 2)
         for room in dressing.rooms {
-            #expect(room.decor.count > 40, "\(room.layer) has only \(room.decor.count)")
-            #expect(room.decor.contains { $0.light != nil })
+            #expect(room.decor.count > 15, "\(room.style.set) has only \(room.decor.count)")
             for decor in room.decor {
                 #expect(Dressing.isStanding(decor, in: world))
                 #expect(Layer.at(depth: decor.open.y) == room.layer)
@@ -113,13 +114,56 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
             let view = View(camera: camera, reach: SIMD2(8.5, 8.5))
             let picture = scenery.picture(game, view, time: Double.random(in: 0...20_000, using: &random), blend: 0.5)
             #expect(picture.instances.count < 700, "\(picture.instances.count) parts at \(camera)")
-            #expect(picture.batches.count <= 10)
+            #expect(picture.batches.count <= 20)
             #expect(picture.batches.map(\.range).reduce(0) { $1.lowerBound == $0 ? $1.upperBound : -1 } == picture.instances.count)
             #expect(picture.batches.allSatisfy { scenery.sets(near: camera.y).contains($0.set) })
             for part in picture.instances {
                 #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.waves.x.isFinite)
             }
         }
+    }
+
+    /// The bowl starts in pieces, ends whole and shining, and every moment between can be drawn.
+    @Test func theEndingMendsTheBowl() throws {
+        var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: try sheets())
+        let hall = View(camera: SeamHall.bowl, reach: SIMD2(9, 9))
+        func parts() -> Int { scenery.picture(game, hall, time: 3, blend: 1).batches.filter { $0.set == .theSeam }.map(\.range.count).reduce(0, +) }
+        let broken = parts()
+        #expect(scenery.sets(near: 20, isEndingNear: true).contains(.theSeam) && !scenery.sets(near: 20).contains(.theSeam))
+        #expect(scenery.sets(near: 0, isEndingNear: true).isSuperset(of: scenery.sets(near: Finale.camera(0).middle.y)))
+        scenery.startFinale()
+        #expect(parts() == broken)
+        var sparkles = 0, last = Finale.camera(0).across
+        for _ in 0..<(13 * 60) {
+            scenery.update(game.world, player: Finale.watcher, speed: 0, elapsed: 1 / 60)
+            sparkles = max(sparkles, scenery.effects.particles.count)
+            let across = Finale.camera(scenery.finale!).across
+            #expect(across >= last && across - last < 0.1)
+            last = across
+            #expect(scenery.sets(near: Finale.camera(scenery.finale!).middle.y).isSuperset(of: [.theSeam, .village]))
+        }
+        let mended = parts()
+        #expect(sparkles > 20 && mended != broken)
+        scenery.endFinale()
+        #expect(parts() == broken)
+        for repair in Repair.allCases { game.progress.repairs.insert(repair) }
+        #expect(game.progress.isFinished && parts() == mended)
+        #expect(Finale.watcher.y == Float(game.world.height))
+    }
+
+    @Test func finnsRoomIsDrawnWhereItOpens() throws {
+        var world = World(seed: 7)
+        world.openNursery(awayFrom: Vec2(30, 60))
+        let game = Game(world: world), scenery = Scenery(world, sheets: try sheets()), cell = try #require(world.nursery)
+        let picture = scenery.picture(game, View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(5, 9)), time: 3, blend: 1)
+        #expect(picture.batches.contains { $0.set == .nursery } && scenery.sets(near: Float(cell.y)).contains(.nursery))
+        #expect(!scenery.sets(near: 200).contains(.nursery))
+    }
+
+    @Test func everyHiddenThingHasItsPicture() throws {
+        let extras = try sheet(.extras)
+        for place in Place.allCases { #expect(extras.parts["sign_\(place.partName)"] != nil) }
+        for ability in Ability.allCases { #expect(extras.parts["tool_\(ability.partName)"] != nil) }
     }
 
     @Test func everyGoldLinkHasItsPieceOfVein() throws {

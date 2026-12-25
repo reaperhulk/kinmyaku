@@ -19,6 +19,7 @@ struct ScreenLayout: Equatable, Sendable {
     /// Fixed on every screen. A bigger screen shows more world, not bigger tiles.
     static let tileSize: CGFloat = 56
     static let jumpRadius: CGFloat = 44
+    static let toolRadius: CGFloat = 32
 
     let size: CGSize
     let arrangement: Arrangement
@@ -27,10 +28,13 @@ struct ScreenLayout: Equatable, Sendable {
     /// 0 is shut, 1 is flat. Always 1 on a phone without a hinge.
     /// For effects only: the areas come from the fold's reserved region.
     var hingeOpenness: Double
+    /// For left-handed players: jump and the stick change sides.
+    let jumpOnLeft: Bool
 
     /// `fold` is the active division region, or nil when there is nothing to split around.
-    init(size: CGSize, insets: Insets = Insets(), fold: CGRect? = nil, hingeOpenness: Double = 1) {
+    init(size: CGSize, insets: Insets = Insets(), fold: CGRect? = nil, hingeOpenness: Double = 1, jumpOnLeft: Bool = false) {
         self.size = size
+        self.jumpOnLeft = jumpOnLeft
         self.hingeOpenness = min(max(hingeOpenness, 0), 1)
         let bounds = CGRect(origin: .zero, size: size)
 
@@ -55,13 +59,22 @@ struct ScreenLayout: Equatable, Sendable {
         }
     }
 
+    /// The part of the screen past the fold, out to its edges. The whole screen when there is no fold to split around.
+    var controlHalf: CGRect {
+        switch arrangement {
+        case .full: CGRect(origin: .zero, size: size)
+        case .stacked: CGRect(x: 0, y: controlArea.minY, width: size.width, height: size.height - controlArea.minY)
+        case .sideBySide: CGRect(x: controlArea.minX, y: 0, width: size.width - controlArea.minX, height: size.height)
+        }
+    }
+
     /// A touch that starts here raises the floating stick under the thumb.
     var stickZone: CGRect {
         switch arrangement {
-        case .full: CGRect(x: 0, y: 0, width: size.width / 2, height: size.height)
-        case .stacked: CGRect(x: 0, y: controlArea.minY, width: size.width / 2,
+        case .full: CGRect(x: jumpOnLeft ? size.width / 2 : 0, y: 0, width: size.width / 2, height: size.height)
+        case .stacked: CGRect(x: jumpOnLeft ? size.width / 2 : 0, y: controlArea.minY, width: size.width / 2,
                               height: size.height - controlArea.minY)
-        case .sideBySide: playArea
+        case .sideBySide: jumpOnLeft ? controlHalf : playArea
         }
     }
 
@@ -69,15 +82,22 @@ struct ScreenLayout: Equatable, Sendable {
         // Measured from the screen's edge, not the safe area: on a closed Duo that keeps a whole
         // strip clear for the camera in the top corner, which would push the button off the thumb.
         let margin = Self.jumpRadius + 24
-        return CGPoint(x: size.width - margin, y: controlArea.maxY - margin)
+        return CGPoint(x: jumpOnLeft ? margin : size.width - margin, y: controlArea.maxY - margin)
     }
 
     func jumpContains(_ point: CGPoint) -> Bool {
         hypot(point.x - jumpCenter.x, point.y - jumpCenter.y) <= Self.jumpRadius + 20
     }
 
+    /// Up and towards the middle from jump, where the thumb rolls over to it.
+    var toolCenter: CGPoint { CGPoint(x: jumpCenter.x + (jumpOnLeft ? 74 : -74), y: jumpCenter.y - 66) }
+
+    func toolContains(_ point: CGPoint) -> Bool {
+        hypot(point.x - toolCenter.x, point.y - toolCenter.y) <= Self.toolRadius + 16
+    }
+
     /// True when things moved, as opposed to the hinge only changing angle.
     func hasSameAreas(as other: ScreenLayout) -> Bool {
-        size == other.size && playArea == other.playArea && controlArea == other.controlArea
+        size == other.size && playArea == other.playArea && controlArea == other.controlArea && jumpOnLeft == other.jumpOnLeft
     }
 }

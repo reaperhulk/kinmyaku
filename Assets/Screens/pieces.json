@@ -1,0 +1,970 @@
+{
+"Glyphs/back": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/charm": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/close": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/here": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/house": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/lift": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/lock": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/map": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/mend": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/music": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/pause": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/paw": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/play": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/send": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/settings": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/shop": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/sound": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/stamp": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/tick": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/touch": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/village": {
+"size": [
+28,
+28
+]
+},
+"Icons/coin": {
+"size": [
+32,
+32
+]
+},
+"Icons/gold": {
+"size": [
+32,
+32
+]
+},
+"Icons/heart": {
+"size": [
+32,
+32
+]
+},
+"Icons/heart_empty": {
+"size": [
+32,
+32
+]
+},
+"Icons/heart_gold": {
+"size": [
+32,
+32
+]
+},
+"Icons/lamp": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_amethyst": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_copper": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_gold": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_opal": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_pearl": {
+"size": [
+32,
+32
+]
+},
+"Icons/ore_silver": {
+"size": [
+32,
+32
+]
+},
+"Icons/pack": {
+"size": [
+32,
+32
+]
+},
+"Repairs/assayOffice_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/assayOffice_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/bathhouse_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/bathhouse_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/boathouse_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/boathouse_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/carpenter_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/carpenter_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/festivalHall_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/festivalHall_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/fishMarket_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/fishMarket_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/forge_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/forge_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/glassworks_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/glassworks_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/herbGarden_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/herbGarden_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/lanterns_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/lanterns_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/lift_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/lift_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/observatory_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/observatory_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/pagoda_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/pagoda_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/pottery_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/pottery_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/shrine_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/shrine_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/stampOffice_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/stampOffice_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/storehouse_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/storehouse_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/teahouse_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/teahouse_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/toolmaker_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/toolmaker_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/windmill_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/windmill_mended": {
+"size": [
+92,
+84
+]
+},
+"Repairs/workshop_broken": {
+"size": [
+92,
+84
+]
+},
+"Repairs/workshop_mended": {
+"size": [
+92,
+84
+]
+},
+"Stamps/antarctica": {
+"size": [
+108,
+108
+]
+},
+"Stamps/australia": {
+"size": [
+108,
+108
+]
+},
+"Stamps/botswana": {
+"size": [
+108,
+108
+]
+},
+"Stamps/chile": {
+"size": [
+108,
+108
+]
+},
+"Stamps/egypt": {
+"size": [
+108,
+108
+]
+},
+"Stamps/empty": {
+"size": [
+108,
+108
+]
+},
+"Stamps/iceland": {
+"size": [
+108,
+108
+]
+},
+"Stamps/ireland": {
+"size": [
+108,
+108
+]
+},
+"Stamps/italy": {
+"size": [
+108,
+108
+]
+},
+"Stamps/japan": {
+"size": [
+108,
+108
+]
+},
+"Stamps/jordan": {
+"size": [
+108,
+108
+]
+},
+"Stamps/madagascar": {
+"size": [
+108,
+108
+]
+},
+"Stamps/morocco": {
+"size": [
+108,
+108
+]
+},
+"Stamps/rapaNui": {
+"size": [
+108,
+108
+]
+},
+"Stamps/scotland": {
+"size": [
+108,
+108
+]
+},
+"Stamps/tanzania": {
+"size": [
+108,
+108
+]
+},
+"Tools/boots_1": {
+"size": [
+64,
+64
+]
+},
+"Tools/boots_2": {
+"size": [
+64,
+64
+]
+},
+"Tools/boots_3": {
+"size": [
+64,
+64
+]
+},
+"Tools/boots_4": {
+"size": [
+64,
+64
+]
+},
+"Tools/boots_5": {
+"size": [
+64,
+64
+]
+},
+"Tools/boots_6": {
+"size": [
+64,
+64
+]
+},
+"Tools/divingBell": {
+"size": [
+64,
+64
+]
+},
+"Tools/grapple_line": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_1": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_2": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_3": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_4": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_5": {
+"size": [
+64,
+64
+]
+},
+"Tools/lamp_6": {
+"size": [
+64,
+64
+]
+},
+"Tools/mirrorLamp": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_1": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_2": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_3": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_4": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_5": {
+"size": [
+64,
+64
+]
+},
+"Tools/pack_6": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_1": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_2": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_3": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_4": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_5": {
+"size": [
+64,
+64
+]
+},
+"Tools/pickaxe_6": {
+"size": [
+64,
+64
+]
+},
+"Tools/springBoots": {
+"size": [
+64,
+64
+]
+},
+"button_blue": {
+"size": [
+64,
+50
+],
+"slice": [
+14,
+14,
+16,
+14
+]
+},
+"button_gold": {
+"size": [
+64,
+50
+],
+"slice": [
+14,
+14,
+16,
+14
+]
+},
+"button_off": {
+"size": [
+64,
+50
+],
+"slice": [
+14,
+14,
+16,
+14
+]
+},
+"button_paper": {
+"size": [
+64,
+50
+],
+"slice": [
+14,
+14,
+16,
+14
+]
+},
+"button_red": {
+"size": [
+64,
+50
+],
+"slice": [
+14,
+14,
+16,
+14
+]
+},
+"gold_line": {
+"size": [
+240,
+16
+]
+},
+"grapple": {
+"size": [
+64,
+64
+]
+},
+"grapple_held": {
+"size": [
+64,
+64
+]
+},
+"jump": {
+"size": [
+88,
+88
+]
+},
+"jump_held": {
+"size": [
+88,
+88
+]
+},
+"noren": {
+"size": [
+80,
+64
+],
+"slice": [
+4,
+8,
+14,
+8
+]
+},
+"noren_rod": {
+"size": [
+80,
+14
+],
+"slice": [
+2,
+14,
+2,
+14
+]
+},
+"panel_frame": {
+"size": [
+96,
+96
+],
+"slice": [
+28,
+28,
+28,
+28
+]
+},
+"panel_frame_gold": {
+"size": [
+96,
+96
+],
+"slice": [
+28,
+28,
+28,
+28
+]
+},
+"paper": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"plaque": {
+"size": [
+64,
+44
+],
+"slice": [
+14,
+14,
+14,
+14
+]
+},
+"round_ink": {
+"size": [
+44,
+44
+]
+},
+"round_paper": {
+"size": [
+44,
+44
+]
+},
+"round_red": {
+"size": [
+44,
+44
+]
+},
+"row_frame": {
+"size": [
+64,
+64
+],
+"slice": [
+14,
+14,
+14,
+14
+]
+},
+"seal": {
+"size": [
+36,
+60
+]
+},
+"slot": {
+"size": [
+64,
+64
+],
+"slice": [
+14,
+14,
+14,
+14
+]
+},
+"stick_base": {
+"size": [
+120,
+120
+]
+},
+"stick_knob": {
+"size": [
+56,
+56
+]
+},
+"tab_off": {
+"size": [
+64,
+48
+],
+"slice": [
+20,
+22,
+6,
+22
+]
+},
+"tab_on": {
+"size": [
+64,
+48
+],
+"slice": [
+20,
+22,
+6,
+22
+]
+},
+"waves": {
+"repeats": true,
+"size": [
+256,
+256
+]
+}
+}

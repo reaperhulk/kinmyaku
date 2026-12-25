@@ -10,6 +10,8 @@ extension Player {
 
     /// The hand that throws the line, and the lamp's height.
     public var chest: Vec2 { Vec2(position.x, position.y - 0.55) }
+    /// Air left under water, from 0 to 1.
+    public var breathShare: Double { max(0, breath) / Feel.breath }
     var mouth: Vec2 { Vec2(position.x, position.y - 0.78) }
 }
 
@@ -69,11 +71,14 @@ extension Game {
 
     // MARK: Under water
 
+    /// True while the player's head is below the surface.
+    public var isUnderWater: Bool { world.waterLine(at: player.mouth) != nil }
+
     /// Row of the surface when the player's chest is under water.
     var swimLine: Double? { world.waterLine(at: player.chest) }
 
     mutating func breathe(_ dt: Double, _ events: inout [Event]) {
-        guard world.waterLine(at: player.mouth) != nil, !progress.has(.divingBell) else {
+        guard isUnderWater, !progress.has(.divingBell) else {
             player.breath = min(Feel.breath, player.breath + dt * 4)
             return
         }

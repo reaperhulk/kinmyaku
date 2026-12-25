@@ -16,7 +16,7 @@ struct PartInstance {
     uint flow;
 };
 
-constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32;
+constant uint bendsAlongX = 1, setInRock = 2, stopsAtGround = 4, hasFlow = 8, shines = 16, isBeyond = 32, isOnWall = 64;
 
 // Must match `FlowInks` in PartPages.swift.
 struct FlowInks {
@@ -94,6 +94,7 @@ static inline float4 printedPart(float2 corner, float2 across, float2 down, floa
     float4 colour = pages.sample(pageSampler, uv, part.pageNumber);
     // Cut along the same edge as the opening in the wall.
     if (beyond) colour *= saturate((light.w - 0.5) / 0.012 + 0.5);
+    if ((part.flags & isOnWall) != 0) colour *= saturate((0.488 - light.w) / 0.012 + 0.5);
     float solid = colour.w * part.opacity;
     if (solid <= 0) return float4(0, 0, 0, 0);
     float glow = glows.sample(pageSampler, uv, part.pageNumber).x;

@@ -7,17 +7,12 @@ import simd
 /// Must match `FrameUniforms` in Shaders.metal.
 struct FrameUniforms {
     var play: SIMD4<Float>
-    /// Base x, y then knob x, y.
-    var stick: SIMD4<Float>
-    /// Centre x, y, radius, then 1 while held.
-    var jump: SIMD4<Float>
     var panel = SIMD4(Palette.panel, 1)
     var size: SIMD2<Float>
     var camera: SIMD2<Float>
     var scale: Float
     var tile: Float
-    var stickVisible: Float
-    var spare: Float = 0
+    var spare = SIMD2<Float>.zero
 }
 
 /// Must match `PrintUniforms` in Print.h.
@@ -50,14 +45,12 @@ struct Frame {
     var lamps: [Lamp]
     /// Scenery, some of it in front of the player.
     var scenery: Scenery.Picture
-    /// Stand-ins between the scenery behind and in front, farthest first.
-    var shapes: [Shape]
-    /// People and cats, in front of the stand-ins, farthest first.
+    /// People and cats between the scenery behind and in front, farthest first.
     var figures: [Cast.Figure]
     var time: Double
 }
 
-/// Three passes: lamplight at a quarter of the size, the printed picture, then wear and controls.
+/// Three passes: lamplight at a quarter of the size, the printed picture, then wear.
 @MainActor
 final class Renderer {
     private struct Targets {
@@ -73,10 +66,9 @@ final class Renderer {
     private let queue: any MTLCommandQueue
     private let materials: Materials
     private let parts: PartLibrary
-    private let lightPipeline, mountainPipeline, partPipeline, shapePipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
-    private let wearPipeline, controlsPipeline: any MTLRenderPipelineState
+    private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
+    private let wearPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
-    private var shapeBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var cornerBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var orderBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
@@ -125,7 +117,7 @@ final class Renderer {
                 target.destinationRGBBlendFactor = .oneMinusSourceAlpha
                 target.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             }
-            // The whole figure fades by one amount, which each draw sets. Its alpha is wear, as for shapes.
+            // The whole figure fades by one amount, which each draw sets. Its alpha is wear.
             if fades {
                 target.isBlendingEnabled = true
                 target.sourceRGBBlendFactor = .blendAlpha
@@ -144,11 +136,9 @@ final class Renderer {
         lightPipeline = pipeline("fullScreenVertex", "lightFragment", format: .rgba16Float)
         mountainPipeline = pipeline("fullScreenVertex", "mountainFragment", samples: Self.samples)
         partPipeline = pipeline("partVertex", "partFragment", samples: Self.samples, blends: true, keepsWear: true)
-        shapePipeline = pipeline("shapeVertex", "shapeFragment", samples: Self.samples)
         figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
         waterPipeline = pipeline("fullScreenVertex", "waterFragment", samples: Self.samples, blends: true, keepsWear: true)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
-        controlsPipeline = pipeline("fullScreenVertex", "controlsFragment", blends: true)
     }
 
     /// Has the pictures for these places ready before they are needed, and lets go of the others.
@@ -218,12 +208,6 @@ final class Renderer {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
             drawParts(of: frame.scenery, inFront: false, instances, encoder)
-            if let shapes = upload(frame.shapes, &shapeBuffers) {
-                encoder.setRenderPipelineState(shapePipeline)
-                encoder.setVertexBuffer(shapes, offset: 0, index: 0)
-                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
-                                       instanceCount: frame.shapes.count)
-            }
             if let corners, let order {
                 encoder.setRenderPipelineState(figurePipeline)
                 encoder.setVertexBuffer(corners, offset: 0, index: 0)
@@ -253,8 +237,6 @@ final class Renderer {
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
             encoder.setFragmentTexture(materials.noise, index: 2)
-            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-            encoder.setRenderPipelineState(controlsPipeline)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
     }

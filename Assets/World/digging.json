@@ -1,0 +1,425 @@
+{
+ "soil": {
+  "bits": "soil",
+  "powder": "soil",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "clay": {
+  "bits": "red",
+  "powder": "soil",
+  "split": null,
+  "fall": 18,
+  "jump": 0.8,
+  "count": 6,
+  "sparkle": 0
+ },
+ "stone": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "hard": {
+  "bits": "dark",
+  "powder": "stone",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "wall1": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "wall2": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "ice": {
+  "bits": "ice",
+  "powder": "snow",
+  "split": "ice",
+  "fall": 16,
+  "jump": 1.3,
+  "count": 9,
+  "sparkle": 0.7
+ },
+ "snow": {
+  "bits": "snow",
+  "powder": "snow",
+  "split": null,
+  "fall": 11,
+  "jump": 0.8,
+  "count": 9,
+  "sparkle": 0.2
+ },
+ "basalt": {
+  "bits": "dark",
+  "powder": "dark",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "ember": {
+  "bits": "ember",
+  "powder": "dark",
+  "split": "ember",
+  "fall": 15,
+  "jump": 1.3,
+  "count": 9,
+  "sparkle": 0.5
+ },
+ "icewall": {
+  "bits": "ice",
+  "powder": "snow",
+  "split": "ice",
+  "fall": 16,
+  "jump": 1.3,
+  "count": 9,
+  "sparkle": 0.7
+ },
+ "basaltwall": {
+  "bits": "dark",
+  "powder": "dark",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "rose": {
+  "bits": "rose",
+  "powder": "rose",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "zellige": {
+  "bits": "tile",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1.2,
+  "count": 9,
+  "sparkle": 0.3
+ },
+ "sand": {
+  "bits": "sand",
+  "powder": "sand",
+  "split": null,
+  "fall": 14,
+  "jump": 0.8,
+  "count": 11,
+  "sparkle": 0.1
+ },
+ "seamrock": {
+  "bits": "dark",
+  "powder": "stone",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "rosewall": {
+  "bits": "rose",
+  "powder": "rose",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "tombwall": {
+  "bits": "rose",
+  "powder": "rose",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "redearth": {
+  "bits": "red",
+  "powder": "red",
+  "split": "red",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "opal": {
+  "bits": "red",
+  "powder": "red",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1.1,
+  "count": 8,
+  "sparkle": 0.8
+ },
+ "fossil": {
+  "bits": "pale",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "baobab": {
+  "bits": "red",
+  "powder": "red",
+  "split": "red",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "redwall": {
+  "bits": "red",
+  "powder": "red",
+  "split": "red",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "rootwall": {
+  "bits": "red",
+  "powder": "red",
+  "split": "red",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "causeway": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "limestone": {
+  "bits": "pale",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "mossbank": {
+  "bits": "moss",
+  "powder": "moss",
+  "split": null,
+  "fall": 14,
+  "jump": 0.9,
+  "count": 8,
+  "sparkle": 0
+ },
+ "mosaic": {
+  "bits": "tile",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1.2,
+  "count": 9,
+  "sparkle": 0.3
+ },
+ "seawall": {
+  "bits": "pale",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "grottowall": {
+  "bits": "moss",
+  "powder": "moss",
+  "split": null,
+  "fall": 14,
+  "jump": 0.9,
+  "count": 8,
+  "sparkle": 0
+ },
+ "seamwall": {
+  "bits": "dark",
+  "powder": "stone",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "gravel": {
+  "bits": "stone",
+  "powder": "soil",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 10,
+  "sparkle": 0
+ },
+ "cedarwall": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "strata": {
+  "bits": "soil",
+  "powder": "soil",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "ash": {
+  "bits": "ash",
+  "powder": "dark",
+  "split": "dark",
+  "fall": 9,
+  "jump": 0.7,
+  "count": 8,
+  "sparkle": 0
+ },
+ "bluewall": {
+  "bits": "ice",
+  "powder": "snow",
+  "split": "ice",
+  "fall": 16,
+  "jump": 1.3,
+  "count": 9,
+  "sparkle": 0.7
+ },
+ "mudbrick": {
+  "bits": "sand",
+  "powder": "sand",
+  "split": null,
+  "fall": 14,
+  "jump": 0.8,
+  "count": 11,
+  "sparkle": 0.1
+ },
+ "glyphwall": {
+  "bits": "rose",
+  "powder": "rose",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "ochre": {
+  "bits": "red",
+  "powder": "red",
+  "split": "red",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "quartz": {
+  "bits": "red",
+  "powder": "red",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1.1,
+  "count": 8,
+  "sparkle": 0.8
+ },
+ "coralrock": {
+  "bits": "pale",
+  "powder": "pale",
+  "split": "pale",
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0.1
+ },
+ "drystone": {
+  "bits": "stone",
+  "powder": "stone",
+  "split": null,
+  "fall": 18,
+  "jump": 1.1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "frostroot": {
+  "bits": "soil",
+  "powder": "soil",
+  "split": null,
+  "fall": 17,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "meltstone": {
+  "bits": "dark",
+  "powder": "dark",
+  "split": "dark",
+  "fall": 19,
+  "jump": 1,
+  "count": 7,
+  "sparkle": 0
+ },
+ "redsand": {
+  "bits": "sand",
+  "powder": "red",
+  "split": null,
+  "fall": 14,
+  "jump": 0.8,
+  "count": 11,
+  "sparkle": 0.1
+ },
+ "tidemud": {
+  "bits": "red",
+  "powder": "soil",
+  "split": null,
+  "fall": 18,
+  "jump": 0.8,
+  "count": 6,
+  "sparkle": 0
+ },
+ "goldreef": {
+  "bits": "gold",
+  "powder": "gold",
+  "split": "gold",
+  "fall": 15,
+  "jump": 1.2,
+  "count": 9,
+  "sparkle": 1
+ }
+}

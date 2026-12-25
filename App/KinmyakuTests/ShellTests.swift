@@ -67,6 +67,20 @@ struct TouchControlsTests {
         #expect(!controls.isJumpHeld)
     }
 
+    @Test func theLineHasAButtonOnceItIsFound() {
+        let touch = Token(), thumb = Token()
+        var controls = TouchControls()
+        #expect(!layout.jumpContains(layout.toolCenter) && layout.controlArea.contains(layout.toolCenter))
+        controls.began(ObjectIdentifier(touch), at: layout.toolCenter, in: layout)
+        #expect(!controls.isToolHeld)
+        controls.began(ObjectIdentifier(touch), at: layout.toolCenter, in: layout, hasTool: true)
+        controls.began(ObjectIdentifier(thumb), at: layout.jumpCenter, in: layout, hasTool: true)
+        #expect(controls.isToolHeld && controls.isJumpHeld)
+        controls.wereRead()
+        controls.ended(ObjectIdentifier(touch))
+        #expect(!controls.isToolHeld && controls.isJumpHeld)
+    }
+
     @Test func aTapBetweenTwoFramesStillJumps() {
         let touch = Token()
         var controls = TouchControls()

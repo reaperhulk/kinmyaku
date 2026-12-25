@@ -17,6 +17,12 @@ struct Status: Equatable {
     var liftDestinations: [LiftStop] = []
     var canSendPack = false
     var charms: [Place] = []
+    /// The grapple line has been found, so its button shows.
+    var hasLine = false
+    /// Bubbles of air left, or nil when there is no need to count them.
+    var bubbles: Int?
+
+    static let mostBubbles = 8
 
     init(_ game: Game) {
         health = game.player.health
@@ -32,6 +38,8 @@ struct Status: Equatable {
         liftDestinations = game.liftDestinations
         canSendPack = game.canSendPack
         charms = game.progress.charms
+        hasLine = game.progress.has(.grapple)
+        if game.isUnderWater, !game.progress.has(.divingBell) { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
     }
 }
 
@@ -39,24 +47,39 @@ struct Status: Equatable {
 @MainActor @Observable
 final class GameSession {
     enum Screen: Equatable {
-        case play, village, lift, riding
+        case title, play, village, lift, riding
+        case pause, map, stamps, settings
         case ending(messageShown: Bool)
     }
 
+    private static let settingsKey = "settings"
     private static let liftBell = 1.65
-    private static let finaleChord = 12.3
+    /// The screen goes dark for this long on the way to the Seam and back.
+    private static let blink = 0.4
     private static let finaleLength = 18.6
 
     private(set) var screen = Screen.play
     private(set) var status: Status
     private(set) var toast: String?
+    /// Cards for things found, shown one at a time.
+    private(set) var finds: [Find] = []
+    /// The layer whose name is shown on arrival.
+    private(set) var arrival: LiftStop?
     var layout = ScreenLayout(size: .zero)
+    /// The fingers on the screen, for drawing the stick and buttons.
+    var touch = TouchControls()
+    var villageTab = VillageTab.shop
+    var settings = ScreenSettings() { didSet { settingsChanged() } }
+    /// Made when the map opens, and kept up to date on a half-open Duo.
+    private(set) var map = MapState()
 
     @ObservationIgnored private(set) var game: Game
     @ObservationIgnored private(set) var clock = 0.0
     @ObservationIgnored private(set) var cuts = FreshCuts()
     @ObservationIgnored private(set) var scenery: Scenery
     @ObservationIgnored private(set) var cast = Cast()
+    /// The miner and Elara before the great bowl, while the ending is shown.
+    @ObservationIgnored private var finaleCast = Cast()
     /// What happened since the last drawn frame, for the cast.
     @ObservationIgnored private var recent: [Event] = []
     @ObservationIgnored private var previous: Player
@@ -64,31 +87,48 @@ final class GameSession {
     @ObservationIgnored private let sound: SoundPlayer?
     @ObservationIgnored private var sounds = SoundTable()
     @ObservationIgnored private var toastEnd = 0.0
+    @ObservationIgnored private var findEnd = 0.0
+    @ObservationIgnored private var arrivalEnd = 0.0
+    @ObservationIgnored private var mapAge = 0.0
+    /// Where closing the map, the stamps or the settings leads.
+    @ObservationIgnored private var behind = Screen.play
+    @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored private var haptics = Haptics()
     @ObservationIgnored private var blowing: Set<Cell> = []
+    @ObservationIgnored private var wasShort = false
     @ObservationIgnored private var isFinalePlaying = false
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
-    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?) {
-        let game = store?.load() ?? Game(world: World(seed: seed))
+    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil) {
+        let saved = store?.load()
+        let game = saved ?? Game(world: World(seed: seed))
+        hasGame = saved != nil
+        self.defaults = defaults
         self.game = game
         self.store = store
         self.sound = sound
         previous = game.player
         status = Status(game)
         scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
+        if opensWithTitle { screen = .title }
+        if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
+        settingsChanged()
     }
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
     static func standard() -> GameSession {
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
-            return GameSession(store: nil, seed: seed, sound: SoundPlayer())
+            return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
         }
         #endif
         let folder = URL.applicationSupportDirectory
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return GameSession(store: SaveStore(directory: folder), sound: SoundPlayer())
+        return GameSession(store: SaveStore(directory: folder), sound: SoundPlayer(), opensWithTitle: true, defaults: .standard)
     }
+
+    /// There is a mountain to go back to, so the title says so.
+    let hasGame: Bool
 
     // MARK: Steps
 
@@ -110,19 +150,46 @@ final class GameSession {
         let player = game.player
         scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
         if let toast, !toast.isEmpty, game.time > toastEnd { self.toast = nil }
+        if !finds.isEmpty, clock > findEnd {
+            finds.removeFirst()
+            findEnd = clock + Self.findTime
+        }
+        if arrival != nil, clock > arrivalEnd { arrival = nil }
         let new = Status(game)
         if new != status { status = new }
+        mapAge += elapsed
+        if layout.arrangement != .full, !isPaused, mapAge > 0.25 { updateMap() }
         updateSound(elapsed)
+    }
+
+    private static let findTime = 3.2
+
+    private func updateMap() {
+        mapAge = 0
+        let new = MapState(world: game.world, progress: game.progress, player: game.player.position)
+        if new != map { map = new }
     }
 
     /// Moves everyone to where they are in the frame about to be drawn.
     /// - Parameter reach: how many tiles can be seen from the player to each side and up or down.
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>) {
-        cast.update(elapsed, game, position: Vec2(Double(feet.x), Double(feet.y)), input: isPaused ? Input() : input, events: recent,
-                    reach: Vec2(Double(reach.x), Double(reach.y)))
+        let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
+        if isFinaleShown {
+            finaleCast.update(elapsed, game, position: position, input: Input(), events: [], reach: reach)
+            return
+        }
+        cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach)
         recent.removeAll(keepingCapacity: true)
-        for foot in cast.footfalls { scenery.footfall(at: SIMD2<Float>(foot)) }
+        for foot in cast.footfalls {
+            scenery.footfall(at: SIMD2<Float>(foot))
+            sound?.play(sounds.footstep().name, varied: true)
+        }
     }
+
+    var isFinaleShown: Bool { scenery.finale != nil }
+    /// The shrine can be mended now, so the Seam should be ready to draw. It has to stay ready through the dark before the ending.
+    var isEndingNear: Bool { isFinalePlaying || screen == .village && game.progress.isAvailable(.shrine) }
+    var shownCast: Cast { isFinaleShown ? finaleCast : cast }
 
     /// The player's feet between the last two steps, in tiles.
     func playerPosition(blend: Double) -> SIMD2<Float> {
@@ -137,25 +204,41 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event) {
-            if cue.delay > 0 {
-                Task {
-                    try? await Task.sleep(for: .seconds(cue.delay))
-                    sound?.play(cue.name)
-                }
-            } else {
-                sound?.play(cue.name, varied: Self.isVaried(event))
-            }
+        if let cue = sounds.cue(for: event) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
+        if let cue = SoundTable.echo(of: event) { play(cue) }
+        if settings.vibration { haptics.feel(event) }
+        if case .found(let find) = event {
+            if finds.isEmpty { findEnd = clock + Self.findTime }
+            finds.append(find)
         }
+        if case .reached(let stop) = event { (arrival, arrivalEnd) = (stop, clock + 2.6) }
         if let text = Self.message(for: event) {
             toast = text
             toastEnd = game.time + 2.5
         }
     }
 
+    /// Animals grow quiet with distance. Everything else happens to the miner herself.
+    private func volume(of event: Event) -> Float {
+        guard case .creature(_, _, let place) = event else { return 1 }
+        let away = hypot(place.x - game.player.position.x, place.y - game.player.position.y)
+        return Float(max(0, 1 - away / 12)) * 0.8
+    }
+
+    private func play(_ cue: SoundTable.Cue, varied: Bool = false, volume: Float = 1) {
+        guard cue.delay > 0 else {
+            sound?.play(cue.name, varied: varied, volume: volume)
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(cue.delay))
+            sound?.play(cue.name)
+        }
+    }
+
     private static func isVaried(_ event: Event) -> Bool {
         switch event {
-        case .hit, .broke, .tooHard, .jumped: true
+        case .hit, .broke, .tooHard, .jumped, .poured, .swam: true
         default: false
         }
     }
@@ -164,12 +247,7 @@ final class GameSession {
         switch event {
         case .packFull: "Your pack is full"
         case .tooHard: "Too hard for this pickaxe"
-        case .found(.elara): "You found Elara"
-        case .found(.stamp(let place)): "Travel stamp: \(place.title)"
-        case .found(.finn): "You found Finn"
-        case .found(.ability(let ability)): "\(ability.title): \(ability.use)"
         case .nurseryOpened: "Somewhere above, a door has opened"
-        case .reached(let stop): stop.title
         case .fainted: "You wake up in the village"
         case .lampOut: "Your lamp has gone out"
         default: nil
@@ -178,7 +256,11 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
-        if !isFinalePlaying { sound.setMusic(SoundMix.volumes(for: game), fade: 3) }
+        if screen == .title || (screen == .settings && behind == .title) {
+            sound.setMusic(["music_title": 1], fade: 2)
+        } else if !isFinalePlaying {
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound), fade: 3)
+        }
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -195,27 +277,76 @@ final class GameSession {
         sound.setAmbience(.purr, Float(min(max((6 - nearest) / 4, 0), 1)))
         let bathhouse = game.isAtSurface && game.progress.repairs.contains(.bathhouse) && !isFinalePlaying
         sound.setAmbience(.steam, bathhouse ? 0.5 : 0)
+        sound.setAmbience(.water, game.isUnderWater && !isPaused ? 0.8 : 0)
+        sound.setAmbience(.reel, game.player.line != nil && !isPaused && game.player.velocity.y < -1 ? 0.6 : 0)
+        let isShort = game.isUnderWater && !game.progress.has(.divingBell) && game.player.breathShare < 0.3
+        if isShort, !wasShort { sound.play("breath_low") }
+        wasShort = isShort
         sound.update(elapsed: Float(elapsed))
+    }
+
+    // MARK: Title, pause and settings
+
+    func start() {
+        guard screen == .title else { return }
+        sound?.play("menu_select")
+        screen = .play
+    }
+
+    func pause() {
+        guard screen == .play else { return }
+        sound?.play("menu_open")
+        screen = .pause
+    }
+
+    /// The map, the stamps or the settings. Closing them leads back to where they were opened.
+    func open(_ page: Screen) {
+        guard screen == .pause || screen == .title, [.map, .stamps, .settings].contains(page) else { return }
+        if page == .map { updateMap() }
+        behind = screen
+        sound?.play("menu_open")
+        screen = page
+    }
+
+    func askToGoHome() {
+        guard !game.isAtSurface, screen == .play || screen == .pause else { return }
+        sound?.play("menu_open")
+        screen = .play
+        isAskingToGoHome = true
+    }
+
+    /// False only when the settings were opened from the title.
+    var isPausedInPlay: Bool { behind != .title }
+    var liftStop: LiftStop? { game.liftStop }
+    var catsLeft: Int { Layer.allCases.count { !game.progress.finds.contains(.elara($0)) } }
+
+    private func settingsChanged() {
+        sound?.musicLevel = Float(settings.music)
+        sound?.soundLevel = Float(settings.sounds)
+        if let data = try? JSONEncoder().encode(settings) { defaults?.set(data, forKey: Self.settingsKey) }
     }
 
     // MARK: Village
 
     func openVillage() {
         guard screen == .play, game.isAtSurface else { return }
-        sound?.play("menu_tap")
+        sound?.play("menu_open")
         screen = .village
     }
 
     func openLift() {
         guard screen == .play, !game.liftDestinations.isEmpty else { return }
-        sound?.play("menu_tap")
+        sound?.play("menu_open")
         screen = .lift
     }
 
     func close() {
-        guard screen == .village || screen == .lift else { return }
-        sound?.play("menu_tap")
-        screen = .play
+        switch screen {
+        case .village, .lift, .pause: screen = .play
+        case .map, .stamps, .settings: screen = behind
+        default: return
+        }
+        sound?.play("menu_close")
     }
 
     func rest() {
@@ -226,13 +357,13 @@ final class GameSession {
     func buy(_ tool: Tool) {
         guard game.buy(tool) else { return }
         cast.cheer()
-        sound?.play("coins")
+        sound?.play("tool_made")
         changedInVillage()
     }
 
     func toggle(_ charm: Place) {
         game.toggleCharm(charm)
-        sound?.play("menu_tap")
+        sound?.play(game.progress.wears(charm) ? "charm_\(charm)".lowercased() : "charm_off")
         changedInVillage()
     }
 
@@ -257,7 +388,9 @@ final class GameSession {
         cast.cheer()
         scenery.mend(repair)
         changedInVillage()
-        if repair == .shrine { playEnding() } else { sound?.play("repair") }
+        if repair == .shrine { return playEnding() }
+        sound?.play("repair")
+        play(SoundTable.mended(repair))
     }
 
     private func changedInVillage() {
@@ -282,13 +415,19 @@ final class GameSession {
 
     private func playEnding() {
         isFinalePlaying = true
-        screen = .ending(messageShown: false)
-        sound?.setMusic(SoundMix.silent, fade: 1)
+        screen = .riding
+        sound?.setMusic([:], fade: 1)
         sound?.play("finale")
         Task {
-            try? await Task.sleep(for: .seconds(Self.finaleChord))
+            try? await Task.sleep(for: .seconds(Self.blink))
+            finaleCast = Cast(seat: Vec2(Double(Finale.cat.x), Double(Finale.cat.y)))
+            scenery.startFinale()
+            screen = .ending(messageShown: false)
+            // The last chord lands as the light has risen.
+            try? await Task.sleep(for: .seconds(Double(Finale.end)))
+            finaleCast.cheer()
             screen = .ending(messageShown: true)
-            try? await Task.sleep(for: .seconds(Self.finaleLength - Self.finaleChord))
+            try? await Task.sleep(for: .seconds(Self.finaleLength - Double(Finale.end) - Self.blink))
             isFinalePlaying = false
         }
     }
@@ -302,7 +441,13 @@ final class GameSession {
 
     func closeMessage() {
         guard screen == .ending(messageShown: true) else { return }
-        screen = .play
+        guard isFinaleShown else { return screen = .play }
+        screen = .riding
+        Task {
+            try? await Task.sleep(for: .seconds(Self.blink))
+            scenery.endFinale()
+            screen = .play
+        }
     }
 
     // MARK: Saving
@@ -330,12 +475,18 @@ extension Ability {
     var title: String {
         switch self {
         case .springBoots: "Spring boots"
+        case .grapple: "Grapple line"
+        case .mirrorLamp: "Mirror lamp"
+        case .divingBell: "Diving bell"
         }
     }
 
     var use: String {
         switch self {
         case .springBoots: "jump again in mid-air"
+        case .grapple: "aim, then hold its button to be pulled along"
+        case .mirrorLamp: "shine it at blue-tiled vaults to open them"
+        case .divingBell: "stay under water as long as you like"
         }
     }
 }

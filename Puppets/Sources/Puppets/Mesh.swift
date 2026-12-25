@@ -9,7 +9,8 @@ public enum Ink: UInt32, CaseIterable, Sendable {
     case violet, pine, pine2
     /// For the villagers.
     case indigo, plum, rose, teal, mustard, olive, olive2, umber, umber2
-    case glowPaper = 64, glowCore, glowEye
+    case slate
+    case glowPaper = 64, glowCore, glowEye, glowLava
 
     public var givesLight: Bool { rawValue >= 64 }
 
@@ -77,6 +78,8 @@ public enum Ink: UInt32, CaseIterable, Sendable {
         case .glowPaper: 0xe2a24c
         case .glowCore: 0xf8df9c
         case .glowEye: 0x62aec8
+        case .glowLava: 0xf0923e
+        case .slate: 0x68738a
         }
     }
 }
