@@ -1,5 +1,5 @@
 import GameCore
-import Scenery
+import struct Scenery.PartSheet // Not the whole module: its `View` would hide the one in SwiftUI.
 import SwiftUI
 
 /// HUD and menus. Everything stays inside the control area, clear of the fold.
