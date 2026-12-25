@@ -192,11 +192,20 @@ extension World {
         let all = Room.all.filter { $0.home == layer }.sorted {
             ($0.prize == nil ? 0 : 1000) + $0.width * $0.height > ($1.prize == nil ? 0 : 1000) + $1.width * $1.height
         }
+        // Counted once, because counting characters is slow.
+        let sizes = all.map { (width: $0.width, height: $0.height) }
         let top = layer.rawValue * Layer.rows + (layer == .cedarRoots ? 9 : 4), bottom = (layer.rawValue + 1) * Layer.rows - 2
         // Vaults, landings, and the places where Finn's room may open.
         var taken = layer == .cedarRoots ? [3, width - 10].map { PlacedRoom(name: "", corner: Cell($0, 20), width: 7, height: 6) } : []
         taken += solidBoxes(in: top..<bottom)
+        // Tiles in a row count as one box where only touching matters, which is several times as quick.
+        let walls = taken.reduce(into: [PlacedRoom]()) { runs, box in
+            if let last = runs.last, last.corner.y == box.corner.y, last.corner.x + last.width == box.corner.x, last.height == 1, box.height == 1 {
+                runs[runs.count - 1].width += box.width
+            } else { runs.append(box) }
+        }
         let hasSeamCave = plan >= 3 && layer == .edgeOfTheSea
+        let cavesBesideWalls = hasSeamCave ? seamCaves(clearOf: walls) : []
         var best: [(Room, Cell)] = [], attempt = -1
         let prizes = all.count { $0.prize != nil }
         while best.count < all.count {
@@ -208,25 +217,25 @@ extension World {
             var boxes = taken, layout: [(Room, Cell)] = []
             // The way into the Seam comes before any room. Every other time it has its place first, else it takes one that is left.
             let isCaveFirst = hasSeamCave && attempt % 2 == 1
-            if isCaveFirst, let place = seamCaves(clearOf: taken).randomElement(using: &random) { boxes.append(place.cave) }
-            for room in all {
-                let right = width - 1 - room.width, floor = bottom - room.height
+            if isCaveFirst, let place = cavesBesideWalls.randomElement(using: &random) { boxes.append(place.cave) }
+            for (room, size) in zip(all, sizes) {
+                let right = width - 1 - size.width, floor = bottom - size.height
                 for _ in 0..<50 {
                     var corner = Cell(Int.random(in: 1...right, using: &random), Int.random(in: top...floor, using: &random))
                     if isTight, let beside = boxes.randomElement(using: &random) {
-                        let columns = [1, right, beside.corner.x + beside.width + gap, beside.corner.x - gap - room.width]
-                        let rows = [top, floor, beside.corner.y + beside.height + gap, beside.corner.y - gap - room.height]
+                        let columns = [1, right, beside.corner.x + beside.width + gap, beside.corner.x - gap - size.width]
+                        let rows = [top, floor, beside.corner.y + beside.height + gap, beside.corner.y - gap - size.height]
                         if Bool.random(using: &random) { corner.x = columns.randomElement(using: &random)! } else { corner.y = rows.randomElement(using: &random)! }
                         guard (1...right).contains(corner.x), (top...floor).contains(corner.y) else { continue }
                     }
-                    let box = PlacedRoom(name: room.name, corner: corner, width: room.width, height: room.height)
-                    guard !boxes.contains(where: { box.touches($0, gap: gap) }) else { continue }
+                    let box = PlacedRoom(name: room.name, corner: corner, width: size.width, height: size.height)
+                    guard !walls.contains(where: { box.touches($0, gap: gap) }), !boxes[taken.count...].contains(where: { box.touches($0, gap: gap) }) else { continue }
                     boxes.append(box)
                     layout.append((room, corner))
                     break
                 }
             }
-            if hasSeamCave, !isCaveFirst, seamCaves(clearOf: boxes).isEmpty { continue }
+            if hasSeamCave, !isCaveFirst, seamCaves(clearOf: walls + boxes[taken.count...]).isEmpty { continue }
             func worth(_ layout: [(Room, Cell)]) -> Int { layout.reduce(0) { $0 + ($1.0.prize == nil ? 1 : 100) } }
             if worth(layout) > worth(best) { best = layout }
         }

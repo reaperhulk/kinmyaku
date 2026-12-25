@@ -99,7 +99,8 @@ done('fire_and_ice', 'MarksFireAndIce')
 
 # ==== 3 Rose City: Jordan, the narrow way between the cliffs, lit by candles, with the temple at its end
 def siq():
-    a = Art(); arch(a, 0, 4, 300, 560, 'dark', 0); a.fill('M-120,0V-420C-60,-470 60,-470 120,-420V0Z', 'rose1', 0); f_ = Art()     # the temple in the sun
+    a = Art(); a.fill('M-150,0V-588C-90,-592 -40,-600 6,-596C50,-592 96,-594 150,-588V0Z', 'rose1', .9); f_ = Art()     # the temple in the sun, under a far cliff that fills the gap to its top
+    a.fill(taper([(x, -486 - 12 * math.sin(x / 38)) for x in np.linspace(-130, 130, 40)], np.sin(np.linspace(.1, 3.04, 40)) * 15), 'sand1', .5).fill(taper([(x, -428 - 10 * math.sin(x / 34 + 1)) for x in np.linspace(-130, 130, 40)], np.sin(np.linspace(.1, 3.04, 40)) * 9), 'rose2', .5)
     box(f_, -112, -178, 112, 0, 'rose2'); [box(f_, x - 9, -160, x + 9, -16, 'rose1', .8) for x in (-92, -52, 52, 92)]; [box(f_, x - 13, -170, x + 13, -158, 'sand1', .6) for x in (-92, -52, 52, 92)]; box(f_, -120, -190, 120, -174, 'rose1'); f_.fill('M-66,-190L0,-232L66,-190Z', 'rose1').fill('M-44,-194L0,-222L44,-194Z', 'rose3', .5); arch(f_, 0, -10, 52, 128, 'rose4'); box(f_, -122, -14, 122, 0, 'rose1'); box(f_, -108, -300, -62, -232, 'rose2'); box(f_, 62, -300, 108, -232, 'rose2'); [box(f_, x - 5, -292, x + 5, -234, 'rose1', .6) for x in (-98, -72, 72, 98)]; f_.fill('M-114,-300L-62,-330V-300ZM114,-300L62,-330V-300Z', 'rose1')
     box(f_, -32, -296, 32, -232, 'rose3'); [box(f_, x - 5, -292, x + 5, -234, 'rose1', .6) for x in (-26, 0, 26)]; f_.fill('M-40,-296Q0,-352 40,-296Z', 'rose1').fill('M-9,-326C-14,-342 -8,-352 0,-360C8,-352 14,-342 9,-326Z', 'sand1'); a.add(f_, 0, -6, 1)
     r = random.Random(3)
