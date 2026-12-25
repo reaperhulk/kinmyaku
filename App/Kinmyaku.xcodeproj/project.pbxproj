@@ -4,6 +4,9 @@
 	classes = {};
 	objectVersion = 77;
 	objects = {
+		4B4D00000000000000100001 = {isa = XCLocalSwiftPackageReference; relativePath = ../GameCore; };
+		4B4D00000000000000100002 = {isa = XCSwiftPackageProductDependency; productName = GameCore; };
+		4B4D00000000000000100003 = {isa = PBXBuildFile; productRef = 4B4D00000000000000100002; };
 		4B4D00000000000000000001 = {isa = PBXFileReference;
 			explicitFileType = wrapper.application;
 			includeInIndex = 0;
@@ -45,7 +48,7 @@
 		};
 		4B4D00000000000000000009 = {isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (4B4D00000000000000100003);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4B4D0000000000000000000A = {isa = PBXResourcesBuildPhase;
@@ -84,6 +87,7 @@
 			buildRules = ();
 			dependencies = ();
 			fileSystemSynchronizedGroups = (4B4D00000000000000000004);
+			packageProductDependencies = (4B4D00000000000000100002);
 			name = Kinmyaku;
 			productName = Kinmyaku;
 			productReference = 4B4D00000000000000000001;
@@ -112,6 +116,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (en, Base);
 			mainGroup = 4B4D00000000000000000007;
+			packageReferences = (4B4D00000000000000100001);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4B4D00000000000000000006;
 			projectDirPath = "";

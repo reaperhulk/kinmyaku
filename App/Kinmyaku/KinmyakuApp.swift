@@ -2,17 +2,32 @@ import SwiftUI
 
 @main
 struct KinmyakuApp: App {
+    @State private var session = GameSession.standard()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
-            GameScreen()
-                .ignoresSafeArea()
-                .statusBarHidden()
-                .persistentSystemOverlays(.hidden)
+            ZStack {
+                GameScreen(session: session)
+                Overlay(session: session)
+            }
+            .ignoresSafeArea()
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+            .preferredColorScheme(.dark)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active: session.becameActive()
+            case .background: session.save()
+            default: break
+            }
         }
     }
 }
 
 private struct GameScreen: UIViewRepresentable {
-    func makeUIView(context: Context) -> GameView { GameView() }
+    let session: GameSession
+    func makeUIView(context: Context) -> GameView { GameView(session: session) }
     func updateUIView(_ view: GameView, context: Context) {}
 }

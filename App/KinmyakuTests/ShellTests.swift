@@ -1,6 +1,7 @@
 import CoreGraphics
 import simd
 import Testing
+import GameCore
 @testable import Kinmyaku
 
 private final class Token {}

@@ -1,3 +1,4 @@
+import GameCore
 import OSLog
 import UIKit
 
@@ -9,7 +10,8 @@ final class GameView: UIView {
     private(set) var screenLayout = ScreenLayout(size: .zero)
     private(set) var controls = TouchControls()
     private var loop = FixedStepLoop()
-    private var world = PlaceholderWorld()
+    private let session: GameSession
+    private var lastFrame: TimeInterval?
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
     private var hingeOpenness = 1.0
@@ -22,8 +24,9 @@ final class GameView: UIView {
     private var readoutTime: TimeInterval = 0
     #endif
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(session: GameSession) {
+        self.session = session
+        super.init(frame: .zero)
         isMultipleTouchEnabled = true
         // Mid-resize, show the old frame at its true size instead of stretching the tiles.
         metalLayer.contentsGravity = .center
@@ -53,6 +56,7 @@ final class GameView: UIView {
     private func hingeChanged(angle: CGFloat?) {
         hingeOpenness = angle.map { min(max(Double($0) / .pi, 0), 1) } ?? 1
         screenLayout.hingeOpenness = hingeOpenness
+        session.layout = screenLayout
     }
 
     override func layoutSubviews() {
@@ -80,6 +84,7 @@ final class GameView: UIView {
             log.info("size \(new.size.debugDescription) play \(new.playArea.debugDescription) control \(new.controlArea.debugDescription) fold \(fold?.debugDescription ?? "none")")
         }
         screenLayout = new
+        if session.layout != new { session.layout = new }
     }
 
     override func safeAreaInsetsDidChange() {
@@ -103,32 +108,48 @@ final class GameView: UIView {
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
         let steps = loop.advance(to: link.targetTimestamp)
-        for _ in 0..<steps {
-            world.step(stick: controls.vector, jump: controls.isJumpHeld)
-        }
-        renderer.draw(uniforms(), to: metalLayer)
+        if session.isPaused { controls.releaseAll() }
+        let stick = controls.vector
+        let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld)
+        for _ in 0..<steps { session.step(input) }
+        session.frame(elapsed: min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1))
+        lastFrame = link.targetTimestamp
+        drawScene()
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)
         #endif
     }
 
-    private func uniforms() -> Uniforms {
-        let marker = world.drawnPosition(blend: loop.blend)
+    private func drawScene() {
+        let feet = session.playerPosition(blend: Double(loop.blend))
+        let camera = feet - SIMD2(0, 0.44)
+        let play = screenLayout.playArea
+        let reachX = Float(play.width / ScreenLayout.tileSize / 2)
+        let reachY = Float(play.height / ScreenLayout.tileSize / 2)
+        let shapes = SceneBuilder.shapes(
+            for: session.game, player: feet, blend: session.isPaused ? 1 : Double(loop.blend),
+            columns: Int((camera.x - reachX).rounded(.down)) ... Int((camera.x + reachX).rounded(.down)),
+            rows: Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down)))
+
         let stick = controls.stick
         let jump = screenLayout.jumpCenter
-        return Uniforms(
-            play: SIMD4(screenLayout.playArea),
-            control: SIMD4(screenLayout.controlArea),
+        let uniforms = FrameUniforms(
+            play: SIMD4(play),
             stick: SIMD4(Float(stick?.base.x ?? 0), Float(stick?.base.y ?? 0),
                          Float(stick?.knob.x ?? 0), Float(stick?.knob.y ?? 0)),
             jump: SIMD4(Float(jump.x), Float(jump.y), Float(ScreenLayout.jumpRadius),
                         controls.isJumpHeld ? 1 : 0),
-            camera: marker,
-            marker: marker,
+            size: SIMD2(Float(bounds.width), Float(bounds.height)),
+            camera: camera,
+            lamp: camera,
+            player: feet,
+            playerVelocity: SIMD2(Float(session.game.player.velocity.x), Float(session.game.player.velocity.y)),
+            time: Float(session.clock),
+            lampRadius: Float(session.game.lampRadius),
             scale: Float(metalLayer.contentsScale),
             tile: Float(ScreenLayout.tileSize),
-            stickVisible: stick == nil ? 0 : 1,
-            split: screenLayout.arrangement == .full ? 0 : 1)
+            stickVisible: stick == nil ? 0 : 1)
+        renderer.draw(shapes, uniforms, to: metalLayer)
     }
 
     // MARK: Touches
@@ -162,14 +183,15 @@ final class GameView: UIView {
         let vector = controls.vector
         let play = screenLayout.playArea
         readout.text = String(
-            format: " %@ %.0fx%.0f  play %.0fx%.0f \n hinge %.2f  %.0f steps/s  %.0f fps%@ \n stick %+.2f %+.2f  jump %@  x %.1f ",
+            format: " %@ %.0fx%.0f  play %.0fx%.0f \n hinge %.2f  %.0f steps/s  %.0f fps%@ \n stick %+.2f %+.2f  jump %@  x %.1f y %.1f ",
             "\(screenLayout.arrangement)", screenLayout.size.width, screenLayout.size.height,
             play.width, play.height, screenLayout.hingeOpenness,
             Double(stepCount) / elapsed, Double(frameCount) / elapsed,
             loop.isFrozen(at: time) ? "  FROZEN" : "",
-            vector.x, vector.y, controls.isJumpHeld ? "held" : "-", world.position.x)
-        readout.sizeToFit()
-        readout.frame.origin = CGPoint(x: safeAreaInsets.left + 12, y: safeAreaInsets.top + 8)
+            vector.x, vector.y, controls.isJumpHeld ? "held" : "-", 
+            session.game.player.position.x, session.game.player.position.y)
+        readout.frame.size = readout.sizeThatFits(CGSize(width: 1000, height: 200))
+        readout.frame.origin = CGPoint(x: safeAreaInsets.left + 12, y: play.maxY - readout.bounds.height - max(safeAreaInsets.bottom, 8))
         stepCount = 0
         frameCount = 0
         readoutTime = time
