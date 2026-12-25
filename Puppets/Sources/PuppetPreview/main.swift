@@ -77,9 +77,10 @@ let scenes = [
           }),
     Scene(name: "elara", rows: hall, seconds: 7, script: [.init(time: 0), .init(time: 1.6, move: Vec2(0.22, 0)), .init(time: 2.2), .init(time: 5.2, move: Vec2(0.22, 0)), .init(time: 6.5)],
           elara: Vec2(11.45, 4), events: [(2.7, .found(.elara(.cedarRoots)))]),
-    Scene(name: "finn", rows: nursery, seconds: 16, script: [
-        .init(time: 0), .init(time: 2.5, move: Vec2(0.25, 0)), .init(time: 3.95), .init(time: 8.4, move: Vec2(-0.3, 0)), .init(time: 9.8), .init(time: 12.4, move: Vec2(-1, 0)), .init(time: 13.2)],
-          finn: Vec2(12.5, 4)),
+    Scene(name: "finn", rows: nursery, seconds: 17, script: [
+        .init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.24), .init(time: 8, move: Vec2(-0.5, 0)), .init(time: 8.9),
+        .init(time: 13.4, move: left), .init(time: 14)],
+          finn: Vec2(15.2, 4)),
     Scene(name: "stamp", rows: hall, seconds: 3, script: [.init(time: 0)], events: [(1, .found(.stamp(.iceland)))]),
     Scene(name: "full", rows: hall, seconds: 2.4, script: [.init(time: 0)], events: [(1, .packFull(Cell(0, 0)))]),
     Scene(name: "dark", rows: hall, seconds: 4, script: [.init(time: 0)], events: [(1.5, .lampOut)],

@@ -231,7 +231,7 @@ extension Finn {
                 mesh.round(ellipse(gaze, 6.3, 7.2, detail: 14).map(eye), .bear2, line: 0)
                 mesh.round(ellipse(gaze, 4.4, 5.2, detail: 12).map(eye), .dark, line: 0)
                 mesh.round(ellipse(gaze + Point(1.6, -2.6), 1.9, 1.9, detail: 8).map(eye), .white, line: 0)
-                mesh.stroke([Point(-8.5, -1), Point(-6, -6), Point(0, -8.4), Point(6, -6), Point(8.5, -1)].map(eye), .key, 0.8)
+                mesh.stroke([Point(-7, -5), Point(-3, -8), Point(3, -8), Point(7, -5)].map(eye), .key, 0.75)
             }
             mesh.stroke([Point(-7, -15), Point(-2, -18), Point(3, -18), Point(7, -15.5)].map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
         }

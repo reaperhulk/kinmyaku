@@ -297,12 +297,12 @@ public struct Elara: Sendable {
             let middle = Point(side * 18.5, -4)
             // Almond eyes: the outer corners sit higher.
             func eye(_ p: Point) -> Point { move(middle + turned(p, -side * 0.2)) }
-            mesh.round(ellipse(.zero, 15, 11.8).map(eye), .cream, line: 0)
+            mesh.round(ellipse(.zero, 15.4, 12.2).map(eye), .cream, line: 0)
             // Asleep, only one eye opens for a look.
             let lid = side < 0 && awake.value < 0.3 && foundFor == nil && !sits && bob.value == 0 ? 0 : open
             if lid > 0.15 {
-                mesh.round(ellipse(.zero, 9.8, 7.2 * lid).map(eye), .glowEye, line: 1)
-                mesh.round(ellipse(Point(2.4 * look * facing, 0), 3.8, 6 * lid, detail: 12).map(eye), .dark, line: 0)
+                mesh.round(ellipse(.zero, 11.4, 8.8 * lid).map(eye), .glowEye, line: 0.55)
+                mesh.round(ellipse(Point(2.4 * look * facing, 0), 3.4, 6.4 * lid, detail: 12).map(eye), .dark, line: 0)
             } else {
                 mesh.stroke([Point(-10, -1), Point(-4, 3), Point(4, 3), Point(10, -1)].map(eye), .key, 1.1)
             }

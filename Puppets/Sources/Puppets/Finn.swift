@@ -105,7 +105,7 @@ public struct Finn: Sendable {
             }
             walked += abs(pace) * dt
             // Now and then a long walk ends on his bottom. He thinks it is funny.
-            if isFound, walked > 2.3, abs(left) > 0.5 { plop = 1.5; walked = 0 }
+            if isFound, walked > 1.5, abs(left) > 0.5 { plop = 1.5; walked = 0 }
         } else if abs(left) < 0.1 { walked = 0 }
 
         if sees { facing = gap < 0 ? -1 : 1 } else if walks { facing = left < 0 ? -1 : 1 }
