@@ -35,6 +35,8 @@ public enum StoryScene: Sendable, Equatable, CaseIterable {
     case ending
     /// Everyone together at the foot bath, for finding everything. It goes on until `close` is called.
     case family
+    /// Finn's room opens, right after the last Elara has been found.
+    case nursery
 }
 
 protocol Act: Sendable {
@@ -68,12 +70,13 @@ public struct StoryPlayer: Sendable {
         case .opening: Opening(game, scenery, sheets)
         case .ending: Ending(game, scenery, sheets)
         case .family: Family(game, sheets)
+        case .nursery: Nursery(game, scenery, sheets)
         }
     }
 
     /// Have these loaded before the first frame.
     public var sets: Set<SceneName> { act.sets }
-    public var isFinished: Bool { act.end.map { time >= $0 } ?? false }
+    public var isFinished: Bool { skipping == nil && (act.end.map { time >= $0 } ?? false) }
     /// False when there is nothing left to skip, as when the message is open.
     public var canSkip: Bool { skipping == nil && (act.skip.map { time < $0 - Self.skipLength } ?? false) }
     /// True while the scene waits for a tap to go on.

@@ -16,7 +16,7 @@ struct Backdrop: Sendable {
     let game: Game
     var scenery: Scenery
     /// Sets of parts that the scene has loaded. The rest is left out.
-    let sets: Set<SceneName>
+    private(set) var sets: Set<SceneName>
     let street: Street
     let common, story, villageSheet: PartSheet
 
@@ -25,6 +25,9 @@ struct Backdrop: Sendable {
         street = Street(sheets)
         (common, story, villageSheet) = (sheets[.common]!, sheets[.story]!, sheets[.village]!)
     }
+
+    /// Leaves a set out, such as a room that nobody can see yet.
+    mutating func hide(_ set: SceneName) { sets.remove(set) }
 
     func map(_ view: View, _ time: Double, of world: World? = nil) -> GroundMap {
         GroundMap(world ?? game.world, cuts: FreshCuts(), at: time,

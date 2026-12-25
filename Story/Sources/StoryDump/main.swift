@@ -1,5 +1,5 @@
 // Writes the frames of a scene, for Art/story/film.py.
-// Usage: StoryDump PARTS_FOLDER OUT.bin opening|ending|family WIDTH HEIGHT FRAMES_PER_SECOND FROM TO [STEP]
+// Usage: StoryDump PARTS_FOLDER OUT.bin opening|ending|family|nursery WIDTH HEIGHT FRAMES_PER_SECOND FROM TO [STEP]
 // WIDTH and HEIGHT are the play area in points. FROM and TO are seconds. STEP seconds between frames makes stills instead.
 import Foundation
 import GameCore
@@ -16,7 +16,7 @@ let gap = numbers.count > 5 ? numbers[5] : 1 / rate
 var sheets: [SceneName: PartSheet] = [:]
 for set in SceneName.allCases { sheets[set] = try PartSheet(contentsOf: URL(filePath: words[1]).appending(path: "\(set.rawValue)/parts.json")) }
 
-let scene: StoryScene = switch words[3] { case "ending": .ending; case "family": .family; default: .opening }
+let scene: StoryScene = switch words[3] { case "ending": .ending; case "family": .family; case "nursery": .nursery; default: .opening }
 var game = Game(world: World(seed: 7))
 if scene != .opening {
     // Only the rules may mend and find, so change the saved game instead.
@@ -25,6 +25,17 @@ if scene != .opening {
     progress["repairs"] = Repair.allCases.map(\.rawValue)
     progress["finds"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Layer.allCases.map(Find.elara) + Place.allCases.map(Find.stamp) + [.finn]))
     saved["progress"] = progress
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+if scene == .nursery {
+    // The same changes that finding the last Elara makes.
+    var open = game.world
+    for y in 21...24 { for x in 30...36 { open[x, y] = Tile(.air) } }
+    for x in 30...36 { open[x, 25] = Tile(.clay) }
+    var world = try JSONSerialization.jsonObject(with: JSONEncoder().encode(open)) as! [String: Any]
+    world["nursery"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Cell(33, 24)))
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    saved["world"] = world
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
 }
 var player = StoryPlayer(scene, game, Scenery(game.world, sheets: sheets), sheets: sheets)

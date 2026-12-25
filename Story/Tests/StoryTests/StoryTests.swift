@@ -1,1 +1,121 @@
+import Foundation
+import GameCore
+import Puppets
+import Scenery
 import Testing
+@testable import Story
+
+private let screens = [SIMD2<Float>(440, 956), SIMD2(466, 678), SIMD2(669, 951), SIMD2(951, 669), SIMD2(669, 440), SIMD2(340, 951)]
+private let parts = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World/Parts").standardizedFileURL
+private let sheets: [SceneName: PartSheet] = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, try! PartSheet(contentsOf: parts.appending(path: "\($0.rawValue)/parts.json"))) })
+
+struct StoryTests {
+    let game = Game(world: World(seed: 7))
+
+    private func player(_ scene: StoryScene) -> StoryPlayer { StoryPlayer(scene, game, Scenery(game.world, sheets: sheets), sheets: sheets) }
+
+    /// Plays to the end, or to where the scene waits, and hands over every frame that is asked for.
+    private func play(_ scene: StoryScene, every gap: Double, _ look: (StoryFrame, Double) -> Void) -> [StoryCue] {
+        var player = player(scene), next = 0.0, cues: [StoryCue] = []
+        for _ in 0..<(40 * 60) {
+            if player.time >= next { look(player.frame(screens[0]), player.time); next += gap }
+            if player.isWaiting { cues += player.close() }
+            if player.isFinished { break }
+            cues += player.update(1.0 / 60)
+        }
+        #expect(player.isFinished)
+        return cues
+    }
+
+    @Test(arguments: StoryScene.allCases) func everyMomentCanBeDrawn(_ scene: StoryScene) {
+        let sets = player(scene).sets
+        let cues = play(scene, every: 0.4) { frame, time in
+            #expect(frame.lamps.count <= Lamps.most && frame.veil >= 0 && frame.veil <= 1)
+            #expect(frame.scenery.batches.allSatisfy { sets.contains($0.set) }, "at \(time)")
+            // The app's pages are bound once for each side of the figures.
+            let front = frame.scenery.batches.map(\.inFront)
+            #expect(front == front.sorted { !$0 && $1 }, "at \(time)")
+            for part in frame.scenery.instances {
+                #expect(part.origin.x.isFinite && part.origin.y.isFinite && part.axes.x.isFinite && part.opacity.isFinite && part.opacity >= 0 && part.opacity <= 1)
+            }
+            for figure in frame.figures { #expect(figure.mesh.vertices.allSatisfy { $0.position.x.isFinite && $0.position.y.isFinite }) }
+        }
+        #expect(!cues.isEmpty)
+    }
+
+    /// Everyone sees what matters, whatever the shape of the screen, and nobody sees past the sides of the mountain.
+    @Test func everyShotFitsEveryScreen() {
+        for screen in screens {
+            for shot in [Shot(20, -2, 8, 7, up: 0.4), Shot(2, 5, 6, 9), Shot(20, 300, 14, 11)] {
+                let (view, tile) = shot.camera(screen)
+                #expect(view.reach.x * 2 >= shot.box.x - 0.001 && view.reach.y * 2 >= shot.box.y - 0.001)
+                #expect(abs(view.reach.x * 2 * tile - screen.x) < 0.01)
+                #expect(shot.middle.y - shot.box.y / 2 >= view.camera.y - view.reach.y - 0.001 && shot.middle.y + shot.box.y / 2 <= view.camera.y + view.reach.y + 0.001)
+                #expect(view.camera.x - view.reach.x >= -0.001 || view.reach.x > 20)
+            }
+        }
+    }
+
+    /// Play goes on without a jump, both after watching and after skipping.
+    @Test(arguments: [StoryScene.opening, .nursery], [false, true]) func theLastFrameIsTheGame(_ scene: StoryScene, skips: Bool) {
+        for screen in screens {
+            var player = player(scene)
+            for _ in 0..<(30 * 60) where !player.isFinished {
+                if skips, player.time > 2, player.canSkip { #expect(player.skip() == [.quiet(0.5)]) }
+                _ = player.update(1.0 / 60)
+            }
+            let frame = player.frame(screen), play = Shot.play(game.player.position, screen).camera(screen)
+            #expect(player.isFinished && frame.veil < 0.2)
+            #expect(abs(frame.view.camera.x - play.view.camera.x) < 0.05 && abs(frame.view.camera.y - play.view.camera.y) < 0.05 && abs(frame.tile - play.tile) < 0.05)
+        }
+    }
+
+    /// The message stays for as long as it is read, has room on every screen, and then the scroll rolls up.
+    @Test func theMessageWaits() throws {
+        for screen in screens {
+            var player = player(.ending)
+            #expect(player.canSkip && player.close() == [])
+            _ = player.skip()
+            for _ in 0..<90 { _ = player.update(1.0 / 60) }
+            #expect(player.isWaiting && !player.canSkip)
+            for _ in 0..<600 { _ = player.update(1.0 / 60) }
+            let message = try #require(player.frame(screen).message)
+            #expect(player.isWaiting)
+            #expect(message.low.x >= 0 && message.low.y >= 0 && message.high.x <= screen.x && message.high.y <= screen.y)
+            #expect(message.high.x - message.low.x > 180 && message.high.y - message.low.y > 150)
+            _ = player.close()
+            #expect(player.frame(screen).message != nil)
+            for _ in 0..<240 { _ = player.update(1.0 / 60) }
+            #expect(player.isFinished && player.frame(screen).message == nil)
+        }
+    }
+
+    @Test func aLongStallDoesNotLoseSounds() {
+        var player = player(.opening)
+        #expect(player.update(15).count == 4)
+    }
+
+    @Test func aMomentStartsAndEndsOnTheGame() {
+        let feet = Vec2(20.5, 61), friend = SIMD2<Float>(19.2, 61)
+        for kind in [StoryMoment.Kind.arrival(.fireAndIce), .arrival(nil), .meeting(at: friend)] {
+            for screen in screens {
+                var moment = StoryMoment(kind), last = moment.camera(feet: feet, screen).tile
+                let play = Shot.play(feet, screen).camera(screen)
+                #expect(abs(last - play.tile) < 0.01)
+                var most: Float = 0
+                while !moment.isFinished {
+                    moment.update(1.0 / 60)
+                    let tile = moment.camera(feet: feet, screen).tile
+                    #expect(abs(tile - last) < 2.2)
+                    most = max(most, abs(tile - play.tile))
+                    last = tile
+                }
+                #expect(abs(last - play.tile) < 0.01 && most > 8)
+            }
+        }
+    }
+
+    @Test func everyLayerHasItsSeal() {
+        for layer in Layer.allCases + [nil] as [Layer?] { #expect(sheets[.story]!.parts[StoryMoment.seal(layer)] != nil) }
+    }
+}
