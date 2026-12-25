@@ -273,7 +273,7 @@ public struct Dressing: Sendable {
         width = world.width
         height = world.height
         // A saved mountain has been dug, so make the new one again to see its own caves.
-        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width)
+        let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width, hasRooms: !world.rooms.isEmpty)
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)

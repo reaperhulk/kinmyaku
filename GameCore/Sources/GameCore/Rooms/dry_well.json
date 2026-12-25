@@ -1,0 +1,34 @@
+{
+  "name": "dry_well",
+  "kind": "tool",
+  "layer": 2,
+  "needs": [],
+  "tool": "grapple",
+  "rows": [
+    "############",
+    "#gg.......2#",
+    "#32.......3#",
+    "#####..#####",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "#..........#",
+    "d..........d",
+    "d..*.......d",
+    "############"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 2.6, "y": 4.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "brass_lamp_1", "x": 9.0, "y": 4.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "sand_fall", "x": 10.2, "y": 4.0},
+    {"set": "RoseCity", "part": "sand_pile_2", "x": 9.8, "y": 10.02, "scale": 0.8},
+    {"set": "RoseCity", "part": "column_broken", "x": 1.8, "y": 10.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "column", "x": 7.4, "y": 10.0, "scale": 0.9},
+    {"set": "RoseCity", "part": "column_drum", "x": 8.4, "y": 10.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "torch", "x": 5.4, "y": 8.4, "tag": "t7"},
+    {"set": "RoseCity", "part": "flame", "x": 5.4, "y": 8.162, "parent": "t7"},
+    {"set": "RoseCity", "part": "tomb_jar_2", "x": 4.8, "y": 10.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "lizard", "x": 6.4, "y": 10.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 4.0, "y": 1.0, "scale": 0.7}
+  ]
+}

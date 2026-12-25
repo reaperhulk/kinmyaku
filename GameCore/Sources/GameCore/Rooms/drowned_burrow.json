@@ -1,0 +1,36 @@
+{
+  "name": "drowned_burrow",
+  "kind": "puzzle",
+  "layer": 3,
+  "needs": [
+    "divingBell"
+  ],
+  "rows": [
+    "###############",
+    "d.............d",
+    "d.............d",
+    "##~~###########",
+    "##~~~~~~~~~~~~#",
+    "###########~~~#",
+    "#~~~~~~~~~~~~~#",
+    "#~~~###########",
+    "#~~~~~~~~~~~~~#",
+    "###########~~~#",
+    "#4*~~~~~~~~~~~#",
+    "#4g~~~~~~~~~~~#",
+    "###############"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "meerkat", "x": 7.0, "y": 3.0, "scale": 0.8, "tag": "t0"},
+    {"set": "RedEarth", "part": "meerkat_head", "x": 7.014, "y": 2.414, "scale": 0.8, "parent": "t0"},
+    {"set": "RedEarth", "part": "meerkat", "x": 7.7, "y": 3.0, "scale": 0.6, "tag": "t1"},
+    {"set": "RedEarth", "part": "meerkat_head", "x": 7.711, "y": 2.561, "scale": 0.6, "parent": "t1"},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 5.0, "y": 1.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 11.0, "y": 1.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "dry_grass_2", "x": 9.0, "y": 3.03, "scale": 0.8},
+    {"set": "RedEarth", "part": "termite_mound_1", "x": 12.6, "y": 3.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "opal_2", "x": 7.0, "y": 12.0, "scale": 0.7},
+    {"set": "RedEarth", "part": "opal_1", "x": 5.0, "y": 9.0, "scale": 0.6},
+    {"set": "RedEarth", "part": "opal_1", "x": 9.0, "y": 7.0, "scale": 0.6}
+  ]
+}

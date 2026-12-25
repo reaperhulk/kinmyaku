@@ -1,0 +1,35 @@
+{
+  "name": "kelp_passage",
+  "kind": "challenge",
+  "layer": 4,
+  "needs": [],
+  "rows": [
+    "#############",
+    "d...###...###",
+    "d...###~~~###",
+    "#~~####~~~#~#",
+    "#~~~~~~~~~~~#",
+    "#~~~~~~~~~~~#",
+    "#########~~~#",
+    "##.....##~~~#",
+    "#5*....##~~~#",
+    "#5g#~~~~~~~~#",
+    "####~~~~~~~~#",
+    "#############"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "kelp_2", "x": 4.0, "y": 6.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "kelp_1", "x": 6.4, "y": 6.0},
+    {"set": "EdgeOfTheSea", "part": "kelp_3", "x": 8.4, "y": 6.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 2.0, "y": 1.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 8.5, "y": 1.0, "scale": 0.5},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 4.6, "y": 7.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "jellyfish", "x": 5.4, "y": 4.2, "scale": 0.5},
+    {"set": "EdgeOfTheSea", "part": "fish_1", "x": 7.6, "y": 4.8, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "fish_3", "x": 10.6, "y": 7.6, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "coral_1", "x": 5.6, "y": 11.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "sea_fan", "x": 8.0, "y": 11.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "anemone", "x": 6.8, "y": 11.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "shells", "x": 4.6, "y": 11.0, "scale": 0.7}
+  ]
+}

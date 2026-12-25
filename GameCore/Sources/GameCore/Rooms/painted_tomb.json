@@ -1,0 +1,30 @@
+{
+  "name": "painted_tomb",
+  "kind": "landmark",
+  "layer": 2,
+  "needs": [],
+  "stamp": "egypt",
+  "rows": [
+    "###############",
+    "d....#::::::###",
+    "d....#::::::###",
+    "###..#::::::###",
+    "###..c::::::.*#",
+    "d....##########",
+    "d....##########",
+    "d....##########",
+    "###############"
+  ],
+  "scenery": [
+    {"set": "RoseCity", "part": "tomb_picture", "x": 1.9, "y": 7.8, "scale": 0.7},
+    {"set": "RoseCity", "part": "tomb_jar_1", "x": 1.2, "y": 8.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "tomb_jar_2", "x": 2.0, "y": 8.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "torch", "x": 4.6, "y": 6.4, "scale": 0.8, "tag": "t3"},
+    {"set": "RoseCity", "part": "flame", "x": 4.6, "y": 6.21, "scale": 0.8, "parent": "t3"},
+    {"set": "RoseCity", "part": "obelisk", "x": 1.6, "y": 3.0, "scale": 0.7},
+    {"set": "RoseCity", "part": "scarab", "x": 3.4, "y": 8.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "brass_lamp_2", "x": 1.4, "y": 5.0, "scale": 0.6},
+    {"set": "RoseCity", "part": "brass_lamp_3", "x": 3.6, "y": 1.0, "scale": 0.8},
+    {"set": "RoseCity", "part": "cat_statue", "x": 2.7, "y": 3.0, "scale": 0.6}
+  ]
+}

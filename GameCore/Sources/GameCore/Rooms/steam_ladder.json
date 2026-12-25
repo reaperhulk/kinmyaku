@@ -1,0 +1,41 @@
+{
+  "name": "steam_ladder",
+  "kind": "challenge",
+  "layer": 1,
+  "needs": [],
+  "rows": [
+    "#########",
+    "#g......#",
+    "#*......#",
+    "##.....##",
+    "#.......#",
+    "#.....^.#",
+    "#....####",
+    "#.......#",
+    "#.......#",
+    "#.......#",
+    "#^......#",
+    "####....#",
+    "#.......#",
+    "#.......#",
+    "d.......d",
+    "d....^..d",
+    "#########"
+  ],
+  "scenery": [
+    {"set": "FireAndIce", "part": "steam_vent", "x": 6.5, "y": 6.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "steam_vent", "x": 1.5, "y": 11.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "steam_vent", "x": 5.5, "y": 16.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 2.4, "y": 16.0, "scale": 0.8},
+    {"set": "FireAndIce", "part": "basalt_hung", "x": 5.0, "y": 1.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "icicles_2", "x": 2.4, "y": 12.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "icicles_1", "x": 6.8, "y": 7.0, "scale": 0.7},
+    {"set": "FireAndIce", "part": "ice_lantern", "x": 2.7, "y": 11.0, "scale": 0.6},
+    {"set": "FireAndIce", "part": "ice_shards_3", "x": 7.0, "y": 16.0, "scale": 0.5},
+    {"set": "FireAndIce", "part": "snowflake_1", "x": 4.0, "y": 8.0},
+    {"set": "FireAndIce", "part": "snowflake_2", "x": 5.0, "y": 13.0},
+    {"set": "FireAndIce", "part": "snowflake_3", "x": 3.0, "y": 5.0},
+    {"set": "FireAndIce", "part": "puffin", "x": 5.3, "y": 6.0, "scale": 0.5, "tag": "t12"},
+    {"set": "FireAndIce", "part": "puffin_wing", "x": 5.312, "y": 5.801, "scale": 0.5, "parent": "t12"}
+  ]
+}

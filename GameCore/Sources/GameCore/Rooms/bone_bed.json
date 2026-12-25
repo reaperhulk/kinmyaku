@@ -1,0 +1,24 @@
+{
+  "name": "bone_bed",
+  "kind": "quiet",
+  "layer": 3,
+  "needs": [],
+  "rows": [
+    "???tttttttttt???",
+    "??t..........tt?",
+    "?t.............t",
+    "d..............d",
+    "d.......e......d",
+    "tttttttttttttttt"
+  ],
+  "scenery": [
+    {"set": "RedEarth", "part": "dinosaur", "x": 7.6, "y": 5.02, "scale": 1.15},
+    {"set": "RedEarth", "part": "egg_nest", "x": 12.6, "y": 5.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "egg_nest", "x": 13.7, "y": 5.0, "scale": 0.6},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 4.0, "y": 1.1, "scale": 0.8},
+    {"set": "RedEarth", "part": "miner_lamp", "x": 11.4, "y": 1.1, "scale": 0.9},
+    {"set": "RedEarth", "part": "red_stalactite_1", "x": 8.6, "y": 1.0, "scale": 0.8},
+    {"set": "RedEarth", "part": "dry_grass_1", "x": 1.6, "y": 5.03},
+    {"set": "RedEarth", "part": "dry_grass_2", "x": 11.6, "y": 5.03, "scale": 0.8}
+  ]
+}

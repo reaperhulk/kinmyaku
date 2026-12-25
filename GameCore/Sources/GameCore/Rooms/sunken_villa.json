@@ -1,0 +1,50 @@
+{
+  "name": "sunken_villa",
+  "kind": "landmark",
+  "layer": 4,
+  "needs": [
+    "divingBell"
+  ],
+  "stamp": "italy",
+  "rows": [
+    "################",
+    "d..............d",
+    "d..............d",
+    "##~~~###########",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "############~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~############",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~*#",
+    "#~~~~~~~~~~~~55#",
+    "################"
+  ],
+  "scenery": [
+    {"set": "EdgeOfTheSea", "part": "amphora", "x": 7.0, "y": 3.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "amphora", "x": 7.6, "y": 3.0, "scale": 0.6},
+    {"set": "EdgeOfTheSea", "part": "lemon_branch", "x": 9.0, "y": 1.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 5.0, "y": 1.0, "scale": 0.6},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 12.0, "y": 1.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "sea_column", "x": 6.0, "y": 6.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "sea_column", "x": 10.0, "y": 6.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 8.0, "y": 4.02, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "fish_1", "x": 5.0, "y": 5.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "cat_mosaic", "x": 7.4, "y": 9.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "sea_column", "x": 5.0, "y": 9.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "sea_column", "x": 10.0, "y": 9.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 12.4, "y": 7.02, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "sea_turtle", "x": 11.4, "y": 8.2, "scale": 0.7, "tag": "t13"},
+    {"set": "EdgeOfTheSea", "part": "turtle_flipper", "x": 11.508, "y": 8.233, "scale": 0.7, "parent": "t13"},
+    {"set": "EdgeOfTheSea", "part": "sea_column", "x": 5.4, "y": 13.0},
+    {"set": "EdgeOfTheSea", "part": "sea_column_broken", "x": 8.0, "y": 13.0},
+    {"set": "EdgeOfTheSea", "part": "amphora", "x": 10.0, "y": 13.0, "scale": 0.9},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 6.8, "y": 10.02, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "ship_lantern", "x": 12.0, "y": 10.02, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "coral_1", "x": 3.0, "y": 13.0, "scale": 0.8},
+    {"set": "EdgeOfTheSea", "part": "anemone", "x": 11.6, "y": 13.0, "scale": 0.7},
+    {"set": "EdgeOfTheSea", "part": "seahorse", "x": 9.2, "y": 11.4, "scale": 0.7}
+  ]
+}
