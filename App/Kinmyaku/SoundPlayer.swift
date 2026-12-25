@@ -1,5 +1,6 @@
 import AVFoundation
 import OSLog
+import Scenery
 
 /// Plays the music and background loops of every place, the effects and two steady sounds.
 /// If the sound files are missing the game runs silent.
@@ -21,6 +22,9 @@ final class SoundPlayer {
     private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "sound")
 
     private var buffers: [String: AVAudioPCMBuffer] = [:]
+    /// The effects that were read when they were needed, the one played last at the end.
+    private var recent: [String] = []
+    private static let mostRecent = 40
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
     /// One long loop, played straight from its file. Only the frames in `loop` repeat; the second on either side is padding.
@@ -41,6 +45,8 @@ final class SoundPlayer {
     private var ambience: [Ambience: AVAudioPlayerNode] = [:]
 
     private var musicTarget: [String: Float] = [:]
+    /// Loops of the things around her, by file name.
+    private var sceneTarget: [String: Float] = [:]
     private var musicFade: Float = 3
     private var ambienceTarget: [Ambience: Float] = [:]
 
@@ -132,7 +138,7 @@ final class SoundPlayer {
     /// Opens a track the first time it is wanted.
     private func track(_ name: String) -> Track? {
         if let track = tracks[name] { return track }
-        guard let url = url(name, "m4a"), let loop = loops[name], let file = try? AVAudioFile(forReading: url) else { return nil }
+        guard let url = url(name, "m4a") ?? url(name, "wav"), let loop = loops[name], let file = try? AVAudioFile(forReading: url) else { return nil }
         let track = Track(file: file, loop: loop)
         engine.attach(track.node)
         do {
@@ -222,27 +228,35 @@ final class SoundPlayer {
 
     // MARK: Playing
 
-    func play(_ name: String, varied: Bool = false, volume: Float = 1) {
+    /// `side` goes from -1 on the left to 1 on the right.
+    func play(_ name: String, varied: Bool = false, volume: Float = 1, side: Float = 0) {
         guard engine.isRunning else { return }
         if buffers[name] == nil, let url = url(name, "wav") { load([url]) }
         guard let buffer = buffers[name] else { return }
+        if !Self.common.contains(where: name.hasPrefix) {
+            recent.removeAll { $0 == name }
+            recent.append(name)
+            // A voice that still plays the oldest one keeps it until it is done.
+            if recent.count > Self.mostRecent { buffers[recent.removeFirst()] = nil }
+        }
         let rate: Float = varied ? .random(in: 0.96...1.04) : 1
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
-            Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
+            Self.play(buffer, rate, volume * soundLevel, side, seconds, on: &monoVoices)
         } else {
             hushing = nil
-            Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
+            Self.play(buffer, rate, volume * soundLevel, side, seconds, on: &stereoVoices)
         }
     }
 
     /// Uses the voice that has been free longest, or the one nearest its end.
-    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ seconds: Double, on voices: inout [Voice]) {
+    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ side: Float, _ seconds: Double, on voices: inout [Voice]) {
         guard let index = voices.indices.min(by: { voices[$0].busyUntil < voices[$1].busyUntil }) else { return }
         voices[index].busyUntil = CACurrentMediaTime() + seconds
         voices[index].speed.rate = rate
         voices[index].node.stop()
         voices[index].node.volume = volume
+        voices[index].node.pan = side
         voices[index].node.scheduleBuffer(buffer, at: nil)
         // Fails only if the engine stopped a moment ago, and then silence is right.
         try? voices[index].node.playAudio()
@@ -254,15 +268,19 @@ final class SoundPlayer {
         musicFade = fade
     }
 
+    /// The loops of the things around her, by file name.
+    func setScene(_ volumes: [String: Float]) { sceneTarget = volumes }
+
     func setAmbience(_ kind: Ambience, _ volume: Float) { ambienceTarget[kind] = volume }
 
     /// Moves every volume a little towards its target. Call once a frame.
     func update(elapsed: Float) {
-        for name in Set(musicTarget.keys).union(tracks.keys) {
+        for name in Set(musicTarget.keys).union(sceneTarget.keys).union(tracks.keys) {
             guard let track = track(name) else { continue }
-            let target = (musicTarget[name] ?? 0) * (name.hasPrefix("music_") ? musicLevel : soundLevel)
+            let isScene = SceneSounds.loops.contains(name)
+            let target = ((isScene ? sceneTarget : musicTarget)[name] ?? 0) * (name.hasPrefix("music_") ? musicLevel : soundLevel)
             if target > 0, !track.isRunning, engine.isRunning { run(track) }
-            track.node.volume = Self.approach(track.node.volume, target, elapsed / musicFade)
+            track.node.volume = Self.approach(track.node.volume, target, elapsed / (isScene ? 0.8 : musicFade))
             if target == 0, track.node.volume == 0, track.isRunning {
                 track.isRunning = false
                 track.run += 1

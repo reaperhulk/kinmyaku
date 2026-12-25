@@ -53,6 +53,9 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
 
 ## Sounds
 - `Audio/README.md` lists every file, its event and its loop points. `SoundTable.swift` joins events to names. A missing file is silent.
+- `SceneSounds.swift` in `Scenery` says what each part of the scenery sounds like, by the part's name. To give a new part a sound, add it
+  to `voices` there. Loops grow louder as she comes near. Single sounds come now and then, and `light` ones also when she brushes past.
+- `Repair.stroke` in `VillagerWork.swift` says when each trade makes its sound.
 
 ## Screens
 - New SwiftUI views go in `App/Kinmyaku/Screens/`, with their pictures in `Assets/Screens/`. Xcode picks up new files in both by itself.

@@ -142,6 +142,18 @@ struct VillagerTests {
         #expect(villager.opacity == 1)
     }
 
+    @Test(arguments: Repair.allCases) func theirWorkIsHeardNowAndThen(repair: Repair) {
+        var villager = Villager(repair), times: [Double] = []
+        // The miner is far away, so nobody stops to wave.
+        for step in 0..<7200 {
+            let before = villager.strokes
+            villager.update(1 / 60, miner: Vec2(-100, 0)) { _ in true }
+            if villager.strokes > before { times.append(Double(step) / 60) }
+        }
+        #expect(times.count >= 5 && times.count <= 65, "\(times.count) strokes in two minutes")
+        for (one, next) in zip(times, times.dropFirst()) { #expect(next - one > 1.9) }
+    }
+
     @Test func everybodyHasShortLinesAndNobodyUsesAName() {
         var all: Set<String> = []
         for repair in Repair.allCases {
