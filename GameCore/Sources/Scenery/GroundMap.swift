@@ -26,6 +26,13 @@ public struct GroundMap: Sendable {
     /// Rows beyond the screen that the shader may look at, for bent edges and for lamps just out of sight.
     private static let margin = 6
 
+    /// Ground made by hand, for a scene that is not in the mountain.
+    public init(width: Int, height: Int, texels: [SIMD4<UInt8>]) {
+        precondition(texels.count == width * height)
+        (self.width, self.height, self.texels) = (width, height, texels)
+        hasWater = texels.contains { $0.x == 0 && $0.z > 0 }
+    }
+
     /// Fills in only the rows that can be seen. The rest of the mountain is left open.
     public init(_ world: World, cuts: FreshCuts, at time: Double, rows: ClosedRange<Int>) {
         width = world.width

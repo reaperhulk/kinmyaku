@@ -33,6 +33,12 @@ change in a shared file, keep it to a line or two and say so when you ask for a 
 ## Scenes that play by themselves
 - They live in the `Story/` package. A player for each scene gives a view, points per tile, ground map, lamps, scenery picture and figures for
   every frame, with sounds to start and a veil. It ends on the game's own view, and can always be skipped.
+- `StoryPlayer(.opening, game, scenery, sheets: sheets)`: load `player.sets`, call `update` for each drawn frame and start the cues it returns,
+  then draw `player.frame(playAreaSize)`. `skip()` and `close()` return cues too. Drop the player once `isFinished`.
+- Lay `frame.veil` of paper over the picture. While `frame.message` is set, the words of `App/Private/message.txt` go there, in points
+  from the corner of the play area. That file is ignored by git. Without it the scroll is blank.
+- `StoryMoment` is for what happens while play goes on: the first time in a layer, and finding Elara. It changes the camera, adds one lamp and a few parts.
+- To film a scene: `StoryDump` in `Story/` writes the frames, `Art/story/film.py` draws them and `Art/story/sound.py` adds the sounds.
 - The great bowl is drawn by `SeamHall.swift` from an age in seconds, with the times in `Finale`.
 
 ## Sounds
