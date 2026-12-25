@@ -126,7 +126,7 @@ public struct Game: Codable, Sendable {
         steerLock = max(0, steerLock - dt)
         if steerLock == 0 {
             let rate = (player.grounded ? 60.0 : 36.0) * dt
-            let change = stick * 5.5 - player.velocity.x
+            let change = (steerIntoHole(input) ?? stick * 5.5) - player.velocity.x
             player.velocity.x += min(max(change, -rate), rate)
         }
 
@@ -154,6 +154,14 @@ public struct Game: Codable, Sendable {
         moveHorizontally(player.velocity.x * dt)
         moveVertically(player.velocity.y * dt, &events)
         player.wall = player.grounded ? 0 : touchingWall()
+    }
+
+    /// Digging down while standing across two tiles opens only one of them. Slide over it, so the player drops in.
+    private func steerIntoHole(_ input: Input) -> Double? {
+        guard player.grounded, input.move.y > 0.5, input.move.y > abs(input.move.x) else { return nil }
+        let column = Int(player.position.x.rounded(.down))
+        guard !world.isSolid(column, Int((player.position.y + 0.01).rounded(.down))) else { return nil }
+        return min(max((Double(column) + 0.5 - player.position.x) * 12, -3), 3)
     }
 
     private func overlapsSolid(_ position: Vec2) -> Bool {

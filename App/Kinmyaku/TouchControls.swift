@@ -1,0 +1,56 @@
+import CoreGraphics
+import simd
+
+/// A floating stick and a jump button. Each follows its own touch, so both work at once.
+struct TouchControls {
+    typealias TouchID = ObjectIdentifier
+
+    struct Stick: Equatable {
+        let id: TouchID
+        let base: CGPoint
+        var knob: CGPoint
+    }
+
+    static let stickRadius: CGFloat = 56
+    static let deadZone: Float = 0.12
+
+    private(set) var stick: Stick?
+    private var jumpTouch: TouchID?
+
+    var isJumpHeld: Bool { jumpTouch != nil }
+
+    /// Length 0 to 1. x is positive to the right, y is positive downwards.
+    var vector: SIMD2<Float> {
+        guard let stick else { return .zero }
+        let v = SIMD2(Float((stick.knob.x - stick.base.x) / Self.stickRadius),
+                      Float((stick.knob.y - stick.base.y) / Self.stickRadius))
+        let length = simd_length(v)
+        guard length > Self.deadZone else { return .zero }
+        return v / length * min(1, (length - Self.deadZone) / (1 - Self.deadZone))
+    }
+
+    mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout) {
+        if jumpTouch == nil, layout.jumpContains(point) {
+            jumpTouch = id
+        } else if stick == nil, layout.stickZone.contains(point) {
+            stick = Stick(id: id, base: point, knob: point)
+        }
+    }
+
+    mutating func moved(_ id: TouchID, to point: CGPoint) {
+        guard let current = stick, current.id == id else { return }
+        let dx = point.x - current.base.x, dy = point.y - current.base.y
+        let scale = min(1, Self.stickRadius / max(hypot(dx, dy), 0.001))
+        stick?.knob = CGPoint(x: current.base.x + dx * scale, y: current.base.y + dy * scale)
+    }
+
+    mutating func ended(_ id: TouchID) {
+        if stick?.id == id { stick = nil }
+        if jumpTouch == id { jumpTouch = nil }
+    }
+
+    mutating func releaseAll() {
+        stick = nil
+        jumpTouch = nil
+    }
+}

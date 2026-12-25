@@ -50,6 +50,14 @@ private let down = Input(move: Vec2(0, 1))
         #expect(events.contains { if case .broke = $0 { true } else { false } })
     }
 
+    /// A new game starts on the line between two tiles.
+    @Test(arguments: [4.0, 4.05, 4.3, 4.7, 4.95]) func diggingDownWorksAcrossTwoTiles(x: Double) {
+        var game = Game(world: World(width: 9, height: 40, fill: .soil))
+        game.player.position.x = x
+        _ = run(&game, seconds: 6) { _, _ in down }
+        #expect(game.player.position.y > 8)
+    }
+
     @Test(arguments: [1, -1]) func diggingSidewaysMakesATunnel(direction: Int) {
         var game = Game(world: World(width: 21, height: 10, fill: .soil))
         _ = run(&game, seconds: 1.5) { _, _ in down }
