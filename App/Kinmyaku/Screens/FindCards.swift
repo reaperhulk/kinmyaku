@@ -1,0 +1,146 @@
+import GameCore
+import SwiftUI
+
+/// The card that comes up for something kept for good. A stamp is pressed onto it by hand.
+struct FindCard: View {
+    enum Picture: Equatable {
+        case stamp(Place)
+        case tool(Ability)
+        case cat
+    }
+
+    let picture: Picture
+    let kind: String
+    let title: String
+    let detail: String
+    var vibrates = true
+    @State private var hasLanded = false
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    var body: some View {
+        HStack(spacing: 14) {
+            art.frame(width: 86, height: 86)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(kind).font(.carved(14, .caption)).foregroundStyle(ScreenArt.seal)
+                Text(title).font(.carved(25, .title2)).minimumScaleFactor(0.6).lineLimit(1)
+                Text(detail).font(.printed(14, .subheadline)).opacity(0.85).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 344, minHeight: 112)
+        .paperSheet(mended: true)
+        .background { RoundedRectangle(cornerRadius: 14).fill(ScreenArt.deepInk.opacity(0.4)).offset(y: 5) }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
+        .allowsHitTesting(false)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: hasLanded) { _, landed in landed && vibrates }
+        .task {
+            // The card arrives first, then the stamp comes down on it.
+            if !isStill { try? await Task.sleep(for: .seconds(0.28)) }
+            withAnimation(isStill ? nil : .spring(duration: 0.26, bounce: 0.3)) { hasLanded = true }
+            AccessibilityNotification.Announcement("\(kind). \(title). \(detail)").post()
+        }
+        .transition(isStill ? .opacity : .move(edge: .top).combined(with: .opacity))
+    }
+
+    @ViewBuilder private var art: some View {
+        switch picture {
+        case .stamp(let place):
+            Drawing("Stamps/\(place.rawValue)", 86)
+                .rotationEffect(.degrees(hasLanded ? -7 : -14))
+                .scaleEffect(hasLanded ? 1 : 1.6)
+                .opacity(hasLanded ? 1 : 0)
+        case .tool(let ability):
+            Drawing("Tools/\(ability.pictureName)", 70).scaleEffect(hasLanded ? 1 : 0.8)
+        case .cat:
+            Sign("paw", size: 56).foregroundStyle(ScreenArt.ink)
+                .rotationEffect(.degrees(hasLanded ? -10 : 0))
+                .scaleEffect(hasLanded ? 1 : 0.6)
+        }
+    }
+}
+
+private extension Ability {
+    var pictureName: String {
+        switch self {
+        case .springBoots: "springBoots"
+        case .grapple: "grapple_line"
+        case .mirrorLamp: "mirrorLamp"
+        case .divingBell: "divingBell"
+        }
+    }
+}
+
+extension FindCard {
+    /// The words for each kind of find. `catsLeft` is the number of layers where Elara still hides.
+    init(_ find: Find, catsLeft: Int, vibrates: Bool = true) {
+        self.vibrates = vibrates
+        switch find {
+        case .stamp(let place):
+            (picture, kind, title, detail) = (.stamp(place), "Travel stamp", place.title, place.charm)
+        case .ability(let ability):
+            let use = ability.use
+            (picture, kind, title, detail) = (.tool(ability), "New tool", ability.title, use.prefix(1).uppercased() + use.dropFirst())
+        case .elara:
+            (picture, kind, title) = (.cat, "You found", "Elara")
+            detail = switch catsLeft {
+            case 0: "That was her last hiding place"
+            case 1: "One more place to look"
+            default: "\(catsLeft) more places to look"
+            }
+        case .finn:
+            (picture, kind, title, detail) = (.cat, "You found", "Finn", "He was here all along")
+        }
+    }
+}
+
+/// One line that passes, such as a full pack.
+struct Toast: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.printed(17, .callout))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .plaque()
+            .padding(.horizontal, 12)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+    }
+}
+
+/// The name of a layer, the first time it is reached. The gold line runs out from the middle under it.
+struct ArrivalBanner: View {
+    let title: String
+    let detail: String
+    @State private var isOpen = false
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(title).font(.carved(36, .largeTitle)).lineLimit(1).minimumScaleFactor(0.5)
+            ScreenArt.image("gold_line").resizable().frame(width: 220, height: 15)
+                .mask { Rectangle().scaleEffect(x: isOpen || isStill ? 1 : 0) }
+                .accessibilityHidden(true)
+            Text(detail).font(.printed(15, .subheadline))
+        }
+        .foregroundStyle(ScreenArt.paper)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background {
+            let ink = ScreenArt.deepInk
+            LinearGradient(stops: [.init(color: ink.opacity(0), location: 0), .init(color: ink.opacity(0.85), location: 0.25),
+                                   .init(color: ink.opacity(0.85), location: 0.75), .init(color: ink.opacity(0), location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+        .allowsHitTesting(false)
+        .onAppear { withAnimation(.easeOut(duration: 0.9).delay(0.2)) { isOpen = true } }
+        .transition(.opacity)
+    }
+}

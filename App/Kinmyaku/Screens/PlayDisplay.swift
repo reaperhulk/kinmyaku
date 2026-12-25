@@ -1,0 +1,217 @@
+import GameCore
+import SwiftUI
+
+/// Hearts, lamp, pack, coins and gold, as shown while playing.
+struct PlayDisplayState: Equatable {
+    var health = 3
+    var maxHealth = 3
+    /// 0 to 1.
+    var lamp = 1.0
+    var packCount = 0
+    var packCapacity = 12
+    var coins = 0
+    var gold = 0
+    /// Bubbles of air left, or nil out of the water.
+    var bubbles: Int?
+    var mostBubbles = 8
+}
+
+/// One of the buttons under the display, such as Go home.
+struct PlayAction: Identifiable {
+    let sign: String
+    let title: String
+    let action: () -> Void
+    var id: String { title }
+}
+
+struct PlayDisplay: View {
+    let state: PlayDisplayState
+    let actions: [PlayAction]
+    let pause: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    health
+                    Spacer(minLength: 0)
+                    stores
+                    pauseButton
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    health
+                    Spacer(minLength: 0)
+                    VStack(alignment: .trailing, spacing: 6) { pauseButton; stores }
+                }
+            }
+            HStack(spacing: 8) {
+                ForEach(actions) { item in
+                    Button(action: item.action) {
+                        HStack(spacing: 7) {
+                            Sign(item.sign, size: 20)
+                            Text(item.title).font(.carved(15, .callout)).lineLimit(1).fixedSize()
+                        }
+                        .padding(.horizontal, 13)
+                        .frame(minHeight: 44)
+                        .plaque()
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private var pauseButton: some View { RoundButton(sign: "pause", title: "Pause", action: pause) }
+
+    private var health: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 1) {
+                ForEach(0..<max(state.maxHealth, 1), id: \.self) { index in
+                    Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+                }
+            }
+            .modifier(LastHeartBeat(isBeating: state.health == 1))
+            .accessibilityElement()
+            .accessibilityLabel("Health \(state.health) of \(state.maxHealth)")
+            HStack(spacing: 5) {
+                Drawing("Icons/lamp", 20)
+                LampGauge(share: state.lamp)
+            }
+            if let bubbles = state.bubbles {
+                HStack(spacing: 3) {
+                    ForEach(0..<state.mostBubbles, id: \.self) { index in
+                        let isLeft = index < bubbles
+                        Circle()
+                            .fill(isLeft ? airColor(bubbles) : .clear)
+                            .stroke(airColor(bubbles), lineWidth: 1.6)
+                            .frame(width: 13, height: 13)
+                            .scaleEffect(isLeft ? 1 : 0.8)
+                    }
+                }
+                .padding(.leading, 2)
+                .accessibilityElement()
+                .accessibilityLabel("Air \(bubbles) of \(state.mostBubbles)")
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: state.bubbles)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .plaque()
+        .allowsHitTesting(false)
+    }
+
+    private func airColor(_ bubbles: Int) -> Color {
+        bubbles <= 2 ? Color(red: 0.94, green: 0.57, blue: 0.24) : Color(red: 0.64, green: 0.81, blue: 0.80)
+    }
+
+    private var stores: some View {
+        HStack(spacing: 10) {
+            Amount(kind: .pack, text: "\(state.packCount)/\(state.packCapacity)",
+                   spoken: "Pack \(state.packCount) of \(state.packCapacity)", size: 21)
+                .foregroundStyle(state.packCount >= state.packCapacity ? Color(red: 0.94, green: 0.57, blue: 0.24) : ScreenArt.paper)
+            Amount.coins(state.coins, size: 19)
+            Amount.gold(state.gold)
+        }
+        .font(.printed(16, .callout))
+        .padding(.horizontal, 12)
+        .frame(minHeight: 44)
+        .plaque()
+        .allowsHitTesting(false)
+    }
+}
+
+/// The oil left in the lamp. It pulses slowly below a fifth.
+private struct LampGauge: View {
+    let share: Double
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    var body: some View {
+        let isLow = share < 0.2
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isLow || isStill)) { time in
+            let pulse = isLow && !isStill ? 0.75 + 0.25 * cos(time.date.timeIntervalSinceReferenceDate * 4) : 1
+            Capsule().fill(ScreenArt.deepInk)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(LinearGradient(colors: isLow ? [Color(red: 0.94, green: 0.57, blue: 0.24), Color(red: 0.72, green: 0.28, blue: 0.18)]
+                                                 : [Color(red: 0.97, green: 0.87, blue: 0.61), Color(red: 0.89, green: 0.64, blue: 0.30)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(width: 112 * min(max(share, 0), 1))
+                        .opacity(pulse)
+                }
+                .clipShape(.capsule)
+                .overlay { Capsule().stroke(ScreenArt.paper.opacity(0.8), lineWidth: 1.2) }
+        }
+        .frame(width: 112, height: 10)
+        .accessibilityElement()
+        .accessibilityLabel("Lamp \(Int((share * 100).rounded(.up))) percent")
+    }
+}
+
+/// The last heart beats, twice in quick succession and then a rest.
+private struct LastHeartBeat: ViewModifier {
+    let isBeating: Bool
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    func body(content: Content) -> some View {
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isBeating || isStill)) { time in
+            let phase = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2)
+            let beat = exp(-pow((phase - 0.10) / 0.05, 2)) + 0.6 * exp(-pow((phase - 0.32) / 0.05, 2))
+            content.scaleEffect(isBeating && !isStill ? 1 + 0.12 * beat : 1, anchor: UnitPoint(x: 0.1, y: 0.5))
+        }
+    }
+}
+
+/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself.
+struct TouchArt: View {
+    struct Stick: Equatable {
+        var base: CGPoint
+        var knob: CGPoint
+    }
+
+    /// Nil draws no stick.
+    let stick: Stick?
+    let jumpCenter: CGPoint
+    let isJumpHeld: Bool
+    /// Nil until the line is found.
+    let hookCenter: CGPoint?
+    let isHookHeld: Bool
+
+    var body: some View {
+        ZStack {
+            if let stick {
+                Drawing("stick_base", 120).position(stick.base)
+                Drawing("stick_knob", 56).position(stick.knob)
+            }
+            button("jump", 88, isJumpHeld).position(jumpCenter)
+            if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
+        }
+        .opacity(0.92)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func button(_ name: String, _ size: CGFloat, _ isHeld: Bool) -> some View {
+        Drawing(isHeld ? name + "_held" : name, size)
+            .scaleEffect(isHeld ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.07), value: isHeld)
+    }
+}
+
+extension PlayDisplayState {
+    init(_ status: Status) {
+        health = status.health
+        maxHealth = status.maxHealth
+        lamp = Double(status.lampPercent) / 100
+        packCount = status.packCount
+        packCapacity = status.packCapacity
+        coins = status.coins
+        gold = status.gold
+        bubbles = status.bubbles
+        mostBubbles = Status.mostBubbles
+    }
+}
