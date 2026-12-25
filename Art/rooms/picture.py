@@ -27,7 +27,7 @@ class Picture(cave.Room):
         scene = SCENES[layer]; full = ['s' * w] * E + ['s' * E + ''.join(KIND.get(c, '.') for c in r) + 's' * E for r in rows] + ['s' * w] * (E + 1)
         full = [('t' * w)] + full; self.marks = rows
         keep = json.load; folder = f'{ROOT}/Art/parts/{SETS[layer]}'; data = dict(parts=parts, scenes={scene: props}, pixels_per_tile=168, home=w / 2)
-        json.load = lambda fp: data if fp.name.endswith('parts.json') else keep(fp)
+        json.load = lambda fp: data if str(fp.name).startswith(folder + '/') else keep(fp)
         self.size = (w * 168, h * 168); os.environ['WIDTH'] = str(w * 168)
         init = cave.Stage.__init__; cave.Stage.__init__ = lambda me, f, s, y0=0, **k: init(me, f, s, w=w * 168, h=h * 168, y0=y0)
         try: super().__init__(folder, ROOT + '/Assets/World/Ground', scene, full, .5, .5, 0, lamp and (lamp[0] + E, lamp[1] + E, 6.5, .8))
