@@ -1,0 +1,106 @@
+"""Renders every sound to Audio/out (WAV masters and AAC) and writes the tables in Audio/README.md.
+
+    pip install -r requirements.txt     (ffmpeg must also be on the path)
+    python build.py [name ...]          (no names renders everything)
+"""
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+import json
+import re
+import struct
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+import effects
+import music
+from synth import SR
+
+HERE = Path(__file__).resolve().parent.parent
+OUT = HERE / "out"
+# Loops carry a second of themselves on each side, so AAC padding never lands inside the loop.
+MARGIN = SR
+MUSIC_LUFS = {"music_village": -20.0, "music_layer1_cedar_roots": -20.0,
+              "music_layer2_fire_and_ice": -20.0, "music_layer3_rose_city": -20.0}
+
+
+def write_wav(path, x, loop=None):
+    """24-bit WAV, with the loop points in a standard `smpl` chunk."""
+    data = np.clip(np.round(x.T * 8388607), -8388608, 8388607).astype("<i4")
+    raw = data.reshape(-1, 1).view("u1").reshape(-1, 4)[:, :3].tobytes()
+    raw += b"\0" * (len(raw) % 2)
+    ch = x.shape[0]
+    chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, ch, SR, SR * ch * 3, ch * 3, 24)
+    chunks += b"data" + struct.pack("<I", len(raw)) + raw
+    if loop:
+        body = struct.pack("<9I", 0, 0, 10 ** 9 // SR, 60, 0, 0, 0, 1, 0)
+        body += struct.pack("<6I", 0, 0, loop[0], loop[1] - 1, 0, 0)  # the end frame is inclusive here
+        chunks += b"smpl" + struct.pack("<I", len(body)) + body
+    path.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+
+
+def decode(path):
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=channels,sample_rate", "-of", "csv=p=0", path],
+                           capture_output=True, text=True, check=True).stdout.strip().split(",")
+    assert int(probe[0]) == SR, path
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, "<f4").reshape(-1, int(probe[1])).T
+
+
+def loudness(path):
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr.split("Summary:")[-1]
+    pick = lambda key: float(re.search(key + r":\s+(-?[\d.]+|-inf|nan)", log)[1])
+    return pick("I"), pick("Peak")
+
+
+def build(name):
+    is_music = name in music.THEMES
+    x = music.render(name) if is_music else effects.render(name)
+    looped = is_music or effects.EFFECTS[name][2]
+    frames, loop = x.shape[1], None
+    if looped:
+        x = np.concatenate([x[:, -MARGIN:], x, x[:, :MARGIN]], 1)
+        loop = [MARGIN, MARGIN + frames]
+    wav, aac = OUT / "wav" / f"{name}.wav", OUT / "aac" / f"{name}.m4a"
+    if is_music:
+        write_wav(wav, x * 0.5 / np.abs(x).max())
+        x = x * 0.5 / np.abs(x).max() * 10 ** ((MUSIC_LUFS[name] - loudness(wav)[0]) / 20)
+    write_wav(wav, x, loop)
+    rate = "192k" if is_music else "160k" if len(x) == 2 else "96k"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-map_metadata", "-1", "-c:a", "aac",
+                    "-b:a", rate, "-movflags", "+faststart", aac], check=True)
+    lufs, peak = loudness(aac)
+    return dict(name=name, channels=len(x), frames=x.shape[1], seconds=round(x.shape[1] / SR, 3),
+                loop=loop, lufs=lufs, peak=peak)
+
+
+def main(names):
+    for kind in ("wav", "aac"):
+        (OUT / kind).mkdir(parents=True, exist_ok=True)
+    every = list(music.THEMES) + list(effects.EFFECTS)
+    listing = OUT / "sounds.json"
+    known = {e["name"]: e for e in json.loads(listing.read_text())} if listing.exists() else {}
+    with ProcessPoolExecutor(os.cpu_count()) as pool:
+        for entry in pool.map(build, names or every):
+            known[entry["name"]] = entry
+            print(entry["name"], entry["seconds"], "s", entry["lufs"], "LUFS", entry["peak"], "dBTP")
+    entries = [known[n] for n in every if n in known]
+    listing.write_text(json.dumps(entries, indent=1))
+    rows = ["| File | Length (s) | Frames | Channels | Loop start | Loop end |", "| --- | --- | --- | --- | --- | --- |"]
+    for e in entries:
+        start, end = e["loop"] or ("", "")
+        rows.append(f"| {e['name']} | {e['seconds']:.3f} | {e['frames']} | {'stereo' if e['channels'] == 2 else 'mono'} | {start} | {end} |")
+    readme = HERE / "README.md"
+    if readme.exists():
+        head, rest = readme.read_text().split("<!-- table -->\n")[0], readme.read_text().split("<!-- end -->")[-1]
+        readme.write_text(head + "<!-- table -->\n" + "\n".join(rows) + "\n<!-- end -->" + rest)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

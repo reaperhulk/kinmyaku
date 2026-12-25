@@ -1,0 +1,126 @@
+# Kinmyaku sound
+
+All music and effects are calculated by the scripts in `scripts/`. There are no samples or recordings, so there is nothing to license.
+
+    pip install -r scripts/requirements.txt    # ffmpeg must also be installed
+    python scripts/build.py                    # everything, about 45 seconds on 4 cores
+    python scripts/build.py cat_purr_loop      # only the named sounds
+    python scripts/check.py                    # loop joins, levels, event coverage
+    python scripts/preview.py                  # out/preview.m4a, a two-minute tour
+
+Output goes to `out/`, which git ignores:
+
+- `out/wav/<name>.wav`: 48 kHz, 24-bit masters
+- `out/aac/<name>.m4a`: AAC of the same sound
+- `out/sounds.json`: the table below, for code to read
+
+## Loops
+
+Every loop has one extra second on each side: the end of the loop before it, and its beginning again after it. Decode the file, take frames from loop start up to but not including loop end, and repeat that range. Playing the whole file on repeat will not loop properly.
+
+The extra second is there because AAC decoders can leave padding at the front. The loop stays clean even if the audio lands a couple of thousand frames late. The WAV files also carry the loop points in a `smpl` chunk.
+
+In `AVAudioEngine`, copy those frames into an `AVAudioPCMBuffer` and schedule it with `.loops`.
+
+## Layering the music
+
+The four music loops have the same length, tempo (64 beats a minute) and chords, so any mix of them stays in time and in key. Start all four players at the same `AVAudioTime`, keep them running, and only change their volumes.
+
+| Where | Village | Its layer |
+| --- | --- | --- |
+| Village | 1.0 | 0 |
+| Inside a layer | 0 to 0.5 | 1.0 |
+
+Fades of 2 to 4 seconds suit the tempo. All four are at -20 LUFS.
+
+Rose City covers the Seam too. Its last 30 seconds add glass notes for the gold.
+
+## Effects
+
+Load the effects from the WAV files, not the AAC ones. AAC can start tens of milliseconds late, which is noticeable on a pickaxe hit. The levels are already balanced against each other, so play them all at the same volume.
+
+| Event | Sound |
+| --- | --- |
+| `hit(_, material)` | `hit_<material>_1` to `_3` |
+| `broke(_, material)` | `broke_<material>_1` to `_3` |
+| `collected(ore)` | `collected_<ore>` |
+| `packFull` | `pack_full` |
+| `tooHard` | `too_hard_1` to `_3` |
+| `jumped` | `jumped_1` to `_3` |
+| `landed(speed)` | `landed_soft`, or `landed_hard` from about speed 12 |
+| `boulderLoosened` | `boulder_loosened`, as long as the 0.7 second shake |
+| `boulderLanded` | `boulder_landed` |
+| `hurt` | `hurt` |
+| `fainted` | `fainted` |
+| `lampOut` | `lamp_out` |
+
+- `Material.hardRock` is `hardrock` in file names.
+- There is no `hit` for boulder, bedrock or air, because the rules never send one. `broke_boulder` is for a boulder shattering on the player.
+- Pick a variant at random, but not the same one twice running. A random playback rate from 0.96 to 1.04 adds more variety.
+- `tooHard` repeats every 0.2 seconds while the player keeps pushing. Playing every second one is easier on the ears.
+- `broke` and `collected` arrive together and are meant to overlap. So do `hurt` and `fainted`.
+- Not tied to an event: `coins` (selling), `repair` (stereo), `menu_tap`, `steam` (one vent), `steam_loop` (a vent left open) and `cat_purr_loop` (Elara). Fade the two loops in and out over about 0.3 seconds.
+
+## Files
+
+Loop start and end are frame numbers at 48 kHz. The end frame is not part of the loop. Names are the same in `wav/` and `aac/`.
+
+<!-- table -->
+| File | Length (s) | Frames | Channels | Loop start | Loop end |
+| --- | --- | --- | --- | --- | --- |
+| music_village | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_layer1_cedar_roots | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_layer2_fire_and_ice | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_layer3_rose_city | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| hit_soil_1 | 0.200 | 9600 | mono |  |  |
+| hit_soil_2 | 0.200 | 9600 | mono |  |  |
+| hit_soil_3 | 0.200 | 9600 | mono |  |  |
+| hit_clay_1 | 0.200 | 9600 | mono |  |  |
+| hit_clay_2 | 0.200 | 9600 | mono |  |  |
+| hit_clay_3 | 0.200 | 9600 | mono |  |  |
+| hit_stone_1 | 0.220 | 10560 | mono |  |  |
+| hit_stone_2 | 0.220 | 10560 | mono |  |  |
+| hit_stone_3 | 0.220 | 10560 | mono |  |  |
+| hit_hardrock_1 | 0.260 | 12480 | mono |  |  |
+| hit_hardrock_2 | 0.260 | 12480 | mono |  |  |
+| hit_hardrock_3 | 0.260 | 12480 | mono |  |  |
+| broke_soil_1 | 0.500 | 24000 | mono |  |  |
+| broke_soil_2 | 0.500 | 24000 | mono |  |  |
+| broke_soil_3 | 0.500 | 24000 | mono |  |  |
+| broke_clay_1 | 0.500 | 24000 | mono |  |  |
+| broke_clay_2 | 0.500 | 24000 | mono |  |  |
+| broke_clay_3 | 0.500 | 24000 | mono |  |  |
+| broke_stone_1 | 0.620 | 29760 | mono |  |  |
+| broke_stone_2 | 0.620 | 29760 | mono |  |  |
+| broke_stone_3 | 0.620 | 29760 | mono |  |  |
+| broke_hardrock_1 | 0.720 | 34560 | mono |  |  |
+| broke_hardrock_2 | 0.720 | 34560 | mono |  |  |
+| broke_hardrock_3 | 0.720 | 34560 | mono |  |  |
+| broke_boulder_1 | 1.050 | 50400 | mono |  |  |
+| broke_boulder_2 | 1.050 | 50400 | mono |  |  |
+| broke_boulder_3 | 1.050 | 50400 | mono |  |  |
+| collected_copper | 0.700 | 33600 | mono |  |  |
+| collected_silver | 0.900 | 43200 | mono |  |  |
+| collected_amethyst | 1.300 | 62400 | mono |  |  |
+| collected_gold | 2.200 | 105600 | mono |  |  |
+| pack_full | 0.550 | 26400 | mono |  |  |
+| too_hard_1 | 0.200 | 9600 | mono |  |  |
+| too_hard_2 | 0.200 | 9600 | mono |  |  |
+| too_hard_3 | 0.200 | 9600 | mono |  |  |
+| jumped_1 | 0.200 | 9600 | mono |  |  |
+| jumped_2 | 0.200 | 9600 | mono |  |  |
+| jumped_3 | 0.200 | 9600 | mono |  |  |
+| landed_soft | 0.200 | 9600 | mono |  |  |
+| landed_hard | 0.400 | 19200 | mono |  |  |
+| boulder_loosened | 0.750 | 36000 | mono |  |  |
+| boulder_landed | 0.950 | 45600 | mono |  |  |
+| hurt | 0.600 | 28800 | mono |  |  |
+| fainted | 3.600 | 172800 | mono |  |  |
+| lamp_out | 1.800 | 86400 | mono |  |  |
+| coins | 1.000 | 48000 | mono |  |  |
+| repair | 4.500 | 216000 | stereo |  |  |
+| menu_tap | 0.120 | 5760 | mono |  |  |
+| steam | 1.800 | 86400 | mono |  |  |
+| steam_loop | 6.000 | 288000 | mono | 48000 | 240000 |
+| cat_purr_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+<!-- end -->
