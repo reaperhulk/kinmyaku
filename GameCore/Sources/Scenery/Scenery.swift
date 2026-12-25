@@ -46,6 +46,7 @@ public struct Scenery: Sendable {
     private var dressing: Dressing
     private var breeze = Breeze()
     private let hall: SeamHall?
+    private let distances: [Layer?: [Band]]
     /// Finn's room, once it is open.
     private var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
     /// Seconds since the ending began, while it is shown.
@@ -74,6 +75,7 @@ public struct Scenery: Sendable {
         self.buildings = buildings
         dressing = Dressing(world, sheets)
         hall = SeamHall(sheets[.theSeam])
+        distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
         openNursery(world)
     }
 
@@ -131,13 +133,14 @@ public struct Scenery: Sendable {
     /// `isEndingNear` gets the Seam and what is seen around it ready while the player is still in the village.
     public func sets(near row: Float, isEndingNear: Bool = false) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
-        if row + 24 > SeamHall.top { sets.insert(.theSeam) }
+        if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 { sets.insert(.village) }
         for edge in [row - 24, row + 24] {
-            sets.insert(SceneName(Layer.at(depth: Int(max(edge, 0)))))
+            let layer = Layer.at(depth: Int(max(edge, 0)))
+            sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
         }
         return sets
     }
@@ -157,7 +160,7 @@ public struct Scenery: Sendable {
 
         let groups = Set(Repair.allCases.enumerated().map { $0 * 2 + (game.progress.repairs.contains($1) ? 2 : 1) } + [0])
 
-        for room in rooms { addDistance(room, view, t, to: &picture) }
+        for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(layer, view, t, to: &picture) }
         if hasSky {
             picture.batch(.village) { villageBack.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) }
             for (repair, age) in mending {
@@ -168,10 +171,13 @@ public struct Scenery: Sendable {
             }
         }
         for room in rooms {
-            let style = CaveStyle.of(room.layer)
+            let style = room.style
             let shows = { (index: Int) in isShown(room.decor[index], game.world) }
-            picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: shows) }
-            if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
+            picture.batch(style.set) { list in
+                room.wall.add(to: &list, view, time: t, breeze: breeze, where: shows)
+                room.back.add(to: &list, view, time: t, breeze: breeze, where: shows)
+            }
+            if style.set == .fireAndIce { addVents(room, game, view, to: &picture) }
             for decor in room.decor {
                 guard let light = decor.light else { continue }
                 let place = SIMD2(decor.placement.x, decor.placement.y + light.down)
@@ -188,7 +194,7 @@ public struct Scenery: Sendable {
         // Mended for good once the story is over.
         let age = finale ?? (game.progress.isFinished ? .infinity : 0)
         if showsHall, let hall {
-            addDistance("far_hall", hall.sheet, .theSeam, depth: 0.5, rows: SeamHall.top - 1...SeamHall.bottom + 1, view, to: &picture)
+            addDistance(nil, view, t, to: &picture)
             hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
         }
         picture.batch(.common) { list in
@@ -198,7 +204,7 @@ public struct Scenery: Sendable {
         addFinds(game.world, view, t, to: &picture)
 
         for room in rooms {
-            let style = CaveStyle.of(room.layer)
+            let style = room.style
             let shows = { (index: Int) in isShown(room.decor[index], game.world) }
             picture.batch(style.set, inFront: true) { list in
                 room.front.add(to: &list, view, time: t, breeze: breeze, where: shows)
@@ -226,36 +232,37 @@ public struct Scenery: Sendable {
          max(0, Int(view.camera.y - view.reach.y) - 1) ... max(0, Int(view.camera.y + view.reach.y) + 1))
     }
 
-    /// Far caves behind the openings in the wall, sliding more slowly than the wall does.
-    private func addDistance(_ room: Dressing.Room, _ view: View, _ t: Float, to picture: inout Picture) {
-        let style = CaveStyle.of(room.layer)
-        let top = Float(room.layer.rawValue * Layer.rows), bottom = top + Float(Layer.rows)
-        for (index, layer) in style.distance.enumerated() {
-            addDistance(layer.part, room.sheet, style.set, depth: layer.depth, rows: top + 1...bottom, shift: Float(index) * 0.2, view, to: &picture)
+    /// Rows from one distant view to the next. The shader keeps the wall shut where they meet.
+    static let bandHeight = 12
+
+    /// Distant views behind the openings in the wall, sliding more slowly than the wall does.
+    private func addDistance(_ layer: Layer?, _ view: View, _ t: Float, to picture: inout Picture) {
+        guard let bands = distances[layer] else { return }
+        for band in bands where abs(band.middle - view.camera.y) < view.reach.y + band.half {
+            picture.batch(SceneName(behind: layer)) { list in
+                let start = list.count
+                band.stage.add(to: &list, view, time: t, breeze: nil)
+                for index in start..<list.count {
+                    list[index].flags = list[index].flags & ~PartInstance.sky | PartInstance.beyond
+                    // The rows it may cover take the place of the waves of a bend.
+                    list[index].bend = SIMD4(0, 1, 0, 0)
+                    list[index].waves = SIMD2(band.middle - band.half, band.middle + band.half)
+                }
+            }
         }
     }
 
-    private func addDistance(_ name: String, _ sheet: PartSheet, _ set: SceneName, depth: Float, rows: ClosedRange<Float>, shift: Float = 0,
-                             _ view: View, to picture: inout Picture) {
-        guard let part = sheet.parts[name] else { return }
-        picture.batch(set) { list in
-            let step: Float = 6.4
-            var y = rows.lowerBound + 0.3 + shift
-            while y < rows.upperBound + 2 {
-                defer { y += step }
-                let middle = y - part.pivot.y * part.size.y + part.size.y / 2
-                guard abs(middle - view.camera.y) < view.reach.y + part.size.y / 2 else { continue }
-                let slide = (view.camera.x - sheet.home) * (1 - depth)
-                let left = view.camera.x - view.reach.x
-                var x = slide + ((left - slide) / part.size.x).rounded(.down) * part.size.x
-                while x < view.camera.x + view.reach.x {
-                    var instance = PartInstance(part, sheet, at: SIMD2(x, y), scale: 1)
-                    instance.flags |= PartInstance.beyond
-                    instance.waves = SIMD2(rows.lowerBound, rows.upperBound)
-                    list.append(instance)
-                    x += part.size.x
-                }
-            }
+    private struct Band: Sendable { let stage: Stage, middle, half: Float }
+
+    private static func bands(_ layer: Layer?, _ sheets: [SceneName: PartSheet]) -> [Band] {
+        guard let sheet = sheets[SceneName(behind: layer)], let scene = sheet.scenes.values.first else { return [] }
+        guard let layer else {
+            return [Band(stage: Stage(sheet, scene, offset: SeamHall.offset), middle: SeamHall.top + 4, half: 5)]
+        }
+        return (0..<(Layer.rows / bandHeight)).map { index in
+            let top = Float(layer.rawValue * Layer.rows + index * bandHeight)
+            // Each starts a little to one side, so that no two look alike.
+            return Band(stage: Stage(sheet, scene, offset: SIMD2(Float(index * 5 % 14) - 5, top)), middle: top + 6, half: 5.8)
         }
     }
 

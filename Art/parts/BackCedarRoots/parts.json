@@ -1,0 +1,348 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "back_1": {
+   "files": {
+    "fill": "back_1.png",
+    "line": "back_1_line.png"
+   },
+   "size": [
+    7.0,
+    5.2798
+   ],
+   "pivot": [
+    0.0,
+    0.6681
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "back_2": {
+   "files": {
+    "fill": "back_2.png",
+    "line": "back_2_line.png",
+    "glow": "back_2_glow.png"
+   },
+   "size": [
+    7.0,
+    6.0952
+   ],
+   "pivot": [
+    0.0,
+    0.7131
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "back_3": {
+   "files": {
+    "fill": "back_3.png",
+    "line": "back_3_line.png"
+   },
+   "size": [
+    7.0,
+    2.6429
+   ],
+   "pivot": [
+    0.0,
+    0.3377
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "mist_1": {
+   "files": {
+    "fill": "mist_1.png",
+    "line": "mist_1_line.png"
+   },
+   "size": [
+    7.0,
+    0.6131
+   ],
+   "pivot": [
+    0.0,
+    0.5847
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.05,
+     "wrap": 14
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "mist_2": {
+   "files": {
+    "fill": "mist_2.png",
+    "line": "mist_2_line.png"
+   },
+   "size": [
+    7.0,
+    0.756
+   ],
+   "pivot": [
+    0.0,
+    0.5684
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.09,
+     "wrap": 14
+    }
+   ],
+   "gust": false,
+   "repeats": true
+  },
+  "back_fall": {
+   "files": {
+    "fill": "back_fall.png",
+    "line": "back_fall_line.png",
+    "flow": "back_fall_flow.png"
+   },
+   "size": [
+    0.8571,
+    4.3869
+   ],
+   "pivot": [
+    0.5013,
+    0.0493
+   ],
+   "motion": [
+    {
+     "type": "flow",
+     "bands": 5,
+     "speed": 0,
+     "wobble": 0.4,
+     "waves": 2.2,
+     "run": 0.5,
+     "rough": 0.3,
+     "colors": [
+      "4a7c90",
+      "7fa9a6",
+      "c4d4bc"
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "float_lantern": {
+   "files": {
+    "fill": "float_lantern.png",
+    "line": "float_lantern_line.png",
+    "glow": "float_lantern_glow.png"
+   },
+   "size": [
+    0.7143,
+    0.8274
+   ],
+   "pivot": [
+    0.5019,
+    0.5194
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.1,
+     "wrap": 30
+    },
+    {
+     "type": "bob",
+     "x": 0.05,
+     "y": 0.035,
+     "period": 3.4,
+     "period_x": 5.1
+    },
+    {
+     "type": "sway",
+     "degrees": 2.4,
+     "period": 3.9
+    }
+   ],
+   "gust": false
+  },
+  "white_heron": {
+   "files": {
+    "fill": "white_heron.png",
+    "line": "white_heron_line.png"
+   },
+   "size": [
+    1.3929,
+    0.5417
+   ],
+   "pivot": [
+    0.4875,
+    0.5961
+   ],
+   "motion": [
+    {
+     "type": "drift",
+     "speed": 0.42,
+     "wrap": 34
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.1,
+     "period": 2.4,
+     "period_x": 2.4
+    }
+   ],
+   "gust": false
+  },
+  "white_heron_wing": {
+   "files": {
+    "fill": "white_heron_wing.png",
+    "line": "white_heron_wing_line.png"
+   },
+   "size": [
+    0.6429,
+    0.9702
+   ],
+   "pivot": [
+    0.5023,
+    0.8099
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 1.2,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      1,
+      -0.5
+     ]
+    }
+   ],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "back_cedar_roots": [
+   {
+    "part": "back_1",
+    "x": 0,
+    "y": 8.0,
+    "depth": 0.1,
+    "phase": 0.0,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "mist_1",
+    "x": 0,
+    "y": 6.4,
+    "depth": 0.14,
+    "phase": 0.618,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "back_fall",
+    "x": 13.2,
+    "y": 2.4,
+    "depth": 0.16,
+    "phase": 0.236,
+    "scale": 1.5
+   },
+   {
+    "part": "back_2",
+    "x": 0,
+    "y": 8.3,
+    "depth": 0.22,
+    "phase": 0.854,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "mist_2",
+    "x": 0,
+    "y": 7.7,
+    "depth": 0.26,
+    "phase": 0.472,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "back_3",
+    "x": 0,
+    "y": 8.8,
+    "depth": 0.34,
+    "phase": 0.09,
+    "scale": 2,
+    "repeat": true
+   },
+   {
+    "part": "float_lantern",
+    "x": 3,
+    "y": 8.95,
+    "depth": 0.34,
+    "phase": 0.708,
+    "scale": 0.45
+   },
+   {
+    "part": "float_lantern",
+    "x": 8.4,
+    "y": 9.1,
+    "depth": 0.34,
+    "phase": 0.326,
+    "scale": 0.6
+   },
+   {
+    "part": "float_lantern",
+    "x": 14.2,
+    "y": 8.92,
+    "depth": 0.34,
+    "phase": 0.944,
+    "scale": 0.42
+   },
+   {
+    "part": "float_lantern",
+    "x": 19.6,
+    "y": 9.25,
+    "depth": 0.34,
+    "phase": 0.562,
+    "scale": 0.72
+   },
+   {
+    "part": "float_lantern",
+    "x": 25,
+    "y": 9.0,
+    "depth": 0.34,
+    "phase": 0.18,
+    "scale": 0.5
+   },
+   {
+    "part": "white_heron",
+    "x": 2,
+    "y": 4.4,
+    "depth": 0.28,
+    "phase": 0.798,
+    "scale": 0.55,
+    "tag": "h"
+   },
+   {
+    "part": "white_heron_wing",
+    "x": 2,
+    "y": 4.4,
+    "depth": 0.28,
+    "phase": 0.4,
+    "scale": 0.55,
+    "parent": "h"
+   }
+  ]
+ },
+ "sky": [
+  "#4f8296",
+  "#b4c8b4"
+ ]
+}

@@ -1,0 +1,161 @@
+"""Panels, buttons, touch controls and icons for the screens. Usage: pieces.py OUTDIR
+
+Everything is saved at 3 pixels a point. pieces.json gives each picture's size in points and, for the ones that stretch, how much of
+each edge must keep its shape. Pictures in Glyphs are one ink on clear, to be tinted by the app.
+"""
+import json
+from concurrent.futures import ProcessPoolExecutor
+from ink import *
+from draw import crystals, nuggets
+P = 3; META = {}; JOBS = []
+def pathof(pts): return 'M' + 'L'.join(f'{x:.2f},{y:.2f}' for x, y in pts) + 'Z'
+def carved(x0, y0, x1, y1, rad, seed, rough=.6, step=5):
+    """A rounded box cut by hand: the edge wavers a little."""
+    r = random.Random(seed); pts = []
+    for cx, cy, a in ((x1 - rad, y0 + rad, -90), (x1 - rad, y1 - rad, 0), (x0 + rad, y1 - rad, 90), (x0 + rad, y0 + rad, 180)): pts += [(cx + rad * math.cos(math.radians(a + d)), cy + rad * math.sin(math.radians(a + d))) for d in range(0, 91, 15)]
+    out = []
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        L = math.dist(p, q); n = max(1, int(L / step)); out += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
+    return [(x + r.uniform(-1, 1) * rough * .5, y + r.uniform(-1, 1) * rough * .5) for x, y in out]
+PALS = dict(PAL, paper='#efe0b8', paper2='#dcc794', ink='#14284a', ink2='#1f3d68', ink3='#2f5a86', seal='#b8492f', seal2='#8a3428', off='#cdbb8e', line='#cbb27c', gold='#d8a640', gold1='#f6e4a4', gold2='#a8742c')
+def art(name, a, w, h, weight=1.5, slice=None, glyph=False, wear=0, folder='.'):
+    """Notes a drawing made in points, with 0,0 at its top left corner."""
+    META[f'{folder}/{name}'.replace('./', '')] = dict(size=[w, h], **(dict(slice=slice) if slice else {})); JOBS.append((name, a, w, h, weight, glyph, wear, folder))
+def job(k):
+    name, a, w, h, weight, glyph, wear, folder, out = k; s = Sheet(w * P, h * P, 140); b = Art().add(a, 0, 0, P); path = Path(out) / folder / f'{name}.png'
+    if glyph: m = raster(b, (s.w, s.h), {k: '#fff' for k in PALS}); return save(path, np.ones((s.h, s.w, 3), f), m[..., 3] * m[..., 0])
+    c, al, _ = s.draw(b, weight * P, PALS, 2, 1); c = c / np.maximum(al, 1e-4)[..., None]
+    if wear: n = smooth(s.noise(5 + len(name), 1.2) + .8 * s.noise(7, 9), 1.5, 2.4) * wear; c = mix(c, c * .75 + PAPER * .25, n)
+    save(path, c, al)
+
+# ---- panels and buttons
+def button(fill, edge, seed, w=64, h=50, lip=None):
+    a = Art().poly(carved(2, 3.5, w - 2, h - 1, 9, seed + 40), 'ink', 0).poly(carved(2, 1.5, w - 2, h - 4, 9, seed), fill, 1.)
+    return a.fill(pathof(carved(5, 4.5, w - 5, h - 7, 6.5, seed + 1, .4)) + pathof(carved(5.9, 5.4, w - 5.9, h - 7.9, 5.8, seed + 2, .4)[::-1]), edge, 0)
+for n, c, e, i in (('button_red', 'seal', 'cream2', 1), ('button_blue', 'ink3', 'cream2', 2), ('button_paper', 'paper', 'line', 3), ('button_gold', 'gold', 'gold1', 4), ('button_off', 'off', 'line', 5)): art(n, button(c, e, i), 64, 50, 1.4, [14, 14, 16, 14], wear=.6)
+def frame(w, h, seed, pad=5):
+    a = Art().fill(pathof(carved(3, 3, w - 3, h - 3, 12, seed, 1.1)) + pathof(carved(5.2, 5.2, w - 5.2, h - 5.2, 10.5, seed + 1, .7)[::-1]), 'ink', 0)
+    return a.fill(pathof(carved(8, 8, w - 8, h - 8, 8, seed + 2, .4)) + pathof(carved(8.9, 8.9, w - 8.9, h - 8.9, 7.4, seed + 3, .4)[::-1]), 'ink', 0)
+art('panel_frame', frame(96, 96, 21), 96, 96, 1, [28, 28, 28, 28])
+def goldframe(w, h, seed):
+    """The frame of something finished: its border is broken and joined with gold."""
+    a = frame(w, h, seed); r = random.Random(seed)
+    for p in ([(3, 20), (12, 17), (17, 9), (24, 3)], [(w - 3, h - 22), (w - 12, h - 20), (w - 15, h - 11), (w - 25, h - 3)]): a.fill(taper(p, [3.4, 2.6, 3, 2.2]), 'gold', .5); a.fill(taper([p[1], (p[1][0] + (6 if p[0][0] < 9 else -6), p[1][1] + (5 if p[0][0] < 9 else -6))], [2, .4]), 'gold', .4)
+    return a
+art('panel_frame_gold', goldframe(96, 96, 31), 96, 96, 1, [28, 28, 28, 28])
+art('row_frame', Art().fill(pathof(carved(1.5, 1.5, 62.5, 62.5, 9, 51, .8)) + pathof(carved(2.9, 2.9, 61.1, 61.1, 8, 52, .6)[::-1]), 'ink', 0), 64, 64, 1, [14, 14, 14, 14])
+art('plaque', Art().poly(carved(1.5, 1.5, 62.5, 42.5, 10, 61, .7), 'ink', 0).fill(pathof(carved(4, 4, 60, 40, 7.5, 62, .4)) + pathof(carved(4.8, 4.8, 59.2, 39.2, 7, 63, .4)[::-1]), 'cream2', 0), 64, 44, 1, [14, 14, 14, 14])
+art('slot', Art().poly(carved(2, 2, 62, 62, 9, 71, .7), 'paper2', 1).fill(pathof(carved(5, 5, 59, 59, 6.5, 72, .4)) + pathof(carved(5.8, 5.8, 58.2, 58.2, 6, 73, .4)[::-1]), 'ink', 0), 64, 64, 1.5, [14, 14, 14, 14])
+def noren(i):
+    a = Art().poly([(2, 0), (78, 0), (78.6, 40), (77, 59), (58, 61.5), (40, 60), (20, 62), (2.6, 59.5), (1.4, 30)], 'ink3', 1.); a.fill('M66,1C69,20 66,42 71,60L77,59L78.6,40L78,1Z', 'ink2', 0).fill('M22,1C20,20 24,40 21,61L25,61.4C28,42 24,20 26,1Z', 'ink2', 0).fill('M46,1C48,20 45,40 48,60L51,60.4C49,42 52,20 49,1Z', 'ink2', 0)
+    return a.stroke('M4,53C20,55.5 40,53.5 58,55.2C66,55 72,54 76,53', 'cream2', 1.1)
+art('noren', noren(0), 80, 64, 1.4, [4, 8, 14, 8], wear=.7)
+art('noren_rod', Art().poly(carved(1, 3, 79, 11, 3.6, 81, .4), 'wood', 1).stroke('M8,5.6H70', 'pine_w1', 1.2).ell(5, 7, 4.4, 6, 'wood2', .8).ell(75, 7, 4.4, 6, 'wood2', .8), 80, 14, 1.3, [2, 14, 2, 14])
+tab = 'M4,48V14C4,6 10,2 18,2H46C54,2 60,6 60,14V48Z'; art('tab_on', Art().fill(tab, 'paper', 1), 64, 48, 1.7, [20, 22, 6, 22]); art('tab_off', Art().fill(tab.replace('4,48V14', '4,48V18').replace('4,6 10,2 18,2H46C54,2 60,6 60,14', '4,10 10,6 18,6H46C54,6 60,10 60,18'), 'ink3', 1).stroke('M10,42V19C10,14 14,11 19,11H45C50,11 54,14 54,19V42', 'cream2', .9), 64, 48, 1.4, [20, 22, 6, 22])
+# ---- touch controls. Each has a held version, printed in the other ink.
+def disc(R, fill, ring, seed, n=90, rough=.7):
+    r = random.Random(seed); q = lambda k, z: [(R + (k + r.uniform(-1, 1) * z) * math.cos(t), R + (k + r.uniform(-1, 1) * z) * math.sin(t)) for t in np.linspace(0, 6.2832, n, endpoint=False)]
+    return Art().poly(q(R - 2.2, rough * .5), fill, 1.).fill(pathof(q(R - 6, .2)) + pathof(q(R - 7.2, .2)[::-1]), ring, 0)
+def swirl(cx, cy, s):
+    """A curl of the great wave, thrown upward: the sign for jump."""
+    a = Art(); a.fill(f'M{cx-19*s},{cy+15*s}C{cx-13*s},{cy+3*s} {cx-15*s},{cy-14*s} {cx+1*s},{cy-19*s}C{cx+11*s},{cy-21*s} {cx+19*s},{cy-12*s} {cx+17*s},{cy-3*s}C{cx+13*s},{cy-9*s} {cx+6*s},{cy-10*s} {cx+3*s},{cy-4*s}C{cx},{cy+4*s} {cx+8*s},{cy+13*s} {cx+19*s},{cy+15*s}Z', 'foam', 1); return a
+def up(cx, cy, s, c): return Art().fill(f'M{cx},{cy-15*s}C{cx+6*s},{cy-7*s} {cx+13*s},{cy-2*s} {cx+19*s},{cy+1*s}C{cx+14*s},{cy+4*s} {cx+9*s},{cy+3*s} {cx+6*s},{cy+1*s}C{cx+6*s},{cy+7*s} {cx+8*s},{cy+13*s} {cx+11*s},{cy+17*s}C{cx+4*s},{cy+14*s} {cx-4*s},{cy+14*s} {cx-11*s},{cy+17*s}C{cx-8*s},{cy+13*s} {cx-6*s},{cy+7*s} {cx-6*s},{cy+1*s}C{cx-9*s},{cy+3*s} {cx-14*s},{cy+4*s} {cx-19*s},{cy+1*s}C{cx-13*s},{cy-2*s} {cx-6*s},{cy-7*s} {cx},{cy-15*s}Z', c, 0)
+def hook(cx, cy, s, c): return Art().stroke(f'M{cx-15*s},{cy+17*s}C{cx-6*s},{cy+10*s} {cx-8*s},{cy+4*s} {cx},{cy-2*s}', c, 3.2 * s).fill(f'M{cx-3*s},{cy+1*s}L{cx+4*s},{cy-6*s}C{cx-2*s},{cy-15*s} {cx-8*s},{cy-14*s} {cx-12*s},{cy-8*s}C{cx-12*s},{cy-19*s} {cx+3*s},{cy-21*s} {cx+9*s},{cy-11*s}C{cx+19*s},{cy-6*s} {cx+19*s},{cy+9*s} {cx+8*s},{cy+10*s}C{cx+14*s},{cy+5*s} {cx+13*s},{cy},{cx+7*s},{cy-2*s}L{cx},{cy+5*s}Z'.replace(f'{cy},{cx+7*s}', f'{cy} {cx+7*s}'), c, 0)
+for held in (0, 1):
+    f_, r_, g_ = (('ink', 'cream2', 'cream'), ('cream', 'ink', 'ink'))[held]; n = '_held' * held
+    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('grapple' + n, disc(32, f_, r_, 2).add(hook(32, 32, .92, g_)), 64, 64, 1.5)
+sb = Art().fill(pathof([(60 + 57 * math.cos(t), 60 + 57 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]), 'ink', 0); base = Art()
+base.fill(pathof([(60 + 58 * math.cos(t), 60 + 58 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]) + pathof([(60 + 55.5 * math.cos(t), 60 + 55.5 * math.sin(t)) for t in np.linspace(6.283, 0, 120)]), 'cream', .6)
+for k in range(4):
+    a_ = k * 90; base.add(Art().fill('M0,-50C3,-45 7,-42 12,-40C5,-39 -5,-39 -12,-40C-7,-42 -3,-45 0,-50Z', 'cream', .6), 60, 60, 1, False, a_)
+art('stick_base', base, 120, 120, 1.); art('stick_knob', disc(28, 'cream', 'ink', 6).ell(28, 28, 7, 7, 'ink', 0).ell(28, 28, 4.4, 4.4, 'cream', 0), 56, 56, 1.6)
+art('round_paper', disc(22, 'paper', 'line', 7, 60, .5), 44, 44, 1.5); art('round_red', disc(22, 'seal', 'cream2', 8, 60, .5), 44, 44, 1.5); art('round_ink', disc(22, 'ink', 'cream2', 9, 60, .5), 44, 44, 1.2)
+# ---- one-ink signs, 28 points
+g = {}
+g['pause'] = Art().fill('M6,4.5L12,4L11.6,24L6.4,23.6ZM16.4,4.2L22,4.6L21.7,23.5L16,24Z', 'ink', 0); g['close'] = Art().fill('M5,7.6L8,5L14.1,11.4L20.4,4.8L23.2,7.7L16.8,14.1L23,20.6L20.2,23.4L13.8,16.8L7.6,23.2L4.8,20.3L11.2,14Z', 'ink', 0)
+g['play'] = Art().fill('M7,3.6C13,7 19,10.4 24,14.2C18.6,17.6 12.6,21.4 7.4,24.6C6.6,17 6.4,10 7,3.6Z', 'ink', 0); g['back'] = Art().fill('M16.5,4L20,7.6L13,14L20.2,20.4L16.8,24L6,14Z', 'ink', 0)
+g['house'] = Art().fill('M1.5,13C7,10.5 11,7 14,2.5C17,7 21,10.5 26.5,13L25,15.6L23.4,15V24.6H16.6V17.4H11.4V24.6H4.6V15L3,15.6Z', 'ink', 0); g['village'] = Art().fill('M1,8.4C9,6.8 19,6.8 27,8.4L26.4,3.6C18,5.4 10,5.4 1.6,3.6ZM4.4,12H23.6V14.8H4.4ZM6.6,9.2H9.8V25H6.6ZM18.2,9.2H21.4V25H18.2Z', 'ink', 0)
+g['lift'] = Art().fill('M12.8,1.6H15.2V6.4H21V25H7V6.4H12.8ZM9.4,9V22.6H18.6V9Z', 'ink', 0); g['lift'].items[-1] = ('fill', 'M12.8,1.6H15.2V6.4H21V25H7V6.4H12.8ZM9.4,9V13.8H18.6V9ZM9.4,16V22.6H12.9V16ZM15.1,16V22.6H18.6V16Z', 'ink', 0, 'evenodd')
+g['send'] = Art().fill('M5,12.6C5,8.6 23,8.6 23,12.6L24.4,24.4C18,26.6 10,26.6 3.6,24.4Z', 'ink', 0).fill('M14,.8L20.4,7H16.2V10.6H11.8V7H7.6Z', 'ink', 0)
+g['map'] = Art().fill('M2.4,6L9.4,3.4V22L2.4,24.8ZM10.8,3.6L17.2,6.2V24.6L10.8,22ZM18.6,6.2L25.6,3.4V22L18.6,24.6Z', 'ink', 0)
+def cog():
+    p = [(14 + r_ * math.cos(math.radians(t)), 14 + r_ * math.sin(math.radians(t))) for k in range(8) for t, r_ in ((k * 45 - 15, 8.6), (k * 45 - 10, 12.4), (k * 45 + 10, 12.4), (k * 45 + 15, 8.6))]; h = [(14 + 4.1 * math.cos(t), 14 + 4.1 * math.sin(t)) for t in np.linspace(6.283, 0, 24)]; return Art().fill(pathof(p) + pathof(h), 'ink', 0)
+g['settings'] = cog(); g['sound'] = Art().fill('M3,10.2H8L14.6,4.4V23.6L8,17.8H3Z', 'ink', 0).stroke('M18,10C19.8,12.4 19.8,15.6 18,18M21.4,7C25,11 25,17 21.4,21', 'ink', 2.4); g['music'] = Art().fill('M10,4.6L23.4,2.4V7.4L12.6,9.4V21H10Z', 'ink', 0).ell(8.4, 21.4, 4.6, 3.6, 'ink', 0).ell(19.4, 19.2, 4.4, 3.5, 'ink', 0).fill('M21,6H23.4V19H21Z', 'ink', 0)
+g['touch'] = Art().stroke('M4,9C2.4,12 2.4,16 4,19M24,9C25.6,12 25.6,16 24,19', 'ink', 2.2).fill('M9,4H19C20,4 20.6,4.6 20.6,5.6V22.4C20.6,23.4 20,24 19,24H9C8,24 7.4,23.4 7.4,22.4V5.6C7.4,4.6 8,4 9,4Z', 'ink', 0); g['lock'] = Art().stroke('M9,13V9C9,2.6 19,2.6 19,9V13', 'ink', 2.8).fill('M5.6,12.4H22.4V24.6H5.6Z', 'ink', 0); g['tick'] = Art().fill('M3.6,14.4L7,11.4L11.4,16.4L21.8,4.6L25,7.4L11.8,23.4Z', 'ink', 0)
+g['here'] = Art().fill('M14,26C9,18.6 5.4,14.6 5.4,10.2C5.4,-.6 22.6,-.6 22.6,10.2C22.6,14.6 19,18.6 14,26Z', 'ink', 0); g['paw'] = Art().ell(14, 18.6, 6.6, 5.4, 'ink', 0).ell(5.6, 12.4, 2.8, 3.7, 'ink', 0).ell(11, 7.4, 2.8, 3.9, 'ink', 0).ell(17.4, 7.4, 2.8, 3.9, 'ink', 0).ell(22.6, 12.4, 2.8, 3.7, 'ink', 0)
+def pick(): return Art().fill(taper([(5, 25), (20.4, 7)], [3.6, 3]), 'ink', 0).fill('M7,5.6C14,1.4 23.6,3 26.6,16.4C22.6,10 17,6.6 7,5.6Z', 'ink', 0)
+g['shop'] = pick(); g['mend'] = Art().fill('M3,8.6H25C25,17.4 20.6,22.4 14,22.4C7.4,22.4 3,17.4 3,8.6ZM9.4,23.4H18.6V25.8H9.4Z', 'ink', 0); g['charm'] = Art().fill('M9,8.4L14,4.8L19,8.4H21.6V25.6H6.4V8.4Z', 'ink', 0).stroke('M14,5C10,3 12,.8 14,1.6C16,.8 18,3 14,5', 'ink', 1.6); g['stamp'] = Art().fill('M10.6,4.4C10.6,.6 17.4,.6 17.4,4.4C17.4,8 15.8,9.4 16.2,13.4H23V20H5V13.4H11.8C12.2,9.4 10.6,8 10.6,4.4ZM5.6,22.2H22.4V25H5.6Z', 'ink', 0)
+for k, a in g.items():
+    if k == 'lift': a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
+    art(k, a, 28, 28, glyph=True, folder='Glyphs')
+CUTS = dict(mend='M4.6,12.6L9.6,14.4L12.4,11.4L16.4,16.4L15,21.6', charm='M10,14.4H18M10,18.4H18', shop=None)
+# ---- tools at each level: the metal and the trim get finer
+METAL = [('8c8c80', 'b4b09c', '5c6468'), ('b86a44', 'e0a47a', '7c4236'), ('8d9aa0', 'c2cbc0', '55667c'), ('4f86a4', 'a4cfcc', '2a5c80'), ('8464ac', 'cbb4d8', '4c4684'), ('d8a640', 'f6e4a4', '98682e')]
+for i, (m, hi, lo) in enumerate(METAL):
+    for k, v in (('m', m), ('h', hi), ('l', lo)): PALS[f'{k}{i}'] = PAL[f'{k}{i}'] = '#' + v
+def tool_pick(i):
+    M, Hi, Lo = f'm{i}', f'h{i}', f'l{i}'; a = Art().fill(taper([(12, 53), (39, 18)], [6.6, 5.4]), 'wood', 1).stroke('M15,48L36,21', 'pine_w1', 1.4)
+    a.fill(taper([(13.6, 51), (17.6, 45.8)], [8, 7.6]), 'seal2' if i < 5 else 'gold2', .8); a.fill('M9,13C22,2 48,4 56,34C49,25 43,21 38.6,21.6L33.6,17.4C29,13.6 21,11.6 9,13Z', M, 1.1); a.fill('M9,13C22,2 48,4 56,34C50,20 38,8.6 9,13Z', Hi, 0).fill('M33,10.4L43.4,18.8L38.4,24.6L28.4,16.4Z', Lo, .9)
+    if i >= 3: a.fill('M36,13.4L39.6,16.4L37.6,19L34,16Z', 'gold1' if i < 5 else 'seal', .6)
+    return a
+def tool_lamp(i):
+    M, Hi, Lo = f'm{i}', f'h{i}', f'l{i}'; a = Art().stroke('M20,18C20,2 44,2 44,18', 'dark', 2.6); a.fill('M19,20C13,30 13,42 18,50H46C51,42 51,30 45,20Z', 'glow_paper', 1).fill('M27,20C22,30 22,42 26,50H38C42,42 42,30 37,20Z', 'glow_core', 0).fill('M32,45C25,41 28,33 32,26C36,33 39,41 32,45Z', 'orange', .7)
+    a.line('M15,30H49M14.6,40H49.4', .6).fill('M17,14H47V21H17Z', M, 1).fill('M17,14H47V16.4H17Z', Hi, 0).fill('M15,49H49V57H15Z', M, 1).fill('M15,49H49V51.4H15Z', Hi, 0); [a.stroke(f'M{x},21V49', Lo, 2.2) for x in ((17.6, 46.4) if i < 2 else (17.6, 32 - 9, 32 + 9, 46.4) if i < 4 else (17.6, 46.4))]
+    if i >= 4: a.fill('M6,32L10,30.4L12,32L10,33.6ZM58,32L54,30.4L52,32L54,33.6Z', 'glow_hot', .5)
+    return a
+def tool_pack(i):
+    M, Hi, Lo = f'm{i}', f'h{i}', f'l{i}'; w = 17 + 1.2 * i; a = Art().stroke(f'M26,12C26,4 38,4 38,12', 'cu3', 3); a.fill(f'M{32-w+1},18C{32-w+1},8 {32+w-1},8 {32+w-1},18L{32+w+3},54C{32+8},59 {32-8},59 {32-w-3},54Z', 'straw', 1).fill(f'M{32+w*.45},12C{32+w-1},13 {32+w-1},15 {32+w-1},18L{32+w+3},54L{32+w*.5},57C{32+w*.66},40 {32+w*.66},26 {32+w*.45},12Z', 'strawd', 0)
+    a.line(f'M{32-w-.6},30C{32-6},33 {32+6},33 {32+w+.6},30M{32-w-1.8},42C{32-6},45 {32+6},45 {32+w+1.8},42M{32-w*.4},20L{32-w*.45},56M{32+w*.4},20L{32+w*.45},56', .6); a.fill(f'M{32-w-1},19C{32-w},7.4 {32+w},7.4 {32+w+1},19C{32+8},25.4 {32-8},25.4 {32-w-1},19Z', M, 1).fill(f'M{32-w-1},19C{32-w},7.4 {32+w},7.4 {32+w+1},19C{32+w*.6},10.6 {32-w*.6},10.6 {32-w-1},19Z', Hi, 0).ell(32, 22, 3.4, 3.4, 'gold' if i else Lo, .8)
+    return a
+def boot(x, y, i, spring=False):
+    M, Hi, Lo = f'm{i}', f'h{i}', f'l{i}'; return Art().fill(f'M{x},{y}L{x+17},{y+1}C{x+17},{y+12} {x+17},{y+20} {x+20},{y+25}C{x+28},{y+27} {x+34},{y+30} {x+34},{y+38}H{x-1}C{x+1},{y+26} {x+1},{y+12} {x},{y}Z', 'boot', 1).fill(f'M{x-1},{y+34}H{x+34.4}V{y+40}H{x-1}Z', M, 1).fill(f'M{x-1},{y}H{x+18}V{y+6}H{x-.6}Z', M, .9).fill(f'M{x-1},{y}H{x+18}V{y+2}H{x-1}Z', Hi, 0).fill(f'M{x+22},{y+26}C{x+30},{y+28} {x+33.6},{y+31} {x+34},{y+34}H{x+24}C{x+25},{y+31} {x+24},{y+28} {x+22},{y+26}Z', M, .8).line(f'M{x+6},{y+13}L{x+16},{y+15}M{x+6},{y+19}L{x+17},{y+21}', .7)
+def tool_boots(i): return Art().add(boot(25, 9, i), 0, 0, 1).add(boot(8, 16, i), 0, 0, 1)
+for i in range(6):
+    for n, fn in (('pickaxe', tool_pick), ('lamp', tool_lamp), ('pack', tool_pack), ('boots', tool_boots)): art(f'{n}_{i + 1}', fn(i), 64, 64, 1.7, folder='Tools')
+sp = Art().add(boot(14, 4, 5)); sp.stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'dark', 4.2).stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'steel', 2.2); art('springBoots', sp, 64, 64, 1.7, folder='Tools')
+gr = Art().stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'dark', 5).stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'straw', 3); gr.add(Art().fill('M-2,10L-1.6,-6C-10,-7 -15,-2 -14,8C-24,-6 -12,-20 0,-17C12,-20 24,-6 14,8C15,-2 10,-7 1.6,-6L2,10Z', 'steel', 1.1).ell(0, 11, 4, 4, 'gold', .9), 39, 21, 1.02, False, 42); art('grapple_line', gr, 64, 64, 1.7, folder='Tools')
+mi = Art().add(tool_lamp(5), -7, 4, .92).fill('M42,6C60,10 62,38 50,54C46,38 45,22 42,6Z', 'ice2', 1.1).fill('M45,13C54,20 55,36 50,46C48,34 47,24 45,13Z', 'ice1', 0); art('mirrorLamp', mi, 64, 64, 1.7, folder='Tools')
+di = Art().fill('M14,34C14,8 50,8 50,34V46H14Z', 'brass', 1.1).fill('M20,30C20,16 32,13 38,14C30,18 26,26 26,40H20Z', 'brass1', 0).fill('M42,18C50,24 50,36 50,46H42C46,36 46,26 42,18Z', 'brass2', 0).fill('M9,44H55V54H9Z', 'brass2', 1).ell(32, 32, 10.6, 10.6, 'brass2', 1).ell(32, 32, 7.6, 7.6, 'glow_teal', .8).fill('M27,30C28,26 31,25 34,25.6C31,27 29,29 28.6,32Z', 'white', 0).stroke('M32,12V4M26,4H38', 'dark', 2.6); [di.ell(x, 49, 1.8, 1.8, 'brass1', .6) for x in (14, 23, 32, 41, 50)]; art('divingBell', di, 64, 64, 1.7, folder='Tools')
+# ---- small ornaments
+def crackline(w, seed, y=8):
+    r = random.Random(seed); xs = np.linspace(2, w - 2, 26); p = [(x, y + r.uniform(-3.4, 3.4) * math.sin(math.pi * i / 25) ** .5) for i, x in enumerate(xs)]; v = [2.8 * r.uniform(.6, 1.2) * math.sin(math.pi * (i + .6) / 26.2) ** .6 + .3 for i in range(26)]; a = Art()
+    for i in range(3, 24, 4): q = p[i]; s = r.choice([-1, 1]); a.fill(taper([q, (q[0] + 6, q[1] + 3 * s), (q[0] + 10, q[1] + 6.4 * s)], [1.6, 1.1, .2]), 'gold', 0)
+    return a.fill(taper(p, v), 'gold', 0)
+art('gold_line', crackline(240, 4), 240, 16, 0); art('gold_line_dull', Art().add(Art(), 0, 0), 4, 4) if False else None
+def seal():
+    k, w = glyphs('金脈', Path.home() / 'fonts/ShipporiMinchoB1-ExtraBold.ttf', 23); a = Art().poly(carved(2, 2, 34, 58, 5, 91, 1.2), 'seal', 0)
+    for i, ch in enumerate('金脈'): d, w = glyphs(ch, Path.home() / 'fonts/ShipporiMinchoB1-ExtraBold.ttf', 24, 18 - 12, 26 + 25 * i); a.fill(d, 'cream', 0)
+    return a
+art('seal', seal(), 36, 60, 0, wear=1.4)
+
+def textures(out):
+    """Paper and wave cloth that repeat without a seam, 256 points across."""
+    n = 512; r = np.random.default_rng(3); w = lambda sx, sy, k: (lambda a: a / a.std())(G(np.random.default_rng(k).standard_normal((n, n)).astype(f), (sy, sx), mode='wrap')); y, x = np.mgrid[0:n, 0:n].astype(f)
+    grain = np.sin(2 * np.pi * (y / n * 34 + .55 * w(60, 18, 1))); im = np.zeros((n, n, 3), f) + rgb('ecdcb4'); im = im * (1 + .016 * grain + .014 * w(1, 1, 2) + .016 * w(9, 1.1, 4) + .018 * w(40, 40, 5))[..., None]
+    sp = smooth(w(2.6, 2.2, 6), 3.0, 3.7) * .25; im = mix(im, im * rgb('c79a62'), sp); save(out / 'paper.jpg', im, quality=90)
+    R = n / 8; d = np.full((n, n), 9., f); top = np.full((n, n), -1.)                    # seigaiha: rows of overlapping rings
+    for row in range(-2, 34):
+        cy = (row + 1) * R / 2; ox = R if row % 2 else 0; cx = np.round((x - ox) / (2 * R)) * 2 * R + ox; q = np.hypot(x - cx, y - cy) / R; m = (q <= 1) & (y <= cy + R); d = np.where(m, q, d)
+    ring = np.max([near(np.abs(d - k) * R, 1.3) for k in (.98, .72, .46, .2)], 0); c = np.zeros((n, n, 3), f) + rgb('16294b'); c = mix(c, rgb('27466f'), ring * (.62 + .16 * np.clip(w(30, 30, 8), -2, 2))); save(out / 'waves.jpg', c * (1 + .03 * w(1.1, 1.1, 9) + .02 * grain)[..., None], quality=90)
+    META['paper'] = META['waves'] = dict(size=[256, 256], repeats=True)
+def borrowed(out):
+    """Pictures the world already has, at the size the screens show them."""
+    A = ROOT / 'Art/parts'
+    def inked(folder, part):
+        c = Image.open(A / folder / f'{part}.png').convert('RGBA'); lp = Image.open(A / folder / f'{part}_line.png').convert('L'); z = Image.new('RGBA', c.size); z.paste(c, (2, 1)); ln = Image.new('RGBA', c.size, (0x14, 0x28, 0x4a, 0)); ln.putalpha(lp); z.alpha_composite(ln); return z.crop(z.getbbox())
+    def sized(z, k): return z.convert('RGBa').resize((max(1, round(z.width * k)), max(1, round(z.height * k))), 3).convert('RGBA')
+    def take(folder, part, name, w, h, sub):
+        z = inked(folder, part); k = min(w * P / z.width, h * P / z.height, 1.35); z = sized(z, k); o = Image.new('RGBA', (w * P, h * P)); o.paste(z, ((o.width - z.width) // 2, (o.height - z.height) // (2 if sub in ('Icons', 'Stamps') else 1)))
+        if name == 'lanterns_mended': n = sized(inked('Village', 'lantern_small'), k * 1.25); o.alpha_composite(n, (172 - n.width // 2, 46))      # the lantern hangs from the arm
+        p = out / sub; p.mkdir(exist_ok=True); o.save(p / f'{name}.png'); META[f'{sub}/{name}'] = dict(size=[w, h])
+    for n in ('heart', 'heart_empty', 'heart_gold', 'lamp', 'pack', 'coin', 'gold'): take('Extras', f'icon_{n}', n, 32, 32, 'Icons')
+    for n in ('copper', 'silver', 'amethyst', 'gold'): take('CedarRoots', f'piece_{n}', f'ore_{n}', 32, 32, 'Icons')
+    for n in ('opal', 'pearl'): take('Extras', f'piece_{n}', f'ore_{n}', 32, 32, 'Icons')
+    V = dict(lanterns='lamp_post', workshop='tool_shop', lift='lift_house', stampOffice='stamp_office', assayOffice='assay_office', herbGarden='herb_garden', fishMarket='fish_market', festivalHall='festival_hall')
+    for n in ('lanterns workshop lift teahouse bathhouse forge stampOffice assayOffice storehouse carpenter toolmaker herbGarden observatory glassworks pottery windmill fishMarket boathouse pagoda festivalHall shrine').split(): [take('Village', f'{V.get(n, n)}_{s}', f'{n}_{s}', 92, 84, 'Repairs') for s in ('broken', 'mended')]
+    for n in 'japan iceland antarctica jordan egypt morocco australia madagascar botswana tanzania ireland scotland rapa_nui chile italy'.split(): take('Stamps', f'stamp_{n}', 'rapaNui' if n == 'rapa_nui' else n, 108, 108, 'Stamps')
+    take('Stamps', 'stamp_empty', 'empty', 108, 108, 'Stamps'); e = np.asarray(Image.open(out / 'Stamps/empty.png')).copy(); e[..., :3] = (0x14, 0x28, 0x4a); e[..., 3] = e[..., 3] * .45; Image.fromarray(e).save(out / 'Stamps/empty.png')
+if __name__ == '__main__':
+    out = Path(sys.argv[1]); textures(out); (out / 'Icons').mkdir(parents=True, exist_ok=True); borrowed(out)
+    with ProcessPoolExecutor(4) as ex: list(ex.map(job, [(*j, str(out)) for j in JOBS], chunksize=4))
+    (out / 'pieces.json').write_text(json.dumps(META, indent=0, sort_keys=True))

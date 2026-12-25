@@ -84,6 +84,9 @@ static inline float2 handCut(texture2d<float> noise, float2 p) {
 
 // MARK: Lamplight. Drawn small, because only its cut edges need to be sharp and those are made later.
 
+/// Rows from one distant view to the next. Must match `Scenery.bandHeight`.
+constant float bandHeight = 12;
+
 /// Above one half where the cave wall opens on to farther caves. Openings keep well away from the rock.
 /// It has to change smoothly, because it is worked out at a quarter of the size and a jump would show as steps.
 static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
@@ -96,7 +99,9 @@ static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint>
     // Behind the great bowl the wall is always open, so that no scrap of it shows through the cracks.
     float bowl = length((p - float2(u.mapSize.x / 2, u.mapSize.y - 4.4)) / float2(4.4, 2.6));
     slow += 0.25 * saturate(1.6 - bowl);
-    return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20 - saturate(near - 2));
+    // Shut where one distant view ends and the next begins.
+    float band = abs(fract(p.y / bandHeight + 0.5) - 0.5) * bandHeight;
+    return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20 - saturate(near - 2) - 0.6 * saturate(1.7 - band));
 }
 
 /// Returns light on open space, light on rock, how violet it is, and the openings in the wall.

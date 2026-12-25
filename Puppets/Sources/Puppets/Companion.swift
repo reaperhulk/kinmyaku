@@ -8,6 +8,10 @@ public struct Companion: Sendable {
     /// Where a foot came down since the last update, in tiles, for footstep sounds.
     public private(set) var footfalls: [SIMD2<Double>] = []
 
+    /// Sits down, with the seat at `position` and the lower legs hanging below it. Finn stays on the shoulders.
+    public var sits = false
+
+    private var sit: Double?
     private var time = 0.0
     private var place: Point?
     private var facing: Double
@@ -24,6 +28,7 @@ public struct Companion: Sendable {
     private var tails = Spring(hertz: 2.3, damping: 0.25)
     private var finn: Finn
 
+    private static let seatDrop = 180.0
     /// One stride is a step with each foot.
     private static let strideLength = 0.84
 
@@ -53,7 +58,9 @@ public struct Companion: Sendable {
 
     private mutating func step(_ dt: Double, _ speed: Double, _ friend: Vec2?) {
         time += dt
-        let here = place ?? .zero, moving = abs(speed) > 0.05
+        let here = place ?? .zero, moving = abs(speed) > 0.05 && !sits
+        let goal = sits ? 1.0 : 0
+        sit = sit.map { $0 + (goal - $0) * share(7, dt) } ?? goal
         if moving { facing = speed < 0 ? -1 : 1 } else if let friend, abs(friend.x - here.x) > 0.1 { facing = friend.x < here.x ? -1 : 1 }
         turn += clamp(facing - turn, -dt / 0.15, dt / 0.15)
         let faster = speed - pace
@@ -89,7 +96,7 @@ public struct Companion: Sendable {
 
 private enum CompanionArt {
     static let hips = Point(0, -204)
-    static let neck = Point(2, -362)
+    static let neck = Point(8, -362)
     private static let origin = Point(226, 166), scale = 0.65
     private static func head(_ path: String) -> Shape { Shape(path, origin: origin, scale: scale) }
     private static func line(_ path: String) -> [Point] { outline(path, origin: origin, scale: scale) }
@@ -142,7 +149,7 @@ extension Companion {
         let ground = (place ?? .zero) * Puppet.unitsPerTile, swing = 2 * .pi * stride
         let breath = sin(time * 1.9)
         let sway = 0.012 * sin(time * 0.8) * (1 - walk)
-        let drop = walk * 6 * cos(swing * 2) + sink.value * 0.5 + 3 * walk
+        let drop = walk * 6 * cos(swing * 2) + sink.value * 0.5 + 3 * walk + Self.seatDrop * (sit ?? 0)
         let bent = lean.value * side + sway
         func body(_ p: Point) -> Point {
             let q = turned(p - Art.hips, bent) + Art.hips
@@ -151,9 +158,9 @@ extension Companion {
         let nod = -0.10 * max(0, -look.y) + 0.05 * max(0, look.y) + 0.015 * sin(time * 1.1) - bent * 0.4
         func head(_ p: Point) -> Point { body(Art.neck + turned(p, nod)) }
 
-        // Finn sits on the back of the neck, a little late to every step.
-        let seat = body(Point(-17, -393)) + Point(0, 14 * finn.bounce.value)
-        let nearAnkle = body(Point(8, -314)), farAnkle = body(Point(44, -310))
+        // Finn sits up behind the head with a leg on each side of the neck, a little late to every step.
+        let seat = body(Point(-37, -424)) + Point(0, 14 * finn.bounce.value)
+        let nearAnkle = body(Point(5, -322)), farAnkle = body(Point(43, -314))
         let finnLean = bent + side * 0.05 + 0.05 * sin(time * 1.3)
 
         drawLeg(&mesh, 0.5, .trousers2, .boot2, ground, across, drop)
@@ -175,13 +182,13 @@ extension Companion {
 
         finn.drawRidingBehind(&mesh, seat: seat, ankle: farAnkle, lean: finnLean)
         // The hands hold his feet, and the arm in front goes up to wave, clear of the face.
-        let hello = Point(74, -386) + turned(Point(0, -24), 0.5 * sin(time * 9))
-        drawArm(&mesh, from: Point(26, -336), to: lerp(Point(47, -319), hello, waving), size: lerp(0.66, 0.92, waving), bend: -1, .pine2, .skin2, body)
+        let hello = Point(98, -374) + turned(Point(0, -30), 0.45 * sin(time * 7.5))
+        drawArm(&mesh, from: Point(26, -336), to: lerp(Point(47, -319), hello, waving), size: lerp(0.66, 1, waving), bend: 1, Hand.grip.mixed(.open, waving), .pine2, .skin2, body)
         mesh.fill(Art.throat, .skin2, line: 0.8, by: body)
         drawHead(&mesh, head)
         finn.drawRidingFront(&mesh, seat: seat, ankle: nearAnkle, lean: finnLean)
 
-        drawArm(&mesh, from: Point(-22, -334), to: Point(8, -318), size: 0.92, bend: 1, .pine, .skin, body)
+        drawArm(&mesh, from: Point(-22, -334), to: Point(8, -318), size: 0.92, bend: 1, .grip, .pine, .skin, body)
     }
 
     private func drawLeg(
@@ -194,6 +201,9 @@ extension Companion {
         let near = offset == 0
         var ankle = lerp(Point((near ? -13 : 15) * across, -24), Point(along * reachOver * turn, -24 - 30 * up), walk)
         let hip = Point((near ? -8 : 10) * across, -200 + drop)
+        // Seated, the lower legs hang from the edge and swing a little.
+        let low = sit ?? 0, sway = 0.09 * sin(time * 1.4 + (near ? 0 : 2.1))
+        ankle = lerp(ankle, Point((near ? 84 : 98) * across + 84 * sin(sway) * across, 74 * cos(sway)), low)
         // Rolls from heel to toe.
         let toe = on ? 26 * pow(clamp((phase / down - 0.72) / 0.28), 2) - 16 * pow(clamp(1 - phase / down * 6), 2) : lerp(26, -16, ramp(down, 1, phase))
         let angle = turn * walk * toe * degrees
@@ -202,9 +212,16 @@ extension Companion {
         let limb = reach(from: hip, to: ankle, 94, 90, bend: -1), mirrored = reach(from: hip, to: ankle, 94, 90, bend: 1)
         let knee = lerp(mirrored.joint, limb.joint, (turn + 1) / 2)
         let line = bend(ground + hip, ground + knee, ground + limb.end, fullness: 0.82, detail: 20)
-        mesh.band(ribbon(line, width: { lerp(52, 33, ramp(-0.1, 0.55, $0)) }), cloth)
+        let bare = low > 0.5
+        if !bare { mesh.band(ribbon(line, width: { lerp(52, 33, ramp(-0.1, 0.55, $0)) }), cloth) }
         let shaft = ribbon(Array(line.suffix(9)), width: { lerp(37, 31, $0) }), end = line[line.count - 1]
         func foot(_ p: Point) -> Point { end + turned(Point(p.x * across * 1.1, p.y), angle) }
+        if bare {
+            drawBareLeg(&mesh, line, width: 1.15, skin: near ? .skin : .skin2, by: foot)
+            mesh.band(ribbon(Array(line[...13]), width: { lerp(52, 35, ramp(-0.1, 0.55, $0 * 0.65)) }), cloth)
+            mesh.band(ribbon(Array(line[12...14]), width: { _ in 42 }), cloth, line: 0.9)
+            return
+        }
         mesh.stroke(shaft, .key, 1.8, closed: true)
         mesh.stroke(MinerArt.foot.points.map(foot), .key, 1.8, closed: true)
         mesh.band(shaft, leather, line: 0)
@@ -212,14 +229,15 @@ extension Companion {
         mesh.stroke(MinerArt.soleLine.map(foot), .key, 0.6)
     }
 
-    private func drawArm(_ mesh: inout Mesh, from shoulder: Point, to hand: Point, size: Double, bend way: Double, _ sleeve: Ink, _ skin: Ink, _ body: (Point) -> Point) {
+    private func drawArm(_ mesh: inout Mesh, from shoulder: Point, to hand: Point, size: Double, bend way: Double, _ shape: Hand, _ sleeve: Ink, _ skin: Ink, _ body: (Point) -> Point) {
         let limb = reach(from: shoulder, to: hand, 58 * size, 54 * size, bend: way)
         let line = bend(shoulder, limb.joint, limb.end, fullness: 0.7, detail: 18).map(body)
         mesh.band(ribbon(Array(line[9...]), width: { lerp(20, 15, $0) }), skin, line: 0.9)
         let cloth = Array(line[..<15])
         mesh.band(ribbon(cloth, width: { lerp(32, 36, $0) * (0.5 + 0.5 * clamp($0 / 0.16).squareRoot()) }), sleeve)
         mesh.band(ribbon(Array(cloth.suffix(3)), width: { _ in 36 }), .trim, line: 0.7)
-        mesh.round(ellipse(line[line.count - 1], 11, 10), skin, line: 0.9)
+        let end = line[line.count - 1], along = end - line[line.count - 4]
+        shape.draw(&mesh, at: end, way: along / max(length(along), 1e-6), side: turn < 0 ? -1 : 1, size: 1.2, skin)
     }
 
     private func drawHead(_ mesh: inout Mesh, _ head: (Point) -> Point) {

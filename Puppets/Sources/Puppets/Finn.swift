@@ -36,6 +36,9 @@ public struct Finn: Sendable {
     var sit = 1.0
     var turn = 1.0
     var arms: [Arms: Double] = [.rest: 1]
+    /// The left hand, then the right.
+    var hands = [Follower(), Follower()]
+    var elbows = [1.0, -1.0]
     var smile = 0.0
     var cuddle = 0.0
     var look = Point.zero
@@ -85,6 +88,15 @@ public struct Finn: Sendable {
         if blinkIn < -0.13 { blinkIn = 1.2 + 2.6 * (sin(time * 77.3) + 1) / 2 }
         bounce.step(dt)
         curls.step(dt)
+        moveArms(dt)
+    }
+
+    /// The hands follow their goals with a little weight, so that a change of mind never makes them jump.
+    private mutating func moveArms(_ dt: Double) {
+        for (i, which) in [-1.0, 1].enumerated() {
+            hands[i].step(toward: handGoal(which), dt)
+            elbows[i] += (elbowGoal(which) - elbows[i]) * share(9, dt)
+        }
     }
 
     private mutating func step(_ dt: Double, _ miner: Vec2) {
@@ -149,11 +161,12 @@ public struct Finn: Sendable {
             else if hugs { .hug }
             else if walk > 0.4 { abs(pace) > 0.3 && sees ? .reach : .balance }
             else if far { .wave }
+            else if close, !isFound || together < 0.8 { .reach }
             else if close { isFound && together > 4 && sin(time * 0.8) > 0 ? .clap : .up }
             else if sees, sit < 0.12 { .reach }
             else if pats { .pat }
             else { .rest }
-        for arm in Arms.allCases { arms[arm, default: 0] += ((arm == now ? 1 : 0) - arms[arm, default: 0]) * share(11, dt) }
+        for arm in Arms.allCases { arms[arm, default: 0] += ((arm == now ? 1 : 0) - arms[arm, default: 0]) * share(8, dt) }
 
         let happy = sees || plop > 0 ? 1.0 : 0.25 + 0.25 * sin(time * 0.5)
         smile += (happy - smile) * share(6, dt)
@@ -164,5 +177,6 @@ public struct Finn: Sendable {
         bounce.step(dt)
         curls.step(toward: -pace * turn * 0.25, dt)
         bear.step(dt)
+        moveArms(dt)
     }
 }

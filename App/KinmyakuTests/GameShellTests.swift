@@ -56,9 +56,9 @@ struct SoundTableTests {
         var table = SoundTable()
         let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil)), cell = Cell(0, 0)
         var events: [Event] = [.grappled(cell), .grappleMissed, .sealLit(cell), .sealBroken([cell]), .poured(cell), .splashed(speed: 3),
-                               .splashed(speed: 12), .surfaced, .swam, .hurt, .fainted, .lampOut, .packFull(cell), .steamLift]
+                               .splashed(speed: 12), .surfaced, .swam, .found(.ability(.grapple)), .hurt, .fainted, .lampOut, .packFull(cell), .steamLift]
         for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
-        events += Ore.allCases.map { .collected($0) }
+        events += Ore.allCases.map { .collected($0) } + Layer.allCases.map { .found(.elara($0)) }
         for event in events {
             let cue = table.cue(for: event)
             let name = try #require(cue, "\(event)").name
@@ -75,19 +75,23 @@ struct SoundTableTests {
         #expect(table.cue(for: .landed(speed: 5))?.name == "landed_soft")
     }
 
-    @Test func everyPlaceHasMusicAndABackgroundSoundThatLoop() throws {
+    @Test func everyLoopHasItsFileAndItsEnds() throws {
         struct Entry: Decodable { let name: String; let loop: [Int64]? }
         let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
         let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: folder.appending(path: "sounds.json")))
-        for name in SoundMix.places.flatMap({ ["music_\($0)", "ambient_\($0)"] }) {
+        let layers = SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
+        for name in SoundMix.places.flatMap({ ["music_\($0)", "ambient_\($0)"] }) + SoundMix.village.map(\.0) + layers + ["music_danger", "music_low_lamp"] {
             let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
             let file = try AVAudioFile(forReading: folder.appending(path: "\(name).m4a"))
             #expect(loop.count == 2 && loop[0] < loop[1] && loop[1] <= file.length, "\(name)")
         }
+        for name in Repair.allCases.map({ SoundTable.mended($0).name }) + Place.allCases.compactMap({ SoundTable.echo(of: .found(.stamp($0)))?.name }) {
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
+        }
     }
 
-    @Test func villageMusicPlaysAtTheSurface() {
-        #expect(SoundMix.volumes(for: Game(world: World(seed: 7))) == [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+    @Test func aBrokenVillageHasItsOwnMusic() {
+        #expect(SoundMix.volumes(for: Game(world: World(seed: 7))) == ["music_village_broken": 1, "ambient_village": 1])
     }
 }
 

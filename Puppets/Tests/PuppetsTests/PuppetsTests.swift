@@ -1,6 +1,6 @@
 import Foundation
-import GameCore
 import Testing
+@testable import GameCore
 @testable import Puppets
 
 /// A hall of clay with a floor at row 4, played with the real rules.
@@ -11,6 +11,7 @@ struct Stage {
     var events: [Event] = []
     /// Changes the player that the puppet sees.
     var adjust: (inout Player) -> Void = { _ in }
+    var water: (Game) -> Double? = { _ in nil }
     private var steps = 0
     private var time = 0.0
 
@@ -33,7 +34,8 @@ struct Stage {
             while Double(steps + 1) * Game.step <= time + 1e-9 { events += game.advance(input); steps += 1 }
             var player = game.player
             adjust(&player)
-            miner.update(1 / rate, position: player.position, player: player, input: input, digging: game.digTarget(input), events: events)
+            miner.update(1 / rate, position: player.position, player: player, input: input, digging: game.digTarget(input),
+                         water: water(game), hasBell: game.progress.has(.divingBell), mirrorHeat: game.mirrorHeat, events: events)
             miner.draw(into: &mesh)
             each(self)
         }
@@ -84,6 +86,136 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         stage.play(0.5, right, each: look)
         stage.play(0.5, Input(move: Vec2(-1, 0)), each: look)
         stage.play(0.6, down, each: look)
+    }
+
+    /// A room with a roof, and with water up to a row, where she has every tool.
+    private func toolStage(waterFrom row: Int? = nil) -> Stage {
+        var stage = Stage()
+        var world = World(width: 20, height: 14, fill: .stone)
+        for y in 1..<12 { for x in 1..<19 {
+            world[x, y] = Tile(.air)
+            if let row, y >= row { world.setWater(x, y, World.fullWater) }
+        } }
+        for y in 9..<12 { world[16, y] = Tile(.seal) }
+        stage.game = Game(world: world)
+        stage.game.progress.finds = Set(Ability.allCases.map(Find.ability))
+        stage.game.player.position = Vec2(10, row == nil ? 6 : 3)
+        return stage
+    }
+
+    @Test func holdsTheLineAndHangsFromIt() {
+        var stage = toolStage(), held = 0
+        stage.play(0.1)
+        var last = stage.mesh
+        stage.play(2, Input(tool: true)) { s in
+            check(s.mesh, near: s.game.player.position, within: 7)
+            // The hook itself flies as fast as the rules let it.
+            #expect(s.miner.hook.age < 0.1 || jump(last, s.mesh) < 0.45)
+            last = s.mesh
+            guard let end = s.game.player.line?.end, s.miner.hook.age > 0.3 else { return }
+            held += 1
+            #expect(length(s.miner.hookPoint / Puppet.unitsPerTile - Point(end.x, end.y)) < 0.01)
+            // Her hand is on the straight way to the hook.
+            let hand = s.miner.place(s.miner.joints.nearArm.end) - s.miner.origin
+            #expect(hand.y < -330)
+        }
+        #expect(held > 60)
+        stage.play(0.5) { check($0.mesh, near: $0.game.player.position, within: 7) }
+        #expect(!stage.miner.hook.isShown)
+    }
+
+    @Test func aMissedThrowComesBack() {
+        var stage = toolStage()
+        stage.game.player.position.y = 12
+        stage.play(0.1)
+        stage.play(0.1, Input(move: Vec2(0, -1), tool: true))
+        #expect(stage.miner.hook.missed && stage.miner.hook.isShown)
+        stage.play(0.6) { check($0.mesh, near: $0.game.player.position, within: 3) }
+        #expect(!stage.miner.hook.isShown)
+    }
+
+    @Test func swimsWithAHelmetAndFloatingHair() {
+        var stage = toolStage(waterFrom: 5)
+        stage.water = { $0.world.waterLine(at: Vec2($0.player.position.x, $0.player.position.y - 0.78)) }
+        stage.play(0.05)
+        var last = stage.mesh
+        for (i, input) in [Input(), Input(move: Vec2(1, 0)), Input(move: Vec2(-1, 0), jump: true), Input(), Input(jump: true), Input()].enumerated() {
+            stage.play(i == 0 ? 1 : 0.4, input) { s in
+                // Bubbles are left behind as she sinks.
+                check(s.mesh, near: s.game.player.position, within: 8)
+                #expect(jump(last, s.mesh) < 0.45)
+                last = s.mesh
+            }
+            if i == 0 {
+                #expect(stage.miner.helmet > 0.99 && !stage.miner.bubbles.isEmpty)
+                // The tip of a back lock floats higher than it hangs.
+                let lock = stage.miner.hair[3].points
+                #expect(lock.last!.y - lock[0].y < 60)
+            }
+        }
+    }
+
+    @Test func sitsDownAndGetsUpSmoothly() {
+        var stage = Stage(), last: Joints?
+        stage.play(1)
+        for sits in [true, false] {
+            stage.miner.sits = sits
+            stage.play(1.2, extra: sits ? [.found(.stamp(.iceland))] : []) { s in
+                check(s.mesh, near: s.game.player.position)
+                if let last {
+                    #expect(length(s.miner.joints.nearLeg.end - last.nearLeg.end) / Puppet.unitsPerTile < 0.12)
+                    #expect(length(s.miner.joints.nearArm.end - last.nearArm.end) / Puppet.unitsPerTile < 0.2)
+                }
+                last = s.miner.joints
+            }
+            #expect(abs(stage.miner.joints.hips.y - (sits ? -22 : MinerArt.hips)) < 16)
+        }
+    }
+
+    @Test func holdsTheLanternOutToASeal() {
+        var stage = toolStage()
+        stage.game.player.position = Vec2(12.5, 12)
+        stage.play(0.5)
+        #expect(stage.game.mirrorHeat > 0 && abs(stage.miner.lamp.x - 12.5) > 0.33)
+        #expect(stage.miner.pickOut == 0)
+        stage.play(1)
+        #expect(stage.game.mirrorHeat == 0 && stage.miner.weights.beam < 0.1)
+    }
+
+    /// Arms and legs move as far between two frames as a body can, and elbows and knees bend one way only.
+    @Test func limbsNeverFlail() {
+        var hall = Stage(), cave = toolStage(), pool = toolStage(waterFrom: 5)
+        pool.water = { $0.world.waterLine(at: Vec2($0.player.position.x, $0.player.position.y - 0.78)) }
+        var last: Joints?
+        func look(_ s: Stage) {
+            let j = s.miner.joints
+            defer { last = j }
+            for (limb, side) in [(j.nearArm, 1.0), (j.farArm, 1), (j.nearLeg, -1), (j.farLeg, -1)] {
+                let a = limb.middle - limb.root, b = limb.end - limb.middle
+                #expect((a.x * b.y - a.y * b.x) * side < 1, "a joint bends backward")
+            }
+            guard let last else { return }
+            func step(_ limb: KeyPath<Joints, Joints.Limb>) -> Double {
+                length((j[keyPath: limb].end - j[keyPath: limb].root) - (last[keyPath: limb].end - last[keyPath: limb].root)) / Puppet.unitsPerTile
+            }
+            // The pickaxe has to keep the time of the rules, so its swings are faster.
+            let arms = s.miner.pickOut > 0.05 ? 0.5 : 0.13
+            #expect(step(\.nearArm) < arms && step(\.farArm) < arms, "\(step(\.nearArm)) \(step(\.farArm))")
+            #expect(step(\.nearLeg) < 0.27 && step(\.farLeg) < 0.27, "\(step(\.nearLeg)) \(step(\.farLeg))")
+        }
+        let left = Input(move: Vec2(-1, 0))
+        hall.play(1)
+        for event in acts {
+            // She faints and wakes behind a dark screen.
+            if event == .fainted { last = nil }
+            hall.play(0.7, extra: [event], each: look)
+        }
+        for input in [right, left, Input(move: Vec2(1, 0), jump: true), left, Input(), down, Input()] { hall.play(0.45, input, each: look) }
+        last = nil
+        for input in [Input(tool: true), Input(), Input(move: Vec2(-0.6, -0.8), tool: true), Input(move: Vec2(1, 0), jump: true), Input()] { cave.play(0.5, input, each: look) }
+        last = nil
+        pool.play(0.05)
+        for input in [Input(), Input(jump: true), right, Input(move: Vec2(-1, 0), jump: true), left, Input()] { pool.play(0.5, input, each: look) }
     }
 
     @Test func pickaxeReachesTheRockAsItHits() {
@@ -209,6 +341,25 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         // Once she has gone he goes back to his bear and sits down.
         run(&finn, 12, miner: Vec2(30, 4))
         #expect(abs(finn.position.x - 10) < 0.25 && finn.sit == 1)
+    }
+
+    @Test func armsNeverFlail() {
+        var finn = Finn(at: Vec2(10, 4)), last: ([Point], [Double])?
+        func look(_ finn: Finn) {
+            let hands = [0, 1].map { finn.armLimb($0).end }
+            if let last {
+                for i in 0...1 {
+                    #expect(length(hands[i] - last.0[i]) / Puppet.unitsPerTile < 0.035, "\(length(hands[i] - last.0[i]) / Puppet.unitsPerTile)")
+                    // An elbow takes a few frames to turn over.
+                    #expect(abs(finn.elbows[i] - last.1[i]) < 0.3)
+                }
+            }
+            last = (hands, finn.elbows)
+        }
+        for (i, x) in [30, 7.5, 10, 10, 12.5, 8, 8, 30, 9, 12, 7, 10].enumerated() {
+            if i == 3 { finn.found() }
+            run(&finn, 1.7, miner: Vec2(x, 4), each: look)
+        }
     }
 
     @Test func feetDoNotSlide() {

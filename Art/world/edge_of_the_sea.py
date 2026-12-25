@@ -1,6 +1,6 @@
 """Layer 5, Edge of the Sea: Ireland, Scotland, Rapa Nui, Chile and Italy. Usage: edge_of_the_sea.py OUTDIR [PART ...]"""
 from parts import *
-from cedar_roots import blob, path, far, rill, arc
+from cedar_roots import blob, path, rill, arc
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'edge_of_the_sea'
 GLYPHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'glyphs.json')))
@@ -203,23 +203,12 @@ def shells(): a = Art().fill('M-52,6C-60,-22 -40,-46 -26,-46C-10,-46 4,-20 -2,6Z
 part('shells', shells())
 
 # ---- behind the walls: the towers of Paine over the water, with a far moai row and sea stacks
-def far_coast():
-    a = Art(); L = 12 * UNIT; xs = np.linspace(-60, L + 60, 240); u = xs / L * 6.2832
-    a.poly([(700, 0), (800, -120), (860, -150), (880, -290), (904, -320), (930, -280), (944, -170), (968, -190), (986, -350), (1016, -392), (1046, -340), (1060, -180), (1086, -200), (1100, -300), (1130, -330), (1160, -270), (1180, -140), (1290, -80), (1400, 0)], 'farsea1', .8).poly([(880, -290), (904, -320), (930, -280), (914, -262), (900, -276), (890, -258)], 'cream', .5).poly([(986, -350), (1016, -392), (1046, -340), (1026, -318), (1012, -336), (996, -316)], 'cream', .5).poly([(1100, -300), (1130, -330), (1160, -270), (1140, -262), (1126, -280), (1110, -262)], 'cream', .5)
-    a.poly([(120, 0), (134, -96), (160, -130), (196, -126), (214, -84), (232, 0)], 'farsea2', .7).poly([(1500, 0), (1508, -80), (1530, -112), (1560, -104), (1574, -60), (1590, 0)], 'farsea2', .7); a.poly([(330, 0), (350, -26), (590, -26), (620, 0)], 'farsea2', .6); [a.fill(f'M{x-14},-24V-52C{x-14},-56 {x-9},-58 {x-10},-62L{x-12},-90C{x-10},-98 {x+10},-98 {x+12},-90L{x+10},-62C{x+9},-58 {x+14},-56 {x+14},-52V-24Z', 'farsea1', .5) for x in range(376, 580, 38)]
-    for y, h, k, c in ((-14, 7, 6, 'farsea3'), (14, 8, 5, 'farsea4'), (44, 9, 4, 'farsea3')): a.poly([*zip(xs, y - h * np.abs(np.sin(u * k + y))), (xs[-1], 100), (xs[0], 100)], c)
-    return a
-part('far_coast', far_coast(), period=12 * UNIT, weight=1.8); part('far_sea_1', far(43, 'farsea1', 'farsea2', 4), period=12 * UNIT, weight=2.); part('far_sea_2', far(47, 'farsea3', 'farsea4', 5), period=12 * UNIT, weight=1.6)
-
-# ---- an example room on the test map
 def P(n, x, y, **k): place(S, n, x, y, **k)
 def put_cow(x, y, s, tag, flip=False): u = s / UNIT; g = -1 if flip else 1; P('highland_tail', x - g * 88 * u, y - 122 * u, scale=s, parent=tag, flip=flip); P('highland_cow', x, y, scale=s, tag=tag, flip=flip); P('highland_head', x + g * 84 * u, y - 116 * u, scale=s, parent=tag, flip=flip)
 def put_sheep(x, y, s, tag, flip=False): u = s / UNIT; g = -1 if flip else 1; P('sheep', x, y, scale=s, tag=tag, flip=flip); P('sheep_head', x + g * 60 * u, y - 48 * u, scale=s, parent=tag, flip=flip)
 def put_guanaco(x, y, s, tag, flip=False): u = s / UNIT; g = -1 if flip else 1; P('guanaco_head', x + g * 54 * u, y - 168 * u, scale=s, parent=tag, flip=flip); P('guanaco', x, y, scale=s, tag=tag, flip=flip)
 def put_crab(x, y, s, tag): u = s / UNIT; [P('crab_claw', x + q * 30 * u, y - 24 * u, scale=s, parent=tag, flip=q < 0) for q in (-1, 1)]; P('crab', x, y, scale=s, tag=tag)
 def put_turtle(x, y, s, tag): u = s / UNIT; P('turtle_flipper', x + 20 * u, y + 6 * u, scale=s * .8, parent=tag); P('sea_turtle', x, y, scale=s, tag=tag); P('turtle_flipper', x + 26 * u, y + 8 * u, scale=s, parent=tag)
-P('far_coast', 0, 6.1, depth=.35, repeat=True); P('far_coast', 0, 10.6, depth=.35, repeat=True)
-for n, x, y, k in (('far_sea_2', 0, 1.0, .55), ('far_sea_2', 0, 7.7, .55), ('far_sea_1', 0, 7.9, .72)): P(n, x, y, depth=k, repeat=True)
 P('cottage', 6.55, 7.02, scale=.82); P('ship_lantern', 8.7, 4.0); P('copihue_vine', 7.8, 3.98); P('sea_stalactite_1', 11.4, 4.0); P('ship_lantern', 12.7, 3.98, scale=.9); put_cow(12.7, 7.0, .72, 'cow'); put_sheep(8.05, 7.0, .62, 'sheep', True); P('causeway_1', 13.95, 7.03, scale=.8); P('lemon_branch', 5.35, 4.98)
 P('moai', 15.75, 11.0, scale=.86); P('ship_lantern', 17.5, 6.98); P('fishing_net', 19.0, 6.98); P('ship_lantern', 20.9, 6.98, scale=.9); P('cat_mosaic', 18.5, 10.5, scale=.78); P('sea_column', 20.45, 11.0, scale=.95); P('sea_column_broken', 21.15, 11.0, scale=.9); P('amphora', 16.75, 11.0, scale=.8); P('kelp_2', 21.75, 11.03, scale=.9); P('kelp_1', 14.75, 11.03); P('coral_1', 19.95, 11.02, scale=.7); P('anemone', 17.3, 11.0, scale=.6); put_crab(19.4, 11.0, .6, 'crab'); P('jellyfish', 19.9, 8.4, scale=.6); P('fish_1', 16.9, 8.8, scale=.7); P('octopus', 14.0, 11.0, scale=.7)
 S = 'edge_of_the_sea_more'
