@@ -1,0 +1,219 @@
+import Foundation
+import GameCore
+
+extension Miner {
+    /// Replaces the mesh with the current pose, in the same tile coordinates as the game.
+    public func draw(into mesh: inout Mesh) {
+        mesh.clear()
+        drawSmear(&mesh)
+        if pickOut < 0.5 {
+            let onBack = lerp(Point(-52, -236), Point(-30, -270), pickOut * 2)
+            drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004)
+        }
+        drawHair(&mesh, 0..<MinerArt.locksBehind)
+        drawLantern(&mesh)
+        let gripping = joints.twoHanded >= 0.3 && pickOut >= 0.5
+        if !gripping { drawArm(&mesh, joints.farArm, sleeve: .coat2, skin: .skin2) }
+        drawBasket(&mesh)
+        drawLeg(&mesh, joints.farLeg, joints.farFoot, .trousers2, .boot2)
+        drawLeg(&mesh, joints.nearLeg, joints.nearFoot, .trousers, .boot)
+        drawCoat(&mesh)
+        drawFace(&mesh)
+        drawHair(&mesh, MinerArt.locksBehind..<MinerArt.locks.count)
+        drawCrown(&mesh)
+        drawRider(&mesh)
+        if gripping { drawArm(&mesh, joints.farArm, sleeve: .coat2, skin: .skin2) }
+        if pickOut >= 0.5 { drawPickaxe(&mesh, at: place(joints.nearArm.end), angle: joints.pickAngle) }
+        drawStamp(&mesh)
+        drawArm(&mesh, joints.nearArm, sleeve: .coat, skin: .skin)
+    }
+
+    private var side: Double { turn < 0 ? -1 : 1 }
+
+    /// Places something held, so that it keeps its size and swings round its grip as the miner turns.
+    private func held(_ p: Point, at grip: Point, angle: Double, scale: Double = 1) -> Point {
+        let q = turned(p, angle) * scale
+        return grip + Point(q.x * side * max(0.35, abs(sin(turn * .pi / 2))), q.y)
+    }
+
+    /// A cut of white paper behind the swinging pickaxe.
+    private func drawSmear(_ mesh: inout Mesh) {
+        guard smear.count > 4 else { return }
+        let line = smear.map(\.point)
+        let travelled = zip(line, line.dropFirst()).reduce(0) { $0 + length($1.1 - $1.0) }
+        let strength = clamp((travelled - 60) / 80)
+        guard strength > 0 else { return }
+        mesh.band(ribbon(line, width: { 36 * pow($0, 1.5) * (1 - pow($0, 9)) * strength }), .smear, line: 0)
+    }
+
+    private func drawPickaxe(_ mesh: inout Mesh, at grip: Point, angle: Double) {
+        func move(_ p: Point) -> Point { held(p, at: grip, angle: angle) }
+        mesh.fill(MinerArt.handle, .wood, line: 0.9, by: move)
+        mesh.fill(MinerArt.pickHead, .steel, by: move)
+        mesh.fill(MinerArt.pickCollar, .wood2, line: 0.7, by: move)
+    }
+
+    private func drawHair(_ mesh: inout Mesh, _ range: Range<Int>) {
+        // All the outlines come first, so the locks join into one head of hair with loose ends.
+        let lines = range.map { smooth(hair[$0].points) }
+        let edges = zip(range, lines).map { i, line in
+            ribbon(line, width: { MinerArt.locks[i].width * (0.62 + 0.5 * sin(.pi * pow($0, 0.8))) * (1 - $0 * $0 * $0) + 1.2 })
+        }
+        for edge in edges { mesh.stroke(edge, .key, 1.7, closed: true) }
+        for (i, (line, edge)) in zip(range, zip(lines, edges)) {
+            mesh.band(edge, .hair, line: 0)
+            let lock = MinerArt.locks[i]
+            for streak in lock.streaks {
+                let band = ribbon(
+                    line, from: streak.from, to: streak.to,
+                    width: { streak.width * pow(sin(.pi * ($0 * 0.94 + 0.04)), 0.7) },
+                    shift: { streak.shift * lock.width * side * (1 - $0 * 0.8) })
+                mesh.band(band, streak.ink, line: 0)
+            }
+        }
+    }
+
+    private func drawLantern(_ mesh: inout Mesh) {
+        let end = place(joints.stickEnd)
+        let handle = place(joints.stick - turned(Point(14, 0), joints.stickAngle))
+        mesh.band(ribbon([handle, end], width: { _ in 6 }), .wood, line: 0.8)
+        func move(_ p: Point) -> Point {
+            let q = turned((p + Point(0, 132)) * MinerArt.lanternScale, lantern.value)
+            return end + Point(q.x * (turn < 0 ? -1 : 1), q.y)
+        }
+        let lit = lampLit > 0.4
+        mesh.stroke([Point(0, -134), Point(0, -76)].map(move), .dark, 1)
+        mesh.fill(MinerArt.lanternPaper, lit ? .glowPaper : .paperOut, by: move)
+        if lit { mesh.fill(MinerArt.lanternCore, .glowCore, line: 0, by: move) }
+        for rib in MinerArt.lanternRibs { mesh.stroke(rib.map(move), .rib, 0.45) }
+        mesh.fill(MinerArt.lanternTop, .dark, line: 0, by: move)
+        mesh.fill(MinerArt.lanternFoot, .dark, line: 0, by: move)
+        let tassel = move(Point(0, 108)) + Point(-lantern.velocity * 0.8 * side, 0)
+        mesh.stroke([move(Point(0, 78)), tassel], .sash, 1.6)
+    }
+
+    private func drawBasket(_ mesh: inout Mesh) {
+        let bounce = Point(0, clamp(basket.value * 0.05, -6, 6))
+        func move(_ p: Point) -> Point { placeBody(p) + bounce }
+        for (spot, ore) in zip(MinerArt.load, load).reversed() where !carriesElara {
+            let ink: Ink = switch ore { case .copper: .copper; case .silver: .silver; case .amethyst: .amethyst; case .gold: .gold }
+            mesh.round([Point(-9, 3), Point(-6, -6), Point(2, -9), Point(9, -3), Point(6, 7), Point(-4, 8)].map { move(spot + $0) }, ink, line: 0.8)
+        }
+        mesh.fill(MinerArt.basket, .straw, by: move)
+        for line in MinerArt.weave { mesh.stroke(line.map(move), .key, 0.6) }
+    }
+
+    /// Elara looks out over the rim, in front of the hair so that she can be seen.
+    private func drawRider(_ mesh: inout Mesh) {
+        guard carriesElara else { return }
+        let seat = placeBody(Self.riderSeat) + Point(0, clamp(basket.value * 0.05, -6, 6))
+        rider.drawRiding(&mesh, at: seat, facing: side)
+    }
+
+    private func drawLeg(_ mesh: inout Mesh, _ leg: Joints.Limb, _ footAngle: Double, _ cloth: Ink, _ leather: Ink) {
+        let line = bend(leg.root, leg.middle, leg.end, fullness: 0.82, detail: 20).map { place($0) }
+        mesh.band(ribbon(line, width: { lerp(47, 29, ramp(-0.1, 0.55, $0)) - 4 * ramp(0.6, 1, $0) }), cloth)
+
+        let down = leg.end - leg.middle
+        let shin = atan2(down.y, down.x) - .pi / 2
+        let foot = clamp(footAngle, shin - 0.8, shin + 0.75)
+        func move(_ p: Point) -> Point {
+            let q = leg.end + turned(p, lerp(foot, shin, 1 - ramp(-20, 2, p.y)))
+            return place(q, about: leg.end.x, least: 0.6)
+        }
+        let top = lerp(leg.middle, leg.end, 0.42)
+        let shaft = ribbon((0...6).map { place(lerp(top, leg.end, Double($0) / 6)) }, width: { lerp(33, 27, $0) })
+        // Both outlines, then both fills, so that the boot is one piece.
+        mesh.stroke(shaft, .key, 1.8, closed: true)
+        mesh.stroke(MinerArt.foot.points.map(move), .key, 1.8, closed: true)
+        mesh.band(shaft, leather, line: 0)
+        mesh.fill(MinerArt.foot, leather, line: 0, by: move)
+        mesh.stroke([shaft[1], shaft[shaft.count - 2]], .key, 0.7)
+        mesh.stroke(MinerArt.soleLine.map(move), .key, 0.6)
+    }
+
+    private func drawArm(_ mesh: inout Mesh, _ arm: Joints.Limb, sleeve: Ink, skin: Ink) {
+        let line = bend(arm.root, arm.middle, arm.end, fullness: 0.8).map { place($0) }
+        mesh.band(ribbon(Array(line[6...]), width: { lerp(17, 12, $0) }), skin, line: 0.9)
+        mesh.round(ellipse(line[line.count - 1], 9, 8.5), skin, line: 0.9)
+        let cloth = Array(line[..<12])
+        mesh.band(ribbon(cloth, width: { lerp(25, 34, $0) * (0.5 + 0.5 * clamp($0 / 0.16).squareRoot()) }), sleeve)
+        mesh.band(ribbon(Array(cloth.suffix(3)), width: { _ in 34 }), .trim, line: 0.7)
+    }
+
+    private func drawCoat(_ mesh: inout Mesh) {
+        mesh.fill(MinerArt.neckSkin, .skin2, line: 0, by: placeBody)
+        for line in MinerArt.neckLines { mesh.stroke(line.map(placeBody), .key, 0.8) }
+        mesh.fill(MinerArt.coat, .coat, by: placeBody)
+        mesh.fill(MinerArt.hem, .trim, line: 0.7, by: placeBody)
+        mesh.fill(MinerArt.collar, .trim, line: 0.8, by: placeBody)
+        mesh.fill(MinerArt.coatEdge, .trim, line: 0.6, by: placeBody)
+        mesh.stroke(MinerArt.strap.map(placeBody), .wood, 2.6)
+        for (end, width) in zip(sashEnds, [12.0, 10]) {
+            mesh.band(ribbon(smooth(end.points), width: { width * lerp(0.7, 1, $0) }), .sash, line: 0.8)
+        }
+        mesh.fill(MinerArt.sash, .sash, by: placeBody)
+    }
+
+    private enum Eyes { case open(Double), shut, happy }
+    private var eyes: Eyes {
+        switch act?.kind {
+        case .hurt: return .shut
+        case .wake where act!.time < 1: return .shut
+        case .cheer, .showStamp, .kneel, .hug: return .happy
+        default: break
+        }
+        guard blinkIn < 0 else { return .open(1) }
+        let open = abs(1 + blinkIn / 0.07)
+        return open > 0.25 ? .open(open) : .shut
+    }
+
+    private func drawFace(_ mesh: inout Mesh) {
+        mesh.fill(MinerArt.face, .skin, by: placeHead)
+        mesh.round(MinerArt.blush.map(placeFace), .blush, line: 0)
+        switch eyes {
+        case .shut: mesh.stroke(MinerArt.shut.map(placeFace), .key, 1.4)
+        case .happy: mesh.stroke(MinerArt.happy.map(placeFace), .key, 1.4)
+        case .open(let open):
+            let s = MinerArt.headScale
+            func eye(_ x: Double, _ y: Double, _ rx: Double, _ ry: Double) -> [Point] {
+                ellipse(Point(x, y), rx, ry, detail: 14).map { placeFace(MinerArt.eye + Point($0.x, $0.y * open) * s) }
+            }
+            mesh.round(eye(-1, 0, 12, 8), .white, line: 0)
+            mesh.round(eye(2, 0, 6.6, 7.6), .hair, line: 0)
+            mesh.round(eye(4.4, -3, 2.2, 2.6), .white, line: 0)
+            mesh.stroke(MinerArt.lid.map { placeFace(Point($0.x, MinerArt.eye.y + ($0.y - MinerArt.eye.y) * open)) }, .key, 1.3)
+        }
+        mesh.stroke(MinerArt.brow.map { placeFace($0 + Point(0, 3 * weights.dig)) }, .key, 0.8)
+
+        let gasps = act?.kind == .hurt || weights.wall > 0.5 || weights.steam > 0.5 || act?.kind == .cheer
+        if gasps {
+            mesh.fill(MinerArt.open, .lip, line: 0, by: placeFace)
+        } else {
+            let firm = weights.dig > 0.5 || act?.kind == .wake || lampLit < 0.5
+            mesh.stroke((firm ? MinerArt.firm : MinerArt.smile).map(placeFace), .lip, 1.3)
+        }
+    }
+
+    private func drawCrown(_ mesh: inout Mesh) {
+        for (end, width) in zip(bandEnds, [8.0, 7]) {
+            mesh.band(ribbon(smooth(end.points), width: { width * lerp(0.5, 1, $0) }), .sash, line: 0.8)
+        }
+        mesh.fill(MinerArt.cap, .hair, line: 0, by: placeHead)
+        for streak in MinerArt.crownStreaks { mesh.band(streak.edges.map(placeHead), streak.ink, line: 0) }
+        mesh.stroke(MinerArt.capLine.map(placeHead), .key, 1)
+        mesh.stroke(MinerArt.parting.map(placeHead), .key, 0.6)
+        mesh.band(MinerArt.headbandEdges.map(placeHead), .sash, line: 0.7)
+    }
+
+    /// The travel stamp just found, held up for a look.
+    private func drawStamp(_ mesh: inout Mesh) {
+        guard let act, act.kind == .showStamp, pickOut < 0.5 else { return }
+        let size = ramp(0.1, 0.25, act.time) * (1 - ramp(1.25, 1.45, act.time))
+        guard size > 0.02 else { return }
+        let grip = place(joints.nearArm.end)
+        func card(_ x: Double, _ y: Double) -> Point { grip + turned(Point(x, y) * size, -0.12 + 0.06 * sin(act.time * 7)) }
+        mesh.round([card(-19, -48), card(19, -48), card(19, 2), card(-19, 2)], .white)
+        mesh.round(ellipse(Point(0, -25), 11, 11, detail: 14).map { card($0.x, $0.y) }, .sash, line: 0.6)
+    }
+}
