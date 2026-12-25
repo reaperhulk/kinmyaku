@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+import ambience
 import effects
 import music
 from synth import SR
@@ -25,8 +26,8 @@ HERE = Path(__file__).resolve().parent.parent
 OUT = HERE / "out"
 # Loops carry a second of themselves on each side, so AAC padding never lands inside the loop.
 MARGIN = SR
-MUSIC_LUFS = {"music_village": -20.0, "music_layer1_cedar_roots": -20.0,
-              "music_layer2_fire_and_ice": -20.0, "music_layer3_rose_city": -20.0}
+# Every loop of one kind is equally loud. The ambient loops sit well under the music.
+LUFS = {**dict.fromkeys(music.THEMES, -20.0), **dict.fromkeys(ambience.PLACES, -32.0)}
 
 
 def write_wav(path, x, loop=None):
@@ -59,17 +60,17 @@ def loudness(path):
 
 
 def build(name):
-    is_music = name in music.THEMES
-    x = music.render(name) if is_music else effects.render(name)
-    looped = is_music or effects.EFFECTS[name][2]
+    is_music, is_ambience = name in music.THEMES, name in ambience.PLACES
+    x = (music if is_music else ambience if is_ambience else effects).render(name)
+    looped = is_music or is_ambience or effects.EFFECTS[name][2]
     frames, loop = x.shape[1], None
     if looped:
         x = np.concatenate([x[:, -MARGIN:], x, x[:, :MARGIN]], 1)
         loop = [MARGIN, MARGIN + frames]
     wav, aac = OUT / "wav" / f"{name}.wav", OUT / "aac" / f"{name}.m4a"
-    if is_music:
+    if name in LUFS:
         write_wav(wav, x * 0.5 / np.abs(x).max())
-        x = x * 0.5 / np.abs(x).max() * 10 ** ((MUSIC_LUFS[name] - loudness(wav)[0]) / 20)
+        x = x * 0.5 / np.abs(x).max() * 10 ** ((LUFS[name] - loudness(wav)[0]) / 20)
     write_wav(wav, x, loop)
     rate = "192k" if is_music else "160k" if len(x) == 2 else "96k"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-map_metadata", "-1", "-c:a", "aac",
@@ -82,7 +83,7 @@ def build(name):
 def main(names):
     for kind in ("wav", "aac"):
         (OUT / kind).mkdir(parents=True, exist_ok=True)
-    every = list(music.THEMES) + list(effects.EFFECTS)
+    every = list(music.THEMES) + list(ambience.PLACES) + list(effects.EFFECTS)
     listing = OUT / "sounds.json"
     known = {e["name"]: e for e in json.loads(listing.read_text())} if listing.exists() else {}
     with ProcessPoolExecutor(os.cpu_count()) as pool:

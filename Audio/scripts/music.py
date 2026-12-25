@@ -1,8 +1,9 @@
-"""The village theme and the three layer loops.
+"""The village theme and the five layer loops.
 
-All four share one tempo, one length and one chord plan, so any of them can play at the same time.
+All six share one tempo, one length and one chord plan, so any of them can play at the same time.
 The village uses the miyako-bushi scale on D (D Eb G A Bb, with C in passing). Those notes are also
-in the D Hijaz scale of the Rose City loop, which is why the two can overlap without clashing.
+in the D Hijaz scale of the Rose City loop, which is why the two can overlap without clashing. The two deepest layers use G minor, which holds
+the same notes and adds F.
 """
 import numpy as np
 
@@ -193,11 +194,120 @@ def rose_city():
     return p, s.room("hall", 3.6, 3400, 0.04)
 
 
+VALIHA = [
+    (32, 74, .8), (32.67, 79, .7), (33.33, 77, .6), (34, 74, .75), (35, 70, .55), (35.67, 72, .55), (36, 74, .7), (37.33, 70, .55), (38, 67, .65),
+    (40, 75, .8), (40.67, 79, .7), (41.33, 77, .6), (42, 75, .75), (43, 70, .55), (43.67, 72, .55), (44, 75, .7), (45.33, 74, .55), (46, 70, .65),
+    (48, 74, .8), (48.67, 77, .65), (49.33, 79, .7), (50, 82, .85), (51, 79, .6), (51.67, 77, .55), (52, 74, .7), (53.33, 72, .55), (54, 70, .65),
+    (56, 69, .75), (56.67, 74, .7), (57.33, 72, .55), (58, 69, .7), (59, 67, .5), (59.67, 69, .55), (60, 74, .7), (62, 69, .5),
+    (96, 75, .7), (97.33, 72, .55), (98, 67, .65), (100, 72, .55), (100.67, 74, .55), (101.33, 75, .6), (102, 79, .7),
+    (104, 79, .7), (105.33, 75, .55), (106, 70, .65), (108, 72, .5), (108.67, 70, .5), (109.33, 67, .5), (110, 70, .6),
+    (112, 74, .65), (113.33, 69, .5), (114, 72, .55), (116, 69, .5), (118, 67, .4), (120, 69, .5), (122, 62, .45),
+]
+# Two voices a third or a fourth apart, moving together.
+SINGING = [
+    (64, 3, 63, 67), (67, 1, 62, 65), (68, 2.8, 58, 63), (72, 3, 62, 65), (75, 1, 63, 67), (76, 2.8, 62, 65),
+    (80, 3, 63, 67), (83, 1, 62, 65), (84, 2.8, 60, 63), (88, 3, 58, 62), (91, 1, 57, 60), (92, 3.4, 55, 58),
+]
+
+
+def red_earth():
+    """Layer 4: thumb pianos in threes against twos, bamboo zither, clay pots, a breathing drone and singing."""
+    p = Part("red earth")
+    p.pads(0.030, send=0.4, notes=slice(1, 3), rolloff=1.8)
+    third = 1 / 3
+    for i, (root, chord) in enumerate(CHORDS):
+        at = i * 8
+        full, middle = 8 <= i < 12, 3 <= i < 13
+        p.at(at - 0.3, s.drone(root, held(8) + 1.2, i, SR / BEAT / 2), 0.07, 0, 0.2, loose=0)
+        # The left thumb keeps the beat and the right thumb plays three notes to every two of them.
+        low = [root + 12, chord[1], chord[2], chord[1], root + 12, chord[2], chord[1], chord[2]]
+        for k, note in enumerate(low):
+            if middle or k % 2 == 0:
+                p.at(at + k, s.kalimba(note, 0.62 if k % 4 == 0 else 0.48, seed="left"), 0.27, -0.35, 0.25)
+        high = [chord[3], chord[2], chord[3], chord[1], chord[2], chord[3] - 12 if i % 2 else chord[2]]
+        for k in range(12):
+            if middle or k % 3 != 1:
+                p.at(at + k * 2 * third, s.kalimba(high[k % 6] + 12, 0.55 - 0.12 * (k % 3 > 0), seed="right"), 0.17, 0.35, 0.35)
+        if full:  # a second player falls into the gaps
+            for k in range(8):
+                p.at(at + k + third, s.kalimba(high[(k * 2 + 1) % 6] + 12, 0.34, seed="third"), 0.13, 0.65, 0.4)
+        for beat, vel, f in [(0, 0.8, 92), (1.67, 0.4, 128), (4, 0.65, 92), (6.67, 0.45, 128)] + (
+                [(2.67, 0.35, 128), (3, 0.5, 104), (5.33, 0.35, 128), (7.33, 0.45, 104)] if middle else []):
+            p.at(at + beat, s.pot(vel, f), 0.36, 0.12, 0.2)
+        if middle:
+            for k in range(24):
+                p.at(at + k * third, s.shaker([0.5, 0.2, 0.32][k % 3], k % 5), 0.16, -0.6, 0.2)
+    for beat, note, vel in VALIHA:
+        p.at(beat, s.valiha(note, vel=vel), 0.52, 0.18, 0.32)
+    for beat, beats, *notes in SINGING:
+        for k, note in enumerate(notes):
+            p.at(beat, s.choir(note, held(beats) + 0.7, seed=k), 0.16, send=0.5, loose=0.02)
+    for i in range(8, 12):  # the zither answers each line of the singing
+        chord = CHORDS[i][1]
+        for k, note in enumerate([chord[2], chord[3], chord[1] + 12, chord[3], chord[2]]):
+            p.at(i * 8 + 6 + k * third, s.valiha(note + 12 if note < 60 else note, vel=0.62 - 0.05 * k), 0.44, 0.18, 0.35)
+    return p, s.room("red cave", 2.4, 3000, 0.02)
+
+
+WHISTLE = [
+    (0, 2.9, 67), (3, .9, 70), (4, 2.6, 74), (6.67, .6, 72), (7.33, .6, 70), (8, 2.9, 70), (11, .9, 67), (12, 3.6, 63),
+    (16, 1.9, 67), (18, .9, 72), (19, .9, 74), (20, 2.6, 75), (22.67, .6, 74), (23.33, .6, 72), (24, 2.9, 74), (27, .9, 72), (28, 3.6, 69),
+    (64, 1.9, 79), (66, .9, 77), (67, .9, 75), (68, 2.6, 75), (70.67, .6, 77), (71.33, .6, 79), (72, 2.9, 82), (75, .9, 79), (76, 3.5, 77),
+    (80, 1.9, 79), (82, .9, 77), (83, .9, 75), (84, 2.6, 72), (86.67, .6, 74), (87.33, .6, 75), (88, 2.9, 74), (91, .9, 72), (92, 3.8, 70),
+]
+MANDOLIN = [
+    (32, 3, 82), (35, 1, 81), (36, 3.4, 79), (40, 3, 79), (43, 1, 77), (44, 3.4, 75),
+    (48, 3, 77), (51, 1, 79), (52, 3.4, 74), (56, 3, 74), (59, 1, 72), (60, 3.2, 69),
+]
+FIDDLE = [
+    (38, 1.9, 62), (46, 1.9, 58), (54, 1.9, 65), (62, 1.9, 62),
+    (64, 3.9, 70), (68, 3.9, 67), (72, 3.9, 74), (76, 3.9, 70), (80, 3.9, 72), (84, 3.9, 67), (88, 3.9, 70), (92, 3.9, 62),
+    (96, 3.9, 63), (100, 3.9, 67), (104, 3.9, 70), (108, 3.9, 67), (112, 3.9, 69), (116, 3.9, 66), (120, 6.5, 62),
+]
+
+
+def edge_of_the_sea():
+    """Layer 5: a slow air for harp and low whistle, with mandolin, fiddle, a skin drum and knocked stones."""
+    p = Part("sea")
+    p.pads(0.036, send=0.6, notes=slice(0, 3), rolloff=2.0, attack=3.0, release=3.2)
+    third = 1 / 3
+    for i, (root, chord) in enumerate(CHORDS):
+        at, middle = i * 8, 4 <= i < 12
+        bass = root if root > 40 else root + 12
+        for half in (0, 4):
+            p.at(at + half, s.harp(bass, 6, 0.7 - half / 25, "bass"), 0.34, -0.1, 0.25)
+        # The harp rolls like a swell, up and back, twice in each chord.
+        roll = [bass + 12, chord[1], chord[2], chord[3], chord[1] + 12, chord[3], chord[2], chord[3], chord[2], chord[1], chord[2], chord[1]]
+        for k, note in enumerate(roll + roll):
+            if k and (middle or k % 12 not in (1, 5, 8, 10)):
+                p.at(at + k * third, s.harp(note, 4, 0.36 + 0.16 * np.sin(np.pi * (k % 12) / 11)), 0.25, -0.45 + 0.05 * (k % 12), 0.4)
+        p.at(at, s.drum(56, 0.55, 1.8, 0.08, 0.2, 1.3, seed="skin"), 0.30, 0, 0.4)
+        if middle:
+            for beat, vel in [(0, .6), (.67, .28), (1, .42), (1.67, .28), (2, .5), (2.67, .28), (3, .42), (3.33, .22), (3.67, .3)]:
+                for half in (0, 4):
+                    p.at(at + half + beat, s.drum(88, vel, 0.8, 0.35, 0.18, 0.5, seed="tipper"), 0.60, 0.2, 0.25)
+        if 8 <= i < 12:
+            for beat in (1.67, 3, 5.67, 7, 7.33):
+                stone = s.modal([1, 1.71, 2.6], [1, 0.5, 0.25], [0.09, 0.06, 0.04], 1250 if beat % 1 else 1020, 0.2)
+                p.at(at + beat, s.fade(stone, 0.0008, 0.05), 0.10, -0.6, 0.6)
+    for beat, beats, note in WHISTLE:
+        x = s.flute(note, held(beats), breath=0.20, scoop=-45, vibrato=14, flick=200 if beats > 0.8 else 0)
+        p.at(beat, x, 0.085, 0.15, 0.6)
+    for beat, beats, note in MANDOLIN:
+        p.at(beat, s.mandolin(note, held(beats)), 0.75, 0.42, 0.4)
+        p.at(beat, s.mandolin(min((n for n in CHORDS[int(beat) // 8][1] if n < note - 2), key=lambda n: note - n), held(beats), 0.6), 0.52, 0.55, 0.4)
+    for beat, beats, note in FIDDLE:
+        p.at(beat, s.bowed(note, held(beats) + 0.3), 0.055, -0.3, 0.5)
+    return p, s.room("sea cave", 4.2, 4000, 0.035)
+
+
 THEMES = {
     "music_village": village,
     "music_layer1_cedar_roots": cedar_roots,
     "music_layer2_fire_and_ice": fire_and_ice,
     "music_layer3_rose_city": rose_city,
+    "music_layer4_red_earth": red_earth,
+    "music_layer5_edge_of_the_sea": edge_of_the_sea,
 }
 
 
