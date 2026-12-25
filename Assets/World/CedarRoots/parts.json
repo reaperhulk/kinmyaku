@@ -1591,20 +1591,21 @@
    },
    "size": [
     0.8571,
-    2.3929
+    4.3869
    ],
    "pivot": [
     0.5013,
-    0.0903
+    0.0493
    ],
    "motion": [
     {
      "type": "flow",
      "bands": 7,
      "speed": 0,
-     "wobble": 0.55,
-     "waves": 1.6,
-     "run": 0.8
+     "wobble": 0.45,
+     "waves": 2.4,
+     "run": 1.1,
+     "rough": 0.4
     }
    ],
    "gust": false

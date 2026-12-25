@@ -19,7 +19,7 @@ class Stage:
     def art(self, n):
         if n not in self.img:
             p = self.parts[n]; r = lambda q: cv2.imread(f"{self.dir}/{q}", cv2.IMREAD_UNCHANGED); c = r(p['files']['fill']).astype(f)[..., [2, 1, 0, 3]] / 255; k = r(p['files']['line']).astype(f)[..., None] / 255 * .95; g = r(p['files']['glow']).astype(f)[..., None] / 255 if 'glow' in p['files'] else c[..., 3:] * 0
-            m = np.zeros_like(c); m[1:, 2:] = c[:-1, :-2]; m[1:, :2] = c[:-1, -2:] if p.get('repeats') else 0; c = m; a = c[..., 3:]; o = c[..., :3] * a; ink = hexc('14284a'); o = o * (1 - k) + ink * k; a = a + k * (1 - a); o = np.dstack([o, a, g]); self.img[n] = np.hstack([o, o[:, :1]]) if p.get('repeats') else o, (r(p['files']['flow'])[..., ::-1].astype(f) / 65535 if 'flow' in p['files'] else None)
+            m = np.zeros_like(c); m[1:, 2:] = c[:-1, :-2]; m[1:, :2] = c[:-1, -2:] if p.get('repeats') else 0; c = m; a = c[..., 3:]; o = c[..., :3] * a; ink = hexc('14284a'); o = o * (1 - k) + ink * k; a = a + k * (1 - a); o = np.dstack([o, a, g] + ([k] if 'flow' in p['files'] else [])); self.img[n] = np.hstack([o, o[:, :1]]) if p.get('repeats') else o, (r(p['files']['flow'])[..., ::-1].astype(f) / 65535 if 'flow' in p['files'] else None)
         return self.img[n]
     def inverse(self, q, x, y, t):
         """World point back to the part's own space (tiles from its pivot, before mirroring)."""
@@ -59,14 +59,14 @@ class Stage:
             y, x = np.mgrid[Y0:Y1, X0:X1].astype(f); u, v = self.inverse(q, (x + .5) / self.ppt + dx, (y + .5) / self.ppt + y0, t); mx = u * 168 + p['pivot'][0] * W - .5; my = v * 168 + p['pivot'][1] * H - .5
             if q.get('repeat'): mx = np.mod(mx, W - 1)
             mx, my = mx.astype(f), my.astype(f); B = cv2.remap(A, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); a = B[..., 3:4]; o = B[..., :3]
-            if fl is not None: F = cv2.remap(fl, mx, my, cv2.INTER_LINEAR); o = self.water(F[..., 0], F[..., 1], next(m for m in p['motion'] if m['type'] == 'flow'), t)[..., :] * a
+            if fl is not None: F = cv2.remap(fl, mx, my, cv2.INTER_LINEAR); o = self.water(F[..., 0], F[..., 1], next(m for m in p['motion'] if m['type'] == 'flow'), t) * a; o = o * (1 - B[..., 5:6]) + hexc('14284a') * B[..., 5:6]
             if tint is not None and q['depth'] >= 1: g = np.minimum(B[..., 4:5], a); o = o * tint[Y0:Y1, X0:X1] * (1 - g) + o * g
             im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - a) + o
         return im
     def water(self, s, u, m, t):
         """Bands that climb the wave: across it by s, narrowing toward the tip as u nears 1."""
-        q = s * m['bands'] - t * m['speed'] + m.get('wobble', .22) * np.sin(TAU * (u * m.get('waves', 1.3) - t * m.get('run', .09))); i = np.floor(q); g = q - i; w = .74 + .16 * np.sin(i * 2.3 + TAU * (u * .8 - t * .06)); e = np.minimum(np.abs(g - w), np.minimum(g, 1 - g)); dq = np.maximum(np.hypot(cv2.Sobel(q, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(q, cv2.CV_32F, 0, 1, ksize=3) / 8), 1e-4)
-        c = np.where((np.mod(i, 3) == 1)[..., None], hexc('93b0b0'), hexc('44708f')); a = np.clip((w - g) / dq + .5, 0, 1)[..., None]; a = a * ((s > .045) & (s < .955))[..., None]; c = c * a + hexc('1d3f68') * (1 - a); k = np.clip(1.1 - e / dq, 0, 1)[..., None] * ((s > .03) & (s < .965))[..., None] * (1 - smooth(u, .86, .97))[..., None] * .95; return c * (1 - k) + hexc('14284a') * k
+        q = s * m['bands'] - t * m['speed'] + m.get('wobble', .22) * np.sin(TAU * (u * m.get('waves', 1.3) - t * m.get('run', .09))) + m.get('rough', 0) * np.sin(TAU * (u * m.get('waves', 1.3) * 2.6 + s * 1.7 - t * m.get('run', .09) * 1.6)); i = np.floor(q); g = q - i; w = .74 + .16 * np.sin(i * 2.3 + TAU * (u * .8 - t * .06)); e = np.minimum(np.abs(g - w), np.minimum(g, 1 - g)); dq = np.maximum(np.hypot(cv2.Sobel(q, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(q, cv2.CV_32F, 0, 1, ksize=3) / 8), 1e-4)
+        K = [hexc(h) for h in m.get('colors', ['1d3f68', '44708f', '93b0b0'])]; c = np.where((np.mod(i, 3) == 1)[..., None], K[2], K[1]); a = np.clip((w - g) / dq + .5, 0, 1)[..., None]; a = a * ((s > .045) & (s < .955))[..., None]; c = c * a + K[0] * (1 - a); k = np.clip(1.1 - e / dq, 0, 1)[..., None] * ((s > .03) & (s < .965))[..., None] * (1 - smooth(u, .86, .97))[..., None] * .95; return c * (1 - k) + hexc('14284a') * k
 
 def sky(w, h, y0, ppt=168):
     from scipy.ndimage import gaussian_filter as G

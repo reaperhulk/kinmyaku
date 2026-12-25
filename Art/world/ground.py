@@ -112,6 +112,58 @@ def tombwall():
     s = y > 170; h = (H - 170) / 3; r = np.floor((y - 170) / h); jx = (xx + (r % 2) * T) % (T * 2); jy = (y - 170) % h; jd = np.minimum(np.minimum(jx, T * 2 - jx), np.minimum(jy, h - jy)) + 2 * worn; line = np.where(s, near(jd, 1.5) * .8, line); low |= s & (((jx < 10) & (jx > 3)) | ((jy < 10) & (jy > 3))); keep = worn < 1.15; return out3(line * (.35 + .65 * keep), low & keep, y < 0, aa(sec & keep & (worn < .95)))
 def rosewall(): return wall(760, 20, .55)
 
+
+# ---- layer 4: Red Earth
+def redearth():
+    """Dry red earth: cracked plates near level, with pale nodules in the second ink."""
+    d1, d2, i, dx, dy = cells(810, T * .74, .62, 1.5, 12); e = (d2 - d1) / 1.5; b, _, j, bx, by = cells(811, T * .34); r = rnd(812, j); R = T * (.03 + .05 * r) * (r > .74) * (e > 12); u = np.abs(dy + 5 * noise(813, 20, 2, .6))
+    return out3(np.maximum.reduce([near(e, .9 + 2.4 * swell), near(np.abs(b - R), 1.3) * (R > 0), near(np.abs(u - T * .10), 1.2) * (e > 9) * (noise(814, 26, 2.4, .5) > .35) * .8]), (dy > T * .09 + 4 * noise(815, 10)) & (b > R), (dy < -T * .10) & (e > 5) & (e < 15), aa(b < R))
+def opal():
+    """Opal in ironstone: clouded patches that hold bands of colour. The second ink shifts as the lamp moves."""
+    d1, d2, i, dx, dy = cells(820, T * .84, 1, 1.2, 12); e = (d2 - d1) / 1.5; r = rnd(821, i); g = r > .42; q = (dx * np.cos(6 * r) + dy * np.sin(6 * r)) / 13 + .5 * noise(822, 24); v = q % 1; w = near(4 - e, 0)
+    return out3(np.maximum.reduce([near(e, 1. + 2.2 * swell), near(np.abs(e - 9), 1.4) * g, near(np.minimum(v, 1 - v) * 13, 1.1) * g * (e > 10) * .75, near(np.abs(q * 1.4 - np.round(q * 1.4)) * 9, 1.2) * ~g * (dy > T * .08) * (e > 6) * .8]), ((v < .4) & g & (e > 9)) | (~g & (dy > T * .08)), (v > .78) & g & (e > 9), aa(g & (e > 9)))
+def fossil():
+    """Fossil bed: pale layered silt with ammonites, fern leaves and small bones pressed into it."""
+    v, row = bands(830, .24, 12); h = N / 12; gap = noise(831, T * .5, 2.6, .4); line = near(np.minimum(v, 1 - v) * h, 2.4 * smooth(gap, -.7, 1)) * (gap > -.8); low = (v < .20) & (gap > -.3); sec = np.zeros((P, P), f); r = np.random.default_rng(832); spots = [(r.random() * .9 * T + (k % 3) * 2 * T, r.random() * .9 * T + (k // 3) * 2 * T, r.uniform(0, 6.28), k % 3) for k in range(9)]
+    for sx, sy, a, kind in spots:
+        x = (xx - sx + N / 2) % N - N / 2; y = (yy - sy + N / 2) % N - N / 2; x, y = x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a); d = np.hypot(x, y); t = np.arctan2(y, x)
+        if kind == 0: R = 42; ins = d < R * (1 + .06 * np.cos(t)); s = (np.log(np.maximum(d, 2) / R) / .52 + t / TAU) % 1; k = np.maximum(near(np.minimum(s, 1 - s) * d * .52, 1.6) * (d > 5), near(np.abs((t * 16 / TAU) % 1 - .5) * d * TAU / 16, 1.1) * (s > .35) * (d > 13)) * ins; k = np.maximum(k, near(np.abs(d - R * (1 + .06 * np.cos(t))), 1.8)); lo = (x + y > 14) & (s > .5)
+        elif kind == 1: L = 62; u = np.clip(x / L, -1, 1); wd = 23 * np.sqrt(np.maximum(1 - u ** 2, 0)) * (.75 - .25 * u); z = (x + np.abs(y) * .9) / 12; ins = (np.abs(y) < wd * (.72 + .28 * np.abs((z % 1) - .5) * 2)) & (np.abs(x) < L); k = np.maximum(near(np.abs(y), 1.3) * (np.abs(x) < L + 10), near(np.minimum(z % 1, 1 - z % 1) * 9, 1.2) * ins); lo = y > 2
+        else: L = 40; e = np.minimum(np.hypot(np.abs(x) - L, y - 7), np.hypot(np.abs(x) - L, y + 7)) - 9; e = np.minimum(e, np.maximum(np.abs(y) - 6, np.abs(x) - L)); ins = e < 0; k = near(np.abs(e), 1.5); lo = y > 2
+        near_it = ins | (k > 0); line = np.where(near_it, 0, line) + k * near_it; low = np.where(ins, lo, low); sec = np.maximum(sec, aa(ins))
+    return out3(line, low, (v > .84) & (gap > .4) & (sec < .1), sec)
+def baobab():
+    """Inside a baobab root: thick upright fibres that swell round knots."""
+    c = 13; k1, _, i, dx, dy = cells(840, T * 2.1); push = np.exp(-(k1 / (T * .42)) ** 2) * np.sign(dx) * T * .20; g = (xx - push + T * .16 * np.sin(TAU * yy / N) + T * .15 * fbm(841, T * .7, .8, 2.4)) * c / N; v = g % 1; gap = noise(842, T * .4, .4, 2.6); h = N / c; r = rnd(843, i); R = T * .15 * (.6 + .6 * r); ring = near(np.abs((k1 % 9) - 4.5), 1.2) * (k1 < R); q = (yy + .5 * v * h) / 15
+    return out3(np.maximum.reduce([near(np.minimum(v, 1 - v) * h, 3.0 * smooth(gap, -1, .9) + .5) * (k1 > R), ring, near(np.abs(k1 - R), 2.2), near(np.abs(q - np.round(q)) * 15, 1.2) * (v > .55) * (v < .9) * (noise(844, 18) > .65) * (k1 > R + 6) * .8]), ((v < .30) & (k1 > R)) | (k1 < R * .5), (v > .74) & (gap > .2) & (k1 > R), aa(k1 < R))
+def redwall(): return wall(850, 15, .42)
+def rootwall():
+    c = 9; g = (xx + T * .34 * np.sin(TAU * yy / N) + T * .25 * fbm(860, T, .8, 2.2)) * c / N; v = g % 1; gap = noise(861, T * .5, .4, 2.6); h = N / c
+    return out3(near(np.minimum(v, 1 - v) * h, 2.6 * smooth(gap, -.2, 1.1)) * (gap > -.2) * .8, (v < .26) & (gap > -.1), v < 0)
+
+# ---- layer 5: Edge of the Sea
+def causeway():
+    """Six-sided basalt seen from above, as at the Giant's Causeway, with pools standing in the hollows."""
+    s = T * .335; R = np.sqrt(3) * s; ny, nx = 12, 14; hx, hy = N / nx, N / ny; p = np.array([((i + .5 * (j % 2)) * hx, j * hy) for j in range(ny) for i in range(nx)]) + np.random.default_rng(910).uniform(-4, 4, (nx * ny, 2)); d1, d2, i, dx, dy = cells(910, 0, 1, 1, 2, p % N); e = (d2 - d1) / 1.6; r = rnd(911, i); pool = r > .80; w = np.abs(((dy + 5 * np.sin(dx / 9)) / 10) % 1 - .5) * 10
+    return out3(np.maximum.reduce([near(e, 1.2 + 1.8 * swell), near(np.abs(e - 6.5), 1.2) * (r > .25), near(w, 1.2) * pool * (e > 10) * .7, near(np.abs((dx + dy) / 9 - np.round((dx + dy) / 9)) * 9, 1.1) * (r < .22) * (dx + dy > 6) * (e > 9) * .7]), ((dx + dy > 9) & (e > 6) & (r < .5)) | ((e < 6.5) & (dx + dy > 0)), (e < 6.5) & (dx + dy < -8), aa(pool & (e > 6.5)))
+def limestone():
+    """Wet limestone: rounded blocks with solution hollows and thin runs of water."""
+    d1, d2, i, dx, dy = cells(920, T * 1.05, .85, 1.25, 18); e = (d2 - d1) / 1.5; b, _, j, bx, by = cells(921, T * .30, 1, 1.5); r = rnd(922, j); R = T * (.03 + .06 * r) * (r > .62) * (e > 14); run = np.abs(xx + 6 * noise(923, 40, .8, 3) - (np.round(xx / (T * .75)) * T * .75)); on = noise(924, T * .5, .6, 2.6) > .55
+    return out3(np.maximum.reduce([near(e, 1.1 + 2.6 * swell), near(np.abs(b - R), 1.4) * (R > 0), near(np.abs(run - 3.2), 1.0) * on * (e > 4) * .8]), ((dy > T * .20 + 6 * noise(925, 14)) & (e > 3)) | ((b < R) & (by < R * .2)), ((dy < -T * .22) & (e > 4) & (e < 18)), aa((run < 3.2) & on & (e > 3)))
+def mossbank():
+    """Deep moss in soft cushions with sprigs; stone shows between."""
+    d1, d2, i, dx, dy = cells(930, T * .46, 1, 1.25, 6); e = (d2 - d1) / 1.5; r = rnd(931, i); stone_ = r > .86; q = np.abs(((np.arctan2(dy + T * .1, dx) / TAU * 16) % 1) - .5); lobe = 5 * np.abs(np.sin(np.arctan2(dy, dx) * 5)); b, _, j, bx, by = cells(932, T * .13); rr = rnd(933, j); sprig = near(np.abs(bx + by * .3), 1.1) * (np.abs(by) < 8) * (rr > .45)
+    return out3(np.maximum.reduce([near(np.abs(e - lobe * ~stone_), 1.7) * (e < 9), sprig * (e > 7) * ~stone_ * .85, near(e, 1.6) * stone_]), (dx + dy > T * .10) & (e > 2), (dx + dy < -T * .12) & (e > 5), aa(stone_))
+def mosaic():
+    """A Roman sea floor: small square stones laid in waves, with a dolphin-blue swell in the second ink."""
+    q = 48; s = N / q; y = yy + T * .20 * np.sin(TAU * xx / N * 2) + T * .07 * np.sin(TAU * xx / N * 5 + 1); cy = np.floor(y / s); fx = (xx + (cy % 2) * s * .5) / s; cx = np.floor(fx); u = np.minimum(fx % 1, 1 - fx % 1) * s; v = np.minimum((y / s) % 1, 1 - (y / s) % 1) * s; r = np.random.default_rng(941).random((q, q))[cy.astype(int) % q, cx.astype(int) % q]; m = cy.astype(int) % 16
+    wave = (m < 4) | (m == 6) | ((m == 9) & (cx.astype(int) % 4 < 2)); lost = noise(942, 13) + .8 * r > 2.35
+    return out3(np.where(lost, near(np.minimum(u, v), .6) * .4, near(np.minimum(u, v), 1.25)), (r > .74) | lost, (r < .16) & ~lost, aa(wave & ~lost & (np.minimum(u, v) > 1)))
+def seawall(): return wall(950, 15, .78)
+def grottowall():
+    d1, d2, i, dx, dy = cells(960, T * 1.35, .8, 1.1, 22); e = (d2 - d1) / 1.5; g = (yy + T * .10 * np.sin(TAU * xx / N * 3) + 5 * noise(961, 50, 2, .7)) / (N / 14); v = g % 1; gap = noise(962, T * .4, 2.8, .4)
+    return out3(np.maximum(near(e, .7 + 2 * swell) * .8, near(np.minimum(v, 1 - v) * N / 14, 1.5) * (gap > .5) * .7), (dy > T * .22) & (e < 24), v < 0)
+
 I = lambda *a: list(a)
 MATERIALS = dict(
  soil=(soil, I('1b3354', '3a5672', 'a5875c', 'cfb27c'), I('1c3c5e', '44708c', '8fa9a6', 'cdcba8')), clay=(clay, I('18305a', '355880', 'b06a48', 'd89a68'), None),
@@ -123,6 +175,13 @@ MATERIALS = dict(
  rose=(rose, I('2a2c54', '5e4a70', 'bc6a5c', 'e6a682'), I('342e50', '744e68', 'd08a70', 'f0c8a0')), zellige=(zellige, I('1c3a5c', '4a7088', 'c9c09a', 'f0e2ba'), I('16305e', '24588a', '2c7a94', '4c9c9c')),
  sand=(sand, I('2c3a58', '66647a', 'd0a870', 'eccb90'), None), seamrock=(seamrock, I('121a36', '26304e', '505a72', '9a8f86'), I('c08a30', 'd8a640', 'eec468', 'f8e4a4')),
  rosewall=(rosewall, I('1c2044', '463c62', 'a86e64', 'e4b48c'), None), tombwall=(tombwall, I('1a2646', '3c4a68', 'b89a72', 'e8cf98'), I('1c3560', '2c5c84', '3c8490', 'b45038')))
+MATERIALS.update(
+ redearth=(redearth, I('2a2448', '5c3448', 'b4502f', 'e08a50'), I('3a3454', '7a5458', 'cf9464', 'f0c890')), opal=(opal, I('241f40', '4c3448', '8a5440', 'c08a5c'), I('1c4a68', '3c8a94', '8cc8b4', 'f0dcc4')),
+ fossil=(fossil, I('2c3050', '5e586c', 'b89c78', 'e2c998'), I('3c4260', '7c7880', 'd8c49c', 'f4e6c0')), baobab=(baobab, I('28284c', '544058', '9a6a50', 'cf9e70'), I('3a3050', '6e4c50', 'b88058', 'e8bc84')),
+ redwall=(redwall, I('1c1c40', '4a2e4a', 'b06a48', 'ecb884'), None), rootwall=(rootwall, I('1a1e40', '40344e', '947058', 'd8b080'), None),
+ causeway=(causeway, I('16263e', '34495c', '707e80', 'b4b096'), I('1c4a68', '3a7c8c', '7cb8b0', 'c8dcc0')), limestone=(limestone, I('26405a', '5c7888', 'b0b4a0', 'e6dcb8'), I('24587a', '4c90a0', '94c8be', 'dcecd0')),
+ mossbank=(mossbank, I('14384a', '2e5c58', '648a58', 'a8b870'), I('26405a', '5c7888', 'a4a898', 'd8d0b0')), mosaic=(mosaic, I('2a4058', '64788a', 'd0c4a0', 'f2e6c4'), I('143a66', '225f8c', '2e84a0', '58b0b0')),
+ seawall=(seawall, I('0e2442', '1f4c6e', '5c9298', 'cfdcb8'), None), grottowall=(grottowall, I('0c2640', '1c5068', '4c9094', 'b4d4b8'), None))
 GLOW = ('ember', 'seamrock')
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
