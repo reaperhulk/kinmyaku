@@ -92,7 +92,7 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
     @Test(arguments: 1...12) func decorStandsOnFirmGround(seed: Int) throws {
         let world = World(seed: UInt64(seed)), dressing = Dressing(world, try sheets())
         let hidden = Set(world.hidden.map(\.cell))
-        #expect(dressing.rooms.count == 4)
+        #expect(dressing.rooms.count == Layer.allCases.count)
         for room in dressing.rooms {
             #expect(room.decor.count > 40, "\(room.layer) has only \(room.decor.count)")
             #expect(room.decor.contains { $0.light != nil })
@@ -136,12 +136,21 @@ func sheet(_ scene: SceneName) throws -> PartSheet {
         var world = World(width: 40, height: 60, fill: .clay)
         var dressing = Dressing(world, try sheets())
         for x in 1..<39 { world[x, 20] = Tile(.air); dressing.dug(Cell(x, 20), at: 100) }
-        func grown(_ time: Double) -> [Float] { (1..<39).compactMap { dressing.growth(at: $0, 20, world, time)?.placement.scale } }
+        func grown(_ time: Double) -> [Float] { (3..<37).compactMap { dressing.growth(at: $0, 20, world, time)?.scale } }
         #expect(grown(101).isEmpty)
         #expect(grown(112).count > 2 && grown(400).count >= grown(112).count)
         #expect(grown(112).reduce(0, +) < grown(400).reduce(0, +))
         for x in 1..<39 { world[x, 19] = Tile(.air); world[x, 21] = Tile(.air) }
         #expect(grown(400).isEmpty)
+    }
+
+    @Test(arguments: Layer.allCases) func everyLayerHasItsGrowthAndOre(layer: Layer) throws {
+        let extras = try sheet(.extras), common = try sheet(.common), name = CaveStyle.of(layer).growth
+        for part in ["floor_1", "floor_2", "floor_3", "ceiling_1", "ceiling_2", "wall_1", "wall_2"] { #expect(extras.parts["grow_\(name)_\(part)"] != nil) }
+        for ore in Ore.allCases {
+            #expect(common.parts[Effects.piece(ore)] != nil)
+            for kind in 1...3 { #expect(common.parts["ore_\(ore)_\(kind)"] != nil) }
+        }
     }
 
     @Test func splashesEndAndNeverPileUp() {

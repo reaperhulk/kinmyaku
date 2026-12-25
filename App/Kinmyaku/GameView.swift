@@ -132,10 +132,7 @@ final class GameView: UIView {
         let camera = SIMD2(reachX * 2 >= width ? width / 2 : min(max(feet.x, reachX), width - reachX), feet.y - 0.44)
         session.pose(at: feet, input: input, elapsed: elapsed, reach: SIMD2(reachX, reachY))
         let rows = Int((camera.y - reachY).rounded(.down)) ... Int((camera.y + reachY).rounded(.down))
-        let shapes = SceneBuilder.shapes(
-            for: session.game,
-            columns: Int((camera.x - reachX).rounded(.down)) ... Int((camera.x + reachX).rounded(.down)),
-            rows: rows)
+        let shapes = SceneBuilder.shapes(for: session.game)
 
         renderer.prepare(Scenery.sets(near: camera.y))
         let reach = SIMD2(reachX, reachY)

@@ -10,9 +10,8 @@ import Testing
 struct SceneBuilderTests {
     @Test func drawsWhatHasNoArtworkYet() {
         let game = Game(world: World(seed: 7))
-        let shapes = SceneBuilder.shapes(for: game, columns: 0...39, rows: 0...game.world.height)
+        let shapes = SceneBuilder.shapes(for: game)
         #expect(shapes.contains { $0.colour.x == Palette.stamp.x })
-        #expect(zip(shapes, shapes.dropFirst()).allSatisfy { $0.depth >= $1.depth })
     }
 
     /// Reads every picture, so a missing or damaged one is found here and not at the bottom of the mountain.

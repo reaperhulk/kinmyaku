@@ -32,7 +32,7 @@ public struct Scenery: Sendable {
 
     public private(set) var effects = Effects()
     private let sheets: [SceneName: PartSheet]
-    private let common: PartSheet
+    private let common, extras: PartSheet
     private let villageBack, villageFront: Stage
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
@@ -44,11 +44,12 @@ public struct Scenery: Sendable {
     private static let mendingTime: Float = 2.4
 
     public init(_ world: World, sheets: [SceneName: PartSheet]) {
-        guard let common = sheets[.common], let village = sheets[.village], let places = village.scenes["street"] else {
-            fatalError("The common parts and the village are always needed")
+        guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
+            fatalError("The common parts, the extras and the village are always needed")
         }
         self.sheets = sheets
         self.common = common
+        self.extras = extras
         func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
         let (back, front) = (places.filter { !isNear($0) }, places.filter(isNear))
         villageBack = Stage(village, back, groups: back.map(Self.group))
@@ -91,10 +92,10 @@ public struct Scenery: Sendable {
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
     public static func sets(near row: Float) -> Set<SceneName> {
-        var sets: Set<SceneName> = [.common]
+        var sets: Set<SceneName> = [.common, .extras]
         if row < 24 { sets.insert(.village) }
         for edge in [row - 24, row + 24] {
-            if let set = SceneName(Layer.at(depth: Int(max(edge, 0)))) { sets.insert(set) }
+            sets.insert(SceneName(Layer.at(depth: Int(max(edge, 0)))))
         }
         return sets
     }
@@ -125,7 +126,7 @@ public struct Scenery: Sendable {
             }
         }
         for room in rooms {
-            let style = CaveStyle.of(room.layer)!
+            let style = CaveStyle.of(room.layer)
             let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
             picture.batch(style.set) { room.back.add(to: &$0, view, time: t, breeze: breeze, where: isShown) }
             if room.layer == .fireAndIce { addVents(room, game, view, to: &picture) }
@@ -143,14 +144,14 @@ public struct Scenery: Sendable {
         }
 
         for room in rooms {
-            let style = CaveStyle.of(room.layer)!
+            let style = CaveStyle.of(room.layer)
             let isShown = { (index: Int) in Dressing.isStanding(room.decor[index], in: game.world) }
             picture.batch(style.set, inFront: true) { list in
                 room.front.add(to: &list, view, time: t, breeze: breeze, where: isShown)
-                addGrowth(room, game.world, view, time, t, to: &list)
                 addFlying(style, room, game.world, view, t, to: &list)
             }
         }
+        picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
         if hasSky { picture.batch(.village, inFront: true) { villageFront.add(to: &$0, view, time: t, breeze: breeze, where: groups.contains) } }
         picture.batch(.common, inFront: true) { list in
             for room in rooms { addDrips(room, game.world, view, t, to: &list) }
@@ -167,7 +168,7 @@ public struct Scenery: Sendable {
 
     /// Far caves behind the openings in the wall, sliding more slowly than the wall does.
     private func addDistance(_ room: Dressing.Room, _ view: View, _ t: Float, to picture: inout Picture) {
-        let style = CaveStyle.of(room.layer)!
+        let style = CaveStyle.of(room.layer)
         let top = Float(room.layer.rawValue * Layer.rows), bottom = top + Float(Layer.rows)
         picture.batch(style.set) { list in
             for (index, layer) in style.distance.enumerated() {
@@ -231,7 +232,8 @@ public struct Scenery: Sendable {
                 } else {
                     name = "ore_gold_\(1 + Int(roll * 3))"
                 }
-            case .opal, .pearl: break
+            case .opal: name = "ore_opal_\(1 + Int(roll * 3))"
+            case .pearl: name = "ore_pearl_\(1 + Int(roll * 3))"
             }
             guard let name, let part = common.parts[name] else { continue }
             var instance = PartInstance(part, common, at: middle, scale: scale, angle: angle)
@@ -319,14 +321,13 @@ public struct Scenery: Sendable {
 
     // MARK: Small life
 
-    private func addGrowth(_ room: Dressing.Room, _ world: World, _ view: View, _ time: Double, _ t: Float,
-                           to list: inout [PartInstance]) {
+    private func addGrowth(_ world: World, _ view: View, _ time: Double, _ t: Float, to list: inout [PartInstance]) {
         let (columns, rows) = tiles(view)
-        for y in rows where Layer.at(depth: y) == room.layer { for x in columns {
-            guard let growth = dressing.growth(at: x, y, world, time), let part = growth.sheet.parts[growth.placement.part] else { continue }
-            let wind = growth.placement.wind(part, t, breeze)
-            var instance = PartInstance(part, growth.sheet, growth.placement.pose(part, t, wind: wind))
-            instance.setBend(growth.placement, part, t, wind: wind)
+        for y in rows { for x in columns {
+            guard let growth = dressing.growth(at: x, y, world, time), let part = extras.parts[growth.part] else { continue }
+            let wind = growth.wind(part, t, breeze)
+            var instance = PartInstance(part, extras, growth.pose(part, t, wind: wind))
+            instance.setBend(growth, part, t, wind: wind)
             list.append(instance)
         } }
     }
@@ -355,7 +356,7 @@ public struct Scenery: Sendable {
     /// Drops that gather on stalactites and icicles, fall, and splash on whatever is below.
     private func addDrips(_ room: Dressing.Room, _ world: World, _ view: View, _ t: Float, to list: inout [PartInstance]) {
         guard let drop = common.parts["spray_1"] else { return }
-        for decor in room.decor where decor.placement.part.hasPrefix("stalactite") || decor.placement.part.hasPrefix("icicles") {
+        for decor in room.decor where decor.placement.part.contains("stalactite") || decor.placement.part.hasPrefix("icicles") {
             let placement = decor.placement
             let tip = SIMD2(placement.x, placement.y + decor.part.size.y * (1 - decor.part.pivot.y) * placement.scale - 0.05)
             guard view.shows(tip, within: 6), Dressing.isStanding(decor, in: world) else { continue }

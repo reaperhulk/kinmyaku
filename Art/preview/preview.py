@@ -11,7 +11,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 WORLD = HERE.parents[1] / "Assets/World"
-SETS = ["Common", "Village", "CedarRoots", "FireAndIce", "RoseCity", "RedEarth"]     # as in SceneName
+SETS = ["Common", "Village", "CedarRoots", "FireAndIce", "RoseCity", "RedEarth", "EdgeOfTheSea", "Extras"]     # as in SceneName
 NAMES = [n for n in __import__("re").search(r"names = \[(.*?)\]", (HERE.parents[1] / "GameCore/Sources/Scenery/GroundMap.swift").read_text(), 16).group(1).replace('"', "").replace("\n", "").replace(" ", "").split(",") if n]
 
 def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]

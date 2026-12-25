@@ -143,18 +143,20 @@ public struct PartSheet: Sendable, Decodable {
 
 /// The sets of packed parts. Common ones are needed everywhere.
 public enum SceneName: String, Sendable, CaseIterable {
-    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth"
+    case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth", edgeOfTheSea = "EdgeOfTheSea"
+    /// Growth in new tunnels, and the icons. Needed everywhere too.
+    case extras = "Extras"
 }
 
 extension SceneName {
-    /// The set that dresses the caves of a layer. Edge of the Sea is still bare.
-    public init?(_ layer: Layer) {
-        switch layer {
-        case .cedarRoots: self = .cedarRoots
-        case .fireAndIce: self = .fireAndIce
-        case .roseCity: self = .roseCity
-        case .redEarth: self = .redEarth
-        case .edgeOfTheSea: return nil
+    /// The set that dresses the caves of a layer.
+    public init(_ layer: Layer) {
+        self = switch layer {
+        case .cedarRoots: .cedarRoots
+        case .fireAndIce: .fireAndIce
+        case .roseCity: .roseCity
+        case .redEarth: .redEarth
+        case .edgeOfTheSea: .edgeOfTheSea
         }
     }
 }

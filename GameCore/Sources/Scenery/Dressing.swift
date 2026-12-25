@@ -26,20 +26,20 @@ struct CaveStyle {
     let set: SceneName
     /// Tried in this order, so large and rare things come first.
     let choices: [Choice]
-    /// Small things that grow on freshly dug floors and ceilings.
-    let floorGrowth: [String], ceilingGrowth: [String]
+    /// Names the small things that grow in freshly dug tunnels, in the set of extras.
+    let growth: String
     /// Pictures behind the openings in the wall, far then near.
     let distance: [(part: String, depth: Float)]
     /// Things that float in the air, one to a few in each cave.
     let flying: String?
 
-    static func of(_ layer: Layer) -> CaveStyle? {
+    static func of(_ layer: Layer) -> CaveStyle {
         switch layer {
         case .cedarRoots: cedarRoots
         case .fireAndIce: fireAndIce
         case .roseCity: roseCity
         case .redEarth: redEarth
-        case .edgeOfTheSea: nil
+        case .edgeOfTheSea: edgeOfTheSea
         }
     }
 
@@ -69,7 +69,7 @@ struct CaveStyle {
             .init(parts: ["stalactite_1", "stalactite_2"], chance: 0.40, spot: .ceiling, scale: 0.6...0.9),
             .init(parts: ["mushroom_shelf"], chance: 0.16, spot: .wall, scale: 0.6...0.85),
         ],
-        floorGrowth: ["moss_1", "moss_2", "mushroom_2", "fern_1"], ceilingGrowth: ["root_hair_1", "root_hair_2", "root_hair_3", "moss_hanging"],
+        growth: "cedar",
         distance: [("far_cave_2", 0.55), ("far_cave_1", 0.72)], flying: "firefly")
 
     private static let fireAndIce = CaveStyle(
@@ -93,7 +93,7 @@ struct CaveStyle {
             .init(parts: ["icicles_3", "basalt_hung"], chance: 0.28, spot: .ceiling, width: 2, height: 3, scale: 0.7...0.9),
             .init(parts: ["icicles_1", "icicles_2"], chance: 0.65, spot: .ceiling, scale: 0.55...0.85),
         ],
-        floorGrowth: ["snow_bank_1", "ice_shards_1"], ceilingGrowth: ["icicles_1", "icicles_2"],
+        growth: "ice",
         distance: [("far_ice_2", 0.55), ("far_ice_1", 0.72)], flying: "snowflake_1")
 
     private static let roseCity = CaveStyle(
@@ -119,7 +119,7 @@ struct CaveStyle {
                   light: Light(down: 0.7, radius: 3.4, strength: 0.7)),
             .init(parts: ["rug"], chance: 0.20, spot: .ceiling, height: 2, scale: 0.6...0.7),
         ],
-        floorGrowth: ["sand_pile_1"], ceilingGrowth: [],
+        growth: "rose",
         distance: [("far_rose_2", 0.55), ("far_rose_1", 0.72)], flying: nil)
 
     private static let redEarth = CaveStyle(
@@ -151,8 +151,40 @@ struct CaveStyle {
             .init(parts: ["weaver_nest"], chance: 0.16, spot: .ceiling, height: 2, scale: 0.6...0.8),
             .init(parts: ["red_stalactite_1", "red_stalactite_2"], chance: 0.45, spot: .ceiling, scale: 0.5...0.75),
         ],
-        floorGrowth: ["dry_grass_1", "dry_grass_2", "dry_grass_3"], ceilingGrowth: ["red_stalactite_1"],
+        growth: "red",
         distance: [("far_red_2", 0.55), ("far_red_1", 0.72)], flying: "butterfly_1")
+
+    private static let edgeOfTheSea = CaveStyle(
+        set: .edgeOfTheSea,
+        choices: [
+            .init(parts: [], chance: 0.14, width: 2, height: 4, most: 2, family: "lighthouse", light: Light(down: -2.5, radius: 5.5, strength: 0.8)),
+            .init(parts: ["castle"], chance: 0.12, width: 3, height: 3, scale: 0.8...0.9, most: 2),
+            .init(parts: ["round_tower"], chance: 0.10, height: 3, scale: 0.8...0.85, most: 2),
+            .init(parts: ["cat_mosaic"], chance: 0.10, width: 3, height: 3, scale: 0.78...0.85, most: 2),
+            .init(parts: ["aqueduct"], chance: 0.10, width: 4, height: 2, scale: 0.85...0.9, most: 2),
+            .init(parts: ["cottage"], chance: 0.10, width: 3, height: 2, scale: 0.8...0.85, most: 2,
+                  light: Light(down: -0.5, radius: 3, strength: 0.5)),
+            .init(parts: ["moai", "moai_plain"], chance: 0.10, height: 2, scale: 0.7...0.75, most: 5),
+            .init(parts: ["moai_buried"], chance: 0.08, width: 2, height: 2, scale: 0.8...0.95, most: 3),
+            .init(parts: ["stilt_house_1", "stilt_house_2", "stilt_house_3"], chance: 0.12, width: 2, height: 2, scale: 0.8...0.85, most: 4),
+            .init(parts: ["gondola", "fishing_boat"], chance: 0.08, width: 3, height: 2, scale: 0.7...0.8, most: 3),
+            .init(parts: [], chance: 0.12, width: 2, height: 2, most: 3, family: "cow"),
+            .init(parts: [], chance: 0.10, most: 5, family: "sheep"),
+            .init(parts: [], chance: 0.10, height: 2, most: 3, family: "guanaco"),
+            .init(parts: [], chance: 0.10, most: 6, family: "crab"),
+            .init(parts: ["harp", "spiral_stone", "anchor", "diver_helmet"], chance: 0.08, width: 2, height: 2, scale: 0.65...0.75, most: 5),
+            .init(parts: ["sea_column", "sea_column_broken"], chance: 0.14, height: 2, scale: 0.75...0.95),
+            .init(parts: ["amphora", "amphora_fallen", "bottle"], chance: 0.12, scale: 0.6...0.75),
+            .init(parts: ["sea_stalagmite", "causeway_1"], chance: 0.22, scale: 0.55...0.75),
+            .init(parts: ["shells"], chance: 0.40, scale: 0.5...0.75, front: true),
+            .init(parts: ["ship_lantern"], chance: 0.12, spot: .ceiling, height: 2, scale: 0.85...1, most: 8,
+                  light: Light(down: 0.6, radius: 4.6, strength: 0.9)),
+            .init(parts: ["fishing_net"], chance: 0.10, spot: .ceiling, width: 2, height: 2, scale: 0.8...0.9, most: 5),
+            .init(parts: ["copihue_vine", "lemon_branch"], chance: 0.24, spot: .ceiling, height: 2, scale: 0.65...0.85),
+            .init(parts: ["sea_stalactite_1", "sea_stalactite_2"], chance: 0.45, spot: .ceiling, scale: 0.5...0.75),
+        ],
+        growth: "sea",
+        distance: [("far_sea_2", 0.55), ("far_sea_1", 0.72)], flying: nil)
 }
 
 /// Numbers that look random but are the same for a place every time.
@@ -199,7 +231,8 @@ public struct Dressing: Sendable {
         let fresh = world.seed == 0 ? world : World(seed: world.seed, width: world.width)
         wasSolid = (0..<height).flatMap { y in (0..<world.width).map { fresh.isSolid($0, y) } }
         for layer in Layer.allCases {
-            guard let style = CaveStyle.of(layer), let sheet = sheets[style.set] else { continue }
+            let style = CaveStyle.of(layer)
+            guard let sheet = sheets[style.set] else { continue }
             rooms.append(Self.dress(layer, style, sheet, fresh))
         }
     }
@@ -298,20 +331,29 @@ public struct Dressing: Sendable {
         x >= 0 && x < width && y > 0 && y < height && wasSolid[y * width + x]
     }
 
-    /// Small things that have taken hold in the player's own tunnels. They start to grow after a few seconds.
-    func growth(at x: Int, _ y: Int, _ world: World, _ time: Double) -> (scene: SceneName, sheet: PartSheet, placement: Placement)? {
-        guard wasDug(x, y), !world.isSolid(x, y), scatter(x, y, 7) < 0.34,
-              let room = rooms.first(where: { $0.layer == Layer.at(depth: y) }), let style = CaveStyle.of(room.layer) else { return nil }
-        let below = scatter(x, y, 8) < 0.55
-        let list = below ? style.floorGrowth : style.ceilingGrowth
-        guard !list.isEmpty, world[x, below ? y + 1 : y - 1].material.toughness != nil else { return nil }
+    /// Small things that have taken hold in the player's own tunnels, from the set of extras.
+    /// They start to grow after a few seconds.
+    func growth(at x: Int, _ y: Int, _ world: World, _ time: Double) -> Placement? {
+        guard wasDug(x, y), !world.isSolid(x, y), scatter(x, y, 7) < 0.40 else { return nil }
+        let left = x > 0 && world.isSolid(x - 1, y), roll = scatter(x, y, 8)
+        let (spot, kinds, rock) = if roll < 0.45 { ("floor", 3, Cell(x, y + 1)) }
+            else if roll < 0.75 { ("ceiling", 2, Cell(x, y - 1)) }
+            else { ("wall", 2, Cell(left ? x - 1 : x + 1, y)) }
+        guard world[rock.x, rock.y].material.toughness != nil else { return nil }
         let age = dugAt[Cell(x, y)].map { Float(time - $0) } ?? 100
         let grown = min(max((age - 4 - 6 * scatter(x, y, 9)) / 14, 0), 1)
         guard grown > 0.02 else { return nil }
-        let size = (0.35 + 0.25 * scatter(x, y, 10)) * grown * (2 - grown)
-        return (style.set, room.sheet, Placement(
-            list[Int(scatter(x, y, 11) * Float(list.count))], x: Float(x) + 0.3 + 0.4 * scatter(x, y, 12),
-            y: below ? Float(y + 1) + 0.04 : Float(y) - 0.05, phase: scatter(x, y, 13), scale: size, flip: scatter(x, y, 14) < 0.5))
+        let along = 0.3 + 0.4 * scatter(x, y, 12)
+        let place: SIMD2<Float> = switch spot {
+        case "floor": SIMD2(Float(x) + along, Float(y + 1) + 0.04)
+        case "ceiling": SIMD2(Float(x) + along, Float(y) - 0.05)
+        default: SIMD2(left ? Float(x) - 0.04 : Float(x + 1) + 0.04, Float(y) + along)
+        }
+        return Placement(
+            "grow_\(CaveStyle.of(Layer.at(depth: y)).growth)_\(spot)_\(1 + Int(scatter(x, y, 11) * Float(kinds)))", x: place.x, y: place.y,
+            phase: scatter(x, y, 13), scale: (0.55 + 0.35 * scatter(x, y, 10)) * grown * (2 - grown),
+            // Those on walls reach to the right as they are drawn.
+            flip: spot == "wall" ? !left : scatter(x, y, 14) < 0.5)
     }
 }
 

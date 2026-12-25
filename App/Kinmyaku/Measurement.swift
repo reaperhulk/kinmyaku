@@ -79,10 +79,7 @@ enum Measurement {
             lamps[0].radius = 11      // the best lamp with the charm that widens it
             for index in lamps.indices.dropFirst() { lamps[index].radius = 3 }
             let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
-            let shapes = SceneBuilder.shapes(
-                for: game,
-                columns: Int((camera.x - reach.x).rounded(.down)) ... Int((camera.x + reach.x).rounded(.down)),
-                rows: rows)
+            let shapes = SceneBuilder.shapes(for: game)
             let frame = Frame(
                 uniforms: FrameUniforms(
                     play: SIMD4(0, 0, points.x, points.y), stick: SIMD4(90, points.y - 120, 110, points.y - 120),

@@ -45,8 +45,7 @@ public struct Effects: Sendable {
             splash(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.9), count: 8, from: nil, power: 4)
         case .steamLift: puff(at: player, spread: 0.2, size: 0.45, rise: 1.5)
         case .collected(let ore):
-            guard let name = Self.piece(ore) else { break }
-            add(Particle(part: name, place: player + SIMD2(any(-0.5...0.5), -0.9), speed: SIMD2(any(-1.5...1.5), -3),
+            add(Particle(part: Self.piece(ore), place: player + SIMD2(any(-0.5...0.5), -0.9), speed: SIMD2(any(-1.5...1.5), -3),
                          angle: 0, spin: any(-3...3), scale: 0.6, swell: -0.6, life: 0.55, isDrawnIn: true))
         default: break
         }
@@ -66,13 +65,14 @@ public struct Effects: Sendable {
         }
     }
 
-    static func piece(_ ore: Ore) -> String? {
+    static func piece(_ ore: Ore) -> String {
         switch ore {
         case .copper: "piece_copper"
         case .silver: "piece_silver"
         case .amethyst: "piece_amethyst"
         case .gold: "piece_gold"
-        case .opal, .pearl: nil
+        case .opal: "piece_opal"
+        case .pearl: "piece_pearl"
         }
     }
 
