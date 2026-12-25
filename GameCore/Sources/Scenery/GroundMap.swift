@@ -58,6 +58,9 @@ public struct GroundMap: Sendable {
 
     static let seamTop = Layer.rows * Layer.allCases.count
 
+    /// The name of the ground that a tile shows, for its sounds.
+    public static func name(of material: GameCore.Material, at x: Int, _ y: Int) -> String { GroundMaterial.names[Int(ground(material, x, y))] }
+
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if material != .seal, material != .bedrock, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
         if y >= seamTop { return GroundMaterial.number("seamrock") }

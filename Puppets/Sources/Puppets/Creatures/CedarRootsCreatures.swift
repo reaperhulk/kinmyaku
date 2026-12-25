@@ -161,7 +161,7 @@ extension CreaturePuppet {
     }
 
     private func drawTanukiAwake(_ mesh: inout Mesh, _ ground: Frame) {
-        let sit = clamp(stand.value) * (1 - walk) * (1 - notice), up = 0.62 * sit
+        let sit = clamp(stand.value) * (1 - pow(walk, 3)) * (1 - notice), up = 0.62 * sit
         let body = ground.part(26 * sit, 4 * trot - 4 * sit, turn: -up + tilt.value * 0.4)
         let flat = Frame(origin: ground.origin, across: ground.across, down: ground.down)
         drawTanukiTail(&mesh, body.part(-70, -76, turn: 0.6 * up))
