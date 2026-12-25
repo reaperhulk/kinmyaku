@@ -32,7 +32,7 @@ glow_gold:f0c050 glow_gold1:fdeeb0 palm:5a7f5c palm2:86a06c palm3:35594e bone:e6
 red_e:b4502f red_e1:dc8450 red_e2:7c3c40 roo:c07c50 roo1:e0ac7c roo2:8a5242 ele:98a0a4 ele1:bcc0b8 ele2:68738a dry:d8b464 dry1:ecd494 dry2:a07c44 iron1:b4bcb4 iron2:7c8c94 rust:a45c3c lem:a8a6a0 lem2:74788a cham:5c9c6c cham1:98c07c cham2:2f6a68
 farred1:7c4450 farred2:a05c50 farred3:b87454 farred4:d49a6c glow_opal1:8ce0cc glow_opal2:f0a4b0 glow_opal3:7cb4ec glow_sun:f8c860
 wallw:b4b09c woodw:80705c wood2w:4c4c52 tilew:4a5a6c tile2w:687c86 redw:94685a red2w:6c4c4c goldw:94845c pane:7c8684 pane2:5c6a72 creamw:c4b898 tealw:607e80 norenw:52647a stonew:828c8c stone2w:606c78 strawb:a8946c strawd:b48c50 plaster:ece2c8 namako:3c4c62 copper:5c9488 copper2:3c6c70 brick:b0644a brick2:80463e glass1:7cc4c8 glass2:e08c74 glass3:e8c464 glass4:8c9cd0
-pearl1:f6ecdc pearl2:dcd0cc pearl3:a49cb4 shell1:c8a898 shell2:8c6c74 shell3:5c4c60 pinkf:dc94a4 pinkf2:b4607c weed:5c7048 weed2:3c5648 weed3:8c8c4c frost:dcecdc lich:d89c48 anem:c8606c anem2:e8a08c'''.split()))
+pearl1:f6ecdc pearl2:dcd0cc pearl3:a49cb4 shell1:c8a898 shell2:8c6c74 shell3:5c4c60 pinkf:dc94a4 pinkf2:b4607c weed:5c7048 weed2:3c5648 weed3:8c8c4c frost:dcecdc lich:d89c48 anem:c8606c anem2:e8a08c moai:8c8c80 moai1:b4b09c moai2:5c6468 scoria:a45444 cow:b4643c cow1:d08c54 cow2:7c4434 sheep:ece4cc lemon:ecc84c marb1:f0e6cc marb2:c8c4ac marb3:8c9c98 coral:d8745c coral2:a04c50 deep:14365c deep2:1e5074 octo:b45c54 octo2:7c3c4c glow_jelly:a4dce0 glow_jelly2:e0b4d0 seap1:4c94a0 seap2:2c6880 farsea1:28587c farsea2:3c7490 farsea3:5490a0 farsea4:80b0ac'''.split()))
 PARTS, PLACES = {}, {}
 
 def part(name, art, pivot=(0, 0), motion=(), gust=False, period=None, weight=2.6, extra=None, cell=False):
