@@ -4,7 +4,11 @@ import GameCore
 /// What grows, hangs and stands in the caves of one layer.
 struct CaveStyle {
     struct Choice {
-        enum Spot { case floor, ceiling, wall }
+        enum Spot {
+            case floor, ceiling, wall
+            /// On the wall behind, under a ceiling, where the wall is never open.
+            case behind
+        }
         var parts: [String]
         /// How often a suitable place gets one, from 0 to 1.
         var chance: Float
@@ -29,13 +33,12 @@ struct CaveStyle {
 
     let set: SceneName
     /// Tried in this order, so large and rare things come first.
+    /// Animals that also live in `Creatures` are left out, because a still one beside a live one looks like a statue.
     let choices: [Choice]
     /// Names the small things that grow in freshly dug tunnels, in the set of extras.
     let growth: String
     /// Things that swim to and fro in the water.
     var swimming: [String] = []
-    /// Pictures behind the openings in the wall, far then near.
-    let distance: [(part: String, depth: Float)]
     /// Things that float in the air, one to a few in each cave.
     let flying: String?
 
@@ -47,6 +50,33 @@ struct CaveStyle {
         case .redEarth: redEarth
         case .edgeOfTheSea: edgeOfTheSea
         }
+    }
+
+    /// The second set of a layer. Its names say where things belong, so new ones need no code.
+    static func more(_ layer: Layer, _ sheet: PartSheet) -> CaveStyle {
+        let floating = ["maple_leaf", "spark", "floating_seed", "gold_mote"], wet = ["sunken_boat", "clam_lower", "sponge", "pool_rocks"]
+        let flames = ["camp_flame", "oil_flame", "candle_flame", "snow_lantern", "ember_plant"]
+        let scene = sheet.scenes.values.first ?? []
+        let choices = scene.filter { $0.parent == nil && !floating.contains($0.part) }.compactMap { host -> Choice? in
+            guard let part = sheet.parts[host.part] else { return nil }
+            let family = [host.part] + scene.filter { $0.parent != nil && $0.parent == host.tag }.map(\.part)
+            let spot: Choice.Spot = host.part.hasPrefix("hang_") ? .ceiling : host.part.hasPrefix("wall_") ? .behind : .floor
+            let tall = spot == .ceiling ? 1 - part.pivot.y : spot == .floor ? part.pivot.y : 1
+            var choice = Choice(parts: [host.part], chance: 0.09, spot: spot)
+            // Parts have a little clear space around them.
+            choice.width = max(1, Int((part.size.x - 0.25).rounded(.up)))
+            choice.height = max(1, Int((part.size.y * tall - 0.15).rounded(.up)))
+            choice.scale = 0.8...0.95
+            choice.most = 4
+            choice.family = host.tag
+            choice.isWet = wet.contains(host.part)
+            if choice.isWet { choice.chance = 0.16 }
+            if family.contains(where: flames.contains) { choice.light = Light(down: -0.4, radius: 2.6, strength: 0.6) }
+            return choice
+        }
+        // A different thing comes first in each part of the list, so that none is always tried last.
+        return CaveStyle(set: SceneName(more: layer), choices: choices.sorted { $0.width * $0.height > $1.width * $1.height }, growth: "",
+                         flying: scene.first { floating.contains($0.part) && $0.part != "spark" }?.part)
     }
 
     private static let cedarRoots = CaveStyle(
@@ -68,7 +98,6 @@ struct CaveStyle {
             .init(parts: ["lantern_hung"], chance: 0.05, spot: .ceiling, height: 3, scale: 0.9...1, most: 7,
                   light: Light(down: 0.82, radius: 4.6, strength: 0.9)),
             .init(parts: ["lost_kite", "lantern_lost_hung"], chance: 0.04, spot: .ceiling, height: 3, most: 4),
-            .init(parts: ["bat"], chance: 0.07, spot: .ceiling, height: 2, scale: 0.7...0.9),
             .init(parts: ["old_root_1", "old_root_2", "root_3"], chance: 0.14, spot: .ceiling, height: 3, scale: 0.7...0.9),
             .init(parts: ["root_1", "root_2"], chance: 0.28, spot: .ceiling, height: 2, scale: 0.6...0.9),
             .init(parts: ["root_hair_1", "root_hair_2", "root_hair_3", "moss_hanging"], chance: 0.5, spot: .ceiling, scale: 0.6...0.9),
@@ -76,7 +105,7 @@ struct CaveStyle {
             .init(parts: ["mushroom_shelf"], chance: 0.16, spot: .wall, scale: 0.6...0.85),
         ],
         growth: "cedar",
-        distance: [("far_cave_2", 0.55), ("far_cave_1", 0.72)], flying: "firefly")
+        flying: "firefly")
 
     private static let fireAndIce = CaveStyle(
         set: .fireAndIce,
@@ -85,7 +114,6 @@ struct CaveStyle {
                   light: Light(down: -0.4, radius: 3, strength: 0.5)),
             .init(parts: ["longship"], chance: 0.08, width: 3, height: 3, scale: 0.85...0.9, most: 1),
             .init(parts: ["tent"], chance: 0.10, width: 3, height: 2, scale: 0.75...0.8, most: 2),
-            .init(parts: [], chance: 0.12, height: 2, most: 6, family: "pen0"),
             .init(parts: [], chance: 0.08, height: 1, most: 4, family: "puf"),
             .init(parts: ["penguin_chick"], chance: 0.05, scale: 0.55...0.6, most: 5),
             .init(parts: ["sled"], chance: 0.05, width: 2, scale: 0.7...0.8, most: 3),
@@ -100,7 +128,7 @@ struct CaveStyle {
             .init(parts: ["icicles_1", "icicles_2"], chance: 0.65, spot: .ceiling, scale: 0.55...0.85),
         ],
         growth: "ice",
-        distance: [("far_ice_2", 0.55), ("far_ice_1", 0.72)], flying: "snowflake_1")
+        flying: "snowflake_1")
 
     private static let roseCity = CaveStyle(
         set: .roseCity,
@@ -117,7 +145,7 @@ struct CaveStyle {
             .init(parts: ["obelisk", "mummy_case", "column"], chance: 0.14, height: 2, scale: 0.7...0.9),
             .init(parts: ["cat_statue"], chance: 0.06, height: 2, scale: 0.75...0.85, most: 4),
             .init(parts: ["tomb_jar_1", "tomb_jar_2", "tomb_jar_3", "column_broken", "column_drum"], chance: 0.24, scale: 0.6...0.8),
-            .init(parts: ["teapot", "tagine", "lizard", "scarab"], chance: 0.14, scale: 0.6...0.75),
+            .init(parts: ["teapot", "tagine", "lizard"], chance: 0.14, scale: 0.6...0.75),
             .init(parts: ["sand_pile_1"], chance: 0.70, scale: 0.6...0.9, front: true),
             .init(parts: ["brass_lamp_1", "brass_lamp_2"], chance: 0.10, spot: .ceiling, height: 3, scale: 0.8...0.95, most: 8,
                   light: Light(down: 0.75, radius: 4.6, strength: 0.9)),
@@ -126,7 +154,7 @@ struct CaveStyle {
             .init(parts: ["rug"], chance: 0.20, spot: .ceiling, height: 2, scale: 0.6...0.7),
         ],
         growth: "rose",
-        distance: [("far_rose_2", 0.55), ("far_rose_1", 0.72)], flying: nil)
+        flying: nil)
 
     private static let redEarth = CaveStyle(
         set: .redEarth,
@@ -140,15 +168,13 @@ struct CaveStyle {
             .init(parts: [], chance: 0.10, width: 3, height: 2, most: 3, family: "ele"),
             .init(parts: [], chance: 0.10, height: 2, most: 3, family: "calf"),
             .init(parts: [], chance: 0.10, width: 2, height: 2, most: 4, family: "roo"),
-            .init(parts: [], chance: 0.10, most: 5, family: "mk0"),
-            .init(parts: [], chance: 0.08, most: 4, family: "mk2"),
             .init(parts: [], chance: 0.08, height: 2, most: 4, family: "lem"),
             .init(parts: [], chance: 0.06, width: 2, most: 3, family: "chameleon"),
             .init(parts: ["baobab_root_arch", "dugout_canoe"], chance: 0.08, width: 3, scale: 0.7...0.8, most: 4),
             .init(parts: ["termite_mound_1", "road_sign", "red_stalagmite"], chance: 0.16, height: 2, scale: 0.6...0.8),
             .init(parts: ["opal_big"], chance: 0.06, width: 2, scale: 0.6...0.75, most: 5,
                   light: Light(down: -0.4, radius: 2, strength: 0.34)),
-            .init(parts: ["echidna", "drum", "egg_nest", "red_boulder"], chance: 0.14, scale: 0.55...0.7),
+            .init(parts: ["drum", "egg_nest", "red_boulder"], chance: 0.14, scale: 0.55...0.7),
             .init(parts: ["papyrus_1", "papyrus_2"], chance: 0.14, height: 2, scale: 0.6...0.8),
             .init(parts: ["dry_grass_1", "dry_grass_2", "dry_grass_3"], chance: 0.5, scale: 0.6...0.95, front: true),
             .init(parts: ["miner_lamp"], chance: 0.10, spot: .ceiling, height: 2, scale: 0.85...1, most: 8,
@@ -158,7 +184,7 @@ struct CaveStyle {
             .init(parts: ["red_stalactite_1", "red_stalactite_2"], chance: 0.45, spot: .ceiling, scale: 0.5...0.75),
         ],
         growth: "red",
-        distance: [("far_red_2", 0.55), ("far_red_1", 0.72)], flying: "butterfly_1")
+        flying: "butterfly_1")
 
     private static let edgeOfTheSea = CaveStyle(
         set: .edgeOfTheSea,
@@ -196,7 +222,7 @@ struct CaveStyle {
         ],
         growth: "sea",
         swimming: ["fish_1", "fish_2", "fish_3"],
-        distance: [("far_sea_2", 0.55), ("far_sea_1", 0.72)], flying: nil)
+        flying: nil)
 }
 
 /// Numbers that look random but are the same for a place every time.
@@ -216,17 +242,18 @@ public struct Dressing: Sendable {
         var family: [Placement] = []
         /// It goes when any of these tiles is dug, or filled by a boulder.
         let stands: [Cell], open: Cell
-        let front: Bool
+        let front: Bool, isOnWall: Bool
         let isWet: Bool
         let light: (down: Float, radius: Float, strength: Float)?
     }
 
     struct Room: Sendable {
         let layer: Layer
+        let style: CaveStyle
         let sheet: PartSheet
         var decor: [Decor] = []
         /// The same decor ready to draw, behind and in front of the player. Group numbers are places in `decor`.
-        var back: Stage, front: Stage
+        var wall: Stage, back: Stage, front: Stage
         /// Middles of open areas, where things can fly.
         var air: [Cell] = []
         /// Places in the water where fish swim.
@@ -248,14 +275,17 @@ public struct Dressing: Sendable {
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)
             guard let sheet = sheets[style.set] else { continue }
-            rooms.append(Self.dress(layer, style, sheet, fresh))
+            var taken = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell))
+            if let more = sheets[SceneName(more: layer)] {
+                rooms.append(Self.dress(layer, .more(layer, more), more, fresh, &taken))
+            }
+            rooms.append(Self.dress(layer, style, sheet, fresh, &taken))
         }
     }
 
-    private static func dress(_ layer: Layer, _ style: CaveStyle, _ sheet: PartSheet, _ world: World) -> Room {
-        var room = Room(layer: layer, sheet: sheet, back: Stage(sheet, []), front: Stage(sheet, []))
+    private static func dress(_ layer: Layer, _ style: CaveStyle, _ sheet: PartSheet, _ world: World, _ taken: inout Set<Cell>) -> Room {
+        var room = Room(layer: layer, style: style, sheet: sheet, wall: Stage(sheet, []), back: Stage(sheet, []), front: Stage(sheet, []))
         let rows = layer.rawValue * Layer.rows ..< (layer.rawValue + 1) * Layer.rows
-        var taken = Set(world.hidden.map(\.cell) + world.vents.map(\.cell))
         var counts = Array(repeating: 0, count: style.choices.count)
         func isOpen(_ x: Int, _ y: Int) -> Bool { rows.contains(y) && !world.isSolid(x, y) }
         func isFirm(_ x: Int, _ y: Int) -> Bool { world.isSolid(x, y) && world[x, y].material != .boulder }
@@ -277,16 +307,19 @@ public struct Dressing: Sendable {
                     flip = !isFirm(x - 1, y)
                     stands = [Cell(flip ? x + 1 : x - 1, y)]
                 }
+                if choice.spot == .behind { stands = [] }
+                guard choice.spot != .behind || columns.contains(where: { isFirm($0, y - 1) }) else { continue }
                 guard stands.allSatisfy({ isFirm($0.x, $0.y) }) else { continue }
 
                 // Writing has to stay readable.
-                if choice.parts.contains(where: { $0 == "sled" || $0 == "road_sign" }) { flip = false }
+                if choice.spot == .behind || choice.parts.contains(where: { $0 == "sled" || $0 == "road_sign" }) { flip = false }
                 let roll = scatter(x, y, index + 80)
                 let middle = Float(x) + Float(choice.width) / 2
                 let slide = choice.width == 1 ? (scatter(x, y, index + 120) - 0.5) * 0.4 : 0
                 let spot: SIMD2<Float> = switch choice.spot {
                 case .floor: SIMD2(middle + slide, Float(y + 1) + 0.05 - choice.lift)
                 case .ceiling: SIMD2(middle + slide, Float(y) - 0.06)
+                case .behind: SIMD2(middle, Float(y) + Float(choice.height) / 2)
                 case .wall: SIMD2(flip ? Float(x + 1) + 0.04 : Float(x) - 0.04, Float(y) + 0.5)
                 }
                 var placement: Placement
@@ -308,14 +341,14 @@ public struct Dressing: Sendable {
                 // Moss and roots leave room for other things. Anything larger keeps its place to itself.
                 if !choice.front, choice.spot != .wall { taken.formUnion(cells) }
                 room.decor.append(Decor(
-                    placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front, isWet: choice.isWet,
+                    placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front, isOnWall: choice.spot == .behind, isWet: choice.isWet,
                     light: choice.light.map { ($0.down * placement.scale, $0.radius, $0.strength) }))
                 if choice.spot != .wall { break }
             }
         } }
-        func stage(front: Bool) -> Stage {
+        func stage(front: Bool, onWall: Bool = false) -> Stage {
             var (placements, groups): ([Placement], [Int]) = ([], [])
-            for (index, decor) in room.decor.enumerated() where decor.front == front {
+            for (index, decor) in room.decor.enumerated() where decor.front == front && decor.isOnWall == onWall {
                 if decor.family.isEmpty {
                     placements.append(decor.placement)
                 } else {
@@ -328,8 +361,9 @@ public struct Dressing: Sendable {
                 }
                 groups += Array(repeating: index, count: placements.count - groups.count)
             }
-            return Stage(sheet, placements, groups: groups)
+            return Stage(sheet, placements, groups: groups, flags: onWall ? PartInstance.onWall : 0)
         }
+        room.wall = stage(front: false, onWall: true)
         room.back = stage(front: false)
         room.front = stage(front: true)
         return room

@@ -20,16 +20,17 @@ CHORDS = [G, E, C, D, G, E, B, D, E, B, C, G, C, E, D, D]
 
 
 class Part(s.Loop):
-    def __init__(self, name):
-        super().__init__(LENGTH)
+    def __init__(self, name, beats=BEATS, chords=CHORDS):
+        super().__init__(beats * BEAT)
         self.r = s.rng(name)
+        self.chords = chords
 
     def at(self, beat, x, gain=1.0, pan=0.0, send=0.3, loose=0.012):
         """Places a sound on a beat, a few milliseconds early or late as a player would."""
         self.add(x, beat * BEAT + self.r.normal(0, loose) * SR, gain * self.r.uniform(0.9, 1.05), pan, send)
 
     def pads(self, gain, octave=0, send=0.5, notes=slice(None), **kind):
-        for i, (_, chord) in enumerate(CHORDS):
+        for i, (_, chord) in enumerate(self.chords):
             for j, note in enumerate(chord[notes]):
                 x = s.pad(note + octave, 8 * BEAT / SR + 2.4, seed=f"{i}{j}", **kind)
                 self.at(i * 8 - 0.6, x, gain, send=send, loose=0)

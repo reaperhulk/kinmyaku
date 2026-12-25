@@ -58,10 +58,10 @@ enum Measurement {
         let reach = points / Float(ScreenLayout.tileSize) / 2
 
         var building: [Double] = [], drawing: [Double] = [], waiting: [Double] = []
-        var shapeCount = 0, lampCount = 0
+        var partCount = 0, lampCount = 0
         var cast = Cast()
         var scenery = Scenery(game.world, sheets: Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) }))
-        renderer.prepare(Scenery.sets(near: 210))
+        renderer.prepare(scenery.sets(near: 210))
         var next = CACurrentMediaTime()
         for index in 0..<frames + 10 {
             let time = Double(index) / 120
@@ -79,27 +79,24 @@ enum Measurement {
             lamps[0].radius = 11      // the best lamp with the charm that widens it
             for index in lamps.indices.dropFirst() { lamps[index].radius = 3 }
             let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
-            let shapes = SceneBuilder.shapes(for: game)
             let frame = Frame(
                 uniforms: FrameUniforms(
-                    play: SIMD4(0, 0, points.x, points.y), stick: SIMD4(90, points.y - 120, 110, points.y - 120),
-                    jump: SIMD4(points.x - 70, points.y - 100, Float(ScreenLayout.jumpRadius), 1),
-                    size: points, camera: camera, scale: 3, tile: Float(ScreenLayout.tileSize), stickVisible: 1),
+                    play: SIMD4(0, 0, points.x, points.y), size: points, camera: camera, scale: 3, tile: Float(ScreenLayout.tileSize)),
                 map: GroundMap(game.world, cuts: FreshCuts(), at: time, rows: rows), lamps: lamps,
-                scenery: picture, shapes: shapes, figures: cast.figures, time: time)
+                scenery: picture, figures: cast.figures, time: time)
             let built = CACurrentMediaTime() - start
             let drawn = renderer.measure(frame, into: texture)
             let waited = CACurrentMediaTime() - start - built
 
             // The first few frames load things.
             if index >= 10 { building.append(built); drawing.append(drawn); waiting.append(waited) }
-            (shapeCount, lampCount) = (shapes.count + picture.instances.count, lamps.count)
+            (partCount, lampCount) = (picture.instances.count, lamps.count)
             if isPaced {
                 next = max(next + 1 / 120, CACurrentMediaTime())
                 Thread.sleep(forTimeInterval: next - CACurrentMediaTime())
             }
         }
-        return "\(name): \(lampCount) lamps, \(shapeCount) parts, building \(summary(building)), graphics \(summary(drawing)), "
+        return "\(name): \(lampCount) lamps, \(partCount) parts, building \(summary(building)), graphics \(summary(drawing)), "
             + "from sending to finished \(summary(waiting))"
     }
 

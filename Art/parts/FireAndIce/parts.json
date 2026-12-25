@@ -910,40 +910,6 @@
    ],
    "gust": false
   },
-  "far_ice_1": {
-   "files": {
-    "fill": "far_ice_1.png",
-    "line": "far_ice_1_line.png"
-   },
-   "size": [
-    12.0,
-    9.1964
-   ],
-   "pivot": [
-    0.0,
-    0.1745
-   ],
-   "motion": [],
-   "gust": false,
-   "repeats": true
-  },
-  "far_ice_2": {
-   "files": {
-    "fill": "far_ice_2.png",
-    "line": "far_ice_2_line.png"
-   },
-   "size": [
-    12.0,
-    9.1607
-   ],
-   "pivot": [
-    0.0,
-    0.1713
-   ],
-   "motion": [],
-   "gust": false,
-   "repeats": true
-  },
   "iceberg": {
    "files": {
     "fill": "iceberg.png",
@@ -1005,92 +971,60 @@
     "phase": 0.854
    },
    {
-    "part": "far_ice_2",
-    "x": 0,
-    "y": 1.3,
-    "depth": 0.55,
-    "phase": 0.472,
-    "repeat": true
-   },
-   {
-    "part": "far_ice_1",
-    "x": 0,
-    "y": 1.5,
-    "depth": 0.72,
-    "phase": 0.09,
-    "repeat": true
-   },
-   {
-    "part": "far_ice_2",
-    "x": 0,
-    "y": 7.7,
-    "depth": 0.55,
-    "phase": 0.708,
-    "repeat": true
-   },
-   {
-    "part": "far_ice_1",
-    "x": 0,
-    "y": 7.9,
-    "depth": 0.72,
-    "phase": 0.326,
-    "repeat": true
-   },
-   {
     "part": "icicles_2",
     "x": 6.7,
     "y": 4.0,
     "depth": 1.0,
-    "phase": 0.944
+    "phase": 0.472
    },
    {
     "part": "icicles_3",
     "x": 8.1,
     "y": 4.0,
     "depth": 1.0,
-    "phase": 0.562
+    "phase": 0.09
    },
    {
     "part": "icicles_1",
     "x": 11.6,
     "y": 4.0,
     "depth": 1.0,
-    "phase": 0.18
+    "phase": 0.708
    },
    {
     "part": "icicles_3",
     "x": 12.7,
     "y": 4.0,
     "depth": 1.0,
-    "phase": 0.798
+    "phase": 0.326
    },
    {
     "part": "icicles_1",
     "x": 5.4,
     "y": 5.0,
     "depth": 1.0,
-    "phase": 0.416
+    "phase": 0.944
    },
    {
     "part": "basalt_hung",
     "x": 18.4,
     "y": 6.97,
     "depth": 1.0,
-    "phase": 0.034
+    "phase": 0.562
    },
    {
     "part": "basalt_hung",
     "x": 21.2,
     "y": 6.97,
     "depth": 1.0,
-    "phase": 0.652
+    "phase": 0.18
    },
    {
     "part": "turf_house",
     "x": 6.6,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.27,
+    "phase": 0.798,
     "scale": 0.8
    },
    {
@@ -1098,7 +1032,7 @@
     "x": 8.15,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.888,
+    "phase": 0.416,
     "scale": 0.8
    },
    {
@@ -1106,7 +1040,7 @@
     "x": 5.15,
     "y": 7.02,
     "depth": 1.0,
-    "phase": 0.506,
+    "phase": 0.034,
     "scale": 0.7
    },
    {
@@ -1114,14 +1048,14 @@
     "x": 5.5,
     "y": 7.03,
     "depth": 1.0,
-    "phase": 0.124
+    "phase": 0.652
    },
    {
     "part": "ice_shards_2",
     "x": 13.9,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.742,
+    "phase": 0.27,
     "scale": 0.9
    },
    {
@@ -1129,14 +1063,14 @@
     "x": 12.9,
     "y": 7.03,
     "depth": 1.0,
-    "phase": 0.36
+    "phase": 0.888
    },
    {
     "part": "penguin",
     "x": 11.75,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.978,
+    "phase": 0.506,
     "scale": 0.62,
     "tag": "pen0"
    },
@@ -1164,7 +1098,7 @@
     "x": 12.55,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.832,
+    "phase": 0.36,
     "scale": 0.58,
     "tag": "pen1"
    },
@@ -1192,7 +1126,7 @@
     "x": 12.13,
     "y": 7.0,
     "depth": 1.0,
-    "phase": 0.686,
+    "phase": 0.214,
     "scale": 0.55
    },
    {
@@ -1200,21 +1134,21 @@
     "x": 19.2,
     "y": 6.97,
     "depth": 1.0,
-    "phase": 0.304
+    "phase": 0.832
    },
    {
     "part": "lava_splash",
     "x": 19.2,
     "y": 10.98,
     "depth": 1.0,
-    "phase": 0.922
+    "phase": 0.45
    },
    {
     "part": "basalt_2",
     "x": 21.2,
     "y": 11.05,
     "depth": 1.0,
-    "phase": 0.54,
+    "phase": 0.068,
     "scale": 0.8
    },
    {
@@ -1222,7 +1156,7 @@
     "x": 17.0,
     "y": 11.0,
     "depth": 1.0,
-    "phase": 0.158,
+    "phase": 0.686,
     "scale": 0.9
    },
    {
@@ -1230,7 +1164,7 @@
     "x": 20.0,
     "y": 11.0,
     "depth": 1.0,
-    "phase": 0.776,
+    "phase": 0.304,
     "scale": 0.7,
     "tag": "puf"
    },
@@ -1239,7 +1173,7 @@
     "x": 20.02,
     "y": 10.72,
     "depth": 1.0,
-    "phase": 0.394,
+    "phase": 0.922,
     "scale": 0.7,
     "parent": "puf"
    },
@@ -1248,7 +1182,7 @@
     "x": 18.4,
     "y": 11.0,
     "depth": 1.0,
-    "phase": 0.012,
+    "phase": 0.54,
     "scale": 0.8
    },
    {
@@ -1256,21 +1190,21 @@
     "x": 15.6,
     "y": 11.05,
     "depth": 1.0,
-    "phase": 0.63
+    "phase": 0.158
    },
    {
     "part": "ammonite",
     "x": 16.4,
     "y": 6.0,
     "depth": 1.0,
-    "phase": 0.248
+    "phase": 0.776
    },
    {
     "part": "whale_bones",
     "x": 9.5,
     "y": 9.4,
     "depth": 1.0,
-    "phase": 0.866,
+    "phase": 0.394,
     "scale": 0.7
    },
    {
@@ -1278,14 +1212,14 @@
     "x": 14.6,
     "y": 11.0,
     "depth": 1.0,
-    "phase": 0.484
+    "phase": 0.012
    },
    {
     "part": "snowflake_1",
     "x": 5.0,
     "y": 4.6,
     "depth": 1.0,
-    "phase": 0.102,
+    "phase": 0.63,
     "scale": 0.4
    },
    {
@@ -1293,7 +1227,7 @@
     "x": 6.45,
     "y": 6.35,
     "depth": 1.0,
-    "phase": 0.72,
+    "phase": 0.248,
     "scale": 0.4
    },
    {
@@ -1301,7 +1235,7 @@
     "x": 7.9,
     "y": 5.6,
     "depth": 1.0,
-    "phase": 0.338,
+    "phase": 0.866,
     "scale": 0.4
    },
    {
@@ -1309,7 +1243,7 @@
     "x": 9.35,
     "y": 4.85,
     "depth": 1.0,
-    "phase": 0.956,
+    "phase": 0.484,
     "scale": 0.4
    },
    {
@@ -1317,7 +1251,7 @@
     "x": 10.8,
     "y": 6.6,
     "depth": 1.0,
-    "phase": 0.574,
+    "phase": 0.102,
     "scale": 0.4
    },
    {
@@ -1325,7 +1259,7 @@
     "x": 12.25,
     "y": 5.85,
     "depth": 1.0,
-    "phase": 0.192,
+    "phase": 0.72,
     "scale": 0.4
    },
    {
@@ -1333,7 +1267,7 @@
     "x": 13.7,
     "y": 5.1,
     "depth": 1.0,
-    "phase": 0.81,
+    "phase": 0.338,
     "scale": 0.4
    },
    {
@@ -1341,7 +1275,7 @@
     "x": 15.15,
     "y": 6.85,
     "depth": 1.0,
-    "phase": 0.428,
+    "phase": 0.956,
     "scale": 0.4
    },
    {
@@ -1349,7 +1283,7 @@
     "x": 16.6,
     "y": 6.1,
     "depth": 1.0,
-    "phase": 0.046,
+    "phase": 0.574,
     "scale": 0.4
    },
    {
@@ -1357,7 +1291,7 @@
     "x": 18.05,
     "y": 5.35,
     "depth": 1.0,
-    "phase": 0.664,
+    "phase": 0.192,
     "scale": 0.4
    },
    {
@@ -1365,7 +1299,7 @@
     "x": 19.5,
     "y": 4.6,
     "depth": 1.0,
-    "phase": 0.282,
+    "phase": 0.81,
     "scale": 0.4
    },
    {
@@ -1373,7 +1307,7 @@
     "x": 20.95,
     "y": 6.35,
     "depth": 1.0,
-    "phase": 0.9,
+    "phase": 0.428,
     "scale": 0.4
    }
   ]

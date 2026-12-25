@@ -1,0 +1,22 @@
+import GameCore
+import UIKit
+
+/// Small knocks in the hand for what the pickaxe and the feet do. Phones without a motor ignore them.
+@MainActor
+struct Haptics {
+    private let soft = UIImpactFeedbackGenerator(style: .soft), light = UIImpactFeedbackGenerator(style: .light)
+    private let rigid = UIImpactFeedbackGenerator(style: .rigid), heavy = UIImpactFeedbackGenerator(style: .heavy)
+
+    func feel(_ event: Event) {
+        switch event {
+        case .hit: light.impactOccurred(intensity: 0.5)
+        case .broke: light.impactOccurred(intensity: 0.9)
+        case .tooHard: rigid.impactOccurred(intensity: 0.7)
+        case .landed(let speed) where speed > 8: soft.impactOccurred(intensity: min(speed / 20, 1))
+        case .boulderLanded: soft.impactOccurred()
+        case .grappled: rigid.impactOccurred(intensity: 0.8)
+        case .hurt, .sealBroken: heavy.impactOccurred()
+        default: break
+        }
+    }
+}

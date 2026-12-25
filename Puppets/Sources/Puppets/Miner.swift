@@ -10,8 +10,6 @@ public struct Miner: Sendable {
 
     /// Centre of the lantern, in tiles. Put the light here so that it swings with the lantern.
     public var lamp: SIMD2<Double> { lampPoint / Puppet.unitsPerTile }
-    /// Middle of the hand that holds tools, in tiles.
-    var hand: SIMD2<Double> { place(joints.nearArm.end) / Puppet.unitsPerTile }
     /// Strength of the lantern's light. It gutters when little is left, then goes out.
     public private(set) var lampBrightness = 1.0
     /// Tip of the pickaxe, in tiles. On the frame of a hit event this is where chips should fly from.
@@ -22,6 +20,8 @@ public struct Miner: Sendable {
     public private(set) var footfalls: [SIMD2<Double>] = []
     /// Elara rides home in the miner's basket. Turns itself off at the surface.
     public var carriesElara = false
+    /// Sits her down, with the seat at `position` and her lower legs hanging below it. For the scenes in the village.
+    public var sits = false
     /// Where Elara jumps to, in tiles.
     public var basketRim: SIMD2<Double> { placeBody(Self.riderSeat) / Puppet.unitsPerTile }
 
@@ -31,6 +31,9 @@ public struct Miner: Sendable {
     struct Weights {
         var run = 0.0, air = 0.0, wall = 0.0, skid = 0.0, steam = 0.0
         var dig = 0.0, side = 0.0, down = 0.0, up = 0.0
+        var sit = 0.0, line = 0.0, swim = 0.0, beam = 0.0
+        /// In the water, whether she swims or walks on the bottom.
+        var wet = 0.0
     }
     enum Direction { case side, down, up }
     /// A short move that plays over the others.
@@ -50,6 +53,8 @@ public struct Miner: Sendable {
     var pickOut = 0.0
     var idleTime = 0.0
     var act: (kind: Act, time: Double)?
+    /// The last pose, and the one that a new short move still has to leave behind, with how much of it is left.
+    var posed = Pose(), carried = Pose(), carry = 0.0
     var look = 0.0
     var blinkIn = 2.0
     var lampLit = 1.0
@@ -70,6 +75,27 @@ public struct Miner: Sendable {
 
     /// How far the waves in her hair are pulled out, or gathered up when negative.
     var curl = Spring(hertz: 2.9, damping: 0.22)
+
+    var nearHand = Hand.relaxed, farHand = Hand.grip
+    var nearSwing = Swing(), farSwing = Swing()
+    /// 1 when the near hand is turned to fit what it holds.
+    var fitted = 0.0
+    var hook = Hook()
+    /// How far the legs swing behind while she hangs on the line.
+    var dangle = Spring(hertz: 1.3, damping: 0.22)
+    var sinceStroke = 9.0
+    var paddle = 0.0
+    var bubbles: [Bubble] = []
+    var breath = 0.5
+    /// Height of the water's surface when her head is under it.
+    var surface: Double?
+    /// 0 off and 1 on.
+    var helmet = 0.0
+    private var sinceSwim = 9.0
+    private var hasStepped = false
+    var beamWay = Point(1, 0)
+    private var beamGoal = Point(1, 0)
+    var beamHeat = 0.0
 
     var hair: [Chain]
     var bandEnds: [Chain]
@@ -97,7 +123,7 @@ public struct Miner: Sendable {
     // MARK: Update
 
     /// Plays a short cheer, for buying a tool or mending part of the village.
-    public mutating func cheer() { act = (.cheer, 0) }
+    public mutating func cheer() { begin(.cheer) }
 
     /// - Parameters:
     ///   - dt: seconds since the last drawn frame.
@@ -105,12 +131,19 @@ public struct Miner: Sendable {
     ///   - pack: `game.progress.pack`, and its capacity, to fill the basket.
     ///   - digging: `game.digTarget(input)`.
     ///   - friend: where Elara or Finn is, so that she turns to them when she kneels.
+    ///   - water: the row of the water's surface when her head is under it, from `World.waterLine`.
+    ///   - hasBell: whether she owns the diving bell, and so wears a helmet in water.
+    ///   - mirrorHeat: `game.mirrorHeat`.
     ///   - events: everything that happened since the last drawn frame.
     public mutating func update(
-        _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, friend: Vec2? = nil, events: [Event]
+        _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, friend: Vec2? = nil,
+        water: Double? = nil, hasBell: Bool = false, mirrorHeat: Double = 0, events: [Event]
     ) {
         footfalls.removeAll(keepingCapacity: true)
-        for event in events { react(to: event) }
+        surface = sits ? nil : water.map { $0 * Puppet.unitsPerTile }
+        for event in events { react(to: event, input) }
+        if mirrorHeat > 0 { beamGoal = Self.beam(input) }
+        beamHeat = mirrorHeat
         if player.position.y <= 0.01 { carriesElara = false }
         fillBasket(pack, capacity)
 
@@ -124,15 +157,16 @@ public struct Miner: Sendable {
         let count = max(1, Int((min(dt, 0.1) * 240).rounded()))
         for i in 1...count {
             origin = lerp(start, end, Double(i) / Double(count)) * Puppet.unitsPerTile
-            step(min(dt, 0.1) / Double(count), player, input, direction)
+            step(min(dt, 0.1) / Double(count), player, input, direction, hasBell)
         }
 
         let low = player.lampLeft < 12 ? 0.80 + 0.12 * sin(time * 9.1) + 0.08 * sin(time * 23.7) : 1 + 0.012 * sin(time * 8.3)
         lampBrightness = lampLit * low
+        shapeHands(min(dt, 0.1))
         fade = player.invulnerable > 0 ? 0.72 + 0.28 * cos(player.invulnerable * 2 * .pi * 5) : 1
     }
 
-    private mutating func react(to event: Event) {
+    private mutating func react(to event: Event, _ input: Input) {
         switch event {
         case .hit, .broke:
             strike(bounced: false)
@@ -151,31 +185,41 @@ public struct Miner: Sendable {
         case .collected:
             basket.velocity += 220
         case .packFull:
-            act = (.shrug, 0)
+            begin(.shrug)
         case .found(.stamp):
-            act = (.showStamp, 0)
+            begin(.showStamp)
         case .found(.elara):
-            act = (.kneel, 0)
+            begin(.kneel)
         case .found(.finn):
-            act = (.hug, 0)
+            begin(.hug)
         case .found(.ability):
-            act = (.cheer, 0)
+            begin(.cheer)
         case .hurt:
-            act = (.hurt, 0)
+            begin(.hurt)
             tilt.velocity -= 6
         case .fainted:
-            act = (.wake, 0)
+            begin(.wake)
         case .steamLift:
             stretch.velocity += 3
         case .sealBroken:
-            act = (.cheer, 0)
+            begin(.cheer)
         case .grappled:
             stretch.velocity += 2
+            hook.age = 0
+        case .grappleMissed:
+            hook = Hook(goal: Self.aim(input, facing: facing), age: 0, missed: true)
         case .splashed(let speed):
-            crouch.velocity += 20 * min(speed, 10)
+            crouch.velocity += 20 * clamp(speed, 0, 10)
+            curl.velocity -= 0.15 * clamp(speed, 0, 10)
+            blow(3 + Int(clamp(speed, 0, 9)), from: origin + Point(0, -190), spread: 70)
         case .swam:
             stretch.velocity += 1.6
-        case .grappleMissed, .sealLit, .poured, .surfaced, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature:
+            sinceStroke = 0
+            blow(3, from: place(joints.nearArm.end), spread: 14)
+        case .surfaced:
+            // Water flies out of her hair.
+            curl.velocity += 1.6
+        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature:
             break
         }
     }
@@ -188,6 +232,13 @@ public struct Miner: Sendable {
         load = (0..<shown).map { kinds[min($0 * kinds.count / shown, kinds.count - 1)] }
     }
 
+    /// Starts a short move from whatever pose the last one had reached.
+    private mutating func begin(_ kind: Act) {
+        act = (kind, 0)
+        // She wakes already sitting down, while the screen is dark.
+        (carried, carry) = (posed, kind == .wake ? 0 : 1)
+    }
+
     private mutating func strike(bounced: Bool) {
         // Breaking a tile arrives as one event, so a hit never counts twice.
         sinceHit = 0
@@ -198,26 +249,37 @@ public struct Miner: Sendable {
         lantern.velocity += hits % 2 == 0 ? -1 : 1.6
     }
 
-    private mutating func step(_ dt: Double, _ player: Player, _ input: Input, _ direction: Direction?) {
+    private mutating func step(_ dt: Double, _ player: Player, _ input: Input, _ direction: Direction?, _ hasBell: Bool) {
         time += dt
         sinceHit += dt
         speed = Point(player.velocity.x, player.velocity.y)
         let kneels = act.map { $0.kind == .kneel || $0.kind == .hug } ?? false
         facing = kneels && friendSide != 0 ? friendSide : player.facing
         turn += clamp(facing - turn, -dt / 0.055, dt / 0.055)
-        airTime = player.grounded ? 0 : airTime + dt
+        airTime = player.grounded || sits ? 0 : airTime + dt
         lampLit += ((player.lampLeft > 0 ? 1 : 0) - lampLit) * share(5, dt)
 
         let pace = abs(speed.x), forward = speed.x * facing
-        let moving = pace > 0.25 && player.grounded
+        let moving = pace > 0.25 && player.grounded && !sits
         // Falling into the tile she just dug, she stays ready for the next one.
-        let digs = direction != nil || sinceHit < (player.grounded ? 0.16 : 0.45)
+        let digs = beamHeat == 0 && !sits && (direction != nil || sinceHit < (player.grounded ? 0.16 : 0.45))
         func blend(_ value: inout Double, _ on: Bool, _ rate: Double) { value += ((on ? 1 : 0) - value) * share(rate, dt) }
         blend(&weights.run, moving, 16)
         blend(&weights.air, airTime > 0.03, player.grounded ? 26 : 20)
-        blend(&weights.wall, player.wall != 0 && Double(player.wall) * facing > 0 && !player.grounded, 16)
+        blend(&weights.wall, player.wall != 0 && Double(player.wall) * facing > 0 && !player.grounded && !player.isSwimming && player.line == nil, 16)
         blend(&weights.skid, moving && forward < -0.8, 22)
-        blend(&weights.steam, !player.grounded && speed.y < -12.2 || weights.steam > 0.3 && speed.y < 1, 12)
+        blend(&weights.steam, !player.grounded && speed.y < -12.2 && player.line == nil || weights.steam > 0.3 && speed.y < 1, 12)
+        weights.sit = !hasStepped ? (sits ? 1 : 0) : weights.sit + ((sits ? 1 : 0) - weights.sit) * share(7, dt)
+        hasStepped = true
+        blend(&weights.line, player.line != nil, player.line != nil ? 45 : 16)
+        let swims = player.isSwimming && !sits
+        blend(&weights.swim, swims && !player.grounded && player.line == nil, 9)
+        blend(&weights.wet, swims, swims ? 7 : 4)
+        blend(&weights.beam, beamHeat > 0, 14)
+        // It stays on for a moment, so that bobbing at the surface does not put it on and off.
+        sinceSwim = swims ? 0 : sinceSwim + dt
+        helmet += clamp((sinceSwim < 0.5 && hasBell ? 1 : 0) - helmet, -dt / 0.2, dt / 0.16)
+        beamWay += (beamGoal - beamWay) * share(14, dt)
         blend(&weights.dig, digs, digs ? 34 : 11)
         if let direction {
             blend(&weights.side, direction == .side, 26)
@@ -248,6 +310,7 @@ public struct Miner: Sendable {
             act = (current.kind, current.time + dt * rate)
             if act!.time > current.kind.duration { act = nil }
         }
+        carry = max(0, carry - dt / 0.22)
         blinkIn -= dt
         if blinkIn < -0.14 { blinkIn = 1.4 + 3.1 * (sin(time * 91.7) + 1) / 2 }
 
@@ -262,9 +325,11 @@ public struct Miner: Sendable {
         tilt.step(toward: clamp(push.x * facing / 60, -1, 1) * 0.20, dt)
         nod.step(toward: clamp(-speed.y * 0.012, -0.18, 0.18) * weights.air, dt)
         lantern.step(toward: clamp(-speed.x * turn * 0.075 - push.x * facing * 0.004, -0.75, 0.75) + 0.035 * sin(time * 1.7), dt)
-        hem.step(toward: clamp(forward * 0.05, -0.5, 0.5) + clamp(speed.y * 0.02, -0.25, 0.35) - 0.6 * weights.steam, dt)
+        hem.step(toward: clamp(forward * 0.05, -0.5, 0.5) + clamp(speed.y * 0.02, -0.25, 0.35) - 0.6 * weights.steam + weights.wet * 0.3 * sin(time * 1.5), dt)
+        updateHook(player, dt)
+        updateSwimming(player, dt)
 
-        solve(pose())
+        solve(pose(), dt)
         follow(dt)
     }
 
@@ -272,14 +337,17 @@ public struct Miner: Sendable {
     private mutating func follow(_ dt: Double) {
         let lift = speed.y > 0 ? 620.0 : 170
         let air = Point(-speed.x * 640, lerp(-speed.y * lift, -14000, weights.steam))
+        let wet = weights.wet
         for i in hair.indices {
-            hair[i].step(root: placeHead(MinerArt.locks[i].root), tilt: joints.headAngle, facing: turn, air: air, stretch: 1 + curl.value, time: time, dt)
+            // Under the helmet her hair comes out at the collar.
+            let root = lerp(MinerArt.locks[i].root, Point(-34 + 4 * Double(i), 0), ramp(0.2, 0.9, helmet))
+            hair[i].step(root: placeHead(root), tilt: joints.headAngle, facing: turn, air: air, stretch: (1 + curl.value) * lerp(1, 0.8, helmet), water: wet, time: time, dt)
         }
         for i in bandEnds.indices {
-            bandEnds[i].step(root: placeHead(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, time: time * 1.7, dt)
+            bandEnds[i].step(root: placeHead(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, water: wet, time: time * lerp(1.7, 1, wet), dt)
         }
         for i in sashEnds.indices {
-            sashEnds[i].step(root: placeBody(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, time: time, dt)
+            sashEnds[i].step(root: placeBody(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, water: wet, time: time, dt)
         }
         let swinging = weights.dig > 0.5 && pickOut > 0.9 && (0.13...0.205).contains(sinceHit)
         for i in smear.indices { smear[i].age += dt }

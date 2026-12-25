@@ -19,6 +19,8 @@ miner.draw(into: &minerMesh)
 - **Light.** Put the lantern's light at `miner.lamp` with strength `miner.lampBrightness`.
 - **Also read** `miner.fade` (opacity after being hurt), `miner.pickTip` (where chips fly from) and `footfalls` (dust and footsteps).
 - **Order.** Draw Elara and Finn first, then the miner, so that her arm goes round them.
+- **Tools and water.** `update` also takes `water` (the row of the surface when her mouth is under it, from `World.waterLine`), `hasBell` for the helmet, and `mirrorHeat`. The grapple line, its hook and her bubbles are part of her mesh, so it can reach 7 tiles from her.
+- **Sitting.** Set `miner.sits` or `companion.sits` for a scene. `position` is then the middle of the seat. Their feet are bare and hang about 0.25 tiles below it and 0.25 tiles in front, and they can still wave and cheer. The pickaxe is put aside.
 - Call `miner.cheer()` for buying a tool or mending the village.
 
 ### Elara
@@ -43,3 +45,9 @@ python3 Tools/preview.py film OUT film.mp4 elara finn
 ```
 
 The scenes play the real rules. `Tools/preview.py` needs numpy, skia-python and ffmpeg.
+
+## Hands and limbs
+
+`Hand` in `Hands.swift` has four shapes: `relaxed`, `open`, `flat` and `grip`. Blend them with `mixed`, then `draw(_:at:way:side:size:_:)` puts one at the end of an arm. Size 1.08 suits the miner, 1.2 the companion and 0.8 Finn.
+
+Hands follow their goals through `Swing` (round the shoulder, at the speed of an arm) or `Follower` (a point with some weight). `limbsNeverFlail` and `armsNeverFlail` check that no hand or foot jumps between frames and no elbow or knee bends backward.

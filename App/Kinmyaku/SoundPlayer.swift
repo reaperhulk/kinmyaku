@@ -13,7 +13,7 @@ final class SoundPlayer {
         var busyUntil = 0.0
     }
 
-    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop" }
+    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel" }
 
     private let engine = AVAudioEngine()
     private let mono = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!
@@ -23,19 +23,24 @@ final class SoundPlayer {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
-    /// One long loop. Only the frames in `loop` repeat; the second on either side is padding.
-    private struct Track {
+    /// One long loop, played straight from its file. Only the frames in `loop` repeat; the second on either side is padding.
+    private final class Track {
         let node = AVAudioPlayerNode()
         let file: AVAudioFile
         let loop: Range<AVAudioFramePosition>
+        var isRunning = false
+        /// Goes up at every start, so that late callbacks from the last run are ignored.
+        var run = 0
+        init(file: AVAudioFile, loop: Range<AVAudioFramePosition>) { (self.file, self.loop) = (file, loop) }
     }
-    /// The music of every place, then the background sound of every place, in the order of `SoundMix.places`.
-    private var tracks: [Track] = []
+    /// The music and background sounds that have been heard so far, by file name. Only those with a volume run.
+    private var tracks: [String: Track] = [:]
+    private var loops: [String: Range<AVAudioFramePosition>] = [:]
+    /// When the first bar began. Every track keeps to this beat, however late it joins.
+    private var beginning = CACurrentMediaTime()
     private var ambience: [Ambience: AVAudioPlayerNode] = [:]
-    /// Goes up when the loops restart, so late callbacks from the old run are ignored.
-    private var musicRun = 0
 
-    private var musicTarget = SoundMix.silent
+    private var musicTarget: [String: Float] = [:]
     private var musicFade: Float = 3
     private var ambienceTarget: [Ambience: Float] = [:]
 
@@ -69,9 +74,17 @@ final class SoundPlayer {
         Bundle.main.url(forResource: name, withExtension: type, subdirectory: Self.folder)
     }
 
+    /// Heard now and then, so they are read when they are first played. Together they would take 60 MB.
+    private static let rare = ["repair_", "charm_", "villager_", "creature_", "music_", "finale", "firework", "found_elara_", "finn_", "quake",
+                               "bowl_", "spark_", "scroll_", "book_", "shop_"]
+
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
         if urls.isEmpty { log.error("No sound files in the app") }
+        load(urls.filter { url in !Self.rare.contains { url.lastPathComponent.hasPrefix($0) } })
+    }
+
+    private func load(_ urls: [URL]) {
         for url in urls {
             do {
                 let file = try AVAudioFile(forReading: url)
@@ -80,6 +93,8 @@ final class SoundPlayer {
                 let range: Range<AVAudioFramePosition> = switch Ambience(rawValue: name) {
                 case .steam: 48_000..<240_000
                 case .purr: 48_000..<336_000
+                case .water: 48_000..<528_000
+                case .reel: 48_000..<144_000
                 case nil: 0..<file.length
                 }
                 let count = AVAudioFrameCount(range.count)
@@ -112,15 +127,24 @@ final class SoundPlayer {
             node.volume = 0
             ambience[kind] = node
         }
-        let loops = try loopPoints()
-        for name in SoundMix.places.map({ "music_\($0)" }) + SoundMix.places.map({ "ambient_\($0)" }) {
-            guard let url = url(name, "m4a"), let loop = loops[name] else { throw CocoaError(.fileNoSuchFile) }
-            let track = Track(file: try AVAudioFile(forReading: url), loop: loop)
-            engine.attach(track.node)
-            try engine.connectNode(track.node, to: mixer, format: track.file.processingFormat)
-            track.node.volume = 0
-            tracks.append(track)
+        loops = try loopPoints()
+    }
+
+    /// Opens a track the first time it is wanted.
+    private func track(_ name: String) -> Track? {
+        if let track = tracks[name] { return track }
+        guard let url = url(name, "m4a"), let loop = loops[name], let file = try? AVAudioFile(forReading: url) else { return nil }
+        let track = Track(file: file, loop: loop)
+        engine.attach(track.node)
+        do {
+            try engine.connectNode(track.node, to: engine.mainMixerNode, format: file.processingFormat)
+        } catch {
+            log.error("\(name): \(error)")
+            return nil
         }
+        track.node.volume = 0
+        tracks[name] = track
+        return track
     }
 
     private func loopPoints() throws -> [String: Range<AVAudioFramePosition>] {
@@ -142,15 +166,12 @@ final class SoundPlayer {
                 node.scheduleBuffer(buffer, at: nil, options: .loops)
                 try node.playAudio()
             }
-            musicRun += 1
-            for index in tracks.indices {
-                tracks[index].node.stop()
-                queueLoop(index, run: musicRun)
-                queueLoop(index, run: musicRun)
+            // The loops start again by themselves, on the beat, as their volumes are next set.
+            for track in tracks.values {
+                track.isRunning = false
+                track.run += 1
+                track.node.stop()
             }
-            // One shared start time keeps all the music on the same beat.
-            let begin = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.2))
-            for track in tracks { try track.node.playAudio(at: begin) }
         } catch {
             log.error("Audio engine: \(error)")
         }
@@ -160,47 +181,69 @@ final class SoundPlayer {
         if !engine.isRunning { start() }
     }
 
-    /// Two loops are always queued, played straight from the file. Decoded, each piece of music takes 45 MB.
-    private func queueLoop(_ index: Int, run: Int) {
-        let track = tracks[index]
+    /// Joins the music at the frame that the other tracks have reached.
+    private func run(_ track: Track) {
+        let start = CACurrentMediaTime() + 0.1
+        let rate = track.file.processingFormat.sampleRate, length = Int64(track.loop.count)
+        let into = Int64((start - beginning) * rate) % length
+        track.run += 1
+        track.node.stop()
+        track.node.scheduleSegment(track.file, startingFrame: track.loop.lowerBound + into, frameCount: AVAudioFrameCount(length - into), at: nil)
+        queueLoop(track, run: track.run)
+        queueLoop(track, run: track.run)
+        track.isRunning = (try? track.node.playAudio(at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))) != nil
+    }
+
+    /// Two loops are always queued. Decoded, each piece of music takes 45 MB.
+    private func queueLoop(_ track: Track, run: Int) {
         track.node.scheduleSegment(
             track.file, startingFrame: track.loop.lowerBound,
             frameCount: AVAudioFrameCount(track.loop.count), at: nil,
             completionCallbackType: .dataPlayedBack
-        ) { [weak self] _ in
+        ) { [weak self, weak track] _ in
             Task { @MainActor in
-                guard let self, self.musicRun == run else { return }
-                self.queueLoop(index, run: run)
+                guard let self, let track, track.run == run else { return }
+                self.queueLoop(track, run: run)
             }
         }
     }
 
+    /// Goes up every second time round, when a layer may change to its other piece.
+    var musicRound: Int { Int((CACurrentMediaTime() - beginning) / 244) }
+
+    /// From the settings, 0 to 1.
+    var musicLevel: Float = 1
+    var soundLevel: Float = 1
+
     // MARK: Playing
 
-    func play(_ name: String, varied: Bool = false) {
-        guard engine.isRunning, let buffer = buffers[name] else { return }
+    func play(_ name: String, varied: Bool = false, volume: Float = 1) {
+        guard engine.isRunning else { return }
+        if buffers[name] == nil, let url = url(name, "wav") { load([url]) }
+        guard let buffer = buffers[name] else { return }
         let rate: Float = varied ? .random(in: 0.96...1.04) : 1
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
-            Self.play(buffer, rate, seconds, on: &monoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &monoVoices)
         } else {
-            Self.play(buffer, rate, seconds, on: &stereoVoices)
+            Self.play(buffer, rate, volume * soundLevel, seconds, on: &stereoVoices)
         }
     }
 
     /// Uses the voice that has been free longest, or the one nearest its end.
-    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ seconds: Double, on voices: inout [Voice]) {
+    private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ seconds: Double, on voices: inout [Voice]) {
         guard let index = voices.indices.min(by: { voices[$0].busyUntil < voices[$1].busyUntil }) else { return }
         voices[index].busyUntil = CACurrentMediaTime() + seconds
         voices[index].speed.rate = rate
         voices[index].node.stop()
+        voices[index].node.volume = volume
         voices[index].node.scheduleBuffer(buffer, at: nil)
         // Fails only if the engine stopped a moment ago, and then silence is right.
         try? voices[index].node.playAudio()
     }
 
-    /// One volume for each track: the music of every place, then its background sound.
-    func setMusic(_ volumes: [Float], fade: Float) {
+    /// Volumes by file name. Tracks that are not named fall silent.
+    func setMusic(_ volumes: [String: Float], fade: Float) {
         musicTarget = volumes
         musicFade = fade
     }
@@ -209,11 +252,19 @@ final class SoundPlayer {
 
     /// Moves every volume a little towards its target. Call once a frame.
     func update(elapsed: Float) {
-        for (index, track) in tracks.enumerated() {
-            track.node.volume = Self.approach(track.node.volume, musicTarget[index], elapsed / musicFade)
+        for name in Set(musicTarget.keys).union(tracks.keys) {
+            guard let track = track(name) else { continue }
+            let target = (musicTarget[name] ?? 0) * (name.hasPrefix("music_") ? musicLevel : soundLevel)
+            if target > 0, !track.isRunning, engine.isRunning { run(track) }
+            track.node.volume = Self.approach(track.node.volume, target, elapsed / musicFade)
+            if target == 0, track.node.volume == 0, track.isRunning {
+                track.isRunning = false
+                track.run += 1
+                track.node.stop()
+            }
         }
         for (kind, node) in ambience {
-            node.volume = Self.approach(node.volume, ambienceTarget[kind] ?? 0, elapsed / 0.3)
+            node.volume = Self.approach(node.volume, (ambienceTarget[kind] ?? 0) * soundLevel, elapsed / 0.3)
         }
     }
 

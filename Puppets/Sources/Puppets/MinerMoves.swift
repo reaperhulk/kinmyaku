@@ -158,6 +158,26 @@ extension Miner {
         return out
     }
 
+    /// Puts the hips on the seat and lets the lower legs swing, whatever the arms are doing.
+    private func seated(_ pose: Pose) -> Pose {
+        var out = pose
+        let drop = 192.0, swing = 0.10 * sin(time * 1.7), other = 0.10 * sin(time * 1.7 + 2.4)
+        out.hips = Point(pose.hips.x * 0.3, drop)
+        out.lean = pose.lean * 0.4 - 0.03
+        // The hands keep their height above the hips. At rest, one lies on her knee.
+        out.hand.y += drop * 0.4
+        out.lampHand.y += drop * 0.24
+        if act == nil { out.hand = Point(66, -156 + 1.5 * sin(time * 2.1)) }
+        func foot(_ knee: Double, _ angle: Double) -> Pose.Foot {
+            let ankle = Point(knee + 88 * sin(angle), -8 + 88 * cos(angle)), turn = -0.4 * angle + 0.12
+            let ball = ankle + turned(Point(MinerArt.ballOfFoot, MinerArt.sole), turn)
+            return .init(ball.x, ball.y, turn / degrees)
+        }
+        out.near = foot(92, swing + 0.05)
+        out.far = foot(80, other - 0.10)
+        return pose.mixed(out, weights.sit)
+    }
+
     private func skidding() -> Pose {
         var out = Pose(hips: Point(-12, 30), lean: 0.22, bend: 0.12, head: -0.16)
         out.near = .init(80, 0, -8)
@@ -255,7 +275,7 @@ extension Miner {
             var out = Pose(hips: Point(0, 30 * dip - 4 - 6 * bob), lean: -0.03, bend: -0.06, head: -0.16)
             out.near = .init(42, 0, 12 + 12 * bob)
             out.far = .init(4, 0, 14 + 12 * bob)
-            out.hand = Point(44 + 4 * sin(t * 6), -402 + 40 * dip - 6 * bob)
+            out.hand = Point(80 + 5 * sin(t * 6), -404 + 40 * dip - 6 * bob)
             out.lampHand = Point(70, -270)
             return pose.mixed(out, hold(0.18, 0.3))
         case .kneel:
@@ -290,8 +310,13 @@ extension Miner {
         let w = weights, k = swing
         var out = standing().mixed(moving(abs(speed.x)), w.run).mixed(skidding(), w.skid)
         out = out.mixed(flying(), w.air).mixed(slidingDownWall(), w.wall).mixed(onSteam(), w.steam)
+        out = out.mixed(swimming(), w.swim).mixed(hanging(), w.line)
         if let act { out = playing(act.kind, act.time, over: out) }
+        if w.sit > 0 { out = seated(out) }
+        if carry > 0 { out = out.mixed(carried, ramp(0, 1, carry)) }
+        posed = out
         out = out.mixed(digging(over: out, k), w.dig * (1 - 0.55 * w.air))
+        out = throwing(over: out.mixed(shining(over: out), w.beam))
 
         // The pickaxe swings out past the face, and shivers as it lands.
         let arc = sin(.pi * clamp(k)) * w.dig
@@ -308,7 +333,7 @@ extension Miner {
 
     // MARK: From a pose to joints
 
-    mutating func solve(_ pose: Pose) {
+    mutating func solve(_ pose: Pose, _ dt: Double) {
         let dip = crouch.value * 0.55
         var j = joints
         j.squash = clamp(stretch.value, -0.3, 0.3)
@@ -329,16 +354,18 @@ extension Miner {
         (j.farLeg, j.farFoot) = leg(pose.far, -1)
 
         let follow = Point(j.hips.x * 0.5, (j.hips.y - MinerArt.hips) * 0.6)
-        func arm(_ shoulder: Point, _ hand: Point) -> Joints.Limb {
+        // Swings of the pickaxe keep the time of the rules. Everything else moves as fast as an arm can.
+        let quick = weights.dig * ramp(0.6, 1, pickOut)
+        func arm(_ shoulder: Point, _ hand: Point, _ swing: inout Swing) -> Joints.Limb {
             let root = j.waist + turned(shoulder, j.chestAngle)
-            let r = reach(from: root, to: hand, 60, 62, bend: 1)
+            let r = reach(from: root, to: root + swing.follow(hand - root, quick: quick, dt), 60, 62, bend: 1)
             return .init(root: root, middle: r.joint, end: r.end)
         }
-        j.nearArm = arm(Point(-2 - pose.twist * 0.6, -67), pose.hand + follow)
+        j.nearArm = arm(Point(-2 - pose.twist * 0.6, -67), pose.hand + follow, &nearSwing)
         // Digging takes both hands, so the lantern goes on a hook at the back of the sash.
         j.twoHanded = weights.dig * ramp(0.6, 1, pickOut)
         let grip = j.nearArm.end + turned(MinerArt.secondGrip, j.pickAngle)
-        j.farArm = arm(Point(2 + pose.twist * 0.6, -65), lerp(pose.lampHand + follow, grip, j.twoHanded))
+        j.farArm = arm(Point(2 + pose.twist * 0.6, -65), lerp(pose.lampHand + follow, grip, j.twoHanded), &farSwing)
         j.pickTip = j.nearArm.end + turned(MinerArt.pickTip, j.pickAngle)
         let hook = j.waist + turned(Point(-26, 2), j.lean)
         j.stick = lerp(j.farArm.end, hook, j.twoHanded)
@@ -361,6 +388,8 @@ extension Miner {
             let front = max(j.nearLeg.middle.x, j.farLeg.middle.x), back = min(j.nearLeg.middle.x, j.farLeg.middle.x)
             let open = p.x > 0 ? clamp(front - 24, 0, 80) : clamp(back + 4, -60, 0)
             out.x += h * open * 0.34 * abs(p.x) / 37
+            // Water fills it like a bell.
+            out += Point(p.x / 37 * (9 + 4 * sin(time * 2.1)), -7) * (h * weights.wet)
         }
         return out
     }

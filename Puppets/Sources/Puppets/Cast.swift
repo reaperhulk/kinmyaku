@@ -19,15 +19,18 @@ public struct Cast: Sendable {
     private var elaras: [Layer: Elara] = [:]
     private var villageElara: Elara?
     private var finn: Finn?
+    public private(set) var villagers = VillagerCast()
+    private var creatures = CreatureCast()
 
     private let seat: Vec2
-    private var rope = Rope()
-    private var creatures = CreatureCast()
 
     /// `seat` is where Elara waits once she has been brought home.
     public init(seat: Vec2 = porch) { self.seat = seat }
 
-    public mutating func cheer() { miner.cheer() }
+    public mutating func cheer() {
+        miner.cheer()
+        villagers.celebrate()
+    }
 
     /// - Parameters:
     ///   - position: where to draw the feet, between the last two steps of the game.
@@ -36,7 +39,6 @@ public struct Cast: Sendable {
     public mutating func update(_ dt: Double, _ game: Game, position: Vec2, input: Input, events: [Event], reach: Vec2) {
         func isNear(_ place: Vec2) -> Bool { abs(place.x - position.x) < reach.x * 2 + 2 && abs(place.y - position.y) < reach.y + 3 }
 
-        let player = game.player
         for hidden in game.world.hidden {
             guard case .elara(let layer) = hidden.find, elaras[layer] == nil else { continue }
             let floor = Vec2(Double(hidden.cell.x) + 0.5, Double(hidden.cell.y + 1))
@@ -66,11 +68,13 @@ public struct Cast: Sendable {
         if showsVillageElara { villageElara!.update(dt, miner: position, basket: miner.basketRim) }
 
         let friend = elaras.values.first { !$0.isAsleep }?.position ?? (hasFinn ? finn!.position : nil)
-        miner.update(dt, position: position, player: player, input: input, pack: game.progress.pack,
-                     capacity: game.progress.packCapacity, digging: game.digTarget(input), friend: friend, events: events)
-        rope.update(dt, line: player.line, hand: miner.hand, aim: input.move, facing: player.facing, events: events)
+        miner.update(dt, position: position, player: game.player, input: input, pack: game.progress.pack,
+                     capacity: game.progress.packCapacity, digging: game.digTarget(input), friend: friend,
+                     water: game.world.waterLine(at: Vec2(position.x, position.y - 0.78)), hasBell: game.progress.has(.divingBell),
+                     mirrorHeat: game.mirrorHeat, events: events)
         footfalls = miner.footfalls + (hasFinn ? finn!.footfalls : [])
 
+        villagers.update(dt, game, position: position, reach: reach)
         creatures.update(dt, game, miner: position, reach: reach)
 
         // Drawn into meshes that are kept, so that their storage is used again.
@@ -81,11 +85,11 @@ public struct Cast: Sendable {
             figures[used].opacity = Float(opacity)
             used += 1
         }
+        for figure in villagers.figures { next(&figures, Double(figure.opacity)) { $0 = figure.mesh } }
         for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         if hasFinn { next(&figures) { finn!.draw(into: &$0) } }
-        if rope.isShown { next(&figures) { rope.draw(into: &$0) } }
         next(&figures, miner.fade) { miner.draw(into: &$0) }
         figures.removeLast(figures.count - used)
     }
