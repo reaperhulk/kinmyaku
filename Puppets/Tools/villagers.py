@@ -8,7 +8,8 @@ Needs numpy, skia-python and ffmpeg.
 import struct, subprocess, sys
 from pathlib import Path
 import numpy as np, skia
-from preview import VERTEX, PAPER, GROUND, LINE, inks
+from preview import VERTEX, PAPER, inks
+GROUND, LINE = (0xb0, 0x6a, 0x48), (0x14, 0x28, 0x4a)
 
 def frames(folder, scene):
     """Yields (time, middle) and every figure's mesh."""
