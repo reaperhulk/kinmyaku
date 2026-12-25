@@ -46,8 +46,8 @@ def great_wave_parts():
             h[0].add(claw(s, 300 + i * 3 + row, 4 if s > 45 else 3, 1), *at, 1., False, math.degrees(math.atan2(d[1], d[0])) + (i * 53) % 36 - 18)
     out += [(f'wave_claws_{j}', h[0], tuple(np.mean(h[1], 0))) for j, h in enumerate(hands)]; tip = back[-1]; cap = Art()
     out += [(f'wave_tip_{i}', Art().add(claw(62 - i * 5, 70 + i, 4, 1), *(tip + [34 - 22 * i, -26 + 9 * i]), 1., False, -62 + 26 * i), tuple(tip + [34 - 22 * i, -26 + 9 * i])) for i in range(4)]
-    cap.fill(taper(back[m] * .95 + face[m] * .05, 62 * np.linspace(0, 1, len(m)) ** .8 + 3), 'foam', .8); cap.fill(taper(lead - [0, 6], 14 + 44 * np.linspace(0, 1, k)), 'foam', 0); cap.ell(*(tip + [-8, -22]), 46, 42, 'foam', 0); r = random.Random(2)
-    for i in range(int(n * .62), n, 6): x, y = back[i] * .80 + face[i] * .20; s = 8 + 6 * r.random(); cap.fill(taper(curve((x - s, y - 3), (x - s * .4, y + s * .7), (x + s * .5, y + s * .6), (x + s, y - 2), n=10), np.sin(np.linspace(.1, 3.04, 10)) * 5), 'foam2', 0)
+    cap.fill(taper(back[m] * .95 + face[m] * .05, 62 * np.linspace(0, 1, len(m)) ** .8 + 3), 'foam', .8); cap.fill(taper(lead - [0, 6], 1 + 57 * np.linspace(0, 1, k) ** .6), 'foam', 0); cap.ell(*(tip + [-8, -22]), 46, 42, 'foam', 0); r = random.Random(2)
+    for i in range(int(n * .80), n, 5): x, y = back[i] * .88 + face[i] * .12; s = 8 + 6 * r.random(); cap.fill(taper(curve((x - s, y - 3), (x - s * .4, y + s * .7), (x + s * .5, y + s * .6), (x + s, y - 2), n=10), np.sin(np.linspace(.1, 3.04, 10)) * 5), 'foam2', 0)
     return out + [('wave_cap', cap, tuple(tip))]
 
 def great_wave():
