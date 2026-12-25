@@ -151,6 +151,7 @@ public enum Finale {
     public static let watched: Double = 13
 
     /// Where the miner stands to watch, and where Elara sits.
+    public static let heart = SeamHall.bowl
     public static let watcher = SIMD2<Float>(SeamHall.offset.x + 6.3, SeamHall.bottom)
     public static let cat = SIMD2<Float>(SeamHall.offset.x + 13.2, SeamHall.bottom)
 }

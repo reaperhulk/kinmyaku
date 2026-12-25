@@ -16,6 +16,7 @@ struct Ending: Act {
     var skip: Double? { closed == nil ? Self.open + 0.05 : nil }
     let cues: [(time: Double, cue: StoryCue)] = [
         (0, .play("finale")), (alight + 0.05, .play("firework_1")), (13.6, .play("firework_2")), (15.1, .play("firework_3")), (unrolls, .play("scroll_unrolls")),
+        (17.9, .music("music_village_festival")),
     ]
 
     private var backdrop: Backdrop
@@ -29,7 +30,7 @@ struct Ending: Act {
         backdrop.scenery.startFinale()
         home = Vec2(game.player.position.x, 0)
         lead = Lead(game.player, x: Double(Self.shrine) + 1.55, facing: -1)
-        watcher = Lead(game.player, x: Double(Finale.watcher.x))
+        watcher = Lead(game.player, x: Double(Finale.watcher.x), y: Double(Finale.watcher.y))
         back = Lead(game.player, x: home.x)
         if Layer.allCases.contains(where: { game.progress.finds.contains(.elara($0)) }) {
             elara = Hopper(at: home.x + (home.x > 36 ? -0.9 : 0.9))
@@ -66,7 +67,7 @@ struct Ending: Act {
     }
 
     private func shrine(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
-        var shot = Shot(10.4, -1.5, 5.8, 4.6).to(Shot(10.3, -1.3, 4.9, 4), ease(t, 0, 2.2))
+        var shot = Shot(10.4, -1.5, 5.6, 4.6, up: 0.35).to(Shot(10.3, -1.3, 4.7, 4, up: 0.35), ease(t, 0, 2.2))
         shot.middle.y += 3 * Float(pow(max(0, t - 1.8) / 0.6, 2))
         let (view, tile) = shot.camera(screen)
         let filled = ease(t, Self.fills, Self.fills + 0.25)
@@ -94,13 +95,15 @@ struct Ending: Act {
     private func hall(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
         let (middle, across) = Finale.camera(Float(t))
         var shot = Shot(middle.x, middle.y, across, across * 0.78)
+        // Near enough to see the gold run along each crack.
+        shot = shot.to(Shot(20, Float(Layer.rows * 5) + 4.2, 6.6, 5.6), ease(t, 8.4, 9.8))
         // The eye goes up with the light.
         shot.middle.y -= 7 * Float(pow(max(0, t - 11.4) / 0.9, 2.4))
         let (view, tile) = shot.camera(screen)
         var frame = StoryFrame(view: view, tile: tile, map: backdrop.map(view, t), lamps: [], scenery: backdrop.mountain(nil, view, t), figures: [], time: t)
         if let cat = cat?.figure(at: t) { frame.figures.append(cat) }
         frame.figures.append(watcher.figure)
-        frame.lamps = Backdrop.lamps([watcher.lamp], frame.scenery, view)
+        frame.lamps = Backdrop.lamps([watcher.lamp, Lamp(position: Finale.heart, radius: 8, strength: 0.8)], frame.scenery, view)
         frame.veil = max(blink(t, at: Self.down, 0.25), ease(t, 11.75, Self.alight - 0.05))
         return frame
     }
@@ -111,7 +114,7 @@ struct Ending: Act {
         let after = closed.map { t - $0 } ?? 0
         let x = Float(home.x), leaving = ease(after, 0.7, Self.closing - 0.1)
         // From the shrine along the whole street to where she stands.
-        let start = Shot(Self.shrine + (x > 14 ? 1.5 : 8), -3.9, 11.5, 9.4), rest = Shot(x, -3.3, 9.6, 8.4)
+        let start = Shot(Self.shrine + (x > 14 ? 1.5 : 8), -3.7, 10.5, 9, up: 0.4), rest = Shot(x, -3.3, 8.6, 8, up: 0.4)
         let shot = start.to(rest, ease(t, Self.alight + 0.3, 16.6)).to(.play(home, screen), leaving)
         let (view, tile) = shot.camera(screen)
         let dark = 0.86 * (1 - leaving)
@@ -155,7 +158,7 @@ struct Ending: Act {
             let age = Float(since - start)
             guard age > -0.6, age < Float(life) else { continue }
             let side = i < 3 ? [Float(0.05), -0.62, 0.66][i] : (roll(i, 1) - 0.5) * 1.7
-            let place = SIMD2(view.camera.x + side * min(view.reach.x, 8), -5.4 - 3 * roll(i, 2))
+            let place = SIMD2(view.camera.x + side * min(view.reach.x, 8), mix(-5.2, max(-13, min(view.camera.y - view.reach.y + 2, -5.6)), roll(i, 2)))
             if age < 0 {
                 // The shell on its way up.
                 guard let part = backdrop.story.parts["spark"] else { continue }

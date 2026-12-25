@@ -28,21 +28,23 @@ struct Shot: Sendable {
     var middle: SIMD2<Float>
     /// Tiles from side to side and from top to bottom that must be in the picture.
     var box: SIMD2<Float>
+    /// Where the room goes that a tall screen has left over: 0 for as much above as below, and 1 for all of it above.
+    var up: Float
 
-    init(_ x: Float, _ y: Float, _ width: Float, _ height: Float) { (middle, box) = (SIMD2(x, y), SIMD2(width, height)) }
+    init(_ x: Float, _ y: Float, _ width: Float, _ height: Float, up: Float = 0) { (middle, box, self.up) = (SIMD2(x, y), SIMD2(width, height), up) }
 
     func to(_ other: Shot, _ t: Float) -> Shot {
         let middle = mix(middle, other.middle, t)
         // Sizes change by the same share each moment, which looks steady.
         let box = SIMD2(self.box.x * pow(other.box.x / self.box.x, t), self.box.y * pow(other.box.y / self.box.y, t))
-        return Shot(middle.x, middle.y, box.x, box.y)
+        return Shot(middle.x, middle.y, box.x, box.y, up: mix(up, other.up, t))
     }
 
     /// The camera for a screen in points. It never looks past the sides of the mountain.
     func camera(_ screen: SIMD2<Float>, width: Float = 40) -> (view: View, tile: Float) {
         let tile = min(screen.x / box.x, screen.y / box.y), reach = screen / tile / 2
         let x = reach.x * 2 >= width ? width / 2 : min(max(middle.x, reach.x), width - reach.x)
-        return (View(camera: SIMD2(x, middle.y), reach: reach), tile)
+        return (View(camera: SIMD2(x, middle.y - up * max(0, reach.y - box.y / 2)), reach: reach), tile)
     }
 
     /// How the game itself looks at a player. Must match `ScreenLayout.tileSize` and `GameView.drawScene`.

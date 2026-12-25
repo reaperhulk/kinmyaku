@@ -5,8 +5,8 @@ import Scenery
 
 /// Everyone at the foot bath, under the painting of Fuji, with a stamp for each journey on the wall.
 struct Family: Act {
-    static let curtain = 0.5, waves = 5.2, stamps = 8.0, back = 15.5, rest = 21.0
-    private static let middle: Float = 20, pool: Float = 1.75, closing = 1.6
+    static let curtain = 0.5, stamps = 3.2, near = 8.5, waves = 13.0, rest = 17.0
+    private static let middle: Float = 20.5, pool: Float = 1.5, closing = 1.6
 
     let sets: Set<SceneName> = [.common, .nursery, .stamps, .story]
     private(set) var end: Double?
@@ -22,9 +22,10 @@ struct Family: Act {
 
     init(_ game: Game, _ sheets: [SceneName: PartSheet]) {
         self.sheets = sheets
-        lead = Lead(game.player, x: Double(Self.middle) - 2.15)
-        elara = Hopper(at: Double(Self.middle) - 3.05)
-        cues = [(0, .music("music_family")), (6.3, .play("found_finn"))]
+        lead = Lead(game.player, x: Double(Self.middle) - 1.85, sits: true)
+        companion.sits = true
+        elara = Hopper(at: Double(Self.middle) - 2.42)
+        cues = [(0, .music("music_family")), (Self.waves + 0.4, .play("found_finn"))]
             + Place.allCases.indices.map { (Self.stampTime($0), .play("menu_tap")) }
 
         // A tiled floor with a pool let into it.
@@ -37,16 +38,16 @@ struct Family: Act {
         map = GroundMap(width: width, height: height, texels: texels)
     }
 
-    private static func stampTime(_ index: Int) -> Double { stamps + 0.42 * Double(index) }
+    private static func stampTime(_ index: Int) -> Double { stamps + 0.36 * Double(index) }
 
     mutating func update(_ dt: Double, at time: Double) {
         func passes(_ moment: Double) -> Bool { time >= moment && time - dt < moment }
-        let seat = Double(Self.middle) + 2.15
+        let seat = Double(Self.middle) + 1.85
         if passes(Self.waves) { companion.wave() }
         if passes(Self.waves + 0.7) { lead.cheer() }
         // Later on they wave again now and then.
         if time > Self.rest, passes((time / 11).rounded(.down) * 11) { companion.wave() }
-        lead.update(dt, x: Double(Self.middle) - 2.15, facing: 1)
+        lead.update(dt, x: Double(Self.middle) - 1.85, facing: 1)
         companion.update(dt, position: Vec2(seat, 0), friend: Vec2(seat - 2, 0))
         elara.update(dt, looksAt: SIMD2(Self.middle, 0))
     }
@@ -58,8 +59,9 @@ struct Family: Act {
     }
 
     func frame(at t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
-        let near = Shot(Self.middle, -1.2, 6.4, 5.0), wide = Shot(Self.middle, -2.1, 8.0, 7.2)
-        let shot = Shot(Self.middle, -3.2, 7.4, 6).to(near, ease(t, 1.2, 5)).to(wide, ease(t, 7.2, 10)).to(Shot(Self.middle, -2.2, 8.4, 7.4), ease(t, Self.back, Self.rest))
+        // The stamps first, and then everyone. A tall screen has room for both at the end.
+        let wide = Shot(Self.middle, -4.2, 8.0, 8.6, up: 0.2), near = Shot(Self.middle, -0.9, 5.4, 3.7, up: 0.36)
+        let shot = Shot(Self.middle, -4.6, 7.0, 7).to(wide, ease(t, 0.6, 3.6)).to(near, ease(t, Self.near, Self.near + 4.5)).to(Shot(Self.middle, -0.9, 5.2, 3.4, up: 0.36), ease(t, Self.rest, Self.rest + 40))
         let (view, tile) = shot.camera(screen)
         var picture = Scenery.Picture()
         let story = sheets[.story]!, time = Float(t)
@@ -72,8 +74,10 @@ struct Family: Act {
                 var x = ((view.camera.x - view.reach.x) / width).rounded(.down) * width
                 while x < view.camera.x + view.reach.x { put(name, x, y, scale); x += width }
             }
+            row("bath_planks", -12, 4.5, 1.5)
             row("bath_planks", 0, 4.5, 1.5)
             row("bath_beam", -9.6, 4.5, 1.5)
+            row("bath_beam", -12.6, 4.5, 1.5)
             row("bath_beam", -5.62, 3, 1)
             put("bath_mural", Self.middle, -1.25)
             for (i, x) in [Float(-3.55), 3.55, -9.5, 9.5].enumerated() { put("bath_lantern", Self.middle + x, -5.6, 1, phase: Float(i) * 0.31) }

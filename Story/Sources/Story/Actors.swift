@@ -9,16 +9,19 @@ struct Lead: Sendable {
     private var player: Player
     private var x: Double
 
-    init(_ player: Player, x: Double, facing: Double = 1) {
+    init(_ player: Player, x: Double, y: Double = 0, facing: Double = 1, sits: Bool = false) {
         self.player = player
         self.x = x
         self.player.velocity = .zero
         self.player.grounded = true
         self.player.facing = facing
-        self.player.position = Vec2(x, 0)
+        self.player.position = Vec2(x, y)
         // A drawn lantern burns well, however little is left in the game.
         self.player.lampLeft = max(self.player.lampLeft, 60)
         self.player.invulnerable = 0
+        miner.sits = sits
+        // She cannot be drawn before her first step.
+        update(1 / 60, x: x, y: y)
     }
 
     var carriesElara: Bool {

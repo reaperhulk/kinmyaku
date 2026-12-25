@@ -13,7 +13,7 @@ struct Opening: Act {
     let sets: Set<SceneName> = [.common, .extras, .village, .theSeam, .story]
     let end: Double? = length, skip: Double? = length - 0.05
     let cues: [(time: Double, cue: StoryCue)] = [
-        (0, .music("music_opening")), (5, .play("tremor")), (shock, .play("quake")), (7, .play("lantern_out")),
+        (0, .music("music_opening")), (shock, .play("quake")), (7, .play("lantern_out")),
         (breaks, .play("bowl_breaks")), (16.2, .play("spark_rises")), (17.3, .play("jumped_1")), (18.2, .play("jumped_2")), (dive, .play("jumped_3")),
     ]
 
@@ -117,10 +117,10 @@ struct Opening: Act {
     private func street(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
         var shot: Shot
         if t < Self.back {
-            shot = Shot(20.3, -3.3, 10.4, 9).to(Shot(20.1, -2.2, 7.6, 6.4), ease(t, 0, 5.4)).to(Shot(20.6, -2.6, 9.4, 7.4), ease(t, 6, 7.4))
+            shot = Shot(20.3, -2.8, 9, 7.4, up: 0.4).to(Shot(19.7, -1.4, 5.2, 4.2, up: 0.4), ease(t, 0.4, 4.6)).to(Shot(20.6, -2.4, 9, 7, up: 0.4), ease(t, 5.9, 7.2))
             shot.middle.y += 2.4 * ease(t, 8.3, 9.2)
         } else {
-            shot = Shot(20.2, -0.9, 5.4, 4.2).to(Shot(20.1, -0.9, 4.8, 3.9), ease(t, 16, 18.6)).to(Shot(20.2, -0.8, 6.2, 5), ease(t, 19.1, 20.6))
+            shot = Shot(20.0, -0.9, 5.0, 4.2, up: 0.3).to(Shot(20.0, -0.9, 4.2, 3.7, up: 0.3), ease(t, 16, 18.6)).to(Shot(20.2, -0.8, 5.6, 4.6, up: 0.15), ease(t, 19.1, 20.6))
                 .to(.play(backdrop.game.player.position, screen), ease(t, 21.6, 23.7))
         }
         shot.middle += shake(t)
