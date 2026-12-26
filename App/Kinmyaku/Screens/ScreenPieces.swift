@@ -97,6 +97,13 @@ extension View {
             .background { ScreenArt.stretching("plaque", 14, 14, 14, 14) }
     }
 
+    /// A paper sheet for what comes up over the game. It is drawn once as a single picture: the system puts paper, round corners and
+    /// border together again in every frame, which made one frame in thirty late while a card was up.
+    func paperCard(mended: Bool = false) -> some View {
+        foregroundStyle(ScreenArt.ink)
+            .background { GeometryReader { space in Image(uiImage: ScreenArt.card(space.size, mended: mended)).resizable() } }
+    }
+
     /// A sheet of paper with a carved border. Something finished gets a border mended with gold.
     func paperSheet(mended: Bool = false) -> some View {
         foregroundStyle(ScreenArt.ink)
