@@ -5,6 +5,8 @@ Reference: `greatwave.py` (picture: `look/styles/greatwave.png`). Drawings: `dra
 Hokusai. The great wave itself does not: no towering wave, no curling crest and no clawed foam on the sea, in any scene, screen, icon,
 stamp, building or pattern. Water is calm: flat bands with long cut lines (`water` in `sea.py`). Where a picture needs
 something large, use Fuji, hills, mist in long bars, clouds or sails. The small hands of foam (`claw`) are for splashes, waterfalls and dust only.
+The ground follows the same rule: layers of earth fold in round bends or break into slabs that have slipped. They never pinch into sharp crests, and no
+ground or wall carries wave scales (`heave` and `beds` in `Art/world/ground.py`).
 
 Colours are sRGB. Sizes are in tiles (T); one tile is about 138 px on the 18 Pro Max.
 
