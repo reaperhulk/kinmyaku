@@ -396,6 +396,7 @@ public struct Scenery: Sendable {
             }
         }
         picture.batch(.extras, inFront: true) { addGrowth(game.world, view, time, t, to: &$0) }
+        effects.addBursts(to: &picture, extras, view)
         if showsHall { hall?.addInFront(to: &picture, view, time: t, breeze: breeze) }
         if hasSky {
             villageFront.add(to: &picture, .village, inFront: true, view, time: t, breeze: breeze) { strengths[$0] }

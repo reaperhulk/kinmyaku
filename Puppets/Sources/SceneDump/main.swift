@@ -127,8 +127,15 @@ if words.last == "cracker", let start = Warp.stop(.redEarth).game() {
     game = start
     for _ in 0..<60 { _ = game.advance(Input(move: Vec2(1, 0))) }
     game.lightCracker()
-    for _ in 0..<100 { _ = game.advance(Input(move: Vec2(-1, 0))) }
+    // BLAST=0.1 shows it that long after it went off.
+    let blast = ProcessInfo.processInfo.environment["BLAST"].flatMap(Double.init)
+    for _ in 0..<(blast.map { 144 + Int($0 * 120) } ?? 100) {
+        let events = game.advance(Input(move: Vec2(-1, 0)))
+        for event in events { scenery.handle(event, player: SIMD2(Float(game.player.position.x), Float(game.player.position.y)), time: time) }
+        scenery.update(game.world, player: feet, speed: 0, elapsed: 1 / 120)
+    }
     feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+    if blast != nil { feet.x += 4.5 }
 }
 if words.last == "dig" {
     // Dig down and to the side from the village, then show the moment as it is.
