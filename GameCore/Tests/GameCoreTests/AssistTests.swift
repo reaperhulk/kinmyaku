@@ -219,6 +219,21 @@ private func assist(_ change: (inout Assist) -> Void) -> Assist {
         #expect(game.isGateOpen(in: place) && game.roomHint == nil)
     }
 
+    @Test func hintsLeadToTheClayInTheOtherPlaces() {
+        var game = Game(world: World(seed: 3))
+        game.setAssist(assist { $0.hints = true })
+        game.stand(in: .hotSpring)
+        #expect(game.roomHint?.hasPrefix("The nearest plug of clay is") == true)
+        for cell in SidePlace.hotSpring.plugs { game.world[cell.x, cell.y] = Tile(.air) }
+        #expect(game.roomHint == nil)
+        game.stand(in: .climbingKiln)
+        #expect(game.roomHint?.hasPrefix("The lowest hearth is") == true)
+        game.promises.lit[.climbingKiln] = [3]
+        #expect(game.roomHint?.hasPrefix("The nearest shut door is") == true)
+        for cell in SidePlace.climbingKiln.plugs { game.world[cell.x, cell.y] = Tile(.air) }
+        #expect(game.roomHint == "Every door is open. Now the fire finds its own way")
+    }
+
     // MARK: Saving
 
     @Test func choicesStayWithTheirSavedGame() throws {
