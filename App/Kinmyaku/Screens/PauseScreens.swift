@@ -268,14 +268,16 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Lift", close: close) { _ in
+        MenuFrame(title: "Lift", close: close) { size in
+            // All of the mountain fits on a phone on its side when each stop is one line.
+            let isLow = size.height < 366, space: CGFloat = isLow ? 4 : 7
             Page {
-                VStack(spacing: 7) {
-                    HStack(spacing: 7) { stop(.village); stop(.cedarHalf) }
+                VStack(spacing: space) {
+                    HStack(spacing: 7) { stop(.village, isLow); stop(.cedarHalf, isLow) }
                     ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
-                        HStack(spacing: 7) { stop(LiftStop(layer)); stop(LiftStop(halfway: layer)) }
+                        HStack(spacing: 7) { stop(LiftStop(layer), isLow); stop(LiftStop(halfway: layer), isLow) }
                     }
-                    stop(.seam)
+                    stop(.seam, isLow)
                 }
             }
         }
@@ -283,19 +285,20 @@ struct LiftMenu: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func stop(_ stop: LiftStop) -> some View {
+    private func stop(_ stop: LiftStop, _ isLow: Bool) -> some View {
+        let lines = isLow ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 9)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         let isHere = stop == here, isOpen = destinations.contains(stop)
         return Button { ride(stop) } label: {
             HStack(spacing: 8) {
                 Sign(isHere ? "here" : stop == .village ? "village" : isOpen ? "lift" : "lock", size: 20)
-                VStack(alignment: .leading, spacing: 0) {
+                lines {
                     Text(stop.isHalfway ? "Halfway" : stop.title)
                     Text(stop == .village ? "Home" : "\(stop.row) m").font(.printed(14, .subheadline)).opacity(0.9)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: 54, fills: true))
+        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: isLow ? 45 : 54, fills: true))
         .disabled(!isOpen && !isHere)
         .allowsHitTesting(!isHere)
         .accessibilityLabel("\(stop.isHalfway ? "Halfway through " : "")\(stop.title)\(stop == .village ? "" : ", \(stop.row) metres down")")

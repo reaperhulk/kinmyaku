@@ -448,13 +448,16 @@ struct SoundTableTests {
         let store = SaveStore(directory: folder)
         try store.save(game(x: 11.8))
         let session = GameSession(store: store, sound: nil)
+        var places: [Double: Vec2] = [:]
         for step in 0..<960 {
             session.step(Input(move: Vec2(0, 1)))
+            places[session.game.time] = session.game.player.position
             if step % 2 == 1 { session.frame(elapsed: 1.0 / 60) }
         }
         session.finishSaving()
         let depth = session.game.player.position.y, saved = try #require(store.load())
-        #expect(depth > 1 && abs(saved.time - session.game.time) < 2.1 && abs(saved.player.position.y - depth) < 3)
+        // She may be falling by now, so what was saved is held against where she was at that moment.
+        #expect(depth > 1 && abs(saved.time - session.game.time) < 2.1 && saved.player.position == places[saved.time])
         // Behind a page it rests, and leaving saves the very moment.
         session.pause()
         session.save()
