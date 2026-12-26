@@ -81,3 +81,26 @@ def export(out, only=()):
     with ProcessPoolExecutor(4) as ex: done = dict(ex.map(_export, jobs))
     old = json.load(open(path))['parts'] if only and os.path.exists(path) else {}
     json.dump(dict(pixels_per_tile=PX, home=HOME, parts={n: done.get(n) or old[n] for n in PARTS}, scenes=PLACES), open(path, 'w'), indent=1)
+
+def dripstone(seed, stones, inks, up=False):
+    """Stones that hang from a cave ceiling, or stand on its floor, built up ring by ring by dripping water.
+    `stones` lists (x, length, width), and `inks` the stone, its lit side and its shaded side."""
+    r = random.Random(seed); a = Art(); stone, lit, shade = inks; s = -1 if up else 1; n = 64
+    def edge(p): return 'L'.join(f'{x:.1f},{s * y:.1f}' for x, y in p)
+    for x, L, w in sorted(stones, key=lambda q: -q[1]):
+        rings = sorted(r.uniform(.16, .9) for _ in range(max(2, int(L / 26)))); t = np.linspace(0, 1, n); lean = r.uniform(-.10, .10) * w
+        # A hanging stone runs out to a point. A standing one stays stout, and ends in a rounded head.
+        half = w / 2 * ((1 - t) ** .62 * .80 + .20 * (1 - t) ** 5 if up else (1 - t) ** 1.12 * .86 + .10 * (1 - t) ** 6 + .05)
+        side = [half * (1 + sum(.13 * np.exp(-((t - k + (.03 * d)) / .035) ** 2) for k in rings) + .05 * np.sin(t * 17 + r.uniform(0, 6))) for d in (-1, 1)]
+        if not up: side = [h * np.minimum(1, (1 - t) * 14 + .35) for h in side]
+        mid = x + lean * np.sin(t * 2.6) ; y = -10 + (L + 10) * t; left = np.stack([mid - side[0], y], 1); right = np.stack([mid + side[1], y], 1)
+        a.fill(f'M{edge(left)}Q{mid[-1]:.1f},{s * (L + 5):.1f} {edge(right[::-1])}Z', stone)
+        cut = lambda a0, a1, i0, i1, wob: np.stack([mid + np.where(np.full(n, a0) < 0, side[0], side[1]) * (a0 + wob * np.sin(t * 23 + seed)), y], 1)[i0:i1]
+        a.fill(f'M{edge(cut(-.86, 0, 2, 52, 0))}L{edge(cut(-.30, 0, 2, 52, .13)[::-1])}Z', lit, 0)
+        a.fill(f'M{edge(cut(.34, 0, 1, 60, .12))}L{edge(cut(.93, 0, 1, 60, 0)[::-1])}Z', shade, 0)
+        for k in rings:  # the lip of each ring, broken off part of the way round
+            i = int(k * (n - 1)); b, c = -side[0][i], side[1][i]; q0, q1 = (b * .92, c * r.uniform(-.1, .5)) if r.random() < .6 else (b * r.uniform(-.1, .4), c * .92); sag = 5 + w * .08
+            if c - b > 9: a.line(f'M{mid[i] + q0:.1f},{s * y[i]:.1f}Q{mid[i] + (q0 + q1) / 2:.1f},{s * y[i] + sag:.1f} {mid[i] + q1:.1f},{s * y[i] + 1:.1f}', .7)
+        for q in (-.12, .22):  # grain that runs down between the rings
+            i = r.randrange(5, 16); j = min(n - 14, i + r.randrange(9, 20)); a.line('M' + edge(np.stack([mid + (side[1] if q > 0 else side[0]) * q, y], 1)[i:j:3]), .45)
+    return a

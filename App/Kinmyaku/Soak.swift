@@ -24,9 +24,13 @@ final class Soak {
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil))
+        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
+
+    /// `-party 1` has Finn on her back, and she lights a cracker every five seconds.
+    static let isParty = UserDefaults.standard.bool(forKey: "party")
+    private var nextCracker = 0.0
 
     private init() {
         UIApplication.shared.isIdleTimerDisabled = true
@@ -117,6 +121,11 @@ final class Soak {
         if session.game.isAtSurface {
             let away = 12 - session.game.player.position.x
             return abs(away) > 0.3 ? Input(move: Vec2(away < 0 ? -1 : 1, 0)) : Input(move: Vec2(0, 1))
+        }
+        if Self.isParty, legTime > nextCracker || legTime < nextCracker - 5 {
+            nextCracker = legTime + 5
+            session.lightCracker()
+            changes["with cracker"] = CACurrentMediaTime() + 3
         }
         // Now and then she swings the pickaxe. Stairs down through the rock, to the right and then to the left.
         let side = legTime.truncatingRemainder(dividingBy: 24) < 12 ? 1.0 : -1

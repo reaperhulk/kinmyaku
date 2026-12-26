@@ -172,11 +172,9 @@ def tuft(seed, n, h):
     for i in sorted(range(n), key=lambda i: r.random()): t = (i / (n - 1)) * 2 - 1; L = h * (1 - .45 * abs(t)) * r.uniform(.75, 1.1); a.fill(limb(((t * 16, 6), (t * 22, -L * .4), (t * L * .5, -L * .8), (t * L * .85, -L * (.98 - .3 * abs(t)))), 7, 1.2), ('dry', 'dry1', 'dry2')[i % 3], .6)
     return a
 for i, (n, h) in enumerate(((11, 60), (17, 92), (13, 130))): part(f'dry_grass_{i+1}', tuft(i + 2, n, h), motion=[bend(.05 + .02 * i, 2.9 + .5 * i, 1.5)], gust=True)
-def fang(seed, n, up=False):
-    r = random.Random(seed); a = Art(); s = -1 if up else 1
-    for i in sorted(range(n), key=lambda i: r.random()): x = (i - (n - 1) / 2) * 34; L = r.uniform(70, 170); w = r.uniform(30, 44); a.fill(f'M{x-w*.55},{-10*s}C{x-w*.34},{s*L*.25} {x-w*.12},{s*L*.45} {x-2},{s*L}H{x+2}C{x+w*.2},{s*L*.5} {x+w*.4},{s*L*.3} {x+w*.55},{-10*s}Z', 'red_e').fill(f'M{x-w*.4},{-8*s}C{x-w*.3},{s*L*.3} {x-w*.12},{s*L*.5} {x-2},{s*L*.9}C{x-w*.02},{s*L*.5} {x-w*.08},{s*L*.3} {x-w*.08},{-8*s}Z', 'red_e1', 0); [a.line(f'M{x-w*.34*(1-k)},{s*L*k}q{w*.3},{6*s} {w*.62*(1-k)},0', .5) for k in (.18, .36, .55)]
-    return a
-part('red_stalactite_1', fang(3, 3)); part('red_stalactite_2', fang(8, 5)); part('red_stalagmite', fang(12, 3, True))
+RED = ('red_e', 'red_e1', 'red_e2')
+part('red_stalactite_1', dripstone(3, ((-38, 96, 40), (0, 170, 54), (38, 70, 36)), RED)); part('red_stalactite_2', dripstone(11, ((-78, 84, 38), (-40, 168, 54), (0, 66, 38), (38, 126, 48), (78, 54, 34)), RED))
+part('red_stalagmite', dripstone(12, ((-32, 82, 48), (10, 164, 58), (46, 52, 40)), RED, True))
 part('red_boulder', Art().poly(blob(6, 74, 58, .10) + [0, -48], 'red_e1').fill('M22,-100C64,-92 80,-60 70,-26C54,6 10,12 -30,2C10,-10 40,-40 22,-100Z', 'red_e', 0).line('M-46,-66q20,-20 44,-16M-30,-30q24,8 40,-6M20,-90l-8,24l16,20', .7))
 def devil():
     a = Art(); r = random.Random(3)

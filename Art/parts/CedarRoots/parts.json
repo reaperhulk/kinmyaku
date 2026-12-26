@@ -1020,28 +1020,12 @@
     "line": "stalactite_1_line.png"
    },
    "size": [
-    1.0,
-    1.1131
+    1.0714,
+    1.2917
    ],
    "pivot": [
-    0.5009,
-    0.1941
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "stalagmite_1": {
-   "files": {
-    "fill": "stalagmite_1.png",
-    "line": "stalagmite_1_line.png"
-   },
-   "size": [
-    1.0,
-    0.7202
-   ],
-   "pivot": [
-    0.5009,
-    0.7449
+    0.5008,
+    0.1673
    ],
    "motion": [],
    "gust": false
@@ -1052,12 +1036,28 @@
     "line": "stalactite_2_line.png"
    },
    "size": [
-    1.2857,
-    1.1488
+    1.5,
+    1.2202
    ],
    "pivot": [
-    0.5004,
-    0.1881
+    0.5001,
+    0.1771
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stalagmite_1": {
+   "files": {
+    "fill": "stalagmite_1.png",
+    "line": "stalagmite_1_line.png"
+   },
+   "size": [
+    1.1429,
+    0.9702
+   ],
+   "pivot": [
+    0.5006,
+    0.7732
    ],
    "motion": [],
    "gust": false
@@ -1068,12 +1068,12 @@
     "line": "stalagmite_2_line.png"
    },
    "size": [
-    1.2143,
-    0.9345
+    1.3929,
+    1.1488
    ],
    "pivot": [
-    0.5005,
-    0.8027
+    0.4875,
+    0.808
    ],
    "motion": [],
    "gust": false
