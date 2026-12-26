@@ -33,13 +33,13 @@ extension Villager {
         func baby(_ p: Point) -> Point { body(pose.chest(Point(-44, -268) + turned(p, nod))) }
         func cheek(_ p: Point) -> Point { baby(Point(-4, -38) + turned(p, 0.12 + nod)) }
         mesh.round(ellipse(Point(0, 14), 27, 37).map(baby), .mustard)
-        mesh.stroke(outline("M-24,2C-10,10 10,10 25,0").map(baby), .key, 0.5)
-        mesh.stroke(outline("M-22,24C-8,33 10,32 24,24").map(baby), .key, 0.5)
+        mesh.stroke(Shape.kept("M-24,2C-10,10 10,10 25,0").points.map(baby), .key, 0.5)
+        mesh.stroke(Shape.kept("M-22,24C-8,33 10,32 24,24").points.map(baby), .key, 0.5)
         mesh.round(ellipse(.zero, 23, 22, detail: 22).map(cheek), look.skin)
         mesh.fill(.kept("M-23,2C-28,-22 -10,-30 4,-27C18,-25 24,-12 22,-4C10,-14 -8,-14 -23,2Z"), .hair, line: 0.8, by: cheek)
-        mesh.stroke(outline("M1,2C4,5 9,5 12,2").map(cheek), .key, 1)
+        mesh.stroke(Shape.kept("M1,2C4,5 9,5 12,2").points.map(cheek), .key, 1)
         mesh.round(ellipse(Point(4, 9), 4.5, 3, detail: 10).map(cheek), .blush, line: 0)
-        mesh.stroke(outline("M10,11C12,13 15,13 17,11").map(cheek), .lip, 0.7)
+        mesh.stroke(Shape.kept("M10,11C12,13 15,13 17,11").points.map(cheek), .lip, 0.7)
     }
 
     /// The things that stand on the ground.
@@ -244,7 +244,7 @@ extension Villager {
         case .oilGirl:
             mesh.fill(.kept("M10,-8L16,-14L56,-26L60,-22L20,4Z"), .copper, line: 0.8, by: move)
             mesh.fill(.kept("M-6,-10L16,-10L22,26L-12,26Z"), .copper, by: move); mesh.stroke([Point(-9, 12), Point(19, 12)].map(move), .gold, 1)
-            mesh.stroke(outline("M-6,-4C-24,-6 -26,18 -11,20").map(move), .key, 1.5)
+            mesh.stroke(Shape.kept("M-6,-4C-24,-6 -26,18 -11,20").points.map(move), .key, 1.5)
         case .whittler: rod(-14, 10, 8, .bear2); mesh.fill(.kept("M10,-4L38,-3C36,3 26,5 10,4Z"), .steel, line: 0.7, by: move)
         case .kendamaBoy:
             rod(-20, 34, 7, .rib); mesh.fill(.kept("M22,-20C30,-18 30,18 22,20L12,20C16,8 16,-8 12,-20Z"), .rib, line: 0.8, by: move)
@@ -283,7 +283,7 @@ extension Villager {
         case .teaSeller:
             mesh.fill(Art.potSpout, .silver, line: 0.9, by: move); mesh.fill(Art.pot, .silver, by: move)
             mesh.fill(.kept("M8,-20C14,-36 34,-36 40,-19Z"), .steel, line: 0.8, by: move); mesh.round(ellipse(Point(24, -36), 4.5, 5, detail: 10).map(move), .gold, line: 0.6)
-            mesh.stroke(outline("M2,-10C-14,-16 -14,16 4,16").map(move), .key, 2.4); mesh.stroke(outline("M2,-10C-14,-16 -14,16 4,16").map(move), .gold, 1.2)
+            mesh.stroke(Shape.kept("M2,-10C-14,-16 -14,16 4,16").points.map(move), .key, 2.4); mesh.stroke(Shape.kept("M2,-10C-14,-16 -14,16 4,16").points.map(move), .gold, 1.2)
             mesh.stroke([Point(0, 2), Point(48, 2)].map(move), .key, 0.5)
         case .fiddler:
             rod(-8, 122, 3.2, .rib); mesh.stroke([Point(2, 5), Point(120, 3)].map(move), .white, 0.9); rod(-6, 4, 9, .hair)
@@ -326,7 +326,7 @@ extension Villager {
             mesh.fill(Art.rod(26, 84, 7), .hair, line: 0.7, by: move); mesh.fill(Art.fiddle, .ginger, by: move)
             mesh.fill(.kept("M82,-6C92,-9 98,-2 92,5L84,5Z"), .rib, line: 0.8, by: move)
             for y in [-1.8, 1.8] { mesh.stroke([Point(-8, y), Point(86, y)].map(move), .trim, 0.4) }
-            for y in [-6.5, 6.5] { mesh.stroke(outline("M4,-3C8,-4 6,3 11,2").map { move($0 + Point(6, y)) }, .key, 0.7) }
+            for y in [-6.5, 6.5] { mesh.stroke(Shape.kept("M4,-3C8,-4 6,3 11,2").points.map { move($0 + Point(6, y)) }, .key, 0.7) }
         default: break
         }
     }

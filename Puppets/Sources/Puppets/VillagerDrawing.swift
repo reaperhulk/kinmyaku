@@ -102,6 +102,8 @@ private enum HeadArt {
     static let smile = Shape("M14,-17.5C20,-14 27,-14 33,-18C34,-10 28,-5 23,-5.5C17,-6 14,-11 14,-17.5Z")
     static let teeth = Shape("M16,-15.8C21,-13 27,-13 32,-16.2C31,-12.5 27,-10.8 23,-11C19,-11.2 17,-13 16,-15.8Z")
     static let grin = outline("M15,-16C20,-11.5 27,-11.5 32,-16")
+    static let beardLines = ["M2,-6L8,6", "M12,-2L16,12", "M24,0L24,13"].map { outline($0) }
+    static let wrinkles = ["M6,-31C4,-29 3,-27 3,-25", "M10,-24C7,-22 5,-20 5,-17", "M12,-61C18,-63 25,-62 30,-59"].map { outline($0) }
     static let beard = Shape("M-14,-32C-12,-24 -8,-19 0,-18C8,-19 14,-24 22,-24C29,-25 34,-24 38,-20C42,-2 36,18 20,22C2,22 -13,2 -14,-32Z")
     static let long = Shape("M6,-6C14,-4 26,-4 35,-9C38,8 34,34 24,56C14,40 6,16 6,-6Z")
     static let moustache = Shape("M36,-22C30,-27 22,-26 16,-22C10,-18 5,-18 1,-20C4,-11 14,-9 22,-13C28,-12 38,-12 43,-18C40,-18 38,-20 36,-22Z")
@@ -362,8 +364,9 @@ extension Villager {
     // MARK: Head
 
     private func headPlace(_ pose: Pose) -> (Point) -> Point {
-        let nod = pose.nod
-        return { pose.chest(Point(2, -328)) + turned($0 * look.head, pose.lean * 0.35 + nod) }
+        // Once for all the points of a head.
+        let neck = pose.chest(Point(2, -328)), angle = pose.lean * 0.35 + pose.nod, size = look.head, (c, s) = (cos(angle), sin(angle))
+        return { neck + Point($0.x * size * c - $0.y * size * s, $0.x * size * s + $0.y * size * c) }
     }
 
     /// Hair that hangs behind the shoulders.
@@ -413,7 +416,7 @@ extension Villager {
         drawEyes(&mesh, gazes, head)
         drawMouth(&mesh, head)
         if look.wrinkles {
-            for line in ["M6,-31C4,-29 3,-27 3,-25", "M10,-24C7,-22 5,-20 5,-17", "M12,-61C18,-63 25,-62 30,-59"] { mesh.stroke(outline(line).map(head), look.shade, 0.6) }
+            for line in HeadArt.wrinkles { mesh.stroke(line.map(head), look.shade, 0.6) }
         }
 
         let hair: Shape? = switch look.hair {
@@ -480,7 +483,7 @@ extension Villager {
         switch look.beard {
         case .none: break
         case .full: mesh.fill(HeadArt.beard, look.hairInk, by: head); mesh.fill(HeadArt.moustache, look.hairInk, line: 0, by: { head($0 + Point(0, -1)) })
-            for line in ["M2,-6L8,6", "M12,-2L16,12", "M24,0L24,13"] { mesh.stroke(outline(line).map(head), look.hairShine, 0.6) }
+            for line in HeadArt.beardLines { mesh.stroke(line.map(head), look.hairShine, 0.6) }
         case .long:
             // The tip of a long beard is late to every move.
             mesh.fill(HeadArt.long, look.hairInk, line: 0.9) { p in head(p + Point(hair.value * -34 + 2 * sin(time * 1.4), 0) * clamp(p.y / 50)) }

@@ -107,6 +107,12 @@ public struct Mesh: Sendable {
 
     public init() {}
 
+    /// Moves the whole drawing, by tiles.
+    mutating func move(by way: SIMD2<Float>) {
+        guard way != .zero else { return }
+        vertices.withUnsafeMutableBufferPointer { for i in $0.indices { $0[i].position += way } }
+    }
+
     mutating func clear() {
         vertices.removeAll(keepingCapacity: true)
         indices.removeAll(keepingCapacity: true)
@@ -114,7 +120,11 @@ public struct Mesh: Sendable {
 
     private mutating func add(_ points: [Point], _ ink: Ink) -> UInt32 {
         let base = UInt32(vertices.count)
-        for p in points { add(p, ink) }
+        vertices.add(points.count) { corners in
+            for i in points.indices {
+                corners.initializeElement(at: i, to: Vertex(position: SIMD2<Float>(points[i] / Puppet.unitsPerTile), offset: .zero, ink: ink.rawValue))
+            }
+        }
         return base
     }
 
@@ -122,27 +132,26 @@ public struct Mesh: Sendable {
         vertices.append(Vertex(position: SIMD2<Float>(point / Puppet.unitsPerTile), offset: .zero, ink: ink.rawValue))
     }
 
-    /// One by one, because a list made for them would need memory of its own every time.
-    private mutating func triangle(_ a: UInt32, _ b: UInt32, _ c: UInt32) {
-        indices.append(a)
-        indices.append(b)
-        indices.append(c)
-    }
-
     /// Fills points that move with `shape`, then draws its key line.
     mutating func fill(_ shape: Shape, _ ink: Ink, line: Double = 1, by move: (Point) -> Point) {
         let points = shape.points.map(move)
         let base = add(points, ink)
-        for i in shape.triangles { indices.append(base + UInt32(i)) }
+        indices.add(shape.triangles.count) { order in
+            for i in shape.triangles.indices { order.initializeElement(at: i, to: base + UInt32(shape.triangles[i])) }
+        }
         if line > 0 { stroke(points, .key, line, closed: true) }
     }
 
     /// Fills the edges made by `ribbon`.
     mutating func band(_ edges: [Point], _ ink: Ink, line: Double = 1) {
         let base = add(edges, ink), last = base + UInt32(edges.count - 1)
-        for i in 0..<UInt32(edges.count / 2 - 1) {
-            triangle(base + i, base + i + 1, last - i)
-            triangle(base + i + 1, last - 1 - i, last - i)
+        let pieces = edges.count / 2 - 1
+        indices.add(6 * pieces) { order in
+            for place in 0..<pieces {
+                let i = UInt32(place)
+                order.put(6 * place, base + i, base + i + 1, last - i)
+                order.put(6 * place + 3, base + i + 1, last - 1 - i, last - i)
+            }
         }
         if line > 0 { stroke(edges, .key, line, closed: true) }
     }
@@ -152,7 +161,12 @@ public struct Mesh: Sendable {
         let center = points.reduce(.zero, +) / Double(points.count)
         let base = add(points, ink), n = UInt32(points.count)
         add(center, ink)
-        for i in 0..<n { triangle(base + i, base + (i + 1) % n, base + n) }
+        indices.add(3 * points.count) { order in
+            for place in 0..<points.count {
+                let i = UInt32(place)
+                order.put(3 * place, base + i, base + (i + 1 == n ? 0 : i + 1), base + n)
+            }
+        }
         if line > 0 { stroke(points, .key, line, closed: true) }
     }
 
@@ -161,42 +175,56 @@ public struct Mesh: Sendable {
         let n = points.count
         guard n > 1 else { return }
         let base = UInt32(vertices.count), last = n - 1
-        vertices.reserveMore(2 * n)
-        indices.reserveMore(6 * n)
-        // Which way the piece before a point runs. That is the way of the piece after the one before, so each is worked out once.
-        var a = Point.zero
-        if closed {
-            let before = points[0] - points[last]
-            a = before / (length(before) + 1e-9)
+        vertices.add(2 * n) { corners in
+            // Which way the piece before a point runs. That is the way of the piece after the one before, so each is worked out once.
+            var a = Point.zero
+            if closed {
+                let before = points[0] - points[last]
+                a = before / (length(before) + 1e-9)
+            }
+            for i in 0..<n {
+                let after = (i < last ? points[i + 1] : closed ? points[0] : points[i]) - points[i], far = length(after)
+                let b = after / (far + 1e-9)
+                defer { a = b }
+                var along = a + b
+                let sum = length(along)
+                along = sum < 1e-3 ? Point(-b.y, b.x) : along / sum
+                // Lengthen the corner so both sides keep their thickness, but never into a long spike.
+                let used = far > 1e-6 ? b : a
+                let miter = 1 / max(abs(along.x * used.x + along.y * used.y), 0.6)
+                let side = Point(-along.y, along.x) * (miter * weight / 2)
+                let cap = closed || (i > 0 && i < last) ? Point.zero : along * (weight / 2 * (i == 0 ? -1 : 1))
+                let position = SIMD2<Float>(points[i] / Puppet.unitsPerTile)
+                corners.initializeElement(at: 2 * i, to: Vertex(position: position, offset: SIMD2<Float>(cap + side), ink: ink.rawValue))
+                corners.initializeElement(at: 2 * i + 1, to: Vertex(position: position, offset: SIMD2<Float>(cap - side), ink: ink.rawValue))
+            }
         }
-        for i in 0..<n {
-            let after = (i < last ? points[i + 1] : closed ? points[0] : points[i]) - points[i], far = length(after)
-            let b = after / (far + 1e-9)
-            defer { a = b }
-            var along = a + b
-            let sum = length(along)
-            along = sum < 1e-3 ? Point(-b.y, b.x) : along / sum
-            // Lengthen the corner so both sides keep their thickness, but never into a long spike.
-            let used = far > 1e-6 ? b : a
-            let miter = 1 / max(abs(along.x * used.x + along.y * used.y), 0.6)
-            let side = Point(-along.y, along.x) * (miter * weight / 2)
-            let cap = closed || (i > 0 && i < last) ? Point.zero : along * (weight / 2 * (i == 0 ? -1 : 1))
-            let position = SIMD2<Float>(points[i] / Puppet.unitsPerTile)
-            vertices.append(Vertex(position: position, offset: SIMD2<Float>(cap + side), ink: ink.rawValue))
-            vertices.append(Vertex(position: position, offset: SIMD2<Float>(cap - side), ink: ink.rawValue))
-        }
-        for i in 0..<UInt32(closed ? n : n - 1) {
-            let a = base + i * 2, b = i < UInt32(last) ? a + 2 : base
-            triangle(a, a + 1, b)
-            triangle(b, a + 1, b + 1)
+        let pieces = closed ? n : n - 1
+        indices.add(6 * pieces) { order in
+            for i in 0..<pieces {
+                let a = base + UInt32(i) * 2, b = i < last ? a + 2 : base
+                order.put(6 * i, a, a + 1, b)
+                order.put(6 * i + 3, b, a + 1, b + 1)
+            }
         }
     }
 }
 
-private extension Array {
-    /// Makes room at once, but at least doubles it, so that many small shapes in a row do not each move the whole list.
-    mutating func reserveMore(_ more: Int) {
-        if count + more > capacity { reserveCapacity(Swift.max(count + more, capacity * 2)) }
+private extension UnsafeMutableBufferPointer<UInt32> {
+    func put(_ place: Int, _ a: UInt32, _ b: UInt32, _ c: UInt32) {
+        initializeElement(at: place, to: a)
+        initializeElement(at: place + 1, to: b)
+        initializeElement(at: place + 2, to: c)
+    }
+}
+
+private extension Array where Element: BitwiseCopyable {
+    /// Adds this many at once. They are made beside the list and copied over, which is much quicker than one by one.
+    mutating func add(_ more: Int, _ make: (UnsafeMutableBufferPointer<Element>) -> Void) {
+        withUnsafeTemporaryAllocation(of: Element.self, capacity: more) {
+            make($0)
+            append(contentsOf: UnsafeBufferPointer($0))
+        }
     }
 }
 

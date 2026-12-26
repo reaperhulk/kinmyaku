@@ -219,5 +219,5 @@ struct CreatureCast: Sendable {
     }
 
     /// In the same order every frame, so that two that meet never flicker.
-    var inOrder: [CreaturePuppet] { puppets.sorted { $0.key < $1.key }.map(\.value) }
+    var inOrder: [(key: Int, value: CreaturePuppet)] { puppets.sorted { $0.key < $1.key } }
 }
