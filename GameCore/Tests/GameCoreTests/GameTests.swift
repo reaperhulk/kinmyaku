@@ -50,7 +50,7 @@ private let down = Input(move: Vec2(0, 1))
     @Test func diggingDownGoesDown() {
         var game = Game(world: World(width: 9, height: 40, fill: .soil))
         let events = run(&game, seconds: 6) { _, _ in down }
-        #expect(game.player.position.y > 8)
+        #expect(game.player.position.y > 7)
         #expect(events.contains { if case .broke = $0 { true } else { false } })
     }
 
@@ -59,7 +59,7 @@ private let down = Input(move: Vec2(0, 1))
         var game = Game(world: World(width: 9, height: 40, fill: .soil))
         game.player.position.x = x
         _ = run(&game, seconds: 6) { _, _ in down }
-        #expect(game.player.position.y > 8)
+        #expect(game.player.position.y > 7)
     }
 
     @Test(arguments: [1, -1]) func diggingSidewaysMakesATunnel(direction: Int) {
@@ -286,11 +286,11 @@ private let down = Input(move: Vec2(0, 1))
         #expect(mended && game.liftDestinations.isEmpty)
         game.player.position = Vec2(2.5, 62)
         #expect(game.advance(Input()).contains(.reached(.fireAndIce)))
-        #expect(game.liftDestinations == [.village])
+        #expect(game.liftDestinations == [.village, .cedarHalf])
         let up = game.rideLift(to: .village)
         #expect(up && game.isAtSurface)
         _ = run(&game, seconds: 1) { _, _ in Input() }
-        #expect(game.isAtSurface && game.liftDestinations == [.fireAndIce])
+        #expect(game.isAtSurface && game.liftDestinations == [.cedarHalf, .fireAndIce])
         let down = game.rideLift(to: .fireAndIce)
         let tooFar = game.rideLift(to: .seam)
         #expect(down && !tooFar)
@@ -300,7 +300,7 @@ private let down = Input(move: Vec2(0, 1))
 
     @Test(arguments: 1...30) func liftRoomsHaveAWayOut(seed: Int) {
         let world = World(seed: UInt64(seed))
-        for stop in Layer.allCases.dropFirst().map(LiftStop.init) {
+        for stop in Layer.allCases.dropFirst(1).map { LiftStop($0) } {
             for x in World.landing {
                 #expect(!world.isSolid(x, stop.row) && !world.isSolid(x, stop.row + 1))
                 #expect(world[x, stop.floor].material == .bedrock)

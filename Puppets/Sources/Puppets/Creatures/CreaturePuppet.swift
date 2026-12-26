@@ -45,6 +45,8 @@ struct CreaturePuppet: Sendable {
     private(set) var roll = 0.0
     private var blinkIn = 1.0
     private var still = 0.0
+    /// 1 while it sees stars after a knock.
+    private(set) var stars = 0.0
 
     /// 1 open, 0 shut for a blink.
     var eyes: Double { blinkIn < 0 ? 0 : 1 }
@@ -108,6 +110,8 @@ struct CreaturePuppet: Sendable {
         walk += ((abs(forward) > 0.08 ? 1 : 0) - walk) * share(10, dt)
         if creature.grounded, !isGrounded { bounce.velocity -= 5 }
         isGrounded = creature.grounded
+        if creature.seesStars, stars == 0 { bounce.velocity += 6; tilt.velocity += 5 }
+        stars += clamp((creature.seesStars ? 1 : 0) - stars, -dt / 0.25, dt / 0.08)
         still = abs(forward) < 0.08 && mood == .calm ? still + dt : 0
 
         let gap = Point(miner.x, miner.y - 0.6) - place / Puppet.unitsPerTile
@@ -166,6 +170,25 @@ struct CreaturePuppet: Sendable {
         case .puffer: drawPuffer(&mesh, frame)
         case .seal: drawSeal(&mesh, frame)
         case .hermitCrab: drawHermitCrab(&mesh, frame)
+        }
+        if stars > 0 { drawStars(&mesh) }
+    }
+
+    /// Three little stars that go round its head.
+    private func drawStars(_ mesh: inout Mesh) {
+        let height = kind.home == .floor ? kind.size.y : kind.home == .water ? kind.size.y / 2 : -0.1
+        let middle = place + Point(0, -(height + 0.16) * Puppet.unitsPerTile), wide = max(kind.size.x * 0.9, 0.24) * Puppet.unitsPerTile
+        // The ones at the back are drawn first.
+        let turns: [Double] = [0, 1, 2].map { time * 5.5 + $0 * 2 * .pi / 3 }
+        for angle in turns.sorted(by: { sin($0) < sin($1) }) {
+            let spot = middle + Point(cos(angle) * wide, sin(angle) * wide * 0.28)
+            let size: Double = (17 + 5 * sin(angle)) * stars, tilt: Double = 0.3 * sin(time * 4 + angle) - .pi / 2
+            var points: [Point] = []
+            for corner in 0..<10 {
+                let way: Double = Double(corner) * .pi / 5 + tilt
+                points.append(spot + Point(cos(way), sin(way)) * (corner % 2 == 0 ? size : size * 0.45))
+            }
+            mesh.fill(Shape(points), .gold, line: 0.7) { $0 }
         }
     }
 

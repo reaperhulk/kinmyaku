@@ -7,6 +7,14 @@ public struct View: Sendable {
     public var reach: SIMD2<Float>
     public init(camera: SIMD2<Float>, reach: SIMD2<Float>) { (self.camera, self.reach) = (camera, reach) }
 
+    /// Row in the middle of the screen while somebody plays. Below the street it stays with her. Above it the village hardly
+    /// moves when she jumps, because a whole view with a mountain far away must not hop along. `reach` is half the height of the screen.
+    public static func row(feet: Float, reach: Float) -> Float {
+        let up = max(0, -feet), calm = min(1.5, reach / 4)
+        guard up > 0 else { return feet - 0.44 }
+        return -0.44 - (up > calm ? (up - calm) * (up - calm) / (up + calm) : 0)
+    }
+
     func shows(_ spot: SIMD2<Float>, within radius: Float) -> Bool {
         abs(spot.x - camera.x) < reach.x + radius && abs(spot.y - camera.y) < reach.y + radius
     }

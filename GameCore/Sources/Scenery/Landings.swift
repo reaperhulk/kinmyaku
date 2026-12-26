@@ -19,7 +19,7 @@ struct Landings: Sendable {
     ]
     private static let width: Float = 3, height: Float = 2
 
-    init(_ sheet: PartSheet?) {
+    init(_ world: World, _ sheet: PartSheet?) {
         leaf = sheet?.parts["door_leaf"]
         guard let sheet else { landings = []; seamLife = nil; return }
         let floor = Float(LiftStop.seam.floor)
@@ -35,15 +35,16 @@ struct Landings: Sendable {
             }
         })
         landings = LiftStop.allCases.compactMap { stop in
-            let name = switch stop {
-            case .village: ""
+            guard stop != .village else { return nil }
+            let name = switch stop.layer {
+            case .cedarRoots: "cedar"
             case .fireAndIce: "ice"
             case .roseCity: "rose"
             case .redEarth: "red"
             case .edgeOfTheSea: "sea"
-            case .seam: "seam"
+            case nil: "seam"
             }
-            guard let scene = sheet.scenes["landing_\(name)"] else { return nil }
+            guard world.hasLanding(stop), let scene = sheet.scenes["landing_\(name)"] ?? sheet.scenes["landing_ice"] else { return nil }
             let corner = SIMD2(Float(World.landing.lowerBound), Float(stop.floor))
             let lamp = scene.first { $0.part.hasPrefix("landing_lamp") }.map { corner + SIMD2($0.x, $0.y + 0.2) }
             return Landing(stop: stop, stage: Stage(sheet, scene.filter { $0.part != "door_leaf" }, offset: corner),
