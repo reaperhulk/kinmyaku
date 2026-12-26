@@ -26,12 +26,29 @@ class Strip:
         return self
     def land(self, y, waves, col, key=.8, low=230):
         """Ground whose top edge is a sum of (height, waves across, phase)."""
-        x = np.linspace(-40, L + 40, 260); u = x / L * math.tau; self.a.poly([*zip(x, y - sum(h * np.sin(u * n + p) for h, n, p in waves)), (L + 40, low), (-40, low)], col, key); return self
+        x = np.linspace(-40, L + 40, 260); u = x / L * math.tau; self.a.poly([*zip(x, y - sum(h * np.sin(u * n + p) for h, n, p in waves)), (L + 40, low), (-40, low)], col, key); self.last = y, waves; return self
+    def grain(self, seed, light, dark, rows=5, gap=17, first=9, w=3.2):
+        """Broken strokes of the brush that follow the back of the last land, light near its top and dark lower down."""
+        r = random.Random(seed); y0, waves = self.last; f_ = lambda x: y0 - sum(h * math.sin(x / L * math.tau * n + p) for h, n, p in waves)
+        for j in range(rows):
+            x = r.uniform(0, 120); end = x + L - 30; k = j / max(rows - 1, 1)
+            while x < end:
+                q = r.uniform(70, 230); q = min(q, end - x); t = np.linspace(0, 1, 26); d = first + gap * j * (1 + .16 * j) + r.uniform(-3, 3); pts = [(x + q * v, f_(x + q * v) * (1 - k * .25) + y0 * k * .25 + d + 3 * math.sin(v * 5 + j)) for v in t]
+                self.put(Art().fill(taper(pts, w * (1 + .35 * j) * np.sin(np.pi * np.clip(t * .94 + .03, 0, 1)) ** .8), light if j < rows / 2 else dark, 0), 0); x += q + r.uniform(24, 110)
+        return self
+    def tufts(self, seed, col, n=16, lo=6, hi=70, q=1.):
+        """Tufts of dry grass on the last land."""
+        r = random.Random(seed); y0, waves = self.last
+        for _ in range(n):
+            x = r.uniform(0, L); y = y0 - sum(h * math.sin(x / L * math.tau * m + p) for h, m, p in waves) + r.uniform(lo, hi); a = Art(); k = q * r.uniform(.7, 1.2)
+            for g in (-1, -.45, .1, .6, 1.1): a.fill(taper([(0, 0), (g * 5, -9), (g * 12, -17 + abs(g) * 5)], [2.6, 2, .6]), col, 0)
+            self.put(a, x, y, k)
+        return self
     def crags(self, y, h, seed, col, light, n=7, low=230, key=.8):
         """Mountains with a lit side, standing in a row."""
         r = random.Random(seed); T = [((i + r.uniform(.2, .8)) * L / n, h * r.uniform(.55, 1), r.uniform(.7, 1.25)) for i in range(n)]; T.sort(key=lambda q: -q[1])
         for x, t, w in T:
-            w *= L / n; q = [(-w, 0), (-w * .62, -t * .42), (-w * .42, -t * .50), (-w * .20, -t * .88), (0, -t), (w * .16, -t * .84), (w * .34, -t * .58), (w * .60, -t * .36), (w, 0)]; m = Art().poly(q + [(w, low - y), (-w, low - y)], col, key).poly([q[1], q[2], q[3], q[4], (w * .02, -t * .72), (-w * .12, -t * .55), (-w * .10, -t * .30), (-w * .34, -t * .12)], light, 0)
+            w *= L / n; q = [(-w, 0), (-w * .62, -t * .42), (-w * .42, -t * .50), (-w * .20, -t * .88), (0, -t), (w * .16, -t * .84), (w * .34, -t * .58), (w * .60, -t * .36), (w, 0)]; m = Art().poly(q + [(w, low - y), (-w, low - y)], col, 0).line('M' + 'L'.join(f'{u:.1f},{v:.1f}' for u, v in q), key).poly([q[1], q[2], q[3], q[4], (w * .02, -t * .72), (-w * .12, -t * .55), (-w * .10, -t * .30), (-w * .34, -t * .12)], light, 0)
             [m.line(f'M{w*k:.0f},{-t*(.80-k*1.1):.0f}l{w*.07:.0f},{t*.2:.0f}l{-w*.03:.0f},{t*.16:.0f}', .5) for k in (.06, .2, .34)]; self.put(m, x, y)
         return self
     def part(self, name, weight=1.25, **k): return part(name, self.a, period=L, weight=weight, **k)
@@ -95,7 +112,7 @@ def ice_cliff(w, h, seed):
     for i in range(0, len(top), 2): (u, t), (v, q) = top[i:i + 2]; a.poly([(u + (v - u) * .55, t), (v, q), (v + 5, 24), (u + (v - u) * .7, 24)], 'bi3', 0).poly([(u + 3, t + 3), (u + (v - u) * .28, t + 4), (u + (v - u) * .2, 10), (u, 14)], 'bil', 0).line(f'M{u+(v-u)*.55:.0f},{t:.0f}L{u+(v-u)*.7:.0f},20M{u:.0f},{t+8:.0f}L{u-2:.0f},16', .6)
     return a
 Strip().crags(-120, 210, 8, 'bi3', 'bi1', 6).put(cone(), 610, -60, .92).crags(-54, 80, 9, 'bi3', 'bi2', 9).part('back_1', 1.)
-s = Strip(); [s.put(ice_cliff(w, h, i), x, -30) for i, (x, w, h) in enumerate(((110, 250, 150), (420, 190, 210), (690, 220, 120), (880, 170, 180)))]; s.land(-26, ((4, 3, 0), (3, 8, 2)), 'bi2').part('back_2')
+s = Strip(); [s.put(ice_cliff(w, h, i), x, -30) for i, (x, w, h) in enumerate(((110, 250, 150), (420, 190, 210), (690, 220, 120), (880, 170, 180)))]; s.land(-26, ((4, 3, 0), (3, 8, 2)), 'bi2').grain(73, 'bil', 'bi1', 7, 14, 9, 3).part('back_2')
 s = Strip().land(0, ((3, 4, 0), (2, 9, 1)), 'bi5'); [s.a.fill(taper([(x, y + 3 * math.sin(x / L * math.tau * n + n)) for x in np.linspace(-40, L + 40, 120)], [3.4 + 2.6 * math.sin(x / L * math.tau * n * 2 + n) for x in np.linspace(-40, L + 40, 120)]), c, .4) for y, n, c in ((14, 4, 'bi4'), (32, 3, 'bi1'), (54, 5, 'bi4'), (82, 4, 'bi3'))]
 for x, y, k in ((90, 8, 1.1), (300, 24, 1.5), (520, 6, .8), (640, 38, 1.7), (860, 14, 1.2)): s.put(Art().poly([(-60, 0), (-40, -9), (-8, -11), (24, -8), (56, -2), (40, 8), (-34, 9)], 'bil').poly([(-60, 0), (-34, 2), (40, 1), (56, -2), (40, 8), (-34, 9)], 'bi3', 0), x, y, k)
 s.part('back_3')
@@ -126,8 +143,8 @@ def arches(n, w=40, h=74):
     return a.fill(f'M-4,{-h*1.04}H{n*w+4}V{-h*.98}H-4ZM-6,{-h*1.66}H{n*w+6}V{-h*1.56}H-6Z', 'brl', .6)
 def palm(s=1): 
     a = Art().fill(taper(curve((0, 4), (4, -30), (-4, -60), (6, -92)), np.linspace(8, 4, 24)), 'br5', .6); [a.fill(taper(curve((6, -92), (6 + 18 * k, -112 - 5 * (2 - abs(k))), (6 + 32 * k, -100), (6 + 38 * k, -70 - 12 * (2 - abs(k)))), np.sin(np.linspace(.2, 3.1, 24)) * 10), 'brn', .6) for k in (-1.3, -.8, -.25, .25, .8, 1.3)]; return a
-s = Strip().crags(-130, 230, 24, 'br2', 'br1', 5); [s.put(Art().poly([(-k, 0), (0, -k * .84), (k, 0)], 'br1', .8).poly([(k * .16, 0), (0, -k * .84), (k, 0)], 'br3', 0), x, -128) for x, k in ((250, 120), (372, 78), (764, 150))]; s.land(-126, ((9, 2, 1), (4, 5, 0)), 'brl', .6).part('back_1', 1.)
-s = Strip().land(-54, ((9, 2, 0), (4, 5, 1)), 'br1', .6); s.put(arches(7), 30, -44); [s.put(facade(w, h, i), x, -40) for i, (x, w, h) in enumerate(((420, 120, 170), (556, 96, 120)))]; [s.put(tower(h), x, -40) for x, h in ((330, 128), (650, 190), (900, 112))]
+s = Strip().crags(-130, 230, 24, 'br2', 'br1', 5); [s.put(Art().poly([(-k, 0), (0, -k * .84), (k, 0)], 'br1', .8).poly([(k * .16, 0), (0, -k * .84), (k, 0)], 'br3', 0).line(''.join(f'M{-k*q+k*o:.0f},{-k*.84*(1-q):.0f}h{k*w:.0f}' for q, o, w in ((.3, .1, .2), (.5, .2, .34), (.7, .05, .3), (.7, .6, .22), (.88, .3, .4))), .45), x, -128) for x, k in ((250, 120), (372, 78), (764, 150))]; s.land(-126, ((9, 2, 1), (4, 5, 0)), 'brl', .6).grain(71, 'cream', 'br1', 9, 13, 8, 2.4).part('back_1', 1.)
+s = Strip().land(-54, ((9, 2, 0), (4, 5, 1)), 'br1', .6).grain(72, 'brl', 'br2', 8, 13); s.put(arches(7), 30, -44); [s.put(facade(w, h, i), x, -40) for i, (x, w, h) in enumerate(((420, 120, 170), (556, 96, 120)))]; [s.put(tower(h), x, -40) for x, h in ((330, 128), (650, 190), (900, 112))]
 for i, (x, w, h) in enumerate(((705, 74, 66), (772, 62, 88), (832, 66, 58), (960, 60, 70))): s.put(Art().fill(f'M{-w/2},8V{-h}H{w/2}V8Z', ('br2', 'br1')[i % 2], .8).fill(f'M{w*.2},8V{-h}H{w/2}V8Z', 'br3', 0).fill(f'M{-w*.12},8V{-h*.34}Q0,{-h*.5} {w*.12},{-h*.34}V8Z', 'br5', .5).fill(f'M{-w*.36},{-h*.62}h11v-14h-11ZM{w*.0},{-h*.62}h11v-14h-11Z', 'glow_glass', .4).add(Art().fill(f'M{-w*.3},0A{w*.3},{w*.34} 0 0,1 {w*.3},0Z', 'brn', .7) if i % 2 else Art(), 0, -h), x, -36)
 s.part('back_2')
 s = Strip().land(-4, ((5, 2, 1), (3, 5, 0)), 'br3', .8); xs = np.linspace(-40, L + 40, 160); u = xs / L * math.tau; s.a.poly([*zip(xs, 22 + 5 * np.sin(u * 2)), *zip(xs[::-1], (64 + 7 * np.sin(u * 3 + 1))[::-1])], 'brn', .8); [s.a.fill(taper([(x, y + 3 * math.sin(x / L * math.tau * n)) for x in xs], [2.6 + 2.2 * math.sin(x / L * math.tau * n * 2 + n) for x in xs]), 'brn2', .3) for y, n in ((34, 3), (48, 4))]; s.land(84, ((8, 3, 2), (3, 7, 0)), 'br4')
@@ -157,9 +174,9 @@ def rock(): return Art().fill('M-250,10C-236,-60 -210,-92 -160,-98C-100,-112 60,
 def snowcap(): return Art().fill('M-300,20C-190,-20 -130,-110 -70,-146C-30,-162 40,-162 76,-144C140,-104 200,-20 310,20Z', 'bd4').fill('M-70,-146C-30,-162 40,-162 76,-144C96,-130 112,-114 126,-98L96,-108L84,-86L56,-118L30,-92L4,-122L-26,-94L-50,-118L-76,-92L-94,-104L-118,-90C-100,-112 -86,-134 -70,-146Z', 'bdl', .7)
 def thorn(): 
     a = Art().fill(taper(curve((0, 4), (3, -24), (-4, -40), (-20, -66)), np.linspace(7, 3, 24)), 'bd5', .6).fill(taper(curve((0, -20), (6, -40), (16, -50), (30, -66)), np.linspace(5, 3, 24)), 'bd5', .6); return a.fill('M-58,-64C-40,-86 10,-92 30,-84C52,-86 64,-74 66,-66C40,-58 -30,-58 -58,-64Z', 'bdg2', .8).fill('M-44,-68C-30,-82 10,-86 26,-80C10,-76 -20,-74 -44,-68Z', 'bdg', 0)
-Strip().land(-170, ((10, 2, 0), (5, 5, 2)), 'bd2', .6).put(snowcap(), 260, -160, .9).put(rock(), 720, -146, .8).land(-140, ((6, 2, 2), (4, 6, 0)), 'bd1', .7).part('back_1', 1.)
-s = Strip().land(-62, ((8, 2, 1), (4, 5, 0)), 'bd2', .8); [s.put(baobab('bd4', 'bd3', 'bdg2'), x, y, k, i % 2 > 0) for i, (x, y, k) in enumerate(((560, -60, .62), (850, -60, .62), (490, -52, .82), (915, -50, .84), (400, -42, 1.1), (80, -40, 1.14)))]; s.put(thorn(), 250, -56, .8).put(thorn(), 710, -58, .6).put(thorn(), 680, -56, .42); s.land(-38, ((5, 3, 2), (3, 7, 1)), 'bd3', .7).part('back_2')
-s = Strip().land(0, ((9, 2, 0), (4, 5, 2)), 'bd4')
+Strip().land(-170, ((10, 2, 0), (5, 5, 2)), 'bd2', .6).put(snowcap(), 260, -160, .9).put(rock(), 720, -146, .8).land(-140, ((6, 2, 2), (4, 6, 0)), 'bd1', .7).grain(61, 'bdl', 'bd2', 9, 13, 8, 2.4).part('back_1', 1.)
+s = Strip().land(-62, ((8, 2, 1), (4, 5, 0)), 'bd2', .8).grain(62, 'bd1', 'bd3', 2, 11, 7, 2.6); [s.put(baobab('bd4', 'bd3', 'bdg2'), x, y, k, i % 2 > 0) for i, (x, y, k) in enumerate(((560, -60, .62), (850, -60, .62), (490, -52, .82), (915, -50, .84), (400, -42, 1.1), (80, -40, 1.14)))]; s.put(thorn(), 250, -56, .8).put(thorn(), 710, -58, .6).put(thorn(), 680, -56, .42); s.land(-38, ((5, 3, 2), (3, 7, 1)), 'bd3', .7).grain(63, 'bd2', 'bd4', 8, 14).tufts(64, 'bdg', 18).tufts(65, 'bd4', 14, 30, 130).part('back_2')
+s = Strip().land(0, ((9, 2, 0), (4, 5, 2)), 'bd4').grain(66, 'bd3', 'bd5', 7, 18, 10, 3.6).tufts(67, 'bdg2', 20, 8, 120, 1.2)
 for x, y, k in ((120, 4, 1.2), (420, 6, 1), (650, 4, 1.5), (900, 2, .9)): s.put(thorn(), x, y, k)
 for x, k in ((40, 1), (230, 1.3), (330, .8), (540, 1.2), (780, 1), (840, .7)): s.put(Art().fill('M-22,8C-20,-30 -14,-50 -8,-60C-4,-40 0,-66 6,-72C10,-46 18,-30 22,8Z', 'bd5', .8).line('M-8,-20q5,-4 9,0M2,-40q4,-3 7,0', .5) if x % 4 else Art().add(Art().fill('M-30,6C-34,-20 -36,-34 -44,-44C-30,-36 -26,-28 -20,-14C-20,-40 -16,-50 -18,-66C-8,-46 -6,-30 -2,-10C2,-32 10,-44 18,-54C14,-36 14,-22 16,-8C24,-22 32,-28 44,-32C32,-20 30,-8 28,6Z', 'bdg2', .7)), x, 4, k * .8)
 s.part('back_3')

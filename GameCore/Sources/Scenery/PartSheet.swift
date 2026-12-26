@@ -269,6 +269,7 @@ public enum SceneName: String, Sendable, CaseIterable {
     case villageFlourishes = "VillageFlourishes", caveFlourishes = "CaveFlourishes"
     /// What only the places beside the mountain have.
     case places = "Places"
+    case sideStories = "SideStories"
 }
 
 extension SceneName {
