@@ -29,6 +29,7 @@ EXTRA = ("sign_", "letter", "place_stair", "place_rope", "door_spring", "door_ki
 LAYERS = dict(cedar="MoreCedarRoots", ice="MoreFireAndIce", rose="MoreRoseCity", red="MoreRedEarth", sea="MoreEdgeOfTheSea", seam="Landings")
 BY_LAYER = ("rock", "stash")                             # the layer is the second word of the name
 HALVED = ("Stamps",)                                      # never seen at more than a third of its size
+SOFT = ("rainbow", "light_lamp", "light_small")            # flat light without an outline, which looks the same at half the size
 ANGLED = ("firework_",)                                   # turned by the game, which the parts themselves do not say
 TILED = ("snow_ground",)                                  # the game draws one tile of it at a time, so each is a piece
 SIDE, STEP = 2048, 4                                     # cuts lie on whole texels of the smallest copy that the app makes, 4 pixels wide
@@ -128,8 +129,8 @@ def tiles(im, part):
 
 def pack(name, data):
     target = TARGET / name; target.mkdir(parents=True, exist_ok=True); [f.unlink() for f in target.iterdir()]
-    ready = {n: composed(p) for n, p in data["parts"].items()}; turns = turning(data) if name not in ("Common", "Extras", *HALVED) else ready.keys()
-    drawn = {n: smaller(*r) for n, r in ready.items()} if name in HALVED else ready
+    ready = {n: composed(p) for n, p in data["parts"].items()}; turns = (turning(data) | set(SOFT)) if name not in ("Common", "Extras", *HALVED) else ready.keys()
+    drawn = {n: smaller(*r) if name in HALVED or n in SOFT else r for n, r in ready.items()}
     boxes = [(n, b) for n, p in data["parts"].items() for b in (tiles(drawn[n][0], p) if n in TILED else pieces(drawn[n][0], p, n in turns))]
     height, at = arranged([(b[2] - b[0] + 2, b[3] - b[1] + 2) for _, b in boxes], SIDE // STEP); tall = (height + 1) // 2 * 2 * STEP; count = -(-tall // SIDE)      # whole texels of the smallest copy of the glow too
     ink, glow = np.zeros((count * SIDE, SIDE, 4), np.float32), np.zeros((count * SIDE, SIDE), np.float32); places = {n: dict(pixels=[*drawn[n][0].shape[1::-1]], pieces=[]) for n in ready}
