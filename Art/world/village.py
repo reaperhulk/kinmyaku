@@ -171,7 +171,9 @@ def reed(seed):
     r = random.Random(seed); a = Art()
     for i in range(5):
         x = (i - 2) * 8; h = r.uniform(84, 140); b = r.uniform(10, 34); a.fill(taper(curve((x, 4), (x, -h * .5), (x + b * .4, -h * .8), (x + b, -h)), np.linspace(3.6, 2, 24)), 'straw', .5)
-        for j in range(6): u = j / 5; q = 1 - .45 * u; X1, Y1 = x + b * (1.02 - .30 * (1 - u)), -h * (.80 + .24 * u); a.fill(taper(curve((X1, Y1), (X1 + 8 * q, Y1 - 12 * q), (X1 + 22 * q, Y1 - 10 * q), (X1 + 30 * q, Y1 + 5 * q), n=12), 6.5 * np.sin(np.linspace(.4, 3.05, 12)) + .4), 'cream', .45)
+        w = curve((x + b * .55, -h * .84), (x + b * .9, -h * 1.0), (x + b * 1.3, -h * 1.12), (x + b * 1.3 + 13, -h * 1.1), n=22)     # the plume follows the stem up and nods a little
+        a.fill(taper(w, 11 * np.sin(np.linspace(.12, 3.05, 22)) ** .8 + .5), 'cream', .45)
+        for j in range(4, 19, 3): p, d = w[j], w[j + 1] - w[j - 1]; d = d / np.hypot(*d); [a.stroke(f'M{p[0]:.1f},{p[1]:.1f}l{9*d[0]-3.4*k*d[1]:.1f},{9*d[1]+3.4*k*d[0]:.1f}', 'straw', 1.1) for k in (-1, 1)]
     return a
 part('plume_grass', reed(3), motion=[bend(.16, 3.6, 1.8)], gust=True)
 for i in range(4): part(f'chip_{i+1}', Art().add(claw(26 + 5 * i, 80 + i, 3 + i % 2, (-1) ** i), 0, 0))

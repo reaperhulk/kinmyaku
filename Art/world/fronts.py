@@ -29,7 +29,7 @@ a = Art(); r = random.Random(1); [blade(a, r.uniform(-170, 170), r.uniform(60, 1
 a = Art()
 for x, L, g in ((-60, 330, -1), (-14, 390, 1), (34, 350, 1), (72, 280, 1)):
     c = curve((x, 12), (x, -L * .5), (x + g * 10, -L * .8), (x + g * 60, -L), n=30); a.fill(taper(c, np.linspace(7, 3, 30)), 'fv1', 0)
-    for i in range(12): t = i / 11; p = c[int(17 + 12 * t)]; [a.fill(taper(curve(p, (p[0] + g * 14, p[1] + 2), (p[0] + g * (34 - 10 * t), p[1] + 18), (p[0] + g * (46 - 16 * t), p[1] + 44 - 10 * t), n=8), np.linspace(7, 1.5, 8)), ('fv3', 'fv2')[i % 2], L_)]
+    for i in range(12): t = i / 11; p = c[int(17 + 12 * t)]; [a.fill(taper(curve(p, (p[0] + k * (9 - 4 * t), p[1] - 12), (p[0] + k * (13 - 6 * t) + g * 4, p[1] - 30), (p[0] + k * (10 - 5 * t) + g * 12, p[1] - 52 + 14 * t), n=8), 9 * np.sin(np.linspace(.5, 3.05, 8)) + .6), ('fv3', 'fv2')[i % 2], L_) for k in (-1, 1)]
 [blade(a, x, L, g, 11, 'fv1') for x, L, g in ((-90, 150, -50), (-40, 180, -30), (20, 170, 44), (90, 160, 66))]; part('low_plumes', a, motion=[bend(.26, 3.9, 1.5)], gust=True)
 a = Art(); r = random.Random(4); a.fill(taper([(-330, -8), (330, -8)], [56, 56]), 'fv1', 0); [a.fill(f'M{x-22},14a22,22 0 1,0 44,0a22,22 0 1,0 -44,0Z', 'fv2', .6).ell(x, 14, 11, 11, 'fv1', 0) for x in range(-300, 320, 50)]; part('high_eaves', a)
 a = Art(); a.fill('M-190,-14H190V2H-190Z', 'fv1', 0); [a.fill(f'M{x},0H{x+88}L{x+86},{118 + 6*(i%2)}Q{x+44},{128 + 6*(i%2)} {x+3},{118 + 6*(i%2)}Z', 'fv2', L_).fill(f'M{x+8},{96}H{x+80}V{102}H{x+8}Z', 'fv3', 0) for i, x in enumerate(range(-186, 180, 94))]; a.fill(ring(0, 52, 26, 20), 'fv3', 0); part('high_curtain', a, motion=[bend(.07, 3.3, 1.3)], gust=True)
