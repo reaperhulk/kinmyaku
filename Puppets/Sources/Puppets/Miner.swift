@@ -232,7 +232,7 @@ public struct Miner: Sendable {
             begin(.kneel)
         case .found(.finn):
             begin(.hug)
-        case .found(.ability), .found(.letter), .gateOpened, .springReturned:
+        case .found(.ability), .found(.letter), .found(.keepsake), .gateOpened, .springReturned:
             begin(.cheer)
         case .swung:
             sinceSwing = 0

@@ -1,5 +1,6 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
-// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker]
+// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker|jarsN]
+// jars0 stands beside the first of the jars that only Finn notices, jars9 beside the last.
 // LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is, or opens that much of its spring.
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
@@ -128,6 +129,16 @@ if words.last == "nursery" {
 if let name = words.last, name.hasPrefix("found="), let item = game.world.hidden.first(where: { "found=" + ($0.find.treasure?.rawValue ?? "") == name }) {
     feet = SIMD2(Float(item.cell.x) + 1.6, Float(item.cell.y + 1))
 }
+if let word = words.last, let index = word.hasPrefix("jars") ? Int(word.dropFirst(4)) : nil, let start = Warp.finnsJars.game() {
+    game = start
+    if index > 0 {
+        let jar = game.world.stashes.filter(\.isFinns)[index].cell
+        let side = !game.world.isSolid(jar.x + 2, jar.y) ? 1 : -1
+        feet = SIMD2(Float(jar.x + 2 * side) + 0.5, Float(jar.y + 1))
+    } else {
+        feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+    }
+}
 var held = Input()
 if let word = words.last, let seconds = word.hasPrefix("fly") ? Double(word.dropFirst(3)) : nil, let start = Warp.beforeTheShrine.game() {
     // Up from the village on the festival rocket, and down again under the umbrella.
@@ -183,8 +194,11 @@ let map = GroundMap(game.world, cuts: cuts, at: time,
                     rows: Int(view.camera.y - reach.y) - 1 ... Int(view.camera.y + reach.y) + 1)
 var cast = Cast(seat: shot == nil ? Cast.porch : Vec2(Double(Finale.cat.x), Double(Finale.cat.y)))
 let input = words.last == "dig" ? Input(move: Vec2(0, 1)) : held
+// Finn points at the jar beside her.
+let jar = words.last?.hasPrefix("jars") == true ? game.world.stashes.first { $0.isFinns && Float($0.cell.y + 1) == place.y && abs(Float($0.cell.x) - place.x) < 5 } : nil
 for _ in 0..<90 {
-    cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
+    cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)),
+                points: jar.map { Vec2(Double($0.cell.x) + 0.5, Double($0.cell.y) + 0.5) })
 }
 let lamps = Lamps.list(for: game, feet: place, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
                        time: time, reach: reach, glows: picture.glows)

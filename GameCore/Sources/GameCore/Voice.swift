@@ -107,15 +107,17 @@ public struct Pointing: Sendable {
     private var wait = 0.0
 
     /// He never nags: after this many times he lets a thing be.
-    static let mostTimes = 3
+    static let mostTimes = 3, mostTimesForHis = 8
     static let reach = Vec2(4.5, 3)
+    /// He notices his own from about twice as far, also through rock, so that his arm leads the way there.
+    static let reachForHis = 2.2
 
     public init() {}
 
     /// Call once for each drawn frame. `canSpeak` is false while he hides. True when he says the word now.
     public mutating func update(_ elapsed: Double, _ game: Game, canSpeak: Bool) -> Bool {
         wait = max(0, wait - elapsed)
-        target = game.somethingShut(within: Self.reach) { told[$0, default: 0] < Self.mostTimes || $0 == target && wait > 0 }
+        target = game.somethingShut(within: Self.reach) { told[$0, default: 0] < (game.isFinns($0) ? Self.mostTimesForHis : Self.mostTimes) || $0 == target && wait > 0 }
         guard canSpeak, wait == 0, let target else { return false }
         told[target, default: 0] += 1
         wait = 7
@@ -124,11 +126,13 @@ public struct Pointing: Sendable {
 }
 
 extension Game {
+    func isFinns(_ cell: Cell) -> Bool { world.stashes.contains { $0.isFinns && $0.cell == cell } }
+
     /// The nearest thing that she could open: a jar or a chest, the door of a vault, or clay that holds back a spring. Only for Finn, once he is there.
     func somethingShut(within reach: Vec2, where isWanted: (Cell) -> Bool) -> Cell? {
         guard progress.finds.contains(.finn), !isAtSurface else { return nil }
         let feet = player.position, middle = Vec2(feet.x, feet.y - Player.height / 2)
-        func away(_ cell: Cell) -> Double { max(abs(Double(cell.x) + 0.5 - middle.x) / reach.x, abs(Double(cell.y) + 0.5 - middle.y) / reach.y) }
+        func away(_ cell: Cell) -> Double { max(abs(Double(cell.x) + 0.5 - middle.x) / reach.x, abs(Double(cell.y) + 0.5 - middle.y) / reach.y) / (isFinns(cell) ? Pointing.reachForHis : 1) }
         var things = world.stashes.map(\.cell) + (sidePlace?.plugs ?? []).filter { world.isSolid($0.x, $0.y) }
         for y in Int(middle.y - reach.y)...Int(middle.y + reach.y) { for x in Int(middle.x - reach.x)...Int(middle.x + reach.x) {
             // One tile of a door is enough.

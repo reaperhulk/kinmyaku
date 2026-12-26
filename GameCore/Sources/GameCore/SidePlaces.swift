@@ -144,6 +144,7 @@ extension Game {
     mutating func settlePlaces() {
         openGates()
         settleSprings()
+        hideFinnsJars()
         let p = player.position, isBelow = p.y > Double(World.mountainHeight), column = Int(p.x.rounded(.down))
         // Whoever stood where there is rock now is back at the entrance.
         guard isBelow, sidePlace == nil || world.isSolid(column, Int(p.y - 0.1)) || world.isSolid(column, Int(p.y - Player.height + 0.1)) else { return }
