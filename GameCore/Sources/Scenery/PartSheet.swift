@@ -265,6 +265,8 @@ public enum SceneName: String, Sendable, CaseIterable {
     case story = "Story"
     /// The ends of the street, past the sides of the mountain.
     case townWest = "TownWest", townEast = "TownEast"
+    /// What each `Flourish` draws.
+    case villageFlourishes = "VillageFlourishes", caveFlourishes = "CaveFlourishes"
 }
 
 extension SceneName {
