@@ -30,12 +30,14 @@ struct PauseScreen: View {
     let openMap: () -> Void
     let openStamps: () -> Void
     let openSettings: () -> Void
+    /// Nil leaves the button out.
+    var openHowToPlay: (() -> Void)?
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 430
+            let isLow = space.size.height < 500 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
                 Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
@@ -43,6 +45,7 @@ struct PauseScreen: View {
                     choice("map", "Map", .blue, openMap)
                     choice("stamp", "Stamp book", .blue, openStamps)
                     choice("settings", "Settings", .blue, openSettings)
+                    if let openHowToPlay { choice("help", "How to play", .blue, openHowToPlay) }
                     if let goHome { choice("house", "Go home", .paper, goHome) }
                 }
             }

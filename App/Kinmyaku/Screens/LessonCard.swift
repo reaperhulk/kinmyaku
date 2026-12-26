@@ -1,0 +1,43 @@
+import SwiftUI
+
+/// The signs of the short prompts. Each is one ink, like the signs on the buttons.
+enum LessonSign: String, CaseIterable {
+    case stick, jump, swing, dig, climb, home, coin, lamp
+
+    /// The name of its picture in `Glyphs`.
+    var picture: String { self == .home ? "house" : rawValue }
+}
+
+/// A short prompt while playing: a sign and one line on a strip of paper. It never takes a touch, and VoiceOver reads it as it comes up.
+struct LessonCard: View {
+    let text: String
+    let sign: LessonSign
+
+    init(_ text: String, sign: LessonSign) {
+        self.text = text
+        self.sign = sign
+    }
+
+    var body: some View {
+        HStack(spacing: 11) {
+            Sign(sign.picture, size: 24)
+                .foregroundStyle(ScreenArt.paper)
+                .frame(width: 42, height: 42)
+                .background { Drawing("round_red", 44) }
+            Text(text)
+                .font(.printed(17, .callout))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 13)
+        .padding(.trailing, 20)
+        .padding(.vertical, 10)
+        .paperSheet()
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: 400)
+        .padding(.horizontal, 12)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .transition(.opacity)
+        .task(id: text) { AccessibilityNotification.Announcement(text).post() }
+    }
+}

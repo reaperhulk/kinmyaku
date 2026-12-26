@@ -58,9 +58,12 @@ def disc(R, fill, ring, seed, n=90, rough=.7):
     return Art().poly(q(R - 2.2, rough * .5), fill, 1.).fill(pathof(q(R - 6, .2)) + pathof(q(R - 7.2, .2)[::-1]), ring, 0)
 def up(cx, cy, s, c): return Art().fill(f'M{cx},{cy-15*s}C{cx+6*s},{cy-7*s} {cx+13*s},{cy-2*s} {cx+19*s},{cy+1*s}C{cx+14*s},{cy+4*s} {cx+9*s},{cy+3*s} {cx+6*s},{cy+1*s}C{cx+6*s},{cy+7*s} {cx+8*s},{cy+13*s} {cx+11*s},{cy+17*s}C{cx+4*s},{cy+14*s} {cx-4*s},{cy+14*s} {cx-11*s},{cy+17*s}C{cx-8*s},{cy+13*s} {cx-6*s},{cy+7*s} {cx-6*s},{cy+1*s}C{cx-9*s},{cy+3*s} {cx-14*s},{cy+4*s} {cx-19*s},{cy+1*s}C{cx-13*s},{cy-2*s} {cx-6*s},{cy-7*s} {cx},{cy-15*s}Z', c, 0)
 def hook(cx, cy, s, c): return Art().stroke(f'M{cx-15*s},{cy+17*s}C{cx-6*s},{cy+10*s} {cx-8*s},{cy+4*s} {cx},{cy-2*s}', c, 3.2 * s).fill(f'M{cx-3*s},{cy+1*s}L{cx+4*s},{cy-6*s}C{cx-2*s},{cy-15*s} {cx-8*s},{cy-14*s} {cx-12*s},{cy-8*s}C{cx-12*s},{cy-19*s} {cx+3*s},{cy-21*s} {cx+9*s},{cy-11*s}C{cx+19*s},{cy-6*s} {cx+19*s},{cy+9*s} {cx+8*s},{cy+10*s}C{cx+14*s},{cy+5*s} {cx+13*s},{cy},{cx+7*s},{cy-2*s}L{cx},{cy+5*s}Z'.replace(f'{cy},{cx+7*s}', f'{cy} {cx+7*s}'), c, 0)
+def strike(c):
+    """The pickaxe at the end of a swing, with the sweep of it behind: the sign for swinging it. Its middle is at 0,0."""
+    return Art().fill(taper([(-11, 11), (5.6, -5.6)], [3.6, 3]), c, 0).fill('M-3.4,-9.6C5,-11.4 11.4,-5 9.6,3.4C8.6,-1.4 6.6,-4 5,-5C4,-6.6 1.4,-8.6 -3.4,-9.6Z', c, 0).stroke('M-12.6,-2.4C-12,-8.6 -8.6,-12 -2.4,-12.6M12.6,8.4C12,10.4 10.6,12 8.4,12.6', c, 1.8)
 for held in (0, 1):
     f_, r_, g_ = (('ink', 'cream2', 'cream'), ('cream', 'ink', 'ink'))[held]; n = '_held' * held
-    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('grapple' + n, disc(32, f_, r_, 2).add(hook(32, 32, .92, g_)), 64, 64, 1.5)
+    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('swing' + n, disc(32, f_, r_, 3).add(strike(g_), 32, 32, 1.18), 64, 64, 1.5); art('grapple' + n, disc(32, f_, r_, 2).add(hook(32, 32, .92, g_)), 64, 64, 1.5)
 sb = Art().fill(pathof([(60 + 57 * math.cos(t), 60 + 57 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]), 'ink', 0); base = Art()
 base.fill(pathof([(60 + 58 * math.cos(t), 60 + 58 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]) + pathof([(60 + 55.5 * math.cos(t), 60 + 55.5 * math.sin(t)) for t in np.linspace(6.283, 0, 120)]), 'cream', .6)
 for k in range(4):
@@ -82,8 +85,16 @@ g['touch'] = Art().stroke('M4,9C2.4,12 2.4,16 4,19M24,9C25.6,12 25.6,16 24,19', 
 g['here'] = Art().fill('M14,26C9,18.6 5.4,14.6 5.4,10.2C5.4,-.6 22.6,-.6 22.6,10.2C22.6,14.6 19,18.6 14,26Z', 'ink', 0); g['paw'] = Art().ell(14, 18.6, 6.6, 5.4, 'ink', 0).ell(5.6, 12.4, 2.8, 3.7, 'ink', 0).ell(11, 7.4, 2.8, 3.9, 'ink', 0).ell(17.4, 7.4, 2.8, 3.9, 'ink', 0).ell(22.6, 12.4, 2.8, 3.7, 'ink', 0)
 def pick(): return Art().fill(taper([(5, 25), (20.4, 7)], [3.6, 3]), 'ink', 0).fill('M7,5.6C14,1.4 23.6,3 26.6,16.4C22.6,10 17,6.6 7,5.6Z', 'ink', 0)
 g['shop'] = pick(); g['mend'] = Art().fill('M3,8.6H25C25,17.4 20.6,22.4 14,22.4C7.4,22.4 3,17.4 3,8.6ZM9.4,23.4H18.6V25.8H9.4Z', 'ink', 0); g['charm'] = Art().fill('M9,8.4L14,4.8L19,8.4H21.6V25.6H6.4V8.4Z', 'ink', 0).stroke('M14,5C10,3 12,.8 14,1.6C16,.8 18,3 14,5', 'ink', 1.6); g['stamp'] = Art().fill('M10.6,4.4C10.6,.6 17.4,.6 17.4,4.4C17.4,8 15.8,9.4 16.2,13.4H23V20H5V13.4H11.8C12.2,9.4 10.6,8 10.6,4.4ZM5.6,22.2H22.4V25H5.6Z', 'ink', 0)
+# ---- the signs of the short prompts
+g['help'] = Art().fill(glyphs('?', ROOT / 'Assets/Screens/Fonts/ReggaeOne-Regular.ttf', 30, 5.6, 25)[0], 'ink', 0)
+g['swing'] = Art().add(strike('ink'), 14, 14); g['jump'] = up(14, 13.4, .68, 'ink')
+g['stick'] = Art().ell(14, 14, 6, 6, 'ink', 0); [g['stick'].add(Art().fill('M0,-13.4L4.6,-8.8H-4.6Z', 'ink', 0), 14, 14, 1, False, t) for t in (0, 90, 180, 270)]
+g['dig'] = Art().fill('M14,17.6L6.6,9.8H11.4V1.8H16.6V9.8H21.4Z', 'ink', 0).fill('M1.6,14H6L9,18.4L7.6,21.4L14,24.8L20.4,21.4L19,18.4L22,14H26.4V27H1.6Z', 'ink', 0)
+g['climb'] = Art().fill('M20,1H27V27H20.4L21.4,20L19.6,14L21.2,8Z', 'ink', 0).stroke('M6,25C11,24.6 14.4,23 16.6,19.6C11,18.6 8.6,16.4 8.2,12.6C11.4,12.6 13.6,11 14.2,8.4', 'ink', 2.6).fill('M14.8,2L18.4,9.4L10.2,8.6Z', 'ink', 0)
+g['lamp'] = Art().stroke('M9.6,7C9.6,.6 18.4,.6 18.4,7', 'ink', 2).fill('M8,6.6H20V9H8Z', 'ink', 0).fill('M8,23.6H20V26.4H8Z', 'ink', 0).fill('M7.6,10.2H20.4C23,14 23,18.6 20.4,22.4H7.6C5,18.6 5,14 7.6,10.2ZM14,12C11.4,15 10.6,16.4 11.2,18.4C11.8,20.6 16.2,20.6 16.8,18.4C17.4,16.4 16.6,15 14,12Z', 'ink', 0)
+g['coin'] = Art().fill(pathof([(14 + 12 * math.cos(t), 14 + 12 * math.sin(t)) for t in np.linspace(0, 6.283, 60)]) + 'M10.4,10.4V17.6H17.6V10.4Z', 'ink', 0)
 for k, a in g.items():
-    if k == 'lift': a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
+    if k in ('lift', 'lamp', 'coin'): a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
     art(k, a, 28, 28, glyph=True, folder='Glyphs')
 CUTS = dict(mend='M4.6,12.6L9.6,14.4L12.4,11.4L16.4,16.4L15,21.6', charm='M10,14.4H18M10,18.4H18', shop=None)
 # ---- tools at each level: the metal and the trim get finer

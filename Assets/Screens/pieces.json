@@ -11,7 +11,31 @@
 28
 ]
 },
+"Glyphs/climb": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/close": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/coin": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/dig": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/help": {
 "size": [
 28,
 28
@@ -24,6 +48,18 @@
 ]
 },
 "Glyphs/house": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/jump": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/lamp": {
 "size": [
 28,
 28
@@ -102,6 +138,18 @@
 ]
 },
 "Glyphs/stamp": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/stick": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/swing": {
 "size": [
 28,
 28
@@ -934,6 +982,18 @@
 "size": [
 56,
 56
+]
+},
+"swing": {
+"size": [
+64,
+64
+]
+},
+"swing_held": {
+"size": [
+64,
+64
 ]
 },
 "tab_off": {
