@@ -114,6 +114,11 @@ struct DoorTour {
         }
         since = nil
         if isDone, !isInside { return Input() }
+        // The door opens behind her when she runs past.
+        if !isInside, session.game.isFinnsWayOpen {
+            let away = Double(Game.finnsWay.x) + 0.5 - session.game.player.position.x
+            return abs(away) < 0.2 ? Input() : Input(move: Vec2((away < 0 ? -1 : 1) * min(1, 0.4 + abs(away) / 3), 0))
+        }
         return time < 2 ? Input() : Input(move: Vec2(isDone ? -1 : 1, 0))
     }
 }
