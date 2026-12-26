@@ -398,8 +398,8 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
         if (open < 1) {
             cave = printed(behind, wall, level * mix(1.0, 0.45, beside), u, materials, textures);
             cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
-            // The wall is thick, so a band of it along the edge lies in shade.
-            cave *= mix(float3(1, 1, 1), float3(0.76, 0.80, 0.86), saturate((beyond + 0.16 + 0.30 * swell) / u.pixel + 0.5));
+            // The wall is thick, so a band of it along the edge lies in shade, a deeper one of its own ink.
+            cave *= mix(float3(1, 1, 1), cave * 0.45 + 0.44, saturate((beyond + 0.16 + 0.30 * swell) / u.pixel + 0.5));
         }
         // Openings show pale distance. The farther caves are drawn over it as parts.
         if (open > 0) cave = mix(cave, farther(p, materials[wall], u, noise) * spriteTint(light.x, 1), open);
