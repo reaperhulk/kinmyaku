@@ -114,8 +114,11 @@ final class GameView: UIView {
         displayLink?.invalidate()
         displayLink = nil
         guard let window else { return }
-        // On an iPad. Anything smaller has no room for the menus.
+        // On an iPad or a Mac. Anything smaller has no room for the menus.
         window.windowScene?.sizeRestrictions?.minimumSize = CGSize(width: 400, height: 600)
+        #if targetEnvironment(macCatalyst)
+        window.windowScene?.titlebar?.titleVisibility = .hidden
+        #endif
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
         framesWanted = 0
         link.add(to: .main, forMode: .common)
@@ -140,7 +143,7 @@ final class GameView: UIView {
     private func judgeGraphics(at time: Double) {
         guard time > nextJudgement || session.settings.graphics.level.map({ $0 != graphics }) == true else { return }
         nextJudgement = time + 3
-        var judge = judge ?? GraphicsJudge(isFast: (window?.screen.maximumFramesPerSecond ?? 60) > 60)
+        var judge = judge ?? GraphicsJudge(isFast: Pads.isMac || (window?.screen.maximumFramesPerSecond ?? 60) > 60)
         judge.update(at: time, heat: ProcessInfo.processInfo.thermalState, savesPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
         self.judge = judge
         let level = session.settings.graphics.level ?? judge.level
@@ -156,6 +159,10 @@ final class GameView: UIView {
 
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
+        #if targetEnvironment(macCatalyst)
+        // A click on a button of a page may take the keys away.
+        if !isFirstResponder { becomeFirstResponder() }
+        #endif
         pace(link)
         #if DEBUG || MEASURE
         let start = CACurrentMediaTime()
@@ -316,6 +323,8 @@ final class GameView: UIView {
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // A mouse has no thumbs. It is for the pages.
+        guard !Pads.isMac else { return }
         session.use(.touch)
         for touch in touches {
             controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine, hasCracker: session.status.crackers > 0)
@@ -333,6 +342,25 @@ final class GameView: UIView {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches { controls.ended(ObjectIdentifier(touch)) }
     }
+
+    // MARK: Keys
+
+    #if targetEnvironment(macCatalyst)
+    // `Pads` asks which keys are held. A Mac beeps at every key that nobody takes, so they end here, apart from the shortcuts of the menus.
+    override var canBecomeFirstResponder: Bool { true }
+
+    private func forMenus(_ presses: Set<UIPress>) -> Set<UIPress> { presses.filter { $0.key?.modifierFlags.contains(.command) == true } }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let rest = forMenus(presses)
+        if !rest.isEmpty { super.pressesBegan(rest, with: event) }
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let rest = forMenus(presses)
+        if !rest.isEmpty { super.pressesEnded(rest, with: event) }
+    }
+    #endif
 
     // MARK: Debug readout
 

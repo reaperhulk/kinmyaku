@@ -200,8 +200,8 @@ struct SettingsScreen: View {
             RowLine()
             choices {
                 choice("Graphics", settings.graphics.use, $settings.graphics)
-                // An iPad may give the game a window of any shape, and then nothing here could turn it.
-                if UIDevice.current.userInterfaceIdiom != .pad { choice("Screen", nil, $settings.turn) }
+                // An iPad or a Mac may give the game a window of any shape, and then nothing here could turn it.
+                if UIDevice.current.userInterfaceIdiom == .phone { choice("Screen", nil, $settings.turn) }
             }
         }
     }

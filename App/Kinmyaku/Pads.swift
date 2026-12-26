@@ -14,6 +14,14 @@ struct Pads {
 
     enum Kind: Equatable { case touch, controller, keyboard }
 
+    #if targetEnvironment(macCatalyst)
+    static let isMac = true
+    #else
+    static let isMac = false
+    #endif
+    /// What the game expects until something is used.
+    static let usual = isMac ? Kind.keyboard : .touch
+
     struct State: Equatable {
         var stick = SIMD2<Double>()
         var held: Keys = []
@@ -93,6 +101,8 @@ struct Pads {
     private static func keyboard() -> State? {
         guard let keys = GCKeyboard.coalesced?.keyboardInput else { return nil }
         func isDown(_ codes: GCKeyCode...) -> Bool { codes.contains { keys.button(forKeyCode: $0)?.isPressed == true } }
+        // Command and a letter is for the menus, such as Command-M.
+        guard !isDown(.leftGUI, .rightGUI) else { return nil }
         var state = State(kind: .keyboard)
         state.stick.x = (isDown(.rightArrow, .keyD) ? 1 : 0) - (isDown(.leftArrow, .keyA) ? 1 : 0)
         state.stick.y = (isDown(.downArrow, .keyS) ? 1 : 0) - (isDown(.upArrow, .keyW) ? 1 : 0)
