@@ -448,6 +448,144 @@
    ],
    "motion": [],
    "gust": false
+  },
+  "tide_shrine": {
+   "files": {
+    "fill": "tide_shrine.png",
+    "line": "tide_shrine_line.png"
+   },
+   "size": [
+    3.3869,
+    3.1786
+   ],
+   "pivot": [
+    0.5053,
+    0.9529
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tide_lamp": {
+   "files": {
+    "fill": "tide_lamp.png",
+    "line": "tide_lamp_line.png",
+    "glow": "tide_lamp_glow.png"
+   },
+   "size": [
+    1.0,
+    0.9345
+   ],
+   "pivot": [
+    -0.3536,
+    2.1363
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 2.3,
+     "x": [
+      0.985,
+      1.012
+     ],
+     "y": [
+      0.985,
+      1.015
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "tide_boat": {
+   "files": {
+    "fill": "tide_boat.png",
+    "line": "tide_boat_line.png",
+    "glow": "tide_boat_glow.png"
+   },
+   "size": [
+    1.9286,
+    1.3988
+   ],
+   "pivot": [
+    0.4998,
+    0.8163
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0.04,
+     "y": 0.05,
+     "period": 3.7,
+     "period_x": 7.9
+    },
+    {
+     "type": "sway",
+     "degrees": 2.4,
+     "period": 4.3
+    }
+   ],
+   "gust": false
+  },
+  "tide_post": {
+   "files": {
+    "fill": "tide_post.png",
+    "line": "tide_post_line.png"
+   },
+   "size": [
+    0.8929,
+    6.3452
+   ],
+   "pivot": [
+    0.4813,
+    0.9712
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "tide_net": {
+   "files": {
+    "fill": "tide_net.png",
+    "line": "tide_net_line.png"
+   },
+   "size": [
+    2.5714,
+    1.8571
+   ],
+   "pivot": [
+    0.4994,
+    0.1164
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 5.3,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    },
+    {
+     "type": "sway",
+     "degrees": 1.1,
+     "period": 6.1
+    }
+   ],
+   "gust": true
+  },
+  "door_tide": {
+   "files": {
+    "fill": "door_tide.png",
+    "line": "door_tide_line.png"
+   },
+   "size": [
+    2.1786,
+    2.1429
+   ],
+   "pivot": [
+    0.5078,
+    0.915
+   ],
+   "motion": [],
+   "gust": false
   }
  },
  "scenes": {}

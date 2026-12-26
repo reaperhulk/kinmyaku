@@ -11,8 +11,13 @@ Climbing kiln
   kiln_stack, kiln_smoke       the chimney and what rises from it, 3 tiles above the chimney's foot
   kiln_shelf_raw, kiln_shelf_fired       the same pots, first pale clay and then glazed
   kiln_wood
+Tovo's cave by the sea
+  tide_shrine          a small shrine on a rock in the sea, with a stone lantern. tide_lamp is only the light in that lantern, on the same pivot.
+  tide_boat            a small wooden boat left there as a wish. Its pivot is the waterline.
+  tide_post            a painted post with marks for the height of the water, 6 tiles tall
+  tide_net             a fishing net with glass floats. It hangs from its pivot.
 In the street
-  door_spring, door_kiln
+  door_spring, door_kiln, door_tide
 """
 from parts import *
 from cedar_roots import blob, path
@@ -211,4 +216,79 @@ for s in (-1, 1):
 a.fill('M-79,6V-146C-79,-252 79,-252 79,-146V6Z', 'soot').fill('M-79,6V-146C-79,-180 -64,-204 -44,-214V6Z', 'dark', 0).fill('M-60,0V-116C-60,-186 60,-186 60,-116V0Z', 'glow_lava', 0).fill('M-42,0V-96C-42,-146 42,-146 42,-96V0Z', 'glow_core', 0); steps(a, 78, ('brk1', 'brk', 'brk2', 'red2'))
 a.poly([(-22, -264), (22, -264), (16, -228), (-16, -228)], 'stone', .9)
 a.add(pot('jar', 0, 0, .52, 'tenmoku1', 'tenmoku', 'gold'), 0, -232); a.fill('M-132,10V-8H-76V10ZM76,10V-8H132V10Z', 'stone2', .8); part('door_kiln', a)
+
+# ---- the cave by the sea
+PAL.update(dict(shl='#d6cba8', shl1='#ece2c0', shl2='#a39c86', shl3='#7f8480', wet='#4f6a70', buoy='#7cb8a8', buoy1='#c8e4cc', buoy2='#3f7c7c', buoya='#d8a04c', buoya1='#f0d08c', buoya2='#a06a34', buoyb='#5f90b4', buoyb1='#b4d4dc', buoyb2='#34587c', twine='#b89a68', twine2='#7a6248', ver='#c0503a', ver2='#8c3838', kelp='#5c7a4c', kelp2='#3c5c48'))
+def float_(a, x, y, R, c='buoy'):
+    """A glass float in its net of twine."""
+    b = Art().ell(0, 0, R, R, c).fill(f'M{R*.5:.1f},{-R*.86:.1f}C{R*1.02:.1f},{-R*.5:.1f} {R*1.05:.1f},{R*.5:.1f} {R*.3:.1f},{R*.95:.1f}C{-R*.2:.1f},{R*1.02:.1f} {-R*.6:.1f},{R*.8:.1f} {-R*.76:.1f},{R*.62:.1f}C{R*.1:.1f},{R*.7:.1f} {R*.7:.1f},{R*.1:.1f} {R*.5:.1f},{-R*.86:.1f}Z', c + '2', 0).ell(-R * .38, -R * .42, R * .24, R * .17, c + '1', 0)
+    return a.add(b.line(f'M0,{-R}C{-R*.7:.1f},{-R*.4:.1f} {-R*.7:.1f},{R*.4:.1f} 0,{R}M0,{-R}C{R*.7:.1f},{-R*.4:.1f} {R*.7:.1f},{R*.4:.1f} 0,{R}M{-R*.96:.1f},{R*.1:.1f}Q0,{R*.5:.1f} {R*.96:.1f},{R*.1:.1f}', .6).fill(f'M{-R*.24:.1f},{-R*.9:.1f}L{-R*.18:.1f},{-R*1.24:.1f}H{R*.18:.1f}L{R*.24:.1f},{-R*.9:.1f}Z', 'twine', .6), x, y)
+def barnacles(a, seed, x, y, w, h, n):
+    r = random.Random(seed)
+    for _ in range(n): u, v, q = x + r.uniform(-w, w), y + r.uniform(-h, h), r.uniform(3.6, 6.4); a.fill(f'M{u-q:.1f},{v+q*.6:.1f}L{u-q*.45:.1f},{v-q*.6:.1f}H{u+q*.45:.1f}L{u+q:.1f},{v+q*.6:.1f}Z', 'shl1', .5).ell(u, v - q * .55, q * .4, q * .22, 'dark', 0)
+    return a
+def weed(a, x, y, L, seed, up=False):
+    r = random.Random(seed); g = -1 if up else 1
+    for k in range(4): u = x + (k - 1.5) * 8; l = L * r.uniform(.6, 1.1); a.fill(taper(curve((u, y), (u + r.uniform(-8, 8), y + g * l * .35), (u + r.uniform(-14, 14), y + g * l * .7), (u + r.uniform(-9, 9), y + g * l)), 8 * np.sin(np.linspace(.5, 3.0, 24))), ('kelp', 'kelp2')[k % 2], .6)
+    return a
+def swag(a, x0, y0, x1, y1, drop, w=5):
+    """A thick rope that hangs between two points, with the marks of its twist."""
+    c = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + drop * 4 * t * (1 - t)) for t in np.linspace(0, 1, 40)]; a.fill(taper(c, [w] * 40), 'twine', .7); [a.line(f'M{x-w*.4:.1f},{y+w*.45:.1f}l{w*.8:.1f},{-w*.9:.1f}', .45) for x, y in c[2:-2:3]]; return c
+def tide_shrine():
+    a = rocks(((-150, -34, 66, 48, 31, True), (150, -40, 64, 54, 34, False), (-62, -58, 96, 78, 37, False), (70, -62, 92, 80, 41, True), (4, -26, 84, 44, 45, False))); barnacles(a, 3, -40, -24, 150, 14, 13); weed(a, -176, -30, 30, 5); weed(a, 176, -34, 32, 8); weed(a, 18, -40, 30, 11)
+    a.fill('M-152,-128H88L96,-108H-160Z', 'stone').fill('M-160,-108H96V-96H-160Z', 'stone2').line('M-100,-128v20M-40,-128v20M30,-128v20', .5)
+    y = -128; a.fill(f'M-110,{y}V-262H46V{y}Z', 'plaster').fill(f'M18,{y}V-262H46V{y}Z', 'shl2', 0).fill(f'M-72,{y}V-236H8V{y}Z', 'dark', .8).fill(f'M-66,{y}V-230H-34V{y}ZM-30,{y}V-230H2V{y}Z', 'wood', .7); [a.line(f'M{x},{y}V-230', .6) for x in (-58, -50, -42, -22, -14, -6)]; a.line(f'M-66,-180H-34M-30,-180H2', .8).ell(-36, -172, 3, 3, 'gold', .5).ell(-28, -172, 3, 3, 'gold', .5)
+    for x in (-112, 48): a.fill(f'M{x-8},{y+2}V-268H{x+8}V{y+2}Z', 'ver').fill(f'M{x+2},{y+2}V-268H{x+8}V{y+2}Z', 'ver2', 0)
+    a.fill('M-128,-256H64V-268H-128Z', 'ver').fill('M-128,-259H64V-256H-128Z', 'ver2', 0)
+    a.fill('M-188,-262C-140,-272 -104,-306 -76,-352H12C40,-306 76,-272 124,-262L116,-248C60,-266 -124,-266 -180,-248Z', 'tile').fill('M12,-352C40,-306 76,-272 124,-262L116,-248C96,-254 72,-258 46,-261C40,-290 28,-322 4,-352Z', 'tile2', 0).fill('M-180,-248C-124,-266 60,-266 116,-248L112,-242C60,-259 -124,-259 -176,-242Z', 'plaster', .5)
+    [a.line(f'M{-32+t*40:.0f},-350C{-32+t*70:.0f},-312 {-32+t*104:.0f},-284 {-32+t*138:.0f},{-263+4*abs(t)**3:.0f}', .5) for t in np.linspace(-.92, .92, 11)]; a.fill('M-88,-350H24V-364H-88Z', 'tile2').line('M-60,-364v14M-32,-364v14M-4,-364v14', .5)
+    for g in (-1, 1): a.fill(taper([(-32 + g * 46, -360), (-32 + g * 60, -386), (-32 + g * 76, -402)], [9, 7, 3]), 'ver', .8)
+    c = swag(a, -104, -246, 40, -246, 20, 10)
+    for k in (8, 20, 31): x, v = c[k]; a.fill(f'M{x-6:.0f},{v+2:.0f}h11l3,11h-8l5,12h-9l4,13l-13,-17h7l-5,-9h7Z', 'white', .5)
+    a.fill('M88,-116H152L144,-130H96Z', 'stone2').fill('M108,-130H132L130,-182H110Z', 'stone').fill('M122,-130H132L130,-182H122Z', 'stone2', 0).fill('M92,-182H148L142,-196H98Z', 'stone').fill('M98,-196V-236H142V-196Z', 'stone2').fill('M106,-200V-232H134V-200Z', 'dark', .7).fill('M80,-234C100,-240 110,-250 114,-264H126C130,-250 140,-240 160,-234L154,-226H86Z', 'stone').fill('M126,-264C130,-250 140,-240 160,-234L154,-226H134C132,-240 128,-254 120,-264Z', 'stone2', 0).ell(120, -270, 8, 9, 'stone', .8).ell(92, -233, 9, 4, 'leaf2', .5)
+    a.add(Art().fill('M-9,0C-14,-10 -10,-18 -6,-20V-26H6V-20C10,-18 14,-10 9,0Z', 'cobalt', .7).line('M-9,-10q9,5 18,0', .5), -130, -128); a.fill('M66,-128C58,-138 62,-150 74,-150C84,-150 88,-138 80,-128Z', 'shl1', .7).line('M73,-129L67,-146M73,-129L74,-149M73,-129L81,-145', .5)
+    return a
+part('tide_shrine', tide_shrine())
+part('tide_lamp', Art().ell(120, -216, 58, 52, see('halo', 'f6d68c', .22), 0).ell(120, -216, 36, 33, see('halo1', 'f8dc98', .34), 0).fill('M106,-200V-232H134V-200Z', 'glow_paper', .7).fill('M120,-229C126,-220 130,-214 126,-206C123,-202 117,-202 114,-206C110,-213 116,-220 120,-229Z', 'glow_core', 0).line('M120,-232V-200M106,-216H134', .5), motion=[squash(2.3, x=(.985, 1.012), y=(.985, 1.015))])
+def tide_boat():
+    a = Art().fill('M-4,-26V-138H4V-26Z', 'wood', .8).fill('M-46,-128H46V-134H-46Z', 'bark3', .7).fill('M-42,-126C-30,-104 -32,-74 -44,-44H36C46,-74 46,-104 42,-126Z', 'cream').fill('M22,-126H42C46,-104 46,-74 36,-44H18C28,-74 28,-100 22,-126Z', 'shl2', 0).ell(-2, -86, 16, 16, 'ver', .6).line('M-39,-106H45M-36,-66H42', .45).line('M-44,-44L-84,-26M36,-44L78,-28', .6)
+    a.fill('M-114,-44C-96,-32 -70,-26 -40,-25H52C78,-27 96,-34 110,-50C112,-24 92,10 62,16H-58C-88,10 -108,-14 -114,-44Z', 'wood').fill('M-106,-20C-60,-6 60,-6 104,-22C96,-4 82,12 62,16H-58C-82,11 -98,-2 -106,-20Z', 'bark3', 0).fill('M-114,-44C-96,-32 -70,-26 -40,-25H52C78,-27 96,-34 110,-50L109,-39C94,-25 76,-18 52,-16H-40C-72,-17 -96,-22 -112,-34Z', 'ver', .7)
+    a.line('M-104,-14C-60,0 60,0 100,-16', .5).fill('M70,-31C72,-42 88,-44 92,-36L90,-28C82,-26 76,-25 70,-27Z', 'gold', .6).ell(-84, -14, 5, 5, 'white', .6).ell(-83, -14, 2.2, 2.6, 'dark', 0)
+    a.fill('M-78,-27L-72,-48H-52L-46,-26Z', 'glow_paper', .7).line('M-74,-41H-50M-76,-34H-48', .4).fill('M-74,-48H-50V-52H-74Z', 'dark', .4)
+    return a.fill(taper([(x, 1.5 * math.sin(x / 15)) for x in np.linspace(-124, 122, 60)], 4 * (.4 + .6 * np.abs(np.sin(np.linspace(0, 9, 60))))), see('line_', 'e8f0d8', .9), 0)
+part('tide_boat', tide_boat(), (0, 0), motion=[bob(.04, .05, 3.7, 7.9), sway(2.4, 4.3)])
+def tide_post():
+    a = Art().fill('M-40,6C-34,-22 34,-22 40,6Z', 'stone2').fill('M-17,0V-812H17V0Z', 'shl1').fill('M7,0V-812H17V0Z', 'shl2', 0)
+    for k in range(6):                                                                                                 # one red field for each tile, and as many dots as it is high
+        y = -70 - k * 134; a.fill(f'M-17,{y}V{y-62}H17V{y}Z', 'ver', .6).fill(f'M7,{y}V{y-62}H17V{y}Z', 'ver2', 0)
+        for i in range(k + 1): a.ell(-6 + 12 * (i % 2) - (0 if k else -6), y - 11 - 19 * (i // 2), 4, 4, 'cream', 0)
+        if k < 5: a.line(f'M-17,{y-82}h12M-17,{y-98}h18M-17,{y-114}h12', .8)
+    a.fill('M-24,-800H24V-812H-24Z', 'bark3', .8).fill('M-30,-812C-18,-820 -8,-832 0,-846C8,-832 18,-820 30,-812Z', 'tile', .9).fill('M0,-846C8,-832 18,-820 30,-812H10C10,-824 6,-836 0,-846Z', 'tile2', 0)
+    r = random.Random(4); a.fill(taper([(-18, -262), (0, -256), (18, -262)], [9, 10, 9]), 'twine', .7).fill(taper([(-18, -251), (0, -245), (18, -251)], [9, 10, 9]), 'twine', .7).line('M-10,-265l6,10M0,-262l6,10M10,-265l5,9M-10,-254l6,10M0,-251l6,10', .4); a.stroke('M17,-250C28,-240 28,-226 25,-214', 'twine2', 3.4); float_(a, 25, -194, 16); barnacles(a, 9, 0, -50, 13, 40, 9); barnacles(a, 12, 0, -150, 12, 30, 4); weed(a, -8, -64, 44, 3); weed(a, 10, -30, 28, 6)
+    return a
+part('tide_post', tide_post())
+def tide_net():
+    a = Art(); W, H = 158, 168; low = lambda t: H * (1 - abs(t) ** 2.2) + 26; P = lambda t, v: (W * t * (1 - .22 * v * (1 - abs(t))), v * low(t))
+    for k in range(-13, 14):                                                                                           # two sets of slanting threads make the diamonds
+        for g in (-1, 1): c = [P(k / 9 + g * v * .62, v) for v in np.linspace(0, 1, 26) if abs(k / 9 + g * v * .62) <= 1]; len(c) > 2 and a.stroke(path(np.array(c)), 'twine2', 2.4)
+    c = [P(t, 1) for t in np.linspace(-1, 1, 50)]; a.fill(taper(c, [6] * 50), 'twine', .7); swag(a, -W, 0, W, 0, 5, 9)
+    for t in (-1, -.34, .34, 1): a.stroke(f'M{W*t:.0f},2V-14', 'twine', 4)
+    for t, v, R, q in ((-.62, .93, 20, 'buoy'), (-.16, .95, 26, 'buoyb'), (.33, .94, 21, 'buoya'), (.74, .90, 16, 'buoy'), (.10, .58, 13, 'buoya')): x, y = P(t, v); float_(a, x, y, R, q)
+    star = [(-60 + (15 if i % 2 == 0 else 6.5) * math.cos(i * math.pi / 5 + .3), 70 + (15 if i % 2 == 0 else 6.5) * math.sin(i * math.pi / 5 + .3)) for i in range(10)]; return a.poly(star, 'orange', .8)
+part('tide_net', tide_net(), (0, 0), motion=[bend(.03, 5.3, 1.6), sway(1.1, 6.1)], gust=True)
+def door_tide():
+    """An arch of stones worn round by the sea, with steps that go down to the water."""
+    a = Art().fill('M-92,8V-130C-92,-236 92,-236 92,-130V8Z', 'dark', .6).fill('M-84,0V-126C-84,-216 84,-216 84,-126V0Z', 'far1', 0).fill('M-84,0V-92C-40,-100 40,-84 84,-94V0Z', see('seafar', '4c8c98', 1), 0); a.ell(18, -132, 21, 21, 'cream', 0)
+    for y, x, L in ((-80, -50, 52), (-74, 22, 44), (-66, -20, 66), (-58, 40, 34), (-88, 2, 32)): a.fill(taper([(x, y), (x + L * .5, y + 2), (x + L, y)], [1, 3.6, 1]), 'cream', 0)
+    steps(a, 84, ('shl', 'shl2', 'shl3', 'wet')); r = random.Random(12)
+    S = [(g * 104, -20 - 41 * k, 25 + r.uniform(-2, 4), 22) for g in (-1, 1) for k in range(3)]
+    S += [(104 * math.cos(t), -136 - 92 * math.sin(t), 24 + r.uniform(-2, 3), 21) for t in np.linspace(.12, math.pi - .12, 8)]
+    for i, (x, y, w, h) in enumerate(S):
+        t = 0 if y > -136 else math.atan2(-(y + 136) / 92, x / 104) - (0 if x > 0 else math.pi); q = blob(300 + i, w, h, .07, 30); ca, sa = math.cos(-t), math.sin(-t); q = np.stack([q[:, 0] * ca - q[:, 1] * sa, q[:, 0] * sa + q[:, 1] * ca], 1); c = ('shl', 'shl2', 'shl', 'shl3')[(i * 3) % 4]
+        a.poly(q + [x, y], c, .9).poly(q * .66 + [x - w * .16, y - h * .22], 'shl1' if c == 'shl' else 'shl', 0).line(f'M{x-w*.4:.0f},{y+h*.35:.0f}q{w*.3:.0f},{h*.25:.0f} {w*.7:.0f},{h*.05:.0f}', .4)
+    barnacles(a, 21, -104, -26, 16, 18, 5); barnacles(a, 22, 106, -40, 14, 26, 6); weed(a, 104, -88, 40, 2); weed(a, -108, -60, 34, 7)
+    c = swag(a, -98, -176, 98, -176, 34, 8)
+    for k, R, q in ((7, 12, 'buoya'), (15, 15, 'buoy'), (24, 16, 'buoyb'), (32, 12, 'buoy')): x, y = c[k]; float_(a, x, y + R + 3, R, q)
+    star = [(-6 + (14 if i % 2 == 0 else 6) * math.cos(i * math.pi / 5 - 1.57), -232 + (14 if i % 2 == 0 else 6) * math.sin(i * math.pi / 5 - 1.57)) for i in range(10)]; return a.poly(star, 'orange', .8)
+part('door_tide', door_tide(), motion=())
 if __name__ == '__main__': export(sys.argv[1] + '/SideStories', sys.argv[2:])
