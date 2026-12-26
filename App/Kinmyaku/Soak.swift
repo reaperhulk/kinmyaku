@@ -46,7 +46,8 @@ final class Soak {
         + [("Fire and Ice", LiftStop.fireAndIce), ("Rose City", .roseCity), ("Red Earth", .redEarth), ("Edge of the Sea", .edgeOfTheSea), ("the Seam", .seam)]
         .map { Leg(name: $0.0, stop: $0.1, seconds: 45) }
 
-    private var index = 0, legTime = 0.0, isThere = true, isTold = false, scene: StoryScene?
+    /// `-scenes 0` goes straight to the play.
+    private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count, legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
     private var place: String { scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
     private(set) var sky: SkyName? = .snow
@@ -85,7 +86,8 @@ final class Soak {
                 }
                 return Input()
             }
-            session.rest()
+            // Once, because it waits for the disk.
+            if legTime == 0 { session.rest() }
             legTime += Double(steps) / 120
             guard legTime > 1.5 else { return Input() }
             legTime = 0

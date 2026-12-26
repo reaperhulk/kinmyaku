@@ -52,7 +52,8 @@ final class GameView: UIView {
         readout.textColor = .white
         readout.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         readout.numberOfLines = 0
-        addSubview(readout)
+        // `-readout 0` leaves it out of a picture.
+        if UserDefaults.standard.object(forKey: "readout") == nil { addSubview(readout) }
         #endif
     }
 
