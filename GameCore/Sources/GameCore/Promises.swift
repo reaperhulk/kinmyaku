@@ -153,7 +153,7 @@ extension World {
         var random = SplitMix64(seed: seed ^ 0x1E77_E125)
         for letter in Letter.allCases where !finds.contains(.letter(letter)) && !hidden.contains(where: { $0.find == .letter(letter) }) {
             let taken = Set(hidden.map(\.cell) + vents.map(\.cell) + stashes.map(\.cell))
-            let free = ledges(in: letter.layer).filter { !taken.contains($0) && water($0.x, $0.y) == 0 && !isSolid($0.x, $0.y - 1) }
+            let free = ledges(in: letter.layer).filter { !taken.contains($0) && !hidesFinn($0) && water($0.x, $0.y) == 0 && !isSolid($0.x, $0.y - 1) }
             let row = letter.layer.rawValue * Layer.rows + 20
             hidden.append(HiddenFind(find: .letter(letter), cell: free.randomElement(using: &random) ?? digPocket(near: row, &random)))
         }

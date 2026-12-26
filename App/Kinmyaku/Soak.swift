@@ -168,8 +168,15 @@ final class Soak {
         }
     }
 
+    private var comings: [String] = [], lastCard = ""
+
     func isShowing(_ session: GameSession) {
         let now = CACurrentMediaTime()
+        let card = !session.finds.isEmpty ? "find" : session.lesson != nil ? "lesson" : session.achievement != nil ? "achievement" : session.toast != nil ? "toast" : "none"
+        if card != lastCard {
+            lastCard = card
+            comings.append(String(format: "%.2f:\(card)", last - (began ?? last)))
+        }
         for (name, isThere) in [("lesson", session.lesson != nil), ("toast", session.toast != nil), ("find card", !session.finds.isEmpty), ("achievement", session.achievement != nil),
                                 ("labels", !session.pickups.pickups.isEmpty), ("doors", !session.offers.isEmpty), ("speech", session.speech != nil), ("call", session.call != nil),
                                 ("low lamp", session.status.lampPercent < 20), ("one heart", session.status.health == 1), ("in the cave", !session.status.isAtSurface)] where isThere {
@@ -241,6 +248,9 @@ final class Soak {
                 Meters.say(String(format: "  %.1f ms at %.1f s in \(one.place): ", one.seconds * 1000, one.at) + one.story)
             }
         }
+        // In order of time, to see what they gather around.
+        Meters.say("all: " + hitches.map { String(format: "%.2f:%.0f", $0.at, $0.seconds * 1000) }.joined(separator: " "))
+        Meters.say("cards: " + comings.joined(separator: " "))
         for (name, count) in shown.sorted(by: { $0.key < $1.key }) { Meters.say("\(name): \(count.missed) late of \(count.frames)") }
         Meters.say("soak finished")
         exit(0)

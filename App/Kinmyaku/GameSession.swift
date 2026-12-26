@@ -394,8 +394,10 @@ final class GameSession {
         }
     }
 
+    @ObservationIgnored private var isAway = false
+
     func step(_ input: Input) {
-        guard !isPaused else { return }
+        guard !isPaused, !isAway else { return }
         let wasAtSurface = game.isAtSurface
         previous = game.player
         let events = game.advance(input)
@@ -759,6 +761,7 @@ final class GameSession {
         case .reached(let stop): moment = StoryMoment(.arrival(stop.layer))
         case .collected(let ore): pickups.add(ore, worth: ore == .gold ? 0 : game.progress.value(of: ore), at: clock)
         case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
+        case .handedPebble(let number): say(for: 3.5, Pebble.words(for: number))
         case .nurseryOpened:
             opensNursery = true
             remember(.nursery)
@@ -1364,10 +1367,15 @@ final class GameSession {
     /// Whatever happens to the phone, she loses no more than a moment. A save takes one or two thousandths of a second of
     /// some other core, and writes 50 kB.
     private static let saveEvery = 2.0
+    @ObservationIgnored private var wasPaused = false
 
     /// Runs once a frame. Behind a page nothing changes that is not saved at once.
     private func keepSafe() {
-        guard let keeper, clock > nextSave, !isPaused else { return }
+        guard let keeper else { return }
+        // Once more when a page opens or a ride begins, because she may put the phone away there.
+        let hasStopped = isPaused && !wasPaused
+        wasPaused = isPaused
+        guard hasStopped || clock > nextSave && !isPaused else { return }
         if let error = keeper.error {
             if !hasToldOfFailure {
                 log.error("Could not save: \(error)")
@@ -1391,7 +1399,17 @@ final class GameSession {
         return StoryScene.allCases.first { "\($0)" == name }
     }
 
-    func becameActive() { sound?.resume() }
+    func becameActive() {
+        isAway = false
+        sound?.resume()
+    }
+
+    /// The list of apps, a call or the lock button. The game may be thrown out from here without another word, so she stands still
+    /// from the moment that is saved.
+    func resignedActive() {
+        isAway = true
+        keep()
+    }
 
     /// How much is drawn. The game view chooses it, because it knows the screen.
     func draw(_ level: GraphicsLevel) {

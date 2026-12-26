@@ -7959,6 +7959,33 @@
   "peak": -8.0
  },
  {
+  "name": "pebble_handed_1",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -36.6,
+  "peak": -12.1
+ },
+ {
+  "name": "pebble_handed_2",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -37.4,
+  "peak": -12.0
+ },
+ {
+  "name": "pebble_handed_3",
+  "channels": 1,
+  "frames": 76800,
+  "seconds": 1.6,
+  "loop": null,
+  "lufs": -36.4,
+  "peak": -12.0
+ },
+ {
   "name": "song_bell_1",
   "channels": 1,
   "frames": 201600,

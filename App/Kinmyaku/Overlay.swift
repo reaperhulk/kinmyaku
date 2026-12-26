@@ -39,13 +39,9 @@ struct Overlay: View {
         }
         .environment(\.buttonSigns, session.signs)
         .frame(width: layout.size.width, height: layout.size.height)
+        // Only for what changes with the page. Whatever comes and goes during play brings its own: an animation up here moves the whole
+        // display with it, and then every third frame of the game comes late until it ends.
         .animation(.easeOut(duration: 0.2), value: session.screen)
-        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
-        .animation(.easeOut(duration: 0.2), value: session.toast)
-        .animation(.easeInOut(duration: 0.4), value: session.lesson)
-        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
-        .animation(.easeOut(duration: 0.2), value: session.speech)
-        .animation(.easeOut(duration: 0.2), value: session.offers)
     }
 
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
@@ -184,13 +180,16 @@ private struct OverHead: View {
         if !session.pickups.pickups.isEmpty {
             PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
         }
-        if !session.offers.isEmpty {
-            let isLow = layout.playArea.height < 500
-            DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Overlay.head + 0.3) * layout.tile) : session.headPlace,
-                        isBelow: isLow, area: layout.wordArea, act: session.act)
-                .environment(\.takesFocus, false)
-                .transition(.opacity)
+        ZStack(alignment: .topLeading) {
+            if !session.offers.isEmpty {
+                let isLow = layout.playArea.height < 500
+                DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Overlay.head + 0.3) * layout.tile) : session.headPlace,
+                            isBelow: isLow, area: layout.wordArea, act: session.act)
+                    .environment(\.takesFocus, false)
+                    .transition(.opacity)
+            }
         }
+        .animation(.easeOut(duration: 0.2), value: session.offers)
     }
 }
 
@@ -201,9 +200,12 @@ private struct Voices: View {
 
     var body: some View {
         if let call = session.call, !session.isPaused { SmallVoice(call: call, layout: session.layout, status: session.status) }
-        if let speech = session.speech {
-            GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
+        ZStack(alignment: .topLeading) {
+            if let speech = session.speech {
+                GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
+            }
         }
+        .animation(.easeOut(duration: 0.2), value: session.speech)
     }
 
     private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
@@ -219,6 +221,26 @@ private struct Voices: View {
     }
 }
 
+/// What comes up under the buttons for a moment.
+private struct Cards: View {
+    let session: GameSession
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let find = session.finds.first {
+                FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
+            }
+            else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
+            else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
+            if let toast = session.toast { Toast(text: toast).takesRoom() }
+        }
+        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
+        .animation(.easeOut(duration: 0.2), value: session.toast)
+        .animation(.easeInOut(duration: 0.4), value: session.lesson)
+        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
+    }
+}
+
 /// The display, the buttons under it, and what comes up for a moment.
 private struct PlayPage: View {
     let session: GameSession
@@ -226,13 +248,7 @@ private struct PlayPage: View {
     var body: some View {
         VStack(spacing: 10) {
             if shows("plates") { PlayDisplay(state: PlayDisplayState(session.status), actions: shows("actions") ? actions : [], pause: session.pause, openPack: session.openPack) }
-            if !shows("cards") {}
-            else if let find = session.finds.first {
-                FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
-            }
-            else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
-            else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
-            if let toast = session.toast { Toast(text: toast).takesRoom() }
+            if shows("cards") { Cards(session: session) }
         }
     }
 

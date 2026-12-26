@@ -60,6 +60,7 @@ struct SoundTable {
         case .turned: Cue(name: variant("mirror_turns"))
         // The last one has a sound of its own, for the whole garden.
         case .bloomed(_, let left): left == 0 ? nil : Cue(name: variant("seed_blooms"))
+        case .handedPebble: Cue(name: variant("pebble_handed"))
         // Heard from the moment it begins to open. See GearSounds.
         case .obeyed: nil
         case .springReturned: Cue(name: "spring_returns")
