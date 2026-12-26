@@ -45,13 +45,20 @@ struct SoundTable {
         // Heard with its card, because the gold runs in time with it.
         case .found(.treasure): nil
         case .found(.letter): Cue(name: "letter_found")
+        case .found(.keepsake(let keepsake)): Cue(name: "keepsake_\(keepsake.rawValue)")
         // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
-        case .lit(let cell, _) where SidePlace.at(row: cell.y)?.isKiln == true: Cue(name: "kiln_lit")
+        // The kiln's fire climbs a chord, one step for each room.
+        case .lit(let cell, let left) where SidePlace.at(row: cell.y)?.isKiln == true: Cue(name: "kiln_hearth_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
         case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
         // The tune finishes first.
         case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
+        case .gateOpened(.tideCave): Cue(name: "tide_turns", delay: 1.5)
+        case .gateOpened(.walledGarden): Cue(name: "garden_blooms")
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
-        case .tideTurned: Cue(name: "tide_turns")
+        case .tideTurned(let isRising): Cue(name: isRising ? "tide_rises" : "tide_falls")
+        case .turned: Cue(name: variant("mirror_turns"))
+        // The last one has a sound of its own, for the whole garden.
+        case .bloomed(_, let left): left == 0 ? nil : Cue(name: variant("seed_blooms"))
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.
         case .nurseryOpened: nil

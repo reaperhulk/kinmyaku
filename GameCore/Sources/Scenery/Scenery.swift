@@ -520,6 +520,18 @@ public struct Scenery: Sendable {
             picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor, scale: 0.8, angle: 0.09 * late * sin(t * 55))) }
         }
         addSunstone(game, t, to: &picture)
+        // What only Finn notices has a glint to it, so that she can tell it from the rest.
+        for stash in game.world.stashes where stash.isFinns {
+            let floor = SIMD2(Float(stash.cell.x) + 0.5, Float(stash.cell.y + 1))
+            guard view.shows(floor, within: 3), let glint = common.parts["glint"] else { continue }
+            picture.glows.append(Glow(place: floor - SIMD2(0, 0.5), radius: 2.2, strength: 0.6 + 0.12 * sin(t * 1.5)))
+            picture.batch(.common) { list in
+                for index in 0..<3 {
+                    let turn = t * 0.45 + Float(index) / 3, beat = turn.truncatingRemainder(dividingBy: 1), side = 1.3 * (scatter(stash.cell.x, Int(turn), index) - 0.5)
+                    list.append(PartInstance(glint, common, at: floor + SIMD2(side, -0.5 - beat * 0.9), scale: 0.6 * sin(beat * .pi), angle: beat))
+                }
+            }
+        }
         for hidden in game.world.hidden {
             let floor = SIMD2(Float(hidden.cell.x) + 0.5, Float(hidden.cell.y + 1))
             guard view.shows(floor, within: 3) else { continue }
@@ -533,7 +545,7 @@ public struct Scenery: Sendable {
                 name = "treasure_\(treasure.rawValue)"
                 picture.glows.append(Glow(place: floor - SIMD2(0, 0.6), radius: 2, strength: 0.6 + 0.1 * sin(t * 1.3)))
             case .letter: name = "letter"
-            case .elara, .finn: continue
+            case .elara, .finn, .keepsake: continue
             }
             guard let part = extras.parts[name] else { continue }
             picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor + SIMD2(0, 0.04), scale: 0.72)) }

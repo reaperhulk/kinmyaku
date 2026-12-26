@@ -105,6 +105,10 @@ enum TownLines {
             (.keeper(.forge), "Four rooms from one fire. I went down to look, and stayed until my tea was cold."),
             (.child, "Haru let me put a cup in the big kiln! It has ears. It's a rabbit cup."),
             (.anyone, "Haru whispers good morning to that kiln. Yesterday I heard it crackle back.")]
+        case .garden: [
+            (.one(.oldMiner), "Sunlight, that far down? In my day we had to imagine it."),
+            (.child, "Midori says a tree woke up. Do trees snore? I'm going to go and listen to one."),
+            (.anyone, "The whole street smells of almond blossom, and there isn't an almond tree in it.")]
         }
     }
 
@@ -123,6 +127,9 @@ enum TownLines {
         case .climbingKiln: [
             (.one(.whittler), "There's smoke on the hill again. Good smoke. You can tell by the smell."),
             (.anyone, "A whole shelf of cracked pots, and nobody threw one away? I'd like to see that shelf.")]
+        case .walledGarden: [
+            (.keeper(.observatory), "Mirrors, handing the light along? That's a telescope that somebody planted. I must see it."),
+            (.anyone, "There are petals coming out of the drain by the herb garden. White ones. I kept one.")]
         }
     }
 
@@ -182,6 +189,11 @@ enum TownLines {
             (.keeper(.stampOffice), "He told a parcel to obey. It did, in the end. He had both feet against it."),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
+        case .keepsake: [
+            (.one(.shopkeeper), "He showed me what was in the jar. I offered him two coins. He wants to keep it."),
+            (.child, "He's got a treasure and he won't say what! He can't say what. He just holds it up!"),
+            (.elder, "Small people find small things. We walk right over them, with our long legs."),
+            (.anyone, "What's he got in his hand there? No, no. He can keep it. I only wanted to look.")]
         case .letter: [
             (.keeper(.stampOffice), "You found one! Don't give it to me. Give it to the name on the front."),
             (.child, "Is that a real letter? With a real seal? Who's it for? Is it for me?"),
@@ -336,7 +348,6 @@ enum TownLines {
             (.anyone, "Fumi kept my letter for me the whole time. It says to bring a coat.")]
         case .assayOffice: [
             (.one(.shopkeeper), "Kinji's checked my scales. It turns out I owe you a bit more for everything."),
-            (.keeper(.assayOffice), "Coins to spare? I beat gold into leaf. It mends a wall just as well as the lump does."),
             (.anyone, "Kinji weighed my hat. He wouldn't say why.")]
         case .storehouse: [
             (.one(.noodleCook), "Flour! Real flour! Daikichi brought six sacks. In one go!"),

@@ -11,6 +11,7 @@ from districts import scattered
 from effects import bubbles, burst, chips, crumbs, layers, put, thud, tune, wide
 from neighbours import swish, wood
 from props import once, shape, steady
+from ground import ring
 from recorded import debris, take
 from synth import SR, seconds
 
@@ -136,3 +137,80 @@ def _(r, loop, n):
         loop.add(wood(r, r.uniform(260, 420), .5), r.uniform(0, n) * SR, r.uniform(.15, .35))
     slow = s.looping_noise(n * SR, "draught", lambda f: (f > 0) * (f < 3))
     return s.looping_noise(n * SR, "kiln fire", shape(170, 750)) * (1 + .4 * np.clip(slow, -2, 2)) * .11
+
+
+# The kiln catches fire room by room, 2.5 seconds apart
+
+HEARTHS = [[50, 55, 62], [46, 53, 58, 62], [48, 55, 63, 67], [50, 57, 62, 69, 74, 79]]
+
+
+def hearth(r, k):
+    """The fire takes in one room: a deep breath of air, logs that catch, and one more step of a climbing chord."""
+    parts = [(0, layers(.12, (burst(r, 900, 3600, .006), .7), (thud(r, 140, .02), .5)), .6), (.04, swish(r, 1.2, 260 + 25 * k, 1200 + 260 * k, .28), .5), (.10, thud(r, 88 + 9 * k, .11), .4),
+             (.18, crumbs(r, 1.7, 60, 900, 3800, .006, .5), .5), (.55, wood(r, 330 + 30 * k, .6), .3)]
+    parts += [(.22 + .09 * j, s.marimba(n, .8), .62) for j, n in enumerate(HEARTHS[k])] + [(.22 + .09 * j, s.kalimba(n + 12, .5), .24) for j, n in enumerate(HEARTHS[k])] + [(.22, s.pot(.7, 92 + 10 * k), .22)]
+    if k == 3:  # the chimney draws
+        parts += [(.62, s.koto(n, 3, .75), .40) for n in (50, 62, 69, 74)] + [(.62, s.drum(60, .8, 1.8, .4, decay=1.2), .42)]
+    return tune(3.4 if k == 3 else 2.7, parts, 1.6, .18)
+
+
+for _k in range(4):
+    once(f"kiln_hearth_{_k + 1}", -7)(lambda r, k=_k: hearth(r, k))
+
+
+# The sea in Tovo's cave turns every twenty seconds, so it has no tune
+
+
+def shells(r, start, dur, count):
+    return [(start + float(at), ring(r, r.uniform(1500, 3400), [1, 1.9, 3.1], [.08, .05, .03], .16), r.uniform(.06, .16)) for at in np.sort(r.beta(2, 2.4, count) * dur)]
+
+
+@once("tide_rises", -17)
+def _(r):
+    """The first wave of the flood pushes in and slaps the back wall."""
+    wave = ambience.surf(r, 3.4, 120, 2300, .5)
+    return wide(4.4, [(0, wave, .8), (1.7, thud(r, 130, .07), .4), (1.7, bubbles(r, 1.6, 50, 320, 1300, 0, .5), .5)] + shells(r, .5, 1.2, 8), 2.4, .24)
+
+
+@once("tide_falls", -17)
+def _(r):
+    """The sea lets go of the cave with a long breath, and rolls the shells after it."""
+    return wide(4.6, [(0, ambience.surf(r, 3.8, 130, 2500, .2), .8), (.4, bubbles(r, 2.6, 46, 380, 1500, 0, .6), .4)] + shells(r, .7, 2.6, 26), 2.4, .24)
+
+
+# What he finds in his ten jars. Each thing makes its own small noise, and his music box says thank you
+
+BOX = [(0, 79), (.14, 83), (.28, 86)]
+
+
+def knocks(r, f, times, make=wood, gain=.7):
+    return [(at, make(r, f * r.uniform(.96, 1.04)), gain * v) for at, v in times]
+
+
+def jingles(r, f, at):
+    """A small round bell with its clapper gone: the shell only ticks."""
+    return [(at + .11 * k, ring(r, f, [1, 1.7, 2.6], [.025, .018, .01], .08), .5) for k in range(5)]
+
+
+KEEPSAKES = {
+    "sock": lambda r: [(0, cloth(r, 1.1), .9), (.2, cloth(r, 1.35, .06), .5)],
+    "spoon": lambda r: [(0, take(r, "impactMining", 1.5, 200, 6000, .03), .5)] + knocks(r, 820, ((0, .8), (.17, 1))) + [(.34, thud(r, 180, .03), .8), (.34, wood(r, 700), .5), (.55, wood(r, 1040), .9)],
+    "lid": lambda r: [(.30 * (1 - .8 ** k), ring(r, 1250 + 14 * k, [1, 2.32, 4.25], [.09, .05, .03], .16), .7 * .86 ** k) for k in range(12)],
+    "acorn": lambda r: knocks(r, 1350, ((0, .9), (.13, .6), (.21, .4), (.26, .25))) + [(.42, cloth(r, 1.3, .05), .6), (.62, cloth(r, 1.2, .05), .5)],
+    "bell": lambda r: jingles(r, 1700, 0) + jingles(r, 1760, .62),
+    "smaller_jar": lambda r: [(0, ring(r, 980, [1, 2.32, 4.25], [.14, .08, .04], .3), .7), (.22, take(r, "impactWood_light", 1.35, 200, 7000, .06), .7)],
+    "button": lambda r: [(0, ring(r, 2300, [1, 2.4, 4.1], [.02, .014, .01], .06), .8), (.09, ring(r, 2380, [1, 2.4, 4.1], [.02, .014, .01], .06), .5), (.15, ring(r, 2420, [1, 2.4, 4.1], [.02, .014, .01], .06), .3), (.32, cloth(r, 1.3, .06), .5)],
+    "feather": lambda r: [(0, swish(r, .30, 700, 3200, .25), .5), (.32, swish(r, .45, 1600, 5200, .5), .3), (.80, beads(r, 3, .1), .5)],
+    "other_sock": lambda r: [(0, cloth(r, 1.1), .9), (.24, cloth(r, 1.1), .9), (.42, cloth(r, 1.35, .06), .5)],
+    "empty_jar": lambda r: [(0, ring(r, 560, [1, 2.32, 4.25], [.16, .09, .05], .35), .5), (.12, cloth(r, .9, .14), .7), (.42, ring(r, 520, [1, 2.32, 4.25], [.12, .07, .04], .3), .4), (.55, thud(r, 170, .04), .6), (.62, beads(r, 4, .3), .4)],
+}
+
+
+def keepsake(r, name):
+    noise = [(at, x / np.abs(x).max(), gain) for at, x, gain in KEEPSAKES[name](r)]
+    after = max(at for at, _, _ in noise) + (.9 if name == "empty_jar" else .24)  # he waits to be found
+    return tune(after + 1.9, noise + [(after + at, s.glass(n, .7, seed="box"), .75) for at, n in BOX] + [(after + .28, s.harp(67, 2, .5), .45)], 1.3, .2)
+
+
+for _name in KEEPSAKES:
+    once(f"keepsake_{_name}", -11)(lambda r, name=_name: keepsake(r, name))

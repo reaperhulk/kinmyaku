@@ -14,6 +14,7 @@ struct TownTalkTests {
         all += Ore.allCases.map { .ore($0) } + Tool.allCases.map { .bought($0) } + Repair.allCases.map { .mended($0) }
         all += LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + Place.allCases.map { .find(.stamp($0)) }
         all += Promise.allCases.map { .kept($0) } + SidePlace.allCases.map { .gate($0) } + Letter.allCases.map { .find(.letter($0)) } + Treasure.allCases.map { .find(.treasure($0)) }
+        all += Keepsake.allCases.map { .find(.keepsake($0)) }
         return all + Ability.allCases.map { .find(.ability($0)) } + Layer.allCases.map { .find(.elara($0)) }
     }
 
@@ -140,6 +141,16 @@ struct TownTalkTests {
         talk.notice([], game.progress)
         for _ in 0..<12 { for person in Townsperson.allCases { heard.insert(talk.words(from: person, game).text) } }
         #expect(heard.contains { $0.contains("the workshop") && $0.contains("tools") })
+    }
+
+    @Test func kinjiSellsGoldLeafToWhoeverHasCoinsToSpare() {
+        var talk = TownTalk(), game = newGame()
+        game.progress.repairs = [.lanterns, .assayOffice]
+        talk.notice([], game.progress)
+        func hears(_ person: Townsperson) -> Bool { (0..<30).contains { _ in talk.words(from: person, game).text.contains(/(gold|into|as) leaf/) } }
+        #expect(!hears(.keeper(.assayOffice)) && !hears(oldMiner))
+        game.progress.coins = Progress.leafPrice
+        #expect(hears(.keeper(.assayOffice)) && hears(oldMiner))
     }
 
     @Test func whoeverGetsStuckIsHelped() {

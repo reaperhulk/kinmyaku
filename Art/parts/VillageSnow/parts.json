@@ -2166,103 +2166,93 @@
     "x": -13.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.62,
+    "phase": 0.238,
     "scale": 0.86,
     "repair": "storehouse",
     "mended": false,
-    "over": 90
+    "over": 91
    },
    {
     "part": "snow_farmhouse_home",
     "x": -13.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.238,
+    "phase": 0.856,
     "scale": 0.86,
     "repair": "storehouse",
     "mended": true,
-    "over": 91
+    "over": 92
    },
    {
     "part": "snow_townhouse_ruin",
     "x": -11.3,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.092,
+    "phase": 0.71,
     "scale": 0.86,
     "repair": "assayOffice",
     "mended": false,
-    "over": 94
+    "over": 95
    },
    {
     "part": "snow_townhouse_home",
     "x": -11.3,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.71,
+    "phase": 0.328,
     "scale": 0.86,
     "repair": "assayOffice",
     "mended": true,
-    "over": 95
+    "over": 96
    },
    {
     "part": "snow_inn_ruin",
     "x": -8.9,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.328,
+    "phase": 0.946,
     "scale": 0.86,
     "repair": "assayOffice",
     "mended": false,
-    "over": 96
+    "over": 97
    },
    {
     "part": "snow_inn_home",
     "x": -8.9,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.946,
+    "phase": 0.564,
     "scale": 0.86,
     "repair": "assayOffice",
     "mended": true,
-    "over": 97
+    "over": 98
    },
    {
     "part": "snow_paper_shop_ruin",
     "x": -6.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.182,
+    "phase": 0.8,
     "scale": 0.86,
     "repair": "stampOffice",
     "mended": false,
-    "over": 99
+    "over": 100
    },
    {
     "part": "snow_paper_shop_home",
     "x": -6.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.8,
+    "phase": 0.418,
     "scale": 0.86,
     "repair": "stampOffice",
     "mended": true,
-    "over": 100
+    "over": 101
    },
    {
     "part": "snow_pine_pad_1",
     "x": -5.1241,
     "y": -2.4045,
-    "depth": 1.0,
-    "phase": 0.036,
-    "scale": 0.8,
-    "over": 102,
-    "rides": "pine0"
-   },
-   {
-    "part": "snow_pine_pad_2",
-    "x": -3.848,
-    "y": -2.8147,
     "depth": 1.0,
     "phase": 0.654,
     "scale": 0.8,
@@ -2270,9 +2260,9 @@
     "rides": "pine0"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": -4.9532,
-    "y": -3.2021,
+    "part": "snow_pine_pad_2",
+    "x": -3.848,
+    "y": -2.8147,
     "depth": 1.0,
     "phase": 0.272,
     "scale": 0.8,
@@ -2280,9 +2270,9 @@
     "rides": "pine0"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": -4.0987,
-    "y": -3.5553,
+    "part": "snow_pine_pad_3",
+    "x": -4.9532,
+    "y": -3.2021,
     "depth": 1.0,
     "phase": 0.89,
     "scale": 0.8,
@@ -2290,108 +2280,107 @@
     "rides": "pine0"
    },
    {
-    "part": "snow_townhouse_ruin",
-    "x": -2.9,
-    "y": -1.55,
+    "part": "snow_pine_pad_1",
+    "x": -4.0987,
+    "y": -3.5553,
     "depth": 1.0,
     "phase": 0.508,
-    "scale": 0.86,
-    "repair": "stampOffice",
-    "mended": false,
-    "over": 106
+    "scale": 0.8,
+    "over": 106,
+    "rides": "pine0"
    },
    {
-    "part": "snow_townhouse_home",
+    "part": "snow_townhouse_ruin",
     "x": -2.9,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.126,
     "scale": 0.86,
     "repair": "stampOffice",
-    "mended": true,
+    "mended": false,
     "over": 107
+   },
+   {
+    "part": "snow_townhouse_home",
+    "x": -2.9,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.744,
+    "scale": 0.86,
+    "repair": "stampOffice",
+    "mended": true,
+    "over": 108
    },
    {
     "part": "snow_row_house_ruin",
     "x": -0.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.744,
+    "phase": 0.362,
     "scale": 0.86,
     "repair": "teahouse",
     "mended": false,
-    "over": 108
+    "over": 109
    },
    {
     "part": "snow_row_house_home",
     "x": -0.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.362,
+    "phase": 0.98,
     "scale": 0.86,
     "repair": "teahouse",
     "mended": true,
-    "over": 109
+    "over": 110
    },
    {
     "part": "snow_sake_shop_ruin",
     "x": 4.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.834,
+    "phase": 0.452,
     "scale": 0.86,
     "repair": "teahouse",
     "mended": false,
-    "over": 113
+    "over": 114
    },
    {
     "part": "snow_sake_shop_home",
     "x": 4.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.452,
+    "phase": 0.07,
     "scale": 0.86,
     "repair": "teahouse",
     "mended": true,
-    "over": 114
+    "over": 115
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 6.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.07,
+    "phase": 0.688,
     "scale": 0.86,
     "repair": "lanterns",
     "mended": false,
-    "over": 115
+    "over": 116
    },
    {
     "part": "snow_townhouse_home",
     "x": 6.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.688,
+    "phase": 0.306,
     "scale": 0.86,
     "repair": "lanterns",
     "mended": true,
-    "over": 116
+    "over": 117
    },
    {
     "part": "snow_pine_pad_1",
     "x": 10.7241,
     "y": -2.4045,
-    "depth": 1.0,
-    "phase": 0.924,
-    "scale": 0.8,
-    "flip": true,
-    "over": 118,
-    "rides": "pine1"
-   },
-   {
-    "part": "snow_pine_pad_2",
-    "x": 9.448,
-    "y": -2.8147,
     "depth": 1.0,
     "phase": 0.542,
     "scale": 0.8,
@@ -2400,9 +2389,9 @@
     "rides": "pine1"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": 10.5532,
-    "y": -3.2021,
+    "part": "snow_pine_pad_2",
+    "x": 9.448,
+    "y": -2.8147,
     "depth": 1.0,
     "phase": 0.16,
     "scale": 0.8,
@@ -2411,9 +2400,9 @@
     "rides": "pine1"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": 9.6987,
-    "y": -3.5553,
+    "part": "snow_pine_pad_3",
+    "x": 10.5532,
+    "y": -3.2021,
     "depth": 1.0,
     "phase": 0.778,
     "scale": 0.8,
@@ -2422,151 +2411,150 @@
     "rides": "pine1"
    },
    {
-    "part": "snow_farmhouse_ruin",
-    "x": 14.4,
-    "y": -1.55,
+    "part": "snow_pine_pad_1",
+    "x": 9.6987,
+    "y": -3.5553,
     "depth": 1.0,
     "phase": 0.396,
-    "scale": 0.86,
-    "repair": "lift",
-    "mended": false,
-    "over": 122
+    "scale": 0.8,
+    "flip": true,
+    "over": 122,
+    "rides": "pine1"
    },
    {
-    "part": "snow_farmhouse_home",
+    "part": "snow_farmhouse_ruin",
     "x": 14.4,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.014,
     "scale": 0.86,
     "repair": "lift",
-    "mended": true,
+    "mended": false,
     "over": 123
    },
    {
-    "part": "snow_townhouse_ruin",
-    "x": 16.6,
+    "part": "snow_farmhouse_home",
+    "x": 14.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.25,
+    "phase": 0.632,
     "scale": 0.86,
-    "repair": "workshop",
-    "mended": false,
-    "over": 125
+    "repair": "lift",
+    "mended": true,
+    "over": 124
    },
    {
-    "part": "snow_townhouse_home",
+    "part": "snow_townhouse_ruin",
     "x": 16.6,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.868,
     "scale": 0.86,
     "repair": "workshop",
-    "mended": true,
+    "mended": false,
     "over": 126
+   },
+   {
+    "part": "snow_townhouse_home",
+    "x": 16.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.486,
+    "scale": 0.86,
+    "repair": "workshop",
+    "mended": true,
+    "over": 127
    },
    {
     "part": "snow_rice_shop_ruin",
     "x": 18.5,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.104,
+    "phase": 0.722,
     "scale": 0.86,
     "repair": "workshop",
     "mended": false,
-    "over": 128
+    "over": 129
    },
    {
     "part": "snow_rice_shop_home",
     "x": 18.5,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.722,
+    "phase": 0.34,
     "scale": 0.86,
     "repair": "workshop",
     "mended": true,
-    "over": 129
-   },
-   {
-    "part": "snow_timber_shed_ruin",
-    "x": 24.7,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.34,
-    "scale": 0.86,
-    "repair": "forge",
-    "mended": false,
     "over": 130
    },
    {
-    "part": "snow_timber_shed_home",
+    "part": "snow_timber_shed_ruin",
     "x": 24.7,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.958,
     "scale": 0.86,
     "repair": "forge",
-    "mended": true,
+    "mended": false,
     "over": 131
+   },
+   {
+    "part": "snow_timber_shed_home",
+    "x": 24.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.576,
+    "scale": 0.86,
+    "repair": "forge",
+    "mended": true,
+    "over": 132
    },
    {
     "part": "snow_inn_ruin",
     "x": 27.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.576,
+    "phase": 0.194,
     "scale": 0.86,
     "repair": "forge",
     "mended": false,
-    "over": 132
+    "over": 133
    },
    {
     "part": "snow_inn_home",
     "x": 27.1,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.194,
+    "phase": 0.812,
     "scale": 0.86,
     "repair": "forge",
     "mended": true,
-    "over": 133
+    "over": 134
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 29.5,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.43,
+    "phase": 0.048,
     "scale": 0.86,
     "repair": "carpenter",
     "mended": false,
-    "over": 135
+    "over": 136
    },
    {
     "part": "snow_townhouse_home",
     "x": 29.5,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.048,
+    "phase": 0.666,
     "scale": 0.86,
     "repair": "carpenter",
     "mended": true,
-    "over": 136
-   },
-   {
-    "part": "snow_timber_shed_ruin",
-    "x": 31.2,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.666,
-    "scale": 0.86,
-    "flip": true,
-    "repair": "carpenter",
-    "mended": false,
     "over": 137
    },
    {
-    "part": "snow_timber_shed_home",
+    "part": "snow_timber_shed_ruin",
     "x": 31.2,
     "y": -1.55,
     "depth": 1.0,
@@ -2574,89 +2562,91 @@
     "scale": 0.86,
     "flip": true,
     "repair": "carpenter",
-    "mended": true,
+    "mended": false,
     "over": 138
+   },
+   {
+    "part": "snow_timber_shed_home",
+    "x": 31.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.902,
+    "scale": 0.86,
+    "flip": true,
+    "repair": "carpenter",
+    "mended": true,
+    "over": 139
    },
    {
     "part": "snow_farmhouse_ruin",
     "x": 33.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.902,
+    "phase": 0.52,
     "scale": 0.86,
     "repair": "toolmaker",
     "mended": false,
-    "over": 139
+    "over": 140
    },
    {
     "part": "snow_farmhouse_home",
     "x": 33.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.52,
+    "phase": 0.138,
     "scale": 0.86,
     "repair": "toolmaker",
     "mended": true,
-    "over": 140
+    "over": 141
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 37.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.992,
+    "phase": 0.61,
     "scale": 0.86,
     "repair": "toolmaker",
     "mended": false,
-    "over": 144
+    "over": 145
    },
    {
     "part": "snow_townhouse_home",
     "x": 37.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.61,
+    "phase": 0.228,
     "scale": 0.86,
     "repair": "toolmaker",
     "mended": true,
-    "over": 145
+    "over": 146
    },
    {
     "part": "snow_row_house_ruin",
     "x": 39.8,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.228,
+    "phase": 0.846,
     "scale": 0.86,
     "repair": "pottery",
     "mended": false,
-    "over": 146
+    "over": 147
    },
    {
     "part": "snow_row_house_home",
     "x": 39.8,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.846,
+    "phase": 0.464,
     "scale": 0.86,
     "repair": "pottery",
     "mended": true,
-    "over": 147
+    "over": 148
    },
    {
     "part": "snow_pine_pad_1",
     "x": 41.8086,
     "y": -2.3511,
-    "depth": 1.0,
-    "phase": 0.7,
-    "scale": 0.75,
-    "over": 150,
-    "rides": "pine2"
-   },
-   {
-    "part": "snow_pine_pad_2",
-    "x": 43.005,
-    "y": -2.7357,
     "depth": 1.0,
     "phase": 0.318,
     "scale": 0.75,
@@ -2664,9 +2654,9 @@
     "rides": "pine2"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": 41.9689,
-    "y": -3.0989,
+    "part": "snow_pine_pad_2",
+    "x": 43.005,
+    "y": -2.7357,
     "depth": 1.0,
     "phase": 0.936,
     "scale": 0.75,
@@ -2674,9 +2664,9 @@
     "rides": "pine2"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": 42.77,
-    "y": -3.43,
+    "part": "snow_pine_pad_3",
+    "x": 41.9689,
+    "y": -3.0989,
     "depth": 1.0,
     "phase": 0.554,
     "scale": 0.75,
@@ -2684,185 +2674,184 @@
     "rides": "pine2"
    },
    {
-    "part": "snow_paper_shop_ruin",
-    "x": 44.0,
-    "y": -1.55,
+    "part": "snow_pine_pad_1",
+    "x": 42.77,
+    "y": -3.43,
     "depth": 1.0,
     "phase": 0.172,
-    "scale": 0.86,
-    "repair": "glassworks",
-    "mended": false,
-    "over": 154
+    "scale": 0.75,
+    "over": 154,
+    "rides": "pine2"
    },
    {
-    "part": "snow_paper_shop_home",
+    "part": "snow_paper_shop_ruin",
     "x": 44.0,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.79,
     "scale": 0.86,
     "repair": "glassworks",
-    "mended": true,
+    "mended": false,
     "over": 155
    },
    {
-    "part": "snow_farmhouse_ruin",
-    "x": 46.4,
+    "part": "snow_paper_shop_home",
+    "x": 44.0,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.408,
     "scale": 0.86,
     "repair": "glassworks",
-    "mended": false,
+    "mended": true,
     "over": 156
    },
    {
-    "part": "snow_farmhouse_home",
+    "part": "snow_farmhouse_ruin",
     "x": 46.4,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0.026,
     "scale": 0.86,
     "repair": "glassworks",
-    "mended": true,
+    "mended": false,
     "over": 157
+   },
+   {
+    "part": "snow_farmhouse_home",
+    "x": 46.4,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.644,
+    "scale": 0.86,
+    "repair": "glassworks",
+    "mended": true,
+    "over": 158
    },
    {
     "part": "snow_fence_ruin",
     "x": 48.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.262,
+    "phase": 0.88,
     "scale": 0.86,
     "repair": "herbGarden",
     "mended": false,
-    "over": 159
+    "over": 160
    },
    {
     "part": "snow_inn_ruin",
     "x": 55.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.116,
+    "phase": 0.734,
     "scale": 0.86,
     "repair": "bathhouse",
     "mended": false,
-    "over": 162
+    "over": 163
    },
    {
     "part": "snow_inn_home",
     "x": 55.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.734,
+    "phase": 0.352,
     "scale": 0.86,
     "repair": "bathhouse",
     "mended": true,
-    "over": 163
+    "over": 164
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 58.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.352,
+    "phase": 0.97,
     "scale": 0.86,
     "repair": "bathhouse",
     "mended": false,
-    "over": 164
+    "over": 165
    },
    {
     "part": "snow_townhouse_home",
     "x": 58.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.97,
+    "phase": 0.588,
     "scale": 0.86,
     "repair": "bathhouse",
     "mended": true,
-    "over": 165
+    "over": 166
    },
    {
     "part": "snow_pavilion_ruin",
     "x": 61.7,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.206,
+    "phase": 0.824,
     "scale": 0.86,
     "repair": "observatory",
     "mended": false,
-    "over": 167
+    "over": 168
    },
    {
     "part": "snow_pavilion_home",
     "x": 61.7,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.824,
+    "phase": 0.442,
     "scale": 0.86,
     "repair": "observatory",
     "mended": true,
-    "over": 168
+    "over": 169
    },
    {
     "part": "snow_observatory_broken",
     "x": 64.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.442,
+    "phase": 0.06,
     "scale": 0.84,
     "repair": "observatory",
     "mended": false,
-    "over": 169
+    "over": 170
    },
    {
     "part": "snow_observatory_mended",
     "x": 64.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.06,
+    "phase": 0.678,
     "scale": 0.84,
     "repair": "observatory",
     "mended": true,
-    "over": 170
+    "over": 171
    },
    {
     "part": "snow_farmhouse_ruin",
     "x": 67.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.15,
+    "phase": 0.768,
     "scale": 0.86,
     "repair": "festivalHall",
     "mended": false,
-    "over": 175
+    "over": 176
    },
    {
     "part": "snow_farmhouse_home",
     "x": 67.2,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.768,
+    "phase": 0.386,
     "scale": 0.86,
     "repair": "festivalHall",
     "mended": true,
-    "over": 176
+    "over": 177
    },
    {
     "part": "snow_pine_pad_1",
     "x": 69.9569,
     "y": -2.458,
-    "depth": 1.0,
-    "phase": 0.622,
-    "scale": 0.85,
-    "flip": true,
-    "over": 179,
-    "rides": "pine3"
-   },
-   {
-    "part": "snow_pine_pad_2",
-    "x": 68.601,
-    "y": -2.8938,
     "depth": 1.0,
     "phase": 0.24,
     "scale": 0.85,
@@ -2871,9 +2860,9 @@
     "rides": "pine3"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": 69.7753,
-    "y": -3.3054,
+    "part": "snow_pine_pad_2",
+    "x": 68.601,
+    "y": -2.8938,
     "depth": 1.0,
     "phase": 0.858,
     "scale": 0.85,
@@ -2882,9 +2871,9 @@
     "rides": "pine3"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": 68.8673,
-    "y": -3.6807,
+    "part": "snow_pine_pad_3",
+    "x": 69.7753,
+    "y": -3.3054,
     "depth": 1.0,
     "phase": 0.476,
     "scale": 0.85,
@@ -2894,19 +2883,19 @@
    },
    {
     "part": "snow_pine_pad_1",
-    "x": 71.7586,
-    "y": -3.0977,
+    "x": 68.8673,
+    "y": -3.6807,
     "depth": 1.0,
-    "phase": 0.712,
-    "scale": 0.7,
+    "phase": 0.094,
+    "scale": 0.85,
     "flip": true,
-    "over": 184,
-    "rides": "pine4"
+    "over": 183,
+    "rides": "pine3"
    },
    {
-    "part": "snow_pine_pad_2",
-    "x": 70.642,
-    "y": -3.4566,
+    "part": "snow_pine_pad_1",
+    "x": 71.7586,
+    "y": -3.0977,
     "depth": 1.0,
     "phase": 0.33,
     "scale": 0.7,
@@ -2915,9 +2904,9 @@
     "rides": "pine4"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": 71.6091,
-    "y": -3.7956,
+    "part": "snow_pine_pad_2",
+    "x": 70.642,
+    "y": -3.4566,
     "depth": 1.0,
     "phase": 0.948,
     "scale": 0.7,
@@ -2926,9 +2915,9 @@
     "rides": "pine4"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": 70.8613,
-    "y": -4.1047,
+    "part": "snow_pine_pad_3",
+    "x": 71.6091,
+    "y": -3.7956,
     "depth": 1.0,
     "phase": 0.566,
     "scale": 0.7,
@@ -2937,41 +2926,42 @@
     "rides": "pine4"
    },
    {
-    "part": "snow_pagoda_broken",
-    "x": 74.4,
-    "y": -2.47,
+    "part": "snow_pine_pad_1",
+    "x": 70.8613,
+    "y": -4.1047,
     "depth": 1.0,
     "phase": 0.184,
-    "scale": 0.86,
-    "repair": "pagoda",
-    "mended": false,
-    "over": 188
+    "scale": 0.7,
+    "flip": true,
+    "over": 188,
+    "rides": "pine4"
    },
    {
-    "part": "snow_pagoda_mended",
+    "part": "snow_pagoda_broken",
     "x": 74.4,
     "y": -2.47,
     "depth": 1.0,
     "phase": 0.802,
     "scale": 0.86,
     "repair": "pagoda",
-    "mended": true,
+    "mended": false,
     "over": 189
+   },
+   {
+    "part": "snow_pagoda_mended",
+    "x": 74.4,
+    "y": -2.47,
+    "depth": 1.0,
+    "phase": 0.42,
+    "scale": 0.86,
+    "repair": "pagoda",
+    "mended": true,
+    "over": 190
    },
    {
     "part": "snow_pine_pad_1",
     "x": 76.7283,
     "y": -3.0791,
-    "depth": 1.0,
-    "phase": 0.364,
-    "scale": 0.72,
-    "over": 198,
-    "rides": "pine5"
-   },
-   {
-    "part": "snow_pine_pad_2",
-    "x": 77.8768,
-    "y": -3.4483,
     "depth": 1.0,
     "phase": 0.982,
     "scale": 0.72,
@@ -2979,9 +2969,9 @@
     "rides": "pine5"
    },
    {
-    "part": "snow_pine_pad_3",
-    "x": 76.8821,
-    "y": -3.7969,
+    "part": "snow_pine_pad_2",
+    "x": 77.8768,
+    "y": -3.4483,
     "depth": 1.0,
     "phase": 0.6,
     "scale": 0.72,
@@ -2989,9 +2979,9 @@
     "rides": "pine5"
    },
    {
-    "part": "snow_pine_pad_1",
-    "x": 77.6512,
-    "y": -4.1148,
+    "part": "snow_pine_pad_3",
+    "x": 76.8821,
+    "y": -3.7969,
     "depth": 1.0,
     "phase": 0.218,
     "scale": 0.72,
@@ -2999,17 +2989,18 @@
     "rides": "pine5"
    },
    {
-    "part": "snow_little_torii",
-    "x": 70.3,
-    "y": -1.53,
+    "part": "snow_pine_pad_1",
+    "x": 77.6512,
+    "y": -4.1148,
     "depth": 1.0,
     "phase": 0.836,
-    "scale": 0.62,
-    "over": 202
+    "scale": 0.72,
+    "over": 202,
+    "rides": "pine5"
    },
    {
     "part": "snow_little_torii",
-    "x": 71.2,
+    "x": 70.3,
     "y": -1.53,
     "depth": 1.0,
     "phase": 0.454,
@@ -3018,7 +3009,7 @@
    },
    {
     "part": "snow_little_torii",
-    "x": 72.1,
+    "x": 71.2,
     "y": -1.53,
     "depth": 1.0,
     "phase": 0.072,
@@ -3026,191 +3017,188 @@
     "over": 204
    },
    {
+    "part": "snow_little_torii",
+    "x": 72.1,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.69,
+    "scale": 0.62,
+    "over": 205
+   },
+   {
     "part": "snow_sea_light",
     "x": -38.6,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.69,
+    "phase": 0.308,
     "scale": 1.05,
-    "over": 205
+    "over": 206
    },
    {
     "part": "snow_net_rack_ruin",
     "x": -36.6,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.308,
+    "phase": 0.926,
     "scale": 0.92,
     "repair": "windmill",
     "mended": false,
-    "over": 206
+    "over": 207
    },
    {
     "part": "snow_net_rack_home",
     "x": -36.6,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.926,
+    "phase": 0.544,
     "scale": 0.92,
     "repair": "windmill",
     "mended": true,
-    "over": 207
+    "over": 208
    },
    {
     "part": "snow_windmill_broken",
     "x": -34.7,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.544,
+    "phase": 0.162,
     "scale": 0.95,
     "repair": "windmill",
     "mended": false,
-    "over": 208
+    "over": 209
    },
    {
     "part": "snow_windmill_mended",
     "x": -34.7,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.162,
+    "phase": 0.78,
     "scale": 0.95,
     "repair": "windmill",
     "mended": true,
-    "over": 209
+    "over": 210
    },
    {
     "part": "snow_boathouse_broken",
     "x": -32.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.016,
+    "phase": 0.634,
     "scale": 0.95,
     "repair": "boathouse",
     "mended": false,
-    "over": 212
+    "over": 213
    },
    {
     "part": "snow_boathouse_mended",
     "x": -32.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.634,
+    "phase": 0.252,
     "scale": 0.95,
     "repair": "boathouse",
     "mended": true,
-    "over": 213
+    "over": 214
    },
    {
     "part": "snow_fisher_hut_ruin",
-    "x": -28.8,
-    "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.724,
-    "scale": 0.92,
-    "repair": "boathouse",
-    "mended": false,
-    "over": 218
-   },
-   {
-    "part": "snow_fisher_hut_home",
     "x": -28.8,
     "y": 0.0,
     "depth": 1.0,
     "phase": 0.342,
     "scale": 0.92,
     "repair": "boathouse",
-    "mended": true,
+    "mended": false,
     "over": 219
+   },
+   {
+    "part": "snow_fisher_hut_home",
+    "x": -28.8,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.96,
+    "scale": 0.92,
+    "repair": "boathouse",
+    "mended": true,
+    "over": 220
    },
    {
     "part": "snow_net_loft_ruin",
     "x": -26.9,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.578,
+    "phase": 0.196,
     "scale": 0.92,
     "repair": "boathouse",
     "mended": false,
-    "over": 221
+    "over": 222
    },
    {
     "part": "snow_net_loft_home",
     "x": -26.9,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.196,
+    "phase": 0.814,
     "scale": 0.92,
     "repair": "boathouse",
     "mended": true,
-    "over": 222
+    "over": 223
    },
    {
     "part": "snow_crates",
     "x": -25.55,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.814,
+    "phase": 0.432,
     "scale": 0.85,
-    "over": 223
+    "over": 224
    },
    {
     "part": "snow_crane_ruin",
     "x": -24.6,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.432,
+    "phase": 0.05,
     "scale": 0.92,
     "repair": "fishMarket",
     "mended": false,
-    "over": 224
+    "over": 225
    },
    {
     "part": "snow_crane_home",
     "x": -24.6,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.05,
+    "phase": 0.668,
     "scale": 0.92,
     "repair": "fishMarket",
     "mended": true,
-    "over": 225
+    "over": 226
    },
    {
     "part": "snow_fish_market_broken",
     "x": -22.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.668,
+    "phase": 0.286,
     "scale": 0.95,
     "repair": "fishMarket",
     "mended": false,
-    "over": 226
+    "over": 227
    },
    {
     "part": "snow_fish_market_mended",
     "x": -22.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.286,
+    "phase": 0.904,
     "scale": 0.95,
     "repair": "fishMarket",
     "mended": true,
-    "over": 227
+    "over": 228
    },
    {
     "part": "snow_fisher_hut_ruin",
-    "x": -19.75,
-    "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.994,
-    "scale": 0.92,
-    "flip": true,
-    "repair": "fishMarket",
-    "mended": false,
-    "over": 233
-   },
-   {
-    "part": "snow_fisher_hut_home",
     "x": -19.75,
     "y": 0.0,
     "depth": 1.0,
@@ -3218,130 +3206,120 @@
     "scale": 0.92,
     "flip": true,
     "repair": "fishMarket",
-    "mended": true,
+    "mended": false,
     "over": 234
+   },
+   {
+    "part": "snow_fisher_hut_home",
+    "x": -19.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.23,
+    "scale": 0.92,
+    "flip": true,
+    "repair": "fishMarket",
+    "mended": true,
+    "over": 235
    },
    {
     "part": "snow_bridge_ruin",
     "x": -17.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.084,
+    "phase": 0.938,
     "repair": "fishMarket",
     "mended": false,
-    "over": 238
+    "over": 241
    },
    {
     "part": "snow_bridge_home",
     "x": -17.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.702,
+    "phase": 0.556,
     "repair": "fishMarket",
     "mended": true,
-    "over": 239
+    "over": 242
    },
    {
     "part": "snow_storehouse_broken",
     "x": -14.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.264,
+    "phase": 0.118,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": false,
-    "over": 248
+    "over": 251
    },
    {
     "part": "snow_storehouse_mended",
     "x": -14.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.882,
+    "phase": 0.736,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": true,
-    "over": 249
+    "over": 252
    },
    {
     "part": "snow_sake_shop_ruin",
     "x": -12.45,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.736,
+    "phase": 0.59,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": false,
-    "over": 252
+    "over": 255
    },
    {
     "part": "snow_sake_shop_home",
     "x": -12.45,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.354,
+    "phase": 0.208,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": true,
-    "over": 253
+    "over": 256
    },
    {
     "part": "snow_well_ruin",
     "x": -11.0,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.972,
+    "phase": 0.826,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": false,
-    "over": 254
+    "over": 257
    },
    {
     "part": "snow_well_home",
     "x": -11.0,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.59,
+    "phase": 0.444,
     "scale": 0.92,
     "repair": "storehouse",
     "mended": true,
-    "over": 255
+    "over": 258
    },
    {
     "part": "snow_camellia",
     "x": -10.45,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.208,
+    "phase": 0.062,
     "scale": 0.85,
-    "over": 256
+    "over": 259
    },
    {
     "part": "snow_row_house_ruin",
     "x": -8.6,
     "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.826,
-    "scale": 0.92,
-    "repair": "assayOffice",
-    "mended": false,
-    "over": 257
-   },
-   {
-    "part": "snow_row_house_home",
-    "x": -8.6,
-    "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.444,
-    "scale": 0.92,
-    "repair": "assayOffice",
-    "mended": true,
-    "over": 258
-   },
-   {
-    "part": "snow_assay_office_broken",
-    "x": -5.75,
-    "y": 0,
     "depth": 1.0,
     "phase": 0.68,
     "scale": 0.92,
@@ -3350,9 +3328,9 @@
     "over": 260
    },
    {
-    "part": "snow_assay_office_mended",
-    "x": -5.75,
-    "y": 0,
+    "part": "snow_row_house_home",
+    "x": -8.6,
+    "y": 0.0,
     "depth": 1.0,
     "phase": 0.298,
     "scale": 0.92,
@@ -3361,426 +3339,448 @@
     "over": 261
    },
    {
+    "part": "snow_assay_office_broken",
+    "x": -5.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.534,
+    "scale": 0.92,
+    "repair": "assayOffice",
+    "mended": false,
+    "over": 263
+   },
+   {
+    "part": "snow_assay_office_mended",
+    "x": -5.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.152,
+    "scale": 0.92,
+    "repair": "assayOffice",
+    "mended": true,
+    "over": 264
+   },
+   {
     "part": "snow_handcart",
     "x": -4.1,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.006,
+    "phase": 0.86,
     "scale": 0.85,
-    "over": 267
+    "over": 270
    },
    {
     "part": "snow_rice_shop_ruin",
     "x": -2.75,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.624,
+    "phase": 0.478,
     "scale": 0.92,
     "repair": "stampOffice",
     "mended": false,
-    "over": 268
+    "over": 271
    },
    {
     "part": "snow_rice_shop_home",
     "x": -2.75,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.242,
+    "phase": 0.096,
     "scale": 0.92,
     "repair": "stampOffice",
     "mended": true,
-    "over": 269
+    "over": 272
    },
    {
     "part": "snow_stamp_office_broken",
     "x": -0.65,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.86,
+    "phase": 0.714,
     "scale": 0.98,
     "repair": "stampOffice",
     "mended": false,
-    "over": 270
+    "over": 273
    },
    {
     "part": "snow_stamp_office_mended",
     "x": -0.65,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.478,
+    "phase": 0.332,
     "scale": 0.98,
     "repair": "stampOffice",
     "mended": true,
-    "over": 271
+    "over": 274
    },
    {
     "part": "snow_barrels",
     "x": 0.72,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.332,
+    "phase": 0.186,
     "scale": 0.8,
-    "over": 274
+    "over": 277
    },
    {
     "part": "snow_teahouse_broken",
     "x": 2.9,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.95,
+    "phase": 0.804,
     "scale": 0.95,
     "repair": "teahouse",
     "mended": false,
-    "over": 275
+    "over": 278
    },
    {
     "part": "snow_teahouse_mended",
     "x": 2.9,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.568,
+    "phase": 0.422,
     "scale": 0.95,
     "repair": "teahouse",
     "mended": true,
-    "over": 276
+    "over": 279
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 5.25,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.276,
+    "phase": 0.13,
     "scale": 0.92,
     "repair": "teahouse",
     "mended": false,
-    "over": 282
+    "over": 285
    },
    {
     "part": "snow_townhouse_home",
     "x": 5.25,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.894,
+    "phase": 0.748,
     "scale": 0.92,
     "repair": "teahouse",
     "mended": true,
-    "over": 283
+    "over": 286
    },
    {
     "part": "snow_shop_worn",
     "x": 7.5,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.512,
+    "phase": 0.366,
     "stage": 0,
-    "over": 284
+    "over": 287
    },
    {
     "part": "snow_shop_mended",
     "x": 7.5,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.13,
+    "phase": 0.984,
     "stage": 1,
-    "over": 285
+    "over": 288
    },
    {
     "part": "snow_shrine_broken",
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.602,
+    "phase": 0.456,
     "scale": 0.95,
     "repair": "shrine",
     "mended": false,
-    "over": 289
+    "over": 292
    },
    {
     "part": "snow_shrine_mended",
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.22,
+    "phase": 0.074,
     "scale": 0.95,
     "repair": "shrine",
     "mended": true,
-    "over": 290
+    "over": 293
    },
    {
     "part": "snow_lift_house_broken",
     "x": 15.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.928,
+    "phase": 0.782,
     "scale": 0.92,
     "repair": "lift",
     "mended": false,
-    "over": 296
+    "over": 299
    },
    {
     "part": "snow_lift_house_mended",
     "x": 15.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.546,
+    "phase": 0.4,
     "scale": 0.92,
     "repair": "lift",
     "mended": true,
-    "over": 297
+    "over": 300
    },
    {
     "part": "snow_notice_board",
     "x": 16.55,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.018,
+    "phase": 0.872,
     "scale": 0.9,
-    "over": 301
+    "over": 304
    },
    {
     "part": "snow_tool_shop_broken",
     "x": 18.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.636,
+    "phase": 0.49,
     "scale": 0.95,
     "repair": "workshop",
     "mended": false,
-    "over": 302
+    "over": 305
    },
    {
     "part": "snow_tool_shop_mended",
     "x": 18.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.254,
+    "phase": 0.108,
     "scale": 0.95,
     "repair": "workshop",
     "mended": true,
-    "over": 303
+    "over": 306
    },
    {
     "part": "snow_woodpile",
     "x": 20.05,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.726,
+    "phase": 0.58,
     "scale": 0.8,
-    "over": 307
+    "over": 310
    },
    {
     "part": "snow_bridge_ruin",
     "x": 22.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.58,
+    "phase": 0.67,
     "repair": "forge",
     "mended": false,
-    "over": 310
+    "over": 315
    },
    {
     "part": "snow_bridge_home",
     "x": 22.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.198,
+    "phase": 0.288,
     "repair": "forge",
     "mended": true,
-    "over": 311
+    "over": 316
    },
    {
     "part": "snow_forge_broken",
     "x": 25.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.76,
+    "phase": 0.85,
     "repair": "forge",
     "mended": false,
-    "over": 320
+    "over": 325
    },
    {
     "part": "snow_forge_mended",
     "x": 25.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.378,
+    "phase": 0.468,
     "repair": "forge",
     "mended": true,
-    "over": 321
+    "over": 326
    },
    {
     "part": "snow_timber_shed_ruin",
     "x": 27.75,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.85,
+    "phase": 0.94,
     "scale": 0.92,
     "repair": "forge",
     "mended": false,
-    "over": 325
+    "over": 330
    },
    {
     "part": "snow_timber_shed_home",
     "x": 27.75,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.468,
+    "phase": 0.558,
     "scale": 0.92,
     "repair": "forge",
     "mended": true,
-    "over": 326
+    "over": 331
    },
    {
     "part": "snow_carpenter_broken",
     "x": 30.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.086,
+    "phase": 0.176,
     "scale": 0.92,
     "repair": "carpenter",
     "mended": false,
-    "over": 327
+    "over": 332
    },
    {
     "part": "snow_carpenter_mended",
     "x": 30.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.704,
+    "phase": 0.794,
     "scale": 0.92,
     "repair": "carpenter",
     "mended": true,
-    "over": 328
+    "over": 333
    },
    {
     "part": "snow_townhouse_ruin",
     "x": 33.05,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.794,
+    "phase": 0.884,
     "scale": 0.92,
     "repair": "carpenter",
     "mended": false,
-    "over": 333
+    "over": 338
    },
    {
     "part": "snow_townhouse_home",
     "x": 33.05,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.412,
+    "phase": 0.502,
     "scale": 0.92,
     "repair": "carpenter",
     "mended": true,
-    "over": 334
+    "over": 339
    },
    {
     "part": "snow_toolmaker_broken",
     "x": 35.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.648,
+    "phase": 0.738,
     "scale": 0.98,
     "repair": "toolmaker",
     "mended": false,
-    "over": 336
+    "over": 341
    },
    {
     "part": "snow_toolmaker_mended",
     "x": 35.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.266,
+    "phase": 0.356,
     "scale": 0.98,
     "repair": "toolmaker",
     "mended": true,
-    "over": 337
+    "over": 342
    },
    {
     "part": "snow_well_ruin",
     "x": 36.95,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.738,
+    "phase": 0.828,
     "scale": 0.92,
     "repair": "toolmaker",
     "mended": false,
-    "over": 341
+    "over": 346
    },
    {
     "part": "snow_well_home",
     "x": 36.95,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.356,
+    "phase": 0.446,
     "scale": 0.92,
     "repair": "toolmaker",
     "mended": true,
-    "over": 342
+    "over": 347
    },
    {
     "part": "snow_row_house_ruin",
     "x": 39.2,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.974,
+    "phase": 0.064,
     "scale": 0.92,
     "repair": "toolmaker",
     "mended": false,
-    "over": 343
+    "over": 348
    },
    {
     "part": "snow_row_house_home",
     "x": 39.2,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.592,
+    "phase": 0.682,
     "scale": 0.92,
     "repair": "toolmaker",
     "mended": true,
-    "over": 344
+    "over": 349
    },
    {
     "part": "snow_hydrangea",
     "x": 41.15,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.21,
+    "phase": 0.3,
     "scale": 0.85,
-    "over": 345
+    "over": 350
    },
    {
     "part": "snow_pottery_broken",
     "x": 43.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.828,
+    "phase": 0.918,
     "scale": 0.92,
     "repair": "pottery",
     "mended": false,
-    "over": 346
+    "over": 351
    },
    {
     "part": "snow_pottery_mended",
     "x": 43.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.446,
+    "phase": 0.536,
     "scale": 0.92,
     "repair": "pottery",
     "mended": true,
-    "over": 347
+    "over": 352
    },
    {
     "part": "snow_jars_mended",
     "x": 41.88,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.682,
+    "phase": 0.772,
     "scale": 0.92,
     "repair": "pottery",
     "mended": true,
-    "over": 349,
+    "over": 354,
     "rides": "pottery"
    },
    {
@@ -3788,11 +3788,11 @@
     "x": 41.88,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.3,
+    "phase": 0.39,
     "scale": 0.92,
     "repair": "pottery",
     "mended": false,
-    "over": 350,
+    "over": 355,
     "rides": "pottery_old"
    },
    {
@@ -3800,286 +3800,242 @@
     "x": 46.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.536,
+    "phase": 0.626,
     "scale": 0.95,
     "repair": "glassworks",
     "mended": false,
-    "over": 352
+    "over": 357
    },
    {
     "part": "snow_glassworks_mended",
     "x": 46.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.154,
+    "phase": 0.244,
     "scale": 0.95,
     "repair": "glassworks",
     "mended": true,
-    "over": 353
+    "over": 358
    },
    {
     "part": "snow_herb_garden_broken",
     "x": 49.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.098,
+    "phase": 0.188,
     "scale": 0.92,
     "repair": "herbGarden",
     "mended": false,
-    "over": 361
+    "over": 366
    },
    {
     "part": "snow_herb_garden_mended",
     "x": 49.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.716,
+    "phase": 0.806,
     "scale": 0.92,
     "repair": "herbGarden",
     "mended": true,
-    "over": 362
+    "over": 367
    },
    {
     "part": "snow_bridge_ruin",
     "x": 52.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.132,
+    "phase": 0.458,
     "repair": "bathhouse",
     "mended": false,
-    "over": 374
+    "over": 381
    },
    {
     "part": "snow_bridge_home",
     "x": 52.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.75,
+    "phase": 0.076,
     "repair": "bathhouse",
     "mended": true,
-    "over": 375
+    "over": 382
    },
    {
     "part": "snow_bathhouse_broken",
     "x": 55.6,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.312,
+    "phase": 0.638,
     "scale": 0.92,
     "repair": "bathhouse",
     "mended": false,
-    "over": 384
+    "over": 391
    },
    {
     "part": "snow_bathhouse_mended",
     "x": 55.6,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.93,
+    "phase": 0.256,
     "scale": 0.92,
     "repair": "bathhouse",
     "mended": true,
-    "over": 385
+    "over": 392
    },
    {
     "part": "snow_garden_home",
     "x": 58.15,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.964,
+    "phase": 0.29,
     "scale": 0.92,
     "repair": "bathhouse",
     "mended": true,
-    "over": 398
+    "over": 405
    },
    {
     "part": "snow_row_house_ruin",
     "x": 60.7,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.582,
+    "phase": 0.908,
     "scale": 0.92,
     "repair": "observatory",
     "mended": false,
-    "over": 399
+    "over": 406
    },
    {
     "part": "snow_row_house_home",
     "x": 60.7,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.2,
+    "phase": 0.526,
     "scale": 0.92,
     "repair": "observatory",
     "mended": true,
-    "over": 400
+    "over": 407
    },
    {
     "part": "snow_jizo",
     "x": 62.95,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.818,
+    "phase": 0.144,
     "scale": 0.85,
-    "over": 401
+    "over": 408
    },
    {
     "part": "snow_stone_lamp",
     "x": 63.75,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.436,
+    "phase": 0.762,
     "scale": 0.9,
-    "over": 402
+    "over": 409
    },
    {
     "part": "snow_pavilion_ruin",
     "x": 65.0,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.054,
+    "phase": 0.38,
     "scale": 0.92,
     "repair": "festivalHall",
     "mended": false,
-    "over": 403
+    "over": 410
    },
    {
     "part": "snow_pavilion_home",
     "x": 65.0,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.672,
+    "phase": 0.998,
     "scale": 0.92,
     "repair": "festivalHall",
     "mended": true,
-    "over": 404
+    "over": 411
    },
    {
     "part": "snow_festival_hall_broken",
     "x": 67.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.29,
+    "phase": 0.616,
     "scale": 0.92,
     "repair": "festivalHall",
     "mended": false,
-    "over": 405
+    "over": 412
    },
    {
     "part": "snow_festival_hall_mended",
     "x": 67.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.908,
+    "phase": 0.234,
     "scale": 0.92,
     "repair": "festivalHall",
     "mended": true,
-    "over": 406
+    "over": 413
    },
    {
     "part": "snow_town_gate_ruin",
     "x": 70.95,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.47,
+    "phase": 0.796,
     "scale": 1.05,
     "repair": "festivalHall",
     "mended": false,
-    "over": 415
+    "over": 422
    },
    {
     "part": "snow_town_gate_home",
     "x": 70.95,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.088,
+    "phase": 0.414,
     "scale": 1.05,
     "repair": "festivalHall",
     "mended": true,
-    "over": 416
+    "over": 423
    },
    {
     "part": "snow_stone_lamp",
     "x": 72.6,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.706,
-    "over": 417
+    "phase": 0.032,
+    "over": 424
    },
    {
     "part": "snow_stone_lamp",
     "x": 76.2,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.178,
-    "over": 421
+    "phase": 0.504,
+    "over": 428
    },
    {
     "part": "snow_fence_ruin",
     "x": 77.9,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.796,
+    "phase": 0.122,
     "scale": 0.92,
     "repair": "pagoda",
     "mended": false,
-    "over": 422
+    "over": 429
    },
    {
     "part": "snow_camellia",
     "x": 77.4,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.032,
-    "over": 424
+    "phase": 0.358,
+    "over": 431
    },
    {
     "part": "snow_lamp_post_broken",
     "x": -37.7,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.65,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 425
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": -37.7,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.268,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": true,
-    "over": 426
-   },
-   {
-    "part": "snow_lamp_post_broken",
-    "x": -30.55,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.504,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 428
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": -30.55,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.122,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": true,
-    "over": 429
-   },
-   {
-    "part": "snow_lamp_post_broken",
-    "x": -25.8,
     "y": 0,
     "depth": 1.0,
     "phase": 0.976,
@@ -4090,7 +4046,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": -25.8,
+    "x": -37.7,
     "y": 0,
     "depth": 1.0,
     "phase": 0.594,
@@ -4101,7 +4057,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": -20.95,
+    "x": -30.55,
     "y": 0,
     "depth": 1.0,
     "phase": 0.83,
@@ -4112,7 +4068,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": -20.95,
+    "x": -30.55,
     "y": 0,
     "depth": 1.0,
     "phase": 0.448,
@@ -4123,51 +4079,51 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": -13.5,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.684,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 438
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": -13.5,
+    "x": -25.8,
     "y": 0,
     "depth": 1.0,
     "phase": 0.302,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 439
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": -10.0,
+    "part": "snow_lamp_post_mended",
+    "x": -25.8,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.538,
+    "phase": 0.92,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
-    "over": 441
+    "mended": true,
+    "over": 440
    },
    {
-    "part": "snow_lamp_post_mended",
-    "x": -10.0,
+    "part": "snow_lamp_post_broken",
+    "x": -20.95,
     "y": 0,
     "depth": 1.0,
     "phase": 0.156,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 442
    },
    {
+    "part": "snow_lamp_post_mended",
+    "x": -20.95,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.774,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 443
+   },
+   {
     "part": "snow_lamp_post_broken",
-    "x": -6.85,
+    "x": -13.5,
     "y": 0,
     "depth": 1.0,
     "phase": 0.01,
@@ -4178,7 +4134,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": -6.85,
+    "x": -13.5,
     "y": 0,
     "depth": 1.0,
     "phase": 0.628,
@@ -4189,7 +4145,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": -1.75,
+    "x": -10.0,
     "y": 0,
     "depth": 1.0,
     "phase": 0.864,
@@ -4200,7 +4156,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": -1.75,
+    "x": -10.0,
     "y": 0,
     "depth": 1.0,
     "phase": 0.482,
@@ -4211,51 +4167,51 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 1.35,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.718,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 451
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 1.35,
+    "x": -6.85,
     "y": 0,
     "depth": 1.0,
     "phase": 0.336,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 452
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 6.15,
+    "part": "snow_lamp_post_mended",
+    "x": -6.85,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.572,
+    "phase": 0.954,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
-    "over": 454
+    "mended": true,
+    "over": 453
    },
    {
-    "part": "snow_lamp_post_mended",
-    "x": 6.15,
+    "part": "snow_lamp_post_broken",
+    "x": -1.75,
     "y": 0,
     "depth": 1.0,
     "phase": 0.19,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 455
    },
    {
+    "part": "snow_lamp_post_mended",
+    "x": -1.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.808,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 456
+   },
+   {
     "part": "snow_lamp_post_broken",
-    "x": 8.52,
+    "x": 1.35,
     "y": 0,
     "depth": 1.0,
     "phase": 0.044,
@@ -4266,7 +4222,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 8.52,
+    "x": 1.35,
     "y": 0,
     "depth": 1.0,
     "phase": 0.662,
@@ -4277,7 +4233,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 13.5,
+    "x": 6.15,
     "y": 0,
     "depth": 1.0,
     "phase": 0.898,
@@ -4288,7 +4244,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 13.5,
+    "x": 6.15,
     "y": 0,
     "depth": 1.0,
     "phase": 0.516,
@@ -4299,51 +4255,51 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 17.05,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.752,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 464
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 17.05,
+    "x": 8.52,
     "y": 0,
     "depth": 1.0,
     "phase": 0.37,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 465
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 21.0,
+    "part": "snow_lamp_post_mended",
+    "x": 8.52,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.606,
+    "phase": 0.988,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
-    "over": 467
+    "mended": true,
+    "over": 466
    },
    {
-    "part": "snow_lamp_post_mended",
-    "x": 21.0,
+    "part": "snow_lamp_post_broken",
+    "x": 13.5,
     "y": 0,
     "depth": 1.0,
     "phase": 0.224,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 468
    },
    {
+    "part": "snow_lamp_post_mended",
+    "x": 13.5,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.842,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 469
+   },
+   {
     "part": "snow_lamp_post_broken",
-    "x": 26.75,
+    "x": 17.05,
     "y": 0,
     "depth": 1.0,
     "phase": 0.078,
@@ -4354,7 +4310,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 26.75,
+    "x": 17.05,
     "y": 0,
     "depth": 1.0,
     "phase": 0.696,
@@ -4365,7 +4321,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 32.1,
+    "x": 21.0,
     "y": 0,
     "depth": 1.0,
     "phase": 0.932,
@@ -4376,7 +4332,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 32.1,
+    "x": 21.0,
     "y": 0,
     "depth": 1.0,
     "phase": 0.55,
@@ -4387,51 +4343,51 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 36.45,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.786,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 477
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 36.45,
+    "x": 26.75,
     "y": 0,
     "depth": 1.0,
     "phase": 0.404,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 478
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 41.7,
+    "part": "snow_lamp_post_mended",
+    "x": 26.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.64,
+    "phase": 0.022,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
-    "over": 480
+    "mended": true,
+    "over": 479
    },
    {
-    "part": "snow_lamp_post_mended",
-    "x": 41.7,
+    "part": "snow_lamp_post_broken",
+    "x": 32.1,
     "y": 0,
     "depth": 1.0,
     "phase": 0.258,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 481
    },
    {
+    "part": "snow_lamp_post_mended",
+    "x": 32.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.876,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 482
+   },
+   {
     "part": "snow_lamp_post_broken",
-    "x": 47.35,
+    "x": 36.45,
     "y": 0,
     "depth": 1.0,
     "phase": 0.112,
@@ -4442,7 +4398,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 47.35,
+    "x": 36.45,
     "y": 0,
     "depth": 1.0,
     "phase": 0.73,
@@ -4453,7 +4409,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 54.0,
+    "x": 41.7,
     "y": 0,
     "depth": 1.0,
     "phase": 0.966,
@@ -4464,7 +4420,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 54.0,
+    "x": 41.7,
     "y": 0,
     "depth": 1.0,
     "phase": 0.584,
@@ -4475,51 +4431,51 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 57.4,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.82,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 490
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 57.4,
+    "x": 47.35,
     "y": 0,
     "depth": 1.0,
     "phase": 0.438,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 491
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 62.3,
+    "part": "snow_lamp_post_mended",
+    "x": 47.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.674,
+    "phase": 0.056,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
-    "over": 493
+    "mended": true,
+    "over": 492
    },
    {
-    "part": "snow_lamp_post_mended",
-    "x": 62.3,
+    "part": "snow_lamp_post_broken",
+    "x": 54.0,
     "y": 0,
     "depth": 1.0,
     "phase": 0.292,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 494
    },
    {
+    "part": "snow_lamp_post_mended",
+    "x": 54.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.91,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 495
+   },
+   {
     "part": "snow_lamp_post_broken",
-    "x": 66.15,
+    "x": 57.4,
     "y": 0,
     "depth": 1.0,
     "phase": 0.146,
@@ -4530,7 +4486,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 66.15,
+    "x": 57.4,
     "y": 0,
     "depth": 1.0,
     "phase": 0.764,
@@ -4541,7 +4497,7 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 69.6,
+    "x": 62.3,
     "y": 0,
     "depth": 1.0,
     "phase": 0.0,
@@ -4552,7 +4508,7 @@
    },
    {
     "part": "snow_lamp_post_mended",
-    "x": 69.6,
+    "x": 62.3,
     "y": 0,
     "depth": 1.0,
     "phase": 0.618,
@@ -4563,101 +4519,82 @@
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 78.9,
+    "x": 66.15,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.854,
+    "phase": 0.472,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": false,
-    "over": 503
+    "over": 504
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 66.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 505
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 69.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.326,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 507
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 69.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 508
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 78.9,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.18,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 510
    },
    {
     "part": "snow_lamp_post_mended",
     "x": 78.9,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.472,
+    "phase": 0.798,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 504
+    "over": 511
    },
    {
     "part": "snow_torii",
     "x": 12,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.708,
+    "phase": 0.034,
     "scale": 1.15,
-    "over": 506
+    "over": 513
    },
    {
     "part": "snow_bush_1",
     "x": 8.85,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.698,
-    "scale": 0.8,
-    "over": 561
-   },
-   {
-    "part": "snow_bush_2",
-    "x": 13.35,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.316,
-    "scale": 0.8,
-    "over": 562
-   },
-   {
-    "part": "snow_bush_1",
-    "x": -29.8,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.934,
-    "scale": 0.8,
-    "over": 563
-   },
-   {
-    "part": "snow_bush_2",
-    "x": -10.6,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.552,
-    "scale": 0.8,
-    "over": 564
-   },
-   {
-    "part": "snow_bush_1",
-    "x": 33.95,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.17,
-    "scale": 0.8,
-    "over": 565
-   },
-   {
-    "part": "snow_bush_2",
-    "x": 48.0,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.788,
-    "scale": 0.8,
-    "over": 566
-   },
-   {
-    "part": "snow_bush_1",
-    "x": 59.2,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.406,
-    "scale": 0.8,
-    "over": 567
-   },
-   {
-    "part": "snow_bush_2",
-    "x": 69.2,
     "y": 0.02,
     "depth": 1.0,
     "phase": 0.024,
@@ -4665,13 +4602,76 @@
     "over": 568
    },
    {
-    "part": "snow_bush_1",
-    "x": 79.4,
+    "part": "snow_bush_2",
+    "x": 13.35,
     "y": 0.02,
     "depth": 1.0,
     "phase": 0.642,
     "scale": 0.8,
     "over": 569
+   },
+   {
+    "part": "snow_bush_1",
+    "x": -29.8,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.26,
+    "scale": 0.8,
+    "over": 570
+   },
+   {
+    "part": "snow_bush_2",
+    "x": -10.6,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.878,
+    "scale": 0.8,
+    "over": 571
+   },
+   {
+    "part": "snow_bush_1",
+    "x": 33.95,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.496,
+    "scale": 0.8,
+    "over": 572
+   },
+   {
+    "part": "snow_bush_2",
+    "x": 48.0,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.114,
+    "scale": 0.8,
+    "over": 573
+   },
+   {
+    "part": "snow_bush_1",
+    "x": 59.2,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.732,
+    "scale": 0.8,
+    "over": 574
+   },
+   {
+    "part": "snow_bush_2",
+    "x": 69.2,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.35,
+    "scale": 0.8,
+    "over": 575
+   },
+   {
+    "part": "snow_bush_1",
+    "x": 79.4,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.968,
+    "scale": 0.8,
+    "over": 576
    }
   ],
   "street_ground_snow": [

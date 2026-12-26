@@ -247,7 +247,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 
 ### Places and promises
 
-`lantern_path`, `hot_spring`, `climbing_kiln` and `tide_cave` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
+`lantern_path`, `hot_spring`, `climbing_kiln`, `tide_cave` and `walled_garden` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
 
 | When | Sound |
 | --- | --- |
@@ -256,11 +256,14 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | A wall painting is looked at | `painting_1` to `_4` |
 | In and out through a doorway | `doorway_in`, `doorway_out` |
 | Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
+| A keepsake from one of Finn's jars | `keepsake_<raw value>` |
 | Beside a burning stone lantern | `stone_light_loop` |
 | The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
-| Beside the fire of the kiln | `kiln_fire_loop` |
+| The kiln | `kiln_hearth_1` to `_4` as the fire reaches each room, then `kiln_opened`. `kiln_fire_loop` beside each fire |
+| The cave by the sea | `tide_rises` and `tide_falls` each time the sea turns, and `tide_turns` when its lamp is lit |
+| The walled garden | `mirror_turns_1` to `_3` (it clicks home at 0.4 seconds), `seed_blooms_1` to `_3` (the slabs come to rest at 1.6), and `garden_blooms` for the almond tree (stereo, in flower at 1.9). `almond_bees_loop` in the open blossom |
 | Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
-| The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
+| The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_opened`, `tide_turns` |
 
 ## Files
 
@@ -299,6 +302,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_hot_spring | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_climbing_kiln | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_tide_cave | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_walled_garden | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
@@ -331,6 +335,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_hot_spring | 74.000 | 3552000 | stereo | 48000 | 3504000 |
 | ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
 | ambient_tide_cave | 86.000 | 4128000 | stereo | 48000 | 4080000 |
+| ambient_walled_garden | 84.000 | 4032000 | stereo | 48000 | 3984000 |
 | collected_copper | 0.700 | 33600 | mono |  |  |
 | collected_silver | 0.900 | 43200 | mono |  |  |
 | collected_amethyst | 1.300 | 62400 | mono |  |  |
@@ -605,6 +610,22 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | monkeys_bathe_2 | 2.000 | 96000 | mono |  |  |
 | monkeys_bathe_3 | 2.000 | 96000 | mono |  |  |
 | kiln_fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| kiln_hearth_1 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_2 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_3 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_4 | 3.400 | 163200 | mono |  |  |
+| tide_rises | 4.400 | 211200 | stereo |  |  |
+| tide_falls | 4.600 | 220799 | stereo |  |  |
+| keepsake_sock | 2.340 | 112320 | mono |  |  |
+| keepsake_spoon | 2.690 | 129120 | mono |  |  |
+| keepsake_lid | 2.414 | 115883 | mono |  |  |
+| keepsake_acorn | 2.760 | 132480 | mono |  |  |
+| keepsake_bell | 3.200 | 153600 | mono |  |  |
+| keepsake_smaller_jar | 2.360 | 113280 | mono |  |  |
+| keepsake_button | 2.460 | 118080 | mono |  |  |
+| keepsake_feather | 2.940 | 141120 | mono |  |  |
+| keepsake_other_sock | 2.560 | 122879 | mono |  |  |
+| keepsake_empty_jar | 3.420 | 164160 | mono |  |  |
 | creature_piglet_notice | 0.850 | 40800 | mono |  |  |
 | creature_piglet_act | 1.150 | 55199 | mono |  |  |
 | creature_piglet_bump | 0.500 | 24000 | mono |  |  |
@@ -1087,9 +1108,16 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | doorway_in | 1.900 | 91200 | mono |  |  |
 | doorway_out | 1.700 | 81600 | mono |  |  |
 | spring_returns | 5.400 | 259200 | stereo |  |  |
-| kiln_lit | 4.400 | 211200 | stereo |  |  |
 | kiln_opened | 4.400 | 211200 | stereo |  |  |
 | tide_turns | 4.600 | 220799 | stereo |  |  |
+| mirror_turns_1 | 0.980 | 47040 | mono |  |  |
+| mirror_turns_2 | 0.980 | 47040 | mono |  |  |
+| mirror_turns_3 | 0.980 | 47040 | mono |  |  |
+| seed_blooms_1 | 2.700 | 129600 | mono |  |  |
+| seed_blooms_2 | 2.700 | 129600 | mono |  |  |
+| seed_blooms_3 | 2.700 | 129600 | mono |  |  |
+| garden_blooms | 6.200 | 297600 | stereo |  |  |
+| almond_bees_loop | 11.000 | 528000 | mono | 48000 | 480000 |
 | umbrella_shut | 0.400 | 19200 | mono |  |  |
 | umbrella_glide_loop | 6.000 | 288000 | mono | 48000 | 240000 |
 | cracker_lit | 1.250 | 60000 | mono |  |  |

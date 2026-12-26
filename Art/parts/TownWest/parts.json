@@ -439,15 +439,31 @@
    },
    "size": [
     4.0,
-    0.8988
+    0.8631
    ],
    "pivot": [
     0.0,
-    0.6762
+    0.6629
    ],
    "motion": [],
    "gust": false,
    "repeats": true
+  },
+  "quay_end": {
+   "files": {
+    "fill": "quay_end.png",
+    "line": "quay_end_line.png"
+   },
+   "size": [
+    0.7857,
+    0.9702
+   ],
+   "pivot": [
+    0.5016,
+    0.7365
+   ],
+   "motion": [],
+   "gust": false
   },
   "moored_boat": {
    "files": {

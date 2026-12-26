@@ -29,7 +29,8 @@ extension DoorOffer {
         switch doorway {
         case .into(let place):
             let dark = game.lanterns(in: place).count { !$0.isLit }
-            return DoorOffer(act: .enter(doorway), title: place.title, detail: dark == 0 ? "Go down" : "\(dark) dark \(dark == 1 ? "lantern" : "lanterns")")
+            let asleep = place.seeds.indices.count { !game.hasGrown($0, in: place) }
+            return DoorOffer(act: .enter(doorway), title: place.title, detail: asleep > 0 ? "\(asleep) \(asleep == 1 ? "seed" : "seeds") asleep" : dark == 0 ? "Go down" : "\(dark) dark \(dark == 1 ? "lantern" : "lanterns")")
         case .home: return DoorOffer(act: .enter(doorway), title: "The village", detail: "Go home")
         }
     }

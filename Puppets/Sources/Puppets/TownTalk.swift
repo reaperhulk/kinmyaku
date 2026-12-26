@@ -226,6 +226,10 @@ public struct TownTalk: Sendable {
                              "You could buy \(tool.spoken) by now. I'd do it before the next trip."])
             if let text = mention("buy \(tool) \(progress.level(tool))", text) { return text }
         }
+        if progress.isLeafForSale, progress.coins >= Progress.leafPrice,
+           let text = mention("leaf", atMost: 3, person == .keeper(.assayOffice) ? "Coins to spare? I beat gold into leaf. It mends a wall just as well as the lump does."
+               : pick(["Kinji has gold leaf for \(Progress.leafPrice) coins. That's one more crack you needn't dig for.",
+                       "So many coins, and gold still missing? Kinji sells it as leaf. Very thin, very serious."])) { return text }
         if let text = promised(by: person, game, pick) { return text }
         for case .tool(let tool, _) in game.goals {
             if let text = TownAdvice.why(tool, after: progress.level(tool)).flatMap({ mention("why \(tool) \(progress.level(tool))", $0) }) { return text }
@@ -273,6 +277,8 @@ public struct TownTalk: Sendable {
                               "Tovo stands at the harbour and breathes along with the sea. There's a story in it. Ask."])
             case .kiln: pick(["Haru has been knocking on the hillside and listening. It might be nice to ask why.",
                               "There's a cold kiln inside the hill, and Haru is looking for somebody who has a good lamp."])
+            case .garden: pick(["Midori has been humming at a wall since morning. You could ask who's behind it.",
+                                "Midori wants a favour, and is watering the same pot for the third time to think how to ask."])
             }
             if let text = mention("asks \(promise)", text) { return text }
         }
