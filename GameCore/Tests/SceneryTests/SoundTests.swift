@@ -137,6 +137,11 @@ import Testing
         game.promises.springs = [spring]
         game.settleSprings()
         #expect(scenery.placeThings(spring, game).map(\.part) == ["spring_water", "monkey_1"])
+        // Bees come once the almond tree is in flower.
+        let garden = SidePlace.walledGarden
+        #expect(scenery.placeThings(garden, game).isEmpty)
+        game.promises.grown[garden] = [0, 1, 2, 3]
+        #expect(scenery.placeThings(garden, game).map(\.part) == ["garden_tree_bloom"])
         let painting = try #require(path.paintings.last)
         let things = scenery.things(game, View(camera: SIMD2(Float(painting.x), Float(painting.y)), reach: SIMD2(9, 9)))
         #expect(things.contains { $0.part == "path_bowl" })

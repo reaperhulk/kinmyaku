@@ -17,6 +17,7 @@ extension Promise {
         case .spring: "Water for the bath"
         case .kiln: "Fire on the hill"
         case .tide: "Where the sea breathes"
+        case .garden: "Light for the garden"
         }
     }
 
@@ -27,6 +28,7 @@ extension Promise {
         case .spring: "Let the old spring run down to the bath. Three plugs of clay hold it back."
         case .kiln: "Light the lowest hearth of the climbing kiln, and open every door above it for the fire."
         case .tide: "Go through the Tide Cave and light the lamp at its shrine. The water comes and goes."
+        case .garden: "Turn the old mirrors in the walled garden with your pickaxe, until daylight reaches all four seeds."
         }
     }
 
@@ -39,6 +41,8 @@ extension Promise {
         case .spring: ["Old water, new steam. I've had eleven visitors today, and one of them was a cat."]
         case .kiln: ["The first pot out of it leans to the left. I've named it after Genzo."]
         case .tide: ["I dreamed I was in that cave last night. I fitted through the door. Very good dream."]
+        case .garden: ["The almond's in flower, down there where nobody can see it. Isn't that lovely of it?",
+                       "I bring it news from the street. It drops a petal when it's heard enough."]
         }
     }
 
@@ -80,6 +84,14 @@ extension Promise {
             waits: ["Wait for the water to turn. It always turns. Low water to walk, high water to climb.",
                     "Take a big breath, and take your time. The sea isn't in a hurry."],
             thanks: ["You've been there and come back, and there's salt on your boots. Now you're a sailor."])
+        case .garden: Words(
+            asks: ["There's a garden behind my wall that forgot what daylight is. The seeds are only asleep.",
+                   "Old mirrors stand down there. Knock one with your pickaxe, and it sends the light another way."],
+            left: { $0 == 1 ? "One seed still sleeps. It'll be the big one. They always take the longest."
+                            : "\($0) seeds still asleep. I've been humming to them through the wall." },
+            waits: ["Light's like water, only in more of a hurry. See where it stops, and ask it to turn.",
+                    "A bit of clay in the way? Dig it out. Light won't squeeze past, it's too polite."],
+            thanks: ["Can you smell that? Almond blossom, under a mountain! Oh, you patient, patient thing. Both of you."])
         }
     }
 }
@@ -144,6 +156,11 @@ extension SidePlace {
         case .climbingKiln: [
             ["Everything that ever cracked in this kiln is on the shelf.", "We could not bring ourselves to throw it away."],
             ["The pots are in. The doors are shut. Whoever lights the fire next, begin at the bottom."],
+        ]
+        case .walledGarden: [
+            ["The gardener's note: knock on a mirror, and it turns.", "Light goes straight on until it is asked not to."],
+            ["Who planted this? Everybody brought one seed home from a journey, and forgot where they'd put it."],
+            ["The almond came last, in somebody's coat pocket.", "It was planted on a birthday, and nobody remembers whose. It does."],
         ]
         }
     }
