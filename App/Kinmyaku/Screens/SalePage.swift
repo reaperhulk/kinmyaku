@@ -10,7 +10,6 @@ struct SalePage: View {
     @Binding var share: Double
     let size: CGSize
     let openShop: () -> Void
-    let openRepairs: () -> Void
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
@@ -105,10 +104,13 @@ struct SalePage: View {
         }
         RowColumns(width: size.width) {
             ForEach(goals) { goal in
-                Button(action: goal.isForGold ? openRepairs : openShop) {
+                // A tool is bought in the shop. A house is mended at its own door, so there is nothing to open for it here.
+                Button(action: openShop) {
                     VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .allowsHitTesting(!goal.isForGold)
+                .accessibilityRemoveTraits(goal.isForGold ? .isButton : [])
             }
         }
         if !isLow {

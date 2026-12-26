@@ -93,6 +93,13 @@ private struct SettingsPreview: View {
 #Preview("Pickups") {
     PickupPreview()
 }
+#Preview("Doors") {
+    VStack(spacing: 20) {
+        DoorCard(repair: .teahouse, standing: .ready) {}
+        DoorCard(repair: .lift, standing: .short(2)) {}
+        DoorCard(repair: .workshop, standing: .waiting("Mend the street lanterns first")) {}
+    }
+}
 #Preview("Mend") { VillagePreview(tab: .mend) }
 #Preview("Charms") { VillagePreview(tab: .charm) }
 #Preview("Stamps") { VillagePreview(tab: .stamp) }

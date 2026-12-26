@@ -25,7 +25,7 @@ struct VillageMenu: View {
             case .shop:
                 if let sale {
                     Page {
-                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, openRepairs: { tab = .mend })
+                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil })
                     }
                 } else {
                     Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }
