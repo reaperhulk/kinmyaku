@@ -63,6 +63,8 @@ public enum Event: Equatable, Sendable {
     case turned(Cell), bloomed(Cell, left: Int)
     /// Finn said the word, and a door did as it was told.
     case obeyed(Cell)
+    /// He hands her a pebble. See FinnsPebbles.swift.
+    case handedPebble(Int)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -116,6 +118,7 @@ public struct Game: Codable, Sendable {
     public internal(set) var daylight = Daylight()
     /// The door that Finn is talking to.
     public internal(set) var finnsWord = FinnsWord()
+    var finnsPockets = FinnsPockets()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -239,6 +242,7 @@ public struct Game: Codable, Sendable {
         moveTide(&events)
         shineDaylight(dt, &events)
         listenToFinn(&events)
+        takePebble(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

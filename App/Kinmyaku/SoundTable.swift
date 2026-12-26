@@ -59,6 +59,7 @@ struct SoundTable {
         case .turned: Cue(name: variant("mirror_turns"))
         // The last one has a sound of its own, for the whole garden.
         case .bloomed(_, let left): left == 0 ? nil : Cue(name: variant("seed_blooms"))
+        case .handedPebble: Cue(name: "keepsake_acorn")
         case .obeyed: Cue(name: "hall_opens")
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.

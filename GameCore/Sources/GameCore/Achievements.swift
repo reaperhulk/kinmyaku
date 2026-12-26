@@ -106,7 +106,8 @@ extension Game {
         // All gold comes from the mountain, and mending is the only use for it.
         case .firstGold: has(progress.gold > 0 || progress.pack[.gold, default: 0] > 0 || !progress.repairs.isEmpty)
         case .manyTiles: deeds.tilesDug
-        case .stashes: world.opened.count
+        // Finn's door is among them, but it was no jar.
+        case .stashes: world.opened.count - has(isFinnsWayOpen)
         // Resting empties the pack and fills the lamp, so these are true only for someone who has just walked in.
         case .fullPack: has(isAtSurface && progress.isPackFull)
         // An endless lamp counts as out once it would have been.
