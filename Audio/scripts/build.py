@@ -31,6 +31,8 @@ import neighbours
 import pieces
 import places
 import garden
+import finns_doors
+import bell_hall
 import props
 import seasons  # adds to pieces.PIECES
 import treasures

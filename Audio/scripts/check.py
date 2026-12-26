@@ -16,11 +16,11 @@ from synth import SR, band
 
 bad = []
 # Things in the scenery may begin softly. Everything that props.py makes is one of them.
-GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ in ("props", "company", "garden"))
+GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ in ("props", "company", "garden", "finns_doors", "bell_hall"))
 
 
 # Though they are made by props.py's helpers, these answer something that she does.
-PROMPT = ("wall_", "kiln_hearth", "mirror_turns", "seed_blooms", "garden_blooms", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
+PROMPT = ("wall_", "kiln_hearth", "mirror_turns", "seed_blooms", "garden_blooms", "door_obeys", "song_", "pebble_given", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
 
 
 def expect(ok, text):
@@ -121,7 +121,7 @@ named = {"grappled": "grapple_hit", "grappleMissed": "grapple_miss", "poured": "
          "surfaced": "splash_out", "swam": "swim",
          "swung": "swing", "struck": "strike", "smashed": "broke_wood", "earned": "achievement", "lit": "lantern_lit", "gateOpened": "hall_opens",
          "rose": "daruma_rises", "healed": "heart_returns", "launched": "rocket_start", "stomped": "ground_smash", "exploded": "cracker_blast",
-         "putBack": "pack_swap", "springReturned": "spring_returns", "tideTurned": "tide_rises", "turned": "mirror_turns", "bloomed": "seed_blooms"}
+         "putBack": "pack_swap", "springReturned": "spring_returns", "tideTurned": "tide_rises", "turned": "mirror_turns", "bloomed": "seed_blooms", "obeyed": "door_obeys"}
 for c in cases:
     expect(any(n.startswith(named.get(c, snake(c))) for n in names), f"Event.{c} has a sound")
 
