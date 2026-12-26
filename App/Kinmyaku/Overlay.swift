@@ -21,25 +21,16 @@ struct Overlay: View {
                 cloth(layout.controlHalf)
                 if session.screen == .play { pocketMap }
             }
-            if session.screen == .play {
-                TouchArt(stick: session.touch.stick.map { .init(base: $0.base, knob: $0.knob) },
-                         jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
-                         hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld,
-                         pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: session.status.pickaxe, isPickaxeHeld: session.touch.isPickaxeHeld,
-                         crackerCenter: session.status.crackers > 0 ? layout.crackerCenter : nil, crackers: session.status.crackers, isCrackerHeld: session.touch.isCrackerHeld)
-            }
+            if session.screen == .play { Buttons(session: session) }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
             ZStack(alignment: .topLeading) {
-                if session.screen == .play, !session.isPaused { overHead }
+                if session.screen == .play, !session.isPaused { OverHead(session: session) }
                 inArea { page }
             }
                 .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
                 .backgroundPreferenceValue(TakenKey.self) { taken in
-                    if let call = session.call, session.screen == .play, !session.isPaused { SmallVoice(call: call, area: session.layout.wordArea) }
-                    if let speech = session.speech, session.screen == .play {
-                        GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
-                    }
+                    if session.screen == .play { Voices(session: session, taken: taken) }
                 }
             if session.isAtTitle {
                 title
@@ -55,33 +46,6 @@ struct Overlay: View {
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
         .animation(.easeOut(duration: 0.2), value: session.speech)
         .animation(.easeOut(duration: 0.2), value: session.offers)
-    }
-
-    /// What was picked up, and what can be done at a door.
-    @ViewBuilder private var overHead: some View {
-        let layout = session.layout
-        if !session.pickups.pickups.isEmpty {
-            PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
-        }
-        if !session.offers.isEmpty {
-            let isLow = layout.playArea.height < 500
-            DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Self.head + 0.3) * layout.tile) : session.headPlace,
-                        isBelow: isLow, area: layout.wordArea, act: session.act)
-                .environment(\.takesFocus, false)
-                .transition(.opacity)
-        }
-    }
-
-    private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
-        let layout = session.layout, place = session.speechPlace, tile = layout.tile
-        func circle(_ center: CGPoint, _ radius: CGFloat) -> CGRect { CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2) }
-        var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius), circle(layout.pickaxeCenter, ScreenLayout.toolRadius)]
-        if let camera = layout.cameraCorner { taken.append(camera) }
-        if session.status.hasLine { taken.append(circle(layout.toolCenter, ScreenLayout.toolRadius)) }
-        if session.status.crackers > 0 { taken.append(circle(layout.crackerCenter, ScreenLayout.toolRadius)) }
-        return .init(point: place.point, ground: place.ground, isNote: speech.isNote,
-                     miner: CGRect(x: place.feet.x - tile * 0.35, y: place.feet.y - tile * 1.1, width: tile * 0.7, height: tile * 1.1),
-                     area: layout.wordArea.insetBy(dx: 12, dy: 6), taken: taken)
     }
 
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
@@ -182,6 +146,67 @@ struct Overlay: View {
         return PocketMap(state: session.map, pack: session.status.pack, depth: session.status.depth)
             .frame(width: max(frame.width, 0), height: max(frame.height, 0))
             .offset(x: frame.minX, y: frame.minY)
+    }
+}
+
+// What moves with her or with a finger changes in every frame. Each of these is a view of its own, so that the rest of the
+// display is not worked out again with it.
+
+/// The stick and the buttons.
+private struct Buttons: View {
+    let session: GameSession
+
+    var body: some View {
+        let layout = session.layout, touch = session.touch, status = session.status
+        TouchArt(stick: touch.stick.map { .init(base: $0.base, knob: $0.knob) },
+                 jumpCenter: layout.jumpCenter, isJumpHeld: touch.isJumpHeld,
+                 hookCenter: status.hasLine ? layout.toolCenter : nil, isHookHeld: touch.isToolHeld,
+                 pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: status.pickaxe, isPickaxeHeld: touch.isPickaxeHeld,
+                 crackerCenter: status.crackers > 0 ? layout.crackerCenter : nil, crackers: status.crackers, isCrackerHeld: touch.isCrackerHeld)
+    }
+}
+
+/// What was picked up, and what can be done at a door.
+private struct OverHead: View {
+    let session: GameSession
+
+    var body: some View {
+        let layout = session.layout
+        if !session.pickups.pickups.isEmpty {
+            PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
+        }
+        if !session.offers.isEmpty {
+            let isLow = layout.playArea.height < 500
+            DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Overlay.head + 0.3) * layout.tile) : session.headPlace,
+                        isBelow: isLow, area: layout.wordArea, act: session.act)
+                .environment(\.takesFocus, false)
+                .transition(.opacity)
+        }
+    }
+}
+
+/// What somebody says, clear of what is `taken` by the display.
+private struct Voices: View {
+    let session: GameSession
+    let taken: [Anchor<CGRect>]
+
+    var body: some View {
+        if let call = session.call, !session.isPaused { SmallVoice(call: call, area: session.layout.wordArea) }
+        if let speech = session.speech {
+            GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
+        }
+    }
+
+    private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
+        let layout = session.layout, place = session.speechPlace, tile = layout.tile
+        func circle(_ center: CGPoint, _ radius: CGFloat) -> CGRect { CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2) }
+        var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius), circle(layout.pickaxeCenter, ScreenLayout.toolRadius)]
+        if let camera = layout.cameraCorner { taken.append(camera) }
+        if session.status.hasLine { taken.append(circle(layout.toolCenter, ScreenLayout.toolRadius)) }
+        if session.status.crackers > 0 { taken.append(circle(layout.crackerCenter, ScreenLayout.toolRadius)) }
+        return .init(point: place.point, ground: place.ground, isNote: speech.isNote,
+                     miner: CGRect(x: place.feet.x - tile * 0.35, y: place.feet.y - tile * 1.1, width: tile * 0.7, height: tile * 1.1),
+                     area: layout.wordArea.insetBy(dx: 12, dy: 6), taken: taken)
     }
 }
 

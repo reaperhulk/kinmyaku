@@ -55,6 +55,28 @@ enum Meters {
         return waits
     }
 
+    // How long the main thread had nothing to do. The rest of the time between two frames goes to the game, the display over it and the system.
+    @MainActor private static var idle = 0.0, restStart: Double?
+
+    /// Starts to watch when the main thread rests.
+    @MainActor static func watchRests() {
+        func watch(_ activity: CFRunLoopActivity, _ order: CFIndex, _ body: @escaping @MainActor () -> Void) {
+            let observer = CFRunLoopObserverCreateWithHandler(nil, activity.rawValue, true, order) { _, _ in MainActor.assumeIsolated(body) }
+            CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        }
+        // Last of all before a rest, after the display has been sent off, and first of all after it.
+        watch(.beforeWaiting, .max) { restStart = CACurrentMediaTime() }
+        watch(.afterWaiting, .min) {
+            if let start = restStart { idle += CACurrentMediaTime() - start }
+            restStart = nil
+        }
+    }
+
+    @MainActor static func takeIdle() -> Double {
+        defer { idle = 0 }
+        return idle
+    }
+
     // What the main thread did in this frame, and what was loaded or let go lately, to find out why a frame came late.
     @MainActor private static var laps: [(name: String, seconds: Double)] = [], lapStart = 0.0
     @MainActor private static var events: [(time: Double, name: String)] = []

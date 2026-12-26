@@ -3,7 +3,7 @@
 #   App/phone.sh            the heaviest scenes, the story and fourteen minutes in all of play, and then leaves the game ready to play
 #   App/phone.sh measure    only the heaviest scenes, about two minutes
 #   App/phone.sh soak 5     only the story and the play, for so many minutes
-# EXTRA="-scenes 0" App/phone.sh soak 5 leaves out the story
+# EXTRA="-scenes 0" App/phone.sh soak 5 leaves out the story, and EXTRA="-bare 1" the display over the world
 #   App/phone.sh lab        what each layer costs with the graphics chip at full speed, about four minutes. The game then stays
 #                           open and awake, so that the next version can be measured without unlocking the phone again
 #   App/phone.sh play       only puts the game on the phone and opens it
