@@ -130,11 +130,16 @@ final class PartLibrary {
     private var ready: [SceneName: PartPages] = [:]
     private var loading: Set<SceneName> = []
     private var wanted: Set<SceneName> = []
+    /// Sets that nobody needs any more, and since when. Where she digs along the edge of a place, its pictures would come and go
+    /// all the time, so they stay a little longer.
+    private var leaving: [SceneName: ContinuousClock.Instant] = [:]
+    private let patience: Duration
     private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "parts")
 
-    init(device: any MTLDevice, queue: any MTLCommandQueue) {
+    init(device: any MTLDevice, queue: any MTLCommandQueue, patience: Duration = .seconds(6)) {
         self.device = device
         self.queue = queue
+        self.patience = patience
     }
 
     func pages(_ set: SceneName) -> PartPages? { ready[set] }
@@ -142,11 +147,16 @@ final class PartLibrary {
 
     /// Waits for the sets that are needed `now`, and loads the others in the background.
     func keep(_ sets: Set<SceneName>, now: Set<SceneName>) {
+        if !leaving.isEmpty {
+            let clock = ContinuousClock.now
+            for (set, since) in leaving where clock - since > patience { (ready[set], leaving[set]) = (nil, nil) }
+        }
         guard sets != wanted || !now.isEmpty else { return }
         // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
         let now = wanted.isEmpty ? sets : now
         wanted = sets
-        for set in ready.keys where !sets.contains(set) { ready[set] = nil }
+        for set in sets { leaving[set] = nil }
+        for set in ready.keys where !sets.contains(set) && leaving[set] == nil { leaving[set] = .now }
         for set in sets where ready[set] == nil && (now.contains(set) || !loading.contains(set)) {
             if now.contains(set) { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
         }
@@ -159,7 +169,10 @@ final class PartLibrary {
             let start = ContinuousClock.now
             let pages = await Task.detached(priority: .userInitiated) { PartPages(set, device: device, queue: queue) }.value
             loading.remove(set)
-            if wanted.contains(set), ready[set] == nil { ready[set] = pages }
+            if ready[set] == nil {
+                ready[set] = pages
+                if !wanted.contains(set) { leaving[set] = .now }
+            }
             log.info("loaded \(set.rawValue) in \(ContinuousClock.now - start)")
         }
     }

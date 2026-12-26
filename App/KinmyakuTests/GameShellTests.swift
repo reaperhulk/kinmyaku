@@ -31,6 +31,24 @@ import Testing
         #expect(library.pages(.theSeam) != nil)
     }
 
+    /// Going to and fro over the edge of a place loads nothing twice, and what is really left behind goes.
+    @Test func picturesStayALittleLonger() async throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
+        let library = PartLibrary(device: device, queue: queue, patience: .milliseconds(300))
+        library.keep([.common, .nursery], now: [])
+        let first = try #require(library.pages(.nursery)).pages
+        for _ in 0..<5 {
+            library.keep([.common], now: [])
+            library.keep([.common, .nursery], now: [])
+        }
+        #expect(library.pages(.nursery)?.pages === first)
+        library.keep([.common], now: [])
+        #expect(library.pages(.nursery) != nil)
+        try await Task.sleep(for: .milliseconds(400))
+        library.keep([.common], now: [])
+        #expect(library.pages(.nursery) == nil && library.pages(.common) != nil)
+    }
+
     private func wait(for buffer: any MTLCommandBuffer) { buffer.waitUntilCompleted() }
 
     /// Jumps about the mountain as lifts and stories do, and reads back what the shader would find in every slot.

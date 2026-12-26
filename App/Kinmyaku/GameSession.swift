@@ -184,13 +184,18 @@ final class GameSession {
         #if DEBUG
         if let name = UserDefaults.standard.string(forKey: "sky").flatMap(SkyName.init) { return SkyState(name) }
         #endif
+        #if DEBUG || MEASURE
+        if let sky = Soak.current?.sky { return SkyState(sky) }
+        #endif
         return SkyState(at: .now)
     }
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
     static func standard() -> GameSession {
         #if DEBUG || MEASURE
+        // Neither may touch a saved game.
         if Soak.minutes > 0 { return Soak.session() }
+        if Measurement.isAsked { return GameSession(store: nil, seed: 7, sound: SoundPlayer(), opensWithTitle: true) }
         #endif
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
@@ -628,6 +633,16 @@ final class GameSession {
             screen = .story
         }
     }
+
+    #if DEBUG || MEASURE
+    /// Plays a scene now, for measuring.
+    func perform(_ scene: StoryScene) { tell(scene) }
+    func changeSky() { scenery.show(Self.skyNow) }
+    #endif
+
+    /// Nobody touches the screen during a scene, so the phone must not lock by itself. While the message waits to be closed it may,
+    /// after its usual time.
+    var needsLight: Bool { isStoryNear && !isStoryWaiting }
 
     private func updateStory(_ elapsed: Double) {
         guard story != nil else { return }
