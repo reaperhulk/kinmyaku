@@ -1,3 +1,5 @@
+import Foundation
+
 extension Game {
     /// A line of help for the hand-made room she is in, when hints are switched on and something is left to find there.
     public var roomHint: String? {
