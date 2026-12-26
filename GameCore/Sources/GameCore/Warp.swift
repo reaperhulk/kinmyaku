@@ -1,0 +1,139 @@
+/// Somewhere to begin when a part of the game is being tried out, with what somebody would have by then.
+/// Only the versions for trying things out offer it, in a saved game of its own.
+public enum Warp: Hashable, Sendable, Identifiable {
+    case newVillage, halfMended, beforeTheShrine, afterTheEnding
+    case stop(LiftStop)
+    /// By the name of its file.
+    case room(String)
+    case lastGate
+
+    public enum Group: String, CaseIterable, Sendable { case village = "Village", stops = "Lift stops", rooms = "Hidden rooms", end = "The end" }
+
+    public var id: Self { self }
+
+    public static let all: [Warp] = [.newVillage, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
+        + Room.all.sorted { ($0.layer, $0.name) < ($1.layer, $1.name) }.map { .room($0.name) }
+        + [.lastGate, .stop(.seam), .beforeTheShrine, .afterTheEnding]
+
+    public var group: Group {
+        switch self {
+        case .newVillage, .halfMended: .village
+        case .stop(.seam), .lastGate, .beforeTheShrine, .afterTheEnding: .end
+        case .stop: .stops
+        case .room: .rooms
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .newVillage: return "A new mountain, without the opening"
+        case .halfMended: return "Half of the village mended"
+        case .beforeTheShrine: return "The shrine, ready to be mended"
+        case .afterTheEnding: return "After the ending, with everything found"
+        case .lastGate: return "The last gate"
+        case .stop(let stop):
+            guard let layer = stop.layer else { return "The Seam" }
+            return Self.name(layer) + (stop.isHalfway ? ", halfway" : "")
+        case .room(let name):
+            let words = name.split(separator: "_").joined(separator: " ")
+            return words.prefix(1).uppercased() + words.dropFirst() + (Room.named(name).map { ", in " + Self.name($0.home) } ?? "")
+        }
+    }
+
+    private static func name(_ layer: Layer) -> String {
+        switch layer {
+        case .cedarRoots: "Cedar Roots"
+        case .fireAndIce: "Fire and Ice"
+        case .roseCity: "Rose City"
+        case .redEarth: "Red Earth"
+        case .edgeOfTheSea: "Edge of the Sea"
+        }
+    }
+
+    /// How far down it is: 0 for Cedar Roots and 5 for the end.
+    private var depth: Int {
+        switch self {
+        case .newVillage: 0
+        case .halfMended: 2
+        case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
+        case .room(let name): Room.named(name)?.layer ?? 0
+        case .lastGate, .beforeTheShrine, .afterTheEnding: Layer.allCases.count
+        }
+    }
+
+    /// A game that stands there. Nil only if no mountain near this seed has the room.
+    public func game(seed: UInt64 = 7) -> Game? {
+        guard case .room(let name) = self else { return prepared(World(seed: seed)) }
+        for seed in seed..<(seed + 60) {
+            let world = World(seed: seed)
+            if world.rooms.contains(where: { $0.name == name }) { return prepared(world) }
+        }
+        return nil
+    }
+
+    private func prepared(_ world: World) -> Game? {
+        var game = Game(world: world)
+        guard self != .newVillage else { return game }
+        let depth = depth
+        var room: Room?
+        if case .room(let name) = self { room = Room.named(name) }
+
+        for tool in Tool.allCases { game.progress.levels[tool] = min(depth, tool.prices.count) }
+        game.progress.levels[.pickaxe] = max(depth, room?.pickaxeLevel ?? 0)
+        game.progress.repairs = [.lanterns, .lift]
+        game.progress.repairs.formUnion(Repair.allCases.filter { ($0.layer?.rawValue ?? Layer.allCases.count) < depth })
+        game.progress.reached = Set(LiftStop.allCases.filter { stop in
+            if case .stop(let own) = self { return stop.row <= own.row }
+            return (stop.layer?.rawValue ?? Layer.allCases.count) <= depth && stop.row <= max(0, depth * Layer.rows)
+        })
+        // An ability lies in each layer after the first.
+        let abilities = Ability.allCases.enumerated().filter { $0.offset + 1 < depth }.map(\.element) + (room?.needs ?? [])
+        game.progress.finds = Set(abilities.map(Find.ability))
+        game.progress.coins = [100, 300, 900, 2500, 5000, 5000][depth]
+        game.progress.gold = 20
+        game.progress.ropes = Progress.ropeLimit
+
+        switch self {
+        case .beforeTheShrine: game.progress.gold = Repair.shrine.gold + 5
+        case .afterTheEnding:
+            game.progress.repairs = Set(Repair.allCases)
+            game.progress.finds = Set(world.hidden.map(\.find)).union([.finn])
+        default: break
+        }
+        game.world.hidden.removeAll { game.progress.finds.contains($0.find) }
+
+        switch self {
+        case .stop(.village), .newVillage, .halfMended, .beforeTheShrine, .afterTheEnding: break
+        case .stop(let stop):
+            guard world.hasLanding(stop) else { return nil }
+            game.player.position = Vec2(Double(World.landing.lowerBound) + 1.5, Double(stop.floor))
+        case .lastGate:
+            guard let cave = world.seamCave else { return nil }
+            // The end without the shaft is where one walks in.
+            let floor = cave.corner.y + cave.height - 2, ends = [cave.corner.x, cave.corner.x + cave.width - 1]
+            guard let column = ends.first(where: { world.isSolid($0, floor) }) else { return nil }
+            game.player.position = Vec2(Double(column) + 0.5, Double(floor))
+        case .room(let name):
+            guard let room, let placed = world.rooms.first(where: { $0.name == name }), let door = game.world.openDoor(of: room, at: placed.corner) else { return nil }
+            game.player.position = Vec2(Double(door.x) + 0.5, Double(door.y + 1))
+        }
+        game.player.health = game.progress.maxHealth
+        game.player.lampLeft = game.progress.lampSeconds
+        // What she has by now was earned long ago.
+        game.earnAchievements()
+        return game
+    }
+}
+
+private extension World {
+    /// Clears a way in of its clay, and gives the lowest cell of it: one with a floor if there is any.
+    mutating func openDoor(of room: Room, at corner: Cell) -> Cell? {
+        let doors = room.doors.map { Cell(corner.x + $0.x, corner.y + $0.y) }
+        let choice = doors.first { isSolid($0.x, $0.y + 1) && doors.contains(Cell($0.x, $0.y - 1)) && !doors.contains(Cell($0.x, $0.y + 1)) } ?? doors.first
+        guard let choice else { return nil }
+        for cell in doors where abs(cell.x - choice.x) + abs(cell.y - choice.y) <= 2 { self[cell.x, cell.y] = Tile(.air) }
+        // Room for her head where the way in is a hole in the roof.
+        if isSolid(choice.x, choice.y - 1), !isInRoom(choice.x, choice.y - 1) { self[choice.x, choice.y - 1] = Tile(.air) }
+        return choice
+    }
+}
