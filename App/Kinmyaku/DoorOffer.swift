@@ -28,6 +28,9 @@ extension DoorOffer {
     static func way(_ doorway: Doorway, _ game: Game) -> DoorOffer {
         switch doorway {
         case .into(.finnsDoors): return DoorOffer(act: .enter(doorway), title: SidePlace.finnsDoors.title, detail: "Go in")
+        case .into(let place) where !place.songs.isEmpty:
+            let left = place.songs.count - game.sung(in: place)
+            return DoorOffer(act: .enter(doorway), title: place.title, detail: left == 0 ? "Go down" : "\(left) \(left == 1 ? "song" : "songs") to answer")
         case .into(let place):
             let dark = game.lanterns(in: place).count { !$0.isLit }
             let asleep = place.seeds.indices.count { !game.hasGrown($0, in: place) }

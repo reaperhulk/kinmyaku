@@ -24,7 +24,7 @@ struct Haptics {
         case .stomped: heavy.impactOccurred(intensity: 0.8)
         case .healed, .rose: soft.impactOccurred()
         case .lit, .bloomed, .obeyed: soft.impactOccurred(intensity: 0.7)
-        case .turned: rigid.impactOccurred(intensity: 0.6)
+        case .turned, .rang(_, _, isHers: true): rigid.impactOccurred(intensity: 0.6)
         case .hurt, .sealBroken, .gateOpened, .springReturned, .exploded: heavy.impactOccurred()
         default: break
         }

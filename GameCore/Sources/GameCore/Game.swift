@@ -63,6 +63,12 @@ public enum Event: Equatable, Sendable {
     case turned(Cell), bloomed(Cell, left: Int)
     /// Finn said the word, and a door did as it was told.
     case obeyed(Cell)
+    /// A bell of the bell hall sounds, because the hall sings or because she knocked it.
+    case rang(Cell, note: Int, isHers: Bool)
+    /// That was not the next note of the phrase.
+    case misheard(Cell)
+    /// She has rung a whole phrase, and this many are left.
+    case sungBack(Cell, left: Int)
     /// He hands her a pebble. See FinnsPebbles.swift.
     case handedPebble(Int)
     /// An animal did something worth hearing.
@@ -119,6 +125,7 @@ public struct Game: Codable, Sendable {
     /// The door that Finn is talking to.
     public internal(set) var finnsWord = FinnsWord()
     var finnsPockets = FinnsPockets()
+    var singing = Singing()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -227,6 +234,7 @@ public struct Game: Codable, Sendable {
         smashGround(input, &events)
         dig(input, dt, &events)
         turnMirror(input, &events)
+        ringBells(input, &events)
         swingPickaxe(input, dt, &events)
         burnFuses(dt, &events)
         updateBoulders(dt, &events)
