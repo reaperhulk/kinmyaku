@@ -39,7 +39,7 @@ struct PauseScreen: View {
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 560
+            let isLow = space.size.height < 560 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
                 Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {

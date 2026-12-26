@@ -13,11 +13,20 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 | `TouchArt` | The whole screen, with points from `ScreenLayout` | The world |
 | `PocketMap`, fold down the middle | `controlArea` inset by 12 at the sides, 190 at the top and 176 at the bottom | `ScreenArt.texture("waves")` |
 | `PocketMap`, fold across | 310 wide, in the middle of `controlArea`, 146 from its top and 12 from its bottom | `ScreenArt.texture("waves")` |
-| `VillageMenu`, `MapScreen`, `AchievementsScreen`, `HowToPlayScreen` | `controlArea` | `ScreenArt.texture("waves")` over the whole screen, or over the control half when half open |
+| `VillageMenu`, `MapScreen`, `AchievementsScreen`, `HowToPlayScreen`, `PackPage` | `controlArea` | `ScreenArt.texture("waves")` over the whole screen, or over the control half when half open |
 | `PauseScreen`, `SettingsScreen`, `LiftMenu` | `controlArea` | The world under black at 58 percent |
 | `FindCard`, `Toast`, `ArrivalBanner`, `AchievementNotice`, `LessonCard` | Inside `controlArea`, under the display | The world |
+| `PickupStack` | The whole screen, with the point above the miner's head and `wordArea` | The world, under the display |
 
-`VillageState(progress)`, `AchievementsState(game)`, `PlayDisplayState(status)`, `MapState(world:progress:player:)` and `FindCard(find, catsLeft:)` make the values from the game's own types. Build `MapState` when the map opens. On a half-open Duo, build it again when the player enters another tile, at most four times a second.
+`VillageState(progress)`, `AchievementsState(game)`, `PlayDisplayState(status, packWorth:)`, `MapState(world:progress:player:)` and `FindCard(find, catsLeft:)` make the values from the game's own types. Build `MapState` when the map opens. On a half-open Duo, build it again when the player enters another tile, at most four times a second.
+
+### What things are worth
+
+- Keep a `PickupLog`. On `.collected(ore)` call `add(ore, worth: progress.value(of: ore), at: time)`, call `expire(at: time)` on every step, and give `log.pickups` to `PickupStack`. More of the same ore joins the label that is up.
+- `PlayDisplay` shows the pack below ground, and at home for as long as something is in it. With an empty pack at home it shows the purse. `openPack` opens `PackPage(state:close:)`.
+- `VillageMenu` calls `rest` by itself when it opens at the shop with something in the pack, and then counts the sale out. The sale is made before the counting, so closing the menu loses nothing.
+- `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
+- `ToolChange` and `VillageGoal` get every number from `Progress`, so a change of the rules needs no change here.
 
 `HowToPlayScreen(jumpOnLeft:close:)` opens from the pause page, where `openHowToPlay` adds its button. `LessonCard("Push down to dig", sign: .dig)` is a prompt during play: keep it to one short sentence, show one at a time, and take it away once the player has done the move. `swing.png` and `swing_held.png` are the pickaxe button, 64 points across like the hook.
 

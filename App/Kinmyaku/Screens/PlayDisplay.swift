@@ -1,7 +1,7 @@
 import GameCore
 import SwiftUI
 
-/// Hearts, lamp, pack, coins and gold, as shown while playing.
+/// Hearts, lamp and pack, as shown while playing.
 struct PlayDisplayState: Equatable {
     var health = 3
     var maxHealth = 3
@@ -9,6 +9,11 @@ struct PlayDisplayState: Equatable {
     var lamp = 1.0
     var packCount = 0
     var packCapacity = 12
+    /// Coins that the pack would sell for, or nil to leave it out.
+    var packWorth: Int?
+    var packGold = 0
+    /// Only at home, where they can be spent. What is in the pack counts below ground.
+    var isAtHome = false
     var coins = 0
     var gold = 0
     /// Bubbles of air left, or nil out of the water.
@@ -28,6 +33,8 @@ struct PlayDisplay: View {
     let state: PlayDisplayState
     let actions: [PlayAction]
     let pause: () -> Void
+    /// Opens the pack page.
+    var openPack: () -> Void = {}
     /// On a low screen the buttons go between the others, where there is room for them.
     var isLow = false
 
@@ -60,10 +67,9 @@ struct PlayDisplay: View {
                 stores
                 pauseButton
             }
-            HStack(alignment: .top, spacing: 8) {
-                health
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 6) { pauseButton; stores }
+            VStack(alignment: .trailing, spacing: 6) {
+                HStack(alignment: .top, spacing: 8) { health; Spacer(minLength: 0); pauseButton }
+                stores
             }
         }
     }
@@ -132,20 +138,22 @@ struct PlayDisplay: View {
         bubbles <= 2 ? Color(red: 0.94, green: 0.57, blue: 0.24) : Color(red: 0.64, green: 0.81, blue: 0.80)
     }
 
-    private var stores: some View {
-        HStack(spacing: 10) {
-            Amount(kind: .pack, text: "\(state.packCount)/\(state.packCapacity)",
-                   spoken: "Pack \(state.packCount) of \(state.packCapacity)", size: 21)
-                .foregroundStyle(state.packCount >= state.packCapacity ? Color(red: 0.94, green: 0.57, blue: 0.24) : ScreenArt.paper)
-            Amount.coins(state.coins, size: 19)
-            Amount.gold(state.gold)
+    @ViewBuilder private var stores: some View {
+        if state.isAtHome, state.packCount == 0 {
+            HStack(spacing: 10) {
+                Amount.coins(state.coins, size: 19)
+                Amount.gold(state.gold)
+            }
+            .font(.printed(16, .callout))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .plaque()
+            .takesRoom()
+            .allowsHitTesting(false)
+        } else {
+            PackMeter(count: state.packCount, capacity: state.packCapacity, worth: state.packWorth, gold: state.packGold, open: openPack)
+                .takesRoom()
         }
-        .font(.printed(16, .callout))
-        .padding(.horizontal, 12)
-        .frame(minHeight: 44)
-        .plaque()
-        .takesRoom()
-        .allowsHitTesting(false)
     }
 }
 
@@ -235,7 +243,11 @@ struct TouchArt: View {
 }
 
 extension PlayDisplayState {
-    init(_ status: Status) {
+    /// `packWorth` is what the pack would sell for today, from `progress.value(of:)`.
+    init(_ status: Status, packWorth: Int? = nil) {
+        self.packWorth = packWorth
+        packGold = status.pack[.gold, default: 0]
+        isAtHome = status.isAtSurface
         health = status.health
         maxHealth = status.maxHealth
         lamp = Double(status.lampPercent) / 100
