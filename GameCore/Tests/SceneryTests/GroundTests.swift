@@ -26,6 +26,28 @@ struct GroundMapTests {
         #expect(GroundMap(world, cuts: FreshCuts(), at: 0, rows: -40 ... -20).texels.allSatisfy { $0 == .zero })
     }
 
+    /// The map reads the mountain's memory in one go. Tile by tile it has to come out the same.
+    @Test func theMapShowsWaterWearAndFreshCuts() throws {
+        var world = World(seed: 7), cuts = FreshCuts()
+        let solid = try #require((20..<40).lazy.flatMap { y in (1..<39).lazy.map { Cell($0, y) } }.first { world[$0.x, $0.y].material == .soil })
+        world[solid.x, solid.y].damage = 1
+        let air = try #require((20..<40).lazy.flatMap { y in (1..<39).lazy.map { Cell($0, y) } }.first { world[$0.x, $0.y].material == .air })
+        world.setWater(air.x, air.y, 8)
+        cuts.add(air, at: 5)
+        cuts.add(solid, at: 5)
+        cuts.add(Cell(3, 300), at: 5)
+        let map = GroundMap(world, cuts: cuts, at: 5.2, rows: 26...34)
+        #expect(map.hasWater)
+        for y in 20...40 { for x in 0..<world.width {
+            let tile = world[x, y], open = tile.material == .air || tile.material == .boulder
+            #expect(map.texels[y * world.width + x] == SIMD4(
+                open ? 0 : GroundMap.ground(tile.material, x, y) + 1, GroundMap.wall(x, y),
+                open ? UInt8(world.water(x, y) * 255 / World.fullWater) : UInt8(tile.damage / (tile.material.toughness ?? 1) * 255),
+                open ? cuts.freshness(of: Cell(x, y), at: 5.2) : 0), "\(x), \(y)")
+        } }
+        #expect(map.texels[300 * world.width + 3] == .zero)
+    }
+
     @Test func aCutIsFreshOnlyForAMoment() {
         var cuts = FreshCuts()
         cuts.add(Cell(3, 4), at: 10)

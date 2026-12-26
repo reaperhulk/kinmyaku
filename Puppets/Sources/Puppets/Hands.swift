@@ -46,6 +46,8 @@ struct Hand: Equatable {
         middle: Point(5, 0))
 
     func mixed(_ other: Hand, _ t: Double) -> Hand {
+        // Most hands rest most of the time.
+        if t == 0 { return self }
         var out = self
         for i in points.indices { out.points[i] = lerp(points[i], other.points[i], t) }
         out.middle = lerp(middle, other.middle, t)
@@ -54,6 +56,7 @@ struct Hand: Equatable {
 
     private static let palm = [
         Point(-5, -5.4), Point(4, -8), Point(12, -8.8), Point(16, -6), Point(17, 0), Point(16, 6), Point(12, 8.6), Point(4, 7.6), Point(-5, 5.4)]
+    private static let tip = [54.0, 18, -18, -54].map { Point(cos($0 * degrees), sin($0 * degrees)) }
     private static let widths = [6.4, 6.2, 6.4, 6.2, 5.6]
 
     /// - Parameters:
@@ -67,12 +70,23 @@ struct Hand: Equatable {
         let digits = Self.widths.indices.map { i -> [Point] in
             let a = points[i * 3], short = chubby ? 0.72 : 1, c = lerp(a, points[i * 3 + 2], short)
             let b = lerp(a, points[i * 3 + 1], short) * 2 - (a + c) * 0.5
-            let line = [0, 0.35, 0.7, 1].map { t in lerp(lerp(a, b, t), lerp(b, c, t), t) }
-            let half = Self.widths[i] / 2 * (chubby ? 1.22 : 1), sides = ribbon(line, width: { _ in half * 2 })
-            // A round tip.
-            let last = line[3] - line[2], tip = atan2(last.y, last.x)
-            let cap = [54.0, 18, -18, -54].map { line[3] + Point(cos(tip + $0 * degrees), sin(tip + $0 * degrees)) * half }
-            return (sides[..<4] + cap + sides[4...]).map(move)
+            func at(_ t: Double) -> Point { lerp(lerp(a, b, t), lerp(b, c, t), t) }
+            let line = (a, at(0.35), at(0.7), c), half = Self.widths[i] / 2 * (chubby ? 1.22 : 1)
+            // Four steps out along one side, a round tip, and four back. Straight into the list, as hands are small and there are many.
+            return [Point](unsafeUninitializedCapacity: 12) { out, filled in
+                func side(_ step: Int, _ middle: Point, _ along: Point) {
+                    let off = Point(-along.y, along.x) / (length(along) + 1e-6) * half
+                    out.initializeElement(at: step, to: move(middle + off))
+                    out.initializeElement(at: 11 - step, to: move(middle - off))
+                }
+                side(0, line.0, line.1 - line.0)
+                side(1, line.1, line.2 - line.0)
+                side(2, line.2, line.3 - line.1)
+                side(3, line.3, line.3 - line.2)
+                let last = line.3 - line.2, on = last / (length(last) + 1e-9) * half, over = Point(-on.y, on.x)
+                for (k, turn) in Self.tip.enumerated() { out.initializeElement(at: 4 + k, to: move(line.3 + on * turn.x + over * turn.y)) }
+                filled = 12
+            }
         }
         let palm = Self.palm.map(move)
         // The outline of the whole hand first, then the parts, with a fine line between the fingers.

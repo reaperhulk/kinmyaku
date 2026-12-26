@@ -72,8 +72,11 @@ public enum Layer: Int, Codable, Sendable, CaseIterable {
         return inMountain(depth: y)
     }
 
+    /// Kept, because layers are looked up for every tile, and `allCases` makes a new list each time.
+    private static let all = allCases
+
     static func inMountain(depth y: Int) -> Layer {
-        Layer(rawValue: min(max(y, 0) / rows, allCases.count - 1))!
+        all[min(max(y, 0) / rows, all.count - 1)]
     }
 }
 
@@ -133,6 +136,11 @@ public struct World: Codable, Sendable {
     }
 
     public func isSolid(_ x: Int, _ y: Int) -> Bool { self[x, y].material != .air }
+
+    /// Every tile and the water in it, row after row, for work that goes through whole rows of them for each picture.
+    public func withTiles<T>(_ read: (UnsafeBufferPointer<Tile>, _ water: UnsafeBufferPointer<UInt8>) -> T) -> T {
+        tiles.withUnsafeBufferPointer { tiles in waterLevels.withUnsafeBufferPointer { read(tiles, $0) } }
+    }
 
     public init(seed: UInt64, width: Int = 40) { self.init(seed: seed, width: width, plan: Self.newestPlan) }
 

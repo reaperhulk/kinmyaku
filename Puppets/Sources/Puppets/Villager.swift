@@ -248,7 +248,10 @@ public struct Villager: Sendable {
 
     private func easing(_ t: Double) -> Double { ramp(0, 1, t) }
 
-    var pose: Pose {
+    var pose: Pose { pose(shapesHands: true) }
+
+    /// Without the shapes of the hands it is cheaper, and they do not matter for where the arms go.
+    private func pose(shapesHands: Bool) -> Pose {
         var pose = Pose()
         let swing = 2 * .pi * stride, breath = sin(time * 1.9)
         let still = 1 - walk, w = easing(waving), b = easing(thanking), talk = easing(talking)
@@ -300,6 +303,7 @@ public struct Villager: Sendable {
         // Free hands go round the shoulder in an arc, the way arms do, and not straight through the body.
         let shoulders = (near: pose.chest(Self.shoulders.near), far: pose.chest(Self.shoulders.far))
         func arc(_ shoulder: Point, _ a: Point, _ b: Point, _ t: Double) -> Point {
+            if t == 0 { return a }
             let one = a - shoulder, two = b - shoulder
             let angle = lerp(atan2(one.y, one.x), atan2(two.y, two.x), t)
             return shoulder + Point(cos(angle), sin(angle)) * lerp(length(one), length(two), t)
@@ -308,24 +312,24 @@ public struct Villager: Sendable {
         // Talking: the far hand opens and turns with the words.
         let say = talk * (1 - touch) * (1 - w) * (1 - b)
         far = arc(shoulders.far, far, pose.chest(Point(66 + 5 * sin(time * 2.7), -250 + 7 * sin(time * 3.4))), say)
-        pose.farHand = pose.farHand.mixed(.open, say * 0.7)
+        if shapesHands { pose.farHand = pose.farHand.mixed(.open, say * 0.7) }
 
         // Waving, from the elbow: the hand stays beside the head and rocks.
         let rock = sin(time * 9.5)
         near = arc(shoulders.near, near, pose.chest(Point(87 + 11 * rock, -351 + 3 * abs(rock))), w)
-        pose.nearHand = pose.nearHand.mixed(.open, w)
+        if shapesHands { pose.nearHand = pose.nearHand.mixed(.open, w) }
         pose.palm = w
 
         switch look.thanks {
         case .bow:
             near = arc(shoulders.near, near, pose.chest(Point(29, -226)), b); far = arc(shoulders.far, far, pose.chest(Point(36, -228)), b)
-            pose.nearHand = pose.nearHand.mixed(.flat, b); pose.farHand = pose.farHand.mixed(.flat, b)
+            if shapesHands { pose.nearHand = pose.nearHand.mixed(.flat, b); pose.farHand = pose.farHand.mixed(.flat, b) }
         case .heart:
             near = arc(shoulders.near, near, pose.chest(Point(27, -276)), b)
-            pose.nearHand = pose.nearHand.mixed(.flat, b)
+            if shapesHands { pose.nearHand = pose.nearHand.mixed(.flat, b) }
         case .jump:
             near = arc(shoulders.near, near, pose.chest(Point(86, -346)), b); far = arc(shoulders.far, far, pose.chest(Point(82, -384)), b)
-            pose.nearHand = pose.nearHand.mixed(.open, b); pose.farHand = pose.farHand.mixed(.open, b)
+            if shapesHands { pose.nearHand = pose.nearHand.mixed(.open, b); pose.farHand = pose.farHand.mixed(.open, b) }
             pose.palm = max(pose.palm, b)
         }
 
@@ -350,9 +354,9 @@ public struct Villager: Sendable {
         let tool = pose.task.tool, second = pose.task.second ?? pose.task.tool
         func hold(_ hold: Task.Hold, _ goal: Point, _ hand: Hand) -> (goal: Point, hand: Hand, holds: Double, handle: Double) {
             switch hold {
-            case .tool(let p): (lerp(goal, tool(p), touch), hand.mixed(.grip, touch), touch, tool.angle)
-            case .second(let p): (lerp(goal, second(p), touch), hand.mixed(.grip, touch), touch, second.angle)
-            case .at(let p, let shape): (lerp(goal, p, touch), hand.mixed(shape, touch), 0, 0)
+            case .tool(let p): (lerp(goal, tool(p), touch), shapesHands ? hand.mixed(.grip, touch) : hand, touch, tool.angle)
+            case .second(let p): (lerp(goal, second(p), touch), shapesHands ? hand.mixed(.grip, touch) : hand, touch, second.angle)
+            case .at(let p, let shape): (lerp(goal, p, touch), shapesHands ? hand.mixed(shape, touch) : hand, 0, 0)
             case .free: (goal, hand, 0, 0)
             }
         }
@@ -363,7 +367,7 @@ public struct Villager: Sendable {
 
     /// Free hands go round the shoulder with some weight. Hands on a tool stay on it.
     private mutating func followArms(_ dt: Double) {
-        let pose = pose, quick = ramp(0.35, 0.5, engaged)
+        let pose = pose(shapesHands: false), quick = ramp(0.35, 0.5, engaged)
         let shoulders = [pose.chest(Self.shoulders.near), pose.chest(Self.shoulders.far)]
         for (i, goal) in [pose.near, pose.far].enumerated() {
             _ = arms[i].follow(goal - shoulders[i], quick: quick, dt)

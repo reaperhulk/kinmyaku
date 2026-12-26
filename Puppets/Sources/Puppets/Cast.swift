@@ -7,6 +7,8 @@ public struct Cast: Sendable {
         public var opacity: Float = 1
         /// Whose drawing it is, and where they stood. Only for villagers.
         var person: Townsperson?, x = 0.0
+        /// Which creature it is, and where its drawing is now, in tiles.
+        var creature: Int?, place = SIMD2<Float>()
         public init() {}
     }
 
@@ -105,7 +107,7 @@ public struct Cast: Sendable {
             if used == figures.count { figures.append(Figure()) }
             draw(&figures[used].mesh)
             figures[used].opacity = Float(opacity)
-            figures[used].person = nil
+            (figures[used].person, figures[used].creature) = (nil, nil)
             used += 1
         }
         isEven.toggle()
@@ -119,7 +121,18 @@ public struct Cast: Sendable {
                 (figures[used - 1].person, figures[used - 1].x) = (villager.person, villager.x)
             }
         }
-        for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
+        for (index, creature) in creatures.inOrder {
+            let place = SIMD2<Float>(creature.place / Puppet.unitsPerTile)
+            // Creatures take turns too, on the move as well: the body goes along 120 times a second, and legs, tail and face follow at 60.
+            if dt < Self.shortFrame, (index % 2 == 0) == isEven, used < figures.count, figures[used].creature == index {
+                figures[used].mesh.move(by: place - figures[used].place)
+                used += 1
+            } else {
+                next(&figures) { creature.draw(into: &$0) }
+                figures[used - 1].creature = index
+            }
+            figures[used - 1].place = place
+        }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         // He is part of her figure, unless she is fading away: he stays.

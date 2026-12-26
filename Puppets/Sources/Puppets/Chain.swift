@@ -20,9 +20,10 @@ struct Chain {
         self.seed = seed
     }
 
-    private func wanted(_ i: Int, from p: Point, tilt: Double, facing: Double, lift: Double = 0) -> Point {
+    /// Which way the link wants to go from the point before it, as long as the link.
+    private func way(_ i: Int, tilt: Double, facing: Double, lift: Double = 0) -> Point {
         let angle = rest[i] + lift * (0.4 + 0.6 * Double(i) / Double(lengths.count)) + tilt * (1 - Double(i) / Double(lengths.count) * 0.8)
-        return p + Point(cos(angle) * facing, sin(angle)) * lengths[i]
+        return Point(cos(angle) * facing, sin(angle)) * lengths[i]
     }
 
     /// - Parameters:
@@ -35,7 +36,7 @@ struct Chain {
         let n = lengths.count
         guard !points.isEmpty else {
             points = [root]
-            for i in 0..<n { points.append(wanted(i, from: points[i], tilt: tilt, facing: facing)) }
+            for i in 0..<n { points.append(points[i] + way(i, tilt: tilt, facing: facing)) }
             before = points
             return
         }
@@ -56,12 +57,21 @@ struct Chain {
             points[i] += carried + speed + force * (dt * dt)
         }
         let lift = water * (1.15 + 0.3 * sin(time * 1.1 + seed))
-        for _ in 0..<5 {
+        // Worked out once: only the points move from one round to the next.
+        withUnsafeTemporaryAllocation(of: (way: Point, hold: Double, length: Double).self, capacity: n) { links in
             for i in 0..<n {
-                let hold = lerp(stiffness.root, stiffness.tip, Double(i) / Double(n - 1)) * 0.4
-                let goal = lerp(points[i + 1], wanted(i, from: points[i], tilt: tilt, facing: facing, lift: lift), hold)
-                let link = goal - points[i]
-                points[i + 1] = points[i] + link * (lengths[i] * stretch / (length(link) + 1e-6))
+                links.initializeElement(at: i, to: (
+                    way(i, tilt: tilt, facing: facing, lift: lift), lerp(stiffness.root, stiffness.tip, Double(i) / Double(n - 1)) * 0.4, lengths[i] * stretch))
+            }
+            points.withUnsafeMutableBufferPointer { points in
+                for _ in 0..<5 {
+                    var from = points[0]
+                    for i in 0..<n {
+                        let link = lerp(points[i + 1], from + links[i].way, links[i].hold) - from
+                        from += link * (links[i].length / (length(link) + 1e-6))
+                        points[i + 1] = from
+                    }
+                }
             }
         }
     }

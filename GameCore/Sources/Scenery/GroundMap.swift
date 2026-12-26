@@ -57,25 +57,67 @@ public struct GroundMap: Sendable {
         width = world.width
         // One more row, for the rock under the mountain.
         height = world.height + 1
-        texels = Array(repeating: .zero, count: width * height)
+        texels = Self.nothing(width * height)
         let first = max(0, rows.lowerBound - Self.margin), end = min(height, rows.upperBound + Self.margin + 1)
         guard first < end else { return }
-        for y in first..<end {
+        let known = width == Numbers.width && height <= Numbers.height
+        // The mountain's own rows are read straight from its memory. They are gone through for every picture.
+        let last = known ? min(end, world.height) : first
+        if first < last {
+            let width = width
+            var grounds = grounds, hasWater = false
+            texels.withUnsafeMutableBufferPointer { texels in
+                world.withTiles { tiles, water in
+                    Self.numbers.grounds.withUnsafeBufferPointer { names in
+                        Self.numbers.walls.withUnsafeBufferPointer { walls in
+                            for place in first * width..<last * width {
+                                let material = tiles[place].material, wall = walls[place]
+                                grounds.insert(wall)
+                                // Boulders are drawn as things, because they shake and fall.
+                                if material == .air || material == .boulder {
+                                    let level = UInt8(min(Int(water[place]), World.fullWater) * 255 / World.fullWater)
+                                    if level > 0 { hasWater = true }
+                                    texels[place] = SIMD4(0, wall, level, 0)
+                                } else {
+                                    let ground = names[(Int(material.rawValue) * Numbers.height) * width + place], damage = tiles[place].damage
+                                    grounds.insert(ground)
+                                    texels[place] = SIMD4(ground + 1, wall, damage > 0 ? Self.shown(damage, material) : 0, 0)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            (self.grounds, self.hasWater) = (grounds, hasWater)
+        }
+        for y in max(first, last)..<end {
             for x in 0..<width {
-                let tile = world[x, y]
-                // Boulders are drawn as things, because they shake and fall.
-                let open = tile.material == .air || tile.material == .boulder
-                let damage = tile.damage / (tile.material.toughness ?? 1)
+                let tile = world[x, y], open = tile.material == .air || tile.material == .boulder
                 let water = open ? min(world.water(x, y), World.fullWater) * 255 / World.fullWater : 0
                 if water > 0 { hasWater = true }
                 let ground = open ? 0 : Self.numbers.ground(tile.material, x, y) + 1, wall = Self.numbers.wall(x, y)
                 if ground > 0 { grounds.insert(ground - 1) }
                 grounds.insert(wall)
-                texels[y * width + x] = SIMD4(
-                    ground, wall,
-                    open ? UInt8(water) : UInt8(min(max(damage, 0), 1) * 255), open ? cuts.freshness(of: Cell(x, y), at: time) : 0)
+                texels[y * width + x] = SIMD4(ground, wall, open ? UInt8(water) : Self.shown(tile.damage, tile.material), 0)
             }
         }
+        for cell in cuts.cells where (first..<end).contains(cell.y) && (0..<width).contains(cell.x) {
+            let place = cell.y * width + cell.x
+            if texels[place].x == 0 { texels[place].w = cuts.freshness(of: cell, at: time) }
+        }
+    }
+
+    /// Open tiles, cleared as plain memory: it is the whole mountain, for every picture.
+    private static func nothing(_ count: Int) -> [SIMD4<UInt8>] {
+        Array(unsafeUninitializedCapacity: count) { texels, used in
+            UnsafeMutableRawBufferPointer(texels).initializeMemory(as: UInt8.self, repeating: 0)
+            used = count
+        }
+    }
+
+    /// How far a tile has been worn down, up to 255.
+    private static func shown(_ damage: Double, _ material: GameCore.Material) -> UInt8 {
+        UInt8(min(max(damage / (material.toughness ?? 1), 0), 1) * 255)
     }
 
     /// What maps will hold while the eye is no more than about ten rows from here.
@@ -94,13 +136,21 @@ public struct GroundMap: Sendable {
 
     /// Every answer of `ground` and `wall` for the mountain, worked out once, because the map is made anew for each frame.
     private struct Numbers {
-        private static let width = 40, height = World.fullHeight + 1
-        private var grounds: [UInt8] = [], walls: [UInt8] = []
+        static let width = 40, height = World.fullHeight + 1
+        private(set) var grounds: [UInt8] = [], walls: [UInt8] = []
 
         init() {
-            let places = (0..<Self.height).flatMap { y in (0..<Self.width).map { ($0, y) } }
-            walls = places.map { GroundMap.wall($0.0, $0.1) }
-            for material in GameCore.Material.allCases { grounds += places.map { GroundMap.ground(material, $0.0, $0.1) } }
+            walls.reserveCapacity(Self.width * Self.height)
+            for y in 0..<Self.height { for x in 0..<Self.width { walls.append(GroundMap.wall(x, y)) } }
+            // The rows where two layers meet show the same for most materials, and that is slow to find out.
+            let borders = (0..<Self.height).flatMap { y in (0..<Self.width).map { GroundMap.border($0, y).map(GroundMaterial.number) } }
+            grounds.reserveCapacity(GameCore.Material.allCases.count * walls.count)
+            for material in GameCore.Material.allCases {
+                for y in 0..<Self.height { for x in 0..<Self.width {
+                    let border = GroundMap.blends(material) ? borders[y * Self.width + x] : nil
+                    grounds.append(border ?? GroundMap.inside(material, x, y))
+                } }
+            }
         }
 
         func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
@@ -118,7 +168,13 @@ public struct GroundMap: Sendable {
     public static func name(of material: GameCore.Material, at x: Int, _ y: Int) -> String { GroundMaterial.names[Int(ground(material, x, y))] }
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
-        if material != .seal, material != .bedrock, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
+        if blends(material), let border = border(x, y) { return GroundMaterial.number(border) }
+        return inside(material, x, y)
+    }
+
+    private static func blends(_ material: GameCore.Material) -> Bool { material != .seal && material != .bedrock && material != .sand }
+
+    private static func inside(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if World.isSeam(row: y) { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
         case (_, .seal): "zellige"
@@ -200,6 +256,8 @@ public struct FreshCuts: Sendable {
     private var times: [Cell: Double] = [:]
 
     public init() {}
+
+    var cells: some Sequence<Cell> { times.keys }
 
     public mutating func add(_ cell: Cell, at time: Double) {
         times = times.filter { time - $0.value < Self.length }

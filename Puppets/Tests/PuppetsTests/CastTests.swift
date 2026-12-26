@@ -71,4 +71,33 @@ struct CastTests {
         }
         if rate == 120 { #expect(skipped > drawn / 3) } else { #expect(skipped == 0) }
     }
+
+    @Test(arguments: [120.0, 60]) func creaturesTakeTurnsButTheirBodiesNeverLag(rate: Double) {
+        // On a floor of its own, too far off to be afraid of her.
+        var world = World(width: 24, height: 12)
+        for x in 0..<24 { for y in [0, 9, 10, 11] { world[x, y] = Tile(.stone) } }
+        for y in 0..<12 { world[0, y] = Tile(.stone); world[23, y] = Tile(.stone) }
+        var game = Game(world: world)
+        game.creatures.all = [Creature(.fox, at: Vec2(14, 9), roll: 0.7), Creature(.hermitCrab, at: Vec2(17, 9), roll: 0.3)]
+        let place = Vec2(8, 9)
+        game.player.position = place
+        var cast = Cast(), before: [Int: Cast.Figure] = [:], shifted = 0, drawn = 0
+        for _ in 0..<Int(rate * 3) {
+            _ = game.advance(Input())
+            cast.update(1 / rate, game, position: place, input: Input(), events: [], reach: Vec2(6, 8))
+            for figure in cast.figures {
+                guard let index = figure.creature, let old = before[index] else { continue }
+                let creature = game.creatures.all[index].position
+                #expect(abs(Double(figure.place.x) - creature.x) < 0.3 && abs(Double(figure.place.y) - creature.y) < 0.6)
+                // The drawing of the frame before, moved along with the body.
+                let way = figure.place - old.place
+                let isShifted = figure.mesh.vertices.count == old.mesh.vertices.count
+                    && zip(figure.mesh.vertices, old.mesh.vertices).allSatisfy { $0.position == $1.position + way && $0.offset == $1.offset }
+                if isShifted { shifted += 1 } else { drawn += 1 }
+            }
+            before = Dictionary(uniqueKeysWithValues: cast.figures.compactMap { figure in figure.creature.map { ($0, figure) } })
+        }
+        #expect(drawn > 0)
+        if rate == 120 { #expect(shifted > drawn / 4) } else { #expect(shifted == 0) }
+    }
 }
