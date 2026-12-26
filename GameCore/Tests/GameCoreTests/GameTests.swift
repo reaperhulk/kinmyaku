@@ -198,21 +198,6 @@ private let down = Input(move: Vec2(0, 1))
         #expect(world.vents.count >= 5)
     }
 
-    @Test func findingEveryElaraOpensFinnsRoom() throws {
-        var game = Game(world: World(seed: 5))
-        var events: [Event] = []
-        for layer in Layer.allCases {
-            let cell = try #require(game.world.hidden.first { $0.find == .elara(layer) }).cell
-            game.player.position = Vec2(Double(cell.x) + 0.5, Double(cell.y + 1))
-            events += game.advance(Input())
-        }
-        #expect(events.filter { $0 == .nurseryOpened }.count == 1)
-        let room = try #require(game.world.hidden.first { $0.find == .finn }).cell
-        #expect(!game.world.isSolid(room.x, room.y))
-        game.player.position = Vec2(Double(room.x) + 0.5, Double(room.y + 1))
-        #expect(game.advance(Input()).contains(.found(.finn)))
-    }
-
     @Test func steamLiftsHigherThanAJump() {
         var world = World(width: 9, height: 20, fill: .stone)
         for y in 0..<15 { for x in 3...5 { world[x, y] = Tile(.air) } }
@@ -328,7 +313,7 @@ private let down = Input(move: Vec2(0, 1))
             let mended = game.make(repair)
             #expect(mended)
         }
-        #expect(game.progress.isFinished && !game.progress.isComplete)
+        #expect(game.progress.isFinished && !game.progress.isComplete && !game.progress.isFamilyTogether)
         #expect(game.progress.maxHealth == 7)
     }
 

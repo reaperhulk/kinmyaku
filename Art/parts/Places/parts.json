@@ -259,6 +259,22 @@
    ],
    "motion": [],
    "gust": false
+  },
+  "path_sun": {
+   "files": {
+    "fill": "path_sun.png",
+    "line": "path_sun_line.png"
+   },
+   "size": [
+    3.3512,
+    3.3571
+   ],
+   "pivot": [
+    0.5001,
+    0.4992
+   ],
+   "motion": [],
+   "gust": false
   }
  },
  "scenes": {
@@ -367,6 +383,13 @@
     "y": 15,
     "depth": 1.0,
     "phase": 0.652
+   },
+   {
+    "part": "path_sun",
+    "x": 18,
+    "y": 15,
+    "depth": 1.0,
+    "phase": 0.27
    }
   ]
  }

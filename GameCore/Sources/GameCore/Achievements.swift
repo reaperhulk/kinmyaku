@@ -89,6 +89,9 @@ extension Game {
         deeds.earned.contains(achievement) ? achievement.goal : min(count(for: achievement), achievement.goal)
     }
 
+    /// False while the page should not even count this among its secrets: nobody is told that there is somebody else to find.
+    public func mentions(_ achievement: Achievement) -> Bool { achievement != .finn || deeds.earned.contains(.finn) }
+
     /// True while the page should not tell what this is.
     public func hides(_ achievement: Achievement) -> Bool {
         guard achievement.isSecret, !deeds.earned.contains(achievement) else { return false }

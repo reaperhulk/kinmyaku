@@ -28,15 +28,17 @@ if scene != .opening {
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
 }
 if scene == .nursery {
-    // The same changes that finding the last Elara makes.
-    var open = game.world
-    for y in 21...24 { for x in 30...36 { open[x, y] = Tile(.air) } }
-    for x in 30...36 { open[x, 25] = Tile(.clay) }
-    var world = try JSONSerialization.jsonObject(with: JSONEncoder().encode(open)) as! [String: Any]
-    world["nursery"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Cell(33, 24)))
+    // She stands before the wall that Finn calls from, and breaks it.
+    let voice = game.world.voice!, side = voice.x < 20 ? 1 : -1, column = voice.x + 4 * side
+    var dug = game.world
+    for x in [column, column + side] { for y in (voice.y - 1)...voice.y { dug[x, y] = Tile(.air) }; dug[x, voice.y + 1] = Tile(.clay) }
     var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
-    saved["world"] = world
+    saved["world"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(dug))
+    var player = saved["player"] as! [String: Any]
+    player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(column) + 0.5, Double(voice.y + 1))))
+    saved["player"] = player
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+    for _ in 0..<(20 * 120) where game.world.voice != nil { game.advance(Input(move: Vec2(Double(-side), 0))) }
 }
 
 if scene == .credits {

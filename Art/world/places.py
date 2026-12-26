@@ -7,7 +7,7 @@ place_gate           one tile of a shut trapdoor of boards; the game puts it ove
 stone_light          a stone lantern about a tile high, dark. stone_light_flame is its light, 0.62 tiles above the ground
 letter               a lost letter on the floor
 path_painting_1..3   old paintings on a worn patch of plaster, 3.4 tiles wide and 2.4 high, hung by the middle of the lower edge
-path_bowl, path_crowd, path_gold_1..2, path_wall       the last painting in pieces: the great bowl with gold in its cracks, a line of people, and
+path_bowl, path_crowd, path_gold_1..2, path_wall, path_sun       the last painting in pieces: the great bowl with gold in its cracks, a line of people, and
                      gold that runs away into the rock
 """
 from parts import *
@@ -125,6 +125,6 @@ def wall():
     """Half of the plaster behind the last painting, 6.6 tiles wide. It is used at twice its size, and turned round for the other half."""
     a, r = plaster(462, 532, 21); [a.stroke(f'M{x},{y}' + 'q16,-13 32,0' * 3, 'fresco2', 5) for x, y in ((-380, -440), (-250, -478), (160, -452), (300, -404))]
     return wear(a, r, 450, 520, 16)
-part('path_wall', wall()); S = 'places'
+part('path_wall', wall()); part('path_sun', Art().ell(0, 0, 212, 212, 'pig2', 1.1)); S = 'places'
 for i, n in enumerate(PARTS): place(S, n, 3 + 5 * (i % 4), 3 + 4 * (i // 4))
 if __name__ == '__main__': export(f'{sys.argv[1]}/Places')

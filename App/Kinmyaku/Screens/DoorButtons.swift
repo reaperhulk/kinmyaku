@@ -80,6 +80,8 @@ struct DoorButtons: View {
         case .enter(.into): "lamp"
         case .enter(.home): "village"
         case .mend: "mend"
+        case .enter(.into): "lamp"
+        case .enter(.home): "village"
         }
     }
 }
