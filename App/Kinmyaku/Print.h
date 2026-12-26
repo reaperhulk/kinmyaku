@@ -144,7 +144,16 @@ static inline float opening(float2 p, constant PrintUniforms &u, texture2d<uint>
     return saturate(0.56 + slow * 1.1 + fine * 0.10 - near * 0.20 - saturate(near - 2) - 0.6 * saturate(1.7 - band) * (1 - bowl));
 }
 
-/// Returns light on open space, light on rock, how violet it is, and the openings in the wall.
+/// How far a point is inside an opening of the wall: one half at its edge, and one half more for each tile.
+/// As a distance it lets the edge be cut as cleanly as every other line, whether the wall ends slowly or all at once.
+static inline float beyondWall(float2 p, constant PrintUniforms &u, texture2d<uint> map, texture2d<float> noise) {
+    float here = opening(p, u, map, noise);
+    if (here <= 0 || here >= 1) return here;
+    float2 slope = float2(opening(p + float2(0.25, 0), u, map, noise), opening(p + float2(0, 0.25), u, map, noise)) - here;
+    return saturate(0.5 + 0.5 * (here - 0.5) / max(length(slope) * 4, 0.07));
+}
+
+/// Returns light on open space, light on rock, how violet it is, and how far beyond the wall the point is.
 static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map,
                                  texture2d<float> noise) {
     float open = 0, rock = 0, violet = 0, plain = 0;
@@ -163,7 +172,7 @@ static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant L
         open = max(open, lit);
         rock = max(rock, through);
     }
-    return float4(open, rock, saturate((violet - plain) * 60), opening(p, u, map, noise));
+    return float4(open, rock, saturate((violet - plain) * 60), beyondWall(p, u, map, noise));
 }
 
 // MARK: Inks
@@ -384,15 +393,18 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
         // Walls sit behind the rock, so they slide a little slower than it does.
         float2 behind = p - (u.camera - u.mapSize * 0.5) * 0.10;
         float beside = saturate((edge + 0.10 + 0.05 * swell) * 60);
-        if (light.w < 0.51) {       // otherwise the wall is open here
+        float beyond = (light.w - 0.5) * 2;                                // in tiles
+        float open = saturate(beyond / u.pixel + 0.5);
+        if (open < 1) {
             cave = printed(behind, wall, level * mix(1.0, 0.45, beside), u, materials, textures);
             cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+            // The wall is thick, so a band of it along the edge lies in shade.
+            cave *= mix(float3(1, 1, 1), float3(0.76, 0.80, 0.86), saturate((beyond + 0.16 + 0.30 * swell) / u.pixel + 0.5));
         }
         // Openings show pale distance. The farther caves are drawn over it as parts.
-        cave *= mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10));
-        float open = saturate((light.w - 0.5) / 0.012 + 0.5);
         if (open > 0) cave = mix(cave, farther(p, materials[wall], u, noise) * spriteTint(light.x, 1), open);
-        cave = mix(cave, lineColour(level), saturate(1.4 - abs(light.w - 0.492) / 0.012) * 0.85);
+        float brush = u.point * (0.6 + 0.8 * swell);
+        cave = mix(cave, lineColour(level), saturate((brush - abs(beyond + brush)) / u.pixel + 0.5) * 0.90);
     }
     float3 colour = mix(cave, rock, under);
 

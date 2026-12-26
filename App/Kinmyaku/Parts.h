@@ -120,7 +120,7 @@ static inline float4 printedPart(float2 corner, float2 uv, float2 across, float2
                                  texture2d<float> glows, texture2d<float> flow) {
     bool beyond = (part.flags & isBeyond) != 0;
     if ((part.flags & stopsAtGround) != 0 && p.y > 0) return float4(0, 0, 0, 0);
-    if (beyond && (light.w < 0.494 || p.y < part.waves.x || p.y > part.waves.y)) return float4(0, 0, 0, 0);
+    if (beyond && (light.w < 0.5 || p.y < part.waves.x || p.y > part.waves.y)) return float4(0, 0, 0, 0);
     float4 colour = pages.sample(pageSampler, uv);
     // Cut along the same edge as the opening in the wall.
     if (beyond) colour *= saturate((light.w - 0.5) / 0.012 + 0.5);
