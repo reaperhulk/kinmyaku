@@ -7,6 +7,9 @@ struct Haptics {
     private let soft = UIImpactFeedbackGenerator(style: .soft), light = UIImpactFeedbackGenerator(style: .light)
     private let rigid = UIImpactFeedbackGenerator(style: .rigid), heavy = UIImpactFeedbackGenerator(style: .heavy)
 
+    /// Wakes them up before the first dig, which would otherwise wait for that.
+    func prepare() { for one in [soft, light, rigid, heavy] { one.prepare() } }
+
     func feel(_ event: Event) {
         switch event {
         case .hit: light.impactOccurred(intensity: 0.5)
