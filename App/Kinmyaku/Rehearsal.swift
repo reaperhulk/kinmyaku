@@ -1,0 +1,77 @@
+#if DEBUG || MEASURE
+import Foundation
+import GameCore
+
+/// A game at any point of the way, and a first trip that plays itself, for looking at things in the simulator:
+/// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
+/// which needs a mountain without a cave under the hatch.
+@MainActor
+final class Rehearsal {
+    private(set) static var current: Rehearsal?
+
+    /// Changes a new game as the launch arguments ask.
+    static func game(_ game: Game) -> Game {
+        let asked = UserDefaults.standard
+        if asked.bool(forKey: "trip") { current = Rehearsal() }
+        func words(_ key: String) -> [String] { asked.string(forKey: key)?.split(separator: ",").map(String.init) ?? [] }
+        let data = try! JSONEncoder().encode(game)
+        var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+        var progress = text["progress"] as! [String: Any], player = text["player"] as! [String: Any]
+        for key in ["gold", "coins", "ropes"] where asked.object(forKey: key) != nil { progress[key] = asked.integer(forKey: key) }
+        if asked.object(forKey: "mended") != nil { progress["repairs"] = Repair.allCases.prefix(asked.integer(forKey: "mended")).map(\.rawValue) }
+        if asked.object(forKey: "reached") != nil { progress["reached"] = [0] + words("reached").compactMap(Int.init) }
+        if asked.object(forKey: "pack") != nil { progress["pack"] = words("pack").map { Int($0).map { $0 as Any } ?? $0 } }
+        var spot = player["position"] as! [String: Any]
+        for key in ["x", "y"] where asked.object(forKey: key) != nil { spot[key] = asked.double(forKey: key) }
+        player["position"] = spot
+        (text["progress"], text["player"]) = (progress, player)
+        return try! JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
+    }
+
+    // MARK: The first trip
+
+    enum Leg: Int, CaseIterable { case look, hatch, down, right, left, back, up, shop, sell, door, mend, end }
+    private(set) var leg = Leg.look
+    private var age = 0.0
+
+    private func goOn() {
+        (leg, age) = (Leg(rawValue: leg.rawValue + 1)!, 0)
+        print("trip: \(leg)")
+    }
+
+    private func walk(_ game: Game, to x: Double) -> Input? {
+        let away = x - game.player.position.x
+        return abs(away) < 0.12 ? nil : Input(move: Vec2((away < 0 ? -1 : 1) * min(1, 0.45 + abs(away)), 0))
+    }
+
+    /// What her hands do in a step: down through the hatch to the first three gold, up again, sell, and mend the lanterns.
+    func input(_ session: GameSession) -> Input {
+        age += Game.step
+        let game = session.game, player = game.player
+        switch leg {
+        case .look: if age > 6 { goOn() }
+        case .hatch: if let step = walk(game, to: 12.5) { return step } else { goOn() }
+        case .down: if player.position.y > 6.9 { goOn() } else { return Input(move: Vec2(0, 1)) }
+        case .right: if player.position.x > 13.4 { goOn() } else { return Input(move: Vec2(1, 0)) }
+        case .left: if player.position.x < 10.6 { goOn() } else { return Input(move: Vec2(-1, 0)) }
+        case .back: if let step = walk(game, to: 12.5) { return step } else { goOn() }
+        case .up:
+            if game.isAtSurface, player.grounded { goOn() } else { return Input(move: Vec2(player.position.y < 0.3 ? -0.8 : 0.8, 0), jump: age.truncatingRemainder(dividingBy: 0.42) < 0.3) }
+        case .shop: if let step = walk(game, to: World.shop) { return step } else if age > 5 { session.act(.shop); goOn() }
+        case .sell: break
+        case .door:
+            if session.offers.contains(where: { $0.act == .mend(.lanterns) }) { if age > 5 { session.act(.mend(.lanterns)); goOn() } } else { age = 0; return Input(move: Vec2(0.6, 0)) }
+        case .mend: if age > 6 { goOn() }
+        case .end: break
+        }
+        return Input()
+    }
+
+    /// Once a frame. A menu stops the steps, but not the clock.
+    func look(at session: GameSession, elapsed: Double) {
+        guard leg == .sell else { return }
+        age += elapsed
+        if age > 6 { session.close(); goOn() }
+    }
+}
+#endif

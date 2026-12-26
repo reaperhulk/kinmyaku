@@ -1,5 +1,4 @@
 import GameCore
-import Puppets
 import Scenery
 
 extension DoorOffer {
@@ -10,7 +9,11 @@ extension DoorOffer {
             let pack = progress.pack.reduce(0) { $1.key == .gold ? $0 : $0 + progress.value(of: $1.key) * $1.value }
             return [DoorOffer(act: .shop, title: "Shop", detail: progress.packCount == 0 ? "Better tools" : pack > 0 ? "Sell for \(pack.formatted()) coins" : "Leave your gold")]
         }
-        guard progress.repairs.contains(repair) else { return [mending(repair, progress)] }
+        guard progress.repairs.contains(repair) else {
+            let standing = DoorCard.Standing(repair, progress)
+            let detail: String? = switch standing { case .ready: nil; case .short(let missing): "\(missing) more gold"; case .waiting(let reason): reason }
+            return [DoorOffer(act: .mend(repair), title: repair.title, detail: detail, standing: standing, isOpen: standing == .ready)]
+        }
         switch repair {
         case .lift:
             let canRide = !game.liftDestinations.isEmpty
@@ -29,20 +32,5 @@ extension DoorOffer {
             return DoorOffer(act: .enter(doorway), title: place.title, detail: dark == 0 ? "Go down" : "\(dark) dark \(dark == 1 ? "lantern" : "lanterns")")
         case .home: return DoorOffer(act: .enter(doorway), title: "The village", detail: "Go home")
         }
-    }
-
-    private static func mending(_ repair: Repair, _ progress: GameCore.Progress) -> DoorOffer {
-        var offer = DoorOffer(act: .mend(repair), title: "Mend the \(repair.title.lowercased())", note: repair.lines.note, isOpen: false)
-        if progress.isAvailable(repair) {
-            offer.gold = repair.gold
-            offer.isOpen = progress.gold >= repair.gold
-            if !offer.isOpen { (offer.missing, offer.detail) = (repair.gold - progress.gold, "\(repair.gold - progress.gold) more gold") }
-        } else if let layer = repair.layer {
-            offer.detail = "Reach \(LiftStop(layer).title) first"
-        } else {
-            let left = Repair.allCases.count - 1 - progress.repairs.count
-            offer.detail = left > 0 ? "\(left) other \(left == 1 ? "repair" : "repairs") first" : "Reach \(LiftStop.seam.title) first"
-        }
-        return offer
     }
 }

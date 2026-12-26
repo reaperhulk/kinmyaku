@@ -136,6 +136,8 @@ final class GameSession {
     @ObservationIgnored private var doors: [Scenery.Door] = []
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
     @ObservationIgnored private var spokeAt: Townsperson?
+    /// The broken house whose note was read last.
+    @ObservationIgnored private var readAt: Repair?
     @ObservationIgnored private var stoodStill = 0.0
     /// What they still have to say.
     @ObservationIgnored private var unsaid: [TownTalk.Words] = []
@@ -199,9 +201,10 @@ final class GameSession {
     private(set) var storyMessage: CGRect?
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
-    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1) {
+    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1,
+         game started: Game? = nil) {
         let saved = store?.load()
-        let game = saved ?? Game(world: World(seed: seed))
+        let game = saved ?? started ?? Game(world: World(seed: seed))
         lessonsKey = store == nil ? nil : Self.lessonsKey(slot: slot)
         lessons = lessonsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Lessons.self, from: $0) } ?? Lessons(for: game)
         hasGame = saved != nil
@@ -249,7 +252,7 @@ final class GameSession {
         #endif
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
-            return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
+            return GameSession(store: nil, sound: SoundPlayer(), defaults: .standard, game: Rehearsal.game(Game(world: World(seed: seed))))
         }
         #endif
         return session(slot: slots.current, sound: SoundPlayer())
@@ -258,8 +261,8 @@ final class GameSession {
     static let slots = SaveSlots(folder: .applicationSupportDirectory, defaults: .standard)
 
     /// The game in one of the slots, at the title.
-    static func session(slot: Int, sound: SoundPlayer?) -> GameSession {
-        GameSession(store: slots.store(slot), sound: sound, opensWithTitle: true, defaults: .standard, slot: slot)
+    static func session(slot: Int, sound: SoundPlayer?, in slots: SaveSlots = slots) -> GameSession {
+        GameSession(store: slots.store(slot), sound: sound, opensWithTitle: true, defaults: slots.defaults, slot: slot)
     }
 
     nonisolated static func lessonsKey(slot: Int) -> String { "lessons \(slot)" }
@@ -289,12 +292,12 @@ final class GameSession {
 
     /// Begins somewhere else in the game, to try that part out. It has a saved game of its own, which starts anew each time,
     /// and the one being played stays the one that the title goes back to.
-    func go(to warp: Warp) {
+    func go(to warp: Warp, in slots: SaveSlots = slots) {
         guard SaveSlots.areShown, let game = warp.game() else { return }
         if !isAtTitle { save() }
-        Self.slots.erase(SaveSlots.test)
-        guard (try? Self.slots.store(SaveSlots.test).save(game)) != nil else { return }
-        let new = Self.session(slot: SaveSlots.test, sound: sound)
+        slots.erase(SaveSlots.test)
+        guard (try? slots.store(SaveSlots.test).save(game)) != nil else { return }
+        let new = Self.session(slot: SaveSlots.test, sound: sound, in: slots)
         changeSession?(new)
         new.start()
     }
@@ -349,7 +352,7 @@ final class GameSession {
     func frame(elapsed: Double) {
         clock += elapsed
         let player = game.player
-        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
+        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), repairs: game.progress.repairs, elapsed: Float(elapsed))
         // A scene keeps the sky that it began with, and it ends in the game's own.
         if clock > nextSky, !isStoryNear {
             nextSky = clock + 30
@@ -392,7 +395,10 @@ final class GameSession {
         if screen == .play, !isStoryNear, game.isAtSurface { here = scenery.doors(at: Float(player.position.x)) }
         if abs(player.velocity.x) > Self.slowWalk, !here.contains(where: doors.contains) { here = [] }
         doors = here
-        var new = here.flatMap { DoorOffer.all(at: $0, game) }
+        // Somebody who is learning to walk needs no doors yet.
+        var new = lesson == .walk || lesson == .jump ? [] : here.flatMap { DoorOffer.all(at: $0, game) }
+        // A house that is still far off keeps quiet beside something that can be done.
+        if new.contains(where: { !$0.isWaiting }) { new.removeAll(where: \.isWaiting) }
         if screen == .play, !isStoryNear, abs(player.velocity.x) <= Self.slowWalk, let doorway = game.doorway { new.append(.way(doorway, game)) }
         if new != offers { offers = new }
     }
@@ -491,8 +497,12 @@ final class GameSession {
                 if let promise = game.talk(to: repair, isNews: !reminds) { return hear(promise, from: villager) }
             }
             say(talk.words(from: villager.person, game), by: villager)
+        } else if let door = scenery.building(at: Float(x), among: Repair.allCases.filter { !game.progress.repairs.contains($0) }) {
+            guard speech == nil, readAt != door.repair, stoodStill > 0.35, lesson == nil, layout.playArea.height >= 500, offers.contains(where: { $0.act == .mend(door.repair) }) else { return }
+            readAt = door.repair
+            speech = Speech(text: door.repair.lines.note, place: SIMD2(door.top.x, max(door.top.y, -2.2)), isNote: true, end: clock + 6)
         } else if speech == nil {
-            spokeAt = nil
+            (spokeAt, readAt) = (nil, nil)
         }
     }
 
@@ -549,7 +559,7 @@ final class GameSession {
         if !offers.isEmpty || !pickups.pickups.isEmpty {
             // A button at a door keeps still when she jumps.
             let feet = game.player.position
-            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty ? Float(feet.y) : 0) - 1.35))
+            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty || !game.isAtSurface ? Float(feet.y) : 0) - Float(Overlay.head)))
             if abs(head.x - headPlace.x) > 0.25 || abs(head.y - headPlace.y) > 0.25 { headPlace = head }
         }
         guard let speech else { return }

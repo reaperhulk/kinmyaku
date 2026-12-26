@@ -109,7 +109,9 @@ final class GameView: UIView {
         super.didMoveToWindow()
         displayLink?.invalidate()
         displayLink = nil
-        guard window != nil else { return }
+        guard let window else { return }
+        // On an iPad. Anything smaller has no room for the menus.
+        window.windowScene?.sizeRestrictions?.minimumSize = CGSize(width: 400, height: 600)
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
         framesWanted = 0
         link.add(to: .main, forMode: .common)
@@ -147,11 +149,19 @@ final class GameView: UIView {
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
-        for _ in 0..<steps { session.step(input) }
+        for _ in 0..<steps {
+            #if DEBUG || MEASURE
+            if let trip = Rehearsal.current { input = trip.input(session) }
+            #endif
+            session.step(input)
+        }
         if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         lap("steps")
         session.frame(elapsed: elapsed)
+        #if DEBUG || MEASURE
+        Rehearsal.current?.look(at: session, elapsed: elapsed)
+        #endif
         lap("session")
         lastFrame = link.targetTimestamp
         #if DEBUG || MEASURE

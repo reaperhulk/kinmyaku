@@ -26,6 +26,8 @@ struct PaperCard<Content: View>: View {
 }
 
 struct PauseScreen: View {
+    /// How many houses are mended.
+    var mended = 0
     let resume: () -> Void
     let openMap: () -> Void
     let openStamps: () -> Void
@@ -34,13 +36,12 @@ struct PauseScreen: View {
     let openHowToPlay: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
+    /// Nil until the story is over.
+    var readMessage: (() -> Void)?
+    var showCredits: (() -> Void)?
     /// Only in the versions for trying things out.
     var openSlots: (() -> Void)?
     var openGoTo: (() -> Void)?
-    var mendedCount = 0
-    /// Both only at home once the shrine is mended.
-    var readMessage: (() -> Void)?
-    var showCredits: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -49,9 +50,9 @@ struct PauseScreen: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    Text("\(mendedCount) of \(Repair.allCases.count) mended").font(.printed(16, .callout))
+                    Text("\(mended) of \(Repair.allCases.count) mended").font(.printed(16, .callout))
                 }
-                if !isLow { GoldLine(share: Double(mendedCount) / Double(Repair.allCases.count)) }
+                if !isLow { GoldLine(share: Double(mended) / Double(Repair.allCases.count)) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)

@@ -252,6 +252,38 @@ struct SoundTableTests {
         #expect(!GameSession(store: slots.store(1), sound: nil, opensWithTitle: true).hasGame)
     }
 
+    /// Trying out a part of the game may never cost anybody their own.
+    @Test func goingSomewhereToTryItOutLeavesEverySavedGameAlone() throws {
+        let name = "goto-\(UUID().uuidString)", defaults = try #require(UserDefaults(suiteName: name))
+        let folder = FileManager.default.temporaryDirectory.appending(path: name)
+        defer {
+            defaults.removePersistentDomain(forName: name)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let slots = SaveSlots(folder: folder, defaults: defaults)
+        for slot in 1...3 { for _ in 0..<2 { try slots.store(slot).save(Game(world: World(seed: UInt64(slot)))) } }
+        slots.current = 2
+        func own() throws -> [[Data]] {
+            try (1...3).map { slot in try ["kinmyaku.save", "kinmyaku.previous.save"].map { try Data(contentsOf: slots.folder(of: slot).appending(path: $0)) } }
+        }
+        let before = try own()
+        var session = GameSession.session(slot: 2, sound: nil, in: slots)
+        for warp in Warp.all {
+            var next: GameSession?
+            session.changeSession = { next = $0 }
+            session.go(to: warp, in: slots)
+            guard SaveSlots.areShown else { #expect(next == nil); continue }
+            session = try #require(next, "\(warp.title)")
+            // It is played for a moment, and saved as it would be when the app is left.
+            #expect(session.screen == .play && session.game.progress.reached == warp.game()?.progress.reached, "\(warp.title)")
+            for _ in 0..<30 { session.step(Input()) }
+            session.save()
+            #expect(slots.store(SaveSlots.test).load() != nil)
+        }
+        #expect(try own() == before)
+        #expect(slots.current == (SaveSlots.areShown ? 2 : 1))
+    }
+
     @Test func theChosenSlotIsRemembered() throws {
         let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -304,6 +336,11 @@ struct SoundTableTests {
         func offers(at x: Double, gold: Int) throws -> (GameSession, [DoorOffer]) {
             try store.save(game(gold: gold, x: x))
             let session = GameSession(store: store, sound: nil)
+            // While she learns to walk there are no buttons at the doors.
+            session.step(Input())
+            session.frame(elapsed: 0.01)
+            #expect(session.offers.isEmpty && session.lesson == .walk)
+            for _ in 0..<1200 where session.lesson != nil { session.step(Input()) }
             session.frame(elapsed: 0.01)
             return (session, session.offers)
         }
@@ -314,7 +351,7 @@ struct SoundTableTests {
 
         let (poor, dear) = try offers(at: World.liftHouse, gold: 2)
         let missing = try #require(dear.first { $0.act == .mend(.lift) })
-        #expect(!missing.isOpen && missing.gold == 4 && missing.detail == "2 more gold")
+        #expect(!missing.isOpen && missing.standing == .short(2))
         poor.act(.mend(.lift))
         #expect(poor.game.progress.gold == 2 && poor.game.progress.repairs.isEmpty)
 
@@ -327,10 +364,10 @@ struct SoundTableTests {
         #expect(rich.offers.contains { $0.act == .lift && !$0.isOpen })
 
         var seen: Set<DoorOffer.Act> = []
-        for x in stride(from: 0.5, to: 39.5, by: 0.25) {
-            let found = try offers(at: x, gold: 0).1
-            #expect(found.count <= 2)
-            seen.formUnion(found.map(\.act))
+        for x in stride(from: -39.5, to: 79.5, by: 0.25) {
+            let doors = shop.scenery.doors(at: Float(x))
+            #expect(doors.count <= 2)
+            seen.formUnion(doors.flatMap { DoorOffer.all(at: $0, shop.game) }.map(\.act))
         }
         #expect(seen == Set([.shop] + Repair.allCases.map { .mend($0) }))
     }

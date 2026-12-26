@@ -48,6 +48,11 @@ struct MadeRooms: Sendable {
 
     func stages(in view: View) -> [Stage] { rooms.filter { view.shows($0.middle, within: $0.radius) }.flatMap { $0.stages.map(\.stage) } }
 
+    /// The large lamps in a view.
+    func lamps(in view: View) -> [Scenery.Glow] {
+        rooms.filter { view.shows($0.middle, within: $0.radius) }.flatMap(\.glows).filter { $0.radius > 3 && view.shows($0.place, within: $0.radius) }
+    }
+
     func add(to picture: inout Scenery.Picture, _ view: View, time: Float, breeze: Breeze) {
         for room in rooms where view.shows(room.middle, within: room.radius) {
             for (set, stage) in room.stages { picture.batch(set) { stage.add(to: &$0, view, time: time, breeze: breeze) } }

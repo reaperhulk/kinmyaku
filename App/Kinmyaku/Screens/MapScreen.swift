@@ -64,7 +64,7 @@ struct MapScreen: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Map", most: CGSize(width: 1040, height: .infinity), close: close) { size in
+        MenuFrame(title: "Map", most: CGSize(width: 1040, height: CGFloat.infinity), close: close) { size in
             // Clear of the border. On a wide sheet the rock runs on past both sides of the mountain.
             let overview: CGFloat = size.width < 600 ? 92 : 148
             let width = size.width - 22 - overview
@@ -84,12 +84,9 @@ struct MapScreen: View {
                     }
                 }
                 .scrollIndicators(.hidden)
-                .onAppear {
-                    let band = min(max(state.player.y, 0) / Layer.rows, MapBand.names.count - 1)
-                    let rows = MapBand.rows(of: band, height: state.height)
-                    let share = Double(state.player.y - rows.lowerBound) / Double(max(rows.count, 1))
-                    reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: share))
-                }
+                // Once more when its size is settled, or it stays at the top.
+                .onAppear { show(reader) }
+                .task(id: size) { show(reader) }
                 MountainOverview(state: state) { band in withAnimation { reader.scrollTo(band, anchor: .top) } }
                     .frame(width: overview)
               }
@@ -97,6 +94,15 @@ struct MapScreen: View {
             .clipShape(.rect(cornerRadius: 9))
             .padding(11)
         }
+    }
+}
+
+private extension MapScreen {
+    /// Scrolls to where she is.
+    func show(_ reader: ScrollViewProxy) {
+        let band = min(max(state.player.y, 0) / Layer.rows, MapBand.names.count - 1)
+        let rows = MapBand.rows(of: band, height: state.height)
+        reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: Double(state.player.y - rows.lowerBound) / Double(max(rows.count, 1))))
     }
 }
 

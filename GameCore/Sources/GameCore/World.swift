@@ -85,7 +85,7 @@ public struct World: Codable, Sendable {
     /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
     let plan: Int
     /// 1 has no hand-made rooms, 2 has them, 3 has a passage into the Seam too, and 4 has lift stops halfway down each layer.
-    static let newestPlan = 4
+    static let newestPlan = 5
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
@@ -165,6 +165,8 @@ public struct World: Codable, Sendable {
         topUpOre(&random)
         placeBoulders(above: depth, &random)
         for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
+        // Before anything is hidden in the caves.
+        if plan >= 5 { closeFirstSteps() }
         hideFinds(&random)
         placeVents(&random)
         placePools(&random)
@@ -333,6 +335,7 @@ extension World {
         for y in row..<(row + 40) {
             let free = (2..<(width - 2)).filter { x in
                 (-2...1).allSatisfy { !isInRoom(x, y + $0) }
+                    && !(plan >= 5 && Self.isFirstFloor(x, y))
                     && !(-6...6).contains { step in (-4...4).contains { self[x + step, y + $0].material == .seal } }
             }
             if let x = free.randomElement(using: &random) { cell = Cell(x, y); break }
