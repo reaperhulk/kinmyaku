@@ -21,6 +21,9 @@ everything costs now to `GameCore/.build/costs.txt`.
   paper inside a part costs little, and ink is what counts. The pieces of a part are still one instance and no extra work for
   the processor. Parts that bend stay in one piece, and parts that turn are only cut where there is no ink.
 - A set that is only ever seen small belongs in `HALVED` in `pack.py`, as the stamps do.
+- **Flourishes** are light, air and small moments that the game is whole without. `scenery.flourishes` says which are shown, and
+  `Flourishes.swift` explains each. The report also writes what each one adds where it adds the most. Without any of them, their
+  two sets need not be in memory.
 - Before raising a limit, write here why, and what it cost on a phone.
 
 What the app itself takes, with times and memory on real devices, is in `App/PERFORMANCE.md`.

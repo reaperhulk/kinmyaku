@@ -166,9 +166,9 @@ extension Scenery {
         picture.batch(.caveFlourishes) { list in
             for lamp in hung + madeRooms.lamps(in: view) {
                 let (column, row) = (Int(lamp.place.x * 4), Int(lamp.place.y * 4)), name = Layer.at(depth: Int(lamp.place.y)).shortName
-                for index in 0..<8 {
+                for index in 0..<12 {
                     // Round the lamp in steps that never line up.
-                    let angle = Float(index) * 2.4 + 6.28 * scatter(column, row, 80), far = lamp.radius * (0.16 + 0.09 * Float(index))
+                    let angle = Float(index) * 2.4 + 6.28 * scatter(column, row, 80), far = lamp.radius * (0.16 + 0.065 * Float(index))
                     let place = lamp.place + SIMD2(cos(angle), sin(angle) * 0.8) * far
                     guard view.shows(place, within: 1.4), let part = sheet.parts["spot_\(name)_\(1 + index % 3)"],
                           // The farther from the lamp, the larger, but no larger than the rock leaves room for.

@@ -88,13 +88,13 @@ def sea(r, a):                                                   # the net that 
         p, q = v.vertices[i], v.vertices[j]; m = (p + q) / 2; far = np.hypot(m[0] / 78, m[1] / 62)
         if far > 1: continue
         mid = m * (1 - .06) ; a.fill(taper(curve(p, p * .5 + mid * .5, mid * .5 + q * .5, q, n=10), 7.5 * (1 - far ** 3) * (.55 + .45 * np.abs(np.linspace(-1, 1, 10)))), LIGHT[1], 0); a.fill(taper(curve(p, p * .5 + mid * .5, mid * .5 + q * .5, q, n=10), [2.6] * 10), LIGHT[0], 0)
-for name, draw, colours, alpha, beam in (('cedar', cedar, ('2c6a5c', '3c7c60', '24566a'), .40, 'f4f0b0'), ('ice', ice, ('3c9cbc', 'f8f0c8', 'c8709c'), .60, 'b4ecd4'), ('rose', rose, ('d8862c', '2c8c8c', 'c04c44'), .68, 'fff0c4'),
-                                 ('red', red, ('7c3040', '8c4038', '6c2c48'), .40, 'ffe09c'), ('sea', sea, ('f0fce8', '2c8890', '2c8890'), .62, 'd4f8e8')):
+for name, draw, colours, alpha, beam in (('cedar', cedar, ('2c6a5c', '3c7c60', '24566a'), .52, 'f4f0b0'), ('ice', ice, ('3c9cbc', 'f8f0c8', 'c8709c'), .72, 'b4ecd4'), ('rose', rose, ('d8862c', '2c8c8c', 'c04c44'), .68, 'fffbe4'),
+                                 ('red', red, ('7c3040', '8c4038', '6c2c48'), .52, 'fff0c0'), ('sea', sea, ('f0fce8', '2c8890', '2c8890'), .74, 'd4f8e8')):
     LIGHT = [thin(f'spot_{name}{i}', c, alpha) for i, c in enumerate(colours)]
     for n in range(3): a = Art(); draw(random.Random(40 + n), a); part(f'spot_{name}_{n+1}', a, motion=[sway(5, 7.3 + n), bob(.05, .03, 4.9 + n, 6.7)])
     a = Art()                                                    # at half its size, for there is nothing sharp in it
-    for x, w, L in ((0, 34, 330), (46, 15, 290), (70, 7, 240)): a.fill(f'M{x},0h{w}L{x + w * 1.7 - 96},{L}h{-w * 1.7}Z', thin(f'beam_{name}', beam, .5), 0)
-    part(f'beam_{name}', Art().add(a, 0, 0, .5), fade=('y', 0, 1))
+    for x, w, L in ((0, 34, 330), (46, 15, 290), (70, 7, 240)): a.fill(f'M{x},0h{w}L{x + w * 1.7 - 96},{L}h{-w * 1.7}Z', thin(f'beam_{name}', beam, .85), 0)
+    part(f'beam_{name}', Art().add(a, 0, 0, .5), fade=('y', .12, 1))
 CAVES = dict(PARTS), dict(PLACES)
 if __name__ == '__main__':
     for folder, (parts, places) in (('VillageFlourishes', VILLAGE), ('CaveFlourishes', CAVES)): PARTS.clear(); PARTS.update(parts); PLACES.clear(); PLACES.update(places); export(f'{sys.argv[1]}/{folder}')
