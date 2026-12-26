@@ -57,6 +57,8 @@ public enum Event: Equatable, Sendable {
     case gateOpened(SidePlace)
     /// The water has filled its bath again.
     case springReturned(SidePlace)
+    /// The sea in a cave begins to come in, or to go out.
+    case tideTurned(isRising: Bool)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -225,6 +227,7 @@ public struct Game: Codable, Sendable {
         lightLanterns(&events)
         runSpring(&events)
         climbKiln(&events)
+        moveTide(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

@@ -51,6 +51,7 @@ struct SoundTable {
         // The tune finishes first.
         case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
+        case .tideTurned: Cue(name: "tide_turns")
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.
         case .nurseryOpened: nil

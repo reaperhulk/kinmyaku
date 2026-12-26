@@ -21,7 +21,7 @@ extension Scenery {
                 list.append(instance)
             }
             for door in place.doorways { add("place_doorway", foot(door)) }
-            for lantern in lanterns where !place.isKiln {
+            for lantern in lanterns where !place.isKiln && (place.tide == nil || sheets[.sideStories]?.parts["tide_shrine"] == nil) {
                 add("stone_light", foot(lantern.cell))
                 guard lantern.isLit else { continue }
                 let flicker = 1 + 0.06 * sin(t * 9 + Float(lantern.cell.x)) + 0.04 * sin(t * 14.3 + Float(lantern.cell.y))
@@ -30,6 +30,7 @@ extension Scenery {
             if !isOpen { for cell in place.gates { add("place_gate", SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)) } }
         }
         if place.source != nil { addSpring(place, game, view, t, to: &picture) }
+        if place.tide != nil { addTide(place, lanterns, game, view, t, to: &picture) }
         if place.isKiln { addKiln(place, lanterns, isOpen, view, t, to: &picture) }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
@@ -108,6 +109,36 @@ extension Scenery {
         }
     }
 
+    /// The shrine at the end of the cave, small boats that rise and fall with the sea, and posts that show how high it comes.
+    private func addTide(_ place: SidePlace, _ lamps: [Game.StoneLantern], _ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
+        guard let sheet = sheets[.sideStories], let line = game.seaLine(in: place) else { return }
+        let left = Float(place.corner.x), top = Float(place.top)
+        picture.batch(.sideStories) { list in
+            func add(_ name: String, _ x: Float, _ y: Float, scale: Float = 1, angle: Float = 0) {
+                guard let part = sheet.parts[name], view.shows(SIMD2(x, y), within: 6) else { return }
+                list.append(PartInstance(part, sheet, at: SIMD2(x, y), scale: scale, angle: angle))
+            }
+            add("tide_net", left + 12.8, top + 4)
+            add("tide_net", left + 27.6, top + 5, scale: 0.8)
+            for (x, floor): (Float, Float) in [(12.5, 26), (24.5, 26)] { add("tide_post", left + x, top + floor + 0.03) }
+            for lamp in lamps {
+                add("tide_shrine", foot(lamp.cell).x, foot(lamp.cell).y)
+                if lamp.isLit { add("tide_lamp", foot(lamp.cell).x, foot(lamp.cell).y) }
+            }
+            for (index, x) in [Float(15.2), 26].enumerated() {
+                add("tide_boat", left + x, top + Float(line - Double(place.top)) + 0.04 * sin(t * 1.3 + x), scale: 0.9 - 0.15 * Float(index), angle: 0.05 * sin(t * 0.9 + x))
+            }
+        }
+        // The sea shines a little by itself, so that nobody climbs down into the dark. The light rises and falls with it.
+        for (x, floor) in [(Float(13), Float(24.5)), (20, 24.5), (27, 24.5), (13, 17), (27, 17)] {
+            let light = SIMD2(left + x, top + floor)
+            if view.shows(light, within: 7) { picture.glows.append(Glow(place: light, radius: 4.6, strength: 0.42 + 0.08 * sin(t * 0.6 + x + floor))) }
+        }
+        for lamp in lamps where lamp.isLit && view.shows(foot(lamp.cell), within: 9) {
+            picture.glows.append(Glow(place: foot(lamp.cell) - SIMD2(0, 2), radius: 8, strength: 0.86))
+        }
+    }
+
     /// What changes there as she goes and can be heard: burning lanterns, running water, and those who sit in it.
     func placeThings(_ place: SidePlace, _ game: Game) -> [SceneSounds.Thing] {
         var things = game.lanterns(in: place).filter(\.isLit).map { SceneSounds.Thing(part: place.isKiln ? "kiln_fire" : "stone_light_flame", place: foot($0.cell) - SIMD2(0, 0.62)) }
@@ -140,6 +171,7 @@ extension Scenery {
         case .lanternPath: "place_stair"
         case .hotSpring: "door_spring"
         case .climbingKiln: "door_kiln"
+        case .tideCave: "place_stair"
         }
     }
 
