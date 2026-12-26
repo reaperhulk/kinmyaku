@@ -5,6 +5,8 @@ public struct Cast: Sendable {
     public struct Figure: Sendable {
         public var mesh = Mesh()
         public var opacity: Float = 1
+        /// Whose drawing it is, and where they stood. Only for villagers.
+        var person: Townsperson?, x = 0.0
         public init() {}
     }
 
@@ -24,8 +26,11 @@ public struct Cast: Sendable {
     public var finnsMouth: SIMD2<Double>? { miner.finnsMouth }
     public private(set) var villagers = VillagerCast()
     private var creatures = CreatureCast()
+    private var isEven = false
 
     private let seat: Vec2
+    /// Below this many seconds a frame is one of 120 a second, also at the slower paces of the assist page.
+    private static let shortFrame = 0.0095
 
     /// `seat` is where Elara waits once she has been brought home.
     public init(seat: Vec2 = porch) { self.seat = seat }
@@ -100,9 +105,20 @@ public struct Cast: Sendable {
             if used == figures.count { figures.append(Figure()) }
             draw(&figures[used].mesh)
             figures[used].opacity = Float(opacity)
+            figures[used].person = nil
             used += 1
         }
-        for villager in villagers.visible where villager.isSeen(in: seen) { next(&figures, villager.opacity) { villager.draw(into: &$0) } }
+        isEven.toggle()
+        for villager in villagers.visible where villager.isSeen(in: seen) {
+            // At 120 pictures a second those who stay where they are take turns, half of them in each. They cost the most of all figures.
+            if dt < Self.shortFrame, (villager.person.index % 2 == 0) == isEven, used < figures.count, figures[used].person == villager.person, figures[used].x == villager.x {
+                figures[used].opacity = Float(villager.opacity)
+                used += 1
+            } else {
+                next(&figures, villager.opacity) { villager.draw(into: &$0) }
+                (figures[used - 1].person, figures[used - 1].x) = (villager.person, villager.x)
+            }
+        }
         for creature in creatures.inOrder { next(&figures) { creature.draw(into: &$0) } }
         if showsVillageElara { next(&figures) { villageElara!.draw(into: &$0) } }
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }

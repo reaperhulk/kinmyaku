@@ -262,6 +262,8 @@ public struct Dressing: Sendable {
         let stands: [Cell], open: Cell
         let front: Bool, isOnWall: Bool
         let isWet: Bool
+        /// Water drips from its tip.
+        let drips: Bool
         let light: (down: Float, radius: Float, strength: Float)?
     }
 
@@ -372,6 +374,7 @@ public struct Dressing: Sendable {
                 if !choice.front, choice.spot != .wall { taken.formUnion(cells) }
                 room.decor.append(Decor(
                     placement: placement, part: part, family: family, stands: stands, open: Cell(x, y), front: choice.front, isOnWall: choice.spot == .behind, isWet: choice.isWet,
+                    drips: placement.part.contains("stalactite") || placement.part.hasPrefix("icicles"),
                     light: choice.light.map { ($0.down * placement.scale, $0.radius, $0.strength) }))
                 if choice.spot != .wall { break }
             }

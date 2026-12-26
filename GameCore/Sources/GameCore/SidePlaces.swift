@@ -16,7 +16,9 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32
 
-    private var index: Int { Self.allCases.firstIndex(of: self)! }
+    /// Kept, because rows are looked up for every tile, and `allCases` makes a new list each time.
+    private static let all = allCases
+    private var index: Int { Self.all.firstIndex(of: self)! }
 
     /// The first of its rows.
     public var top: Int { World.mountainHeight + Self.gap + index * (Self.mostRows + Self.gap) }
@@ -24,14 +26,16 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
 
     /// The place that a row belongs to, or nil in the mountain and between places.
     public static func at(row: Int) -> SidePlace? {
-        guard row >= World.mountainHeight else { return nil }
-        return allCases.first { $0.rows.contains(row) }
+        let below = row - World.mountainHeight - gap
+        guard below >= 0, below % (mostRows + gap) < mostRows, below / (mostRows + gap) < all.count else { return nil }
+        return all[below / (mostRows + gap)]
     }
 
     /// The same for its rock as well, halfway to its neighbours.
     static func around(row: Int) -> SidePlace? {
-        guard row >= World.mountainHeight + gap / 2 else { return nil }
-        return allCases.first { row < $0.rows.upperBound + gap / 2 } ?? allCases.last
+        let below = row - World.mountainHeight - gap / 2
+        guard below >= 0 else { return nil }
+        return all[min(below / (mostRows + gap), all.count - 1)]
     }
 
     public var title: String {

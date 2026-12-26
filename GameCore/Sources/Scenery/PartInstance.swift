@@ -134,7 +134,7 @@ private extension Pose {
 }
 
 extension PartInstance {
-    init(_ part: Part, _ sheet: PartSheet, _ pose: Pose) {
+    init(_ part: Part, _ pose: Pose) {
         axes = SIMD4(pose.across.x, pose.across.y, pose.down.x, pose.down.y)
         box = SIMD4(-part.pivot.x * part.size.x, -part.pivot.y * part.size.y, part.size.x, part.size.y)
         pieces = part.pieceNumbers

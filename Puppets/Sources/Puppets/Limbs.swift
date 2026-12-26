@@ -108,6 +108,13 @@ struct Limb {
         fileprivate(set) var creases: [[Point]] = []
         fileprivate(set) var fold = 0.0
 
+        /// Room for the longest limb, or three lists would grow point by point.
+        fileprivate init() {
+            left.reserveCapacity(28)
+            right.reserveCapacity(28)
+            places.reserveCapacity(28)
+        }
+
         fileprivate mutating func add(_ left: Point, _ right: Point, _ place: Double) {
             self.left.append(left)
             self.right.append(right)
@@ -115,7 +122,7 @@ struct Limb {
         }
 
         /// Down one side and back up the other, for `Mesh.band`.
-        var edges: [Point] { left + right.reversed() }
+        var edges: [Point] { joined(left, right) }
 
         func at(_ u: Double, _ v: Double) -> Point {
             let place = lerp(places[0], places[places.count - 1], v)

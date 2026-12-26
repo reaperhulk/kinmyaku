@@ -175,7 +175,7 @@ extension Scenery {
                           let size = [1.1 + far * 0.25, 0.9, 0.6].first(where: { isClear(place, part.size * $0 * 0.48) }) else { continue }
                     let phase = scatter(column, index, 81)
                     let spot = Placement("", x: place.x, y: place.y, phase: phase, scale: size)
-                    var instance = PartInstance(part, sheet, spot.pose(part, t, wind: 0))
+                    var instance = PartInstance(part, spot.pose(part, t, wind: 0))
                     instance.flags |= PartInstance.onWall
                     instance.opacity = (0.75 + 0.25 * sin(t * (0.5 + 0.2 * phase) + 6.28 * phase)) * min(1, 1.3 - far / lamp.radius)
                     list.append(instance)

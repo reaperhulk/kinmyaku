@@ -95,9 +95,30 @@ func outline(_ path: String, origin: Point = .zero, scale: Double = 1, detail: I
 }
 
 func ellipse(_ center: Point, _ rx: Double, _ ry: Double, detail: Int = 18) -> [Point] {
+    let size = Point(rx, ry)
+    return (detail < circles.count ? circles[detail] : circle(detail)).map { center + size * $0 }
+}
+private func circle(_ detail: Int) -> [Point] {
     (0..<detail).map { i in
         let a = 2 * .pi * Double(i) / Double(detail)
-        return center + Point(rx * cos(a), ry * sin(a))
+        return Point(cos(a), sin(a))
+    }
+}
+/// Points round a circle for each number of them, because eyes, buttons and dots ask for the same few in every frame.
+private let circles = (0..<48).map(circle)
+
+/// A width along a ribbon that is the same in every frame, worked out once for each number of steps.
+struct Profile: Sendable {
+    private let steps: [[Double]]
+
+    init(_ width: (Double) -> Double) {
+        steps = (0..<48).map { count in (0...count).map { width(Double($0) / Double(max(count, 1))) } }
+    }
+
+    /// The widths for as many steps as `ribbon` takes along this part of a line.
+    func widths(_ line: [Point], from: Double = 0, to: Double = 1) -> (Double) -> Double {
+        let last = Double(line.count - 1), count = Int(to * last) - Int(from * last), widths = steps[count]
+        return { widths[Int(($0 * Double(count)).rounded())] }
     }
 }
 
@@ -214,4 +235,13 @@ struct Shape: Sendable {
             return shape
         }
     }
+}
+
+/// Down one edge and back up the other, in one list.
+func joined(_ left: [Point], _ right: [Point]) -> [Point] {
+    var out: [Point] = []
+    out.reserveCapacity(left.count + right.count)
+    out += left
+    out += right.reversed()
+    return out
 }

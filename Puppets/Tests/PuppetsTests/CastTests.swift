@@ -49,4 +49,26 @@ struct CastTests {
         play(&cast, game, at: game.player.position, seconds: 0.1, [.found(hidden.find)])
         #expect(cast.miner.carriesElara && cast.figures.count == 1)
     }
+
+    @Test(arguments: [120.0, 60, 42]) func villagersTakeTurnsOnlyAtManyFrames(rate: Double) {
+        var game = Game(world: World(seed: 1))
+        for repair in Repair.allCases { game.progress.repairs.insert(repair) }
+        var cast = Cast(), before: [Mesh] = [], places: [[Double]] = [], skipped = 0, drawn = 0
+        for frame in 0..<Int(rate * 3) {
+            cast.update(1 / rate, game, position: Vec2(20, 0), input: Input(), events: [], reach: Vec2(6, 9))
+            let villagers = cast.villagers.visible, meshes = cast.figures.prefix(villagers.count).map(\.mesh)
+            for (index, villager) in villagers.enumerated() {
+                var now = Mesh()
+                villager.draw(into: &now)
+                if meshes[index].vertices == now.vertices { drawn += 1 } else {
+                    skipped += 1
+                    // At most one frame old, and never while they walk.
+                    #expect(before[index].vertices == meshes[index].vertices && places.last![index] == villager.position.x)
+                }
+            }
+            #expect(frame == 0 || villagers.count == places.last!.count)
+            (before, places) = (villagers.map { var mesh = Mesh(); $0.draw(into: &mesh); return mesh }, [villagers.map(\.position.x)])
+        }
+        if rate == 120 { #expect(skipped > drawn / 3) } else { #expect(skipped == 0) }
+    }
 }
