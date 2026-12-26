@@ -25,6 +25,8 @@ struct KinmyakuApp: App {
                 session.becameActive()
                 session.settings.turn.apply()
             case .background: session.save()
+            // The list of apps, a call or the lock button. The game may be thrown out from here without another word.
+            case .inactive: session.keep()
             default: break
             }
         }
