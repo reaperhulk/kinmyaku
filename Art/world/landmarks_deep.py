@@ -1,6 +1,7 @@
 """The landmarks of the two deep layers; see landmarks.py, which writes them."""
 import landmarks as M
 from landmarks import *
+from animals import puffs, lemur_body, lemur_face
 PARTS.clear(); PLACES.clear(); SETS, SIZE = {}, {}
 def family(*a, **k): M.SIZE.clear(); M.family(*a, **k); [SIZE.setdefault(q, {}).update(v) for q, v in M.SIZE.items()]
 def done(layer, folder): SETS[folder] = dict(PARTS), dict(PLACES); PARTS.clear(); PLACES.clear()
@@ -35,16 +36,7 @@ def lemur_hang():
     """A ring-tailed lemur that sits in the sun with its hands on its knees and lets its tail hang down."""
     a = Art(); c = through((0, -4), (-22, 22), (-2, 50), (28, 48), (42, 28), (30, 18), n=66); w = np.interp(np.linspace(0, 1, 66), [0, .2, .8, 1], [9, 12, 13, 8]); a.fill(taper(c, w), 'white', 1)
     [a.fill(taper(c[k:k + 5], w[k:k + 5]), 'dark', 0) for k in range(4, 62, 9)]
-    a.fill('M-20,2C-27,-20 -18,-46 -6,-54H10C21,-46 28,-20 22,2C12,7 -10,7 -20,2Z', 'lem').fill('M10,-54C21,-46 28,-20 22,2L10,5C18,-14 16,-36 6,-54Z', 'lem2', 0).fill('M-9,2C-14,-18 -8,-38 1,-44C11,-38 16,-18 11,2C6,5 -4,5 -9,2Z', 'white', 0).line('M-4,-32l3,5M4,-34l3,5M-3,-20l3,5M5,-22l3,5', .4)
-    a.ell(-17, -5, 11, 9.5, 'lem', .8).ell(19, -5, 11, 9.5, 'lem', .8).fill('M-17,-44C-28,-34 -30,-20 -23,-9L-14,-10C-20,-20 -18,-28 -10,-36ZM19,-44C30,-34 32,-20 25,-9L16,-10C22,-20 20,-28 12,-36Z', 'lem', .8).ell(-18, -8, 5.4, 3.6, 'dark', 0).ell(20, -8, 5.4, 3.6, 'dark', 0)
-    a.fill('M-15,-72C-22,-80 -22,-92 -15,-96C-8,-94 -4,-86 -5,-78ZM17,-72C24,-80 24,-92 17,-96C10,-94 6,-86 7,-78Z', 'white', .8).fill('M-14,-78C-17,-83 -17,-88 -14,-91C-11,-88 -9,-84 -10,-79ZM16,-78C19,-83 19,-88 16,-91C13,-88 11,-84 12,-79Z', 'lem2', 0)
-    a.fill('M1,-86C16,-87 23,-76 21,-66C18,-57 10,-53 1,-49C-8,-53 -16,-57 -19,-66C-21,-76 -14,-87 1,-86Z', 'white').fill('M1,-86C13,-86.6 20,-80 21,-71C14,-77 8,-78 1,-71C-6,-78 -12,-77 -19,-71C-18,-80 -11,-86.6 1,-86Z', 'lem', 0)
-    a.fill('M-15,-68C-15,-75 -8,-76 -4,-71C-3,-66 -6,-62 -10,-62C-13,-63 -15,-65 -15,-68ZM17,-68C17,-75 10,-76 6,-71C5,-66 8,-62 12,-62C15,-63 17,-65 17,-68Z', 'dark', 0).ell(-9, -68, 3.5, 3.7, 'glow_sun', 0).ell(11, -68, 3.5, 3.7, 'glow_sun', 0).ell(-8.6, -68, 1.5, 2, 'dark', 0).ell(10.6, -68, 1.5, 2, 'dark', 0)
-    return a.fill('M-3.6,-62C-2,-65 4,-65 5.6,-62C6,-57 4,-53 1,-51.6C-2,-53 -4,-57 -3.6,-62Z', 'dark', 0)
-def puffs(P):
-    """Smoke in one outline, with curls inside."""
-    a = Art(); [a.ell(*q, 'steam', .8) for q in P]; [a.ell(x, y, u - .6, v - .6, 'steam', 0) for x, y, u, v in P]
-    return a.line(''.join(f'M{x-u*.62:.0f},{y+v*.1:.0f}C{x-u*.6:.0f},{y-v*.62:.0f} {x+u*.5:.0f},{y-v*.66:.0f} {x+u*.5:.0f},{y-v*.02:.0f}C{x+u*.44:.0f},{y+v*.42:.0f} {x-u*.16:.0f},{y+v*.4:.0f} {x-u*.1:.0f},{y-v*.06:.0f}' for x, y, u, v in P if u > 11), .5)
+    return a.add(lemur_body()).add(lemur_face())
 part('lemur_sitting', lemur_hang(), motion=[squash(3.4, y=(.97, 1.03))]); part('chimney_smoke', puffs(((0, 0, 9, 9), (7, -14, 12, 11), (-1, -32, 15, 13), (11, -53, 18, 16))), motion=[bend(.22, 4.1, 1.3, .6), squash(4.7, y=(.9, 1.1))])
 family('red_earth', 'madagascar', 4, 4, 9.6, [('chimney_smoke', 98, -464, True, {}), ('rope_ladder', -104, -124, False, dict(scale=.7)), ('lemur_sitting', 86, -148, False, dict(scale=.62)), ('lemur_sitting', -172, -424, False, dict(scale=.5, flip=True))], .95)
 # ==== Botswana: a lodge on stilts over the pool where the hippos live
@@ -55,7 +47,6 @@ def lodge():
     a.stroke('M-284,-168V-214M-250,-168V-210M-284,-210H-212M130,-168V-210M180,-168V-210M230,-168V-210M262,-168V-214M112,-208H264', 'dark', 9).stroke('M-284,-168V-214M-250,-168V-210M-284,-210H-212M130,-168V-210M180,-168V-210M230,-168V-210M262,-168V-214M112,-208H264', 'wood', 5); a.fill('M268,-160L330,8H306L250,-152Z', 'wood').line('M276,-130h-18M286,-100h-18M296,-70h-18M306,-40h-18M316,-12h-18', 1.6)
     a.poly([(x, -20 - 3 * math.sin(x / 23)) for x in np.linspace(-310, 292, 60)] + [(300, 10), (-318, 10)], 'teal2').poly([(x, -20 - 3 * math.sin(x / 23)) for x in np.linspace(-310, 292, 60)] + [(x, -12 - 3 * math.sin(x / 23 + .4)) for x in np.linspace(292, -310, 60)], 'glow_teal', .4); [a.fill(taper([(x, y), (x + 24, y - 2), (x + 50, y)], [1, 4, 1]), 'sea3', 0) for x, y in ((-270, -4), (-150, 0), (-30, -5), (110, -2), (210, -6))]; return a
 part('botswana', lodge(), (0, 8))
-PAL.update(hip='#8f7888', hip1='#b39aa2', hip2='#62536c')
 def hippo():
     """A hippo that has come up for air: its wide muzzle, eyes, ears and back above the water."""
     a = Art().fill('M-8,14C-4,-20 6,-40 32,-45C58,-44 76,-22 78,14Z', 'hip').fill('M52,-40C66,-32 76,-14 78,14H20C40,12 58,-6 52,-40Z', 'hip2', 0).fill('M14,-34C22,-41 34,-42 44,-39C34,-38 24,-35 14,-28Z', 'hip1', 0)

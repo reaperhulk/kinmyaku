@@ -6,6 +6,7 @@ SIZE gives the open tiles each one needs, wide and high; it is written to Assets
 """
 from parts import *
 from cedar_roots import blob, path
+from animals import through
 from variety import limb, leaf, flower, ring
 PARTS.clear(); PLACES.clear(); SETS, SIZE = {}, {}
 def box(a, x0, y0, x1, y1, c, l=.8): return a.fill(f'M{x0:.1f},{y0:.1f}H{x1:.1f}V{y1:.1f}H{x0:.1f}Z', c, l)
@@ -25,11 +26,6 @@ def courses(a, seed, x0, y0, x1, y1, h, gap=.55):
     return a
 def stick(a, d, c, w): return a.stroke(d, 'dark', w + 4).stroke(d, c, w)
 def mound(w, h, c, seed=1, d=9): x = np.linspace(-1, 1, 50); return [*zip(x * w / 2, -h * np.maximum(np.cos(x * 1.5707), 0) ** .6 * (1 + .12 * np.sin(5 * x + seed))), (w / 2, d), (-w / 2, d)]
-def through(*P, n=40):
-    """A smooth line through all of the given points."""
-    Q = np.array([P[0], *P, P[-1]], float); out = []
-    for t in np.linspace(0, len(P) - 1 - 1e-6, n): k = int(t); u = t - k; a, b, c, d = Q[k:k + 4]; out.append(tuple(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)))
-    return out
 def family(layer, place_, w, h, x, rides, scale=1.):
     """Places the still part PLACE and what rides on it, as (part, dx, dy in drawing units, behind, options)."""
     S = 'marks_' + layer; SIZE.setdefault(layer, {})[place_] = [w, h]; u = scale / UNIT

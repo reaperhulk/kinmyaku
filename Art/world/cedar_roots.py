@@ -1,5 +1,6 @@
 """Layer 1, Cedar Roots: things found in the caves under the village. Usage: cedar_roots.py OUTDIR [PART ...]"""
 from parts import *
+from animals import foam
 from sea import claw
 S = 'cedar_roots'; H = UNIT / 2
 def arc(cx, cy, rx, ry, a0, a1, n=24): t = np.radians(np.linspace(a0, a1, n)); return np.stack([cx + rx * np.cos(t), cy + ry * np.sin(t)], 1)
@@ -195,7 +196,7 @@ for sides, n in (('ew', 3), ('es', 3), ('e', 2), ('esw', 2), ('nesw', 1)):
 def rill(name, out, W, Hh, ox, oy):
     import cv2; y, x = np.mgrid[0:Hh, 0:W]; w = 40 * D; g = np.dstack([np.zeros((Hh, W)), (y - PAD) / (Hh - 2 * PAD), ((x - ox) / w + 1) / 2]); cv2.imwrite(f'{out}/{name}_flow.png', (g.clip(0, 1) * 65535).astype('u2')); return dict(flow=f'{name}_flow.png')
 part('waterfall', Art().fill('M-34,-10C-30,70 -42,150 -36,250C-32,340 -42,430 -40,564H40C44,430 32,340 38,250C42,150 30,70 34,-10Z', 'sea2'), motion=[dict(type='flow', bands=7, speed=0, wobble=.45, waves=2.4, run=1.1, rough=.4)], extra=rill)
-part('waterfall_foam', Art().add(claw(44, 5, 4, 1), -30, -8, 1, False, 150).add(claw(44, 6, 4, -1), 30, -8, 1, False, -150).add(claw(40, 7, 4, 1), 0, -8, 1, False, 180).ell(-34, 0, 30, 15, 'foam', .7).ell(32, 0, 32, 15, 'foam', .7).ell(0, 2, 40, 14, 'foam', 0), motion=[squash(.9, x=(.94, 1.06), y=(.9, 1.12))])
+part('waterfall_foam', foam(((-46, 0, 22, 14), (46, 0, 22, 14), (-24, -9, 24, 20), (25, -8, 23, 19), (0, -16, 25, 23), (0, 2, 42, 13)), ((-52, -30, 4), (-26, -44, 3), (14, -52, 4.4), (48, -32, 3.4))), motion=[squash(.9, x=(.94, 1.06), y=(.9, 1.12))])
 def pool(): a = Art(); xs = np.linspace(-20, 6 * UNIT + 20, 200); a.poly([(x, 3.5 * math.sin(x / UNIT * 6.283 / 1.5)) for x in xs] + [(xs[-1], 90), (xs[0], 90)], 'sea1'); [a.fill(taper([(x, 14 + 15 * j + 4 * math.sin(x / UNIT * 6.283 / 1.5 + j)) for x in xs], 5 + 3 * np.sin(xs / UNIT * 6.283 / 3 + j * 2)), 'sea2' if j % 2 else 'sea3', .5) for j in range(4)]; return a
 part('pool', pool(), period=6 * UNIT, motion=[drift(.09, 6), bob(0, .012, 3.1)])
 
