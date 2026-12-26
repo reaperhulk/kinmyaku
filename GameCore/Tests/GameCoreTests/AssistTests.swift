@@ -194,6 +194,31 @@ private func assist(_ change: (inout Assist) -> Void) -> Assist {
         #expect(!game.shouldOfferAssist)
     }
 
+    @Test func lightingALanternIsGettingFurther() {
+        var game = cave()
+        for _ in 0..<2 { faint(&game) }
+        game.countFaints([.lit(Cell(3, 3), left: 2)])
+        faint(&game)
+        #expect(!game.shouldOfferAssist)
+    }
+
+    @Test func hintsLeadFromOneDarkLanternToTheNext() throws {
+        let place = SidePlace.lanternPath
+        var game = Game(world: World(seed: 3))
+        game.stand(in: place)
+        #expect(game.roomHint == nil)
+        game.setAssist(assist { $0.hints = true })
+        #expect(try #require(game.roomHint).hasPrefix("The nearest dark lantern is "))
+        for lantern in place.lanterns {
+            #expect(game.roomHint != nil)
+            game.player.position = Vec2(Double(lantern.x) + 0.5, Double(lantern.y + 1))
+            #expect(game.isLit(lantern, in: place) || game.roomHint == "The nearest dark lantern is right here")
+            var events: [Event] = []
+            game.lightLanterns(&events)
+        }
+        #expect(game.isGateOpen(in: place) && game.roomHint == nil)
+    }
+
     // MARK: Saving
 
     @Test func choicesStayWithTheirSavedGame() throws {
