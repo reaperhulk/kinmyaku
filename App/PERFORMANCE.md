@@ -89,6 +89,10 @@ The Time Profiler before the changes, share of the main thread with everything a
 | `Stage.add` | 9 % | `GroundMap.init` | 5 % |
 | `Villager.drawArm` | 7 % | `Renderer.upload` of the ground | 4 % |
 
+Still open: now and then the display stays one frame behind for a quarter to half a second, so that 8 to 26 frames in a row take 17 ms,
+though the main thread needs 2. It came 4 times in 18 minutes since the labels are plain layers, once with nothing over the world but the
+display, and never in 68 minutes before. Next: the same minutes with and without the new labels, in turns.
+
 ### Trades
 
 What was tried for speed or for looks, what it was expected to cost, and what it did.
@@ -101,7 +105,7 @@ What was tried for speed or for looks, what it was expected to cost, and what it
 | The map of the ground goes to the graphics chip only when it changed | 4 % of the main thread | with the next one 2 to 5 % fewer cycles and instructions | no | on for every phone |
 | Sound levels are worked out 30 times a second and not 120 | 1 to 3 % of the main thread | see the line above | should not be heard | on for every phone |
 | Labels of finds move again, as plain layers that the system moves | no more late frames than without movement | Edge of the Sea 12 without, 10 and 10 with | yes, as before the change below, but the last label goes at once | on for every phone |
-| The last label floats away too | nothing | 10 late frames in a row in two runs of three, while somebody calls "Obey!" | a little | not kept |
+| The last label floats away too | nothing | 9 and 10 late frames in a row in two runs of three, none in three runs without it. Perhaps not the cause, see below | a little | not kept |
 | Villagers who stand still are drawn in turns at 120 pictures a second, hair, lines and rows worked out once | a third less in the village, 10 to 15 % below | 22 % less in the village, 11 % at the Edge of the Sea | no | on for every phone |
 | Finds and achievements fade in without a spring | no late frames from them | 37 late frames a minute became 14 | hardly | on for every phone |
 
