@@ -22,6 +22,9 @@ enum MinerArt {
     static let coatEdge = Shape("M12,-244C16,-226 20,-206 21,-183L30,-184C29,-206 26,-226 22,-244Z")
     static let sash = Shape("M-24,-264C-8,-259 10,-259 25,-265L27,-243C10,-237 -10,-237 -25,-242Z")
     static let strap = outline("M-24,-322C-6,-318 10,-300 14,-276")
+    /// The cloth that holds Finn, over the shoulder and round the waist.
+    static let shoulderTie = outline("M-40,-312C-26,-330 0,-332 12,-308C18,-292 18,-276 12,-262")
+    static let waistTie = outline("M-40,-262C-20,-254 10,-252 32,-258")
     static let basket = Shape(
         "M-34,-318C-34,-296 -32,-262 -30,-238C-44,-232 -62,-234 -74,-242C-80,-268 -82,-292 -80,-312C-66,-306 -48,-308 -34,-318Z")
     static let weave = [-292, -274, -256].map { outline("M-80,\($0)C-66,\($0 + 8) -48,\($0 + 8) -33,\($0)") }
