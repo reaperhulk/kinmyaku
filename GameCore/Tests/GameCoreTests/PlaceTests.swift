@@ -44,7 +44,7 @@ struct Walker {
 /// The places beside the mountain, and what people in the village ask for.
 @Suite struct PlaceTests {
     /// A mountain with somebody at the entrance of a place, with nothing but what everyone starts with.
-    private func visitor(in place: SidePlace, seed: UInt64 = 7) -> Game {
+    static func visitor(in place: SidePlace, seed: UInt64 = 7) -> Game {
         var game = Game(world: World(seed: seed))
         game.progress.repairs = [place.opener]
         if place == .finnsDoors {
@@ -86,7 +86,7 @@ struct Walker {
     @Test(arguments: SidePlace.allCases) func canBeSolvedAndLeft(place: SidePlace) throws {
         let folder = try #require(Bundle.module.url(forResource: "Proofs", withExtension: nil))
         let moves = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
-        var game = visitor(in: place), seen: Set<String> = []
+        var game = Self.visitor(in: place), seen: Set<String> = []
         #expect(game.sidePlace == place && game.doorway == .home(from: place))
         for letter in moves { for _ in 0..<Move.ticks {
             for event in game.advance(Move(letter: letter).input) { #expect(event != .hurt && event != .fainted) }
@@ -109,7 +109,7 @@ struct Walker {
         try FileManager.default.createDirectory(at: spot, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: spot) }
         let store = SaveStore(directory: spot)
-        var game = visitor(in: place)
+        var game = Self.visitor(in: place)
         for (count, letter) in moves.enumerated() {
             for _ in 0..<Move.ticks { _ = game.advance(Move(letter: letter).input) }
             guard count % 24 == 23 else { continue }
@@ -147,7 +147,7 @@ struct Walker {
         let isIn = hall.enter()
         #expect(isIn && hall.sidePlace == place)
 
-        var walker = Walker(game: visitor(in: place))
+        var walker = Walker(game: Self.visitor(in: place))
         for door in place.finnsDoors {
             try walker.walk(to: Double(door[0].x) - 0.9)
             // Long enough to begin again after a save.
@@ -163,7 +163,7 @@ struct Walker {
     }
 
     @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath]) func findsAWay(place: SidePlace) throws {
-        var player = RoomPlayer(visitor(in: place))
+        var player = RoomPlayer(Self.visitor(in: place))
         for goal in place.lanterns + place.paintings {
             if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
             player = RoomPlayer(setting(goal, player.game), after: player.moves)
@@ -182,7 +182,7 @@ struct Walker {
 
     /// Wherever somebody can get to, there is a way back to a doorway with the gate shut and open.
     @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath], [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
-        var game = visitor(in: place)
+        var game = Self.visitor(in: place)
         if isLit {
             game.promises.lit[place] = Set(place.lanterns.indices)
             if place.source != nil { game.promises.springs = [place] }
@@ -204,7 +204,7 @@ struct Walker {
     /// The basins hang one below the other, and the way on from each is through its clay. So starting beside each piece of clay shows that nobody is shut in.
     @Test(arguments: 0...3) func theSpringTrapsNobody(start: Int) throws {
         let place = SidePlace.hotSpring, clay = place.plugs
-        var walker = Walker(game: visitor(in: place))
+        var walker = Walker(game: Self.visitor(in: place))
         func beside(_ cell: Cell, _ side: Double) -> Double { Double(cell.x) + 0.5 + side }
         let holes = [beside(clay[0], -5), beside(clay[1], 5.5)]
         if start > 0 {
@@ -237,7 +237,7 @@ struct Walker {
     /// Starting in every room with all doors shut shows that nobody is shut in, up or down.
     @Test(arguments: [-1, 0, 1, 2, 3], [false, true]) func theKilnTrapsNobody(start: Int, isGoingUp: Bool) throws {
         let place = SidePlace.climbingKiln, hall = place.paintings[0], entrance = place.doorways[0]
-        var walker = Walker(game: visitor(in: place))
+        var walker = Walker(game: Self.visitor(in: place))
         func middle(_ cell: Cell) -> Double { Double(cell.x) + 0.5 }
         if start >= 0 {
             let hearth = place.lanterns[start]
@@ -259,7 +259,7 @@ struct Walker {
     /// In at low water, up at high water, and home from the hall. And back again to where she came in, at low water once more.
     @Test(arguments: [0.0, 13, 26, 39], [false, true]) func theTideLetsHerThrough(late: Double, isGoingBack: Bool) throws {
         let place = SidePlace.tideCave, tide = try #require(place.tide), left = Double(place.corner.x), top = Double(place.top)
-        var walker = Walker(game: visitor(in: place))
+        var walker = Walker(game: Self.visitor(in: place))
         func wait(until isRight: (Double) -> Bool) { for _ in 0..<(45 * 12) where !isRight(tide.fullness(at: walker.game.time)) { walker.go(Move()) } }
         /// Waits on the ground until the water comes, and then stays at the surface with strokes of the arms until she can climb out on one side.
         func rise(to row: Double, toward x: Int) {
@@ -291,7 +291,7 @@ struct Walker {
 
     @Test func theTideTurnsAndNeverReachesTheShrine() throws {
         let place = SidePlace.tideCave, tide = try #require(place.tide)
-        var game = visitor(in: place), turns: [Bool] = []
+        var game = Self.visitor(in: place), turns: [Bool] = []
         for _ in 0..<(80 * 120) {
             for case .tideTurned(let isRising) in game.advance(Input()) { turns.append(isRising) }
             #expect((place.doorways + place.lanterns + place.paintings).allSatisfy { game.world.water($0.x, $0.y) == 0 })
@@ -304,7 +304,7 @@ struct Walker {
 
     @Test func lanternsBurnForGoodAndFillTheLamp() throws {
         let place = SidePlace.lanternPath
-        var game = visitor(in: place), events: [Event] = []
+        var game = Self.visitor(in: place), events: [Event] = []
         for lantern in place.lanterns {
             game.player.position = Vec2(Double(lantern.x) + 0.5, Double(lantern.y + 1))
             game.player.lampLeft = 1
@@ -320,7 +320,7 @@ struct Walker {
     /// The fire waits at a shut door, takes the open ones by itself, and is not lit by hand higher up.
     @Test func theFireClimbsThroughOpenDoors() throws {
         let place = SidePlace.climbingKiln, hearths = place.lanterns
-        var game = visitor(in: place), events: [Event] = []
+        var game = Self.visitor(in: place), events: [Event] = []
         #expect(place.isKiln && hearths.count == 4 && place.plugs.count == 3 && game.progress(of: .kiln) == (0, 4))
         func stand(at cell: Cell) { game.player.position = Vec2(Double(cell.x) + 0.5, Double(cell.y + 1)) }
         func wait(_ seconds: Double) { for _ in 0..<Int(seconds * 120) { events += game.advance(Input()) } }
@@ -345,7 +345,7 @@ struct Walker {
     /// In whatever order the clay goes, the bath fills, never spills over, and is still full in a loaded game.
     @Test(arguments: [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) func theBathAlwaysFills(order: [Int]) throws {
         let place = SidePlace.hotSpring, brim = place.bath[0].y
-        var game = visitor(in: place), returned: [Double] = []
+        var game = Self.visitor(in: place), returned: [Double] = []
         #expect(game.progress(of: .spring) == (0, 3) && !game.isAwake(place))
         func wait(_ seconds: Double) { for _ in 0..<Int(seconds * 120) { if game.advance(Input()).contains(.springReturned(place)) { returned.append(game.time) } } }
         for (count, index) in order.enumerated() {
@@ -364,7 +364,7 @@ struct Walker {
         let copy = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
         #expect(copy.promises == game.promises)
         // Built again from the drawing, it is as she left it.
-        var fresh = visitor(in: place)
+        var fresh = Self.visitor(in: place)
         fresh.promises = game.promises
         fresh.settlePlaces()
         #expect(fresh.openPlugs(in: place) == 3 && place.bath.allSatisfy { fresh.world.water($0.x, $0.y) == World.fullWater })
@@ -372,7 +372,7 @@ struct Walker {
 
     @Test func aPlaceIsNoPartOfTheMountain() {
         let place = SidePlace.lanternPath
-        var game = visitor(in: place)
+        var game = Self.visitor(in: place)
         let stops = game.progress
         func copper(_ game: Game) -> Int { (0..<60).reduce(0) { sum, y in sum + (0..<40).count { game.world[$0, y].ore == .copper } } }
         var events: [Event] = []

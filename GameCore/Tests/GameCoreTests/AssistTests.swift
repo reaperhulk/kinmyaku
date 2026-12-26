@@ -225,6 +225,8 @@ private func assist(_ change: (inout Assist) -> Void) -> Assist {
         game.stand(in: .hotSpring)
         #expect(game.roomHint?.hasPrefix("The nearest plug of clay is") == true)
         for cell in SidePlace.hotSpring.plugs { game.world[cell.x, cell.y] = Tile(.air) }
+        #expect(game.roomHint?.hasPrefix("The water is on its way") == true)
+        game.promises.springs = [.hotSpring]
         #expect(game.roomHint == nil)
         game.stand(in: .climbingKiln)
         #expect(game.roomHint?.hasPrefix("The lowest hearth is") == true)

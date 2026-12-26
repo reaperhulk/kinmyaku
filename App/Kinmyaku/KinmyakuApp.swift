@@ -21,13 +21,18 @@ struct KinmyakuApp: App {
                 #endif
         }
         .onChange(of: scenePhase) { _, phase in
+            #if MEASURE
+            Leaving.current?.phase("\(phase)", session)
+            defer { Leaving.current?.phase("done", session) }
+            #endif
             switch phase {
             case .active:
                 session.becameActive()
                 session.settings.turn.apply()
-            case .background: session.save()
-            // The list of apps, a call or the lock button. The game may be thrown out from here without another word.
-            case .inactive: session.keep()
+            case .background:
+                session.resignedActive()
+                session.save()
+            case .inactive: session.resignedActive()
             default: break
             }
         }
