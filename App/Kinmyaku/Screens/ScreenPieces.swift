@@ -1,12 +1,24 @@
 import SwiftUI
 
 /// A block printed in one colour. It sinks 2 points while pressed.
-struct InkButtonStyle: ButtonStyle {
+struct InkButtonStyle: PrimitiveButtonStyle {
     enum Kind: String { case red, blue, paper, gold }
     var kind: Kind = .blue
     var size: CGFloat = 17
     var height: CGFloat = 48
     var fills = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) { configuration.label }
+            .buttonStyle(InkPlate(kind: kind, size: size, height: height, fills: fills))
+            .focusTarget(configuration.trigger)
+    }
+}
+
+private struct InkPlate: ButtonStyle {
+    let kind: InkButtonStyle.Kind
+    let size: CGFloat, height: CGFloat
+    let fills: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -44,6 +56,7 @@ struct RoundButton: View {
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
+        .focusTarget(isMinor: true, action)
         .accessibilityLabel(title)
     }
 }

@@ -55,3 +55,18 @@ struct LessonCard: View {
         .task(id: text) { AccessibilityNotification.Announcement(text).post() }
     }
 }
+
+extension Lesson {
+    /// The same line for whatever she is played with.
+    @MainActor func text(for hands: Pads.Kind) -> String {
+        guard hands != .touch else { return text }
+        let isPad = hands == .controller, names = Pads.names
+        switch self {
+        case .walk: return isPad ? "Walk with the left stick" : "Walk with the arrow keys"
+        case .jump: return "Press \(isPad ? names.jump : "Space") to jump. Hold it to fall slowly"
+        case .swing: return "Careful! Press \(isPad ? names.swing : "X") to knock it back"
+        case .shop, .mend: return text + ". Press \(isPad ? names.door : "E") at the door"
+        default: return text
+        }
+    }
+}

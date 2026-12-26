@@ -106,6 +106,8 @@ final class GameSession {
     var touch = TouchControls()
     var villageTab = VillageTab.shop
     var settings = ScreenSettings() { didSet { settingsChanged() } }
+    /// What she is played with. The buttons for the thumbs go away while a controller or a keyboard is used.
+    private(set) var hands = Pads.Kind.touch
     /// What a villager says, or a note on the door of a broken building.
     private(set) var speech: Speech?
     /// Where the words of the moment belong, and where she stands, on the screen.
@@ -694,6 +696,22 @@ final class GameSession {
     // MARK: Village
 
     /// What a button at a door does.
+    func use(_ kind: Pads.Kind) { if hands != kind { hands = kind } }
+
+    /// Whether the keys move over a page instead of moving her.
+    var isOnPage: Bool { screen != .play || isAskingToGoHome }
+
+    /// What the button for doors does: whatever can be done here.
+    func actHere() {
+        if let offer = offers.first(where: \.isOpen) { return act(offer.act) }
+        openLift()
+    }
+
+    /// One page back.
+    func back() {
+        if isAskingToGoHome { isAskingToGoHome = false } else if screen == .message { closeMessage() } else { close() }
+    }
+
     func act(_ act: DoorOffer.Act) {
         guard screen == .play, offers.contains(where: { $0.act == act && $0.isOpen }) else { return }
         switch act {
