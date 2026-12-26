@@ -1007,6 +1007,13 @@
 14
 ]
 },
+"cloth": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
 "focus_ring": {
 "size": [
 72,
@@ -1053,6 +1060,48 @@
 "size": [
 88,
 88
+]
+},
+"map_cedarRoots": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"map_edgeOfTheSea": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"map_fireAndIce": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"map_redEarth": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"map_roseCity": {
+"repeats": true,
+"size": [
+256,
+256
+]
+},
+"map_theSeam": {
+"repeats": true,
+"size": [
+256,
+256
 ]
 },
 "noren": {
@@ -1258,13 +1307,6 @@
 22,
 6,
 22
-]
-},
-"waves": {
-"repeats": true,
-"size": [
-256,
-256
 ]
 }
 }

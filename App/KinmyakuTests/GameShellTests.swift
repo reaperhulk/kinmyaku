@@ -331,6 +331,7 @@ struct SoundTableTests {
             session.step(Input(move: Vec2(0.4, 0), jump: i % 40 < 30))
         }
         #expect(session.game.isAtSurface)
+        session.finishSaving()
         let saved = try #require(store.load())
         #expect(saved.player == session.game.player)
         #expect(GameSession(store: store, sound: nil).game.world.isSolid(12, 1) == false)
@@ -435,7 +436,61 @@ struct SoundTableTests {
         #expect(session.status.maxHealth == 3 + Assist.extraHearts && session.status.health == session.status.maxHealth && session.speed == 0.7)
         session.close()
         #expect(session.screen == .pause)
+        session.finishSaving()
         #expect(GameSession(store: store, sound: nil).game.progress.assist == assist)
+    }
+
+    /// The battery dies in the middle of a dig. The next time she stands where she was a moment ago.
+    @Test func theGameSavesItselfWhileSheDigs() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        try store.save(game(x: 11.8))
+        let session = GameSession(store: store, sound: nil)
+        for step in 0..<960 {
+            session.step(Input(move: Vec2(0, 1)))
+            if step % 2 == 1 { session.frame(elapsed: 1.0 / 60) }
+        }
+        session.finishSaving()
+        let depth = session.game.player.position.y, saved = try #require(store.load())
+        #expect(depth > 1 && abs(saved.time - session.game.time) < 2.1 && abs(saved.player.position.y - depth) < 3)
+        // Behind a page it rests, and leaving saves the very moment.
+        session.pause()
+        session.save()
+        #expect(store.load()?.player == session.game.player)
+    }
+
+    /// Whoever leaves in the middle of a scene sees it again from its beginning, and only that once.
+    @Test func aSceneThatWasLeftBeginsAgain() async throws {
+        let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
+        let folder = FileManager.default.temporaryDirectory.appending(path: name)
+        defer { defaults.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
+        let slots = SaveSlots(folder: folder, defaults: defaults)
+        func open() -> GameSession {
+            let session = GameSession(store: slots.store(1), seed: 7, sound: nil, opensWithTitle: true, defaults: defaults)
+            session.arePicturesReady = true
+            return session
+        }
+        func waitForScene(_ session: GameSession) async throws {
+            for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
+        }
+        let first = open()
+        first.start()
+        try await waitForScene(first)
+        first.save()
+        let again = open()
+        #expect(again.hasGame && again.game.world.seed == first.game.world.seed)
+        again.start()
+        try await waitForScene(again)
+        #expect(again.story?.scene == .opening)
+        again.skipStory()
+        for _ in 0..<400 where again.story != nil { again.frame(elapsed: 0.1) }
+        for _ in 0..<100 where again.screen == .riding { try await Task.sleep(for: .milliseconds(50)) }
+        again.save()
+        let last = open()
+        last.start()
+        #expect(last.screen == .play)
     }
 
     /// Each saved game keeps what was learned in it, and erasing one forgets it.
