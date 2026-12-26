@@ -1,8 +1,9 @@
 """The places beside the mountain, each behind a doorway in the street, drawn like the rooms.
 
 Usage: places.py          writes GameCore/Sources/GameCore/Places/*.json, one file for each place
-The characters are those of the rooms, and four more: `D` a doorway, `L` a stone lantern, `P` a painting to look at, and `B` boards that
-slide away when every lantern burns. The first `D` from the top is where she comes in. Lanterns and paintings count from the top down.
+The characters are those of the rooms, and some more: `D` a doorway, `L` a stone lantern, `P` a painting to look at, and `B` boards that
+slide away when every lantern burns. At the hot spring there are also `k` clay that holds the water back, `W` the spring itself, and `T` the
+bath that it fills. The first `D` from the top is where she comes in. Lanterns and paintings count from the top down.
 """
 import rooms
 from rooms import HERE, room, write
@@ -51,6 +52,38 @@ moss_2 27.4 16.03 .7; pot_tall 22.2 16 .7; mushroom_1 14.4 17 .7; fern_1 11 18 .
 old_root_1 10.6 19 1.1; old_root_2 31.6 19 1.1; root_hair_3 14.4 19 1; root_hair_3 27 19 1; moss_hanging 24 19 .9; fern_1 4 27 .8; fern_2 34.2 27 .7; mushroom_glow 5.4 27 .7
 firefly 4 3; firefly 13 3.4; firefly 20 5; firefly 31 7; firefly 32 12.4; firefly 24 13; firefly 9 14; firefly 3 15; firefly 9 22; firefly 30 21; firefly 16 21
 moth 6 3.4 .7; moth 29 12 .7
+''')
+
+# Tamaki's spring: the water has to be let down from basin to basin, through three plugs of old clay, into the bath at the bottom.
+room('hot_spring', 1, 'quiet', '''
+####################################
+#..............................#####
+#..............................#####
+#.D............................#####
+##########....#######.........W#####
+##########..........#~~~~~~~~~~#####
+##########..........k~~~~~~~~~~#####
+##############..####################
+####............####################
+####............####################
+####............#......#############
+####............k......#############
+#####################..#############
+#................###............####
+#................###............####
+#..................#............####
+#..................k............####
+#.D............P.###################
+####TTTTTTTTTT######################
+####################################
+''', '''
+bath_sign 5.2 4 .9; snow_lantern 7.6 4 .8; snow_bank_1 1.6 4 .7; icicles_2 4 1 .8; icicles_1 9.4 1 .8; hang_ice_chimes_1 12.4 1 .9; icicles_3 17.4 1 .8; hang_ice_curtain 20.6 1 .9; icicles_2 24.6 1 .9; icicles_1 28.6 1 .7
+cairn 15.8 4 .7; snow_bank_2 18.4 4 .8; puffins 16.9 4 .7; bath_rocks_1 20.1 4.1 .6
+ice_lantern 12 7 .8; ember_plant 17.4 7 .7; icicles_3 17.6 5 .5
+hang_ice_chimes_2 6.4 8 .8; icicles_1 10.6 8 .7; pool_hot_spring 7.6 12.02 .7; ember_plant 5 12 .8; bath_buckets 10.4 12 .8; ice_lantern 13.4 12 .8; sulphur_mound 4.9 12 .6
+ice_flowers 18.6 12 .7; icicles_2 19.4 10 .5
+basalt_1 30.4 17 .8; basalt_2 28.4 17 .7; ember_plant 23.6 17 .8; snow_lantern 25.6 17 .8; icicles_1 23.6 13 .8; hang_ice_curtain 27.4 13 .8; icicles_3 30 13 .7
+bath_screen 9 18.02 1; bath_screen 6.2 18.02 1; bath_buckets 14.7 18 .8; bath_rocks_1 3.3 18.1 .8; bath_rocks_2 14.1 18.1 .7; ice_lantern 1.3 18 .7; hang_pennants 8.6 13 1; hang_ice_chimes_1 14.4 13 .8; icicles_2 3.4 13 .6; bath_sign 15.5 18 1
 ''')
 
 if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

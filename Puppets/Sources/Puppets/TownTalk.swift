@@ -48,7 +48,7 @@ public struct TownTalk: Sendable {
             case .found(let find): add(.find(find)); getsOn()
             case .reached(let stop): add(.reached(stop)); getsOn()
             case .lit: add(.lantern)
-            case .gateOpened(let place): add(.gate(place)); getsOn()
+            case .gateOpened(let place), .springReturned(let place): add(.gate(place)); getsOn()
             case .fainted: add(.fainted); faints += 1
             case .lampOut: add(.lampOut); darkness += 1
             case .packFull: add(.packFull)
@@ -91,7 +91,7 @@ public struct TownTalk: Sendable {
     /// The next thing they say to somebody who stops beside them.
     public mutating func words(from person: Townsperson, _ game: Game) -> Words {
         let progress = game.progress, promises = game.promises
-        if let kept { for promise in Promise.allCases where promises.kept.contains(promise) && !kept.contains(promise) { add(.kept(promise)) } }
+        if let kept { for promise in Promise.allCases where promises.kept.contains(promise) && !kept.contains(promise) { add(.kept(promise)); getsOn() } }
         kept = promises.kept
         let visit = visits[person, default: 0]
         visits[person] = visit + 1
@@ -267,6 +267,8 @@ public struct TownTalk: Sendable {
                                   "Hotaru wants to ask you something, and is hopping from one foot to the other."])
             case .letters: pick(["Fumi has lost something, and won't say what. Stop by the stamp office, will you?",
                                  "Fumi's counted the letters four times today. I think there's something to ask you."])
+            case .spring: pick(["Tamaki keeps listening at the drains. You could ask what for.",
+                                "Tamaki says the bath used to fill by itself. Ask, before there's another bucket to carry."])
             }
             if let text = mention("asks \(promise)", text) { return text }
         }

@@ -49,14 +49,16 @@ import Testing
             for event in game.advance(Move(letter: letter).input) { #expect(event != .hurt && event != .fainted) }
             if let tale = game.painting?.lines { seen.formUnion(tale) }
         } }
-        #expect(game.isGateOpen(in: place) && place.gates.allSatisfy { !game.world.isSolid($0.x, $0.y) })
+        // The water takes its time.
+        for _ in 0..<(90 * 120) where !game.isAwake(place) { _ = game.advance(Input()) }
+        #expect(game.isAwake(place) && (place.gates + place.plugs).allSatisfy { !game.world.isSolid($0.x, $0.y) })
         #expect(seen == Set(place.tales.joined()))
         for _ in 0..<60 { _ = game.advance(Input()) }
         let isHome = game.enter()
         #expect(isHome && game.isAtSurface && abs(game.player.position.x - place.door) < 0.1)
     }
 
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases) func findsAWay(place: SidePlace) throws {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
         for goal in place.lanterns + place.paintings {
             if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
@@ -75,9 +77,13 @@ import Testing
     }
 
     /// Wherever somebody can get to, there is a way back to a doorway with the gate shut and open.
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
         var game = visitor(in: place)
-        if isLit { game.promises.lit[place] = Set(place.lanterns.indices); game.openGates() }
+        if isLit {
+            game.promises.lit[place] = Set(place.lanterns.indices)
+            if place.source != nil { game.promises.springs = [place] }
+            game.settlePlaces()
+        }
         var search = RoomSearch(goal: .everything, exits: porch(place), limit: 400_000)
         _ = search.run(from: game)
         #expect(search.isExhausted)
@@ -87,6 +93,62 @@ import Testing
             let isOut = player.reach(.out, exits: porch(place), limit: 400_000)
             #expect(isOut, "shut in at \(RoomSearch.cell(search.game(stray)))")
             if places.count > 12 { break }
+        }
+    }
+
+    /// Running water makes every moment a new one, which is too much for a search. So somebody simply walks the way down, step by step.
+    /// The basins hang one below the other, and the way on from each is through its clay. So starting beside each piece of clay shows that nobody is shut in.
+    @Test(arguments: 0...3) func theSpringTrapsNobody(start: Int) throws {
+        let place = SidePlace.hotSpring, clay = place.plugs
+        var game = visitor(in: place), moves: [Move] = [], seen: Set<String> = []
+        func go(_ move: Move) {
+            moves.append(move)
+            for _ in 0..<Move.ticks {
+                for event in game.advance(move.input) { #expect(event != .hurt && event != .fainted) }
+                if let tale = game.painting?.lines { seen.formUnion(tale) }
+            }
+        }
+        /// Walks until she is within half a tile, over the hole if there is one, and digs what is in the way.
+        func walk(to x: Double, jumping gap: ClosedRange<Double>? = nil) throws {
+            var last = -1.0
+            for _ in 0..<240 {
+                let off = x - game.player.position.x
+                if abs(off) < 0.45 { for _ in 0..<6 { go(Move()) }; return }
+                let ahead = Move(x: off > 0 ? 1 : -1), isStuck = abs(game.player.position.x - last) < 0.02
+                last = game.player.position.x
+                // Up a step, but not while there is something to dig.
+                go(Move(x: ahead.x, jump: gap?.contains(last) ?? (isStuck && game.digTarget(ahead.input) == nil)))
+            }
+            Issue.record("stuck at \(RoomSearch.cell(game)) on the way to \(x)")
+            throw CancellationError()
+        }
+        func beside(_ cell: Cell, _ side: Double) -> Double { Double(cell.x) + 0.5 + side }
+        let holes = [beside(clay[0], -5), beside(clay[1], 5.5)]
+        if start > 0 {
+            let cell = clay[start - 1]
+            // The far side of the first two, and of the last the side where she lands.
+            game.player.position = Vec2(beside(cell, 1), Double(cell.y + 1))
+        }
+        if start == 0 {
+            try walk(to: beside(clay[0], -8))
+            try walk(to: beside(clay[0], 1), jumping: (holes[0] - 1.6)...(holes[0] + 1))
+        }
+        if start < 2 {
+            try walk(to: holes[0])
+            for _ in 0..<12 { go(Move()) }
+            try walk(to: beside(clay[1], 1))
+        }
+        if start < 3 {
+            try walk(to: holes[1])
+            for _ in 0..<12 { go(Move()) }
+        }
+        try walk(to: beside(clay[2], -1))
+        try walk(to: beside(place.paintings[0], 0))
+        try walk(to: beside(place.doorways[0], 0))
+        #expect(game.doorway == .home(from: place) && (start > 0 || game.openPlugs(in: place) == 3))
+        #expect(start > 0 || seen == Set(place.tales.joined()))
+        if start == 0, let folder = RoomTests.environment["WRITE_PROOFS"] {
+            try JSONEncoder().encode(String(moves.map(\.letter))).write(to: URL(filePath: folder).appending(path: "place-\(place.rawValue).json"))
         }
     }
 
@@ -103,6 +165,34 @@ import Testing
         #expect(events.contains(.gateOpened(place)))
         let copy = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
         #expect(copy.promises == game.promises && copy.isGateOpen(in: place) && !copy.world.isSolid(place.gates[0].x, place.gates[0].y))
+    }
+
+    /// In whatever order the clay goes, the bath fills, never spills over, and is still full in a loaded game.
+    @Test(arguments: [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) func theBathAlwaysFills(order: [Int]) throws {
+        let place = SidePlace.hotSpring, brim = place.bath[0].y
+        var game = visitor(in: place), returned: [Double] = []
+        #expect(game.progress(of: .spring) == (0, 3) && !game.isAwake(place))
+        func wait(_ seconds: Double) { for _ in 0..<Int(seconds * 120) { if game.advance(Input()).contains(.springReturned(place)) { returned.append(game.time) } } }
+        for (count, index) in order.enumerated() {
+            let cell = place.plugs[index]
+            game.world[cell.x, cell.y] = Tile(.air)
+            game.world.disturb(cell)
+            #expect(game.progress(of: .spring) == (min(count + 1, 2), 3))
+            wait(20)
+            #expect((3...15).allSatisfy { game.world.water($0, brim - 2) == 0 }, "nothing floods")
+        }
+        wait(60)
+        #expect(returned.count == 1 && game.isAwake(place) && game.isDone(.spring))
+        #expect(place.bath.allSatisfy { game.world.water($0.x, $0.y) >= World.fullWater - 2 })
+        let above = (3...15).map { game.world.water($0, brim - 1) }
+        #expect(above.allSatisfy { $0 < 8 }, "\(above)")
+        let copy = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
+        #expect(copy.promises == game.promises)
+        // Built again from the drawing, it is as she left it.
+        var fresh = visitor(in: place)
+        fresh.promises = game.promises
+        fresh.settlePlaces()
+        #expect(fresh.openPlugs(in: place) == 3 && place.bath.allSatisfy { fresh.world.water($0.x, $0.y) == World.fullWater })
     }
 
     @Test func aPlaceIsNoPartOfTheMountain() {
