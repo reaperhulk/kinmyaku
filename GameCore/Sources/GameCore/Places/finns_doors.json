@@ -1,0 +1,34 @@
+{
+  "name": "finns_doors",
+  "kind": "quiet",
+  "layer": 0,
+  "needs": [],
+  "rows": [
+    "######################################",
+    "#............#########################",
+    "#............#########################",
+    "#............#.........###############",
+    "#............#.........###############",
+    "#............#.........#.......#######",
+    "#............X.........#.......#######",
+    "#............X.........Y.......#....##",
+    "#.D..........X..P......Y.......Z..*.##",
+    "######################################",
+    "######################################"
+  ],
+  "scenery": [
+    {"set": "CedarRoots", "part": "old_root_1", "x": 3.4, "y": 1.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "root_hair_2", "x": 8.6, "y": 1.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 6.2, "y": 1.0, "scale": 0.8},
+    {"set": "CedarRoots", "part": "moss_hanging", "x": 11.4, "y": 1.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "mushroom_glow", "x": 11.6, "y": 9.0, "scale": 0.6},
+    {"set": "CedarRoots", "part": "fern_1", "x": 1.4, "y": 9.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "moss_1", "x": 7.0, "y": 9.03, "scale": 0.7},
+    {"set": "CedarRoots", "part": "root_hair_3", "x": 15.6, "y": 3.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "lantern_hung", "x": 21.0, "y": 3.0, "scale": 0.7},
+    {"set": "CedarRoots", "part": "mushroom_2", "x": 22.2, "y": 9.0, "scale": 0.6},
+    {"set": "CedarRoots", "part": "root_hair_1", "x": 26.0, "y": 5.0, "scale": 0.6},
+    {"set": "CedarRoots", "part": "mushroom_glow", "x": 30.2, "y": 9.0, "scale": 0.5},
+    {"set": "CedarRoots", "part": "moss_2", "x": 27.4, "y": 9.03, "scale": 0.6}
+  ]
+}

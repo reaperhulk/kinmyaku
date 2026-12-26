@@ -130,6 +130,8 @@ enum TownLines {
         case .walledGarden: [
             (.keeper(.observatory), "Mirrors, handing the light along? That's a telescope that somebody planted. I must see it."),
             (.anyone, "There are petals coming out of the drain by the herb garden. White ones. I kept one.")]
+        // Nobody knows about it.
+        case .finnsDoors: []
         }
     }
 
@@ -189,6 +191,10 @@ enum TownLines {
             (.keeper(.stampOffice), "He told a parcel to obey. It did, in the end. He had both feet against it."),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
+        case .pebble: [
+            (.child, "That's a really good pebble. You can tell because it's flat on one side."),
+            (.elder, "Somebody gave you that. It shows in the way you're holding it."),
+            (.anyone, "I've sold gold that nobody looked at the way you look at that pebble.")]
         case .keepsake: [
             (.one(.shopkeeper), "He showed me what was in the jar. I offered him two coins. He wants to keep it."),
             (.child, "He's got a treasure and he won't say what! He can't say what. He just holds it up!"),

@@ -272,10 +272,11 @@ public struct Scenery: Sendable {
     public func sets(near row: Float, column: Float? = nil, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if let place = SidePlace.at(row: Int(row)) {
-            if place.source != nil || place.isKiln || place.tide != nil { sets.insert(.sideStories) }
+            if place.source != nil || place.isKiln || place.tide != nil || !place.finnsDoors.isEmpty { sets.insert(.sideStories) }
             return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
                 .union(flourishes.map(\.set).filter { $0 == .caveFlourishes })
         }
+        if !(SidePlace.at(row: Int(row))?.finnsDoors.isEmpty ?? true) { sets.insert(.nursery) }
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if landings.areNeeded(near: row) { sets.insert(.landings) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
@@ -378,6 +379,7 @@ public struct Scenery: Sendable {
         if showsHall, let hall {
             addDistance(distances[nil], view, t, to: &picture)
             hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
+            addFinnsWay(game, view, t, to: &picture)
         }
         landings.add(to: &picture, game, view, time: t, breeze: breeze)
         picture.batch(.common) { list in
@@ -545,7 +547,7 @@ public struct Scenery: Sendable {
                 name = "treasure_\(treasure.rawValue)"
                 picture.glows.append(Glow(place: floor - SIMD2(0, 0.6), radius: 2, strength: 0.6 + 0.1 * sin(t * 1.3)))
             case .letter: name = "letter"
-            case .elara, .finn, .keepsake: continue
+            case .elara, .finn, .keepsake, .pebble: continue
             }
             guard let part = extras.parts[name] else { continue }
             picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor + SIMD2(0, 0.04), scale: 0.72)) }

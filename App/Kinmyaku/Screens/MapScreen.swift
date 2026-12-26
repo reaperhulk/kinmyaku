@@ -53,7 +53,7 @@ extension MapState {
             case .ability: .tool
             case .treasure: .treasure
             case .letter: .letter
-            case .elara, .finn, .keepsake: .cat
+            case .elara, .finn, .keepsake, .pebble: .cat
             }
             markers.append(Marker(kind: kind, cell: hidden.cell))
         }

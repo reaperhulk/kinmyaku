@@ -61,6 +61,8 @@ public enum Event: Equatable, Sendable {
     case tideTurned(isRising: Bool)
     /// A garden mirror was knocked round, and a seed grew in the daylight, with this many still asleep.
     case turned(Cell), bloomed(Cell, left: Int)
+    /// Finn said the word, and a door did as it was told.
+    case obeyed(Cell)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -112,6 +114,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var swing = Swing()
     /// Never saved. See Garden.swift.
     public internal(set) var daylight = Daylight()
+    /// The door that Finn is talking to.
+    public internal(set) var finnsWord = FinnsWord()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -234,6 +238,7 @@ public struct Game: Codable, Sendable {
         climbKiln(&events)
         moveTide(&events)
         shineDaylight(dt, &events)
+        listenToFinn(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

@@ -14,6 +14,8 @@ public enum Find: Codable, Sendable, Hashable {
     case letter(Letter)
     /// Only once Finn has been found. See FinnsJars.swift.
     case keepsake(Keepsake)
+    /// The only thing that he gives to her. See FinnsDoors.swift.
+    case pebble
 }
 
 public struct HiddenFind: Codable, Sendable, Equatable {

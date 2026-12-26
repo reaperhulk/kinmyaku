@@ -774,6 +774,104 @@
    ],
    "motion": [],
    "gust": false
+  },
+  "finn_way": {
+   "files": {
+    "fill": "finn_way.png",
+    "line": "finn_way_line.png",
+    "glow": "finn_way_glow.png"
+   },
+   "size": [
+    2.0,
+    2.1429
+   ],
+   "pivot": [
+    0.4997,
+    0.915
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "finn_drawing": {
+   "files": {
+    "fill": "finn_drawing.png",
+    "line": "finn_drawing_line.png"
+   },
+   "size": [
+    1.9643,
+    1.5417
+   ],
+   "pivot": [
+    0.4544,
+    0.9485
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "finn_pebble": {
+   "files": {
+    "fill": "finn_pebble.png",
+    "line": "finn_pebble_line.png",
+    "glow": "finn_pebble_glow.png"
+   },
+   "size": [
+    1.0714,
+    0.8631
+   ],
+   "pivot": [
+    0.5008,
+    0.7454
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "finn_door_1": {
+   "files": {
+    "fill": "finn_door_1.png",
+    "line": "finn_door_1_line.png"
+   },
+   "size": [
+    1.0714,
+    1.3274
+   ],
+   "pivot": [
+    0.5008,
+    0.136
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "finn_door_2": {
+   "files": {
+    "fill": "finn_door_2.png",
+    "line": "finn_door_2_line.png"
+   },
+   "size": [
+    1.0714,
+    2.3214
+   ],
+   "pivot": [
+    0.5008,
+    0.0777
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "finn_door_3": {
+   "files": {
+    "fill": "finn_door_3.png",
+    "line": "finn_door_3_line.png"
+   },
+   "size": [
+    1.0714,
+    3.3214
+   ],
+   "pivot": [
+    0.5008,
+    0.0543
+   ],
+   "motion": [],
+   "gust": false
   }
  },
  "scenes": {}

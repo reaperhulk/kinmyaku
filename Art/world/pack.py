@@ -171,6 +171,7 @@ def main():
         data["scenes"] = {k: kept for k, v in data["scenes"].items() if (kept := [q for q in v if q["part"] not in moved])}
     homes = {n: LAYERS[n.split("_")[1]] for data in sets.values() for n in data["parts"] if n.split("_")[0] in BY_LAYER}
     homes |= {q["part"]: LAYERS[k[5:]] for k, v in sets["SmallLife"]["scenes"].items() for q in v}
+    homes["finn_way"] = LAYERS["seam"]                   # the hall has no room for the rest of the side stories
     for name, data in list(sets.items()):
         for n in [n for n in data["parts"] if homes.get(n, name) != name]: sets[homes[n]]["parts"][n] = data["parts"].pop(n)
         for k in [k for k, v in data["scenes"].items() if homes.get(v[0]["part"], name) != name]: v = data["scenes"].pop(k); sets[homes[v[0]["part"]]]["scenes"][k] = v
