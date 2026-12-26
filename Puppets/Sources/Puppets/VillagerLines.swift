@@ -19,12 +19,6 @@ public struct VillagerLines: Sendable {
 }
 
 extension Repair {
-    /// Which of the wordless voices speaks for them: elder, man, woman or child.
-    public var voice: String {
-        let look = self.look
-        return look.face == .child ? "child" : look.wrinkles ? "elder" : look.lashes ? "woman" : "man"
-    }
-
     public var lines: VillagerLines {
         switch self {
         // MARK: Cedar Roots

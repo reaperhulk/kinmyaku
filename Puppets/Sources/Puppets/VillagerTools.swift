@@ -30,6 +30,7 @@ extension Villager {
 
     /// The things that stand on the ground.
     func drawBench(_ mesh: inout Mesh, _ task: Task, _ yard: @escaping (Point) -> Point) {
+        guard case .keeper(let repair) = person else { return drawStand(&mesh, task, yard) }
         let busy = ramp(0.6, 1, engaged)
         func box(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ ink: Ink, line: Double = 0.9) {
             mesh.round([Point(x0, y0), Point(x1, y0), Point(x1, y1), Point(x0, y1)].map(yard), ink, line: line)
@@ -229,6 +230,7 @@ extension Villager {
 
     /// What the near hand holds, or both hands.
     func drawTool(_ mesh: inout Mesh, _ task: Task, _ yard: @escaping (Point) -> Point) {
+        guard case .keeper(let repair) = person else { return drawBelongings(&mesh, task, yard) }
         let tool = task.tool
         func move(_ p: Point) -> Point { yard(tool(p)) }
         func rod(_ from: Double, _ to: Double, _ width: Double, _ ink: Ink) { mesh.fill(Art.rod(from, to, width), ink, line: 0.8, by: move) }
@@ -327,6 +329,7 @@ extension Villager {
     func drawSecond(_ mesh: inout Mesh, _ task: Task, _ yard: @escaping (Point) -> Point) {
         guard let second = task.second else { return }
         func move(_ p: Point) -> Point { yard(second(p)) }
+        guard case .keeper(let repair) = person else { return drawSecondBelonging(&mesh, move) }
         switch repair {
         case .forge:
             // Tongs, with a bar that glows.

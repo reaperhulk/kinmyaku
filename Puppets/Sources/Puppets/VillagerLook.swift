@@ -32,7 +32,10 @@ struct VillagerLook: Sendable {
     var legs = Ink.trousers, shoe = Shoe.tabi
     var stance = Stance.easy
     var thanks = Thanks.bow
-    var rolls = false
+    /// In a wheeled chair, or on a crate.
+    var rolls = false, sits = false
+    var isSeated: Bool { rolls || sits }
+    var carriesBaby = false
     /// Tiles for each pair of steps, and tiles a second.
     var stride = 0.62, pace = 0.72
 }

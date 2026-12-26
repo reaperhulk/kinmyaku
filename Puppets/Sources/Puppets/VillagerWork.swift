@@ -38,13 +38,13 @@ struct Task {
 }
 
 /// 0 at rest and 1 with the arm raised: up slowly, down fast, then a short rest. Smooth all the way.
-private func blowing(_ t: Double, _ period: Double) -> (height: Double, since: Double) {
+func blowing(_ t: Double, _ period: Double) -> (height: Double, since: Double) {
     let p = t / period - (t / period).rounded(.down)
     let up = ramp(0.16, 0.62, p) * (1 - ramp(0.70, 0.90, p))
     return (up, (p < 0.88 ? p + 0.12 : p - 0.88))
 }
 
-private func swing(_ t: Double, _ period: Double, _ shift: Double = 0) -> Double { sin(2 * .pi * (t / period + shift)) }
+func swing(_ t: Double, _ period: Double, _ shift: Double = 0) -> Double { sin(2 * .pi * (t / period + shift)) }
 
 extension Repair {
     /// Seconds from one stroke of the trade to the next, and the share of that time at which it lands.
