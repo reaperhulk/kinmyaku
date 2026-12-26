@@ -171,7 +171,7 @@ struct TouchControlsTests {
         judge.update(at: 6, heat: .critical, savesPower: false)
         #expect(judge.level == .low)
         // Heat that comes and goes changes nothing until it has stayed away.
-        for time in stride(from: 9.0, to: 600, by: 3) { judge.update(at: time, heat: Int(time / 30) % 3 == 0 ? .critical : .fair, savesPower: false) }
+        for time in stride(from: 9.0, to: 600, by: 3) { judge.update(at: time, heat: Int(time / 30) % 3 == 1 ? .critical : .fair, savesPower: false) }
         #expect(judge.level == .low)
         for time in stride(from: 600.0, to: 600 + GraphicsJudge.patience, by: 3) { judge.update(at: time, heat: .fair, savesPower: false) }
         #expect(judge.level == .low)

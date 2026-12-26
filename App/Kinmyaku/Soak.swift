@@ -14,6 +14,8 @@ final class Soak {
     private(set) static var current: Soak?
     /// With `-bare 1` nothing lies over the world, to see what the display costs.
     static let isBare = UserDefaults.standard.bool(forKey: "bare")
+    /// `-hide labels` leaves out a part of the display, to see what it costs: labels, buttons, voices or page.
+    static let hidden = Set((UserDefaults.standard.string(forKey: "hide") ?? "").split(separator: ",").map(String.init))
 
     /// Everything mended and every tool the best, as at the end of the game, when the most is on screen. `-tools 0` begins with the first ones.
     static func session() -> GameSession {
