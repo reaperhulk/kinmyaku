@@ -22,13 +22,18 @@ The herb gardener's walled garden
   garden_grate         a carved lattice that fills one tile. Light falls through the holes. Its pivot is its middle.
   garden_pot, garden_bed, garden_tree       dry and bare. Those with _bloom at the end take their place. A pot hangs from its pivot.
   garden_roots         two tiles of old slabs, held shut by roots. The pivot is the middle.
+Behind the last door
+  finn_way             that door in the hall of the great bowl, open, with warm light in it. Its frame is mended with gold.
+  finn_door_1..3       a door of one, two or three tiles' height that rolls up. It hangs from its pivot.
+  finn_drawing         a big one, a small one and a cat, drawn low on the wall with chalk
+  finn_pebble          a pebble on a folded cloth
 In the street
   door_spring, door_kiln, door_tide, door_garden
 """
 from parts import *
 from cedar_roots import blob, path
 PARTS.clear(); PLACES.clear()
-PAL.update(dict(fur='#b9aa8c', fur1='#dccfae', fur2='#8a7c70', face='#c8705c', face1='#e09a80', face2='#984c48', towel='#ecdfbc', towel2='#3a6488', tub='#c4935a', tub1='#dcb47c', tub2='#8e6242', bamboo='#b8a860', bamboo1='#d8c888', bamboo2='#86803f',
+PAL.update(dict(stw='#5c6488', stw2='#454c74', fur='#b9aa8c', fur1='#dccfae', fur2='#8a7c70', face='#c8705c', face1='#e09a80', face2='#984c48', towel='#ecdfbc', towel2='#3a6488', tub='#c4935a', tub1='#dcb47c', tub2='#8e6242', bamboo='#b8a860', bamboo1='#d8c888', bamboo2='#86803f',
                 clayp='#dccdb0', clayp2='#b4a48c', soot='#3c3444', brk='#b06a48', brk1='#cc8a60', brk2='#7c4640', brk3='#94563f', mortar='#6c4446', bark3='#6e5248', endw='#e0bc84', celadon='#8cb49c', celadon2='#5c8c80', tenmoku='#4c3034', tenmoku1='#8a5034', cobalt='#2c5488', oribe='#4c7c54', shino='#ecd4b4'))
 def see(name, hex_, alpha): PAL[name] = f'rgba({int(hex_[:2], 16)},{int(hex_[2:4], 16)},{int(hex_[4:], 16)},{alpha})'; return name
 def flame_sign(a, x, y, s, c, w=5):
@@ -437,4 +442,40 @@ def door_garden():
 part('garden_mirror', garden_mirror(), (0, 0)); part('garden_stand', garden_stand()); part('garden_grate', garden_grate(), (0, 0)); part('garden_roots', garden_roots(), (0, 0)); part('door_garden', door_garden(), motion=())
 for k, bloom in enumerate(('', '_bloom')):
     part('garden_pot' + bloom, garden_pot(k), (0, 0), motion=[sway(1.4 + .5 * k, 5.1)], gust=True); part('garden_bed' + bloom, garden_bed(k)); part('garden_tree' + bloom, garden_tree(k))
+# ---- Finn's doors
+def finn_way():
+    """As low as a door for somebody small, with a gold seam all the way round."""
+    a = Art().fill('M-104,8V-150C-104,-262 104,-262 104,-150V8Z', 'dark', .6); r = random.Random(31)
+    for i, t in enumerate(np.linspace(0, math.pi, 9)):
+        x, y = 93 * math.cos(t), -146 - 84 * math.sin(t); a.poly(blob(410 + i, 25, 21, .07, 26) + [x, y], ('stw', 'stw2')[i % 2], .9)
+    [a.poly(blob(430 + 2 * k + (g > 0), 21, 25, .06, 26) + [g * 95, -20 - 42 * k], ('stw2', 'stw')[(k + (g > 0)) % 2], .9) for g in (-1, 1) for k in range(3)]
+    a.fill('M-72,4V-144C-72,-214 72,-214 72,-144V4Z', 'glow_paper', .8).fill('M-54,4V-138C-54,-188 54,-188 54,-138V4Z', 'glow_core', 0)
+    a.stroke('M-76,4V-144C-76,-218 76,-218 76,-144V4', 'glow_gold', 6)
+    for d in ('M-76,-90L-96,-98L-104,-120', 'M76,-54L92,-46L112,-56', 'M-40,-196L-52,-216L-46,-236', 'M52,-188L72,-206L74,-226'): a.stroke(d, 'glow_gold', 4)
+    steps(a, 72, ('stw', 'stw2', 'stw', 'stw2'), 2); star = [((15 if i % 2 == 0 else 6.5) * math.cos(i * math.pi / 5 - 1.57), -232 + (15 if i % 2 == 0 else 6.5) * math.sin(i * math.pi / 5 - 1.57)) for i in range(10)]; return a.poly(star, 'gold', .9)
+def hand(a, x, y, s, c, turn):
+    b = Art().ell(0, 0, 13, 14, c, 0); [b.stroke(f'M{8*math.sin(t):.1f},{-8*math.cos(t):.1f}L{25*math.sin(t):.1f},{-25*math.cos(t):.1f}', c, 7) for t in (-.62, -.2, .2, .62)]; b.stroke('M8,2L23,-6', c, 7); return a.add(b, x, y, s, False, turn)
+def finn_door(tall):
+    H = 140.4 * tall; a = Art().fill(f'M-48,0H48V{H-3:.0f}H-48Z', 'wood', .9); n = 3 * tall; q = H / n
+    for i in range(n): a.fill(f'M-45,{i*q+3:.0f}H45V{(i+1)*q-4:.0f}H-45Z', ('tub', 'pine_w')[i % 2] if 'pine_w' in PAL else ('tub', 'tub1')[i % 2], .6).line(f'M-36,{i*q+q*.42:.0f}q24,{(-1)**i*5} 70,1', .4)
+    a.fill(f'M-52,{H-16:.0f}H52V{H-2:.0f}H-52Z', 'gold', .8).fill('M-56,-6H56V10H-56Z', 'bark3', .8)
+    c = ('red', 'teal', 'streak')[tall - 1]; hand(a, -12, H - 58, 1., c, -12)
+    if tall > 1: hand(a, 18, H - 96, .8, 'gold1', 16)
+    return a
+def finn_drawing():
+    """Only as high as somebody small can reach."""
+    a = Art()
+    for k, c in ((7, lambda q: 'bark2'), (0, lambda q: q)): chalk(a, 6 + k, c)          # dark round every stroke, so that it shows on pale boards
+    return a
+def chalk(a, w, c):
+    a.stroke('M-78,-118C-106,-118 -106,-160 -78,-160C-50,-160 -50,-118 -78,-118M-78,-116V-52M-78,-54L-98,-6M-78,-54L-60,-6M-78,-98L-112,-72M-78,-98L-36,-74', c('cream'), w)
+    a.stroke('M-104,-140C-112,-178 -46,-180 -52,-138M-104,-140L-110,-104M-52,-138L-46,-106', c('streak2'), w + 2).stroke('M-90,-134q12,12 24,0M-86,-144v2M-70,-144v2', c('cream'), w - 1)
+    a.stroke('M0,-66C-26,-66 -26,-104 0,-104C26,-104 26,-66 0,-66M0,-64V-34M0,-36L-14,-6M0,-36L14,-6M0,-54L-32,-74M0,-54L28,-62', c('cream'), w).stroke('M-20,-96L-8,-112L2,-98L12,-114L20,-94', c('orange'), w).stroke('M-11,-80q11,11 22,0M-8,-89v2M8,-89v2', c('cream'), w - 1)
+    a.stroke('M58,-6V-28C58,-42 104,-42 106,-26V-6M106,-28C124,-34 126,-56 114,-64M58,-28C36,-28 36,-58 46,-60L52,-52H64L72,-62C80,-56 78,-30 62,-28M50,-44v2M66,-44v2M54,-36q4,4 8,0', c('cream'), w - .5)
+    a.stroke('M96,-150m-15,0a15,15 0 1,0 30,0a15,15 0 1,0 -30,0M96,-176v-12M96,-124v12M70,-150h-12M122,-150h12M77,-169l-8,-8M115,-169l8,-8M77,-131l-8,8M115,-131l8,8', c('gold1'), w - 1)
+def finn_pebble():
+    a = Art().ell(0, -30, 60, 46, see('halo2', 'f6d68c', .25), 0).poly(blob(501, 54, 13, .08, 30) + [0, -6], 'red', .9).poly(blob(502, 44, 9, .08, 30) + [-2, -11], 'red_e1', .4)
+    return a.poly(blob(503, 25, 18, .06, 30) + [0, -28], 'stone', .9).poly(blob(504, 13, 7, .1, 24) + [-7, -36], 'stone1' if 'stone1' in PAL else 'cream2', 0).stroke('M-18,-22C-4,-30 6,-18 22,-30', 'glow_gold', 3)
+part('finn_way', finn_way(), motion=()); part('finn_drawing', finn_drawing()); part('finn_pebble', finn_pebble())
+[part(f'finn_door_{k}', finn_door(k), (0, 0), motion=()) for k in (1, 2, 3)]
 if __name__ == '__main__': export(sys.argv[1] + '/SideStories', sys.argv[2:])

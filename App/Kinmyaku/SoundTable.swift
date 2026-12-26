@@ -44,7 +44,8 @@ struct SoundTable {
         case .found(.finn): Cue(name: "found_finn")
         // Heard with its card, because the gold runs in time with it.
         case .found(.treasure): nil
-        case .found(.letter), .found(.keepsake): Cue(name: "letter_found")
+        case .found(.letter), .found(.pebble): Cue(name: "letter_found")
+        case .found(.keepsake(let keepsake)): Cue(name: "keepsake_\(keepsake.rawValue)")
         // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
         // The kiln's fire climbs a chord, one step for each room.
         case .lit(let cell, let left) where SidePlace.at(row: cell.y)?.isKiln == true: Cue(name: "kiln_hearth_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
@@ -58,6 +59,7 @@ struct SoundTable {
         case .turned: Cue(name: variant("mirror_turns"))
         // The last one has a sound of its own, for the whole garden.
         case .bloomed(_, let left): left == 0 ? nil : Cue(name: variant("seed_blooms"))
+        case .obeyed: Cue(name: "hall_opens")
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.
         case .nurseryOpened: nil
@@ -258,6 +260,7 @@ enum SoundMix {
     static func volumes(for game: Game, round: Int = 0, sky: SkyName = .evening, isInShop: Bool = false) -> [String: Float] {
         let depth = Int(game.player.position.y)
         // Each place beside the mountain has its own piece, which plays alone.
+        if game.sidePlace == .finnsDoors { return ["music_finns_room": 1] }
         if let place = game.sidePlace { return ["ambient_\(place.rawValue)": 1, "music_\(place.rawValue)": game.isUnderWater ? 0.5 : 1] }
         let place = if game.isAtSurface { 0 }
             else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }

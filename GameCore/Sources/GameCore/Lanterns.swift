@@ -13,6 +13,7 @@ extension Game {
 
     /// True once she has done there what there is to do: every lantern burns, the water is back, or everything has grown.
     public func isAwake(_ place: SidePlace) -> Bool {
+        if place == .finnsDoors { return progress.finds.contains(.pebble) }
         if !place.seeds.isEmpty { return promises.grown[place, default: []].count == place.seeds.count }
         return place.lanterns.isEmpty ? promises.springs.contains(place) : isGateOpen(in: place)
     }

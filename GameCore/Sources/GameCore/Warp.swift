@@ -65,7 +65,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .halfMended, .finnsJars: 2
         case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
         case .room(let name): Room.named(name)?.layer ?? 0
-        case .place(let place): place.opener.layer?.rawValue ?? 0
+        case .place(let place): place.isInStreet ? place.opener.layer?.rawValue ?? 0 : Layer.allCases.count
         case .lastGate, .beforeTheShrine, .afterTheEnding: Layer.allCases.count
         }
     }
@@ -155,6 +155,14 @@ public enum Warp: Hashable, Sendable, Identifiable {
             game.player.position = Vec2(Double(column) + 0.5, Double(floor))
         case .place(let place):
             game.progress.repairs.insert(place.opener)
+            if place == .finnsDoors {
+                game.world.openNursery()
+                game.world.hidden.removeAll { $0.find == .finn }
+                game.progress.finds.insert(.finn)
+                game.hideFinnsJars()
+                game.player.position = Vec2(place.home.x - 7, place.home.y)
+                break
+            }
             game.stand(in: place)
         case .room(let name):
             guard let room, let placed = world.rooms.first(where: { $0.name == name }), let door = game.world.openDoor(of: room, at: placed.corner) else { return nil }
