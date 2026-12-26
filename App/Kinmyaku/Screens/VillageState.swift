@@ -87,6 +87,7 @@ extension VillageState {
         worn = progress.charms
         charmSlots = progress.charmSlots
         isFinished = progress.isFinished
+        ropes = RopeOffer(price: GameCore.Progress.ropePrice, held: progress.ropes, most: GameCore.Progress.ropeLimit)
     }
 }
 

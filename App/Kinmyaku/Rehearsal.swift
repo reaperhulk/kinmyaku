@@ -23,6 +23,8 @@ final class Rehearsal {
         if asked.object(forKey: "pack") != nil { progress["pack"] = words("pack").map { Int($0).map { $0 as Any } ?? $0 } }
         var spot = player["position"] as! [String: Any]
         for key in ["x", "y"] where asked.object(forKey: key) != nil { spot[key] = asked.double(forKey: key) }
+        // A launch argument cannot be negative, so `-west 36` is 36 to the left of the mountain.
+        if asked.object(forKey: "west") != nil { spot["x"] = -asked.double(forKey: "west") }
         player["position"] = spot
         (text["progress"], text["player"]) = (progress, player)
         return try! JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
