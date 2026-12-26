@@ -2,7 +2,7 @@ import Foundation
 import GameCore
 
 /// Light, air and small moments that the game is whole without. A phone with little room to spare leaves some of them out.
-public enum Flourish: String, CaseIterable, Sendable {
+public enum Flourish: String, ByCase, Sendable {
     /// Lanterns light the walls behind them at dusk and at night.
     case lanternLight
     /// The moon and the low sun lie on the sea.
@@ -134,12 +134,18 @@ struct Fireworks: Sendable {
 }
 
 extension Scenery {
+    struct Gleam { let x, y, phase, scale: Float }
+
+    static func gleams(_ sheet: PartSheet?) -> [(Repair, Gleam)] {
+        (sheet?.scenes["gleams"] ?? []).compactMap { spot in spot.repair.map { ($0, Gleam(x: spot.x, y: spot.y, phase: spot.phase, scale: spot.scale)) } }
+    }
+
     /// Stars of light on the gold of what is mended. Each shows for a moment, every nine seconds or so.
     func addGleams(_ repairs: Set<Repair>, _ view: View, _ t: Float, to picture: inout Picture) {
         guard let sheet = flourishSheets[.villageFlourishes], let part = sheet.parts["gleam"] else { return }
         picture.batch(.villageFlourishes) { list in
-            for spot in sheet.scenes["gleams"] ?? [] {
-                guard let repair = spot.repair, repairs.contains(repair), view.shows(SIMD2(spot.x, spot.y), within: 0.5) else { continue }
+            for (repair, spot) in gleams {
+                guard repairs.contains(repair), view.shows(SIMD2(spot.x, spot.y), within: 0.5) else { continue }
                 let beat = t / (8 + 3 * spot.phase) + spot.phase * 7, within = (beat - beat.rounded(.down)) * 9
                 guard within < 1 else { continue }
                 list.append(PartInstance(part, sheet, at: SIMD2(spot.x, spot.y), scale: spot.scale * sin(within * .pi), angle: 0.5 * within - 0.25))

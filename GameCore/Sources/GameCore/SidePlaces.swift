@@ -4,7 +4,7 @@ import Foundation
 ///
 /// They lie in the same grid of tiles, far below the Seam and with solid rock around them, so that everything that works in the
 /// mountain works there too. The raw values are the names of the files. They are in every save, so they stay as they are.
-public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
+public enum SidePlace: String, Codable, Sendable, ByCase {
     case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", tideCave = "tide_cave", walledGarden = "walled_garden"
     /// Behind the last door in the Seam. See FinnsDoors.swift.
     case finnsDoors = "finns_doors"

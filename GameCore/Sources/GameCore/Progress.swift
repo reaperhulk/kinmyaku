@@ -1,4 +1,4 @@
-public enum Tool: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Tool: String, Codable, Sendable, ByCase {
     case pickaxe, lamp, pack, boots
 
     /// Price of each level after the first: about two good trips each in the layer it is meant for.

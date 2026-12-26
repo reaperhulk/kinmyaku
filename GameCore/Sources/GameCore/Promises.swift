@@ -1,7 +1,7 @@
 /// Something that somebody in the village asks for. Nobody has to do it, and nothing in the story waits for it.
 ///
 /// The raw values are in every save, so they stay as they are.
-public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Promise: String, Codable, Sendable, ByCase {
     case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", kiln = "light_the_kiln", tide = "visit_the_tide_cave", garden = "wake_the_garden", bells = "answer_the_bells"
 
     /// Who asks, and who says thanks.
@@ -74,7 +74,7 @@ extension KeyedDecodingContainer {
 }
 
 /// Old letters that were never delivered, one hidden in each layer. Each is for whoever looks after a house now.
-public enum Letter: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Letter: String, Codable, Sendable, ByCase {
     case teahouse, forge, carpenter, glassworks, boathouse
 
     public var layer: Layer { Layer(rawValue: Self.allCases.firstIndex(of: self)!)! }

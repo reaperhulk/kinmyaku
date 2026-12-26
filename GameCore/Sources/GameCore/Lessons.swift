@@ -1,5 +1,5 @@
 /// One thing to learn, told in one line at the moment it is needed.
-public enum Lesson: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Lesson: String, Codable, Sendable, ByCase {
     case walk, jump, hatch, digDown, digAside, climb, swing, full, lamp, lift, shop, mend
 
     public var text: String {

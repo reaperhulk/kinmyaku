@@ -238,7 +238,7 @@ public struct PartSheet: Sendable, Decodable {
 }
 
 /// The sets of packed parts. Common ones are needed everywhere.
-public enum SceneName: String, Sendable, CaseIterable {
+public enum SceneName: String, Sendable, ByCase {
     case common = "Common", village = "Village", cedarRoots = "CedarRoots", fireAndIce = "FireAndIce", roseCity = "RoseCity", redEarth = "RedEarth", edgeOfTheSea = "EdgeOfTheSea"
     /// Growth in new tunnels, icons, and what marks hidden things. Needed everywhere too.
     case extras = "Extras"
