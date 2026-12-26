@@ -124,7 +124,7 @@ def moments():
 
 def quests():
     pick = lambda start: [n for n in effects.EFFECTS if n.startswith(start)]
-    return ["promise_made", "doorway_in"] + pick("painting_") + pick("lantern_lit_") + ["hall_opens", "letter_found", "letter_given", "promise_kept", "spring_returns", "kiln_lit", "kiln_opened", "tide_turns"]
+    return ["promise_made", "doorway_in"] + pick("painting_") + pick("lantern_lit_") + ["hall_opens", "letter_found", "letter_given", "promise_kept", "spring_returns", "kiln_hearth_1", "kiln_hearth_2", "kiln_hearth_3", "kiln_hearth_4", "kiln_opened", "tide_turns"]
 
 
 def album():

@@ -20,7 +20,7 @@ GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ in
 
 
 # Though they are made by props.py's helpers, these answer something that she does.
-PROMPT = ("wall_", "mirror_turns", "seed_blooms", "garden_blooms", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
+PROMPT = ("wall_", "kiln_hearth", "mirror_turns", "seed_blooms", "garden_blooms", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
 
 
 def expect(ok, text):
@@ -57,7 +57,7 @@ def one(n):
         first = np.argmax(x > 0.1 * x.max()) / SR * 1000
         if not n.startswith(("jumped", "boulder_loosened", "steam", "nursery", "grapple_miss", "seal_lit", "sand_pour", "splash_out", "swim", "creature", "villager", "elara", "page_turn", "book",
                              "scroll", "lantern_out", "repair_", "shop_open", "spark", "finn_toy", "menu_open", "menu_close", "message", "music_opening",
-                             "work_", "swing", "gave_up", "gold_", "promise", "treasure_", "umbrella", "first_", "doorway", "tide_turns", "hall_opens", "kiln_lit", "made_", "rope_home", "hatch", "achievement", "step_", "finn_climbs", "finn_bounces", "finn_hides", "wind_gust", "thunder", "snow_slides", "leaves_kicked", "falling_star", "rainbow", "lamps_lit", "gate_") + GENTLE) or n.startswith(PROMPT):
+                             "work_", "swing", "gave_up", "gold_", "promise", "treasure_", "umbrella", "first_", "doorway", "tide_turns", "hall_opens", "made_", "rope_home", "hatch", "achievement", "step_", "finn_climbs", "finn_bounces", "finn_hides", "wind_gust", "thunder", "snow_slides", "leaves_kicked", "falling_star", "rainbow", "lamps_lit", "gate_") + GENTLE) or n.startswith(PROMPT):
             expect(first < 12, f"{n} starts at once ({first:.1f} ms)")
         expect(x[0] < 0.01 and x[-50:].max() < 0.003, f"{n} starts and ends in silence")
     drift = min(wav.shape[1], aac.shape[1])
@@ -121,7 +121,7 @@ named = {"grappled": "grapple_hit", "grappleMissed": "grapple_miss", "poured": "
          "surfaced": "splash_out", "swam": "swim",
          "swung": "swing", "struck": "strike", "smashed": "broke_wood", "earned": "achievement", "lit": "lantern_lit", "gateOpened": "hall_opens",
          "rose": "daruma_rises", "healed": "heart_returns", "launched": "rocket_start", "stomped": "ground_smash", "exploded": "cracker_blast",
-         "putBack": "pack_swap", "springReturned": "spring_returns"}
+         "putBack": "pack_swap", "springReturned": "spring_returns", "tideTurned": "tide_rises"}
 for c in cases:
     expect(any(n.startswith(named.get(c, snake(c))) for n in names), f"Event.{c} has a sound")
 
