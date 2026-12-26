@@ -166,7 +166,8 @@ final class GameSession {
     @ObservationIgnored private var noticeStart = 0.0
     @ObservationIgnored private var mapAge = 0.0
     /// When to look for a hint again, and when to give one. Nil outside the rooms that have any.
-    @ObservationIgnored private var nextLook = 0.0, hintTime: Double?
+    @ObservationIgnored private var nextLook = 0.0
+    @ObservationIgnored private var hintTime: Double?
     /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
     @ObservationIgnored private let defaults: UserDefaults?
@@ -751,7 +752,7 @@ final class GameSession {
     /// The fiddler in the street plays along with whatever the village plays, louder as she comes near.
     private var fiddle: [String: Float] {
         guard game.isAtSurface, screen != .village, let fiddler = cast.villagers.villagers.first(where: { $0.person == .neighbour(.fiddler) }) else { return [:] }
-        let near = 1 - abs(fiddler.speechPoint.x - Float(game.player.position.x)) / 9
+        let near = 1 - Float(abs(fiddler.speechPoint.x - game.player.position.x)) / 9
         return near > 0 ? ["music_town_fiddler": near * Float(fiddler.opacity)] : [:]
     }
 
