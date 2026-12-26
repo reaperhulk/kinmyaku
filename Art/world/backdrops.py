@@ -165,15 +165,23 @@ close('BackRoseCity')
 
 # ---- layer 4: red plains at evening, with the great rock, an avenue of baobabs and a balloon
 layer('BackRedEarth', 'back_red_earth', ('8c5466', 'f6cc84'))
+def far_pad(a, x, y, w, h, c, l, seed, k=.7):
+    """A flat pad of leaves far away: a ragged edge above, level below, light on top and a few leaves in the shade."""
+    r = random.Random(seed); n = max(5, int(w / 5)); top = []
+    for i in range(n + 1): u = i / n * 2 - 1; v = -h * (1 - u * u) ** .55; top += [(x + u * w, y + v + r.uniform(0, .10) * h), (x + (u + 1 / n) * w, y - h * (max(0, 1 - (u + 1 / n) ** 2)) ** .55 - h * r.uniform(.10, .26))] if i < n else [(x + w, y)]
+    low = [(x + u * w, y + h * .34 * (1 - u * u) + r.uniform(-.06, .06) * h) for u in np.linspace(.9, -.9, 9)]; a.poly(top + low, c, k)
+    a.poly([(x + u * w * .80 - w * .06, y - h * (1 - u * u) ** .55 * .84 + h * .04) for u in np.linspace(-1, 1, 15)] + [(x + u * w * .80 - w * .06, y - h * (.30 + r.uniform(0, .20)) * (1 - u * u) ** .4 + h * .04) for u in np.linspace(.9, -.9, 13)], l, 0)
+    for _ in range(int(w / 6)): u = r.uniform(-.75, .75); a.fill(taper([(x + u * w, y + h * .10), (x + u * w + 3, y - h * .10), (x + u * w + 7, y - h * .16)], [1, 3, .8]), l, 0)
+    return a
 def baobab(c, l, g):
     a = Art().fill('M-26,6C-18,-40 -22,-90 -16,-130H16C22,-90 18,-40 28,6Z', c).fill('M-19,4C-13,-40 -16,-90 -11,-128H-4C-8,-90 -6,-40 -8,4Z', l, 0)
     for x1, y1, w in ((-62, -166, 11), (-36, -182, 10), (-6, -190, 10), (24, -184, 10), (58, -168, 11)): a.fill(taper(curve((x1 * .15, -126), (x1 * .2, -146), (x1 * .8, -150), (x1, y1)), np.linspace(w, 4, 24)), c, .8)
-    for x, y, w in ((-64, -170, 26), (-34, -187, 22), (0, -195, 24), (30, -188, 22), (62, -172, 26)): a.ell(x, y, w, 9, g, .8)
+    for x, y, w in ((-64, -170, 26), (-34, -187, 22), (0, -195, 24), (30, -188, 22), (62, -172, 26)): far_pad(a, x, y + 5, w * 1.06, 17, g, 'bdg', int(x) + 90)
     return a
 def rock(): return Art().fill('M-250,10C-236,-60 -210,-92 -160,-98C-100,-112 60,-116 130,-100C190,-92 226,-50 246,10Z', 'bd3').fill('M-250,10C-236,-60 -210,-92 -160,-98L-60,-107C-100,-80 -120,-40 -126,10Z', 'bd2', 0).line('M-190,-84C-200,-50 -200,-20 -206,4M-130,-96C-140,-60 -134,-30 -140,4M-60,-102C-66,-60 -60,-40 -64,4M10,-104C6,-70 14,-30 8,4M80,-102C84,-60 76,-30 84,4M146,-92C156,-60 152,-30 160,4', .8)
 def snowcap(): return Art().fill('M-300,20C-190,-20 -130,-110 -70,-146C-30,-162 40,-162 76,-144C140,-104 200,-20 310,20Z', 'bd4').fill('M-70,-146C-30,-162 40,-162 76,-144C96,-130 112,-114 126,-98L96,-108L84,-86L56,-118L30,-92L4,-122L-26,-94L-50,-118L-76,-92L-94,-104L-118,-90C-100,-112 -86,-134 -70,-146Z', 'bdl', .7)
 def thorn(): 
-    a = Art().fill(taper(curve((0, 4), (3, -24), (-4, -40), (-20, -66)), np.linspace(7, 3, 24)), 'bd5', .6).fill(taper(curve((0, -20), (6, -40), (16, -50), (30, -66)), np.linspace(5, 3, 24)), 'bd5', .6); return a.fill('M-58,-64C-40,-86 10,-92 30,-84C52,-86 64,-74 66,-66C40,-58 -30,-58 -58,-64Z', 'bdg2', .8).fill('M-44,-68C-30,-82 10,-86 26,-80C10,-76 -20,-74 -44,-68Z', 'bdg', 0)
+    a = Art().fill(taper(curve((0, 4), (3, -24), (-4, -40), (-20, -66)), np.linspace(7, 3, 24)), 'bd5', .6).fill(taper(curve((0, -20), (6, -40), (16, -50), (30, -66)), np.linspace(5, 3, 24)), 'bd5', .6); return far_pad(far_pad(far_pad(a, -27, -62, 33, 15, 'bdg2', 'bdg', 5), 34, -63, 32, 15, 'bdg2', 'bdg', 8), 3, -70, 42, 20, 'bdg2', 'bdg', 3)
 Strip().land(-170, ((10, 2, 0), (5, 5, 2)), 'bd2', .6).put(snowcap(), 260, -160, .9).put(rock(), 720, -146, .8).land(-140, ((6, 2, 2), (4, 6, 0)), 'bd1', .7).grain(61, 'bdl', 'bd2', 9, 13, 8, 2.4).part('back_1', 1.)
 s = Strip().land(-62, ((8, 2, 1), (4, 5, 0)), 'bd2', .8).grain(62, 'bd1', 'bd3', 2, 11, 7, 2.6); [s.put(baobab('bd4', 'bd3', 'bdg2'), x, y, k, i % 2 > 0) for i, (x, y, k) in enumerate(((560, -60, .62), (850, -60, .62), (490, -52, .82), (915, -50, .84), (400, -42, 1.1), (80, -40, 1.14)))]; s.put(thorn(), 250, -56, .8).put(thorn(), 710, -58, .6).put(thorn(), 680, -56, .42); s.land(-38, ((5, 3, 2), (3, 7, 1)), 'bd3', .7).grain(63, 'bd2', 'bd4', 8, 14).tufts(64, 'bdg', 18).tufts(65, 'bd4', 14, 30, 130).part('back_2')
 s = Strip().land(0, ((9, 2, 0), (4, 5, 2)), 'bd4').grain(66, 'bd3', 'bd5', 7, 18, 10, 3.6).tufts(67, 'bdg2', 20, 8, 120, 1.2)

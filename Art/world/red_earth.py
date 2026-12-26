@@ -83,7 +83,7 @@ def crown(seed, flip):
     r = random.Random(seed); a = Art()
     for g, L in ((-1.2, 150), (-.75, 190), (-.3, 170), (.05, 130)):
         x, y = L * math.sin(-g), -L * math.cos(g) * .62; a.fill(limb(((0, 10), (x * .3, -20), (x * .8, y * .6), (x, y)), 26, 5), 'roo', .9)
-        for j in range(3): t = (j - 1) * .7; u, v = x + 40 * math.sin(-g + t), y - 28 * math.cos(g + t); a.fill(limb(((x * .8, y * .8), (x, y), (x, y), (u, v)), 7, 2), 'roo', .7); a.poly(blob(seed + j + int(L), 38, 17, .14) + [u, v - 7], ('leaf', 'pine2', 'leaf2')[j], .8); a.line(f'M{u-20:.0f},{v-9:.0f}q8,-8 16,0q8,-8 16,0', .45)
+        for j in range(3): t = (j - 1) * .7; u, v = x + 40 * math.sin(-g + t), y - 28 * math.cos(g + t); a.fill(limb(((x * .8, y * .8), (x, y), (x, y), (u, v)), 7, 2), 'roo', .7); leaf_pad(a, u, v - 4, 44, 30, seed + j + int(L))
     return a
 part('baobab_crown_1', crown(2, 1), motion=[sway(1.3, 6.1)], gust=True); part('baobab_crown_2', crown(5, 1), motion=[sway(1.6, 5.3)], gust=True)
 def put_baobab(x, y, s, tag):
@@ -131,10 +131,9 @@ def acacia():
     a = Art(); a.fill(limb(((0, 8), (-6, -80), (14, -130), (0, -190)), 34, 18), 'roo2'); [a.fill(limb(((2, -150), (x * .2, -190), (x * .7, -220), (x, -262)), 17, 6), 'roo2') for x in (-120, -50, 40, 126)]; return a.line('M-6,-10C-10,-60 4,-110 0,-150M8,-10C4,-60 14,-100 12,-140', .5)
 part('acacia', acacia())
 def canopy(seed, w):
-    r = random.Random(seed); a = Art(); n = int(w / 26)
-    for row, (y, c) in enumerate(((8, 'pine'), (-6, 'pine2'), (-22, 'leaf'))):
-        for i in range(n): t = (i + .5 + .3 * (row % 2)) / n * 2 - 1; x = t * w * (.98 - .10 * row); a.poly(blob(seed + i + 40 * row, 32, 16, .12) + [x, y + 12 * t * t], c, .8)
-    for i in range(n * 2): x = r.uniform(-.85, .85) * w; a.line(f'M{x:.0f},{r.uniform(-28, 4):.0f}q5,-6 10,0q5,-6 10,0', .45)
+    """The flat top of an acacia, in pads that overlap like steps."""
+    r = random.Random(seed); a = Art(); q = w * .52
+    for x, y, k in ((-.52, 8, .92), (.54, 10, .90), (0, 0, 1.12), (-.30, -15, .72), (.34, -14, .74)): leaf_pad(a, x * w, y + r.uniform(-2, 2), q * k, 34, seed + int(k * 100), ('leaf2', 'leaf', 'pine'), 15)
     return a
 part('acacia_canopy_1', canopy(3, 130), motion=[bob(.02, .012, 4.7, 6.3), sway(.8, 5.1)], gust=True); part('acacia_canopy_2', canopy(8, 96), motion=[bob(.025, .012, 4.1, 5.7), sway(1, 4.6)], gust=True)
 def put_acacia(x, y, s, tag, **k): u = s / UNIT; place(S, 'acacia', x, y, scale=s, tag=tag, **k); [place(S, f'acacia_canopy_{n}', x + dx * u, y + dy * u, scale=s, parent=tag, **k) for n, dx, dy in ((2, -84, -272), (2, 96, -276), (1, 4, -300))]

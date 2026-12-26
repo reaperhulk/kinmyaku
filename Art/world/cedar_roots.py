@@ -44,17 +44,34 @@ def bunch(L, **k):
 part('mushroom_1', bunch([(-30, 0, 40, 40, -8), (26, 0, 34, 34, 8), (0, 2, 66, 58, 0)]), motion=[sway(1.4, 4.7)], gust=True)
 part('mushroom_2', bunch([(-24, 0, 58, 44, -10), (22, 2, 40, 50, 6), (46, 2, 24, 28, 6)], top='bark', dots=False), motion=[sway(1.2, 5.2)], gust=True)
 part('mushroom_glow', bunch([(-36, 0, 38, 32, -10), (34, 0, 52, 36, 12), (12, 2, 28, 26, 2), (-6, 0, 74, 46, -4)], top='teal', glow='glow_teal'), motion=[sway(1.6, 4.1)], gust=True)
-def shelf(): a = Art(); [a.fill(f'M0,{y}C{w*.4},{y-h} {w},{y-h*.9} {w},{y}C{w*.7},{y+h*.35} {w*.3},{y+h*.3} 0,{y+h*.2}Z', c).line(f'M{w*.12},{y-h*.2}C{w*.4},{y-h*.62} {w*.72},{y-h*.6} {w*.84},{y-h*.06}', .6) for y, w, h, c in ((34, 40, 22, 'cu2'), (0, 62, 30, 'cu1'), (-34, 44, 24, 'cu2'))]; return a
+def shelf():
+    """Bracket fungi on a wall, each a fan with rings of color, and a pale growing edge."""
+    a = Art()
+    for y, w, h, c in ((36, 42, 22, ('cu1', 'cu2', 'cu3', 'cu2')), (-36, 46, 23, ('cu1', 'cu2', 'cu3', 'cu2')), (0, 64, 29, ('cream', 'cu1', 'cu2', 'cu3'))):
+        fan = lambda k: f'M0,{y + h * .30 * k}V{y - h * .52 * k}C{w * .34 * k},{y - h * .96 * k} {w * .80 * k},{y - h * .72 * k} {w * .98 * k},{y - h * .20 * k}C{w * 1.04 * k},{y + h * .06 * k} {w * .86 * k},{y + h * .20 * k} {w * .66 * k},{y + h * .20 * k}C{w * .44 * k},{y + h * .36 * k} {w * .2 * k},{y + h * .22 * k} 0,{y + h * .30 * k}Z'
+        a.fill(fan(1), c[0]); [a.fill(fan(k), c[i + 1], .3) for i, k in enumerate((.86, .66, .44))]; a.fill(f'M{w * .08},{y + h * .27}C{w * .3},{y + h * .36} {w * .55},{y + h * .32} {w * .76},{y + h * .16}C{w * .6},{y + h * .5} {w * .25},{y + h * .56} {w * .08},{y + h * .27}Z', 'cream2', .6)
+    return a
 part('mushroom_shelf', shelf())
 def moss(seed, w):
-    r = random.Random(seed); a = Art(); n = int(w / 15)
-    for i in range(n): t = (i + .5) / n * 2 - 1; x = t * w / 2; R = 17 * (1 - .5 * t * t) * r.uniform(.8, 1.2); a.ell(x, -R * .35, R * 1.05, R * .85, ('leaf', 'pine2', 'leaf2')[i % 3], .7); a.line(f'M{x-R*.4:.0f},{-R*.6:.0f}q{R*.4:.0f},{-R*.4:.0f} {R*.8:.0f},0', .4)
-    for i in range(n): x = r.uniform(-w * .4, w * .4); h = r.uniform(18, 34); a.stroke(f'M{x},{-8}Q{x+2},{-h*.7} {x+5},{-h}', 'leaf2', 2.2); a.ell(x + 6, -h - 2, 3.4, 4.6, 'straw', .5)
+    """A cushion of moss: soft heaps under one outline, short blades along the top, and spore stalks above."""
+    r = random.Random(seed); a = Art(); n = int(w / 17); heaps = []
+    for i in range(n): u = (i + .5) / n * 2 - 1; heaps.append((u * w * .46, 20 * (1 - .55 * u * u) * r.uniform(.8, 1.2)))
+    for i in range(int(w / 17)): x = r.uniform(-w * .38, w * .38); h = r.uniform(26, 40); d = r.choice((-1, 1)) * r.uniform(4, 8); a.stroke(f'M{x:.1f},-8Q{x:.1f},{-h * .8:.1f} {x + d:.1f},{-h:.1f}', 'leaf2', 2).add(Art().ell(0, 0, 2.8, 4.8, 'straw', .5), x + d * 1.4, -h - 1, 1, False, 30 if d > 0 else -30)
+    for o in (1, 0):
+        for x, R in heaps: a.fill(f'M{x - R * 1.15:.1f},4C{x - R * 1.25:.1f},{-R * .9:.1f} {x - R * .5:.1f},{-R * 1.15:.1f} {x:.1f},{-R * 1.15:.1f}C{x + R * .5:.1f},{-R * 1.15:.1f} {x + R * 1.25:.1f},{-R * .9:.1f} {x + R * 1.15:.1f},4Z', 'pine2', o)
+        for x, R in heaps: [a.fill(taper([(x + k * R * .24, -R * (1.02 - .035 * k * k)), (x + k * R * .32 + r.uniform(-1, 1), -R * (1.42 - .06 * k * k))], [4.4, 1]), 'leaf', o * .8) for k in range(-3, 4)] if o else None
+    for x, R in heaps: a.ell(x - R * .08, -R * .62, R * .92, R * .50, 'leaf', 0).fill(taper(curve((x - R * .78, -R * .56), (x - R * .5, -R * 1.06), (x + R * .2, -R * 1.08), (x + R * .5, -R * .78)), np.sin(np.linspace(.1, 3, 24)) * R * .32), 'leaf2', 0)
+    for _ in range(int(w / 7)): x = r.uniform(-w * .46, w * .46); a.line(f'M{x:.0f},{r.uniform(-14, -2):.0f}q2,-4 4,0', .45)
     return a
 for i, w in enumerate((90, 150)): part(f'moss_{i+1}', moss(i, w), motion=[bend(.012, 4.4 + i, 1.4)], gust=True)
 def beard(seed, n):
+    """Moss that hangs in a fringe, long strands behind and short ones in front, each with wisps at its sides."""
     r = random.Random(seed); a = Art()
-    for i in range(n): x = (i - n / 2) * 15; L = r.uniform(40, 110); a.fill(taper(curve((x, -8), (x + r.uniform(-8, 8), L * .3), (x + r.uniform(-10, 10), L * .7), (x + r.uniform(-6, 6), L)), np.interp(np.linspace(0, 1, 24), [0, .3, 1], [16, 13, 2])), ('leaf', 'pine2', 'leaf2')[i % 3], .7)
+    for row, (c, m, k0, k1) in enumerate((('pine2', n + 2, 70, 116), ('leaf', n + 2, 46, 92), ('leaf2', n, 22, 58))):
+        for i in range(m):
+            x = (i - (m - 1) / 2) * 104 / m + r.uniform(-3, 3); L = r.uniform(k0, k1) * (1 - .30 * abs(x) / 56); p = curve((x, -8), (x + r.uniform(-6, 6), L * .3), (x + r.uniform(-8, 8), L * .7), (x + r.uniform(-6, 6), L))
+            for k in (8, 12, 16): s = r.choice((-1, 1)); a.fill(taper([p[k], p[k] + [s * 5, 7], p[k] + [s * 7, 15]], [3.4, 3, .8]), c, .45)
+            a.fill(taper(p, np.interp(np.linspace(0, 1, 24), [0, .25, 1], [12, 9, 1.4])), c, .6)
     return a
 part('moss_hanging', beard(3, 7), motion=[bend(.07, 3.7, 1.5, .15)], gust=True)
 def fern(seed, n=7):
