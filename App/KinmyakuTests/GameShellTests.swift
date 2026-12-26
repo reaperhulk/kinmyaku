@@ -147,7 +147,8 @@ struct SoundTableTests {
             #expect(GroundMaterial.names.contains(name), "\(name)")
             let cues = [Event.hit(cell, .stone), .broke(cell, .stone), .landed(speed: 5)].compactMap { table.cue(for: $0, ground: name) } + [table.footstep(on: name)]
             for (start, count) in [("hit", 5), ("broke", 5)] {
-                let name = try #require(table.cue(for: start == "hit" ? .hit(cell, .stone) : .broke(cell, .stone), ground: name)).name.dropLast(2)
+                let cue = table.cue(for: start == "hit" ? .hit(cell, .stone) : .broke(cell, .stone), ground: name)
+                let name = try #require(cue).name.dropLast(2)
                 for take in 1...count { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name)_\(take).wav").path), "\(name)_\(take)") }
             }
             for cue in cues { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(cue.name).wav").path), "\(cue.name)") }
