@@ -27,13 +27,14 @@ struct InkButtonStyle: ButtonStyle {
     }
 }
 
-/// A round button with a sign on it, 44 points across.
+/// A round button with a sign on it, 44 points across. With a controller or a keyboard, the button that does the same hangs on its corner.
 struct RoundButton: View {
     enum Kind: String { case red, ink, paper }
     let sign: String
     let title: String
     var kind: Kind = .ink
     let action: () -> Void
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         Button(action: action) {
@@ -42,6 +43,7 @@ struct RoundButton: View {
                 .frame(width: 44, height: 44)
                 .background { Drawing("round_\(kind.rawValue)", 44) }
                 .contentShape(.circle)
+                .pressed(by: signs?.button(forRound: sign), at: .bottomTrailing, size: 24, over: CGSize(width: 5, height: 7))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)

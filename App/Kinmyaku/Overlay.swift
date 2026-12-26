@@ -168,6 +168,7 @@ struct Overlay: View {
 /// The display, the buttons under it, and what comes up for a moment.
 private struct PlayPage: View {
     let session: GameSession
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         VStack(spacing: 10) {
@@ -175,7 +176,7 @@ private struct PlayPage: View {
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
-            else if let lesson = session.lesson { LessonCard(lesson.text, sign: LessonSign(lesson)).id(lesson).takesRoom() }
+            else if let lesson = session.lesson { LessonCard(lesson, signs: signs).id(lesson).takesRoom() }
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }

@@ -123,6 +123,19 @@ private struct SettingsPreview: View {
     }
     .background(Color(red: 0.2, green: 0.33, blue: 0.42))
 }
+#Preview("Prompts with buttons") {
+    ScrollView {
+        VStack(spacing: 12) {
+            ForEach([ButtonSigns.playStation, .xbox, .keys], id: \.jump) { signs in
+                ForEach([Lesson.walk, .jump, .digDown, .climb, .swing], id: \.self) { LessonCard($0, signs: signs) }.environment(\.buttonSigns, signs)
+            }
+        }
+    }
+    .background(Color(red: 0.2, green: 0.33, blue: 0.42))
+}
+#Preview("How to play with a controller") {
+    HowToPlayScreen {}.background { ScreenArt.texture("waves").ignoresSafeArea() }.environment(\.buttonSigns, .playStation)
+}
 #Preview("Go to") {
     GoToScreen(places: ["Street", "Shrine", "Cedar Roots", "Fire and Ice", "Grapple line", "Ending"].enumerated().map { .init(title: $1, group: ["Village", "Lift stops", "The end"][$0 / 2]) },
                go: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }

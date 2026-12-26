@@ -28,8 +28,12 @@ enum ScreenArt {
     static func image(_ name: String) -> Image { Image(uiImage: picture(name)) }
 
     /// A picture whose edges keep their shape while its middle stretches.
-    static func stretching(_ name: String, _ top: CGFloat, _ leading: CGFloat, _ bottom: CGFloat, _ trailing: CGFloat) -> Image {
-        image(name).resizable(capInsets: EdgeInsets(top: top, leading: leading, bottom: bottom, trailing: trailing))
+    /// `scale` draws the edges larger or smaller than they are on file.
+    static func stretching(_ name: String, _ top: CGFloat, _ leading: CGFloat, _ bottom: CGFloat, _ trailing: CGFloat, scale: CGFloat = 1) -> Image {
+        var picture = picture(name)
+        if scale != 1, let pixels = picture.cgImage { picture = UIImage(cgImage: pixels, scale: picture.scale / scale, orientation: .up) }
+        return Image(uiImage: picture)
+            .resizable(capInsets: EdgeInsets(top: top * scale, leading: leading * scale, bottom: bottom * scale, trailing: trailing * scale))
     }
 
     /// Paper and wave cloth, which repeat every 256 points.
@@ -61,6 +65,12 @@ extension Font {
     @MainActor static func carved(_ size: CGFloat, _ style: TextStyle = .headline) -> Font {
         _ = ScreenArt.hasLetters
         return .custom("ReggaeOne-Regular", size: size, relativeTo: style)
+    }
+
+    /// Carved letters that are part of a picture and keep its size.
+    @MainActor static func carvedAlways(_ size: CGFloat) -> Font {
+        _ = ScreenArt.hasLetters
+        return .custom("ReggaeOne-Regular", fixedSize: size)
     }
 
     /// Printed letters, for sentences and numbers.

@@ -35,13 +35,19 @@ struct DoorCards: View {
     /// With little room over her head, the words on the door are left out.
     let isLow: Bool
     let act: (DoorOffer.Act) -> Void
+    @Environment(\.buttonSigns) private var signs
     private static let height: CGFloat = 240
 
     var body: some View {
         let width = min(area.width - 24, 420)
         HStack(alignment: .bottom, spacing: 8) {
             ForEach(offers) { offer in
-                Button { act(offer.act) } label: { DoorCard(offer: offer, hasNote: offers.count == 1 && !isLow) }
+                Button { act(offer.act) } label: {
+                    DoorCard(offer: offer, hasNote: offers.count == 1 && !isLow)
+                        // The button takes the first that can be done.
+                        .pressed(by: offer.id == offers.first(where: \.isOpen)?.id ? signs?.door : nil,
+                                 at: .topTrailing, size: 34, over: CGSize(width: 10, height: -12))
+                }
                     .buttonStyle(Pressed())
                     .disabled(!offer.isOpen)
                     .takesRoom()
