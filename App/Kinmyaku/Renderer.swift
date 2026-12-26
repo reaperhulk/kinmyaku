@@ -159,15 +159,23 @@ final class Renderer {
     var areGroundsSettled: Bool { grounds.isSettled }
     func isReady(_ sets: Set<SceneName>) -> Bool { sets.allSatisfy { parts.pages($0) != nil } }
 
+    /// How long the last frame waited for a picture to draw into.
+    private(set) var pictureWait = 0.0
+
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
+        let asked = CACurrentMediaTime()
         #if DEBUG || MEASURE
         let next = Meters.waiting { layer.nextDrawable() }
         #else
         let next = layer.nextDrawable()
         #endif
+        pictureWait = CACurrentMediaTime() - asked
         guard let drawable = next, let buffer = queue.makeCommandBuffer() else { return }
         #if DEBUG || MEASURE
-        if Soak.current != nil { buffer.addCompletedHandler { Meters.note($0) } }
+        if Soak.current != nil {
+            buffer.addCompletedHandler { Meters.note($0) }
+            Meters.watch(drawable)
+        }
         #endif
         encode(frame, into: drawable.texture, buffer)
         buffer.present(drawable)

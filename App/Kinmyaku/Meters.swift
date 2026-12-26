@@ -42,6 +42,8 @@ enum Meters {
 
     // Since the last time somebody asked: how long the main thread waited while drawing, and what each frame took the graphics chip.
     @MainActor private static var waits = 0.0
+    /// Pictures left out on purpose. See PictureQueue.
+    @MainActor static var skips = 0
     private static let graphics = Mutex<[Double]>([])
 
     @MainActor static func waiting<Result>(_ body: () -> Result) -> Result {
@@ -101,6 +103,36 @@ enum Meters {
         let now = CACurrentMediaTime()
         let slow = laps.filter { $0.seconds > 0.001 }.map { String(format: "\($0.name) %.1f", $0.seconds * 1000) }
         return (slow + events.filter { now - $0.time < 0.15 }.map { String(format: "\($0.name) %.0f ms ago", (now - $0.time) * 1000) }).joined(separator: ", ")
+    }
+
+    /// When each picture was really on the screen, and when work on it began.
+    private static let shown = Mutex<[(at: Double, began: Double)]>([])
+
+    static func watch(_ drawable: any MTLDrawable) {
+        let began = CACurrentMediaTime()
+        // The simulator cannot tell.
+        #if !targetEnvironment(simulator)
+        drawable.addPresentedHandler { one in
+            let at = one.presentedTime
+            shown.withLock { $0.append((at, began)) }
+        }
+        #endif
+    }
+
+    /// How often the screen kept a picture too long, how many were never shown, and the time from the work on a picture to the screen.
+    static func screenReport(rate: Double) -> String {
+        let all = shown.withLock { $0 }, seen = all.filter { $0.at > 0 }.sorted { $0.at < $1.at }
+        guard seen.count > 200 else { return "screen: too few pictures" }
+        // The first second loads things.
+        let gaps = zip(seen.dropFirst(120), seen.dropFirst(121)).map { (at: $0.at, length: $1.at - $0.at) }, late = gaps.filter { $0.length * rate > 1.5 }
+        let ages = seen.dropFirst(120).map { $0.at - $0.began }.sorted()
+        var runs: [(at: Double, count: Int, last: Double)] = []
+        for one in late {
+            if let last = runs.last, one.at - last.last < 0.06 { runs[runs.count - 1] = (last.at, last.count + 1, one.at) } else { runs.append((one.at, 1, one.at)) }
+        }
+        return "screen: \(seen.count) pictures, \(late.count) held too long, \(all.count - seen.count) never shown, "
+            + String(format: "from the start of the work to the screen %.1f / %.1f / %.1f ms, longest rows of held ones ", ages[ages.count / 2] * 1000, ages[ages.count * 95 / 100] * 1000, ages.last! * 1000)
+            + runs.map(\.count).sorted(by: >).prefix(6).map(String.init).joined(separator: " ")
     }
 
     static func note(_ buffer: any MTLCommandBuffer) {
