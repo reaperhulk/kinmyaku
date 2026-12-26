@@ -27,15 +27,6 @@ struct MenuFrame<Content: View>: View {
     @ViewBuilder let content: (CGSize) -> Content
 
     var body: some View {
-        // Only a page that is wide enough to stand free keeps to a height. On a phone it takes all there is.
-        GeometryReader { room in
-            page
-                .frame(maxWidth: most.width, maxHeight: room.size.width < 600 ? .infinity : most.height)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private var page: some View {
         GeometryReader { space in
             let isWide = space.size.width >= 600
             VStack(spacing: 6) {
@@ -66,6 +57,8 @@ struct MenuFrame<Content: View>: View {
             .padding(.top, 4)
             .padding(.bottom, 8)
         }
+        .frame(maxWidth: most.width, maxHeight: most.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var sheet: some View {

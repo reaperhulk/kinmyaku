@@ -20,6 +20,17 @@ struct Pose {
     /// Turns the hips one way and the shoulders the other. Positive brings the near leg forward.
     var twist = 0.0
 
+    /// Where the near hand is when the arm is held this way, in degrees: the upper arm away from straight down,
+    /// positive to the front, and how far the elbow is bent.
+    func hand(upper: Double, elbow: Double) -> Point {
+        let waist = hips + turned(Point(0, MinerArt.waist - MinerArt.hips), lean) + Point(0, MinerArt.hips)
+        let shoulder = waist + turned(Point(-2 - twist * 0.6, -67), lean + bend), a = upper * degrees, b = (upper + elbow) * degrees
+        let reach = Point(sin(a), cos(a)) * Self.upperArm + Point(sin(b), cos(b)) * Self.forearm
+        // The arm follows the hips by itself.
+        return shoulder + reach - Point(hips.x * 0.5, hips.y * 0.6)
+    }
+    static let upperArm = 60.0, forearm = 62.0
+
     func mixed(_ other: Pose, _ t: Double) -> Pose {
         guard t > 0.001 else { return self }
         func foot(_ a: Foot, _ b: Foot) -> Foot {
@@ -116,9 +127,9 @@ extension Miner {
         out.twist = lerp(7, 11, g) * swing
         out.near = Self.foot(at: p, gait)
         out.far = Self.foot(at: p + 0.5, gait)
-        let walkHand = Point(8 - 34 * swing, -208 - 7 * abs(swing))
-        let runHand = Point(10 - lerp(44, 64, e) * swing, lerp(-242, -254, e) + 26 * swing)
-        out.hand = lerp(walkHand, runHand, g)
+        // The arm swings from the shoulder. The elbow stays nearly straight in a walk and square in a run.
+        let upper = lerp(-5 - 21 * swing, -14 - lerp(34, 44, e) * swing, g), elbow = lerp(20 - 9 * swing, 88 - 14 * swing, g)
+        out.hand = out.hand(upper: upper, elbow: elbow)
         out.lampHand = lerp(Point(62 + 5 * swing, -252 + 2 * bob), Point(68 + 8 * swing, -262 + 5 * bob), g)
         return out
     }
@@ -132,7 +143,7 @@ extension Miner {
         var out = Pose()
         out.near = .init(44)
         out.far = .init(8)
-        out.hips = Point(3 * sin(time * 0.7), 3 + 1.5 * breath)
+        out.hips = Point(3 * sin(time * 0.7), -1 + 1.5 * breath)
         out.bend = 0.02 + 0.012 * breath
         out.head = 0.03 * sin(time * 0.9) - 0.01 * breath + 0.32 * look
         out.hand = Point(6 + 1.5 * sin(time * 1.05), -206 + 2 * breath)
@@ -182,7 +193,7 @@ extension Miner {
         var out = Pose(hips: Point(-12, 30), lean: 0.22, bend: 0.12, head: -0.16)
         out.near = .init(80, 0, -8)
         out.far = .init(-88, 0, 18)
-        out.hand = Point(-56, -286)
+        out.hand = out.hand(upper: -72, elbow: 48)
         out.lampHand = Point(88, -278)
         return out
     }
@@ -193,7 +204,7 @@ extension Miner {
         var out = Pose(hips: Point(0, -3), lean: lerp(0.04, 0.12, rise), bend: lerp(0.06, -0.04, rise), head: lerp(0.10, -0.12, rise))
         out.near = .init(lerp(48, 66, rise), lerp(-42, -92, rise) + 24 * fall + flutter, lerp(4, 10, rise))
         out.far = .init(lerp(-14, -44, rise), lerp(-34, -10, rise) + 14 * fall - flutter, lerp(30, 62, rise))
-        out.hand = Point(lerp(-54, 34, rise), lerp(-296, -276, rise) - 40 * fall + flutter)
+        out.hand = out.hand(upper: lerp(lerp(-40, -98, fall), 22, rise), elbow: lerp(42, 96, rise)) + Point(0, flutter)
         out.lampHand = Point(lerp(82, 66, rise), lerp(-296, -262, rise) - 34 * fall)
         return out
     }
@@ -203,7 +214,7 @@ extension Miner {
         var out = Pose(hips: Point(4 * sway, -6), lean: 0.05 * sway, bend: -0.10, head: -0.24)
         out.near = .init(50 + 7 * sway, -36 + 10 * sway, 48)
         out.far = .init(-30 + 7 * sway, -14 - 10 * sway, 60)
-        out.hand = Point(-104, -318 + 10 * sway)
+        out.hand = out.hand(upper: -50 - 6 * sway, elbow: 22)
         out.lampHand = Point(108, -322 - 10 * sway)
         return out
     }
@@ -358,7 +369,7 @@ extension Miner {
         let quick = weights.dig * ramp(0.6, 1, pickOut)
         func arm(_ shoulder: Point, _ hand: Point, _ swing: inout Swing) -> Joints.Limb {
             let root = j.waist + turned(shoulder, j.chestAngle)
-            let r = reach(from: root, to: root + swing.follow(hand - root, quick: quick, dt), 60, 62, bend: 1)
+            let r = reach(from: root, to: root + swing.follow(hand - root, quick: quick, dt), Pose.upperArm, Pose.forearm, bend: 1)
             return .init(root: root, middle: r.joint, end: r.end)
         }
         j.nearArm = arm(Point(-2 - pose.twist * 0.6, -67), pose.hand + follow, &nearSwing)

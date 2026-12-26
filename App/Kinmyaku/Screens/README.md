@@ -11,9 +11,9 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 | `TitleScreen` | The whole screen. It reads the areas from the `ScreenLayout` it is given. | Nothing |
 | `PlayDisplay` | `controlArea`, aligned to the top | The world |
 | `TouchArt` | The whole screen, with points from `ScreenLayout` | The world |
-| `PocketMap`, fold down the middle | `controlArea` inset by 12 at the sides, 190 at the top and 176 at the bottom | `ScreenArt.texture("cloth")` |
-| `PocketMap`, fold across | 310 wide, in the middle of `controlArea`, 146 from its top and 12 from its bottom | `ScreenArt.texture("cloth")` |
-| `VillageMenu`, `MapScreen`, `AchievementsScreen`, `HowToPlayScreen`, `PackPage` | `controlArea` | `ScreenArt.texture("cloth")` over the whole screen, or over the control half when half open |
+| `PocketMap`, fold down the middle | `controlArea` inset by 12 at the sides, 190 at the top and 176 at the bottom | `ScreenArt.texture("waves")` |
+| `PocketMap`, fold across | 310 wide, in the middle of `controlArea`, 146 from its top and 12 from its bottom | `ScreenArt.texture("waves")` |
+| `VillageMenu`, `MapScreen`, `AchievementsScreen`, `HowToPlayScreen`, `PackPage` | `controlArea` | `ScreenArt.texture("waves")` over the whole screen, or over the control half when half open |
 | `PauseScreen`, `SettingsScreen`, `LiftMenu` | `controlArea` | The world under black at 58 percent |
 | `FindCard`, `Toast`, `ArrivalBanner`, `AchievementNotice`, `LessonCard` | Inside `controlArea`, under the display | The world |
 | `PickupStack` | The whole screen, with the point above the miner's head and `wordArea` | The world, under the display |
@@ -28,7 +28,7 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 - `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
 - `DoorCards` shows what can be done at a door, over her head. A broken house gets a card of 260 points: what it gives, its price, and Mend, or what is missing.
 - `GoToScreen(places:go:close:)` is the long list "Test: go to", for test versions only. `go` gets the number of the place. `PauseScreen(openGoTo:)` opens it.
-- `PauseScreen(mended:readMessage:showCredits:)`: leave the last two nil until the shrine is mended.
+- `PauseScreen(mendedCount:readMessage:showCredits:)`: leave the last two nil until the shrine is mended.
 - On an iPad a `MenuFrame` stops growing at `most` and stands in the middle. `ScreenLayout` raises the buttons to where the thumbs are, and `playTile` sets how much of the world is seen. Try a window of any size with `600x900/shop`.
 - `ToolChange` and `VillageGoal` get every number from `Progress`, so a change of the rules needs no change here.
 
