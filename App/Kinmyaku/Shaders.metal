@@ -88,7 +88,6 @@ fragment float4 partFragment(PartVertex in [[stage_in]],
                              texture2d<float> glows [[texture(5)]],
                              texture2d<float> flow [[texture(6)]]) {
     float2 across = dfdx(in.corner), down = dfdy(in.corner);
-    if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
     return printedPart(in.corner, in.uv, across, down, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light),
                        parts[in.instance], flows, sky, u.time, pages, glows, flow);
 }
@@ -114,7 +113,6 @@ fragment float4 figureFragment(FigurePoint in [[stage_in]],
                                constant bool &isRim [[buffer(3)]],
                                constant SkyInks &sky [[buffer(4)]],
                                texture2d<float> light [[texture(3)]]) {
-    if (!isInPlay(in.position.xy / f.scale, f)) discard_fragment();
     return float4(figureColour(in.ink, inks, u.origin + in.position.xy * u.pixel, lightAt(in.position.xy, light), isRim, sky), 0.25);
 }
 
@@ -124,7 +122,6 @@ fragment float4 waterFragment(float4 position [[position]],
                               texture2d<uint> map [[texture(0)]],
                               texture2d<float> noise [[texture(2)]],
                               texture2d<float> light [[texture(3)]]) {
-    if (!isInPlay(position.xy / f.scale, f)) return float4(0);
     return water(u.origin + position.xy * u.pixel, lightAt(position.xy, light), u, map, noise);
 }
 

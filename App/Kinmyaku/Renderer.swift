@@ -67,7 +67,7 @@ final class Renderer {
     private let grounds: Grounds
     private let noise: any MTLTexture
     private let parts: PartLibrary
-    private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, waterPipeline: any MTLRenderPipelineState
+    private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, fadingFigurePipeline, waterPipeline: any MTLRenderPipelineState
     private let wearPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
     private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
@@ -139,7 +139,8 @@ final class Renderer {
         lightPipeline = pipeline("fullScreenVertex", "lightFragment", format: .rgba16Float)
         mountainPipeline = pipeline("fullScreenVertex", "mountainFragment", samples: Self.samples)
         partPipeline = pipeline("partVertex", "partFragment", samples: Self.samples, blends: true, keepsWear: true)
-        figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
+        figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples)
+        fadingFigurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
         waterPipeline = pipeline("fullScreenVertex", "waterFragment", samples: Self.samples, blends: true, keepsWear: true)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
     }
@@ -323,14 +324,21 @@ final class Renderer {
             encoder.setFragmentTexture(noise, index: 2)
             encoder.setFragmentTexture(targets.light, index: 3)
             if isOn(.mountain) { encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+            // Everything but the mountain stays inside the play area.
+            let play = uniforms.play * uniforms.scale
+            let low = SIMD2(play.x, play.y), high = simd_min(low + SIMD2(play.z, play.w), SIMD2(Float(screen.width), Float(screen.height)))
+            let first = SIMD2<Int>(simd_max((low - 0.5).rounded(.up), .zero)), end = SIMD2<Int>((high - 0.5).rounded(.up))
+            guard end.x > first.x, end.y > first.y else { return }
+            encoder.setScissorRect(MTLScissorRect(x: first.x, y: first.y, width: end.x - first.x, height: end.y - first.y))
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
             if isOn(.parts) { drawParts(of: frame.scenery, inFront: false, instances, encoder) }
             if let corners, let order, isOn(.figures) {
-                encoder.setRenderPipelineState(figurePipeline)
                 encoder.setVertexBuffer(corners, offset: 0, index: 0)
                 encoder.setFragmentBuffer(figureInks, offset: 0, index: 1)
                 var firstCorner = 0, firstIndex = 0
                 for figure in frame.figures {
+                    // Without fading, what is hidden behind a figure need not be printed.
+                    encoder.setRenderPipelineState(figure.opacity < 1 ? fadingFigurePipeline : figurePipeline)
                     encoder.setBlendColor(red: 0, green: 0, blue: 0, alpha: figure.opacity)
                     for var isRim in [true, false] {
                         encoder.setVertexBytes(&isRim, length: 1, index: 2)
