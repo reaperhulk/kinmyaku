@@ -1,7 +1,7 @@
 /// Things worth remembering, each earned once in a saved game.
 ///
 /// The raw values are in every save and are meant to be the ids in Game Center later, so they must never change.
-public enum Achievement: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Achievement: String, Codable, Sendable, ByCase {
     // Digging
     case firstGold = "first_gold"
     case manyTiles = "dig_1000_tiles"

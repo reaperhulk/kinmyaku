@@ -1,6 +1,6 @@
 /// Rare things that change a rule for good. All of them work at once, and none is ever worn or chosen.
 /// Two belong to each layer: one on the way down, and one that asks for a move from deeper in the mountain.
-public enum Treasure: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Treasure: String, Codable, Sendable, ByCase {
     case daruma, foxMask
     case sunstone, hotSpringStone
     case caravanKnot, masonsHammer

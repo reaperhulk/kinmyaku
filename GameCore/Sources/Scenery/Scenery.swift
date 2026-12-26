@@ -48,6 +48,7 @@ public struct Scenery: Sendable {
     /// The light, air and small moments that are shown. The settings of the app choose them.
     public var flourishes = Set(Flourish.allCases)
     let flourishSheets: [SceneName: PartSheet]
+    let gleams: [(Repair, Gleam)]
     private var fireworks = Fireworks()
     /// When each part of the street is there. Its stages count their groups by this list.
     let conditions: [VillageStreet.Condition]
@@ -94,6 +95,7 @@ public struct Scenery: Sendable {
         self.extras = extras
         self.skies = skies
         flourishSheets = sheets.filter { $0.key == .villageFlourishes || $0.key == .caveFlourishes }
+        gleams = Self.gleams(sheets[.villageFlourishes])
         let whole = village.joined(with: [SceneName.townWest, .townEast, .weather, .villageSnow, .shrine, .festival, .villageFlourishes].map { ($0, sheets[$0]) })
         let street = VillageStreet.adorned(VillageStreet.dressed(places, sheets), sheets[.villageFlourishes])
         // Fireworks burst behind the hills.
@@ -437,6 +439,7 @@ public struct Scenery: Sendable {
             guard let kind = skies.falling[name] else { continue }
             // They start and end out of sight.
             let room = view.reach * 2 + 4, corner = view.camera - room / 2
+            let parts = kind.parts.map { sheet.parts[$0] }
             func wrapped(_ value: Float, _ length: Float) -> Float { value - (value / length).rounded(.down) * length }
             picture.batch(.weather, inFront: true) { list in
                 for index in 0..<Int(Float(kind.count) * room.x * room.y / 120) {
@@ -444,8 +447,7 @@ public struct Scenery: Sendable {
                     let swing = (kind.sway ?? 0) * sin(2 * .pi * (t / (3 + 2 * beat) + beat))
                     let place = SIMD2(wrapped(scatter(index, 0, 75) * room.x + (kind.right * t - corner.x) * near + swing, room.x),
                                       wrapped(scatter(index, 1, 75) * room.y + (kind.down * t - corner.y) * near, room.y)) + corner
-                    let pick = kind.parts[Int(scatter(index, 4, 75) * Float(kind.parts.count))]
-                    guard place.y < 1.5, let part = sheet.parts[pick] else { continue }
+                    guard place.y < 1.5, let part = parts[Int(scatter(index, 4, 75) * Float(parts.count))] else { continue }
                     let turn = kind.turns == 0 ? 0 : kind.turns * sin(2 * .pi * (t * 0.31 * near + beat)) + beat
                     var instance = PartInstance(part, sheet, at: place, scale: near, angle: 2 * .pi * turn + (kind.lean ?? 0) * .pi / 180)
                     instance.flags |= PartInstance.sky

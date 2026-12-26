@@ -48,7 +48,7 @@ public enum Townsperson: Sendable, Hashable, CaseIterable {
 
 /// People who do not belong to one of the buildings. Four of them never left. The others come when they hear that the
 /// village is being mended.
-public enum Neighbour: String, Sendable, Hashable, CaseIterable {
+public enum Neighbour: String, Sendable, ByCase {
     case shopkeeper, oldMiner, oilGirl, whittler
     case kendamaBoy, mother, noodleCook, bubbleGirl, painter, teaSeller, fiddler, florist, umbrellaMaker
 

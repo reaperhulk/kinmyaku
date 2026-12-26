@@ -1,7 +1,8 @@
 import Foundation
+import GameCore
 
 /// The nine skies of Assets/World/skies.json. The names are also used for sounds.
-public enum SkyName: String, Sendable, CaseIterable { case evening, dawn, day, dusk, night, rain, snow, blossom, autumn }
+public enum SkyName: String, Sendable, ByCase { case evening, dawn, day, dusk, night, rain, snow, blossom, autumn }
 
 /// The colours of the sky and what they do to the village. Must match `SkyInks` in Print.h.
 public struct SkyInks: Sendable, Equatable {
@@ -193,7 +194,7 @@ public struct SkyState: Sendable, Equatable {
 }
 
 /// What belongs to only some skies.
-enum Look: Int, CaseIterable, Sendable { case always, pine, cherry, maple, snow, rain, stars, moon, risingSun, highSun, settingSun, lamplit }
+enum Look: Int, ByCase, Sendable { case always, pine, cherry, maple, snow, rain, stars, moon, risingSun, highSun, settingSun, lamplit }
 
 /// The sky as it is now, on its way from one state to the next.
 struct SkyShow: Sendable {

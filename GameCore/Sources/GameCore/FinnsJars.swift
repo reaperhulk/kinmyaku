@@ -2,7 +2,7 @@
 /// What is in them comes in this order, whichever she opens first.
 ///
 /// The raw values are in every save, so they stay as they are.
-public enum Keepsake: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Keepsake: String, Codable, Sendable, ByCase {
     case sock, spoon, lid, acorn, bell, smallerJar = "smaller_jar", button, feather, otherSock = "other_sock", emptyJar = "empty_jar"
 
     public var number: Int { Self.allCases.firstIndex(of: self)! + 1 }

@@ -174,7 +174,7 @@ extension Villager {
         var rows = [Row(y: -326, middle: 3, half: 11), Row(y: -319, middle: 3, half: 21), Row(y: -306, middle: 3, half: 27 + 3 * g),
                     Row(y: -284, middle: 3 + belly * 0.3, half: 21 + 11 * g), Row(y: -258, middle: 2 + belly * 0.8, half: 12 + 17 * g),
                     Row(y: -240, middle: 1 + belly, half: 7 + 20 * g), Row(y: -214, middle: belly * 0.8, half: 9 + 24 * g)]
-        let feet = [foot(0, pose), foot(1, pose)].map(\.ankle.x)
+        let feet = [foot(0, pose).ankle.x, foot(1, pose).ankle.x]
         if look.garment != .hakama {
             let wide = max(9 + 26 * g, abs(feet[0] - feet[1]) / 2 * (look.garment == .robe ? 1 : 0.4) + 22)
             for y in Swift.stride(from: -188.0, through: hem, by: 28) {
@@ -183,11 +183,13 @@ extension Villager {
             }
         } else { rows.append(Row(y: hem, middle: belly * 0.7, half: 10 + 26 * g)) }
 
+        // Only what is needed for each point of the cloth, so that the whole pose is not carried along.
+        let hips = pose.hips, back = pose.back, trailing = self.cloth.value, sink = pose.hips.y - Self.hips.y, isSeated = look.isSeated
         // Above the hips the cloth goes with the back. Below, it hangs and swings behind the step.
         func place(_ p: Point) -> Point {
-            guard p.y > Self.hips.y else { return body(pose.chest(p)) }
-            let low = p.y - Self.hips.y, trail = self.cloth.value * low * 0.22
-            return body(Point(pose.hips.x * (1 - low / 200) + p.x + trail, p.y + (pose.hips.y - Self.hips.y) * (look.isSeated ? 1 : max(0, 1 - low / 160))))
+            guard p.y > Self.hips.y else { return body(back(p)) }
+            let low = p.y - Self.hips.y, trail = trailing * low * 0.22
+            return body(Point(hips.x * (1 - low / 200) + p.x + trail, p.y + sink * (isSeated ? 1 : max(0, 1 - low / 160))))
         }
         let left = smooth(rows.map { Point($0.middle - $0.half, $0.y) }, detail: 2), right = smooth(rows.map { Point($0.middle + $0.half, $0.y) }, detail: 2)
         let cloth = Drape(left: left.map(place), right: right.map(place))
@@ -198,7 +200,7 @@ extension Villager {
             return (Double(i) + (y - left[i].y) / (left[i + 1].y - left[i].y)) / Double(left.count - 1)
         }
 
-        mesh.fill(Self.neck, look.shade, line: 0.8) { body(pose.chest($0)) }
+        mesh.fill(Self.neck, look.shade, line: 0.8) { body(back($0)) }
         cloth.patch(-1...1, 0...1, look.cloth, detail: left.count - 1, &mesh)
         cloth.pattern(look.pattern, rows: look.garment == .robe ? 8 : 5, &mesh)
         if look.garment == .robe {

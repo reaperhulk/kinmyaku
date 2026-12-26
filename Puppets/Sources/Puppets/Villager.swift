@@ -231,7 +231,14 @@ public struct Villager: Sendable {
         var palm = 0.0
         var task = Task()
 
-        func chest(_ p: Point) -> Point { hips + turned(p - Villager.hips, lean) }
+        func chest(_ p: Point) -> Point { back(p) }
+
+        /// `chest` for many points.
+        var back: Back { Back(hips: hips, way: Turn(lean)) }
+        struct Back {
+            fileprivate let hips: Point, way: Turn
+            func callAsFunction(_ p: Point) -> Point { hips + way(p - Villager.hips) }
+        }
     }
 
     static let hips = Point(0, -196)

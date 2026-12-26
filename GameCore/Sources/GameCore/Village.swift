@@ -1,5 +1,5 @@
 /// The buildings the player mends with gold. Four open with each layer reached, and the shrine comes last.
-public enum Repair: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Repair: String, Codable, Sendable, ByCase {
     case lanterns, workshop, lift, teahouse
     case bathhouse, forge, stampOffice, assayOffice
     case storehouse, carpenter, toolmaker, herbGarden
@@ -67,7 +67,7 @@ extension Place {
 }
 
 /// Things found in the mountain that change how the player moves.
-public enum Ability: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Ability: String, Codable, Sendable, ByCase {
     /// Paper and bamboo to drift down under, and to ride the steam with.
     case umbrella
     /// A second jump in mid-air.

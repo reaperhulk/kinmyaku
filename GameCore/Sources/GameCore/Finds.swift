@@ -1,4 +1,4 @@
-public enum Place: String, Codable, Sendable, CaseIterable, Hashable {
+public enum Place: String, Codable, Sendable, ByCase {
     case japan, iceland, antarctica, jordan, egypt, morocco, australia, madagascar
     case botswana, tanzania, ireland, scotland, rapaNui, chile, italy
 }
