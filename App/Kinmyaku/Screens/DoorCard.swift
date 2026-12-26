@@ -62,7 +62,7 @@ struct DoorCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .frame(width: Self.width)
-        .paperSheet(mended: standing == .ready)
+        .paperCard(mended: standing == .ready)
         // Larger letters would push the button off a low screen.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)
