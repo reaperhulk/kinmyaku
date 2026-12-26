@@ -179,7 +179,7 @@ private let down = Input(move: Vec2(0, 1))
 
     @Test(arguments: 1...30) func everythingIsHiddenOnceOnFirmGround(seed: Int) {
         let world = World(seed: UInt64(seed))
-        #expect(world.hidden.count == Place.allCases.count + Layer.allCases.count + Ability.allCases.count)
+        #expect(world.hidden.count == Place.allCases.count + Layer.allCases.count + Ability.allCases.count + Treasure.allCases.count)
         #expect(Set(world.hidden.map(\.find)).count == world.hidden.count)
         #expect(Set(world.hidden.map(\.cell)).count == world.hidden.count)
         for item in world.hidden {
@@ -188,6 +188,8 @@ private let down = Input(move: Vec2(0, 1))
             case .elara(let home): #expect(home == layer)
             case .stamp(let place): #expect(place.layer == layer)
             case .ability(let ability): #expect(ability.layer == layer)
+            case .treasure(.mendedCup): #expect(item.cell.y < 0); continue
+            case .treasure(let treasure): #expect(treasure.layer == layer)
             case .finn, .letter: Issue.record("\(item.find) is hidden too early")
             }
             #expect(!world.isSolid(item.cell.x, item.cell.y))

@@ -43,6 +43,8 @@ private extension RoomStage {
 extension Room: CustomTestStringConvertible { public var testDescription: String { name } }
 
 private let everyAbility = Set(Ability.allCases)
+/// The recordings hold jump as if nobody had an umbrella. Whoever has one can leave it shut, so they still prove a way.
+private let umbrella: Set<Ability> = [.umbrella]
 
 /// What a player is sure to have when they first get to a layer.
 private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { $0.layer.rawValue < layer.rawValue } }
@@ -55,7 +57,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
         #expect(FileManager.default.fileExists(atPath: folder.path))
         #expect(rooms.count >= 38 && Set(rooms.map(\.name)).count == rooms.count)
         for place in Place.allCases { #expect(rooms.count { $0.stamp == place } == 1, "\(place)") }
-        for ability in Ability.allCases { #expect(rooms.count { $0.tool == ability } == 1, "\(ability)") }
+        for ability in Ability.allCases where ability != .umbrella { #expect(rooms.count { $0.tool == ability } == 1, "\(ability)") }
         for layer in Layer.allCases { #expect(rooms.contains { $0.home == layer && !$0.cells(["e"]).isEmpty }, "\(layer)") }
     }
 
@@ -110,7 +112,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
         let exits = Set(stage.porches.joined())
         #expect(Set(proofs.map(\.goal)) == Set(stage.goals))
         for proof in proofs {
-            var game = stage.setting(proof.goal).visitor(at: proof.door, earlier(than: room.home).union(room.needs), pickaxe: room.pickaxeLevel)
+            var game = stage.setting(proof.goal).visitor(at: proof.door, earlier(than: room.home).union(room.needs).subtracting(umbrella), pickaxe: room.pickaxeLevel)
             for letter in proof.moves { for _ in 0..<Move.ticks {
                 for event in game.advance(Move(letter: letter).input) { #expect(event != .hurt && event != .fainted) }
             } }
@@ -147,7 +149,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
         for goal in stage.goals {
             // The first door that works. Each door has to lead out again, which `neverTrapsAnyone` checks.
             let door = stage.porches.indices.last!
-            var player = RoomPlayer(stage.setting(goal).visitor(at: door, earlier(than: room.home).union(room.needs), pickaxe: room.pickaxeLevel))
+            var player = RoomPlayer(stage.setting(goal).visitor(at: door, earlier(than: room.home).union(room.needs).subtracting(umbrella), pickaxe: room.pickaxeLevel))
             let isFound = player.reach(.prize, exits: exits, digs: 200)
             try #require(isFound, "no way to \(goal)")
             let isOut = player.reach(.out, exits: exits)
@@ -181,7 +183,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
         var random = SplitMix64(seed: 11)
         var stages = [RoomStage(room)]
         for share in [1, 0.5, 0.25, 0.75] { stages.append(stages[0].dug(share, &random)) }
-        for (number, stage) in stages.enumerated() { for abilities in [[], earlier(than: room.home).union(room.needs)] as [Set<Ability>] {
+        for (number, stage) in stages.enumerated() { for abilities in [[], umbrella, earlier(than: room.home).union(room.needs)] as [Set<Ability>] {
             // Doors on one side of a room share a porch or see each other, so the first and last stand for all.
             for door in Set([0, stage.porches.count - 1]) {
                 var stage = stage

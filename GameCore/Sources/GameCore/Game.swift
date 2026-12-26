@@ -31,6 +31,16 @@ public enum Event: Equatable, Sendable {
     /// The first time the player gets to a layer or the Seam.
     case reached(LiftStop)
     case hurt, fainted, lampOut
+    /// The daruma got her up again, and the hot-spring stone brought back a heart.
+    case rose, healed
+    /// The rocket has caught fire.
+    case launched
+    /// The best boots broke the ground.
+    case stomped(Cell)
+    /// A blast cracker went off.
+    case exploded(Cell)
+    /// A piece that went back into the rock to make room for a better one.
+    case putBack(Ore)
     /// The pickaxe button swings the pickaxe, whether or not it meets anything.
     case swung
     /// The pickaxe has knocked an animal back.
@@ -88,6 +98,8 @@ public struct Game: Codable, Sendable {
     /// See Promises.swift.
     public internal(set) var promises = Promises()
     public private(set) var falling: [Boulder] = []
+    /// See Gear.swift.
+    public internal(set) var gear = Gear()
     /// Never saved. See Creatures.swift.
     public internal(set) var creatures = Creatures()
     /// Never saved.
@@ -118,7 +130,7 @@ public struct Game: Codable, Sendable {
     }
 
     public var isAtSurface: Bool { player.position.y <= 0.01 }
-    public var lampRadius: Double { player.lampLeft > 0 ? progress.lampRadius : 1.6 }
+    public var lampRadius: Double { player.lampLeft > 0 ? progress.lampRadius : progress.has(.everlastingWick) ? 3.4 : 1.6 }
 
     // MARK: Village
 
@@ -131,6 +143,7 @@ public struct Game: Codable, Sendable {
         player.lampLeft = progress.lampSeconds
         hasSentPack = false
         hasUsedSpareWick = false
+        (gear.hasRisen, gear.hasUsedKnot) = (false, false)
         if progress.assist.spared > 0 { progress.assist.spared = 0 }
         return earned
     }
@@ -141,11 +154,15 @@ public struct Game: Codable, Sendable {
     @discardableResult
     public mutating func buyRope() -> Bool { isAtSurface && progress.buyRope() }
 
+    /// The caravan knot gives one on every trip, which goes before the bought ones.
+    public var hasFreeRope: Bool { progress.has(.caravanKnot) && !gear.hasUsedKnot }
+    public var canClimbRope: Bool { !isAtSurface && (progress.assist.freeRopes || hasFreeRope || progress.ropes > 0) }
+
     /// Up the rope and out, from anywhere, with everything in the pack.
     @discardableResult
     public mutating func climbRope() -> Bool {
         guard canClimbRope else { return false }
-        if !progress.assist.freeRopes { progress.ropes -= 1 }
+        if progress.assist.freeRopes {} else if hasFreeRope { gear.hasUsedKnot = true } else { progress.ropes -= 1 }
         player.position = villageSpot
         player.velocity = .zero
         player.grounded = true
@@ -189,14 +206,17 @@ public struct Game: Codable, Sendable {
         player.invulnerable = max(0, player.invulnerable - dt)
         time += dt
         updateLamp(dt, &events)
-        rideSteam(&events)
+        rideSteam(input, &events)
         useLine(input, dt, &events)
         movePlayer(input, dt, &events)
+        smashGround(input, &events)
         dig(input, dt, &events)
         swingPickaxe(input, dt, &events)
+        burnFuses(dt, &events)
         updateBoulders(dt, &events)
         flow(dt, &events)
         breathe(dt, &events)
+        warmUp(dt, &events)
         shineMirror(input, dt, &events)
         listenAtTheWall(&events)
         collectFinds(&events)
@@ -270,10 +290,14 @@ public struct Game: Codable, Sendable {
                 player.velocity.y = -progress.jumpSpeed * (progress.wears(.madagascar) ? 1.1 : 0.92)
                 (jumpBuffer, hasSprung) = (0, true)
                 events.append(.jumped)
+            } else if light(&events) {
+                jumpBuffer = 0
             }
         }
 
-        fall(input, sliding: player.wall != 0 && Double(player.wall) * stick > 0, dt)
+        let isSliding = player.wall != 0 && Double(player.wall) * stick > 0
+        openUmbrella(input, sliding: isSliding)
+        if !fly(input, dt) { fall(input, sliding: isSliding, dt) }
         pullLine(dt)
 
         moveHorizontally(player.velocity.x * dt)
@@ -299,7 +323,7 @@ public struct Game: Codable, Sendable {
         let isRising = player.velocity.y < 0
         let isHeld = input.jump || player.line != nil
         player.velocity.y += dt * (isHeld ? (isRising ? Feel.gravity : Feel.floatGravity) : (isRising ? Feel.hopGravity : Feel.gravity))
-        let top = sliding ? (input.swing ? Feel.topCling : Feel.topSlide) : input.jump ? Feel.topFloat : Feel.topFall
+        let top = sliding ? (progress.holdsWalls ? 0 : input.swing ? Feel.topCling : Feel.topSlide) : gear.isDrifting ? Gear.drift : input.jump ? Feel.topFloat : Feel.topFall
         // Eases down to a lower top speed, so that pressing jump in a long fall is not a jolt.
         player.velocity.y = min(player.velocity.y, sliding ? top : max(top, player.velocity.y - Feel.hopGravity * dt), Feel.topFall)
     }
@@ -404,11 +428,11 @@ public struct Game: Codable, Sendable {
     }
 
     /// Steam throws the player upward, higher than any jump.
-    private mutating func rideSteam(_ events: inout [Event]) {
-        let p = player.position
+    private mutating func rideSteam(_ input: Input, _ events: inout [Event]) {
+        let p = player.position, isSailing = input.jump && progress.has(.umbrella) && !player.isSwimming
         for vent in world.vents where vent.isBlowing(at: time) {
             let height = Double(vent.cell.y + 1) - p.y
-            guard abs(p.x - Double(vent.cell.x) - 0.5) < 0.6, height > -0.1, height < Vent.reach,
+            guard abs(p.x - Double(vent.cell.x) - 0.5) < 0.6, height > -0.1, height < Vent.reach + (isSailing ? Gear.sail : 0),
                   world.isSolid(vent.cell.x, vent.cell.y + 1)
             else { continue }
             if player.velocity.y > -8 { events.append(.steamLift) }
@@ -460,12 +484,17 @@ public struct Game: Codable, Sendable {
         digCooldown = max(0, digCooldown - dt)
         guard digCooldown == 0, let cell = digTarget(input) else { return }
         digCooldown = progress.digInterval
-        strike(cell, &events)
-        if progress.strikesThrough {
-            let row = Int((player.position.y - Player.height / 2).rounded(.down))
-            let column = Int(player.position.x.rounded(.down))
-            let behind = Cell(cell.x + (cell.x - column).signum(), cell.y + (cell.x == column ? (cell.y - row).signum() : 0))
-            if world[behind.x, behind.y].material.requiredPickaxe <= progress.level(.pickaxe) { strike(behind, &events) }
+        let row = Int((player.position.y - Player.height / 2).rounded(.down)), column = Int(player.position.x.rounded(.down))
+        // Down or up the best pickaxe opens the tiles on both sides, and along a tunnel the two above, so that the floor stays whole.
+        let isUpright = cell.x == column
+        let beside = !progress.digsWide ? [] : isUpright ? [Cell(-1, 0), Cell(1, 0)] : [Cell(0, -1), Cell(0, -2)]
+        let behind = Cell((cell.x - column).signum(), isUpright ? (cell.y - row).signum() : 0)
+        for step in progress.strikesThrough ? [Cell(0, 0), behind] : [Cell(0, 0)] {
+            for side in [Cell(0, 0)] + beside {
+                let place = Cell(cell.x + step.x + side.x, cell.y + step.y + side.y)
+                // Only the tile she aims at says that it is too hard.
+                if place == cell || world[place.x, place.y].material.requiredPickaxe <= progress.level(.pickaxe) { strike(place, &events) }
+            }
         }
     }
 
@@ -483,6 +512,13 @@ public struct Game: Codable, Sendable {
             return
         }
 
+        open(cell, &events)
+        if let ore = tile.ore { loosenVein(of: ore, from: cell, &events) }
+    }
+
+    /// Breaks a tile, whatever it takes, and picks up what is in it.
+    mutating func open(_ cell: Cell, _ events: inout [Event]) {
+        let tile = world[cell.x, cell.y]
         world[cell.x, cell.y] = Tile(.air)
         events.append(.broke(cell, tile.material))
         if let ore = tile.ore { take(ore, from: cell, &events) }
@@ -490,12 +526,22 @@ public struct Game: Codable, Sendable {
         loosenBoulder(above: cell, &events)
     }
 
+    /// Breaks a boulder, even one that is about to fall.
+    mutating func clearBoulder(_ cell: Cell, _ events: inout [Event]) {
+        falling.removeAll { $0.x == cell.x && $0.y == Double(cell.y) }
+        open(cell, &events)
+    }
+
     mutating func take(_ ore: Ore, from cell: Cell, _ events: inout [Event]) {
-        // Gold always fits, so a full pack never costs the player a repair.
-        if ore == .gold || !progress.isPackFull {
+        if progress.hasRoom(for: ore) {
             let twins = progress.wears(.botswana) && ore != .gold && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
             progress.pack[ore, default: 0] += twins ? 2 : 1
             events.append(.collected(ore))
+        } else if let cheap = progress.swap(for: ore) {
+            progress.pack[cheap] = progress.pack[cheap, default: 0] > 1 ? progress.pack[cheap]! - 1 : nil
+            progress.pack[ore, default: 0] += 1
+            returnToMountain(cheap, near: cell)
+            events += [.putBack(cheap), .collected(ore)]
         } else {
             returnToMountain(ore, near: cell)
             events.append(.packFull(cell))
@@ -571,8 +617,15 @@ public struct Game: Codable, Sendable {
         guard player.invulnerable == 0, !progress.assist.staysWell else { return }
         player.invulnerable = 1.2
         player.health -= 1
+        gear.unhurt = 0
         events.append(.hurt)
         guard player.health <= 0 else { return }
+        if progress.has(.daruma), !gear.hasRisen {
+            (gear.hasRisen, player.health, player.invulnerable) = (true, 1, 2.5)
+            player.breath = Feel.breath
+            events.append(.rose)
+            return
+        }
         events.append(.fainted)
         wakeInVillage()
     }

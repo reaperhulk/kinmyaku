@@ -25,7 +25,8 @@ struct Overlay: View {
                 TouchArt(stick: session.touch.stick.map { .init(base: $0.base, knob: $0.knob) },
                          jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
                          hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld,
-                         pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: session.status.pickaxe, isPickaxeHeld: session.touch.isPickaxeHeld)
+                         pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: session.status.pickaxe, isPickaxeHeld: session.touch.isPickaxeHeld,
+                         crackerCenter: session.status.crackers > 0 ? layout.crackerCenter : nil, crackers: session.status.crackers, isCrackerHeld: session.touch.isCrackerHeld)
             }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
@@ -77,6 +78,7 @@ struct Overlay: View {
         var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius), circle(layout.pickaxeCenter, ScreenLayout.toolRadius)]
         if let camera = layout.cameraCorner { taken.append(camera) }
         if session.status.hasLine { taken.append(circle(layout.toolCenter, ScreenLayout.toolRadius)) }
+        if session.status.crackers > 0 { taken.append(circle(layout.crackerCenter, ScreenLayout.toolRadius)) }
         return .init(point: place.point, ground: place.ground, isNote: speech.isNote,
                      miner: CGRect(x: place.feet.x - tile * 0.35, y: place.feet.y - tile * 1.1, width: tile * 0.7, height: tile * 1.1),
                      area: layout.wordArea.insetBy(dx: 12, dy: 6), taken: taken)
@@ -100,7 +102,7 @@ struct Overlay: View {
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        buyRope: session.buyRope, toggleCharm: session.toggle, hear: session.hear, close: session.close)
+                        buyRope: session.buyRope, buyCracker: session.buyCracker, buyRocket: session.buyRocket, toggleCharm: session.toggle, hear: session.hear, close: session.close)
         case .pack: PackPage(state: VillageState(session.game.progress), close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
@@ -112,12 +114,17 @@ struct Overlay: View {
             PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
                         openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, openAssist: { session.open(.assist) }, goHome: goHome,
                         readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
-                        climbRope: session.hands != .touch && !session.status.isAtSurface && session.game.progress.ropes > 0 ? { session.close(); session.climbRope() } : nil,
-                        sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil)
+                        climbRope: session.hands != .touch && session.status.canClimbRope ? { session.close(); session.climbRope() } : nil,
+                        sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil,
+                        blowWhistle: session.hands != .touch && session.status.canBlowWhistle ? { session.close(); session.blowWhistle() } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
-            MenuFrame(title: "Stamps", close: session.close) { size in
-                Page { StampPage(found: VillageState(session.game.progress).stamps, size: size) }
+            MenuFrame(title: "Found", close: session.close) { size in
+                let found = VillageState(session.game.progress)
+                Page {
+                    TreasureShelf(found: found.treasures, width: size.width)
+                    StampPage(found: found.stamps, size: size)
+                }
             }
         case .achievements: AchievementsScreen(state: AchievementsState(session.game), close: session.close)
         case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
@@ -200,6 +207,7 @@ private struct PlayPage: View {
         // In the village everything has its own door.
         guard !status.isAtSurface else { return [] }
         if !status.liftDestinations.isEmpty { actions.append(PlayAction(sign: "lift", title: "Lift", action: session.openLift)) }
+        if status.canBlowWhistle { actions.append(PlayAction(sign: "whistle", title: "Whistle", action: session.blowWhistle)) }
         if status.canSendPack { actions.append(PlayAction(sign: "send", title: "Send pack", action: session.sendPack)) }
         if status.canClimbRope { actions.append(PlayAction(sign: "climb", title: status.hasFreeRopes ? "Rope home" : "Rope home (\(status.ropes))", action: session.climbRope)) }
         // Always offered, so there is a way home from any spot.

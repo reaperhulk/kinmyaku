@@ -165,7 +165,7 @@ extension Achievement {
         case .firstElara: "Find Elara"
         case .allElaras: "Find Elara in every layer"
         case .finn: "Find Finn"
-        case .everything: "Mend everything and find every stamp"
+        case .everything: "Mend everything, and find every stamp and treasure"
         }
     }
 

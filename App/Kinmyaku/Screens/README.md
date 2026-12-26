@@ -26,6 +26,8 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 - `PlayDisplay` shows the pack below ground, and at home for as long as something is in it. With an empty pack at home it shows the purse. `openPack` opens `PackPage(state:close:)`.
 - `VillageMenu` calls `rest` by itself when it opens at the shop with something in the pack, and then counts the sale out. The sale is made before the counting, so closing the menu loses nothing.
 - `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
+- `VillageState.crackers` and `rocketPrice` add the later things to the shop. The rocket stands there once the festival hall is mended.
+- `TreasureShelf(found:width:)` stands above the stamps. A treasure that is still lost shows only its shadow.
 - `DoorCards` shows what can be done at a door, over her head. A broken house gets a card of 260 points: what it gives, its price, and Mend, or what is missing.
 - `GoToScreen(places:go:close:)` is the long list "Test: go to", for test versions only. `go` gets the number of the place. `PauseScreen(openGoTo:)` opens it.
 - `PauseScreen(mended:readMessage:showCredits:)`: leave the last two nil until the shrine is mended.
@@ -51,6 +53,7 @@ In the browser, add `playstation`, `xbox` or `keys` to the address: `max/prompts
 
 - Buttons sink 2 points and darken by 6 percent in 0.08 s. Touch controls shrink to 94 percent in 0.07 s.
 - A find card slides in from the top in 0.35 s. After 0.28 s the stamp comes down from 1.6 to 1 in 0.26 s, with one heavy tap. Keep the card up for 3.2 s and show one at a time.
+- On the card of a treasure, gold runs through the cracks from 0.4 s to 1.6 s (`MendedPicture.wait` and `run`). `treasure_<name>.wav` runs in time with it.
 - A layer's banner stays for 2.6 s. The gold line runs out from its middle in 0.9 s.
 - The gold on the repairs page takes 1.2 s to run on after each repair.
 - The last heart beats every 1.2 s. The lamp pulses below 20 percent.

@@ -85,6 +85,8 @@ struct ButtonSigns: Equatable {
     var pause: ButtonSign
     /// Closes a page.
     var back: ButtonSign
+    /// Lights a blast cracker.
+    var cracker: ButtonSign
 
     /// The buttons to print beside a lesson, or none if it has nothing to press.
     func buttons(for sign: LessonSign) -> [ButtonSign] {
@@ -115,21 +117,23 @@ extension ButtonSigns {
         kind: .keyboard,
         walk: [ButtonSign(key: .left), ButtonSign(key: .right)], dig: [ButtonSign(key: .left), ButtonSign(key: .down), ButtonSign(key: .right)],
         jump: ButtonSign(key: .space), swing: ButtonSign(key: .letter("x")), line: ButtonSign(key: .letter("c")), door: ButtonSign(key: .letter("e")),
-        pause: ButtonSign(key: .escape), back: ButtonSign(key: .escape))
+        pause: ButtonSign(key: .escape), back: ButtonSign(key: .escape), cracker: ButtonSign(key: .letter("v")))
 
     static let playStation = controller(
         jump: ButtonSign(symbol: "xmark.circle", name: "Cross button"), swing: ButtonSign(symbol: "square.circle", name: "Square button"),
         door: ButtonSign(symbol: "triangle.circle", name: "Triangle button"), back: ButtonSign(symbol: "circle.circle", name: "Circle button"),
-        line: ButtonSign(symbol: "r1.rectangle.roundedbottom", name: "R1 button"), pause: ButtonSign(symbol: "line.3.horizontal.circle", name: "Options button"))
+        line: ButtonSign(symbol: "r1.rectangle.roundedbottom", name: "R1 button"), pause: ButtonSign(symbol: "line.3.horizontal.circle", name: "Options button"),
+        cracker: ButtonSign(symbol: "l2.rectangle.roundedtop", name: "L2 button"))
 
     static let xbox = controller(
         jump: ButtonSign(symbol: "a.circle", name: "A button"), swing: ButtonSign(symbol: "x.circle", name: "X button"),
         door: ButtonSign(symbol: "y.circle", name: "Y button"), back: ButtonSign(symbol: "b.circle", name: "B button"),
-        line: ButtonSign(symbol: "rb.rectangle.roundedbottom", name: "Right bumper"), pause: ButtonSign(symbol: "line.3.horizontal.circle", name: "Menu button"))
+        line: ButtonSign(symbol: "rb.rectangle.roundedbottom", name: "Right bumper"), pause: ButtonSign(symbol: "line.3.horizontal.circle", name: "Menu button"),
+        cracker: ButtonSign(symbol: "lt.rectangle.roundedtop", name: "Left trigger"))
 
     /// A controller's buttons, with its left stick for walking and digging.
-    static func controller(jump: ButtonSign, swing: ButtonSign, door: ButtonSign, back: ButtonSign, line: ButtonSign, pause: ButtonSign) -> ButtonSigns {
+    static func controller(jump: ButtonSign, swing: ButtonSign, door: ButtonSign, back: ButtonSign, line: ButtonSign, pause: ButtonSign, cracker: ButtonSign) -> ButtonSigns {
         let stick = ButtonSign(symbol: "l.joystick", name: "Left stick")
-        return ButtonSigns(kind: .controller, walk: [stick], dig: [stick], jump: jump, swing: swing, line: line, door: door, pause: pause, back: back)
+        return ButtonSigns(kind: .controller, walk: [stick], dig: [stick], jump: jump, swing: swing, line: line, door: door, pause: pause, back: back, cracker: cracker)
     }
 }

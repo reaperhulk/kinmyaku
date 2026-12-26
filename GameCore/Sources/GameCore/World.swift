@@ -84,8 +84,9 @@ public struct World: Codable, Sendable {
     /// Which way of laying out a mountain this one was made with, so that `asNew` can make the same one again.
     /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
     let plan: Int
-    /// 1 has no hand-made rooms, 2 has them, 3 has a passage into the Seam too, and 4 has lift stops halfway down each layer.
-    static let newestPlan = 5
+    /// 1 has no hand-made rooms, 2 has them, 3 has a passage into the Seam too, 4 has lift stops halfway down each layer,
+    /// 5 has whole ground under the first ore, and 6 has the umbrella and the treasures, with enough ore at the bottom to pay for the rocket.
+    static let newestPlan = 6
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
@@ -176,6 +177,10 @@ public struct World: Codable, Sendable {
         // Last, so that a seed still gives the same mountain below.
         layStreet()
         if plan >= 4 { layFirstSteps() }
+        if plan >= 6 {
+            enrichTheSea()
+            hideTreasures()
+        }
         layPlaces()
         voice = quietSpot()
     }
@@ -208,7 +213,7 @@ public struct World: Codable, Sendable {
     }
 
     /// True inside the shell of a vault, which is two tiles from side to side at most.
-    private func isInVault(_ x: Int, _ y: Int) -> Bool {
+    func isInVault(_ x: Int, _ y: Int) -> Bool {
         self[x, y].material == .clay && (self[x, y - 1].material == .seal || self[x, y + 1].material == .seal)
             && (1...4).contains { self[x - $0, y].material == .seal } && (1...4).contains { self[x + $0, y].material == .seal }
     }
@@ -307,9 +312,9 @@ extension World {
     /// Hides the abilities that an older version of the game did not have.
     mutating func hideNewAbilities(notIn finds: Set<Find>) {
         var random = SplitMix64(seed: seed)
-        for ability in Ability.allCases.map(Find.ability) where !finds.contains(ability) && !hidden.contains(where: { $0.find == ability }) {
+        for ability in Ability.allCases.filter({ $0 != .umbrella }).map(Find.ability) where !finds.contains(ability) && !hidden.contains(where: { $0.find == ability }) {
             guard case .ability(let kind) = ability else { continue }
-            let free = ledges(in: kind.layer).filter { ledge in !hidden.contains { $0.cell == ledge } }
+            let free = ledges(in: kind.layer).filter { ledge in !hidden.contains { $0.cell == ledge } && !hidesFinn(ledge) }
             hidden.append(HiddenFind(find: ability, cell: free.randomElement(using: &random) ?? digPocket(near: kind.layer.rawValue * Layer.rows + 10, &random)))
         }
     }
@@ -317,7 +322,7 @@ extension World {
     /// Every layer hides Elara, the stamps of its places and any ability, spread from its top to its floor.
     private mutating func hideFinds(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
-            let finds = Ability.allCases.filter { $0.layer == layer }.map(Find.ability)
+            let finds = Ability.allCases.filter { $0.layer == layer && $0 != .umbrella }.map(Find.ability)
                 + Place.allCases.filter { $0.layer == layer }.map(Find.stamp) + [.elara(layer)]
             let ledges = ledges(in: layer)
             for (index, find) in finds.enumerated() where !hidden.contains(where: { $0.find == find }) {

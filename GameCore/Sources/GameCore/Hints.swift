@@ -6,9 +6,9 @@ extension Game {
         guard let placed = world.room(at: middle.x, middle.y), let room = Room.named(placed.name) else { return nil }
         let isLeft = { (find: HiddenFind) in placed.contains(find.cell.x, find.cell.y) }
         let prize = room.cells(["*"]).first.map { Cell(placed.corner.x + $0.x, placed.corner.y + $0.y) }
-        // A treasure without a name is the ore beside its place.
+        // A prize without a name is the ore beside its place, or one of the broken treasures.
         let hasPrize = if room.prize != nil { world.hidden.contains { $0.find == room.prize && isLeft($0) } } else {
-            prize.map { place in (-2...2).contains { dy in (-3...3).contains { dx in world[place.x + dx, place.y + dy].ore != nil } } } ?? false
+            world.hidden.contains { if case .treasure = $0.find { isLeft($0) } else { false } } || prize.map { place in (-2...2).contains { dy in (-3...3).contains { dx in world[place.x + dx, place.y + dy].ore != nil } } } ?? false
         }
         if hasPrize {
             if let missing = room.needs.first(where: { !progress.has($0) }) {
@@ -28,6 +28,7 @@ extension Ability {
         case .grapple: "the grapple line"
         case .mirrorLamp: "the mirror lamp"
         case .divingBell: "the diving bell"
+        case .umbrella: "the umbrella"
         }
     }
 }
