@@ -219,6 +219,35 @@ private func assist(_ change: (inout Assist) -> Void) -> Assist {
         #expect(game.isGateOpen(in: place) && game.roomHint == nil)
     }
 
+    /// In a real mountain, at every door and at the prize of every room: a hint for as long as the prize is there, and none afterwards.
+    @Test(arguments: 1...20) func everyRoomHasItsHintUntilItsPrizeIsTaken(seed: Int) throws {
+        var game = Game(world: World(seed: UInt64(seed)))
+        game.setAssist(assist { $0.hints = true })
+        let world = game.world
+        for placed in world.rooms {
+            guard let room = Room.named(placed.name), let line = Room.hints[room.name] else { continue }
+            let prize = try #require(room.cells(["*"]).first, "\(room.name)")
+            game.world = world
+            // Some rooms hold nothing but a broken treasure, and not in every mountain.
+            let hasOre = (-2...2).contains { y in (-3...3).contains { x in room.mark(at: Cell(prize.x + x, prize.y + y)).flatMap { Room.legend[$0]?.ore } != nil } }
+            guard hasOre || world.hidden.contains(where: { placed.contains($0.cell.x, $0.cell.y) }) else {
+                game.player.position = Vec2(Double(placed.corner.x + prize.x) + 0.5, Double(placed.corner.y + prize.y + 1))
+                #expect(game.roomHint == nil, "\(room.name)")
+                continue
+            }
+            for spot in room.doors + [prize] {
+                game.player.position = Vec2(Double(placed.corner.x + spot.x) + 0.5, Double(placed.corner.y + spot.y + 1))
+                game.progress.finds = Set(room.needs.map(Find.ability))
+                #expect(game.roomHint == line, "\(room.name) at \(spot)")
+                game.progress.finds = []
+                #expect(room.needs.isEmpty || game.roomHint?.hasPrefix("This one needs") == true, "\(room.name) at \(spot)")
+            }
+            game.world.hidden.removeAll { placed.contains($0.cell.x, $0.cell.y) }
+            for y in 0..<room.height { for x in 0..<room.width where game.world[placed.corner.x + x, placed.corner.y + y].ore != nil { game.world[placed.corner.x + x, placed.corner.y + y] = Tile(.air) } }
+            #expect(game.roomHint == nil, "\(room.name)")
+        }
+    }
+
     @Test func hintsLeadToTheClayInTheOtherPlaces() {
         var game = Game(world: World(seed: 3))
         game.setAssist(assist { $0.hints = true })

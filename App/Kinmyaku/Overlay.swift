@@ -54,7 +54,7 @@ struct Overlay: View {
     @ViewBuilder private var page: some View {
         switch session.screen {
         case .play:
-            if shows("page") { PlayPage(session: session).environment(\.takesFocus, false) }
+            if shows("page") { PlayPage(session: session).environment(\.takesFocus, false).allowsHitTesting(!session.isAsking) }
             if session.isAskingToGoHome { GoHome(session: session) }
             if session.isOfferingAssist { AssistOffer(open: session.openAssist, close: session.declineAssist) }
         case .title, .riding: EmptyView()
