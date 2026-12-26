@@ -124,6 +124,14 @@ struct SoundTableTests {
         for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
         events += Layer.allCases.map { .smashed(Cell(0, $0.rawValue * Layer.rows)) }
         events += Ore.allCases.map { .collected($0) } + Layer.allCases.map { .found(.elara($0)) }
+        events += CreatureKind.allCases.map { .struck($0, at: .zero) } + LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + [.swung]
+        for kind in CreatureKind.allCases {
+            let name = try #require(SoundTable.echo(of: .struck(kind, at: .zero))).name
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
+        }
+        for achievement in Achievement.allCases {
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(SoundTable.earned(achievement).name).wav").path))
+        }
         for event in events {
             let cue = table.cue(for: event)
             let name = try #require(cue, "\(event)").name
@@ -142,6 +150,16 @@ struct SoundTableTests {
         }
         // The hardest rocks sound the same everywhere, because that tells the player how hard they are.
         #expect(table.cue(for: .hit(cell, .denseRock), ground: "ice")?.name.hasPrefix("hit_denserock_") == true)
+    }
+
+    @Test func oreInAQuickRowClimbs() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
+        for (ore, takes) in [(Ore.copper, 5), (.silver, 4), (.amethyst, 3), (.opal, 1), (.gold, 1)] {
+            let names = (0..<7).map { _ in table.cue(for: .collected(ore))!.name }
+            #expect(names == (1...7).map { min($0, takes) == 1 ? "collected_\(ore)" : "collected_\(ore)_\(min($0, takes))" })
+            for name in names { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)") }
+        }
     }
 
     /// At the sea it is a chest, with a lock of its own.
@@ -205,6 +223,7 @@ struct SoundTableTests {
         var names = SoundMix.places.flatMap { ["music_\($0)", "ambient_\($0)"] } + SoundMix.village.map(\.0)
         names += SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
         names += Array(SoundMix.skies.values) + SkyName.allCases.map(SoundMix.ambient)
+        names += TownSounds.allCases.flatMap { [$0.ambience, $0.music] } + [TownSounds.empty]
         names += ["music_shop", "music_rooms", "music_finns_room", "music_danger", "music_low_lamp"]
         for name in names {
             let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
