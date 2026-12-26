@@ -1,0 +1,281 @@
+import GameCore
+
+/// Chooses what somebody on the street says: what the player needs to know now, then what has just happened, then what to
+/// aim for, and otherwise something of their own. Keep one for each saved game. Tell it what happens, and ask it for words.
+public struct TownTalk: Sendable {
+    public struct Words: Sendable, Equatable {
+        public let text: String
+        /// Which sound of their voice goes with it: hello, hum, wonder, ask, thanks or laugh.
+        public let tone: String
+    }
+
+    /// Something worth talking about.
+    enum News: Hashable, Sendable {
+        case ore(Ore), find(Find), mended(Repair), reached(LiftStop), bought(Tool)
+        case fainted, lampOut, packFull, tooHard
+    }
+
+    /// The latest is last.
+    private(set) var news: [News] = []
+    /// How often each thing has been talked about. Two people may mention the same thing, and then it is old.
+    private var told: [String: Int] = [:]
+    private var said: Set<String> = []
+    private var met: Set<Townsperson> = []
+    private var visits: [Townsperson: Int] = [:]
+    private var last: Progress?
+
+    public init() {}
+
+    // MARK: News
+
+    /// Call this whenever the game has moved on. `progress` tells what was bought and mended in the meantime.
+    public mutating func notice(_ events: [Event], _ progress: Progress) {
+        for event in events {
+            switch event {
+            case .collected(let ore): if !(last?.knows(ore) ?? false), told["ore \(ore)"] == nil { add(.ore(ore)) }
+            case .found(let find): add(.find(find))
+            case .reached(let stop): add(.reached(stop))
+            case .fainted: add(.fainted)
+            case .lampOut: add(.lampOut)
+            case .packFull: add(.packFull)
+            case .tooHard: add(.tooHard)
+            default: break
+            }
+        }
+        if let last {
+            for repair in Repair.allCases where progress.repairs.contains(repair) && !last.repairs.contains(repair) { add(.mended(repair)) }
+            for tool in Tool.allCases where progress.level(tool) > last.level(tool) { add(.bought(tool)) }
+        }
+        last = progress
+    }
+
+    private mutating func add(_ item: News) {
+        // The first of an ore is news only once. A faint can happen again.
+        if case .ore = item { told["ore \(item)"] = 0 }
+        news.removeAll { $0 == item }
+        news.append(item)
+        if news.count > 8 { news.removeFirst() }
+    }
+
+    // MARK: Words
+
+    /// What they say as they step out of a door that has just been mended.
+    public mutating func thanks(_ repair: Repair) -> Words {
+        met.insert(.keeper(repair))
+        told["\(News.mended(repair))", default: 0] += 1
+        return Words(text: repair.lines.thanks, tone: "thanks")
+    }
+
+    /// The next thing they say to somebody who stops beside them.
+    public mutating func words(from person: Townsperson, _ progress: Progress) -> Words {
+        let visit = visits[person, default: 0]
+        visits[person] = visit + 1
+        let isNew = met.insert(person).inserted, lines = person.lines
+        if progress.isFinished, said.insert(lines.ending).inserted { return Words(text: lines.ending, tone: "thanks") }
+        if isNew, case .neighbour(let one) = person, one.repairs > 0 { return Words(text: lines.thanks, tone: "hello") }
+        if let text = lesson(from: person, progress) { return Words(text: text, tone: "hello") }
+        if let words = reaction(from: person) { return words }
+        if visit % 2 == 0, let text = aim(from: person, progress) { return Words(text: text, tone: "ask") }
+        // The four who never left introduce themselves when there is nothing more urgent.
+        if case .neighbour(let one) = person, one.repairs == 0, said.insert(lines.thanks).inserted { return Words(text: lines.thanks, tone: "hello") }
+        // Whatever has not been heard yet, and after that in turn.
+        let text = lines.chat.first { !said.contains($0) } ?? lines.chat[visit % lines.chat.count]
+        said.insert(text)
+        return Words(text: text, tone: ["hum", "wonder", "laugh"][visit % 3])
+    }
+
+    /// Says something about a subject, unless it has been talked about often enough.
+    private mutating func mention(_ subject: String, atMost: Int = 2, _ text: String) -> String? {
+        guard told[subject, default: 0] < atMost, !said.contains(text) else { return nil }
+        told[subject, default: 0] += 1
+        said.insert(text)
+        return text
+    }
+
+    private mutating func reaction(from person: Townsperson) -> Words? {
+        for item in news.reversed() {
+            // Nobody gossips about themselves.
+            if case .mended(let repair) = item, person == .keeper(repair) { continue }
+            for (speaker, text) in TownLines.about(item) where speaker.fits(person) {
+                if let text = mention("\(item)", text) { return Words(text: text, tone: TownLines.tone(item)) }
+            }
+        }
+        return nil
+    }
+
+    // MARK: Lessons
+
+    /// What the four who never left teach, at the moment it matters. Each is said once, and those with a number in them once
+    /// for each number.
+    private mutating func lesson(from person: Townsperson, _ progress: Progress) -> String? {
+        guard case .neighbour(let one) = person else { return nil }
+        let gold = progress.gold + progress.pack[.gold, default: 0]
+        let ore = progress.packCount - progress.pack[.gold, default: 0]
+        let hasBegun = progress.packCount > 0 || progress.coins > 0 || gold > 0 || !progress.repairs.isEmpty || Tool.allCases.contains { progress.level($0) > 0 }
+        let hasLift = progress.repairs.contains(.lift)
+        var all: [String] = []
+        switch one {
+        case .shopkeeper:
+            if !hasBegun { all.append("Bring me ore from below, and I'll give you coins. Coins buy everything on this table.") }
+            if ore > 0 {
+                all.append("Is that ore in your pack? Put it on my table, and I'll count out the coins.")
+            } else if hasBegun, progress.level(.pickaxe) == 0, let price = progress.price(.pickaxe) {
+                all.append(progress.coins >= price ? "You have \(progress.coins) coins! A better pickaxe is \(price). The mountain won't know what hit it."
+                    : "\(price - progress.coins) more coins, and this pickaxe is yours. It bites half as deep again.")
+            }
+            if hasBegun, !hasLift { all.append("Take a rope with you. One tug, and you're home, with everything you carry.") }
+            if gold > 0 { all.append("Gold? Put it away! I don't buy that. The houses need it more than I do.") }
+            if progress.coins > 0 { all.append("Copper's worth \(progress.value(of: .copper)) coins, silver \(progress.value(of: .silver)). Go deeper, and it's gems, and I faint.") }
+        case .oldMiner:
+            if !hasBegun { all.append("That hatch is the way in. Dig wherever you like, and bring back what shines.") }
+            if ore > 0 { all.append("That's a good load. Kiku at the shop pays for all of it. All but the gold.") }
+            if hasBegun {
+                all.append("A wall is a ladder, if you're quick. Jump at it, and jump again.")
+                all.append("Some of them down there bite. Swing your pick, and while they see stars, walk on.")
+                all.append("When your lamp gets low, turn round. Up here it fills itself, or so it seems.")
+                all.append("Leave yourself a way back up. A deep straight hole is easy to get into.")
+            }
+        case .oilGirl:
+            if hasLift {
+                all.append("Walk to a new stop once, and the lift knows the way. Then you never have to walk it again!")
+            } else {
+                let price = Repair.lift.gold
+                if gold >= price { all.append("You've got \(gold) gold! The lift needs \(price)! It's this door! This one!") }
+                else if gold > 0 { all.append("\(price) gold mends the lift. You have \(gold). I can wait. I'm very good at waiting. Is it now?") }
+                all.append("The lift's broken, so you have to climb home. If it's mended, you just ring the bell!")
+            }
+        case .whittler:
+            if gold > 0, progress.repairs.isEmpty {
+                let price = Repair.lanterns.gold
+                all.append(gold >= price ? "That's enough gold for the lanterns. Go and stand by them. You'll see what it's for."
+                    : "Gold! That's never for selling. It goes in the cracks. \(price - gold) more, and the lanterns will burn.")
+            }
+            if progress.repairs.count == 1 { all.append("Did you see? You mend one thing, and somebody comes home to it. That's all it takes.") }
+            all.append("Coins are for you, and gold is for us. That's how the village was made, with gold in its cracks.")
+        default: break
+        }
+        for text in all where !said.contains(text) { said.insert(text); return text }
+        return nil
+    }
+
+    // MARK: What to aim for
+
+    private mutating func aim(from person: Townsperson, _ progress: Progress) -> String? {
+        let gold = progress.gold + progress.pack[.gold, default: 0], way = person.index
+        func pick(_ texts: [String]) -> String { texts[way % texts.count] }
+        let open = Repair.allCases.filter(progress.isAvailable).sorted { $0.gold < $1.gold }
+
+        if let ready = open.first(where: { $0.gold <= gold }) {
+            let text = pick(["You have enough gold for \(ready.spoken). Go and stand at the door.",
+                             "What would you mend with \(ready.gold) gold? I'd choose \(ready.spoken).",
+                             "I walked past \(ready.spoken) today. You could mend that now, you know."])
+            if let text = mention("ready \(ready)", text) { return text }
+        }
+        if let tool = Tool.allCases.first(where: { progress.canMake($0) && progress.coins >= progress.price($0)! }), progress.level(tool) > 0 || tool != .pickaxe {
+            let text = pick(["Your coins are burning a hole in your pocket. Kiku has \(tool.spoken) for you.",
+                             "You could buy \(tool.spoken) by now. I'd do it before the next trip."])
+            if let text = mention("buy \(tool) \(progress.level(tool))", text) { return text }
+        }
+        if let next = open.first(where: { $0.gold > gold }) {
+            let missing = next.gold - gold
+            let text = pick(["\(missing) more gold, and we could mend \(next.spoken).",
+                             "I still miss \(next.spoken). \(missing) more gold would do it.",
+                             "If you find gold, think of \(next.spoken). It needs \(missing) more."])
+            if let text = mention("next \(next)", text) { return text }
+        }
+        if let text = whatIsHidden(progress, pick) { return text }
+        if progress.repairs.count == Repair.allCases.count - 1, !progress.isFinished {
+            return mention("shrine", atMost: 4, progress.reached.contains(.seam)
+                ? pick(["Only the shrine is left. It takes \(Repair.shrine.gold) gold, and then I'll cry, so be warned.", "One more roof. The whole street is holding its breath."])
+                : pick(["There's only the shrine now. Its light comes from below the last sea, they say.", "Go down as far as it goes, and then a little farther. The shrine is waiting for that."]))
+        }
+        return nil
+    }
+
+    private mutating func whatIsHidden(_ progress: Progress, _ pick: ([String]) -> String) -> String? {
+        if let next = Layer.allCases.dropFirst().first(where: { !progress.reached.contains(LiftStop($0)) }),
+           next.rawValue == 1 || progress.level(.pickaxe) >= next.rawValue - 1 {
+            if let text = mention("deeper \(next)", pick(["Below here it's \(next.spoken). Go and see, and more of us can come home.",
+                                                          "Have you been as far as \(next.spoken)? Nobody has, not for years."])) { return text }
+        }
+        for layer in Layer.allCases where layer == .cedarRoots || progress.reached.contains(LiftStop(layer)) {
+            if let ability = Ability.allCases.first(where: { $0.layer == layer && !progress.has($0) }),
+               let text = mention("ability \(ability)", TownLines.hint(ability)) { return text }
+            if !progress.finds.contains(.elara(layer)),
+               let text = mention("cat \(layer)", pick(["I heard purring from \(layer.spoken). Or I'm getting old.",
+                                                        "Something small and grey went down to \(layer.spoken). It had whiskers."])) { return text }
+        }
+        let stamps = Place.allCases.count { !progress.finds.contains(.stamp($0)) }
+        if stamps > 0, progress.reached.contains(.fireAndIce) {
+            return mention("stamps", pick(["\(stamps == 1 ? "One stamp is" : "\(stamps) stamps are") still lost down there. Look in the odd corners.",
+                                           "Fumi says the post is still short of \(stamps == 1 ? "one stamp" : "\(stamps) stamps"). Look where nobody would."]))
+        }
+        return nil
+    }
+}
+
+private extension Progress {
+    /// True if they must have seen this ore before. A saved game does not say so itself.
+    func knows(_ ore: Ore) -> Bool {
+        switch ore {
+        case .gold: gold > 0 || !repairs.isEmpty || pack[.gold, default: 0] > 0
+        case .copper: coins > 0 || pack[.copper, default: 0] > 0 || Tool.allCases.contains { level($0) > 0 }
+        case .silver: pack[.silver, default: 0] > 0 || level(.pickaxe) > 1
+        case .amethyst: pack[.amethyst, default: 0] > 0 || reached.contains(.roseCity)
+        case .opal: pack[.opal, default: 0] > 0 || reached.contains(.edgeOfTheSea)
+        case .pearl: pack[.pearl, default: 0] > 0 || reached.contains(.seam)
+        }
+    }
+}
+
+extension Repair {
+    /// The way people on the street say it.
+    var spoken: String {
+        switch self {
+        case .lanterns: "the lanterns"
+        case .workshop: "the workshop"
+        case .lift: "the lift"
+        case .teahouse: "the teahouse"
+        case .bathhouse: "the bathhouse"
+        case .forge: "the forge"
+        case .stampOffice: "the stamp office"
+        case .assayOffice: "the assay office"
+        case .storehouse: "the storehouse"
+        case .carpenter: "the carpenter's place"
+        case .toolmaker: "the toolmaker's place"
+        case .herbGarden: "the herb garden"
+        case .observatory: "the observatory"
+        case .glassworks: "the glassworks"
+        case .pottery: "the pottery"
+        case .windmill: "the windmill"
+        case .fishMarket: "the fish market"
+        case .boathouse: "the boathouse"
+        case .pagoda: "the pagoda"
+        case .festivalHall: "the festival hall"
+        case .shrine: "the shrine"
+        }
+    }
+}
+
+extension Tool {
+    var spoken: String {
+        switch self {
+        case .pickaxe: "a better pickaxe"
+        case .lamp: "a brighter lamp"
+        case .pack: "a bigger pack"
+        case .boots: "springier boots"
+        }
+    }
+}
+
+extension Layer {
+    var spoken: String {
+        switch self {
+        case .cedarRoots: "the Cedar Roots"
+        case .fireAndIce: "Fire and Ice"
+        case .roseCity: "the Rose City"
+        case .redEarth: "the Red Earth"
+        case .edgeOfTheSea: "the Edge of the Sea"
+        }
+    }
+}

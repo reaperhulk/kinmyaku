@@ -11,6 +11,10 @@ public struct VillagerLines: Sendable {
     /// Said once the shrine is mended.
     public let ending: String
 
+    init(note: String = "", thanks: String, chat: [String], ending: String) {
+        (self.note, self.thanks, self.chat, self.ending) = (note, thanks, chat, ending)
+    }
+
     /// The line for a visit, counted from 0.
     public func chat(visit: Int, isFinished: Bool) -> String {
         let all = isFinished ? [ending] + chat : chat
