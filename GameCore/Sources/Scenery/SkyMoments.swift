@@ -35,6 +35,9 @@ struct SkyMoments: Sendable {
         owesRainbow = old.weather == .rain && Self.canHaveRainbow(new)
     }
 
+    /// Call when another sky is there at once. Nothing of the old one stays, not even thunder that is still on its way.
+    mutating func clear() { (now, owesRainbow, thunder, cues) = (nil, false, nil, []) }
+
     private static func canHaveRainbow(_ sky: SkyState) -> Bool {
         sky.weather != .rain && sky.weather != .snow && [.dawn, .day, .evening].contains(sky.hour)
     }

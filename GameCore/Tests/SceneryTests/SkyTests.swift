@@ -135,6 +135,18 @@ import Testing
         #expect(live(&scenery, game.world, seconds: 300, y: 40).kinds.isEmpty)
     }
 
+    @Test func nothingOfTheOldSkyStaysWhenItChangesAtOnce() throws {
+        let game = Game(world: World(seed: 7))
+        for kind in ["bolt", "farBolt", "star", "rainbow"] {
+            var scenery = try scenery(game)
+            scenery.show(SkyState(.rain), atOnce: true)
+            scenery.showMoment(kind, age: 0.1)
+            scenery.show(SkyState(), atOnce: true)
+            #expect(!scenery.moments.needsWeather)
+            #expect(live(&scenery, game.world, seconds: 5).sounds.isEmpty)
+        }
+    }
+
     @Test func aRainbowWaitsForHerAfterTheRain() throws {
         let game = Game(world: World(seed: 7))
         var scenery = try scenery(game)
