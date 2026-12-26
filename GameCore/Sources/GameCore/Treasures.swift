@@ -92,11 +92,11 @@ extension World {
         let row = layer.rawValue * Layer.rows + Self.depth(of: find)
         let taken = Set(hidden.map(\.cell) + vents.map(\.cell) + stashes.map(\.cell))
         let free = ledges(in: layer).filter { !taken.contains($0) && water($0.x, $0.y) == 0 && !Self.landing.contains($0.x) }
-        let near = free.filter { abs($0.y - row) <= 7 }
+        let near = free.filter { abs($0.y - row) <= 12 }
         // In a quiet corner, because animals that hurt keep away from hidden things and need room of their own.
         func isRoomy(_ x: Int, _ y: Int) -> Bool { (-1...1).allSatisfy { !isSolid(x + $0, y) } && !isSolid(x, y - 1) && isSolid(x, y + 1) }
         let room = near.map { cell in (-1...1).reduce(0) { sum, dy in sum + (-3...3).count { isRoomy(cell.x + $0, cell.y + dy) } } }
-        let quiet = zip(near, room).filter { $0.1 <= (room.min() ?? 0) + 1 }.map(\.0)
+        let quiet = zip(near, room).filter { $0.1 <= (room.min() ?? 0) }.map(\.0)
         return quiet.randomElement(using: &random) ?? free.min { abs($0.y - row) < abs($1.y - row) } ?? digPocket(near: row, &random)
     }
 
