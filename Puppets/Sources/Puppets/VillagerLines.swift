@@ -23,7 +23,7 @@ extension Repair {
         case .lanterns: VillagerLines(
             note: "The lanterns went out one by one. I kept my pole, just in case. Hotaru",
             thanks: "They're lit! Look, all of them! I can do the whole street in one go!",
-            chat: ["If you hear purring down there, stop and listen. Somebody small is asleep.",
+            chat: ["If you hear purring down there, stop and listen. It means a cat, and cats never hurry.",
                    "Your lamp doesn't last forever. I count mine. One, two, home!",
                    "I'm not scared of the dark. I just like it better with a light on."],
             ending: "I lit every lantern twice tonight. Once for the street and once for you.")
@@ -158,7 +158,7 @@ extension Repair {
             note: "The bells are resting. So shall I. Ring if you need me. Jakuen",
             thanks: "One clear note. Did you feel it in your feet? The mountain is ringing back.",
             chat: ["Below the last sea there is a hall with a great bowl in it. I have only dreamed it.",
-                   "Find the cat in all five places, and a door will open where the roots are.",
+                   "The cat has been to all five places before you. She does not say how. Neither do I.",
                    "When you are lost, be still. Then you are only somewhere new."],
             ending: "Listen. No, there is nothing to hear. That is what it sounds like when all is well.")
         case .festivalHall: VillagerLines(
