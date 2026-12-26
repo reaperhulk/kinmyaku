@@ -55,6 +55,8 @@ public enum Event: Equatable, Sendable {
     case lit(Cell, left: Int)
     /// All of them burn, and the way on is open.
     case gateOpened(SidePlace)
+    /// The water has filled its bath again.
+    case springReturned(SidePlace)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -221,6 +223,7 @@ public struct Game: Codable, Sendable {
         listenAtTheWall(&events)
         collectFinds(&events)
         lightLanterns(&events)
+        runSpring(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

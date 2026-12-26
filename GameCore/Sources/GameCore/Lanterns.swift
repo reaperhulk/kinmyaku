@@ -11,8 +11,11 @@ extension Game {
 
     func isLit(_ cell: Cell, in place: SidePlace) -> Bool { promises.lit[place]?.contains(place.lanterns.firstIndex(of: cell)!) ?? false }
 
+    /// True once she has done there what there is to do: every lantern burns, or the water is back.
+    public func isAwake(_ place: SidePlace) -> Bool { place.lanterns.isEmpty ? promises.springs.contains(place) : isGateOpen(in: place) }
+
     /// The tiles that shut the way on until every lantern is lit.
-    public func isGateOpen(in place: SidePlace) -> Bool { promises.lit[place, default: []].count == place.lanterns.count }
+    func isGateOpen(in place: SidePlace) -> Bool { promises.lit[place, default: []].count == place.lanterns.count }
 
     mutating func lightLanterns(_ events: inout [Event]) {
         guard let place = sidePlace, !place.lanterns.isEmpty else { return }

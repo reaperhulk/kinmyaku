@@ -12,7 +12,7 @@ extension Scenery {
             picture.batch(room.style.set) { addBoulders(game, view, blend, of: place.look, room.sheet, to: &$0) }
         }
 
-        let lanterns = game.lanterns(in: place), isOpen = game.isGateOpen(in: place)
+        let lanterns = game.lanterns(in: place), isOpen = game.isAwake(place)
         picture.batch(.places) { list in
             func add(_ name: String, _ at: SIMD2<Float>, scale: Float = 1, opacity: Float = 1) {
                 guard let part = sheet.parts[name], view.shows(at, within: 6), opacity > 0 else { return }
@@ -50,12 +50,12 @@ extension Scenery {
         for place in SidePlace.allCases {
             let foot = SIMD2(Float(place.door), 0.03)
             guard view.shows(foot, within: 3) else { continue }
-            let isOpen = game.isOpen(place), isBright = isOpen && !place.lanterns.isEmpty && game.isGateOpen(in: place)
+            let isOpen = game.isOpen(place), isBright = isOpen && game.isAwake(place)
             picture.batch(.extras) { list in
                 list.append(PartInstance(stair, extras, at: foot, scale: 1))
                 if !isOpen { list.append(PartInstance(rope, extras, at: foot - SIMD2(0, 1.17), scale: 1, angle: 0.03 * sin(t * 1.4))) }
             }
-            // Once its lanterns burn, the light reaches up to the street.
+            // Once she has been of help there, the light reaches up to the street.
             if isBright { picture.glows.append(Glow(place: foot - SIMD2(0, 0.7), radius: 2.2, strength: 0.7)) }
         }
     }

@@ -91,6 +91,10 @@ enum TownLines {
             (.one(.oldMiner), "Five letters, out of all that rock. I once lost a boot down there and never saw it again."),
             (.keeper(.teahouse), "Fumi came in for tea and sat a whole hour, dear. That never happened while they were lost."),
             (.anyone, "All the post has come at last. You can tell. Everybody's reading while they walk.")]
+        case .spring: [
+            (.one(.noodleCook), "No noodles in the bath, says the sign. One time! It was one time."),
+            (.child, "There are monkeys in the bath! One of them has a towel on its head. I want a towel on my head."),
+            (.anyone, "Tamaki's stopped carrying buckets. I've never seen anybody stand still so happily.")]
         }
     }
 
@@ -100,6 +104,9 @@ enum TownLines {
             (.keeper(.pottery), "A hall, with the great bowl painted on its wall? I should like to go and be quiet there."),
             (.one(.oldMiner), "Those boards slid open? I leaned on them for years. I thought they were a wall."),
             (.anyone, "They say there's a painted hall under us. All this time we were walking on its roof.")]
+        case .hotSpring: [
+            (.one(.oldMiner), "I can hear water under the street again. I thought it was my knees."),
+            (.anyone, "There's steam coming up between the paving stones. Warm feet, all the way home!")]
         }
     }
 

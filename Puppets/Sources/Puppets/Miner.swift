@@ -204,7 +204,7 @@ public struct Miner: Sendable {
             begin(.kneel)
         case .found(.finn):
             begin(.hug)
-        case .found(.ability), .found(.letter), .gateOpened:
+        case .found(.ability), .found(.letter), .gateOpened, .springReturned:
             begin(.cheer)
         case .swung:
             sinceSwing = 0
