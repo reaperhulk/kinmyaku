@@ -31,7 +31,7 @@ struct PauseScreen: View {
     let openStamps: () -> Void
     let openAchievements: () -> Void
     let openSettings: () -> Void
-    let openHelp: () -> Void
+    let openHowToPlay: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
     /// Only in the versions for trying things out.
@@ -48,7 +48,7 @@ struct PauseScreen: View {
                     choice("stamp", "Stamp book", .blue, openStamps)
                     choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
-                    choice("touch", "How to play", .blue, openHelp)
+                    choice("help", "How to play", .blue, openHowToPlay)
                     if let goHome { choice("house", "Go home", .paper, goHome) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
                 }

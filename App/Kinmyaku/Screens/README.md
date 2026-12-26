@@ -13,11 +13,15 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 | `TouchArt` | The whole screen, with points from `ScreenLayout` | The world |
 | `PocketMap`, fold down the middle | `controlArea` inset by 12 at the sides, 190 at the top and 176 at the bottom | `ScreenArt.texture("waves")` |
 | `PocketMap`, fold across | 310 wide, in the middle of `controlArea`, 146 from its top and 12 from its bottom | `ScreenArt.texture("waves")` |
-| `VillageMenu`, `MapScreen`, `AchievementsScreen` | `controlArea` | `ScreenArt.texture("waves")` over the whole screen, or over the control half when half open |
+| `VillageMenu`, `MapScreen`, `AchievementsScreen`, `HowToPlayScreen` | `controlArea` | `ScreenArt.texture("waves")` over the whole screen, or over the control half when half open |
 | `PauseScreen`, `SettingsScreen`, `LiftMenu` | `controlArea` | The world under black at 58 percent |
-| `FindCard`, `Toast`, `ArrivalBanner`, `AchievementNotice` | Inside `controlArea`, under the display | The world |
+| `FindCard`, `Toast`, `ArrivalBanner`, `AchievementNotice`, `LessonCard` | Inside `controlArea`, under the display | The world |
 
 `VillageState(progress)`, `AchievementsState(game)`, `PlayDisplayState(status)`, `MapState(world:progress:player:)` and `FindCard(find, catsLeft:)` make the values from the game's own types. Build `MapState` when the map opens. On a half-open Duo, build it again when the player enters another tile, at most four times a second.
+
+`HowToPlayScreen(jumpOnLeft:close:)` opens from the pause page, where `openHowToPlay` adds its button. `LessonCard("Push down to dig", sign: .dig)` is a prompt during play: keep it to one short sentence, show one at a time, and take it away once the player has done the move. `swing.png` and `swing_held.png` are the pickaxe button, 64 points across like the hook.
+
+The prints on that page are stills of the real miner. To draw them again, run `PuppetPreview MINER 30 walk run dig wall stand` and `CreaturePreview ANIMALS 15 piglet`, then `Art/screens/lessons.py MINER ANIMALS Assets/Screens`.
 
 ## Motion
 

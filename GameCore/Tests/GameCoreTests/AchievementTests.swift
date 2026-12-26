@@ -137,13 +137,15 @@ struct AchievementTests {
 
     @Test func anOlderSaveIsGivenWhatItHasEarned() throws {
         var game = Game(world: World(seed: 7)), dug = 0, wasOpened = false
-        for y in 0..<game.world.height where dug < 1200 { for x in 0..<game.world.width where game.world[x, y].material.toughness != nil {
+        for y in 1..<game.world.height where dug < 1200 { for x in 0..<game.world.width where game.world.canBeDug(Cell(x, y)) && game.world[x, y].material.toughness != nil {
             game.world[x, y] = Tile(.air)
             dug += 1
         } }
         for y in 0..<game.world.height { for x in 0..<game.world.width where !wasOpened && game.world[x, y].material == .seal {
             (game.world[x, y], wasOpened) = (Tile(.air), true)
         } }
+        // They would fall into her pack, with the ground gone from under them.
+        game.world.stashes = []
         game.progress.gold = 7
         game.progress.reached = [.village, .fireAndIce]
         game.progress.finds = [.stamp(.japan), .elara(.cedarRoots)]

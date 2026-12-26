@@ -40,13 +40,18 @@ class Sheet:
         out = np.zeros((self.h, self.w, 3), f) + rgb(names[0])
         for n, m in zip(names[1:], b): out = mix(out, rgb(n), m)
         return out
+    def slabs(self, seed, size):
+        """The sheet broken into slanting blocks: each block's number, the distance to its nearest edge, and the way across it from its middle."""
+        T = self.t * size; r = np.random.default_rng(seed); g = np.argwhere(np.ones((int(self.h / T) + 4, int(self.w / T / 1.5) + 4))) - 1.5
+        p = np.stack([(g[:, 1] + .25 * (g[:, 0] % 2)) * 1.5, g[:, 0] * 1.], -1) + r.uniform(-.34, .34, (len(g), 2)); u = self.x / T + .05 * self.fbm(seed + 1, self.t * .5, o=2); v = self.y / T + .05 * self.fbm(seed + 2, self.t * .5, o=2)
+        d, i = cKDTree(p * [.72, 1]).query(np.stack([(u + v * .22) * .72, v], -1), k=2, workers=-1); return i[..., 0], ((d[..., 1] - d[..., 0]) * T / 1.6).astype(f), (u - p[i[..., 0], 0]).astype(f) * T
     def strata(self, L, inks=CLAY, seed=410, amp=.62, row=.235):
-        """Rock cut in heaving bands, like the flank of a wave."""
-        T = self.t; t = self.x / T / 2.3 + .55 * self.fbm(seed, T * 1.5) + self.y / T * .21
-        g = (self.y + T * amp * (1 - np.abs(np.sin(np.pi * t))) ** 1.4 + T * .20 * self.fbm(seed + 5, T * 1.1, 1.6, .9)) / (T * row); v = g % 1; gap = self.noise(seed + 10, T * .42, 2.2, .35)
+        """Rock in flat beds, broken into slabs that have slipped and tipped, as in Art/world/ground.py. Curling crests would look like the sea."""
+        T = self.t; r = np.random.default_rng(seed); block, edge, across = self.slabs(seed, 1.5); n = block.max() + 1; slip, tip = r.uniform(-.4, .4, n).astype(f)[block], r.uniform(-.24, .24, n).astype(f)[block]
+        g = (self.y + T * amp * .6 * slip + tip * across + T * .05 * self.fbm(seed + 5, T * .8, 2, .8, 2)) / (T * row); v = g % 1; gap = self.noise(seed + 10, T * .42, 2.2, .35)
         a, b, c = self.steps(L), self.steps(L, .52), self.steps(L * 1.7 + .01); aa = lambda m: G(m.astype(f), .8)
-        o = mix(mix(self.ink(inks, a), self.ink(inks, b), aa((v < .30 + .10 * gap) & (gap > -.6))), self.ink(inks, c), aa((v > .80) & (gap > .5)))
-        k = near(np.minimum(v, 1 - v) * T * row, (3.1 * smooth(gap, -.9, .9) + .4) * T / 140) * (gap > -1.)
+        o = mix(mix(self.ink(inks, a), self.ink(inks, b), aa((v < .26 + .10 * gap) & (gap > -.6))), self.ink(inks, c), aa((v > .80) & (gap > .5)))
+        k = np.maximum(near(np.minimum(v, 1 - v) * T * row, (2.7 * smooth(gap, -.9, .9) + .4) * T / 140) * (gap > -1.), near(edge, (.7 + 1.5 * smooth(gap, -1.2, 1.2)) * T / 140))
         o = np.pad(o, ((1, 0), (2, 0), (0, 0)), 'edge')[:-1, :-2]; line = mix(np.zeros_like(o) + INK_DARK, INK, a[0]); return mix(o, line, k * (.60 + .32 * a[0]))
     def lip(self, sd, L, seed=47):
         """Foam along a cut edge. `sd` is the distance into the rock in pixels. Returns colour, cover and line."""

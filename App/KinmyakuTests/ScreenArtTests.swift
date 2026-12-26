@@ -26,6 +26,15 @@ struct ScreenArtTests {
         for name in ["elara", "finn"] { expectPicture("Portraits/\(name)") }
         for ore in Ore.allCases { expectPicture("Icons/ore_\(ore)") }
         for achievement in Achievement.allCases { expectPicture(achievement.picture) }
+        for lesson in HowTo.allCases { expectPicture("Lessons/\(lesson.rawValue)") }
+        for sign in LessonSign.allCases { expectPicture("Glyphs/\(sign.picture)") }
+        for name in ["swing", "swing_held", "Glyphs/help"] { expectPicture(name) }
+    }
+
+    @Test func theStickIsUnderTheOtherThumbWhenJumpIsOnTheLeft() {
+        #expect(HowTo.walk.text(jumpOnLeft: false).contains("left thumb"))
+        #expect(HowTo.walk.text(jumpOnLeft: true).contains("right thumb"))
+        for lesson in HowTo.allCases { #expect(!lesson.text(jumpOnLeft: false).isEmpty) }
     }
 
     @Test func bothTypefacesLoad() {

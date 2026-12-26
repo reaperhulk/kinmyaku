@@ -87,7 +87,7 @@ final class GameSession {
     private(set) var status: Status
     private(set) var toast: String?
     /// How to do something, while it is useful. Play goes on.
-    private(set) var prompt: Prompt?
+    private(set) var lesson: Lesson?
     /// Cards for things found, shown one at a time.
     private(set) var finds: [Find] = []
     /// The achievement whose notice is up.
@@ -188,8 +188,8 @@ final class GameSession {
         if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
         settingsChanged()
         #if DEBUG
-        // To look at them at once: `-prompt "Hold jump to climb"` and `-page settings`.
-        prompt = UserDefaults.standard.string(forKey: "prompt").map { Prompt(sign: "jump", text: $0) }
+        // To look at them at once: `-lesson climb` and `-page settings`.
+        lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
         let pages: [String: Screen] = ["village": .village, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page

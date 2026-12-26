@@ -41,7 +41,7 @@ struct Overlay: View {
         .animation(.easeOut(duration: 0.2), value: session.screen)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)
-        .animation(.easeInOut(duration: 0.4), value: session.prompt)
+        .animation(.easeInOut(duration: 0.4), value: session.lesson)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
         .animation(.easeOut(duration: 0.2), value: session.speech)
     }
@@ -81,14 +81,14 @@ struct Overlay: View {
             // With its type given, because the compiler gives up on a choice between nil and a method.
             let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHelp: { session.open(.help) }, goHome: goHome, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
                 Page { StampPage(found: VillageState(session.game.progress).stamps, size: size) }
             }
         case .achievements: AchievementsScreen(state: AchievementsState(session.game), close: session.close)
-        case .help: HelpScreen(hasLine: session.status.hasLine, close: session.close)
+        case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
         case .settings: if !session.isAtTitle { settings }
         case .slots: if !session.isAtTitle { slots }
         case .story: EmptyView()
@@ -155,7 +155,7 @@ private struct PlayPage: View {
             }
             // It takes the place of a prompt for a moment, and then the prompt comes back.
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
-            else if let prompt = session.prompt { PromptCard(prompt: prompt, isLow: session.layout.playArea.height < 500).id(prompt.text).takesRoom() }
+            else if let lesson = session.lesson { LessonCard(lesson.text, sign: LessonSign(lesson)).id(lesson).takesRoom() }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
     }

@@ -70,9 +70,18 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHelp: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, goHome: {}).background(.black.opacity(0.6)) }
 #Preview("Achievements") {
     AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
+}
+#Preview("How to play") { HowToPlayScreen {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
+#Preview("Prompts") {
+    ScrollView {
+        VStack(spacing: 12) {
+            ForEach(LessonSign.allCases, id: \.self) { LessonCard("Push toward the wall and press jump", sign: $0) }
+        }
+    }
+    .background(Color(red: 0.2, green: 0.33, blue: 0.42))
 }
 #Preview("Settings") { SettingsPreview() }
 #Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .roseCity, .redEarth], ride: { _ in }) {} }
