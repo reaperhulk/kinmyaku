@@ -1,5 +1,6 @@
 """Layer 3, Rose City: Jordan, Egypt and Morocco. Usage: rose_city.py OUTDIR [PART ...]"""
 from parts import *
+import animals
 from cedar_roots import blob, path, rill, drop_base
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'rose_city'
@@ -24,16 +25,9 @@ def treasury():
     a.fill('M-62,-390V-546H62V-390Z', 'rose3'); a.fill('M-16,-396C-20,-450 -10,-490 0,-512C10,-490 20,-450 16,-396Z', 'rose1', .8); [a.add(column(126, 22), x, -392) for x in (-50, 50)]; a.fill('M-76,-560H76V-546H-76Z', 'rose1').fill('M-78,-560C-60,-612 -26,-622 -14,-650H14C26,-622 60,-612 78,-560Z', 'rose2').line('M-40,-564C-30,-604 -14,-616 -6,-646M40,-564C30,-604 14,-616 6,-646M0,-562V-648', .6)
     return a.fill('M-15,-650H15L10,-660H-10Z', 'rose1', .8).fill('M-10,-660C-28,-676 -26,-704 -10,-712H10C26,-704 28,-676 10,-660Z', 'gold').fill('M-12,-712H12V-720H-12ZM-5,-720H5L0,-732Z', 'gold', .8)
 part('treasury', treasury(), weight=2.2)
-def camel():
-    a = Art(); a.fill(taper(curve((-92, -112), (-112, -104), (-112, -80), (-104, -62)), np.linspace(7, 4, 24)), 'sand3', .8)
-    for x, c in ((-62, 'sand3'), (44, 'sand3')): a.fill(f'M{x-12},-100L{x-6},-50L{x-9},0H{x+9}L{x+6},-50L{x+14},-100Z', c)
-    a.fill('M-94,-104C-98,-142 -66,-150 -44,-150C-30,-196 8,-196 22,-150C46,-150 62,-142 72,-120C92,-116 96,-150 104,-176L128,-170C130,-130 112,-88 72,-88C40,-74 -60,-74 -80,-86C-90,-90 -94,-96 -94,-104Z', 'sand2').fill('M-80,-86C-60,-74 40,-74 72,-88C80,-88 90,-90 96,-96C60,-94 -40,-88 -90,-98Z', 'sand3', 0)
-    for x in (-82, 60): a.fill(f'M{x-13},-98L{x-7},-48L{x-10},2H{x+10}L{x+7},-48L{x+15},-98Z', 'sand2')
-    a.fill('M-50,-152C-30,-198 8,-198 28,-152L36,-108L-58,-108Z', 'red').fill('M-56,-122H33V-114H-58Z', 'gold', 0).fill('M-52,-140H30V-134H-53Z', 'teal', 0); [a.stroke(f'M{x},-108v13', 'gold', 4) for x in range(-52, 36, 12)]; return a
-part('camel', camel(), (0, 0), motion=[squash(3.6, y=(.992, 1.012))])
-part('camel_head', Art().fill('M-14,30C-20,4 -14,-30 6,-36C22,-40 40,-32 58,-22C68,-16 66,-4 54,-2C38,2 22,-2 14,10L12,32Z', 'sand2').fill('M-2,-34L-8,-52L8,-40Z', 'sand2', .8).ell(16, -22, 4, 4.4, 'dark', 0).stroke('M8,-30L24,-29', 'dark', 2.4).line('M36,-10Q50,-8 60,-12M57,-20l5,3', .7).fill('M-14,8L16,2L16,10L-13,18Z', 'red', .7).stroke('M28,-36L26,-2', 'red', 3), (0, 26), motion=[sway(4, 3.6)])
-def lizard(): a = Art(); a.fill(taper(curve((-20, -10), (-50, -4), (-70, -20), (-96, -8)), np.linspace(14, 2, 24)), 'teal'); [a.stroke(d, 'teal2', 5) for d in ('M-14,-8L-22,2L-30,2', 'M16,-8L22,2L14,2')]; return a.fill('M-24,-12C-14,-24 14,-24 26,-18C40,-28 58,-22 60,-14C56,-6 38,-4 26,-6C12,0 -14,0 -24,-4Z', 'teal').ell(46, -18, 3, 3, 'gold', .6).stroke('M-12,-17l6,4M0,-19l6,4M12,-18l6,4', 'sea3', 3)
-part('lizard', lizard(), (0, 0), motion=[squash(2.1, y=(.95, 1.04))])
+part('camel', animals.camel(), (0, 0), motion=[squash(3.6, y=(.992, 1.012))])
+part('camel_head', animals.camel_head(), (0, 26), motion=[sway(4, 3.6)])
+part('lizard', animals.lizard(), (0, 0), motion=[squash(2.1, y=(.95, 1.04))])
 
 # ---- Egypt: tombs
 def cat_statue():
@@ -106,9 +100,7 @@ def put_palm(x, y, s, tag):
     place(S, 'palm_trunk', x, y, scale=s, tag=tag); u = s / UNIT
     for n, fl, q in (('up', False, .9), ('up', True, .9), ('down', False, .95), ('down', True, .95), (2, False, 1.1), (2, True, 1.1), (1, False, 1), (1, True, 1)): place(S, f'palm_frond_{n}', x + 30 * u, y - 238 * u, scale=s * q, flip=fl, parent=tag)
     place(S, 'dates', x + 24 * u, y - 226 * u, scale=s, parent=tag)
-def fennec():
-    a = Art(); a.fill('M-34,-10C-66,-8 -80,-30 -72,-44C-60,-34 -46,-34 -28,-34Z', 'sand1').fill('M-72,-44C-78,-36 -78,-24 -70,-18C-66,-26 -64,-34 -64,-38Z', 'hair', 0).fill('M-36,2C-44,-34 -10,-46 14,-40C28,-34 28,-10 22,2Z', 'sand1').fill('M-26,2C-30,-14 -16,-20 -8,-10L-4,2Z', 'sand2', .7); return a.fill('M0,-36C8,-28 22,-28 26,-36C32,-26 30,-12 26,2H18L17,-12L14,2H5C4,-12 0,-24 0,-36Z', 'cream', .7)
-part('fennec', fennec(), motion=[squash(2.4, y=(.985, 1.02))]); part('fennec_head', Art().fill('M-16,-8L-40,-52L0,-28ZM18,-8L42,-52L6,-28Z', 'sand1').fill('M-18,-16L-34,-44L-6,-28ZM20,-16L36,-44L10,-28Z', 'blush', 0).fill('M-24,-14C-22,-34 26,-34 28,-14C24,4 8,12 2,14C-6,12 -20,4 -24,-14Z', 'sand1').fill('M-22,-8C-12,-4 -6,2 2,14C10,2 16,-4 26,-8C22,4 8,12 2,14C-4,12 -18,4 -22,-8Z', 'cream', 0).ell(-10, -11, 3.6, 4.4, 'dark', 0).ell(14, -11, 3.6, 4.4, 'dark', 0).ell(2, 10, 3.6, 3, 'dark', 0), (0, 10), motion=[sway(5, 3.1)])
+part('fennec', animals.fennec(), motion=[squash(2.4, y=(.985, 1.02))]); part('fennec_head', Art().fill('M-16,-8L-40,-52L0,-28ZM18,-8L42,-52L6,-28Z', 'sand1').fill('M-18,-16L-34,-44L-6,-28ZM20,-16L36,-44L10,-28Z', 'blush', 0).fill('M-24,-14C-22,-34 26,-34 28,-14C24,4 8,12 2,14C-6,12 -20,4 -24,-14Z', 'sand1').fill('M-22,-8C-12,-4 -6,2 2,14C10,2 16,-4 26,-8C22,4 8,12 2,14C-4,12 -18,4 -22,-8Z', 'cream', 0).ell(-10, -11, 3.6, 4.4, 'dark', 0).ell(14, -11, 3.6, 4.4, 'dark', 0).ell(2, 10, 3.6, 3, 'dark', 0), (0, 10), motion=[sway(5, 3.1)])
 part('grapple', Art().stroke('M0,10V74', 'sand3', 6).ell(0, 4, 10, 10, 'steel').fill('M-6,-6H6V-30H-6Z', 'steel', .8).fill('M0,-26C-14,-30 -34,-26 -40,-52L-28,-46C-22,-36 -10,-38 0,-40C10,-38 22,-36 28,-46L40,-52C34,-26 14,-30 0,-26Z', 'steel').fill('M-5,-34L0,-62L5,-34Z', 'steel', .8), motion=[bob(0, .03, 2.1)]); part('grapple_ring', Art().fill('M-16,-12H16V4H-16Z', 'brass2').fill('M0,2A24,24 0 1,1 -.1,2ZM0,11A15,15 0 1,0 .1,11Z', 'brass'), motion=[sway(4, 2.8)], gust=True)
 
 # ---- sand

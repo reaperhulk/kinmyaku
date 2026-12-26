@@ -1,5 +1,6 @@
 """Layer 2, Fire and Ice: Iceland and Antarctica. Usage: fire_and_ice.py OUTDIR [PART ...]"""
 from parts import *
+import animals
 from cedar_roots import blob, path, rill, bent_strip
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'fire_and_ice'
@@ -51,8 +52,8 @@ def columns(seed, n, h, up=True):
     return a
 part('basalt_1', columns(1, 5, 120)); part('basalt_2', columns(5, 8, 210)); part('basalt_hung', columns(9, 7, 130, False))
 part('lava_fall', Art().fill('M-30,-10C-22,60 -44,130 -34,230C-26,320 -52,420 -48,564H50C54,430 30,340 36,240C46,140 24,70 32,-10Z', 'glow_lava'), motion=[dict(type='flow', bands=5.5, speed=0, wobble=.5, waves=1.7, run=.2, rough=.62, colors=['b8402e', 'ec8238', 'f6bc58'])], extra=rill)
-part('lava_splash', Art().add(claw(42, 5, 4, 1), -30, -6, 1, False, 150).add(claw(42, 6, 4, -1), 30, -6, 1, False, -150).add(claw(38, 7, 4, 1), 0, -8, 1, False, 180).ell(0, 2, 56, 10, 'glow_lava', 0), motion=[squash(1.9, x=(.95, 1.05), y=(.86, 1.12))])
-for k in ('lava_splash',): PARTS[k]['art'].items = [(a, b, 'glow_hot' if c == 'foam' else c, d, e) for a, b, c, d, e in PARTS[k]['art'].items]
+part('lava_splash', animals.foam(((-42, 0, 20, 12), (42, 0, 20, 12), (-22, -8, 22, 18), (23, -7, 21, 17), (0, -13, 23, 20), (0, 2, 40, 11)), ((-46, -26, 4), (-14, -42, 4), (24, -36, 5), (50, -22, 3)), 'glow_lava', 'glow_hot'), motion=[squash(1.9, x=(.95, 1.05), y=(.86, 1.12))])
+
 def lava():
     a = Art(); L = 6 * UNIT; xs = np.linspace(-20, L + 20, 200); u = xs / L * 6.2832; a.poly([*zip(xs, 5 * np.sin(u * 3)), (xs[-1], 96), (xs[0], 96)], 'glow_lava')
     for j in range(3): a.fill(taper([(x, 16 + 24 * j + 6 * math.sin(3 * x / L * 6.2832 + j * 1.7)) for x in xs], 6 + 5 * np.sin(u * 2 + j * 2.1)), 'glow_hot', 0)
@@ -63,9 +64,7 @@ part('lava_pool', lava(), period=6 * UNIT, motion=[drift(.05, 6), bob(0, .02, 4.
 part('lava_bubble', Art().fill('M-26,6C-26,-30 26,-30 26,6Z', 'glow_lava').fill('M-14,-4C-12,-16 -4,-19 2,-19C-6,-13 -9,-8 -9,-1Z', 'glow_hot', 0), (0, 6), motion=[squash(2.7, x=(.3, 1.1), y=(0, 1.2))])
 part('steam_vent', Art().fill('M-84,8C-64,-10 -44,-50 -32,-86C-24,-94 24,-94 32,-86C44,-50 66,-10 88,8Z', 'basalt2').fill('M10,-90C24,-90 30,-88 32,-86C44,-50 66,-10 88,8H46C34,-20 20,-60 10,-90Z', 'basalt3', 0).ell(0, -87, 32, 9, 'glow_lava').ell(0, -85, 20, 5, 'glow_hot', 0).line('M-52,-24q10,10 26,4M-38,-60q8,8 18,3M-20,-20q14,8 30,2', .6))
 part('geyser', Art().fill('M-20,0C-24,-120 -40,-230 -58,-290H58C40,-230 24,-120 20,0Z', 'sea3'), motion=[dict(type='flow', bands=6, speed=0, wobble=.5, waves=1.4, run=-1.1, rough=.5, colors=['44708f', '93b0b0', 'efe2bf'])], extra=rill)
-g = Art()
-for i in range(9): t = math.pi * (i / 8 - 1); g.add(claw(62 - 4 * abs(i - 4), 20 + i, 4, 1 if i > 4 else -1), 44 * math.cos(t), 26 * math.sin(t), 1, False, math.degrees(t) - 90)
-part('geyser_top', g.ell(0, 0, 66, 40, 'foam', 0).stroke('M-34,4q14,14 28,2M6,-10q14,12 30,2', 'foam2', 4), motion=[squash(1.3, x=(.93, 1.07), y=(.9, 1.1)), bob(0, .1, 1.7)])
+part('geyser_top', animals.foam(((-52, 6, 32, 28), (52, 6, 32, 28), (-38, -24, 33, 30), (39, -23, 32, 29), (0, -40, 38, 34), (0, 2, 50, 38)), ((-78, -44, 6), (-50, -72, 7), (-12, -92, 5), (30, -86, 7), (70, -56, 6), (92, -20, 5), (-94, -14, 5))), motion=[squash(1.3, x=(.93, 1.07), y=(.9, 1.1)), bob(0, .1, 1.7)])
 
 # ---- creatures. Bodies and flippers are separate so they can waddle, flap and blink.
 def penguin():
