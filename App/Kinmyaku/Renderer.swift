@@ -150,11 +150,19 @@ final class Renderer {
         parts.keep(sets, waits: waits)
         grounds.prepare(near, waits: waits)
     }
-    func isReady(_ near: GroundSet) -> Bool { grounds.isReady(near) }
+    var areGroundsSettled: Bool { grounds.isSettled }
     func isReady(_ sets: Set<SceneName>) -> Bool { sets.allSatisfy { parts.pages($0) != nil } }
 
     func draw(_ frame: Frame, to layer: CAMetalLayer) {
-        guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
+        #if DEBUG || MEASURE
+        let next = Meters.waiting { layer.nextDrawable() }
+        #else
+        let next = layer.nextDrawable()
+        #endif
+        guard let drawable = next, let buffer = queue.makeCommandBuffer() else { return }
+        #if DEBUG || MEASURE
+        if Soak.current != nil { buffer.addCompletedHandler { Meters.note($0) } }
+        #endif
         encode(frame, into: drawable.texture, buffer)
         buffer.present(drawable)
         buffer.commit()
@@ -191,7 +199,11 @@ final class Renderer {
     private func encode(_ frame: Frame, into screen: any MTLTexture, _ buffer: any MTLCommandBuffer) {
         let targets = targets(width: screen.width, height: screen.height)
         grounds.require(frame.map.grounds)
+        #if DEBUG || MEASURE
+        Meters.waiting { inFlight.wait() }
+        #else
         inFlight.wait()
+        #endif
         buffer.addCompletedHandler { [inFlight] _ in inFlight.signal() }
         frameIndex = (frameIndex + 1) % Self.framesInFlight
 

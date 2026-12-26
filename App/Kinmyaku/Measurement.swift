@@ -6,6 +6,7 @@ import Puppets
 import QuartzCore
 import Scenery
 import Story
+import UIKit
 import simd
 
 /// Times the game in the places that ask the most of it, prints the results and quits. Start the app with `-measure 1`.
@@ -30,6 +31,7 @@ enum Measurement {
 
     static func runIfAsked() async {
         guard UserDefaults.standard.bool(forKey: "measure") else { return }
+        UIApplication.shared.isIdleTimerDisabled = true
         try? await Task.sleep(for: .seconds(2))
         let layer = CAMetalLayer(), device = MTLCreateSystemDefaultDevice()!
         print(String(format: "title after %.2f s, footprint %.0f MB, at most %.0f MB, graphics %.0f MB",
@@ -60,12 +62,14 @@ enum Measurement {
         return places
     }
 
-    /// Everything mended, with her standing at `spot`, in the words of a saved game.
-    private static func game(_ world: World, at spot: Vec2) -> Game {
+    /// Everything mended, with her standing at `spot`, in the words of a saved game. Maybe with the best tools too.
+    static func game(_ world: World, at spot: Vec2, hasTools: Bool = false) -> Game {
         let data = try! JSONEncoder().encode(Game(world: world))
         var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
         var progress = text["progress"] as! [String: Any], player = text["player"] as! [String: Any]
         progress["repairs"] = Repair.allCases.map(\.rawValue)
+        if hasTools { progress["levels"] = Tool.allCases.flatMap { [$0.rawValue, $0.prices.count] as [Any] } }
+        progress["reached"] = LiftStop.allCases.map(\.rawValue)
         player["position"] = ["x": spot.x, "y": spot.y]
         (text["progress"], text["player"]) = (progress, player)
         return try! JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))

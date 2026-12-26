@@ -7,6 +7,22 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Playing by itself, 25 December 2026
+
+`-soak` on the 18 Pro Max simulator, which shows 60 frames a second. Before is six minutes, after is ten:
+
+| | Before | After |
+|---|---|---|
+| Late frames in a minute | 104 | 5.5 |
+| Main thread, slowest 1% of a minute, ms | 18 to 27 | 5.5 to 6.7 |
+| Longest wait for a frame, ms | 405 | 78 |
+
+- Starting a sound held up the main thread for about 10 ms, because the player was stopped first. All sound work now has a
+  queue of its own, and a new effect takes the place of the old one without a stop.
+- With one heart left the village is loaded, so that waking up there does not hold up the picture.
+- The run also crashed once: water that poured over her on the way up made a splash with a speed below zero.
+- The memory of the app stays at 81 to 82 MB from the third minute to the tenth.
+
 ## Parts cut close to their ink, 25 December 2026
 
 Each part is cut into up to four pieces without its empty paper, and the pieces of a set are packed tightly. Before / after on

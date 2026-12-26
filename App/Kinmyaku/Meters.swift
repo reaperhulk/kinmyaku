@@ -1,6 +1,9 @@
 #if DEBUG || MEASURE
 import Darwin
 import Foundation
+import Metal
+import QuartzCore
+import Synchronization
 
 /// Outside, because a hook for C cannot hold on to anything.
 nonisolated(unsafe) private var allocationCount = 0
@@ -18,6 +21,38 @@ enum Meters {
         }
         guard result == KERN_SUCCESS else { return (.nan, .nan) }
         return (Double(info.phys_footprint) / 1_048_576, Double(info.ledger_phys_footprint_peak) / 1_048_576)
+    }
+
+    /// All that the graphics chip holds for this app, in megabytes. The simulator says 0.
+    @MainActor static var graphicsMemory: Double { Double(device?.currentAllocatedSize ?? 0) / 1_048_576 }
+    @MainActor private static let device = MTLCreateSystemDefaultDevice()
+
+    // Since the last time somebody asked: how long the main thread waited while drawing, and what each frame took the graphics chip.
+    @MainActor private static var waits = 0.0
+    private static let graphics = Mutex<[Double]>([])
+
+    @MainActor static func waiting<Result>(_ body: () -> Result) -> Result {
+        let start = CACurrentMediaTime()
+        defer { waits += CACurrentMediaTime() - start }
+        return body()
+    }
+
+    @MainActor static func takeWaits() -> Double {
+        defer { waits = 0 }
+        return waits
+    }
+
+    static func note(_ buffer: any MTLCommandBuffer) {
+        guard buffer.status == .completed else { return }
+        let seconds = buffer.gpuEndTime - buffer.gpuStartTime
+        graphics.withLock { $0.append(seconds) }
+    }
+
+    static func takeGraphics() -> [Double] {
+        graphics.withLock { list in
+            defer { list.removeAll(keepingCapacity: true) }
+            return list
+        }
     }
 
     /// Seconds since the system started this process.

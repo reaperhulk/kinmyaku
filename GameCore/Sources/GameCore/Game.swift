@@ -229,7 +229,8 @@ public struct Game: Codable, Sendable {
 
         let wasSwimming = player.isSwimming
         player.isSwimming = swimLine != nil
-        if player.isSwimming, !wasSwimming { events.append(.splashed(speed: player.velocity.y)) }
+        // Water can also pour over her while she is on the way up.
+        if player.isSwimming, !wasSwimming { events.append(.splashed(speed: abs(player.velocity.y))) }
         if wasSwimming, !player.isSwimming { events.append(.surfaced) }
     }
 

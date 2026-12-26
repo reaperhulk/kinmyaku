@@ -136,6 +136,15 @@ private func hall(_ finds: Set<Find> = [], at place: Vec2 = Vec2(7.5, 19)) -> Ga
         #expect(game.player.position.y < 10.6, "at \(game.player.position.y)")
     }
 
+    /// Water that pours over her on the way up makes a splash too, and its speed is never below zero.
+    @Test func splashesOnTheWayUp() {
+        var game = hall(at: Vec2(7.5, 9))
+        game.player.velocity.y = -8
+        for y in 3...12 { for x in 1...13 { game.world.setWater(x, y, World.fullWater) } }
+        let speeds = game.advance(Input()).compactMap { if case .splashed(let speed) = $0 { speed } else { nil } }
+        #expect(speeds.count == 1 && speeds[0] > 4)
+    }
+
     @Test func breathRunsOutOnlyWithoutTheBell() {
         var plain = pool(), belled = pool([.ability(.divingBell)])
         plain.player.position.y = 19

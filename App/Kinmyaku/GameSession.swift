@@ -133,6 +133,8 @@ final class GameSession {
     @ObservationIgnored private var liftGoal: Float?
     /// The row where she may suddenly be next, so that everything there can be loaded before.
     var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) }
+    /// One more knock and she wakes up in the village, so that is kept ready.
+    var isNearlyOut: Bool { game.player.health <= 1 && !game.isAtSurface }
     private(set) var canSkipStory = false
     /// The scene has reached its last picture and stays there until she goes on.
     private(set) var isStoryWaiting = false
@@ -171,6 +173,9 @@ final class GameSession {
 
     /// The game people play. In debug builds `-seed 7` starts a fresh mountain that is never saved.
     static func standard() -> GameSession {
+        #if DEBUG || MEASURE
+        if Soak.minutes > 0 { return Soak.session() }
+        #endif
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
             return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)

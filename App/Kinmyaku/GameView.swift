@@ -114,12 +114,19 @@ final class GameView: UIView {
 
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
+        #if DEBUG || MEASURE
+        let start = CACurrentMediaTime()
+        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: window?.screen.maximumFramesPerSecond ?? 120) }
+        #endif
         let steps = loop.advance(to: link.targetTimestamp)
         if session.isPaused { controls.releaseAll() }
         if screenLayout.jumpOnLeft != session.settings.jumpOnLeft { setNeedsLayout() }
         if session.touch != controls { session.touch = controls }
         let stick = controls.vector
-        let input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
+        var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
+        #if DEBUG || MEASURE
+        if let soak = Soak.current { input = soak.input(session, steps: steps) }
+        #endif
         for _ in 0..<steps { session.step(input) }
         if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
@@ -183,13 +190,14 @@ final class GameView: UIView {
         var sets = session.neededSets(near: row)
         let next = session.nextRow
         if let next { sets.formUnion(session.neededSets(near: next)) }
+        if session.isNearlyOut { sets.formUnion(session.neededSets(near: 0)) }
         // A few rows at a time are enough, because there is much more around them.
         let group = Int((next ?? row) / 4)
         if groundRow != group { (groundRow, grounds) = (group, GroundMap.grounds(session.game.world, near: next ?? row)) }
         // After a jump, as when she faints, the last picture stays until the new one is complete.
         renderer.prepare(sets, grounds, waits: abs(row - lastRow) > 12)
         lastRow = row
-        session.arePicturesReady = renderer.isReady(sets) && (next == nil || renderer.isReady(grounds))
+        session.arePicturesReady = renderer.isReady(sets) && (next == nil || renderer.areGroundsSettled)
     }
 
     // MARK: Touches

@@ -75,7 +75,11 @@ final class Grounds {
         guard near != wanted else { return }
         let waits = waits || wanted == GroundSet()
         wanted = near
-        if waits { return load(near.numbers.filter { !holds($0) }) }
+        if waits {
+            // The place that was on the screen is gone, so its pictures may go too.
+            shown = near
+            return load(near.numbers.filter { !holds($0) })
+        }
         for material in near.numbers where !holds(material) && !loading.contains(material) {
             loading.insert(material)
             let (file, device) = (files[material], device)
@@ -111,6 +115,8 @@ final class Grounds {
     }
 
     func isReady(_ grounds: GroundSet) -> Bool { grounds.numbers.allSatisfy(holds) }
+    /// Nothing is on its way any more. If two places need too many together, some of the next one are still missing.
+    var isSettled: Bool { loading.isEmpty }
 
     private func holds(_ material: Int) -> Bool { held.contains { $0?.material == material } }
 

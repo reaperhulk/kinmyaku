@@ -19,30 +19,59 @@ struct SoundPlayerTests {
         }
     }
 
-    /// The effects are built from a player and a node that changes the speed. The side is set on the player, before that node.
-    @Test(arguments: [Float(-0.7), 0, 0.7]) func theSideReachesTheMixer(_ side: Float) throws {
+    /// The same nodes as those of an effect, drawn into memory.
+    private struct Voice {
         let engine = AVAudioEngine(), node = AVAudioPlayerNode(), speed = AVAudioUnitVarispeed()
-        let mono = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
-        let stereo = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2))
-        try engine.enableManualRenderingMode(.offline, format: stereo, maximumFrameCount: 4096)
-        engine.attach(node)
-        engine.attach(speed)
-        try engine.connectNode(node, to: speed, format: mono)
-        try engine.connectNode(speed, to: engine.mainMixerNode, format: mono)
-        try engine.start()
-        let tone = try #require(AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: 48_000))
-        tone.frameLength = 48_000
-        for index in 0..<48_000 { tone.floatChannelData![0][index] = sin(Float(index) * 0.06) * 0.5 }
-        node.pan = side
-        node.scheduleBuffer(tone, at: nil)
-        try node.playAudio()
-        let out = try #require(AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: 4096))
-        var power = SIMD2<Float>()
-        for _ in 0..<6 {
-            #expect(try engine.renderOffline(4096, to: out) == .success)
-            for index in 0..<Int(out.frameLength) { for ear in 0...1 { power[ear] += pow(out.floatChannelData![ear][index], 2) } }
+        let mono = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!, stereo = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
+
+        init() throws {
+            try engine.enableManualRenderingMode(.offline, format: stereo, maximumFrameCount: 4096)
+            engine.attach(node)
+            engine.attach(speed)
+            try engine.connectNode(node, to: speed, format: mono)
+            try engine.connectNode(speed, to: engine.mainMixerNode, format: mono)
+            try engine.start()
         }
+
+        func play(_ seconds: Double, level: Float = 0.5) throws {
+            let count = Int(seconds * 48_000), tone = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: AVAudioFrameCount(count))!
+            tone.frameLength = AVAudioFrameCount(count)
+            for index in 0..<count { tone.floatChannelData![0][index] = sin(Float(index) * 0.06) * level }
+            node.scheduleBuffer(tone, at: nil, options: .interrupts)
+            if !node.isPlaying { try node.playAudio() }
+        }
+
+        /// How much there is to hear on the left and on the right in the next `seconds`.
+        func power(_ seconds: Double) throws -> SIMD2<Float> {
+            let out = AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: 4096)!
+            var power = SIMD2<Float>()
+            for _ in 0..<Int(seconds * 48_000 / 4096) {
+                #expect(try engine.renderOffline(4096, to: out) == .success)
+                for index in 0..<Int(out.frameLength) { for ear in 0...1 { power[ear] += pow(out.floatChannelData![ear][index], 2) } }
+            }
+            return power
+        }
+    }
+
+    /// The side is set on the player, before the node that changes the speed.
+    @Test(arguments: [Float(-0.7), 0, 0.7]) func theSideReachesTheMixer(_ side: Float) throws {
+        let voice = try Voice()
+        voice.node.pan = side
+        try voice.play(1)
+        let power = try voice.power(0.5)
         #expect(power.max() > 1)
         #expect(side == 0 ? abs(power.x / power.y - 1) < 0.01 : (side < 0) == (power.x > power.y * 2))
+    }
+
+    /// An effect takes the place of another without a stop in between, and a voice that has fallen silent sounds again.
+    @Test func aVoiceIsUsedAgain() throws {
+        let voice = try Voice()
+        try voice.play(3)
+        #expect(try voice.power(0.5).x > 1)
+        try voice.play(0.5, level: 0)
+        _ = try voice.power(0.2)
+        #expect(try voice.power(1.5).x < 0.01)
+        try voice.play(1)
+        #expect(try voice.power(0.5).x > 1)
     }
 }
