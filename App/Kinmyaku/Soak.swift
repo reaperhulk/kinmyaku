@@ -24,9 +24,13 @@ final class Soak {
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
+        try! store.save(side.flatMap { Warp.place($0).game() } ?? Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
+
+    /// `-place tide_cave` stays in one of the places under the street. In the Bell Hall she rings the bells.
+    static let side = UserDefaults.standard.string(forKey: "place").flatMap(SidePlace.init)
+    private var ringer = BellRinger(), hall = 0
 
     /// `-party 1` has Finn on her back, and she lights a cracker every five seconds.
     static let isParty = UserDefaults.standard.bool(forKey: "party")
@@ -58,7 +62,7 @@ final class Soak {
     /// `-scenes 0` goes straight to the play.
     private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count, legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
-    private var place: String { scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
+    private var place: String { Self.side.map { $0.songs.isEmpty ? $0.title : "\($0.title), \(hall) done" } ?? scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
     private(set) var sky: SkyName? = .snow
 
     private func goOn(_ session: GameSession) {
@@ -77,6 +81,12 @@ final class Soak {
         scene = session.story?.scene
         if session.isStoryWaiting { session.closeStory() }
         guard session.screen == .play, !session.isAskingToGoHome else { return Input() }
+        if let side = Self.side {
+            legTime += Double(steps) / 120
+            if side.songs.isEmpty { return Input(move: Vec2(sin(legTime / 3) < 0 ? -1 : 1, 0), jump: legTime.truncatingRemainder(dividingBy: 2.5) < 0.35) }
+            hall = session.game.sung(in: side)
+            return (0..<steps).map { _ in ringer.input(session) }.last ?? Input()
+        }
         if let story = leg.story {
             if isTold { goOn(session) } else {
                 isTold = true
