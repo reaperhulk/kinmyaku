@@ -51,20 +51,21 @@ struct PickupLabel: View {
         .frame(minHeight: picture + 10)
         .plaque()
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .onAppear { withAnimation(isStill ? nil : .spring(duration: 0.45, bounce: 0.35)) { hasLanded = true } }
+        // Only gold lands with a flourish. Deep down there is something to pick up all the time, and while any label moves, frames of the
+        // game come late.
+        .onAppear { withAnimation(isStill || ore != .gold ? nil : .spring(duration: 0.45, bounce: 0.35)) { hasLanded = true } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ore == .gold ? "\(count) gold, mends the village" : "\(count) \(ore.title), \(worth * count) coins")
     }
 }
 
-/// The labels over the miner, the newest nearest to them. Each comes up from below and floats away.
+/// The labels over the miner, the newest nearest to them. They come and go at once, see PERFORMANCE.md.
 struct PickupStack: View {
     let pickups: [Pickup]
     /// Just above the head, in the space that this view fills.
     let point: CGPoint
     /// Where the labels may be.
     let area: CGRect
-    @Environment(\.accessibilityReduceMotion) private var isStill
 
     /// Half of the widest label, so that none runs off the side.
     private static let halfWidth: CGFloat = 124
@@ -73,7 +74,7 @@ struct PickupStack: View {
     var body: some View {
         let x = min(max(point.x, area.minX + Self.halfWidth), max(area.maxX - Self.halfWidth, area.minX + Self.halfWidth))
         // A low screen has room for fewer. They follow her in every frame, and only their place may be new then.
-        Labels(pickups: pickups.suffix(area.height < 500 ? 3 : PickupLog.most), isStill: isStill)
+        Labels(pickups: pickups.suffix(area.height < 500 ? 3 : PickupLog.most))
             .equatable()
             .frame(width: Self.halfWidth * 2, height: Self.height, alignment: .bottom)
             .offset(x: x - Self.halfWidth, y: max(point.y, area.minY + Self.height) - Self.height)
@@ -84,17 +85,13 @@ struct PickupStack: View {
 
 private struct Labels: View, @MainActor Equatable {
     let pickups: [Pickup]
-    let isStill: Bool
 
     var body: some View {
         VStack(spacing: 3) {
             ForEach(pickups) { pickup in
                 PickupLabel(ore: pickup.ore, worth: pickup.worth, count: pickup.count)
-                    .transition(isStill ? .opacity : .asymmetric(insertion: .offset(y: 22).combined(with: .opacity),
-                                                                 removal: .offset(y: -34).combined(with: .opacity)))
             }
         }
-        .animation(.easeOut(duration: 0.35), value: pickups.map(\.id))
     }
 }
 
