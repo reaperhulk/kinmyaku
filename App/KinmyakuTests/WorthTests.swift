@@ -23,6 +23,16 @@ struct WorthTests {
         #expect(sales == [false, false, true, false])
     }
 
+    @Test func whatWeighsNothingFillsNoRoomInThePack() throws {
+        var progress = GameCore.Progress()
+        progress.pack = [.copper: 30, .opal: 2]
+        #expect(VillageState(progress).packLoad == 32)
+        // Everything is found by then, the gourd too.
+        progress = try #require(Warp.afterTheEnding.game()).progress
+        progress.pack = [.copper: 30, .opal: 2]
+        #expect(VillageState(progress).packLoad == 2 && VillageState(progress).packCount == 32)
+    }
+
     @Test func aSaleCountsUpToWhatTheVillagePays() {
         var progress = GameCore.Progress()
         progress.pack = [.copper: 7, .silver: 3, .pearl: 1, .gold: 2]

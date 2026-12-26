@@ -21,16 +21,16 @@ struct Overlay: View {
                 cloth(layout.controlHalf)
                 if session.screen == .play { pocketMap }
             }
-            if session.screen == .play { Buttons(session: session) }
+            if session.screen == .play, shows("buttons") { Buttons(session: session) }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
             ZStack(alignment: .topLeading) {
-                if session.screen == .play, !session.isPaused { OverHead(session: session) }
+                if session.screen == .play, !session.isPaused, shows("labels") { OverHead(session: session) }
                 inArea { page }
             }
                 .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
                 .backgroundPreferenceValue(TakenKey.self) { taken in
-                    if session.screen == .play { Voices(session: session, taken: taken) }
+                    if session.screen == .play, shows("voices") { Voices(session: session, taken: taken) }
                 }
             if session.isAtTitle {
                 title
@@ -48,6 +48,15 @@ struct Overlay: View {
         .animation(.easeOut(duration: 0.2), value: session.offers)
     }
 
+    /// A run that measures can leave a part out.
+    private func shows(_ part: String) -> Bool {
+        #if MEASURE
+        !Soak.hidden.contains(part)
+        #else
+        true
+        #endif
+    }
+
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
         let area = session.layout.controlArea
         return ZStack(alignment: .top, content: content)
@@ -58,7 +67,7 @@ struct Overlay: View {
     @ViewBuilder private var page: some View {
         switch session.screen {
         case .play:
-            PlayPage(session: session).environment(\.takesFocus, false)
+            if shows("page") { PlayPage(session: session).environment(\.takesFocus, false) }
             if session.isAskingToGoHome { GoHome(session: session) }
             if session.isOfferingAssist { AssistOffer(open: session.openAssist, close: session.declineAssist) }
         case .title, .riding: EmptyView()

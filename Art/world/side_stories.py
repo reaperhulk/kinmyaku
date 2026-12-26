@@ -11,8 +11,19 @@ Climbing kiln
   kiln_stack, kiln_smoke       the chimney and what rises from it, 3 tiles above the chimney's foot
   kiln_shelf_raw, kiln_shelf_fired       the same pots, first pale clay and then glazed
   kiln_wood
+Tovo's cave by the sea
+  tide_shrine          a small shrine on a rock in the sea, with a stone lantern. tide_lamp is only the light in that lantern, on the same pivot.
+  tide_boat            a small wooden boat left there as a wish. Its pivot is the waterline.
+  tide_post            a painted post with marks for the height of the water, 6 tiles tall
+  tide_net             a fishing net with glass floats. It hangs from its pivot.
+The herb gardener's walled garden
+  garden_mirror        a round bronze mirror that leans like a "\\", its bright face up and to the right. Its pivot is its middle.
+  garden_stand         the yoke that carries it. The mirror's middle belongs half a tile above the pivot.
+  garden_grate         a carved lattice that fills one tile. Light falls through the holes. Its pivot is its middle.
+  garden_pot, garden_bed, garden_tree       dry and bare. Those with _bloom at the end take their place. A pot hangs from its pivot.
+  garden_roots         two tiles of old slabs, held shut by roots. The pivot is the middle.
 In the street
-  door_spring, door_kiln
+  door_spring, door_kiln, door_tide, door_garden
 """
 from parts import *
 from cedar_roots import blob, path
@@ -211,4 +222,219 @@ for s in (-1, 1):
 a.fill('M-79,6V-146C-79,-252 79,-252 79,-146V6Z', 'soot').fill('M-79,6V-146C-79,-180 -64,-204 -44,-214V6Z', 'dark', 0).fill('M-60,0V-116C-60,-186 60,-186 60,-116V0Z', 'glow_lava', 0).fill('M-42,0V-96C-42,-146 42,-146 42,-96V0Z', 'glow_core', 0); steps(a, 78, ('brk1', 'brk', 'brk2', 'red2'))
 a.poly([(-22, -264), (22, -264), (16, -228), (-16, -228)], 'stone', .9)
 a.add(pot('jar', 0, 0, .52, 'tenmoku1', 'tenmoku', 'gold'), 0, -232); a.fill('M-132,10V-8H-76V10ZM76,10V-8H132V10Z', 'stone2', .8); part('door_kiln', a)
+
+# ---- the cave by the sea
+PAL.update(dict(shl='#d6cba8', shl1='#ece2c0', shl2='#a39c86', shl3='#7f8480', wet='#4f6a70', buoy='#7cb8a8', buoy1='#c8e4cc', buoy2='#3f7c7c', buoya='#d8a04c', buoya1='#f0d08c', buoya2='#a06a34', buoyb='#5f90b4', buoyb1='#b4d4dc', buoyb2='#34587c', twine='#b89a68', twine2='#7a6248', ver='#c0503a', ver2='#8c3838', kelp='#5c7a4c', kelp2='#3c5c48'))
+def float_(a, x, y, R, c='buoy'):
+    """A glass float in its net of twine."""
+    b = Art().ell(0, 0, R, R, c).fill(f'M{R*.5:.1f},{-R*.86:.1f}C{R*1.02:.1f},{-R*.5:.1f} {R*1.05:.1f},{R*.5:.1f} {R*.3:.1f},{R*.95:.1f}C{-R*.2:.1f},{R*1.02:.1f} {-R*.6:.1f},{R*.8:.1f} {-R*.76:.1f},{R*.62:.1f}C{R*.1:.1f},{R*.7:.1f} {R*.7:.1f},{R*.1:.1f} {R*.5:.1f},{-R*.86:.1f}Z', c + '2', 0).ell(-R * .38, -R * .42, R * .24, R * .17, c + '1', 0)
+    return a.add(b.line(f'M0,{-R}C{-R*.7:.1f},{-R*.4:.1f} {-R*.7:.1f},{R*.4:.1f} 0,{R}M0,{-R}C{R*.7:.1f},{-R*.4:.1f} {R*.7:.1f},{R*.4:.1f} 0,{R}M{-R*.96:.1f},{R*.1:.1f}Q0,{R*.5:.1f} {R*.96:.1f},{R*.1:.1f}', .6).fill(f'M{-R*.24:.1f},{-R*.9:.1f}L{-R*.18:.1f},{-R*1.24:.1f}H{R*.18:.1f}L{R*.24:.1f},{-R*.9:.1f}Z', 'twine', .6), x, y)
+def barnacles(a, seed, x, y, w, h, n):
+    r = random.Random(seed)
+    for _ in range(n): u, v, q = x + r.uniform(-w, w), y + r.uniform(-h, h), r.uniform(3.6, 6.4); a.fill(f'M{u-q:.1f},{v+q*.6:.1f}L{u-q*.45:.1f},{v-q*.6:.1f}H{u+q*.45:.1f}L{u+q:.1f},{v+q*.6:.1f}Z', 'shl1', .5).ell(u, v - q * .55, q * .4, q * .22, 'dark', 0)
+    return a
+def weed(a, x, y, L, seed, up=False):
+    r = random.Random(seed); g = -1 if up else 1
+    for k in range(4): u = x + (k - 1.5) * 8; l = L * r.uniform(.6, 1.1); a.fill(taper(curve((u, y), (u + r.uniform(-8, 8), y + g * l * .35), (u + r.uniform(-14, 14), y + g * l * .7), (u + r.uniform(-9, 9), y + g * l)), 8 * np.sin(np.linspace(.5, 3.0, 24))), ('kelp', 'kelp2')[k % 2], .6)
+    return a
+def swag(a, x0, y0, x1, y1, drop, w=5):
+    """A thick rope that hangs between two points, with the marks of its twist."""
+    c = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + drop * 4 * t * (1 - t)) for t in np.linspace(0, 1, 40)]; a.fill(taper(c, [w] * 40), 'twine', .7); [a.line(f'M{x-w*.4:.1f},{y+w*.45:.1f}l{w*.8:.1f},{-w*.9:.1f}', .45) for x, y in c[2:-2:3]]; return c
+def tide_shrine():
+    a = rocks(((-150, -34, 66, 48, 31, True), (150, -40, 64, 54, 34, False), (-62, -58, 96, 78, 37, False), (70, -62, 92, 80, 41, True), (4, -26, 84, 44, 45, False))); barnacles(a, 3, -40, -24, 150, 14, 13); weed(a, -176, -30, 30, 5); weed(a, 176, -34, 32, 8); weed(a, 18, -40, 30, 11)
+    a.fill('M-152,-128H88L96,-108H-160Z', 'stone').fill('M-160,-108H96V-96H-160Z', 'stone2').line('M-100,-128v20M-40,-128v20M30,-128v20', .5)
+    y = -128; a.fill(f'M-110,{y}V-262H46V{y}Z', 'plaster').fill(f'M18,{y}V-262H46V{y}Z', 'shl2', 0).fill(f'M-72,{y}V-236H8V{y}Z', 'dark', .8).fill(f'M-66,{y}V-230H-34V{y}ZM-30,{y}V-230H2V{y}Z', 'wood', .7); [a.line(f'M{x},{y}V-230', .6) for x in (-58, -50, -42, -22, -14, -6)]; a.line(f'M-66,-180H-34M-30,-180H2', .8).ell(-36, -172, 3, 3, 'gold', .5).ell(-28, -172, 3, 3, 'gold', .5)
+    for x in (-112, 48): a.fill(f'M{x-8},{y+2}V-268H{x+8}V{y+2}Z', 'ver').fill(f'M{x+2},{y+2}V-268H{x+8}V{y+2}Z', 'ver2', 0)
+    a.fill('M-128,-256H64V-268H-128Z', 'ver').fill('M-128,-259H64V-256H-128Z', 'ver2', 0)
+    a.fill('M-188,-262C-140,-272 -104,-306 -76,-352H12C40,-306 76,-272 124,-262L116,-248C60,-266 -124,-266 -180,-248Z', 'tile').fill('M12,-352C40,-306 76,-272 124,-262L116,-248C96,-254 72,-258 46,-261C40,-290 28,-322 4,-352Z', 'tile2', 0).fill('M-180,-248C-124,-266 60,-266 116,-248L112,-242C60,-259 -124,-259 -176,-242Z', 'plaster', .5)
+    [a.line(f'M{-32+t*40:.0f},-350C{-32+t*70:.0f},-312 {-32+t*104:.0f},-284 {-32+t*138:.0f},{-263+4*abs(t)**3:.0f}', .5) for t in np.linspace(-.92, .92, 11)]; a.fill('M-88,-350H24V-364H-88Z', 'tile2').line('M-60,-364v14M-32,-364v14M-4,-364v14', .5)
+    for g in (-1, 1): a.fill(taper([(-32 + g * 46, -360), (-32 + g * 60, -386), (-32 + g * 76, -402)], [9, 7, 3]), 'ver', .8)
+    c = swag(a, -104, -246, 40, -246, 20, 10)
+    for k in (8, 20, 31): x, v = c[k]; a.fill(f'M{x-6:.0f},{v+2:.0f}h11l3,11h-8l5,12h-9l4,13l-13,-17h7l-5,-9h7Z', 'white', .5)
+    a.fill('M88,-116H152L144,-130H96Z', 'stone2').fill('M108,-130H132L130,-182H110Z', 'stone').fill('M122,-130H132L130,-182H122Z', 'stone2', 0).fill('M92,-182H148L142,-196H98Z', 'stone').fill('M98,-196V-236H142V-196Z', 'stone2').fill('M106,-200V-232H134V-200Z', 'dark', .7).fill('M80,-234C100,-240 110,-250 114,-264H126C130,-250 140,-240 160,-234L154,-226H86Z', 'stone').fill('M126,-264C130,-250 140,-240 160,-234L154,-226H134C132,-240 128,-254 120,-264Z', 'stone2', 0).ell(120, -270, 8, 9, 'stone', .8).ell(92, -233, 9, 4, 'leaf2', .5)
+    a.add(Art().fill('M-9,0C-14,-10 -10,-18 -6,-20V-26H6V-20C10,-18 14,-10 9,0Z', 'cobalt', .7).line('M-9,-10q9,5 18,0', .5), -130, -128); a.fill('M66,-128C58,-138 62,-150 74,-150C84,-150 88,-138 80,-128Z', 'shl1', .7).line('M73,-129L67,-146M73,-129L74,-149M73,-129L81,-145', .5)
+    return a
+part('tide_shrine', tide_shrine())
+part('tide_lamp', Art().ell(120, -216, 58, 52, see('halo', 'f6d68c', .22), 0).ell(120, -216, 36, 33, see('halo1', 'f8dc98', .34), 0).fill('M106,-200V-232H134V-200Z', 'glow_paper', .7).fill('M120,-229C126,-220 130,-214 126,-206C123,-202 117,-202 114,-206C110,-213 116,-220 120,-229Z', 'glow_core', 0).line('M120,-232V-200M106,-216H134', .5), motion=[squash(2.3, x=(.985, 1.012), y=(.985, 1.015))])
+def tide_boat():
+    a = Art().fill('M-4,-26V-138H4V-26Z', 'wood', .8).fill('M-46,-128H46V-134H-46Z', 'bark3', .7).fill('M-42,-126C-30,-104 -32,-74 -44,-44H36C46,-74 46,-104 42,-126Z', 'cream').fill('M22,-126H42C46,-104 46,-74 36,-44H18C28,-74 28,-100 22,-126Z', 'shl2', 0).ell(-2, -86, 16, 16, 'ver', .6).line('M-39,-106H45M-36,-66H42', .45).line('M-44,-44L-84,-26M36,-44L78,-28', .6)
+    a.fill('M-114,-44C-96,-32 -70,-26 -40,-25H52C78,-27 96,-34 110,-50C112,-24 92,10 62,16H-58C-88,10 -108,-14 -114,-44Z', 'wood').fill('M-106,-20C-60,-6 60,-6 104,-22C96,-4 82,12 62,16H-58C-82,11 -98,-2 -106,-20Z', 'bark3', 0).fill('M-114,-44C-96,-32 -70,-26 -40,-25H52C78,-27 96,-34 110,-50L109,-39C94,-25 76,-18 52,-16H-40C-72,-17 -96,-22 -112,-34Z', 'ver', .7)
+    a.line('M-104,-14C-60,0 60,0 100,-16', .5).fill('M70,-31C72,-42 88,-44 92,-36L90,-28C82,-26 76,-25 70,-27Z', 'gold', .6).ell(-84, -14, 5, 5, 'white', .6).ell(-83, -14, 2.2, 2.6, 'dark', 0)
+    a.fill('M-78,-27L-72,-48H-52L-46,-26Z', 'glow_paper', .7).line('M-74,-41H-50M-76,-34H-48', .4).fill('M-74,-48H-50V-52H-74Z', 'dark', .4)
+    return a.fill(taper([(x, 1.5 * math.sin(x / 15)) for x in np.linspace(-124, 122, 60)], 4 * (.4 + .6 * np.abs(np.sin(np.linspace(0, 9, 60))))), see('line_', 'e8f0d8', .9), 0)
+part('tide_boat', tide_boat(), (0, 0), motion=[bob(.04, .05, 3.7, 7.9), sway(2.4, 4.3)])
+def tide_post():
+    a = Art().fill('M-40,6C-34,-22 34,-22 40,6Z', 'stone2').fill('M-17,0V-812H17V0Z', 'shl1').fill('M7,0V-812H17V0Z', 'shl2', 0)
+    for k in range(6):                                                                                                 # one red field for each tile, and as many dots as it is high
+        y = -70 - k * 134; a.fill(f'M-17,{y}V{y-62}H17V{y}Z', 'ver', .6).fill(f'M7,{y}V{y-62}H17V{y}Z', 'ver2', 0)
+        for i in range(k + 1): a.ell(-6 + 12 * (i % 2) - (0 if k else -6), y - 11 - 19 * (i // 2), 4, 4, 'cream', 0)
+        if k < 5: a.line(f'M-17,{y-82}h12M-17,{y-98}h18M-17,{y-114}h12', .8)
+    a.fill('M-24,-800H24V-812H-24Z', 'bark3', .8).fill('M-30,-812C-18,-820 -8,-832 0,-846C8,-832 18,-820 30,-812Z', 'tile', .9).fill('M0,-846C8,-832 18,-820 30,-812H10C10,-824 6,-836 0,-846Z', 'tile2', 0)
+    r = random.Random(4); a.fill(taper([(-18, -262), (0, -256), (18, -262)], [9, 10, 9]), 'twine', .7).fill(taper([(-18, -251), (0, -245), (18, -251)], [9, 10, 9]), 'twine', .7).line('M-10,-265l6,10M0,-262l6,10M10,-265l5,9M-10,-254l6,10M0,-251l6,10', .4); a.stroke('M17,-250C28,-240 28,-226 25,-214', 'twine2', 3.4); float_(a, 25, -194, 16); barnacles(a, 9, 0, -50, 13, 40, 9); barnacles(a, 12, 0, -150, 12, 30, 4); weed(a, -8, -64, 44, 3); weed(a, 10, -30, 28, 6)
+    return a
+part('tide_post', tide_post())
+def tide_net():
+    a = Art(); W, H = 158, 168; low = lambda t: (H + 24) * (1 - abs(t) ** 2.2) + 2; P = lambda t, v: (W * t * (1 - .22 * v * (1 - abs(t))), v * low(t))
+    for k in range(-13, 14):                                                                                           # two sets of slanting threads make the diamonds
+        for g in (-1, 1): c = [P(k / 9 + g * v * .62, v) for v in np.linspace(0, 1, 26) if abs(k / 9 + g * v * .62) <= 1]; len(c) > 2 and a.stroke(path(np.array(c)), 'twine2', 2.4)
+    c = [P(t, 1) for t in np.linspace(-1, 1, 50)]; a.fill(taper(c, [6] * 50), 'twine', .7); swag(a, -W, 0, W, 0, 5, 9)
+    for t in (-1, -.34, .34, 1): a.stroke(f'M{W*t:.0f},2V-14', 'twine', 4)
+    for t, v, R, q in ((-.62, .93, 20, 'buoy'), (-.16, .95, 26, 'buoyb'), (.33, .94, 21, 'buoya'), (.74, .90, 16, 'buoy'), (.10, .58, 13, 'buoya')): x, y = P(t, v); float_(a, x, y, R, q)
+    star = [(-60 + (15 if i % 2 == 0 else 6.5) * math.cos(i * math.pi / 5 + .3), 70 + (15 if i % 2 == 0 else 6.5) * math.sin(i * math.pi / 5 + .3)) for i in range(10)]; return a.poly(star, 'orange', .8)
+part('tide_net', tide_net(), (0, 0), motion=[bend(.03, 5.3, 1.6), sway(1.1, 6.1)], gust=True)
+def door_tide():
+    """An arch of stones worn round by the sea, with steps that go down to the water."""
+    a = Art().fill('M-92,8V-130C-92,-236 92,-236 92,-130V8Z', 'dark', .6).fill('M-84,0V-126C-84,-216 84,-216 84,-126V0Z', 'far1', 0).fill('M-84,0V-92C-40,-100 40,-84 84,-94V0Z', see('seafar', '4c8c98', 1), 0); a.ell(18, -132, 21, 21, 'cream', 0)
+    for y, x, L in ((-80, -50, 52), (-74, 22, 44), (-66, -20, 66), (-58, 40, 34), (-88, 2, 32)): a.fill(taper([(x, y), (x + L * .5, y + 2), (x + L, y)], [1, 3.6, 1]), 'cream', 0)
+    steps(a, 84, ('shl', 'shl2', 'shl3', 'wet')); r = random.Random(12)
+    S = [(g * 104, -20 - 41 * k, 25 + r.uniform(-2, 4), 22) for g in (-1, 1) for k in range(3)]
+    S += [(104 * math.cos(t), -136 - 92 * math.sin(t), 24 + r.uniform(-2, 3), 21) for t in np.linspace(.12, math.pi - .12, 8)]
+    for i, (x, y, w, h) in enumerate(S):
+        t = 0 if y > -136 else math.atan2(-(y + 136) / 92, x / 104) - (0 if x > 0 else math.pi); q = blob(300 + i, w, h, .07, 30); ca, sa = math.cos(-t), math.sin(-t); q = np.stack([q[:, 0] * ca - q[:, 1] * sa, q[:, 0] * sa + q[:, 1] * ca], 1); c = ('shl', 'shl2', 'shl', 'shl3')[(i * 3) % 4]
+        a.poly(q + [x, y], c, .9).poly(q * .66 + [x - w * .16, y - h * .22], 'shl1' if c == 'shl' else 'shl', 0).line(f'M{x-w*.4:.0f},{y+h*.35:.0f}q{w*.3:.0f},{h*.25:.0f} {w*.7:.0f},{h*.05:.0f}', .4)
+    barnacles(a, 21, -104, -26, 16, 18, 5); barnacles(a, 22, 106, -40, 14, 26, 6); weed(a, 104, -88, 40, 2); weed(a, -108, -60, 34, 7)
+    c = swag(a, -98, -176, 98, -176, 34, 8)
+    for k, R, q in ((7, 12, 'buoya'), (15, 15, 'buoy'), (24, 16, 'buoyb'), (32, 12, 'buoy')): x, y = c[k]; float_(a, x, y + R + 3, R, q)
+    star = [(-6 + (14 if i % 2 == 0 else 6) * math.cos(i * math.pi / 5 - 1.57), -232 + (14 if i % 2 == 0 else 6) * math.sin(i * math.pi / 5 - 1.57)) for i in range(10)]; return a.poly(star, 'orange', .8)
+part('door_tide', door_tide(), motion=())
+# ---- the walled garden
+PAL.update(dict(brz='#b9823f', brz1='#e4b765', brz2='#7a5232', shine='#f3dfa4', shine1='#fff6d4', gst='#d9a583', gst1='#f0cba4', gst2='#a9705f', gst3='#7c5156', loam='#6b4a48', loam1='#8c6656', seed='#d9b47c', leaf='#5f8a5c', leaf1='#93b272', leaf2='#345f52', ros='#cf5c62', ros1='#eb988c', ros2='#93384e', rosy='#f0b8a4', tl1='#2f6f86', tl2='#4c9c9c',
+                almond='#efc0bc', almond1='#fbe9dc', almond2='#d68f9c', almond3='#a8637e', trunk='#85655a', trunk1='#a98670', trunk2='#58434c', cedarw='#96633f', cedarw1='#bb8450', cedarw2='#693f34', lav='#7a6aa8', lav1='#a796c8'))
+def leaf_(a, x, y, L, turn, c='leaf', w=.5):
+    """One leaf that points along `turn`, in degrees, 0 to the right and 90 down."""
+    t = math.radians(turn); u, v = math.cos(t), math.sin(t); p = lambda f, g: f'{x+u*L*f-v*L*g:.1f},{y+v*L*f+u*L*g:.1f}'
+    return a.fill(f'M{p(0,0)}C{p(.25,.34)} {p(.7,.3)} {p(1,0)}C{p(.7,-.3)} {p(.25,-.34)} {p(0,0)}Z', c, w).line(f'M{p(.12,0)}L{p(.78,0)}', .35)
+def rose_(a, x, y, R, c=('ros', 'ros1', 'ros2'), seed=1):
+    a.poly(blob(700 + seed, R, R * .92, .09, 14) + [x, y], c[0], .8).fill(f'M{x-R*.8:.1f},{y+R*.1:.1f}C{x-R*.6:.1f},{y+R*.8:.1f} {x+R*.6:.1f},{y+R*.9:.1f} {x+R*.84:.1f},{y:.1f}C{x+R*.4:.1f},{y+R*.5:.1f} {x-R*.3:.1f},{y+R*.55:.1f} {x-R*.8:.1f},{y+R*.1:.1f}Z', c[2], 0)
+    a.ell(x - R * .1, y - R * .22, R * .5, R * .42, c[1], 0)
+    return a.line(f'M{x-R*.5:.1f},{y-R*.15:.1f}C{x-R*.4:.1f},{y-R*.75:.1f} {x+R*.45:.1f},{y-R*.7:.1f} {x+R*.4:.1f},{y-R*.1:.1f}C{x+R*.3:.1f},{y+R*.3:.1f} {x-R*.25:.1f},{y+R*.2:.1f} {x-R*.18:.1f},{y-R*.18:.1f}C{x-R*.1:.1f},{y-R*.4:.1f} {x+R*.15:.1f},{y-R*.35:.1f} {x+R*.12:.1f},{y-R*.12:.1f}', .5)
+def garden_mirror():
+    b = Art().ell(0, 7, 68, 25, 'brz2', 1).ell(0, 0, 68, 25, 'brz', 1).ell(0, -1, 58, 18.5, 'shine', .6).fill('M-52,-6C-40,-16 -14,-19 10,-18L-16,16C-36,14 -52,7 -56,1Z', 'shine1', 0).fill('M22,-18L30,-16L6,17H-4Z', 'shine1', 0)
+    for k in range(9): t = math.pi * (k + .5) / 9; b.line(f'M{63*math.cos(t):.1f},{4+22*math.sin(t):.1f}v6', .5)
+    return Art().add(b, 0, 0, 1, False, 45)
+def garden_stand():
+    a = Art().fill('M-46,0C-46,-12 -30,-15 -14,-18H14C30,-15 46,-12 46,0Z', 'brz2').fill('M-46,0C-46,-12 -30,-15 -14,-18H-2C-14,-12 -20,-8 -22,0Z', 'brz', 0).fill('M-9,-17V-26H9V-17Z', 'brz')
+    arc = [(56 * math.cos(t), -74 + 50 * math.sin(t)) for t in np.linspace(-.15, math.pi + .15, 50)]; a.fill(taper(arc, 7 + 5 * np.sin(np.linspace(0, math.pi, 50))), 'brz').fill(taper([(x + 1, y - 2) for x, y in arc[26:46]], [2.6] * 20), 'brz1', 0)
+    for g in (-1, 1): a.fill(f'M{g*56-5},-80L{g*56-4},-112H{g*56+4}L{g*56+5},-80Z', 'brz', .8).ell(g * 56, -120, 8, 8, 'brz1', .8).fill(f'M{g*56-3},-127L{g*56},-139L{g*56+3},-127Z', 'brz', .6)
+    return a.ell(0, -24, 7, 7, 'tl2', .7)
+def garden_grate():
+    """An eight-pointed star in a square, all in strips of stone."""
+    a = Art(); q = 70.2; star = lambda R, o=0: 'M' + 'L'.join(f'{R*math.cos(i*math.pi/2+o):.1f},{R*math.sin(i*math.pi/2+o):.1f}' for i in range(4)) + 'Z'
+    ribs = [star(56), star(56, math.pi / 4), 'M-60,-60L-39,-39M60,-60L39,-39M-60,60L-39,39M60,60L39,39M-62,-24L-39,-16M-62,24L-39,16M62,-24L39,-16M62,24L39,16M-24,-62L-16,-39M24,-62L16,-39M-24,62L-16,39M24,62L16,39', star(20), star(20, math.pi / 4)]
+    for d in ribs: a.stroke(d, 'dark', 15)
+    for d in ribs: a.stroke(d, 'gst', 9.5)
+    for d in ribs: a.stroke(d, 'gst1', 2.4)
+    for d, c in ((f'M{-q},{-q}H{q}L{q-14},{-q+14}H{-q+14}Z', 'gst1'), (f'M{-q},{-q}L{-q+14},{-q+14}V{q-14}L{-q},{q}Z', 'gst'), (f'M{q},{-q}V{q}L{q-14},{q-14}V{-q+14}Z', 'gst2'), (f'M{-q},{q}L{-q+14},{q-14}H{q-14}L{q},{q}Z', 'gst2')): a.fill(d, c, .8)
+    return a.line('M-40,-70l5,9l-4,5M70,30l-9,4', .5)
+def soil_(a, w, y, h): return a.fill(f'M{-w},{y}C{-w*.6:.0f},{y-h} {-w*.2:.0f},{y-h*.7:.0f} 0,{y-h}C{w*.3:.0f},{y-h*1.1:.0f} {w*.7:.0f},{y-h*.8:.0f} {w},{y}Z', 'loam', .8)
+def almond_seed(a, x, y, s, turn=0): return a.add(Art().fill('M-13,0C-9,-10 4,-10 14,0C4,10 -9,10 -13,0Z', 'seed', .8).line('M-8,-2q9,-4 17,1M-7,3q8,1 13,0', .4), x, y, s, False, turn)
+def garden_pot(bloom):
+    a = Art()
+    for x in (-72, 72): a.stroke(f'M0,4L{x},84', 'dark', 5.5).stroke(f'M0,4L{x},84', 'brz1', 2)
+    a.ell(0, 6, 7, 7, 'brz', .8); r = random.Random(3)
+    if bloom:
+        for k in range(26): t = r.uniform(182, 358); L = r.uniform(26, 42); leaf_(a, r.uniform(-52, 52), 88, L, t, ('leaf2', 'leaf', 'leaf1')[k % 3])
+        for x, y, R, k in ((-38, 58, 15, 1), (4, 46, 18, 2), (42, 60, 14, 3)): rose_(a, x, y, R, seed=k)
+    else: soil_(a, 66, 86, 13); almond_seed(a, 4, 71, 1, -14); a.stroke('M-34,78C-36,62 -46,58 -44,46M-38,62L-28,52M36,78C38,66 48,64 46,54', 'dark', 3.4)
+    a.fill('M-78,86H78C76,122 44,150 0,152C-44,150 -76,122 -78,86Z', 'gst').fill('M34,86H78C76,122 44,150 0,152C28,136 38,112 34,86Z', 'gst2', 0).fill('M-84,80H84V94H-84Z', 'gst1', .9)
+    for x in range(-58, 60, 23): h = 118 - abs(x) * .13; a.fill(f'M{x},{h-13:.0f}l9,12l-9,12l-9,-12Z', 'tl1' if x % 2 else 'tl2', .6)
+    a.fill('M-10,151H10L0,165Z', 'brz', .7)
+    if bloom:
+        for x, L, g in ((-70, 78, -1), (-44, 48, 1), (30, 56, -1), (68, 84, 1)):
+            c = curve((x * .9, 84), (x, 84 + L * .3), (x + g * 9, 84 + L * .7), (x + g * 2, 84 + L)); a.fill(taper(c, [3.4] * len(c)), 'leaf2', .4)
+            for i in range(1, 6): u, v = c[int(len(c) * i / 6.2)]; leaf_(a, u, v, 17, 30 if i % 2 else 150, 'leaf1' if i % 3 else 'leaf')
+            rose_(a, *c[-1], 11, seed=int(L)); rose_(a, *c[int(len(c) * .42)], 8.5, ('rosy', 'almond1', 'ros1'), seed=int(L) + 1)
+    return a
+def garden_bed(bloom):
+    a = Art(); r = random.Random(8)
+    if bloom:
+        for i, x in enumerate(np.linspace(-112, 112, 9)):
+            H = 62 + 44 * abs(math.sin(i * 1.9 + .6)); c = curve((x, -46), (x + r.uniform(-8, 8), -46 - H * .4), (x + r.uniform(-12, 12), -46 - H * .7), (x + r.uniform(-10, 10), -46 - H)); a.fill(taper(c, np.linspace(5, 3, len(c))), 'leaf2', .5)
+            for k in range(1, 6): u, v = c[int(len(c) * k / 6)]; leaf_(a, u, v, r.uniform(20, 28), -35 if k % 2 else -145, ('leaf', 'leaf1', 'leaf2')[(i + k) % 3])
+            if i % 3 == 1: [a.ell(c[-1][0] + q * 5, c[-1][1] + abs(q) * 7 - 6 + 5 * (q % 2), 4.6, 5.6, 'lav' if q % 2 else 'lav1', .5) for q in (-2, 2, -1, 1, 0)]
+            else: rose_(a, *c[-1], 15 if i % 2 else 18, seed=20 + i) if i % 3 else rose_(a, *c[-1], 16, ('rosy', 'almond1', 'ros1'), seed=20 + i)
+        for k in range(34): leaf_(a, r.uniform(-118, 118), -44, r.uniform(20, 34), r.uniform(200, 340), ('leaf2', 'leaf', 'leaf1')[k % 3])
+    else:
+        soil_(a, 122, -44, 15); [almond_seed(a, x, y, .95, t) for x, y, t in ((-62, -60, 12), (8, -62, -20), (70, -60, 30))]
+        a.stroke('M-96,-54C-98,-72 -108,-76 -106,-92M-100,-72L-90,-84M38,-58C40,-74 32,-82 36,-98M36,-78L48,-88M100,-54C102,-68 110,-72 108,-82', 'dark', 3.6)
+    a.fill('M-136,0L-130,-46H130L136,0Z', 'gst').fill('M92,-46H130L136,0H100Z', 'gst2', 0).fill('M-140,-52H140V-38H-140Z', 'gst1')
+    for k, x in enumerate(range(-108, 110, 24)): a.fill(f'M{x},-33l10,13l-10,13l-10,-13Z', ('tl1', 'tl2', 'brz1')[k % 3], .6)
+    if bloom:
+        for x, L in ((-124, 34), (-30, 26), (52, 30), (118, 36)):
+            for i in range(4): leaf_(a, x + (4 if i % 2 else -4), -50 + L * i / 4, 17, 40 if i % 2 else 140, 'leaf1' if i % 2 else 'leaf')
+            rose_(a, x, -48 + L, 9, seed=L)
+    else: a.line('M-90,-38l6,14l-5,10M44,-52l-4,12l7,8', .6)
+    return a
+def branches():
+    """The same tree each time: its limbs from the ground up as lines with widths, and where the twigs end."""
+    r = random.Random(27); limbs, tips = [], []
+    def grow(x, y, turn, L, w, deep):
+        t0, t1 = math.radians(turn), math.radians(turn + r.uniform(-26, 26)); mid = (x + L * .5 * math.cos(t0), y + L * .5 * math.sin(t0)); end = (mid[0] + L * .5 * math.cos(t1), mid[1] + L * .5 * math.sin(t1))
+        c = curve((x, y), (x + L * .3 * math.cos(t0), y + L * .3 * math.sin(t0)), mid, end); limbs.append((c, np.linspace(w, w * .62, len(c)), deep))
+        if deep == 0: tips.append(end); return
+        if deep <= 2: tips.append(c[len(c) // 2])
+        spread = (26, 28, 32, 34)[deep]; [grow(*end, turn + g * spread * r.uniform(.7, 1.2), L * r.uniform(.68, .86), w * .6, deep - 1) for g in (-1, 1)]
+        if deep in (1, 2): q = c[int(len(c) * .55)]; grow(*q, turn + r.choice((-1, 1)) * 50, L * .55, w * .4, 0)
+    grow(-6, -150, -140, 175, 44, 3); grow(16, -160, -44, 180, 42, 3); grow(6, -175, -88, 150, 38, 3)
+    return limbs, tips
+def garden_tree(bloom):
+    a = Art(); limbs, tips = branches(); r = random.Random(5); far = [(x, y) for i, (x, y) in enumerate(tips) if i % 2]; near = [(x, y) for i, (x, y) in enumerate(tips) if i % 2 == 0]
+    def tuft(x, y, k, s=1):
+        """A cluster of blossoms: round puffs of many sizes, as x, y and radius."""
+        q = random.Random(800 + k); return [(x + 40 * s * math.cos(t) * (d := q.uniform(.55, 1)), y + 27 * s * math.sin(t) * d, q.uniform(12, 19) * s) for t in np.linspace(0, 6.283, 11)[:-1]] + [(x, y, 25 * s)]
+    puff = lambda L, c, w=0, grow=1, dx=0, dy=0: [a.ell(x + dx, y + dy, q * grow, q * grow, c, w) for x, y, q in L]
+    if bloom:
+        for k, q in enumerate(far): puff(tuft(*q, k, 1.25), 'almond2', 1)
+        for k, q in enumerate(far): puff(tuft(*q, k, 1.25), 'almond2')
+    trunk = 'M-84,4C-56,-6 -46,-34 -44,-66C-42,-98 -50,-122 -48,-166C-36,-190 -16,-176 4,-206C22,-180 44,-196 56,-176C50,-146 38,-124 40,-92C42,-52 56,-12 92,4C64,2 48,-6 32,-2C12,3 -6,-6 -24,0C-44,5 -62,2 -84,4Z'
+    for c, w, d in limbs: a.fill(taper(c, w), 'trunk', 1 if d else .7).ell(*c[-1], w[-1] / 2, w[-1] / 2, 'trunk', 1 if d else .7)
+    for c, w, d in limbs: a.fill(taper(c, np.maximum(w - 1.5, 1)), 'trunk', 0).ell(*c[-1], w[-1] / 2 - .7, w[-1] / 2 - .7, 'trunk', 0) if d else a.ell(*c[1], w[1] / 2, w[1] / 2, 'trunk', 0)
+    for c, w, d in limbs:
+        if d > 1: a.fill(taper([(x - q * .12, y - q * .22) for (x, y), q in zip(c[3:-3], w[3:-3])], w[3:-3] * .22), 'trunk1', 0)
+    a.fill(trunk, 'trunk', 1)
+    for c, w, d in limbs:                                                                                              # the three great limbs run into the trunk without a line between them
+        if d == 3: n = len(c) // 2; a.fill(taper(c[:n], w[:n] - 2), 'trunk', 0)
+    a.fill('M92,4C56,-12 42,-52 40,-92C39,-116 46,-134 52,-156C34,-146 16,-120 16,-86C16,-50 20,-20 32,-2C48,-6 64,2 92,4Z', 'trunk2', 0)
+    a.fill('M-44,-66C-42,-98 -48,-118 -47,-146C-36,-136 -26,-108 -28,-78C-30,-46 -40,-20 -60,-4C-50,-20 -45,-44 -44,-66Z', 'trunk1', 0).line('M-14,-14C-4,-50 -20,-84 -10,-120C-6,-138 -14,-150 -24,-160M6,-60C10,-90 -2,-110 12,-146M-28,-22C-22,-40 -22,-54 -24,-66M46,-20C40,-34 36,-46 34,-60', .7)
+    a.fill('M-14,-92C-20,-106 -12,-120 -2,-118C8,-114 6,-96 -2,-88C-6,-86 -12,-88 -14,-92Z', 'dark', .5).line('M-19,-86C-28,-108 -12,-130 2,-126', .6)
+    if not bloom:
+        for x, y in tips: a.ell(x, y, 3.8, 4.4, 'almond3', .5)
+        return a.fill('M-90,2C-50,-7 50,-7 98,2L88,7H-80Z', 'loam1', .6)
+    order = sorted(range(len(near)), key=lambda i: near[i][1])
+    for k in order:
+        x, y = near[k]; L = tuft(x, y, k + 40, 1.2); puff(L, 'almond', .9); puff(L, 'almond'); puff([p for p in L if p[1] < y + 12], 'almond1', 0, .7, -3, -5)
+        for i in range(5): u, v = x + r.uniform(-38, 38), y + r.uniform(2, 24); a.ell(u, v, 4, 3.4, 'almond2', 0)
+    for k, (x, y) in enumerate(near + far):
+        for _ in range(2 - k % 2): u, v, R = x + r.uniform(-34, 34), y + r.uniform(-22, 20), r.uniform(8, 12); petals = [(u + R * .62 * math.cos(i * 1.2566 + k), v + R * .62 * math.sin(i * 1.2566 + k)) for i in range(5)]; [a.ell(p, q, R * .5, R * .5, 'almond1', .5) for p, q in petals]; a.ell(u, v, R * .3, R * .3, 'almond3', 0)
+    a.fill('M-90,2C-50,-7 50,-7 98,2L88,7H-80Z', 'leaf', .6)
+    for k in range(16): a.ell(r.uniform(-150, 150), r.uniform(-1, 4), 5.5, 2.6, 'almond1' if k % 2 else 'almond', .4)
+    return a
+def garden_roots():
+    a = Art(); r = random.Random(2)
+    for x, w, c in ((-140, 92, 'gst'), (-48, 100, 'gst1'), (52, 88, 'gst')): a.fill(f'M{x+2},{-70+r.uniform(0,4):.0f}L{x+w-2},{-70+r.uniform(0,4):.0f}V{70-r.uniform(0,4):.0f}L{x+2},{70-r.uniform(0,4):.0f}Z', c).fill(f'M{x+w-14},-66H{x+w-3}V66H{x+3}V54H{x+w-14}Z', 'gst2', 0)
+    a.line('M-118,-66l10,24l-8,20M-10,68l-8,-26l12,-16M96,-66l-6,26l12,12', .7)
+    for p, w in ((((-142, -40), (-80, -62), (-30, 20), (30, -10)), 17), (((30, -10), (70, -30), (96, 30), (142, 22)), 14), (((-142, 48), (-90, 20), (-60, 62), (0, 30)), 13), (((0, 30), (50, 4), (80, -60), (142, -44)), 15), (((-30, -72), (-50, -30), (10, 10), (-14, 72)), 12), (((64, -72), (40, -20), (70, 20), (44, 72)), 10)):
+        c = np.array(curve(*p)); n = len(c); c[:, 1] += 3 * np.sin(np.linspace(0, 14, n)); q = w * (.85 + .15 * np.sin(np.linspace(0, 11, n))); a.fill(taper(c, q), 'trunk').fill(taper(c[2:-2] - [0, w * .2], q[2:-2] * .28), 'trunk1', 0)
+    a.poly(blob(77, 20, 17, .1, 16) + [30, -8], 'trunk').line('M20,-10q9,-10 20,0q-4,10 -13,5', .6); [leaf_(a, x, y, 17, t, c) for x, y, t, c in ((-92, -46, -60, 'leaf'), (-86, -44, 20, 'leaf1'), (104, 12, -80, 'leaf1'), (-18, 52, 200, 'leaf'))]
+    return a
+def door_garden():
+    a = Art(); r = random.Random(14); steps_ = [(-128, -186), (128, -186)]
+    a.fill('M-128,6V-196H128V6Z', 'gst').fill('M96,6V-196H128V6Z', 'gst2', 0)
+    for k in range(7):
+        y = -170 + k * 25; a.line(f'M-128,{y}h{r.uniform(18,34):.0f}M128,{y}h{-r.uniform(18,34):.0f}', .5)
+        for g in (-1, 1): a.line(f'M{g*(104 if k % 2 else 114)},{y}v25', .5)
+    for k, x in enumerate(range(-134, 132, 27)): a.fill(f'M{x},-196V-212C{x+2},-224 {x+24},-224 {x+26},-212V-196Z', ('ros', 'gst2')[k % 2], .8).fill(f'M{x+5},-200V-211C{x+6},-217 {x+13},-218 {x+15},-216C{x+10},-212 {x+10},-206 {x+10},-200Z', ('ros1', 'gst')[k % 2], 0)
+    a.fill('M-136,-190H136V-200H-136Z', 'gst1', .9).fill('M-88,6V-104C-88,-150 -40,-168 0,-184C40,-168 88,-150 88,-104V6Z', 'gst1').fill('M-74,6V-102C-74,-138 -34,-152 0,-166C34,-152 74,-138 74,-102V6Z', 'tl1', .8)
+    for t in np.linspace(0, 1, 9): x = 74 * (2 * t - 1); y = -112 - 58 * (1 - abs(2 * t - 1) ** 1.5); a.fill(f'M{x:.0f},{y-1:.0f}l5,7l-5,7l-5,-7Z', 'brz1', .4)
+    a.fill('M-62,4V-98C-62,-126 -28,-138 0,-150C28,-138 62,-126 62,-98V4Z', 'cedarw').fill('M36,4V-134C52,-126 62,-116 62,-98V4Z', 'cedarw2', 0); [a.line(f'M{x},4V{-146+abs(x)*.5:.0f}', .6 if x else 1.1) for x in (-42, -21, 0, 21, 42)]
+    for y in (-96, -28): a.fill(f'M-62,{y}H62V{y+9}H-62Z', 'brz2', .6); [a.ell(x, y + 4.5, 2.6, 2.6, 'brz1', 0) for x in range(-52, 60, 13)]
+    [a.ell(g * 11, -58, 7, 7, 'brz1', .7).ell(g * 11, -57, 3.4, 3.4, 'cedarw2', .3) for g in (-1, 1)]; a.fill('M-92,8V-4H92V8Z', 'gst3')
+    for x0, y0, n, g in ((-122, -204, 10, 1), (124, -202, 7, -1)):                                                       # roses climb over the wall from the inside
+        for i in range(n * 3): u, v = x0 + g * r.uniform(-14, 9 * n), y0 + r.uniform(-22, 16) + (r.uniform(0, 8 * n) if i % 3 == 0 else 0); u = u if v < y0 + 18 else x0 + r.uniform(-12, 14); leaf_(a, u, v, r.uniform(17, 25), r.uniform(20, 160), ('leaf', 'leaf1', 'leaf2')[i % 3])
+        for i in range(n // 2 + 1): rose_(a, x0 + g * i * 17 + r.uniform(-5, 5), y0 - 8 + r.uniform(-9, 14), 11 + i % 2 * 3, seed=50 + i + n)
+        rose_(a, x0, y0 + 5 * n, 10, ('rosy', 'almond1', 'ros1'), seed=n)
+    return a
+part('garden_mirror', garden_mirror(), (0, 0)); part('garden_stand', garden_stand()); part('garden_grate', garden_grate(), (0, 0)); part('garden_roots', garden_roots(), (0, 0)); part('door_garden', door_garden(), motion=())
+for k, bloom in enumerate(('', '_bloom')):
+    part('garden_pot' + bloom, garden_pot(k), (0, 0), motion=[sway(1.4 + .5 * k, 5.1)], gust=True); part('garden_bed' + bloom, garden_bed(k)); part('garden_tree' + bloom, garden_tree(k))
 if __name__ == '__main__': export(sys.argv[1] + '/SideStories', sys.argv[2:])

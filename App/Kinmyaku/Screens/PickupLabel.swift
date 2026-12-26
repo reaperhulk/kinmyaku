@@ -38,7 +38,7 @@ struct PickupLabel: View {
                 Text("mends the village").font(.printed(14, .subheadline)).foregroundStyle(ScreenArt.gold)
             } else {
                 HStack(spacing: 3) {
-                    Text("+\(worth * count)").contentTransition(.numericText(value: Double(worth * count)))
+                    Text("+\(worth * count)")
                     Drawing("Icons/coin", size)
                 }
                 .font(.printed(size, .callout))
@@ -51,7 +51,6 @@ struct PickupLabel: View {
         .frame(minHeight: picture + 10)
         .plaque()
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .animation(isStill ? nil : .easeOut(duration: 0.25), value: count)
         .onAppear { withAnimation(isStill ? nil : .spring(duration: 0.45, bounce: 0.35)) { hasLanded = true } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ore == .gold ? "\(count) gold, mends the village" : "\(count) \(ore.title), \(worth * count) coins")
@@ -73,18 +72,29 @@ struct PickupStack: View {
 
     var body: some View {
         let x = min(max(point.x, area.minX + Self.halfWidth), max(area.maxX - Self.halfWidth, area.minX + Self.halfWidth))
+        // A low screen has room for fewer. They follow her in every frame, and only their place may be new then.
+        Labels(pickups: pickups.suffix(area.height < 500 ? 3 : PickupLog.most), isStill: isStill)
+            .equatable()
+            .frame(width: Self.halfWidth * 2, height: Self.height, alignment: .bottom)
+            .offset(x: x - Self.halfWidth, y: max(point.y, area.minY + Self.height) - Self.height)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .allowsHitTesting(false)
+    }
+}
+
+private struct Labels: View, @MainActor Equatable {
+    let pickups: [Pickup]
+    let isStill: Bool
+
+    var body: some View {
         VStack(spacing: 3) {
-            // A low screen has room for fewer.
-            ForEach(pickups.suffix(area.height < 500 ? 3 : PickupLog.most)) { pickup in
+            ForEach(pickups) { pickup in
                 PickupLabel(ore: pickup.ore, worth: pickup.worth, count: pickup.count)
                     .transition(isStill ? .opacity : .asymmetric(insertion: .offset(y: 22).combined(with: .opacity),
                                                                  removal: .offset(y: -34).combined(with: .opacity)))
             }
         }
-        .frame(width: Self.halfWidth * 2, height: Self.height, alignment: .bottom)
-        .position(x: x, y: max(point.y, area.minY + Self.height) - Self.height / 2)
         .animation(.easeOut(duration: 0.35), value: pickups.map(\.id))
-        .allowsHitTesting(false)
     }
 }
 
