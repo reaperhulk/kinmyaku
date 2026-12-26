@@ -689,3 +689,18 @@ extension Game {
         player.health = progress.maxHealth
     }
 }
+
+extension Game {
+    /// Lets the animals around a place live on while a scene goes past them. She is somewhere else, so they notice nobody.
+    public mutating func passAnimals(around place: Vec2, _ dt: Double) {
+        creatures.place(in: world)
+        var player = player
+        player.position = Vec2(place.x, place.y - 1000)
+        for index in creatures.all.indices {
+            let home = creatures.all[index].position
+            guard abs(home.x - place.x) < Creatures.reach.x, abs(home.y - place.y) < Creatures.reach.y + 4 else { continue }
+            creatures.all[index].meet(creatures.meeting(index))
+            _ = creatures.all[index].step(dt, world, player: player, lampIsLit: false)
+        }
+    }
+}

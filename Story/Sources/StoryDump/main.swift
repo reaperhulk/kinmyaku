@@ -1,5 +1,5 @@
 // Writes the frames of a scene, for Art/story/film.py.
-// Usage: StoryDump PARTS_FOLDER OUT.bin opening|ending|family|nursery|arrival|meeting WIDTH HEIGHT FRAMES_PER_SECOND FROM TO [STEP]
+// Usage: StoryDump PARTS_FOLDER OUT.bin opening|ending|family|nursery|credits|arrival|meeting WIDTH HEIGHT FRAMES_PER_SECOND FROM TO [STEP]
 // WIDTH and HEIGHT are the play area in points. FROM and TO are seconds. STEP seconds between frames makes stills instead.
 import Foundation
 import GameCore
@@ -16,7 +16,7 @@ let gap = numbers.count > 5 ? numbers[5] : 1 / rate
 var sheets: [SceneName: PartSheet] = [:]
 for set in SceneName.allCases { sheets[set] = try PartSheet(contentsOf: URL(filePath: words[1]).appending(path: "\(set.rawValue)/parts.json")) }
 
-let scene: StoryScene = switch words[3] { case "ending": .ending; case "family": .family; case "nursery": .nursery; default: .opening }
+let scene: StoryScene = switch words[3] { case "ending": .ending; case "family": .family; case "nursery": .nursery; case "credits": .credits; default: .opening }
 var game = Game(world: World(seed: 7))
 if scene != .opening {
     // Only the rules may mend and find, so change the saved game instead.
@@ -36,6 +36,19 @@ if scene == .nursery {
     world["nursery"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Cell(33, 24)))
     var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
     saved["world"] = world
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+
+if scene == .credits {
+    // A way down as somebody might have dug it.
+    var dug = game.world, x = 20
+    for y in 0..<300 {
+        let next = min(max(x + [0, 0, 1, -1, 2, -2, 0][(y * 7 + y / 5 * 3) % 7] + (y / 40 % 2 == 0 ? 1 : -1) * (y % 4 == 0 ? 1 : 0), 6), 33)
+        for x in min(x, next)...max(x, next) + 1 where dug[x, y].material.toughness != nil { dug[x, y] = Tile(.air) }
+        x = next
+    }
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    saved["world"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(dug))
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
 }
 
@@ -82,7 +95,7 @@ var player = StoryPlayer(scene, game, Scenery(game.world, sheets: sheets), sheet
 
 var data = Data()
 @MainActor func put<T>(_ values: [T]) { values.withUnsafeBytes { data.append(contentsOf: $0) } }
-let sets = SceneName.allCases.enumerated().filter { (still == nil ? player.sets : [.common, .extras, .village, .cedarRoots, .fireAndIce, .story, .backCedarRoots, .backFireAndIce]).contains($0.element) }.map { Int32($0.offset) }
+let sets = SceneName.allCases.enumerated().filter { (scene == .credits ? Set(SceneName.allCases) : still == nil ? player.sets : [.common, .extras, .village, .cedarRoots, .fireAndIce, .story, .backCedarRoots, .backFireAndIce]).contains($0.element) }.map { Int32($0.offset) }
 put([Int32(sets.count)] + sets)
 put((0..<128).map { raw -> SIMD4<Float> in
     guard let ink = Ink(rawValue: UInt32(raw)) else { return .zero }

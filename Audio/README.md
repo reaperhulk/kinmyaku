@@ -51,7 +51,7 @@ Everything here has the same tempo. Lengths are 128 beats unless noted.
 | `music_shop` (64 beats) | Any shop in the village |
 | `music_rooms` (64 beats) | Hand-made rooms, in place of the layer's music |
 | `music_finns_room` (64 beats) | Finn's room, in place of the layer's music |
-| `music_credits` | Credits. The tune goes round ice, desert, red earth and sea, and everyone joins at 60 seconds. Start it from the beginning |
+| `music_credits` | Credits. The tune goes round ice, desert, red earth and sea, and everyone joins at 60 seconds. It plays with the `credits` scene in Story, whose layers change with its instruments |
 | `music_low_lamp`, `music_danger` (32 beats) | Tension, played on top of a layer's music |
 
 - The five village pieces share their chords, so fade between them at any moment, about 4 seconds. They get louder on purpose, from -23 to -19 LUFS.

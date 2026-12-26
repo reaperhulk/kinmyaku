@@ -17,7 +17,7 @@ struct StoryTests {
     /// Plays to the end, or to where the scene waits, and hands over every frame that is asked for.
     private func play(_ scene: StoryScene, every gap: Double, _ look: (StoryFrame, Double) -> Void) -> [StoryCue] {
         var player = player(scene), next = 0.0, cues: [StoryCue] = []
-        for _ in 0..<(40 * 60) {
+        for _ in 0..<(130 * 60) {
             if player.time >= next { look(player.frame(screens[0]), player.time); next += gap }
             if player.isWaiting { cues += player.close() }
             if player.isFinished { break }
@@ -28,10 +28,10 @@ struct StoryTests {
     }
 
     @Test(arguments: StoryScene.allCases) func everyMomentCanBeDrawn(_ scene: StoryScene) {
-        let sets = player(scene).sets
+        let sets = player(scene).sets, scenery = Scenery(game.world, sheets: sheets)
         let cues = play(scene, every: 0.4) { frame, time in
             #expect(frame.lamps.count <= Lamps.most && frame.veil >= 0 && frame.veil <= 1)
-            #expect(frame.scenery.batches.allSatisfy { sets.contains($0.set) }, "at \(time)")
+            #expect(frame.scenery.batches.allSatisfy { sets.union(scenery.sets(near: frame.view.camera.y)).contains($0.set) }, "at \(time)")
             // As many as the app keeps, in `Grounds.slots`.
             #expect(frame.map.grounds.count <= 24, "at \(time)")
             // The app's pages are bound once for each side of the figures.
@@ -59,10 +59,10 @@ struct StoryTests {
     }
 
     /// Play goes on without a jump, both after watching and after skipping.
-    @Test(arguments: [StoryScene.opening, .nursery], [false, true]) func theLastFrameIsTheGame(_ scene: StoryScene, skips: Bool) {
+    @Test(arguments: [StoryScene.opening, .nursery, .credits], [false, true]) func theLastFrameIsTheGame(_ scene: StoryScene, skips: Bool) {
         for screen in screens {
             var player = player(scene)
-            for _ in 0..<(30 * 60) where !player.isFinished {
+            for _ in 0..<(130 * 60) where !player.isFinished {
                 if skips, player.time > 2, player.canSkip { #expect(player.skip() == [.quiet(0.5)]) }
                 _ = player.update(1.0 / 60)
             }
@@ -99,6 +99,36 @@ struct StoryTests {
             for _ in 0..<240 { _ = player.update(1.0 / 60) }
             #expect(player.isFinished && player.frame(screen).message == nil)
         }
+    }
+
+    /// The way down never stops, never turns back, and keeps the spark that leads it in the picture.
+    @Test(arguments: [UInt64(7), 21, 400]) func theCreditsFollowTheSpark(_ seed: UInt64) {
+        let game = Game(world: World(seed: seed)), credits = Credits(game, Scenery(game.world, sheets: sheets), sheets)
+        var last = credits.eye(at: 3)
+        for i in 1...(575 * 6) {
+            let time = 3 + Double(i) / 60
+            let eye = credits.eye(at: time), step = (eye - last) * 60
+            #expect(step.y >= 0 && step.y < 9 && abs(step.x) < 5, "at \(time): \(step)")
+            last = eye
+            guard i % 6 == 0 else { continue }
+            for screen in screens {
+                let view = credits.shot(at: time, screen).camera(screen).view, away = credits.spark(at: time) - view.camera
+                #expect(abs(away.x) < view.reach.x && abs(away.y) < view.reach.y, "at \(time) on \(screen)")
+            }
+        }
+    }
+
+    /// Everyone and every place is named, for long enough to be read, and never two cards at once.
+    @Test func theCreditsNameEveryone() {
+        let cards = Credits.cards
+        #expect(zip(cards, cards.dropFirst()).allSatisfy { $0.end < $1.start })
+        for (start, end, card) in cards {
+            let letters = card.title.count + card.lines.joined().count
+            #expect(end - start >= 1.4 + Double(letters) / 16, "\(card.title)")
+        }
+        let words = Set(cards.flatMap { [$0.card.title] + $0.card.lines })
+        #expect(words.isSuperset(of: Place.allCases.map(\.name)) && words.isSuperset(of: Repair.allCases.map(\.signature)) && words.isSuperset(of: ["Elara", "Finn"]))
+        #expect(Set(Repair.allCases.map(\.signature)).count == Repair.allCases.count && Repair.allCases.allSatisfy { $0.signature.first?.isUppercase == true && $0.signature.allSatisfy(\.isLetter) })
     }
 
     @Test func aLongStallDoesNotLoseSounds() {

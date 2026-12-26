@@ -140,6 +140,9 @@ final class GameSession {
     private(set) var isStoryWaiting = false
     /// Paper laid over the picture, 0 to 1.
     private(set) var storyVeil: Float = 0
+    /// Words over the picture, and how clearly they show.
+    private(set) var storyCard: StoryCard?
+    private(set) var storyCardStrength: Float = 0
     /// Where the words of the message go, in the play area.
     private(set) var storyMessage: CGRect?
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
@@ -635,13 +638,15 @@ final class GameSession {
         let scene = story?.scene
         (story, storySets, isStoryNear) = (nil, [], false)
         (canSkipStory, isStoryWaiting, storyVeil, storyMessage) = (false, false, 0, nil)
+        (storyCard, storyCardStrength) = (nil, 0)
         screen = .play
         if scene == .opening || scene == .ending {
             // These leave the village in their own evening, and the hour outside comes back slowly.
             scenery.show(SkyState(), atOnce: true)
             scenery.show(Self.skyNow)
         }
-        if scene == .ending || scene == .nursery { showFamily() }
+        if scene == .ending { return showCredits() }
+        if scene == .credits || scene == .nursery { showFamily() }
     }
 
     func skipStory() { if story != nil { run(story!.skip()) } }
@@ -651,6 +656,8 @@ final class GameSession {
     func storyFrame(_ size: SIMD2<Float>) -> StoryFrame? {
         guard let frame = story?.frame(size) else { return nil }
         if storyVeil != frame.veil { storyVeil = frame.veil }
+        if storyCard != frame.card { storyCard = frame.card }
+        if storyCardStrength != frame.cardStrength { storyCardStrength = frame.cardStrength }
         let message = frame.message.map { CGRect(x: CGFloat($0.low.x), y: CGFloat($0.low.y), width: CGFloat($0.high.x - $0.low.x), height: CGFloat($0.high.y - $0.low.y)) }
         if storyMessage != message { storyMessage = message }
         return frame
@@ -669,6 +676,14 @@ final class GameSession {
     func visitFootBath() {
         guard screen == .play, status.canVisitFootBath else { return }
         tell(.family)
+    }
+
+    /// After the message, and from the village as often as she likes.
+    func showCredits() {
+        guard screen == .play || screen == .village, game.isAtSurface, game.progress.isFinished else { return }
+        // The dark hides the change, and the scene ends under the same sky as the game.
+        scenery.show(Self.skyNow, atOnce: true)
+        tell(.credits)
     }
 
     /// The message can be read again from the village once the story is over.

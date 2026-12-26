@@ -53,7 +53,7 @@ struct Overlay: View {
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        mend: session.make, toggleCharm: session.toggle, readMessage: session.readMessage, close: session.close)
+                        mend: session.make, toggleCharm: session.toggle, readMessage: session.readMessage, showCredits: session.showCredits, close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
         case .pause:
@@ -141,6 +141,28 @@ private struct PlayPage: View {
     }
 }
 
+/// A few words on a strip of paper, in the upper part of the picture.
+private struct StoryWords: View {
+    let card: StoryCard
+    let play: CGSize
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(card.title).font(.carved(24)).foregroundStyle(ScreenArt.ink)
+            Text(card.lines.joined(separator: " · ")).font(.printed(16)).foregroundStyle(ScreenArt.ink)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 12)
+        .plaque()
+        .frame(maxWidth: min(play.width - 40, 380))
+        .padding(.top, max(16, play.height * 0.13))
+        .frame(width: play.width)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// What lies over a scene: the paper between two pictures, the words on the scroll, and a way on.
 private struct StoryPage: View {
     let session: GameSession
@@ -149,6 +171,7 @@ private struct StoryPage: View {
         let play = session.layout.playArea
         ZStack(alignment: .topLeading) {
             ScreenArt.paper.opacity(min(Double(session.storyVeil), Overlay.cover)).allowsHitTesting(false)
+            if let card = session.storyCard { StoryWords(card: card, play: play.size).opacity(Double(session.storyCardStrength)) }
             if let place = session.storyMessage {
                 ViewThatFits(in: .vertical) {
                     words

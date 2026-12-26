@@ -69,13 +69,14 @@ struct VillageMenu: View {
     var mend: (Repair) -> Void = { _ in }
     var toggleCharm: (Place) -> Void = { _ in }
     var readMessage: () -> Void = {}
+    var showCredits: () -> Void = {}
     let close: () -> Void
 
     var body: some View {
         MenuFrame(title: "Village", coins: state.coins, gold: state.gold, tab: $tab, close: close) { size in
             switch tab {
             case .shop: Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy) }
-            case .mend: Page { MendPage(state: state, width: size.width, mend: mend, readMessage: readMessage) }
+            case .mend: Page { MendPage(state: state, width: size.width, mend: mend, readMessage: readMessage, showCredits: showCredits) }
             case .charm: Page { CharmPage(state: state, width: size.width, toggle: toggleCharm) }
             case .stamp: Page { StampPage(found: state.stamps, size: size) }
             }
@@ -186,13 +187,15 @@ private struct MendPage: View {
     let width: CGFloat
     let mend: (Repair) -> Void
     let readMessage: () -> Void
+    let showCredits: () -> Void
 
     var body: some View {
         HStack {
             Text("\(state.mendedCount) of \(Repair.allCases.count) mended").font(.carved(17))
             Spacer()
             if state.isFinished {
-                Button("Read the message", action: readMessage).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44))
+                Button("Message", action: readMessage).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44))
+                Button("Credits", action: showCredits).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44))
             }
         }
         GoldLine(share: Double(state.mendedCount) / Double(Repair.allCases.count)).padding(.vertical, 4)

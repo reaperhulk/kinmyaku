@@ -17,6 +17,10 @@ public struct StoryFrame: Sendable {
     /// Where the words of the message go, in points from the play area's top left corner, once the scroll is open.
     public var message: (low: SIMD2<Float>, high: SIMD2<Float>)?
 
+    /// A few words over the picture, and how clearly they show, from 0 to 1.
+    public var card: StoryCard?
+    public var cardStrength: Float = 0
+
     public init(view: View, tile: Float, map: GroundMap, lamps: [Lamp], scenery: Scenery.Picture, figures: [Cast.Figure], time: Double) {
         (self.view, self.tile, self.map, self.lamps, self.scenery, self.figures, self.time) = (view, tile, map, lamps, scenery, figures, time)
     }
@@ -41,6 +45,8 @@ public enum StoryScene: Sendable, Equatable, CaseIterable {
     case family
     /// Finn's room opens, right after the last Elara has been found.
     case nursery
+    /// Down through her own mountain once more, and home to everyone. For after the message.
+    case credits
 }
 
 protocol Act: Sendable {
@@ -53,7 +59,13 @@ protocol Act: Sendable {
     var cues: [(time: Double, cue: StoryCue)] { get }
     mutating func update(_ dt: Double, at time: Double)
     mutating func close(at time: Double)
+    /// Goes straight to a later time. False when everything in between has to be played.
+    mutating func jump(to time: Double) -> Bool
     func frame(at time: Double, _ screen: SIMD2<Float>) -> StoryFrame
+}
+
+extension Act {
+    mutating func jump(to time: Double) -> Bool { false }
 }
 
 /// Plays one scene. Call `update` once for each drawn frame, start the sounds it returns, and draw `frame`.
@@ -75,10 +87,11 @@ public struct StoryPlayer: Sendable {
         case .ending: Ending(game, scenery, sheets)
         case .family: Family(game, sheets)
         case .nursery: Nursery(game, scenery, sheets)
+        case .credits: Credits(game, scenery, sheets)
         }
     }
 
-    /// Have these loaded before the first frame.
+    /// Have these loaded before the first frame. A scene that travels also needs `Scenery.sets(near:)` for where its eye is.
     public var sets: Set<SceneName> { act.sets }
     public var isFinished: Bool { skipping == nil && (act.end.map { time >= $0 } ?? false) }
     /// False when there is nothing left to skip, as when the message is open.
@@ -91,6 +104,7 @@ public struct StoryPlayer: Sendable {
         if var skip = skipping {
             skip.age += dt
             if skip.age >= Self.skipLength / 2, time < skip.target {
+                if act.jump(to: skip.target) { time = skip.target }
                 // Everyone has to arrive where the scene would have left them.
                 while time < skip.target { step(min(1.0 / 60, skip.target - time)) }
             }
