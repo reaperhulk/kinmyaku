@@ -23,7 +23,7 @@ extension Repair {
         case .lanterns: VillagerLines(
             note: "The lanterns went out one by one. I kept my pole, just in case. Hotaru",
             thanks: "They're lit! Look, all of them! I can do the whole street in one go!",
-            chat: ["If you hear purring down there, stop and listen. Somebody small is asleep.",
+            chat: ["If you hear purring down there, stop and listen. It means a cat, and cats never hurry.",
                    "Your lamp doesn't last forever. I count mine. One, two, home!",
                    "I'm not scared of the dark. I just like it better with a light on."],
             ending: "I lit every lantern twice tonight. Once for the street and once for you.")
@@ -93,7 +93,7 @@ extension Repair {
             chat: ["There's a hook and line lost among the rose stone. With that you could cross anything.",
                    "I made your pack a little deeper. Fill it up.",
                    "Dig yourself a way back before you dig yourself a way on. Same as with stairs."],
-            ending: "I built a small swing behind the hall. It holds one grown-up, or a mother and a child.")
+            ending: "I built a swing behind the hall. It holds two, if they like each other.")
         case .toolmaker: VillagerLines(
             note: "Blades dull in an empty house. I have taken mine with me. Sayo",
             thanks: "Good light, a level floor, a clean stone. You understand what matters.",
@@ -106,7 +106,7 @@ extension Repair {
             thanks: "Oh, it's all still here under the weeds. Plants are very patient with us.",
             chat: ["A leaf of this under your hat, and you'll come home on one more heart.",
                    "Cedar roots go down farther than anyone knows. Follow them, and you're never quite lost.",
-                   "I found small footprints in the thyme. And smaller ones beside them, with toes."],
+                   "There were paw prints in the thyme again. She walks round the mint, every time."],
             ending: "The plum tree flowered in the night. It hasn't done that since I was a girl.")
 
         // MARK: Red Earth
@@ -136,7 +136,7 @@ extension Repair {
             thanks: "She's turning! First rice cake's for you. Second one, too. Go on, you're thin!",
             chat: ["I put a spare wick in your pocket. If your lamp dies, it'll light by itself.",
                    "Steady now. Up, and down. Never hurry a hammer near somebody's thumbs.",
-                   "If you find anybody small down there, tell them there are rice cakes."],
+                   "One rice cake keeps you digging until noon. Two keep you sitting until noon."],
             ending: "I made three hundred rice cakes. There are nine left. It's been a wonderful party.")
 
         // MARK: Edge of the Sea
@@ -158,7 +158,7 @@ extension Repair {
             note: "The bells are resting. So shall I. Ring if you need me. Jakuen",
             thanks: "One clear note. Did you feel it in your feet? The mountain is ringing back.",
             chat: ["Below the last sea there is a hall with a great bowl in it. I have only dreamed it.",
-                   "Find the cat in all five places, and a door will open where the roots are.",
+                   "The cat has been to all five places before you. She does not say how. Neither do I.",
                    "When you are lost, be still. Then you are only somewhere new."],
             ending: "Listen. No, there is nothing to hear. That is what it sounds like when all is well.")
         case .festivalHall: VillagerLines(
@@ -174,7 +174,7 @@ extension Repair {
             note: "Please forgive the leaves. I'll sweep again when the light comes back. Shizuka",
             thanks: "It was never the gold that held us together. It was somebody who came back to mend it.",
             chat: ["I sweep, and more leaves fall. I don't mind. It means the tree is alive.",
-                   "There is a room by the roots with toys in it. Has somebody been found?",
+                   "I keep one step unswept, for the cat. She likes the sound the leaves make.",
                    "The vein shines all the way down. You did that, one crack at a time."],
             ending: "Come and sit a while. Nothing needs mending today.")
         }
