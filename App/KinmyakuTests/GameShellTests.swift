@@ -369,6 +369,34 @@ struct SoundTableTests {
 }
 
 @MainActor struct GameSessionTests {
+    /// The phone may end the app at any time once it is out of sight, or while a page is open.
+    @Test func nothingIsLostWhenThePhoneIsPutAway() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        let session = GameSession(store: store, seed: 7, sound: nil)
+        func walk(_ steps: Int) { for _ in 0..<steps { session.step(Input(move: Vec2(1, 0))) } }
+        func saved() throws -> Game {
+            session.finishSaving()
+            return try #require(store.load())
+        }
+        walk(30)
+        session.resignedActive()
+        let left = session.game.player.position
+        walk(60)
+        #expect(session.game.player.position == left)
+        #expect(try saved().player.position == left)
+        session.becameActive()
+        walk(30)
+        #expect(session.game.player.position.x > left.x)
+        // Long before the next save would be due.
+        session.frame(elapsed: 0.01)
+        session.pause()
+        session.frame(elapsed: 0.01)
+        #expect(try saved().player.position == session.game.player.position)
+    }
+
     @Test func savesOnReturnToTheSurfaceAndLoadsAgain() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
