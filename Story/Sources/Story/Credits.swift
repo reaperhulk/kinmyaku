@@ -149,7 +149,7 @@ struct Credits: Act {
             return ride.to(hall, ease(t, 57, 64)).to(Shot(Finale.heart.x, Finale.heart.y - 0.6, 9.5, 8), ease(t, 65, Self.rises))
         }
         // Along the whole street, and it ends where she stands.
-        let far: Float = feet.x < 20 ? 36 : 4
+        let far: Float = feet.x < 20 ? 70 : -32
         let start = Shot(far, -2.7, 9.6, 8, up: 0.4), rest = Shot(Float(feet.x), -2.7, 9.6, 8, up: 0.4)
         return start.to(rest, ease(t, Self.rises - 6, 113)).to(.play(feet, screen), ease(t, 112, Self.home - 1))
     }
