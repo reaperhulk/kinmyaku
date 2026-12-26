@@ -146,7 +146,7 @@ private final class Mixer: @unchecked Sendable {
     }
 
     /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 180 MB.
-    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "too_hard_", "menu_"] + Ambience.allCases.map(\.rawValue)
+    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "too_hard_", "menu_", "swing_", "strike_", "count_"] + Ambience.allCases.map(\.rawValue)
 
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []

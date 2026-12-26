@@ -40,6 +40,9 @@ public struct SceneSounds: Sendable {
             "windmill_sails": .loop("windmill_loop"), "bathhouse_mended": .loop("spring_loop", level: 0.7), "pagoda_mended": now("temple_bell", 1, 70...150),
             "shrine_bell": light("shrine_bell", 1, 40...90), "eave_icicles": now("icicle_falls", 2, 30...70), "snow_teahouse_mended": now("snow_slides", 2, 40...90),
             "snow_teahouse_broken": now("snow_slides", 2, 40...90), "maple_drift": light("leaves_kicked", 2, 60...120), "cherry_drift": light("leaves_kicked", 2, 60...120),
+            // The rest of the town, once its people are back.
+            "canal": .loop("spring_loop", level: 0.6), "moored_boat": now("boat_rocks", 2), "crane_home": now("boat_rocks", 2), "well_home": now("well_bucket", 1, 25...60), "laundry": light("cloth_flap", 2),
+            "glass_float_1": light("glass_floats", 2), "glass_float_2": light("glass_floats", 2), "glass_float_3": light("glass_floats", 2),
             // Cedar Roots.
             "deer_scarer": now("deer_scarer", 1, 9...16), "bamboo_1": light("bamboo_knocks", 3), "bamboo_2": light("bamboo_knocks", 3), "hang_bell": light("shrine_bell"),
             "wish_plaques": light("wish_plaques", 2), "well_bucket": now("well_bucket"), "hang_cranes": light("paper_cranes", 2), "mushroom_glow": light("mushroom_glows"),

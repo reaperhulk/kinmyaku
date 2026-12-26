@@ -413,9 +413,10 @@ final class GameSession {
             if lesson != nil, achievementEnd - clock > Self.findTime / 2 { untold.insert(shown, at: 0) }
             if lesson != nil || clock > achievementEnd { achievement = nil }
         } else if !untold.isEmpty, !isPaused, finds.isEmpty, moment == nil, toast == nil, clock > noticeStart {
-            achievement = untold.removeFirst()
+            let earned = untold.removeFirst()
+            achievement = earned
             achievementEnd = clock + Self.findTime
-            play(SoundTable.earned)
+            play(SoundTable.earned(earned))
         }
     }
 
