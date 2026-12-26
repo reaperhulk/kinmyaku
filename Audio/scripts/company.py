@@ -11,6 +11,7 @@ from districts import scattered
 from effects import bubbles, burst, chips, crumbs, layers, put, thud, tune, wide
 from neighbours import swish, wood
 from props import once, shape, steady
+from ground import ring
 from recorded import debris, take
 from synth import SR, seconds
 
@@ -136,3 +137,42 @@ def _(r, loop, n):
         loop.add(wood(r, r.uniform(260, 420), .5), r.uniform(0, n) * SR, r.uniform(.15, .35))
     slow = s.looping_noise(n * SR, "draught", lambda f: (f > 0) * (f < 3))
     return s.looping_noise(n * SR, "kiln fire", shape(170, 750)) * (1 + .4 * np.clip(slow, -2, 2)) * .11
+
+
+# The kiln catches fire room by room, 2.5 seconds apart
+
+HEARTHS = [[50, 55, 62], [46, 53, 58, 62], [48, 55, 63, 67], [50, 57, 62, 69, 74, 79]]
+
+
+def hearth(r, k):
+    """The fire takes in one room: a deep breath of air, logs that catch, and one more step of a climbing chord."""
+    parts = [(0, layers(.12, (burst(r, 900, 3600, .006), .7), (thud(r, 140, .02), .5)), .6), (.04, swish(r, 1.2, 260 + 25 * k, 1200 + 260 * k, .28), .5), (.10, thud(r, 88 + 9 * k, .11), .4),
+             (.18, crumbs(r, 1.7, 60, 900, 3800, .006, .5), .5), (.55, wood(r, 330 + 30 * k, .6), .3)]
+    parts += [(.22 + .09 * j, s.marimba(n, .8), .62) for j, n in enumerate(HEARTHS[k])] + [(.22 + .09 * j, s.kalimba(n + 12, .5), .24) for j, n in enumerate(HEARTHS[k])] + [(.22, s.pot(.7, 92 + 10 * k), .22)]
+    if k == 3:  # the chimney draws
+        parts += [(.62, s.koto(n, 3, .75), .40) for n in (50, 62, 69, 74)] + [(.62, s.drum(60, .8, 1.8, .4, decay=1.2), .42)]
+    return tune(3.4 if k == 3 else 2.7, parts, 1.6, .18)
+
+
+for _k in range(4):
+    once(f"kiln_hearth_{_k + 1}", -7)(lambda r, k=_k: hearth(r, k))
+
+
+# The sea in Tovo's cave turns every twenty seconds, so it has no tune
+
+
+def shells(r, start, dur, count):
+    return [(start + float(at), ring(r, r.uniform(1500, 3400), [1, 1.9, 3.1], [.08, .05, .03], .16), r.uniform(.06, .16)) for at in np.sort(r.beta(2, 2.4, count) * dur)]
+
+
+@once("tide_rises", -17)
+def _(r):
+    """The first wave of the flood pushes in and slaps the back wall."""
+    wave = ambience.surf(r, 3.4, 120, 2300, .5)
+    return wide(4.4, [(0, wave, .8), (1.7, thud(r, 130, .07), .4), (1.7, bubbles(r, 1.6, 50, 320, 1300, 0, .5), .5)] + shells(r, .5, 1.2, 8), 2.4, .24)
+
+
+@once("tide_falls", -17)
+def _(r):
+    """The sea lets go of the cave with a long breath, and rolls the shells after it."""
+    return wide(4.6, [(0, ambience.surf(r, 3.8, 130, 2500, .2), .8), (.4, bubbles(r, 2.6, 46, 380, 1500, 0, .6), .4)] + shells(r, .7, 2.6, 26), 2.4, .24)

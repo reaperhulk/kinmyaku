@@ -59,13 +59,7 @@ struct PackMeter: View {
                     if isFull { Text("Full").font(.carved(15, .callout)) }
                 }
                 .font(.printed(16, .callout))
-                Capsule().fill(ScreenArt.deepInk)
-                    .overlay(alignment: .leading) {
-                        Capsule().fill(isFull ? ScreenArt.gold : ScreenArt.paper)
-                            .frame(width: 58 * min(Double(count) / Double(max(capacity, 1)), 1))
-                    }
-                    .clipShape(.capsule)
-                    .overlay { Capsule().stroke(ScreenArt.paper.opacity(0.8), lineWidth: 1.1) }
+                GaugeBar(share: Double(count) / Double(max(capacity, 1)), colors: [isFull ? ScreenArt.gold : ScreenArt.paper])
                     .frame(width: 58, height: 8)
             }
             if let worth {

@@ -51,6 +51,7 @@ for r_, i, x in (('storehouse', 1, -13.4), ('assayOffice', 2, -9), ('stampOffice
 # ---- the ground that the houses stand on: a sea wall in the harbour, and a terrace for the upper lane elsewhere
 [P('moored_boat', x, -.5, scale=z, flip=x < -30) for x, z in ((-35.9, .8), (-25.4, .95))]
 for x in range(-41, -19, 4): P('quay', x, -.02, phase=0)
+P('quay_end', -17, -.02)
 P('mound', 74.3, UP + .55, scale=2.3)
 for x in (-15.4, -9.4, -3.4, 2.6, 8.6, 14.6, 23.7, 29.7, 35.7, 41.7, 45.2, 54.2, 60.2, 66.2, 72.2, 78.2): P('terrace', x, UP, phase=0)
 
@@ -60,7 +61,7 @@ def put_willow(x, y=0., s=1., flip=False):
     f = -1 if flip else 1; t = f'willow_{x}'; P('willow_trunk', x, y + .02, scale=s, flip=flip, tag=t); [P(f'willow_{n}', x + f * dx * s / UNIT, y + dy * s / UNIT, scale=s, parent=t) for n, dx, dy in ((1, -98, -240), (2, -62, -256), (1, -22, -262), (2, 14, -250), (2, 56, -260), (1, 102, -238))]
 def put_bridge(repair, x):
     """A stream across the street, with a flat bridge and a willow on its bank."""
-    P('canal', x, 0); P('canal_lines', x, 0); home(repair, 'bridge', x, 0, 1.); P('bridge_deck', x, 0)
+    P('canal', x, 0); P('canal_koi', x, 0); P('canal_koi_2', x + .46, .41); P('canal_lines', x, 0); home(repair, 'bridge', x, 0, 1.); P('bridge_deck', x, 0)
 def laundry(x, y, s=.8): P('laundry_poles', x, y, scale=s, tag=f'poles_{x}'); P('laundry', x, y - 140 * s / UNIT, scale=s, parent=f'poles_{x}')
 
 # ---- the upper lane
