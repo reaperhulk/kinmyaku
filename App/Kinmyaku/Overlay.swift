@@ -181,7 +181,8 @@ private struct OverHead: View {
         let layout = session.layout
         let pickups = session.pickups.pickups
         if let signpost = session.signpost { WaySign(signpost: signpost, point: session.signPlace, area: layout.wordArea) }
-        PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea).allowsHitTesting(false)
+        let isCardUp = !session.finds.isEmpty || session.lesson != nil || session.toast != nil || session.achievement != nil
+        PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea, isCardUp: isCardUp).allowsHitTesting(false)
         ZStack(alignment: .topLeading) {
             if !session.offers.isEmpty {
                 // In a low window the rows of the display reach down to her head.
@@ -201,7 +202,12 @@ private struct WaySign: View {
     let signpost: Signpost
     let point: CGPoint
     let area: CGRect
-    private static let halfWidth: CGFloat = 92
+    private static let halfWidth: CGFloat = 112
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @State private var isNudging = false
+
+    /// Selling the first ore and mending the lift are what the first trips are for, so their signs are large and red.
+    private var isStrong: Bool { signpost == .sell || signpost == .lift }
 
     var body: some View {
         let low = area.minX + Self.halfWidth, high = max(area.maxX - Self.halfWidth, low)
@@ -209,13 +215,14 @@ private struct WaySign: View {
         let isLeft = point.x < area.minX + 20, isRight = point.x > area.maxX - 20
         HStack(spacing: 8) {
             if isLeft { arrow(-90) }
-            Sign(picture, size: 20)
-            Text(title).font(.carved(16)).lineLimit(1)
+            Sign(picture, size: isStrong ? 27 : 20)
+            Text(title).font(.carved(isStrong ? 21 : 16)).lineLimit(1)
             if !isLeft { arrow(isRight ? 90 : 180) }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .paperCard()
+        .foregroundStyle(isStrong ? ScreenArt.paper : ScreenArt.ink)
+        .padding(.horizontal, isStrong ? 15 : 12)
+        .padding(.vertical, isStrong ? 12 : 8)
+        .background { ScreenArt.stretching(isStrong ? "button_red" : "button_paper", 14, 14, 16, 14) }
         .fixedSize()
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
@@ -224,9 +231,16 @@ private struct WaySign: View {
         .position(x: x, y: min(max(point.y, area.minY + 24), area.maxY - 24))
         .allowsHitTesting(false)
         .transition(.opacity)
+        .onAppear { isNudging = !isStill }
     }
 
-    private func arrow(_ turned: Double) -> some View { Sign("arrow", size: 15).rotationEffect(.degrees(turned)) }
+    /// It nudges the way that it points.
+    private func arrow(_ turned: Double) -> some View {
+        Sign("arrow", size: isStrong ? 22 : 15).offset(y: isNudging ? -3 : 2)
+            // Only the arrow: the place of the sign follows the camera and must not lag behind.
+            .animation(isStill ? nil : .easeInOut(duration: 0.55).repeatForever(), value: isNudging)
+            .rotationEffect(.degrees(turned))
+    }
 
     private var title: String {
         switch signpost {
