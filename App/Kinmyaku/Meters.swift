@@ -27,6 +27,19 @@ enum Meters {
     @MainActor static var graphicsMemory: Double { Double(device?.currentAllocatedSize ?? 0) / 1_048_576 }
     @MainActor private static let device = MTLCreateSystemDefaultDevice()
 
+    /// The results so far, also on the phone itself, in case the cable or the console lets go.
+    @MainActor private static let results: FileHandle? = {
+        let file = URL.cachesDirectory.appending(path: "results.txt")
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        return try? FileHandle(forWritingTo: file)
+    }()
+
+    @MainActor static func say(_ line: String) {
+        print(line)
+        fflush(stdout)
+        try? results?.write(contentsOf: Data((line + "\n").utf8))
+    }
+
     // Since the last time somebody asked: how long the main thread waited while drawing, and what each frame took the graphics chip.
     @MainActor private static var waits = 0.0
     private static let graphics = Mutex<[Double]>([])

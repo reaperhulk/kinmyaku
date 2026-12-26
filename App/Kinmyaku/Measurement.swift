@@ -29,24 +29,28 @@ enum Measurement {
         var isBusy = false
     }
 
+    static let isAsked = UserDefaults.standard.bool(forKey: "measure")
+    /// With `-soak` too, the play begins when this is over.
+    private(set) static var isRunning = isAsked
+
     static func runIfAsked() async {
-        guard UserDefaults.standard.bool(forKey: "measure") else { return }
+        guard isAsked, isRunning else { return }
         UIApplication.shared.isIdleTimerDisabled = true
         try? await Task.sleep(for: .seconds(2))
         let layer = CAMetalLayer(), device = MTLCreateSystemDefaultDevice()!
-        print(String(format: "title after %.2f s, footprint %.0f MB, at most %.0f MB, graphics %.0f MB",
+        Meters.say(String(format: "title after %.2f s, footprint %.0f MB, at most %.0f MB, graphics %.0f MB",
                      Meters.titleAge ?? .nan, Meters.footprint.now, Meters.footprint.peak, Double(device.currentAllocatedSize) / 1_048_576))
         let renderer = Renderer(layer: layer)
         let sheets = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) })
 
-        print("milliseconds a frame, median / slowest 5%, and allocations a frame")
+        Meters.say("milliseconds a frame, median / slowest 5%, and allocations a frame")
         for screen in screens {
             for place in places() { await run(place, renderer, device, screen, sheets) }
             await ending(renderer, device, screen, sheets)
         }
         skips(sheets)
-        print("measurement finished")
-        exit(0)
+        Meters.say("measurement finished")
+        if Soak.minutes > 0 { isRunning = false } else { exit(0) }
     }
 
     // MARK: Places
@@ -205,7 +209,7 @@ enum Measurement {
                 made = (made.count + new.count, made.bytes + new.bytes)
             }
         }
-        print("\(screen.name), \(place.name): processor \(summary(times.building)) "
+        Meters.say("\(screen.name), \(place.name): processor \(summary(times.building)) "
             + "(step \(summary(times.step)), cast \(summary(times.cast)), scenery \(summary(times.scenery)), ground \(summary(times.ground)), "
             + "encoding \(summary(times.encoding))), graphics \(summary(times.graphics)), from sending to finished \(summary(times.finished)), "
             + String(format: "%.1f million instructions, %.1f million cycles, ", (after.instructions - before.instructions) / millions, (after.cycles - before.cycles) / millions)
@@ -233,7 +237,7 @@ enum Measurement {
             building.append(built + drawn.encoding)
             finished.append(CACurrentMediaTime() - start - built - drawn.encoding)
         }
-        print("\(screen.name), night of the ending: processor \(summary(building)), from sending to finished \(summary(finished)), " + memory(renderer))
+        Meters.say("\(screen.name), night of the ending: processor \(summary(building)), from sending to finished \(summary(finished)), " + memory(renderer))
     }
 
     /// How long a skip holds up the picture.
@@ -247,7 +251,7 @@ enum Measurement {
                 _ = player.update(1 / 60)
                 longest = max(longest, CACurrentMediaTime() - start)
             }
-            print(String(format: "skipping the \(scene): %.0f in one frame", longest * 1000))
+            Meters.say(String(format: "skipping the \(scene): %.0f in one frame", longest * 1000))
         }
     }
 
