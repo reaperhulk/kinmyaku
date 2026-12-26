@@ -40,6 +40,8 @@ struct VillageState: Equatable {
     /// Nil leaves ropes out of the shop.
     var ropes: RopeOffer?
     var crackers: RopeOffer?
+    /// Gold that the village still needs, or nil while the assay office sells no leaf.
+    var leafNeeded: Int?
     /// Nil until the festival hall stands, where it is made.
     var rocketPrice: Int?
     var hasRocket = false
@@ -81,6 +83,7 @@ extension VillageState {
             + done.map { Mending(repair: $0, isDone: true, canAfford: false) }
         stamps = Set(Place.allCases.filter { progress.finds.contains(.stamp($0)) })
         crackers = RopeOffer(price: GameCore.Progress.crackerPrice, held: progress.crackers, most: GameCore.Progress.crackerLimit)
+        leafNeeded = progress.isLeafForSale ? progress.goldMissing : nil
         rocketPrice = progress.isRocketForSale || progress.hasRocket ? GameCore.Progress.rocketPrice : nil
         hasRocket = progress.hasRocket
         treasures = Set(Treasure.allCases.filter(progress.has))
