@@ -38,6 +38,13 @@ struct Hand: Equatable {
          [Point(9, 2.2), Point(15, 2.3), Point(19.5, 2.4)], [Point(9, 6.4), Point(13, 6.6), Point(17.5, 6.8)]],
         middle: Point(11, 0))
 
+    /// One finger out, for showing somebody something.
+    static let point = Hand(
+        [Point(3, -6), Point(10, -11), Point(17, -8)],
+        [[Point(12, -5.4), Point(23, -5.6), Point(34, -5)], [Point(10, -1.6), Point(16, -1.6), Point(20, -1.4)],
+         [Point(10, 2.4), Point(15.5, 2.6), Point(19, 2.8)], [Point(9, 6.2), Point(13.5, 6.6), Point(17, 6.8)]],
+        middle: Point(5, 0))
+
     func mixed(_ other: Hand, _ t: Double) -> Hand {
         var out = self
         for i in points.indices { out.points[i] = lerp(points[i], other.points[i], t) }

@@ -348,7 +348,7 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         var game = Stage().game, miner = Miner(), finn = Finn(at: Vec2(12, 4)), mesh = Mesh()
         game.player.position = Vec2(8, 4)
         var isFound = false, hugged = 0.0, last: Joints?
-        for frame in 0..<(60 * 9) {
+        for frame in 0..<(60 * 11) {
             let time = Double(frame) / 60, input = Input(move: Vec2(time < walk ? 0.5 : 0, 0))
             for _ in 0..<2 { _ = game.advance(input) }
             var events: [Event] = []
@@ -391,7 +391,7 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         var finn = Finn(at: Vec2(10, 4)), from = (0.0, 0.0), to = (0.0, 0.0)
         finn.found()
         run(&finn, 2, miner: Vec2(6, 4)) { if from.1 == 0, $0.walk > 0.9 { from = ($0.position.x, $0.stride) }; to = ($0.position.x, $0.stride) }
-        #expect(abs(abs(to.0 - from.0) / (to.1 - from.1) - 0.34) < 0.03)
+        #expect(abs(abs(to.0 - from.0) / (to.1 - from.1) - Finn.strideLength) < 0.03)
     }
 }
 

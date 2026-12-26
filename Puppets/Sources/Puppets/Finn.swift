@@ -120,7 +120,7 @@ public struct Finn: Sendable {
         if before < 1, sit == 1 { bounce.velocity -= 1.3; curls.velocity += 4 }
 
         let steps = walks && wantsToWalk && sit < 0.12 && plop == 0
-        let speed = steps ? (left < 0 ? -1 : 1) * 0.9 * clamp(abs(left) / 0.22, 0.3, 1) : 0
+        let speed = steps ? (left < 0 ? -1 : 1) * 0.58 * clamp(abs(left) / 0.22, 0.3, 1) : 0
         let faster = speed - pace
         pace += faster * share(7, dt)
         x += pace * dt
@@ -128,7 +128,7 @@ public struct Finn: Sendable {
         walk += ((abs(pace) > 0.12 ? 1 : 0) - walk) * share(12, dt)
         if abs(pace) > 0.05 {
             let old = stride
-            stride += max(abs(pace), 0.35) / 0.34 * dt
+            stride += max(abs(pace), 0.25) / Self.strideLength * dt
             if (old * 2).rounded(.down) != (stride * 2).rounded(.down) {
                 footfalls.append(SIMD2(x, floor))
                 curls.velocity += 1.6
