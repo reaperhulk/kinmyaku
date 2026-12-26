@@ -6,7 +6,7 @@ import GameCore
 /// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
 /// which needs a mountain without a cave under the hatch. `-warp finn` goes to where he can be heard, `-warp ended` has
 /// everything found, `-faints 3` has the village offer help, `-hold left` keeps
-/// the stick there, and `-dig 90` begins after so many seconds of digging with the best tools.
+/// the stick there, `-hold door` with `-warp finns_doors` goes in, to the end and back out, and `-dig 90` begins after so many seconds of digging with the best tools.
 @MainActor
 final class Rehearsal {
     private(set) static var current: Rehearsal?
@@ -16,7 +16,8 @@ final class Rehearsal {
         let asked = UserDefaults.standard
         if asked.bool(forKey: "trip") || asked.object(forKey: "hold") != nil { current = Rehearsal() }
         let warps = ["finn": Warp.beforeFinn, "jars": .finnsJars, "ended": .afterTheEnding]
-        let game = asked.string(forKey: "warp").flatMap { warps[$0]?.game(seed: game.world.seed) } ?? game
+        // A place under the street goes by the name of its file: `-warp tide_cave`.
+        let game = asked.string(forKey: "warp").flatMap { name in (warps[name] ?? SidePlace(rawValue: name).map(Warp.place))?.game(seed: game.world.seed) } ?? game
         func words(_ key: String) -> [String] { asked.string(forKey: key)?.split(separator: ",").map(String.init) ?? [] }
         let data = try! JSONEncoder().encode(game)
         var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -46,7 +47,7 @@ final class Rehearsal {
 
     enum Leg: Int, CaseIterable { case look, hatch, down, right, left, back, up, shop, sell, door, mend, end }
     private(set) var leg = Leg.look
-    private var age = 0.0
+    private var age = 0.0, tour = DoorTour()
 
     private func goOn() {
         (leg, age) = (Leg(rawValue: leg.rawValue + 1)!, 0)
@@ -61,6 +62,7 @@ final class Rehearsal {
     /// What her hands do in a step: down through the hatch to the first three gold, up again, sell, and mend the lanterns.
     func input(_ session: GameSession) -> Input {
         age += Game.step
+        if UserDefaults.standard.string(forKey: "hold") == "door" { return tour.input(session) }
         if let held = UserDefaults.standard.string(forKey: "hold") { return age < 3 ? Input() : Input(move: Vec2(held == "left" ? -1 : 1, 0)) }
         let game = session.game, player = game.player
         switch leg {
@@ -87,6 +89,32 @@ final class Rehearsal {
         guard leg == .sell else { return }
         age += elapsed
         if age > 6 { session.close(); goOn() }
+    }
+}
+
+/// From the hall through Finn's Door to what lies at its end, and back.
+@MainActor
+struct DoorTour {
+    private var time = 0.0, since: Double?
+
+    mutating func input(_ session: GameSession) -> Input {
+        guard session.screen == .play else { return Input() }
+        time += Game.step
+        let isDone = session.game.progress.finds.contains(.pebble), isInside = session.game.sidePlace == .finnsDoors
+        let door = session.offers.first { if case .enter(let doorway) = $0.act { isInside || doorway == .into(.finnsDoors) } else { false } }
+        // Long enough to read what the door says.
+        if let door, isInside == isDone {
+            let start = since ?? time
+            since = start
+            if time - start > 2 {
+                since = nil
+                session.act(door.act)
+            }
+            return Input()
+        }
+        since = nil
+        if isDone, !isInside { return Input() }
+        return time < 2 ? Input() : Input(move: Vec2(isDone ? -1 : 1, 0))
     }
 }
 #endif
