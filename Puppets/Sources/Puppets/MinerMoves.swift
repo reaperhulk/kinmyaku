@@ -305,6 +305,14 @@ extension Miner {
             out.hand = Point(176, -104 + 9 * max(0, sin(t * 9)) * ramp(0.6, 0.9, t))
             out.lampHand = Point(-2, -262)
             return pose.mixed(out, hold(0.35, 0.45))
+        case .pickUp:
+            // Down with her back to him, a hand behind her to help, and up again with the weight.
+            var out = Pose(hips: Point(4, 104), lean: 0.26, bend: 0.12, head: -0.10)
+            out.near = .init(84)
+            out.far = .init(-46, 0, 50)
+            out.hand = lerp(Point(-64, -190), Point(28, -230), ramp(0.95, 1.2, t))
+            out.lampHand = Point(70, -262)
+            return pose.mixed(out, hold(0.4, 0.55))
         case .wake:
             // Sitting dazed in the village, a shake of the head, then up.
             var out = Pose(hips: Point(-34, 170), lean: -0.14, bend: 0.40, head: 0.32 - 0.27 * ramp(0.9, 1.1, t))
@@ -335,8 +343,10 @@ extension Miner {
         let shiver = exp(-sinceHit * (bounced ? 13 : 28)) * sin(sinceHit * 90) * (bounced ? 7 : 3) * w.dig
         out.hand += Point(30, -20) * arc + Point(shiver, shiver)
         let total = max(w.side + w.down + w.up, 1e-3)
-        let aim = (lerp(-156, -14, k) * w.side + lerp(-136, 54, k) * w.down + lerp(56, -34, k) * w.up) / total
-        joints.pickAngle = lerp(-146, aim, clamp(w.dig * 1.4)) * degrees + shiver * 0.02
+        // With Finn on her back she never swings it past her shoulder.
+        let back = passenger == nil ? (-156.0, -136.0) : (-98, -94)
+        let aim = (lerp(back.0, -14, k) * w.side + lerp(back.1, 54, k) * w.down + lerp(56, -34, k) * w.up) / total
+        joints.pickAngle = lerp(passenger == nil ? -146 : -96, aim, clamp(w.dig * 1.4)) * degrees + shiver * 0.02
 
         // Reach over the shoulder while the pickaxe comes off the back or goes on.
         out.hand = lerp(out.hand, Point(-26, -334), 3.2 * pickOut * (1 - pickOut))
@@ -423,5 +433,16 @@ extension Miner {
     func placeBody(_ p: Point) -> Point { place(bodyPoint(p), about: joints.waist.x, least: 0.72) }
     func placeHead(_ p: Point) -> Point { place(headPoint(p), about: joints.neck.x, least: 0.78) }
     func placeFace(_ p: Point) -> Point { place(headPoint(p), about: joints.neck.x, least: 0.5) }
-    static let riderSeat = Point(-62, -318)
+    /// Where Elara sits. When Finn has the back, she looks out of the cloth behind him.
+    var riderSeat: Point { passenger == nil ? Point(-62, -318) : Point(-128, -262) }
+
+    /// Where Finn's hips are when he is tied on her back, or on his way there.
+    var backSeat: Point {
+        let seat = placeBody(Point(-80, -226)) + Point(0, 10 * (passenger?.bounce.value ?? 0))
+        guard lift < 1 else { return seat }
+        // Up her back while she kneels.
+        let t = ramp(0, 1, lift), from = liftedFrom + Point(0, -56), top = Point((from.x + seat.x) / 2, min(seat.y, from.y) - 46)
+        return lerp(lerp(from, top, t), lerp(top, seat, t), t)
+    }
+    var backLean: Double { side * (0.08 + joints.chestAngle * 0.8) * ramp(0.4, 1, lift) }
 }

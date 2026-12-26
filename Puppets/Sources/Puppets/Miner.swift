@@ -19,11 +19,37 @@ public struct Miner: Sendable {
     /// Where a foot came down since the last update, in tiles, for dust and footstep sounds.
     public private(set) var footfalls: [SIMD2<Double>] = []
     /// Elara rides home in the miner's basket. Turns itself off at the surface.
+    /// Whether Finn rides on her back. Setting it puts him there at once.
+    /// He ducks under the cloth when she is hurt or faints, and comes out when all is well again.
+    public var carriesFinn: Bool {
+        get { passenger != nil }
+        set {
+            guard newValue != (passenger != nil) else { return }
+            passenger = newValue ? Finn(at: .zero) : nil
+            lift = 1
+        }
+    }
+    /// What Finn points at from her back, in tiles.
+    public var finnPointsAt: Vec2?
+    /// Where to put Finn's words, in tiles, while he can be heard.
+    public var finnsMouth: SIMD2<Double>? {
+        guard let passenger, lift == 1, duck < 0.2 else { return nil }
+        return passenger.mouthOnBack(seat: backSeat, lean: backLean) / Puppet.unitsPerTile
+    }
+    public var finnSleeps: Bool { (passenger?.sleep ?? 0) > 0.5 }
+    var passenger: Finn?
+    /// Below 0 he waits on the ground until she kneels, and at 1 he is on her back.
+    var lift = 1.0
+    var liftedFrom = Point.zero
+    /// 1 when Finn hides under the cloth.
+    var duck = 0.0
+    private var hideFor = 0.0
+    private var jolt = 0.0
     public var carriesElara = false
     /// Sits her down, with the seat at `position` and her lower legs hanging below it. For the scenes in the village.
     public var sits = false
     /// Where Elara jumps to, in tiles.
-    public var basketRim: SIMD2<Double> { placeBody(Self.riderSeat) / Puppet.unitsPerTile }
+    public var basketRim: SIMD2<Double> { placeBody(riderSeat) / Puppet.unitsPerTile }
 
     // MARK: State
 
@@ -37,7 +63,7 @@ public struct Miner: Sendable {
     }
     enum Direction { case side, down, up }
     /// A short move that plays over the others.
-    enum Act { case hurt, wake, shrug, cheer, showStamp, kneel, hug }
+    enum Act { case hurt, wake, pickUp, shrug, cheer, showStamp, kneel, hug }
 
     var time = 0.0
     var origin = Point.zero
@@ -280,7 +306,7 @@ public struct Miner: Sendable {
         sinceSwing += dt
         speed = Point(player.velocity.x, player.velocity.y)
         let kneels = act.map { $0.kind == .kneel || $0.kind == .hug && $0.time > 0 } ?? false
-        facing = if kneels, let toFriend { toFriend < 0 ? -1 : 1 } else { player.facing }
+        facing = if act?.kind == .pickUp { liftedFrom.x > origin.x ? -1 : 1 } else if kneels, let toFriend { toFriend < 0 ? -1 : 1 } else { player.facing }
         turn += clamp(facing - turn, -dt / 0.055, dt / 0.055)
         airTime = player.grounded || sits ? 0 : airTime + dt
         lampLit += ((player.lampLeft > 0 ? 1 : 0) - lampLit) * share(5, dt)
@@ -322,6 +348,7 @@ public struct Miner: Sendable {
                 let ahead = Point(facing * Self.reachAhead(pace), 0)
                 footfalls.append((origin + ahead) / Puppet.unitsPerTile)
                 curl.velocity += 0.35 + 0.16 * min(pace, 5)
+                jolt = 0.25 + 0.07 * min(pace, 5)
             }
         }
         let still = pace < 0.1 && player.grounded && !digs && act == nil
@@ -332,7 +359,7 @@ public struct Miner: Sendable {
         if let current = act {
             // Finding something is worth a pause, but the player can always walk out of it.
             let busy = moving || digs || !player.grounded, away = abs(toFriend ?? 0)
-            let left = [.cheer, .showStamp, .kneel, .hug, .wake].contains(current.kind) && current.time > 0.25 && busy
+            let left = [.cheer, .showStamp, .kneel, .hug, .wake, .pickUp].contains(current.kind) && current.time > 0.25 && busy
             // She stops before she kneels to Finn, and if she has walked past him she holds her arms out until he gets there.
             let waits = current.kind == .hug && away < 2.5 && (current.time == 0 ? busy : current.time > 0.6 && away > 0.5)
             act = (current.kind, current.time + dt * (left ? 5 : waits ? 0 : 1))
@@ -362,6 +389,33 @@ public struct Miner: Sendable {
         follow(dt)
     }
 
+    /// Kneels with her back to Finn, so that he can climb on, once he has had his hug, is close and she has her hands free.
+    /// - Returns: whether he is hers to draw from now on.
+    public mutating func take(_ finn: Finn) -> Bool {
+        guard finn.wantsUp, let place = last, abs(finn.position.x - place.x) < 0.7, abs(finn.position.y - place.y) < 0.3,
+              act == nil, weights.run < 0.1, weights.air < 0.1, weights.dig < 0.1 else { return false }
+        passenger = finn
+        lift = -0.55
+        begin(.pickUp)
+        liftedFrom = Point(finn.position.x, finn.position.y) * Puppet.unitsPerTile
+        return true
+    }
+
+    private mutating func carry(_ dt: Double) {
+        guard passenger != nil else { return }
+        lift = min(1, lift + dt / 0.75)
+        let isHurt = act?.kind == .hurt || act?.kind == .wake || lampLit < 0.5 || rocket > 0.3
+        hideFor = isHurt ? 1.4 : max(0, hideFor - dt)
+        duck += clamp((hideFor > 0 ? 1 : 0) - duck, -dt / 0.5, dt / 0.12)
+        let seat = backSeat, shoulder = seat + Point(0, -57)
+        let points = duck > 0 ? nil : finnPointsAt.map { Point($0.x, $0.y) * Puppet.unitsPerTile - shoulder }
+        passenger!.rideOnBack(dt, facing: turn, jolt: jolt, cheers: act?.kind == .cheer || act?.kind == .showStamp || weights.steam > 0.5,
+                              points: points, wakes: hideFor > 0 || digs(with: weights.dig), lifted: lift < 1)
+        jolt = 0
+    }
+    /// Nobody sleeps through that.
+    private func digs(with weight: Double) -> Bool { weight > 0.5 }
+
     /// Moves everything that trails behind the body.
     private mutating func follow(_ dt: Double) {
         let lift = speed.y > 0 ? 620.0 : 170
@@ -384,6 +438,7 @@ public struct Miner: Sendable {
         if swinging { smear.append((place(joints.pickTip), 0)) }
         lampPoint = place(joints.lamp)
         if carriesElara { rider.ride(dt) }
+        carry(dt)
     }
 }
 
@@ -397,6 +452,7 @@ extension Miner.Act {
         case .kneel: 2.1
         case .hug: 2.9
         case .wake: 2.4
+        case .pickUp: 1.75
         }
     }
 }

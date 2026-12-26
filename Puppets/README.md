@@ -31,6 +31,8 @@ Make `Elara(sleepingAt:)` for each hidden Elara near the screen, at the middle o
 
 Make `Finn(at:)` at the middle of the floor of his tile once the nursery opens. On `.found(.finn)` call `found()`. The game takes the find out of the world then, so keep him for as long as the room exists. Pass `friend: finn.position` to the miner so that she turns to him for the hug. If she walks on, the hug waits until she stops and he has caught up. His bear is part of his mesh.
 
+After the hug he comes along. `Miner.take(_:)` makes her kneel with her back to him, and he climbs on; `carriesFinn = true` puts him there at once, which `Cast` does for a game that goes on later. A cloth holds him, so she leaves the basket and never swings the pickaxe past her shoulder. `Cast.update(points:)` takes a place in tiles for him to point at, and `finnsMouth` is where to put his words. It is nil whenever he can't be heard: he ducks under the cloth as soon as she is hurt, faints, has no light or flies with the rocket, and looks out again a moment after all is well. On long quiet stretches he falls asleep. The `hug` and `back` scenes show all this, and `RideTests` checks it.
+
 ### The companion
 
 For the scene after the ending. The companion carries Finn on their shoulders, holding his feet. Make `Companion(facing:)` and pass the position to stand at on every frame, with `friend:` set to the miner's position. Move that position to make them walk: the steps follow it, so the feet never slide. A calm pace is up to about 1.5 tiles a second. Both of them wave on `wave()`. This Finn is part of the companion's mesh, so do not draw another. They stand about 1.35 tiles tall together. The `family` scene in PuppetPreview shows it all.
@@ -67,6 +69,8 @@ The scenes play the real rules. `Tools/preview.py` needs numpy, skia-python and 
 
 ## Hands and limbs
 
-`Hand` in `Hands.swift` has four shapes: `relaxed`, `open`, `flat` and `grip`. Blend them with `mixed`, then `draw(_:at:way:side:size:_:)` puts one at the end of an arm. Size 1.08 suits the miner, 1.2 the companion and 0.8 Finn.
+`Limb` in `Limbs.swift` is an arm or a leg from its root over a joint to its end. `mesh.limb` draws it with a firm root, a clear elbow or knee that folds on the inside, and a taper to the end. `cloth(from:to:cap:point:width:)` is a sleeve or a trouser leg on it.
+
+`Hand` in `Hands.swift` has five shapes: `relaxed`, `open`, `flat`, `grip` and `point`. Blend them with `mixed`, then `draw(_:at:way:side:size:_:)` puts one at the end of an arm. Size 1.08 suits the miner, 1.2 the companion and 0.8 Finn.
 
 Hands follow their goals through `Swing` (round the shoulder, at the speed of an arm) or `Follower` (a point with some weight). `limbsNeverFlail` and `armsNeverFlail` check that no hand or foot jumps between frames and no elbow or knee bends backward.
