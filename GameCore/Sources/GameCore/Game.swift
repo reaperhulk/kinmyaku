@@ -464,6 +464,7 @@ public struct Game: Codable, Sendable {
         let find = world.hidden.remove(at: index).find
         progress.finds.insert(find)
         events.append(.found(find))
+        if find == .finn { hideFinnsJars() }
     }
 
     // MARK: Digging

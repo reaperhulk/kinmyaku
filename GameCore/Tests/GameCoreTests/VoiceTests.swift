@@ -60,6 +60,57 @@ struct VoiceTests {
         #expect(dig(&game, Vec2(1, 0)).contains(.nurseryOpened))
     }
 
+    /// His jars stand there only once he is found, can be reached, come in their order, and survive a save.
+    @Test(arguments: 1...20) func hisJarsWaitUntilHeIsFound(seed: Int) throws {
+        var game = Game(world: World(seed: UInt64(seed)))
+        #expect(game.world.stashes.filter(\.isFinns).isEmpty)
+        game.hideFinnsJars()
+        #expect(game.world.stashes.filter(\.isFinns).isEmpty)
+        let before = game.world.stashes
+        game.world.openNursery()
+        let finn = try #require(game.world.nursery)
+        game.player.position = Vec2(Double(finn.x) + 0.5, Double(finn.y + 1))
+        _ = game.advance(Input())
+        let jars = game.world.stashes.filter(\.isFinns)
+        #expect(jars.count == 10 && Array(game.world.stashes.prefix(before.count)) == before)
+        #expect(Set(game.world.stashes.map(\.cell)).count == game.world.stashes.count)
+        for layer in Layer.allCases { #expect(jars.filter { Layer.at(depth: $0.cell.y) == layer }.count == 2) }
+        #expect(jars.allSatisfy { game.world.canStand($0) })
+        // From the last to the first, and still in their order. Half way the game is put away.
+        var found: [Keepsake] = []
+        for (count, jar) in jars.reversed().enumerated() {
+            game.player.position = Vec2(Double(jar.cell.x) + 0.5, Double(jar.cell.y + 1))
+            for case .found(.keepsake(let keepsake)) in game.advance(Input()) { found.append(keepsake) }
+            if count == 4 {
+                game = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
+                game.settlePlaces()
+                #expect(game.world.stashes.filter(\.isFinns).count == 5)
+            }
+        }
+        #expect(found == Keepsake.allCases)
+        game.settlePlaces()
+        #expect(game.world.stashes.filter(\.isFinns).isEmpty)
+    }
+
+    @Test func aGameInWhichHeWasFoundLongAgoGetsHisJars() throws {
+        var game = Game(world: World(seed: 5))
+        game.progress.finds = [.finn]
+        game.settlePlaces()
+        #expect(game.world.stashes.filter(\.isFinns).count == 10)
+        for keepsake in Keepsake.allCases { #expect(keepsake.title.count <= 24 && keepsake.detail.count <= 70 && !keepsake.detail.contains("—")) }
+    }
+
+    @Test func theWarpStandsNextToAJar() throws {
+        var game = try #require(Warp.finnsJars.game())
+        let jar = try #require(game.world.stashes.filter(\.isFinns).first).cell
+        var pointing = Pointing(), hasSaidIt = false, events: [Event] = []
+        for _ in 0..<180 {
+            hasSaidIt = pointing.update(Game.step, game, canSpeak: true) || hasSaidIt
+            events += game.advance(Input(move: Vec2(Double(jar.x) + 0.5 < game.player.position.x ? -1 : 1, 0)))
+        }
+        #expect(hasSaidIt && events.contains(.found(.keepsake(.sock))))
+    }
+
     @Test func pointsAtWhatIsShutAndDoesNotNag() throws {
         var game = Game(world: World(seed: 3))
         let stash = try #require(game.world.stashes.first).cell

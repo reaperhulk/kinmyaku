@@ -258,10 +258,11 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
 | Beside a burning stone lantern | `stone_light_loop` |
 | The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
-| Beside the fire of the kiln | `kiln_fire_loop` |
+| The kiln | `kiln_hearth_1` to `_4` as the fire reaches each room, then `kiln_opened`. `kiln_fire_loop` beside each fire |
+| The cave by the sea | `tide_rises` and `tide_falls` each time the sea turns, and `tide_turns` when its lamp is lit |
 | The walled garden | `mirror_turns_1` to `_3` (it clicks home at 0.4 seconds), `seed_blooms_1` to `_3` (the slabs come to rest at 1.6), and `garden_blooms` for the almond tree (stereo, in flower at 1.9). `almond_bees_loop` in the open blossom |
 | Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
-| The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
+| The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_opened`, `tide_turns` |
 
 ## Files
 
@@ -608,6 +609,12 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | monkeys_bathe_2 | 2.000 | 96000 | mono |  |  |
 | monkeys_bathe_3 | 2.000 | 96000 | mono |  |  |
 | kiln_fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| kiln_hearth_1 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_2 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_3 | 2.700 | 129600 | mono |  |  |
+| kiln_hearth_4 | 3.400 | 163200 | mono |  |  |
+| tide_rises | 4.400 | 211200 | stereo |  |  |
+| tide_falls | 4.600 | 220799 | stereo |  |  |
 | creature_piglet_notice | 0.850 | 40800 | mono |  |  |
 | creature_piglet_act | 1.150 | 55199 | mono |  |  |
 | creature_piglet_bump | 0.500 | 24000 | mono |  |  |
@@ -1090,7 +1097,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | doorway_in | 1.900 | 91200 | mono |  |  |
 | doorway_out | 1.700 | 81600 | mono |  |  |
 | spring_returns | 5.400 | 259200 | stereo |  |  |
-| kiln_lit | 4.400 | 211200 | stereo |  |  |
 | kiln_opened | 4.400 | 211200 | stereo |  |  |
 | tide_turns | 4.600 | 220799 | stereo |  |  |
 | mirror_turns_1 | 0.980 | 47040 | mono |  |  |
