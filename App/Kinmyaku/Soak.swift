@@ -30,11 +30,13 @@ final class Soak {
 
     /// `-place tide_cave` stays in one of the places under the street. In the Bell Hall she rings the bells.
     static let side = UserDefaults.standard.string(forKey: "place").flatMap(SidePlace.init)
-    private var ringer = BellRinger(), hall = 0
+    private var ringer = BellRinger(), tour = DoorTour(), hall = 0
 
     /// `-party 1` has Finn on her back, and she lights a cracker every five seconds.
     static let isParty = UserDefaults.standard.bool(forKey: "party")
     private var nextCracker = 0.0
+    /// To ask it how much its pictures take.
+    weak var renderer: Renderer?
 
     private init() {
         UIApplication.shared.isIdleTimerDisabled = true
@@ -83,6 +85,7 @@ final class Soak {
         guard session.screen == .play, !session.isAskingToGoHome else { return Input() }
         if let side = Self.side {
             legTime += Double(steps) / 120
+            if side == .finnsDoors { return (0..<steps).map { _ in tour.input(session) }.last ?? Input() }
             if side.songs.isEmpty { return Input(move: Vec2(sin(legTime / 3) < 0 ? -1 : 1, 0), jump: legTime.truncatingRemainder(dividingBy: 2.5) < 0.35) }
             hall = session.game.sung(in: side)
             return (0..<steps).map { _ in ringer.input(session) }.last ?? Input()
@@ -252,6 +255,10 @@ final class Soak {
         let work = Meters.work, count = Double(numbers.between.count) * 1_000_000, footprint = Meters.footprint, info = ProcessInfo.processInfo
         let heat = switch info.thermalState { case .nominal: "nominal"; case .fair: "fair"; case .serious: "serious"; case .critical: "critical"; @unknown default: "unknown" }
         let battery = UIDevice.current.batteryLevel
+        if let renderer {
+            let pictures = renderer.pictureMemory
+            Meters.say(String(format: "pictures %.0f MB, of them parts %.0f MB, in %@: ", pictures.all, pictures.parts, place) + renderer.partNames.joined(separator: ", "))
+        }
         Meters.say("minute \(minute): \(numbers.text), "
             + String(format: "%.1f million instructions and %.1f million cycles a frame, footprint %.0f MB, at most %.0f MB, graphics %.0f MB, ",
                      (work.instructions - lastWork.instructions) / count, (work.cycles - lastWork.cycles) / count, footprint.now, footprint.peak, Meters.graphicsMemory)

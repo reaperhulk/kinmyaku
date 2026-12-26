@@ -143,6 +143,7 @@ final class PartLibrary {
     }
 
     func pages(_ set: SceneName) -> PartPages? { ready[set] }
+    var names: [String] { ready.keys.map(\.rawValue).sorted() }
     var textures: [any MTLTexture] { ready.values.flatMap { [$0.pages, $0.glows, $0.flow] } }
 
     /// Waits for the sets that are needed `now`, and loads the others in the background.
