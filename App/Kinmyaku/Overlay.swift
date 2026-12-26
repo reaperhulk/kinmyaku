@@ -1,4 +1,5 @@
 import GameCore
+import Story
 import SwiftUI
 
 /// The display and the menus over the world. Everything to read or press stays inside the control area, clear of the fold.
@@ -148,18 +149,30 @@ private struct StoryWords: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(card.title).font(.carved(24)).foregroundStyle(ScreenArt.ink)
-            Text(card.lines.joined(separator: " · ")).font(.printed(16)).foregroundStyle(ScreenArt.ink)
+            Text(card.title).font(.carved(24))
+            // Names stay whole, and as many on one line as on the next.
+            ViewThatFits(in: .horizontal) {
+                ForEach(1..<4) { names(in: $0).fixedSize() }
+                names(in: 3)
+            }
+            .font(.printed(16))
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 22)
-        .padding(.vertical, 12)
-        .plaque()
-        .frame(maxWidth: min(play.width - 40, 380))
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.horizontal, 26)
+        .padding(.vertical, 14)
+        .paperSheet()
+        .frame(maxWidth: min(play.width - 40, 420))
         .padding(.top, max(16, play.height * 0.13))
         .frame(width: play.width)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
+    }
+
+    private func names(in rows: Int) -> Text {
+        let length = (card.lines.count + rows - 1) / rows
+        let lines = stride(from: 0, to: card.lines.count, by: length).map { card.lines[$0..<min($0 + length, card.lines.count)].joined(separator: " · ") }
+        return Text(lines.joined(separator: "\n"))
     }
 }
 

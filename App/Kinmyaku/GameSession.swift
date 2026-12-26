@@ -127,12 +127,13 @@ final class GameSession {
     @ObservationIgnored private var isStoryNear = false
     @ObservationIgnored private var storySets: Set<SceneName> = []
     @ObservationIgnored private var storyMusic: [String: Float] = [:]
+    @ObservationIgnored private var storyFade: Float = 1
     /// The game view sets this when everything it was asked to load is there.
     @ObservationIgnored var arePicturesReady = false
     /// The row where the lift is about to stop.
     @ObservationIgnored private var liftGoal: Float?
     /// The row where she may suddenly be next, so that everything there can be loaded before.
-    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) }
+    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) ?? story?.nextRow }
     /// One more knock and she wakes up in the village, so that is kept ready.
     var isNearlyOut: Bool { game.player.health <= 1 && !game.isAtSurface }
     private(set) var canSkipStory = false
@@ -362,8 +363,9 @@ final class GameSession {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
-        if let cue = sounds.cue(for: event, ground: ground(of: event)) { play(cue, varied: Self.isVaried(event), volume: volume(of: event)) }
-        if let cue = SoundTable.echo(of: event) { play(cue) }
+        for (cue, delay) in sounds.cues(for: event, ground: ground(of: event), in: game.world) {
+            play(cue, after: delay, varied: Self.isVaried(event), volume: volume(of: event))
+        }
         if settings.vibration { haptics.feel(event) }
         if case .found(let find) = event {
             if finds.isEmpty { findEnd = clock + Self.findTime }
@@ -402,13 +404,13 @@ final class GameSession {
         return Float(max(0, 1 - away / 12)) * 0.8
     }
 
-    private func play(_ cue: SoundTable.Cue, varied: Bool = false, volume: Float = 1) {
-        guard cue.delay > 0 else {
+    private func play(_ cue: SoundTable.Cue, after lead: Double = 0, varied: Bool = false, volume: Float = 1) {
+        guard cue.delay + lead > 0 else {
             sound?.play(cue.name, varied: varied, volume: volume)
             return
         }
         Task {
-            try? await Task.sleep(for: .seconds(cue.delay))
+            try? await Task.sleep(for: .seconds(cue.delay + lead))
             sound?.play(cue.name)
         }
     }
@@ -436,7 +438,7 @@ final class GameSession {
         if screen == .title || (screen == .settings && behind == .title) {
             sound.setMusic(["music_title": 1], fade: 2)
         } else if isStoryNear {
-            sound.setMusic(storyMusic, fade: 1)
+            sound.setMusic(storyMusic, fade: storyFade)
         } else {
             sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village), fade: 3)
         }
@@ -601,7 +603,7 @@ final class GameSession {
     private func tell(_ scene: StoryScene, cut: Bool = true) {
         isStoryNear = true
         speech = nil
-        storyMusic = [:]
+        (storyMusic, storyFade) = ([:], 1)
         screen = cut ? .riding : .story
         let player = StoryPlayer(scene, game, scenery, sheets: sheets)
         storySets = player.sets
@@ -626,9 +628,9 @@ final class GameSession {
         for cue in cues {
             switch cue {
             case .play(let name): sound?.play(name)
-            case .music(let name): if sound?.hasLoop(name) == true { storyMusic = [name: 1] } else { sound?.play(name) }
+            case .music(let name): if sound?.hasLoop(name) == true { (storyMusic, storyFade) = ([name: 1], 1) } else { sound?.play(name) }
             case .quiet(let seconds):
-                storyMusic = [:]
+                (storyMusic, storyFade) = ([:], Float(max(seconds, 0.05)))
                 sound?.hush(seconds)
             }
         }

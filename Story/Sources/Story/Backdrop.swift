@@ -57,7 +57,7 @@ struct Backdrop: Sendable {
         var picture = Scenery.Picture()
         picture.add(all, inFront: false, where: sets.contains)
         picture.add(all, inFront: true, where: sets.contains)
-        picture.glows = all.glows
+        (picture.glows, picture.sky) = (all.glows, all.sky)
         return picture
     }
 

@@ -19,6 +19,34 @@ struct SoundPlayerTests {
         }
     }
 
+    /// The credits change with their music, so it starts at the first bar, and again the next time. Everything else keeps to the beat.
+    @Test func theCreditsStartTheirMusicFromTheBeginning() async throws {
+        let player = SoundPlayer()
+        try await Task.sleep(for: .seconds(2))
+        for _ in 0..<2 {
+            player.setMusic(["music_credits": 1, "music_village": 1], fade: 0.2)
+            for _ in 0..<10 { player.update(elapsed: 0.05) }
+            let credits = try #require(player.position(of: "music_credits")), village = try #require(player.position(of: "music_village"))
+            #expect(credits < 1 && village > 1.5)
+            player.setMusic([:], fade: 0.2)
+            for _ in 0..<10 { player.update(elapsed: 0.05) }
+            #expect(player.sounding.isEmpty)
+        }
+    }
+
+    /// A fade takes as long however low the music is set.
+    @Test(arguments: [Float(1), 0.2]) func fadesTakeTheirTime(_ level: Float) {
+        let player = SoundPlayer()
+        player.musicLevel = level
+        player.setMusic(["music_credits": 1], fade: 0.2)
+        for _ in 0..<10 { player.update(elapsed: 0.05) }
+        player.setMusic([:], fade: 2)
+        for _ in 0..<35 { player.update(elapsed: 0.05) }
+        #expect(player.sounding == ["music_credits"])
+        for _ in 0..<7 { player.update(elapsed: 0.05) }
+        #expect(player.sounding.isEmpty)
+    }
+
     /// The same nodes as those of an effect, drawn into memory.
     private struct Voice {
         let engine = AVAudioEngine(), node = AVAudioPlayerNode(), speed = AVAudioUnitVarispeed()

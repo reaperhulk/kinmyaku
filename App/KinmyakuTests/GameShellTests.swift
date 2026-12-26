@@ -114,6 +114,51 @@ struct SoundTableTests {
         #expect(table.cue(for: .hit(cell, .denseRock), ground: "ice")?.name.hasPrefix("hit_denserock_") == true)
     }
 
+    /// At the sea it is a chest, with a lock of its own.
+    @Test func aChestOpens() {
+        var table = SoundTable()
+        for layer in Layer.allCases {
+            let name = table.cue(for: .smashed(Cell(3, layer.rawValue * Layer.rows + 5)))?.name
+            #expect((name == "chest_opens") == (layer == .edgeOfTheSea) && name != nil)
+        }
+    }
+
+    @Test func aRoomIsSolvedWhenItsPrizeIsTaken() throws {
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(SoundTable.solved.name).wav").path))
+        var world = World(seed: 7), finds = 0, ores = 0, lastOre: Cell?
+        for place in world.rooms {
+            let room = try #require(Room.named(place.name))
+            if let prize = room.prize {
+                #expect(SoundTable.solves(.found(prize), in: world))
+                finds += 1
+                continue
+            }
+            // Only the last ore is the prize, whatever is dug first.
+            let cells = (place.corner.y..<place.corner.y + place.height).flatMap { y in (place.corner.x..<place.corner.x + place.width).map { Cell($0, y) } }
+            let treasure = cells.filter { world[$0.x, $0.y].ore != nil && "12345gG".contains(Array(room.rows[$0.y - place.corner.y])[$0.x - place.corner.x]) }
+            for cell in treasure {
+                world[cell.x, cell.y] = Tile(.air)
+                #expect(SoundTable.solves(.broke(cell, .clay), in: world) == (cell == treasure.last))
+            }
+            if !treasure.isEmpty { (ores, lastOre) = (ores + 1, treasure.last) }
+        }
+        #expect(finds > 10 && ores > 3, "\(finds) \(ores)")
+        // The room comes before the find's own sound, and instead of that of the ore. With a full pack nothing is taken yet.
+        var table = SoundTable()
+        let place = try #require(world.rooms.first { Room.named($0.name)?.prize != nil }), prize = try #require(Room.named(place.name)?.prize)
+        let cues = table.cues(for: .found(prize), in: world)
+        #expect(cues.count > 1 && cues[0].cue == SoundTable.solved && cues[0].delay == 0 && cues[1...].allSatisfy { $0.delay == SoundTable.solvedLead })
+        let last = try #require(lastOre)
+        for isFull in [false, true] {
+            let broke = table.cues(for: .broke(last, .clay), in: world).map(\.cue.name), next = table.cues(for: isFull ? .packFull(last) : .collected(.opal), in: world).map(\.cue.name)
+            #expect(broke.count == 1 && broke[0] != "room_solved" && next == [isFull ? "pack_full" : "room_solved"])
+            #expect(table.cues(for: .collected(.opal), in: world).map(\.cue.name) == ["collected_opal"])
+        }
+        // Elara may sleep in a room, but she is not its prize.
+        #expect(!SoundTable.solves(.found(.elara(.cedarRoots)), in: world) && !SoundTable.solves(.broke(Cell(1, 2), .soil), in: world))
+    }
+
     @Test func nurseryWaitsForElara() {
         var table = SoundTable()
         #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2))
@@ -220,7 +265,33 @@ struct SoundTableTests {
         #expect(session.isStoryWaiting && session.storyFrame(SIMD2(440, 956))?.message != nil)
         session.closeStory()
         for _ in 0..<400 where session.story != nil { session.frame(elapsed: 0.1) }
-        #expect(session.screen == .play && session.game.progress.isFinished)
+        #expect(session.game.progress.isFinished)
+
+        // The credits follow by themselves, and can be skipped.
+        #expect(session.screen == .riding)
+        for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.story?.scene == .credits && session.screen == .story && session.nextRow == nil)
+        for _ in 0..<30 { session.frame(elapsed: 0.1) }
+        _ = session.storyFrame(SIMD2(440, 956))
+        #expect(session.storyCard?.title == "Kinmyaku" && session.storyCardStrength == 1)
+        #expect(session.canSkipStory)
+        session.skipStory()
+        #expect(session.nextRow == 0)
+        for _ in 0..<40 where session.story != nil { session.frame(elapsed: 0.1) }
+        #expect(session.screen == .play && session.story == nil && session.storyCard == nil && session.nextRow == nil)
+
+        // They can be watched again from the village, all the way through. The village is loaded before the eye gets there.
+        session.openVillage()
+        session.showCredits()
+        for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.story?.scene == .credits)
+        var hadWarning = false
+        for _ in 0..<1300 where session.story != nil {
+            session.frame(elapsed: 0.1)
+            guard let row = session.storyFrame(SIMD2(440, 956))?.view.camera.y else { continue }
+            if row > 200, session.nextRow == 0 { hadWarning = true }
+        }
+        #expect(hadWarning && session.screen == .play && session.story == nil && session.storyCard == nil)
     }
 }
 

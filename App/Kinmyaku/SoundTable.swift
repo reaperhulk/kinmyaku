@@ -18,6 +18,7 @@ struct SoundTable {
     private var lastVariant: [String: Int] = [:]
     private var tooHardCount = 0
     private var pourCount = 0
+    private var isLastOre = false
 
     /// `ground` is the picture of the tile that was hit or landed on.
     mutating func cue(for event: Event, ground: String? = nil) -> Cue? {
@@ -48,6 +49,8 @@ struct SoundTable {
         case .grappleMissed: Cue(name: "grapple_miss")
         case .sealLit: Cue(name: "seal_lit")
         case .sealBroken: Cue(name: "seal_broken")
+        // What stands at the sea is a chest with a lock.
+        case .smashed(let cell) where Layer.at(depth: cell.y) == .edgeOfTheSea: Cue(name: "chest_opens")
         case .smashed(let cell): Cue(name: variant(Self.smash(Layer.at(depth: cell.y))))
         case .poured: pour()
         case .splashed(let speed): Cue(name: speed >= 9 ? "splash_in_hard" : "splash_in")
@@ -72,12 +75,40 @@ struct SoundTable {
         return tooHardCount % 2 == 1 ? Cue(name: variant("too_hard")) : nil
     }
 
+    /// The prize of a hand-made room was taken: what it hides, or where that is only ore, the last of it.
+    /// `world` is the mountain after the event.
+    static func solves(_ event: Event, in world: World) -> Bool {
+        switch event {
+        case .found(let find): return world.rooms.contains { Room.named($0.name)?.prize == find }
+        case .broke(let cell, _):
+            guard let place = world.room(at: cell.x, cell.y), let room = Room.named(place.name), room.prize == nil else { return false }
+            let ores = room.cells(["1", "2", "3", "4", "5", "g", "G"]).map { Cell(place.corner.x + $0.x, place.corner.y + $0.y) }
+            return ores.contains(cell) && ores.allSatisfy { world[$0.x, $0.y].ore == nil }
+        default: return false
+        }
+    }
+
+    /// Everything that an event sounds like, and how long to wait before each.
+    mutating func cues(for event: Event, ground: String? = nil, in world: World) -> [(cue: Cue, delay: Double)] {
+        // The ore is taken right after its rock breaks, unless the pack is full.
+        let wasLastOre = isLastOre, solves = Self.solves(event, in: world)
+        isLastOre = if case .broke = event { solves } else { false }
+        if wasLastOre, case .collected = event { return [(Self.solved, 0)] }
+        let isPrize = solves && !isLastOre
+        let own = [cue(for: event, ground: ground), Self.echo(of: event)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
+        return isPrize ? [(Self.solved, 0)] + own : own
+    }
+    static let solved = Cue(name: "room_solved")
+    /// The find's own sound comes after that of the room.
+    static let solvedLead = 1.2
+
     /// Casks and crates are wood, the ice has something frozen in, and the jars of the desert are clay.
     private static func smash(_ layer: Layer) -> String {
         switch layer {
-        case .cedarRoots, .redEarth, .edgeOfTheSea: "broke_wood"
+        case .cedarRoots, .redEarth: "broke_wood"
         case .fireAndIce: "broke_ice"
         case .roseCity: "broke_tile"
+        case .edgeOfTheSea: "broke_wood"
         }
     }
 

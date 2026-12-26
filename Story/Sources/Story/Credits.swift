@@ -139,6 +139,9 @@ struct Credits: Act {
         return true
     }
 
+    /// The village, from when the eye rests on the bowl, or as soon as she skips.
+    func nextRow(at time: Double) -> Float? { time > 64 ? Float(feet.y) : nil }
+
     func shot(at t: Double, _ screen: SIMD2<Float>) -> Shot {
         guard t >= Self.rises else {
             let eye = eye(at: t)

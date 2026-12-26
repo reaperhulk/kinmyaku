@@ -61,11 +61,14 @@ protocol Act: Sendable {
     mutating func close(at time: Double)
     /// Goes straight to a later time. False when everything in between has to be played.
     mutating func jump(to time: Double) -> Bool
+    /// The row where the eye will suddenly be next, once that is near.
+    func nextRow(at time: Double) -> Float?
     func frame(at time: Double, _ screen: SIMD2<Float>) -> StoryFrame
 }
 
 extension Act {
     mutating func jump(to time: Double) -> Bool { false }
+    func nextRow(at time: Double) -> Float? { nil }
 }
 
 /// Plays one scene. Call `update` once for each drawn frame, start the sounds it returns, and draw `frame`.
@@ -93,6 +96,8 @@ public struct StoryPlayer: Sendable {
 
     /// Have these loaded before the first frame. A scene that travels also needs `Scenery.sets(near:)` for where its eye is.
     public var sets: Set<SceneName> { act.sets }
+    /// Have everything around this row loaded too, because the eye will be there without having passed what is between.
+    public var nextRow: Float? { act.nextRow(at: skipping?.target ?? time) }
     public var isFinished: Bool { skipping == nil && (act.end.map { time >= $0 } ?? false) }
     /// False when there is nothing left to skip, as when the message is open.
     public var canSkip: Bool { skipping == nil && (act.skip.map { time < $0 - Self.skipLength } ?? false) }

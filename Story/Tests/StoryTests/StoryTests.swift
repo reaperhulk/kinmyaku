@@ -72,6 +72,22 @@ struct StoryTests {
         }
     }
 
+    /// The colours of the sky too, whatever the weather is.
+    @Test func theCreditsHaveTheSkyOfTheGame() throws {
+        let skies = try JSONDecoder().decode(Skies.self, from: Data(contentsOf: parts.appending(path: "../skies.json")))
+        for name in SkyName.allCases {
+            var scenery = Scenery(game.world, sheets: sheets, skies: skies)
+            scenery.show(SkyState(name), atOnce: true)
+            var player = StoryPlayer(.credits, game, scenery, sheets: sheets)
+            _ = player.update(2)
+            let start = player.frame(screens[0])
+            _ = player.skip()
+            for _ in 0..<(5 * 60) where !player.isFinished { _ = player.update(1.0 / 60) }
+            let end = player.frame(screens[0]), own = scenery.picture(game, end.view, time: end.time, blend: 1).sky
+            #expect(player.isFinished && start.scenery.sky == own && end.scenery.sky == own, "\(name)")
+        }
+    }
+
     /// The message stays for as long as it is read, has room on every screen, and then the scroll rolls up.
     /// A way on that is offered must work, and the message must be there to read by then.
     @Test func goingOnIsOfferedWhenItWorks() {

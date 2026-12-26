@@ -39,6 +39,7 @@ final class SoundPlayer {
     var musicRound: Int { Int((CACurrentMediaTime() - beginning) / 244) }
     /// The loops that can be heard now. Waits for everything that was asked for before.
     var sounding: Set<String> { queue.sync { [mixer] in mixer.sounding } }
+    func position(of name: String) -> Double? { queue.sync { [mixer] in mixer.position(of: name) } }
 
     /// `side` goes from -1 on the left to 1 on the right.
     func play(_ name: String, varied: Bool = false, volume: Float = 1, side: Float = 0) {
@@ -103,6 +104,10 @@ private final class Mixer: @unchecked Sendable {
         var isRunning = false
         /// Goes up at every start, so that late callbacks from the last run are ignored.
         var run = 0
+        /// When a piece with a beginning of its own was started, until it falls silent.
+        var began: Double?
+        /// How far it has faded in, from 0 to 1, before the volume in her settings.
+        var share: Float = 0
         init(file: AVAudioFile, loop: Range<AVAudioFramePosition>) { (self.file, self.loop) = (file, loop) }
     }
     /// The music and background sounds that have been heard so far, by file name. Only those with a volume run.
@@ -244,11 +249,15 @@ private final class Mixer: @unchecked Sendable {
         if !engine.isRunning { start() }
     }
 
+    /// The scene that this one goes with changes in time with it, so it starts at its first bar.
+    private static let fromTheStart: Set<String> = ["music_credits"]
+
     /// Joins the music at the frame that the other tracks have reached.
-    private func run(_ track: Track) {
+    private func run(_ track: Track, _ name: String) {
         let start = CACurrentMediaTime() + 0.1
+        if Self.fromTheStart.contains(name), track.began == nil { track.began = start }
         let rate = track.file.processingFormat.sampleRate, length = Int64(track.loop.count)
-        let into = Int64((start - beginning) * rate) % length
+        let into = Int64((start - (track.began ?? beginning)) * rate) % length
         track.run += 1
         track.node.stop()
         track.node.scheduleSegment(track.file, startingFrame: track.loop.lowerBound + into, frameCount: AVAudioFrameCount(length - into), at: nil)
@@ -273,6 +282,13 @@ private final class Mixer: @unchecked Sendable {
 
     /// The loops that can be heard now.
     var sounding: Set<String> { Set(tracks.filter { $0.value.isRunning && $0.value.node.volume > 0 }.keys) }
+
+    /// How far into its loop a track is, in seconds. For tests.
+    func position(of name: String) -> Double? {
+        guard let track = tracks[name], track.isRunning else { return nil }
+        let length = Double(track.loop.count) / track.file.processingFormat.sampleRate
+        return (CACurrentMediaTime() - (track.began ?? beginning)).truncatingRemainder(dividingBy: length)
+    }
 
     // MARK: Playing
 
@@ -313,11 +329,13 @@ private final class Mixer: @unchecked Sendable {
         for name in Set(targets.music.keys).union(targets.scene.keys).union(tracks.keys) {
             guard let track = track(name) else { continue }
             let isScene = SceneSounds.loops.contains(name)
-            let target = ((isScene ? targets.scene : targets.music)[name] ?? 0) * (name.hasPrefix("music_") ? targets.musicLevel : targets.soundLevel)
-            if target > 0, !track.isRunning, engine.isRunning { run(track) }
-            track.node.volume = Self.approach(track.node.volume, target, elapsed / (isScene ? 0.8 : targets.musicFade))
-            if target == 0, track.node.volume == 0, track.isRunning {
+            let target = (isScene ? targets.scene : targets.music)[name] ?? 0, level = name.hasPrefix("music_") ? targets.musicLevel : targets.soundLevel
+            if target * level > 0, !track.isRunning, engine.isRunning { run(track, name) }
+            track.share = Self.approach(track.share, target, elapsed / (isScene ? 0.8 : targets.musicFade))
+            track.node.volume = track.share * level
+            if target * level == 0, track.node.volume == 0, track.isRunning {
                 track.isRunning = false
+                track.began = nil
                 track.run += 1
                 track.node.stop()
             }
