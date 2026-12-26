@@ -116,6 +116,9 @@ final class GameSession {
     private(set) var pickups = PickupLog()
     /// What she can do where she stands in the street.
     private(set) var offers: [DoorOffer] = []
+    /// Where somebody new should go next in the street, and the place over it on the screen, which can be far outside.
+    private(set) var signpost: Signpost?
+    private(set) var signPlace = CGPoint.zero
     /// Just above her head on the screen, kept up to date while something is shown there.
     private(set) var headPlace = CGPoint.zero
     /// How to do something, while it is useful. Play goes on.
@@ -405,16 +408,18 @@ final class GameSession {
 
     func step(_ input: Input) {
         guard !isPaused, !isAway else { return }
-        let wasAtSurface = game.isAtSurface
+        let wasAtSurface = game.isAtSurface, gold = game.progress.gold
         previous = game.player
         let events = game.advance(input)
         #if DEBUG || MEASURE
         Meters.lap("rules")
         defer { if !events.isEmpty { Meters.lap("events") } }
         #endif
-        lessons.update(Game.step, game, input, events)
-        // On a small screen there is no room for both, and what a sign says is read once.
-        show(speech == nil ? lessons.current : nil)
+        // One thing to read at a time. A prompt waits for the words of somebody, a line or a card, and only danger does not.
+        let isBusy = speech != nil || toast != nil || !finds.isEmpty || moment != nil
+        lessons.update(Game.step, game, input, events, isHidden: isBusy)
+        show(isBusy && lessons.current != .swing ? nil : lessons.current)
+        if game.progress.gold > gold, wasAtSurface || game.isAtSurface { say("\((game.progress.gold - gold).formatted()) gold for the village") }
         let isDigging = game.digTarget(input) != nil
         sounds.hasWick = game.progress.has(.everlastingWick)
         for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
@@ -494,8 +499,15 @@ final class GameSession {
         var new = lesson == .walk || lesson == .jump ? [] : here.flatMap { DoorOffer.all(at: $0, game) }
         // A house that is still far off keeps quiet beside something that can be done.
         if new.contains(where: { !$0.isWaiting }) { new.removeAll(where: \.isWaiting) }
+        // Before the first gold, broken houses are only something to look at. Beside a prompt there is room for what can be done now.
+        if game.progress.gold == 0, game.progress.repairs.isEmpty { new.removeAll { $0.standing != nil } }
+        if lesson != nil { new.removeAll { !$0.isOpen } }
         if screen == .play, !isStoryNear, abs(player.velocity.x) <= Self.slowWalk, let doorway = game.doorway { new.append(.way(doorway, game)) }
         if new != offers { offers = new }
+        var sign = screen == .play && !isStoryNear && lesson != .walk && lesson != .jump ? game.signpost : nil
+        // Once she is there, the button at the door or the prompt says the rest.
+        if let column = sign?.column, abs(column - player.position.x) < 1.2 { sign = nil }
+        if sign != signpost { signpost = sign }
     }
     private static let slowWalk = 2.5
 
@@ -608,6 +620,8 @@ final class GameSession {
             say(line, by: villager)
             return
         }
+        // Nobody talks over a prompt, or in the moment between two of them.
+        guard lesson == nil, clock > noticeStart else { return }
         if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.person == .keeper(repair) }), villager.opacity == 1 {
             newNeighbour = nil
             say(talk.thanks(repair), by: villager)
@@ -644,7 +658,7 @@ final class GameSession {
     /// Nothing is said about who it is, and it stays silent while anything else asks for her eyes.
     private func listenForVoice(_ elapsed: Double) {
         if call != nil, clock > callEnd { call = nil }
-        guard screen == .play, !isPaused, !isStoryNear, moment == nil, finds.isEmpty, toast == nil, call == nil else { return }
+        guard screen == .play, !isPaused, !isStoryNear, moment == nil, finds.isEmpty, toast == nil, lesson == nil, call == nil else { return }
         guard let new = voice.update(elapsed, game) else { return }
         calls += 1
         call = SmallCall(number: calls, nearness: new.nearness, place: new.place, point: CGPoint(x: new.place.x < game.player.position.x ? -1000 : 10_000, y: layout.playArea.midY))
@@ -707,6 +721,10 @@ final class GameSession {
             let feet = game.player.position
             let head = convert(SIMD2(Float(feet.x), (offers.isEmpty || !game.isAtSurface ? Float(feet.y) : 0) - Float(Overlay.head)))
             if abs(head.x - headPlace.x) > 0.25 || abs(head.y - headPlace.y) > 0.25 { headPlace = head }
+        }
+        if let signpost {
+            let point = convert(SIMD2(Float(signpost.column), -Overlay.signHeight))
+            if abs(point.x - signPlace.x) > 0.25 || abs(point.y - signPlace.y) > 0.25 { signPlace = point }
         }
         if let call {
             let point = convert(SIMD2<Float>(call.place))

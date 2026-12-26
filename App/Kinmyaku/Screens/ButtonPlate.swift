@@ -91,8 +91,9 @@ extension Lesson {
         case .hatch: "The way down is under the red gate. Stand on the hatch and \(isPad ? "push" : "press") down"
         case .digDown: isPad ? "Push down to dig" : "Hold the down arrow to dig"
         case .swing: "Careful! Press this to knock it back"
-        case .shop, .mend: text + ". " + (isPad ? "This button opens doors" : "This key opens doors")
-        case .digAside, .climb, .full, .lamp, .lift: text
+        case .pickaxe: "Press this to dig the way you face. \(isPad ? "Push up or down" : "Hold an arrow") to aim"
+        case .sell, .shop, .lift, .mend: text + ". " + (isPad ? "This button opens doors" : "This key opens doors")
+        case .digAside, .climb, .full, .lamp: text
         }
     }
 }

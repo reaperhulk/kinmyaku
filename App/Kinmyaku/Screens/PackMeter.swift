@@ -24,6 +24,8 @@ struct PackMeter: View {
     /// Coins that it would sell for. Nil leaves the amount out.
     let worth: Int?
     let gold: Int
+    /// At home the gold is what she owns, and not what she has just dug.
+    var isAtHome = false
     let open: () -> Void
 
     private var isFull: Bool { count >= capacity }
@@ -46,7 +48,7 @@ struct PackMeter: View {
     private var spoken: String {
         var words = isFull ? ["Pack full"] : ["Pack \(count) of \(capacity)"]
         if let worth { words.append("worth \(worth) coins") }
-        if gold > 0 { words.append("and \(gold) gold for the village") }
+        if gold > 0 { words.append(isAtHome ? "\(gold) gold" : "and \(gold) gold for the village") }
         return words.joined(separator: ", ")
     }
 
@@ -80,7 +82,7 @@ struct PackMeter: View {
         if gold > 0 {
             HStack(spacing: 3) {
                 Drawing("Icons/ore_gold", 22)
-                Text("+\(gold)").font(.printed(17, .callout))
+                Text(isAtHome ? "\(gold)" : "+\(gold)").font(.printed(17, .callout))
             }
             .fixedSize()
             .foregroundStyle(ScreenArt.ink)

@@ -3,10 +3,10 @@ import SwiftUI
 
 /// The signs of the short prompts. Each is one ink, like the signs on the buttons.
 enum LessonSign: String, CaseIterable {
-    case stick, jump, swing, dig, climb, home, coin, lamp
+    case stick, jump, swing, dig, climb, home, coin, lamp, door
 
     /// The name of its picture in `Glyphs`.
-    var picture: String { self == .home ? "house" : rawValue }
+    var picture: String { self == .home || self == .door ? "house" : rawValue }
 
     init(_ lesson: Lesson) {
         self = switch lesson {
@@ -14,10 +14,11 @@ enum LessonSign: String, CaseIterable {
         case .jump: .jump
         case .hatch, .digDown, .digAside: .dig
         case .climb: .climb
-        case .swing: .swing
-        case .full, .lift, .mend: .home
+        case .swing, .pickaxe: .swing
+        case .full: .home
         case .lamp: .lamp
-        case .shop: .coin
+        // Each of them is done at a door.
+        case .sell, .shop, .lift, .mend: .door
         }
     }
 }

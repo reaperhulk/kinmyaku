@@ -65,8 +65,8 @@ extension Progress {
     /// The best lamp makes every ore glint from inside the rock.
     public var seesOre: Bool { level(.lamp) >= 5 }
 
-    /// Pieces that take up room.
-    public var packLoad: Int { pack.reduce(0) { $0 + (isWeightless($1.key) ? 0 : $1.value) } }
+    /// Pieces that take up room. Gold never does, so the load is never more than the pack holds.
+    public var packLoad: Int { pack.reduce(0) { $0 + ($1.key == .gold || isWeightless($1.key) ? 0 : $1.value) } }
     func isWeightless(_ ore: Ore) -> Bool { has(.baobabGourd) && (ore == .copper || ore == .silver) }
     /// Gold always fits, so a full pack never costs the player a repair.
     func hasRoom(for ore: Ore) -> Bool { ore == .gold || isWeightless(ore) || !isPackFull }
