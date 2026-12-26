@@ -247,7 +247,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 
 ### Places and promises
 
-`lantern_path`, `hot_spring`, `climbing_kiln` and `tide_cave` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
+`lantern_path`, `hot_spring`, `climbing_kiln`, `tide_cave` and `walled_garden` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
 
 | When | Sound |
 | --- | --- |
@@ -259,6 +259,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | Beside a burning stone lantern | `stone_light_loop` |
 | The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
 | Beside the fire of the kiln | `kiln_fire_loop` |
+| The walled garden | `mirror_turns_1` to `_3` (it clicks home at 0.4 seconds), `seed_blooms_1` to `_3` (the slabs come to rest at 1.6), and `garden_blooms` for the almond tree (stereo, in flower at 1.9). `almond_bees_loop` in the open blossom |
 | Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
 | The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
 
@@ -299,6 +300,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_hot_spring | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_climbing_kiln | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_tide_cave | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_walled_garden | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
@@ -331,6 +333,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_hot_spring | 74.000 | 3552000 | stereo | 48000 | 3504000 |
 | ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
 | ambient_tide_cave | 86.000 | 4128000 | stereo | 48000 | 4080000 |
+| ambient_walled_garden | 84.000 | 4032000 | stereo | 48000 | 3984000 |
 | collected_copper | 0.700 | 33600 | mono |  |  |
 | collected_silver | 0.900 | 43200 | mono |  |  |
 | collected_amethyst | 1.300 | 62400 | mono |  |  |
@@ -1090,6 +1093,14 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | kiln_lit | 4.400 | 211200 | stereo |  |  |
 | kiln_opened | 4.400 | 211200 | stereo |  |  |
 | tide_turns | 4.600 | 220799 | stereo |  |  |
+| mirror_turns_1 | 0.980 | 47040 | mono |  |  |
+| mirror_turns_2 | 0.980 | 47040 | mono |  |  |
+| mirror_turns_3 | 0.980 | 47040 | mono |  |  |
+| seed_blooms_1 | 2.700 | 129600 | mono |  |  |
+| seed_blooms_2 | 2.700 | 129600 | mono |  |  |
+| seed_blooms_3 | 2.700 | 129600 | mono |  |  |
+| garden_blooms | 6.200 | 297600 | stereo |  |  |
+| almond_bees_loop | 11.000 | 528000 | mono | 48000 | 480000 |
 | umbrella_shut | 0.400 | 19200 | mono |  |  |
 | umbrella_glide_loop | 6.000 | 288000 | mono | 48000 | 240000 |
 | cracker_lit | 1.250 | 60000 | mono |  |  |
