@@ -140,7 +140,7 @@ enum Measurement {
             // Up and down the floor, a second each way.
             let input = Input(move: Vec2(index / 120 % 2 == 0 ? 0.6 : -0.6, 0))
             let events = game.advance(input), position = game.player.position
-            let feet = SIMD2(Float(position.x), Float(position.y)), camera = SIMD2(feet.x, feet.y - 0.44)
+            let feet = SIMD2(Float(position.x), Float(position.y)), camera = SIMD2(feet.x, View.row(feet: feet.y, reach: reach.y))
             lap(\.step)
             cast.update(1 / 120, game, position: position, input: input, events: events, reach: Vec2(Double(reach.x), Double(reach.y)),
                         seen: position.x - Double(reach.x) ... position.x + Double(reach.x))

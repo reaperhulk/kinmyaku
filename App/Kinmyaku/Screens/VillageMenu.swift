@@ -1,17 +1,14 @@
 import GameCore
 import SwiftUI
 
-/// Shop, repairs, charms and the stamp book, behind one curtain.
+/// The shop, where the pack is sold first, and the charms. Houses are mended at their own doors.
 struct VillageMenu: View {
     let state: VillageState
     @Binding var tab: VillageTab
     var rest: () -> Void = {}
     var buy: (Tool) -> Void = { _ in }
     var buyRope: () -> Void = {}
-    var mend: (Repair) -> Void = { _ in }
     var toggleCharm: (Place) -> Void = { _ in }
-    var readMessage: () -> Void = {}
-    var showCredits: () -> Void = {}
     let close: () -> Void
     /// The pack that was sold on the way in, until the player goes on to the shop.
     @State private var sale: Sale?
@@ -19,20 +16,18 @@ struct VillageMenu: View {
 
     var body: some View {
         // The purse fills as the pack is counted out.
-        MenuFrame(title: "Village", coins: sale.map { $0.coinsBefore + $0.coins(at: saleShare) } ?? state.coins,
+        MenuFrame(title: "Shop", coins: sale.map { $0.coinsBefore + $0.coins(at: saleShare) } ?? state.coins,
                   gold: sale.map { $0.goldBefore + $0.gold(at: saleShare) } ?? state.gold, tab: $tab, close: close) { size in
             switch tab {
             case .shop:
                 if let sale {
                     Page {
-                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, openRepairs: { tab = .mend })
+                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil })
                     }
                 } else {
                     Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }
                 }
-            case .mend: Page { MendPage(state: state, width: size.width, mend: mend, readMessage: readMessage, showCredits: showCredits) }
             case .charm: Page { CharmPage(state: state, width: size.width, toggle: toggleCharm) }
-            case .stamp: Page { StampPage(found: state.stamps, size: size) }
             }
         }
         .onAppear(perform: sellPack)
@@ -179,46 +174,6 @@ struct OreCounts: View {
         .font(.printed(15, .subheadline))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-    }
-}
-
-// MARK: Repairs
-
-private struct MendPage: View {
-    let state: VillageState
-    let width: CGFloat
-    let mend: (Repair) -> Void
-    let readMessage: () -> Void
-    let showCredits: () -> Void
-
-    var body: some View {
-        HStack {
-            Text("\(state.mendedCount) of \(Repair.allCases.count) mended").font(.carved(17))
-            Spacer()
-            if state.isFinished {
-                Button("Message", action: readMessage).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44))
-                Button("Credits", action: showCredits).buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 44))
-            }
-        }
-        GoldLine(share: Double(state.mendedCount) / Double(Repair.allCases.count)).padding(.vertical, 4)
-        RowColumns(width: width) {
-            ForEach(state.mendings) { item in
-                MenuRow(title: item.repair.title, detail: item.repair.use) {
-                    Drawing("Repairs/\(item.repair.rawValue)_\(item.isDone ? "mended" : "broken")", 84, 77)
-                } extra: {
-                } trailing: {
-                    if item.isDone {
-                        HStack(spacing: 4) { Sign("tick", size: 18); Text("Mended").fixedSize() }
-                            .font(.carved(15)).foregroundStyle(ScreenArt.oldGold)
-                    } else {
-                        Button { mend(item.repair) } label: { Amount.gold(item.repair.gold, size: 22).frame(minWidth: 56) }
-                            .buttonStyle(InkButtonStyle(kind: .gold))
-                            .disabled(!item.canAfford)
-                            .accessibilityLabel("Mend, \(item.repair.gold) gold")
-                    }
-                }
-            }
-        }
     }
 }
 

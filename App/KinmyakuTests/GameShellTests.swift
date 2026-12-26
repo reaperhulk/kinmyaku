@@ -271,8 +271,10 @@ struct SoundTableTests {
         let store = SaveStore(directory: folder)
         let session = GameSession(store: store, seed: 7, sound: nil)
 
-        for _ in 0..<240 { session.step(Input(move: Vec2(0, 1))) }
-        #expect(session.game.player.position.y >= 1)
+        // The way down is under the red gate.
+        for _ in 0..<240 where session.game.player.position.x < 11.7 { session.step(Input(move: Vec2(1, 0))) }
+        for _ in 0..<600 where session.game.player.position.y < 2 { session.step(Input(move: Vec2(0, 1))) }
+        #expect(session.game.player.position.y >= 2)
         #expect(store.load() == nil)
         for i in 0..<2400 where !session.game.isAtSurface {
             session.step(Input(move: Vec2(0.4, 0), jump: i % 40 < 30))
@@ -280,7 +282,116 @@ struct SoundTableTests {
         #expect(session.game.isAtSurface)
         let saved = try #require(store.load())
         #expect(saved.player == session.game.player)
-        #expect(GameSession(store: store, sound: nil).game.world[20, 0].material == .air)
+        #expect(GameSession(store: store, sound: nil).game.world.isSolid(12, 1) == false)
+    }
+
+    /// A game at home with some gold and coins, in the words of a save.
+    private func game(gold: Int = 0, coins: Int = 0, x: Double = 10.5, reached: [LiftStop] = [.village]) throws -> Game {
+        var text = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(Game(world: World(seed: 7)))) as? [String: Any])
+        var progress = try #require(text["progress"] as? [String: Any]), player = try #require(text["player"] as? [String: Any])
+        (progress["gold"], progress["coins"], progress["reached"]) = (gold, coins, reached.map(\.rawValue))
+        player["position"] = ["x": x, "y": 0]
+        (text["progress"], text["player"]) = (progress, player)
+        return try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
+    }
+
+    /// Every house has a door that says what can be done there or what is missing, and only an open one does something.
+    @Test func everythingInTheVillageHasADoor() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        func offers(at x: Double, gold: Int) throws -> (GameSession, [DoorOffer]) {
+            try store.save(game(gold: gold, x: x))
+            let session = GameSession(store: store, sound: nil)
+            session.frame(elapsed: 0.01)
+            return (session, session.offers)
+        }
+        let (shop, atShop) = try offers(at: World.shop, gold: 0)
+        #expect(atShop.first?.act == .shop && atShop.allSatisfy { !$0.title.isEmpty })
+        shop.act(.shop)
+        #expect(shop.screen == .village)
+
+        let (poor, dear) = try offers(at: World.liftHouse, gold: 2)
+        let missing = try #require(dear.first { $0.act == .mend(.lift) })
+        #expect(!missing.isOpen && missing.gold == 4 && missing.detail == "2 more gold")
+        poor.act(.mend(.lift))
+        #expect(poor.game.progress.gold == 2 && poor.game.progress.repairs.isEmpty)
+
+        let (rich, ready) = try offers(at: World.liftHouse, gold: 4)
+        #expect(ready.contains { $0.act == .mend(.lift) && $0.isOpen })
+        rich.act(.mend(.lift))
+        #expect(rich.game.progress.repairs == [.lift] && rich.game.progress.gold == 0)
+        rich.frame(elapsed: 0.01)
+        // It is mended, but there is no stop to ride to yet.
+        #expect(rich.offers.contains { $0.act == .lift && !$0.isOpen })
+
+        var seen: Set<DoorOffer.Act> = []
+        for x in stride(from: 0.5, to: 39.5, by: 0.25) {
+            let found = try offers(at: x, gold: 0).1
+            #expect(found.count <= 2)
+            seen.formUnion(found.map(\.act))
+        }
+        #expect(seen == Set([.shop] + Repair.allCases.map { .mend($0) }))
+    }
+
+    /// A rope takes her home through the dark with everything, and going home without one costs half of the ore.
+    @Test func aRopeKeepsThePack() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        try store.save(game(coins: 60, x: 11.8))
+        let session = GameSession(store: store, sound: nil)
+        session.arePicturesReady = true
+        session.openVillage()
+        session.buyRope()
+        session.close()
+        #expect(session.game.progress.ropes == 1 && session.status.ropes == 1)
+        for _ in 0..<3000 where session.game.progress.packCount < 2 { session.step(Input(move: Vec2(0, 1))) }
+        let pack = session.game.progress.pack
+        #expect(session.game.progress.packCount >= 2)
+        // What was picked up is told with its worth, and goes away again.
+        #expect(session.pickups.pickups.allSatisfy { ($0.worth > 0) == ($0.ore != .gold) } && !session.pickups.pickups.isEmpty)
+        for _ in 0..<20 { session.frame(elapsed: 0.1) }
+        #expect(session.pickups.pickups.isEmpty)
+        session.climbRope()
+        #expect(session.screen == .riding)
+        for _ in 0..<100 where session.screen == .riding { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(session.screen == .play && session.game.isAtSurface && session.game.progress.pack == pack && session.game.progress.ropes == 0)
+    }
+
+    /// Each saved game keeps what was learned in it, and erasing one forgets it.
+    @Test func lessonsBelongToTheirGame() throws {
+        let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
+        let folder = FileManager.default.temporaryDirectory.appending(path: name)
+        defer { defaults.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
+        let slots = SaveSlots(folder: folder, defaults: defaults)
+        func open(_ slot: Int) -> GameSession { GameSession(store: slots.store(slot), seed: 7, sound: nil, defaults: defaults, slot: slot) }
+        let first = open(1)
+        first.step(Input())
+        #expect(first.lesson == .walk)
+        for _ in 0..<480 { first.step(Input(move: Vec2(1, 0))) }
+        #expect(first.lesson != .walk)
+        first.save()
+        let again = open(1), other = open(2)
+        again.step(Input())
+        other.step(Input())
+        #expect(again.lesson != .walk && other.lesson == .walk)
+        again.forgetLessons()
+        again.step(Input())
+        #expect(again.lesson == .walk)
+        other.save()
+        #expect(defaults.data(forKey: GameSession.lessonsKey(slot: 2)) != nil)
+        slots.erase(2)
+        #expect(defaults.data(forKey: GameSession.lessonsKey(slot: 2)) == nil && defaults.data(forKey: GameSession.lessonsKey(slot: 1)) != nil)
+    }
+
+    @Test func theMapShowsTheWholeWayDown() throws {
+        let game = try game(reached: [.village, .cedarHalf]), map = MapState(world: game.world, progress: game.progress, player: game.player.position)
+        let stops = map.markers.compactMap { marker -> (LiftStop, Bool)? in if case .lift(let stop, let isOpen) = marker.kind { (stop, isOpen) } else { nil } }
+        #expect(stops.map(\.0) == LiftStop.allCases.filter { $0 != .village } && stops.filter(\.1).map(\.0) == [.cedarHalf])
+        #expect(MapBand.all(height: map.height).count == 6 && Set(LiftStop.allCases.map(\.title)).count == 7)
     }
 
     @Test func menusPauseTheGame() {
@@ -293,10 +404,11 @@ struct SoundTableTests {
         session.step(Input())
         #expect(session.game.time == time)
         session.close()
-        #expect(!session.isPaused)
+        #expect(!session.isPaused && session.framesNeeded == 120)
         session.pause()
+        #expect(session.framesNeeded == 60)
         session.open(.map)
-        #expect(session.screen == .map && !session.map.open.isEmpty)
+        #expect(session.framesNeeded == 30 && session.screen == .map && !session.map.open.isEmpty)
         session.close()
         #expect(session.screen == .pause)
         session.close()
@@ -325,9 +437,13 @@ struct SoundTableTests {
         session.frame(elapsed: 0.1)
         #expect(session.achievement == nil)
         session.close()
+        // The first prompts go first. When nobody follows one it goes away for a while.
         for _ in 0..<60 { session.step(Input()) }
         session.frame(elapsed: 0.1)
-        #expect(session.achievement == .firstRepair)
+        #expect(session.lesson == .walk && session.achievement == nil)
+        for _ in 0..<1200 { session.step(Input()) }
+        for _ in 0..<12 { session.frame(elapsed: 0.1) }
+        #expect(session.lesson == nil && session.achievement == .firstRepair)
         for _ in 0..<40 { session.frame(elapsed: 0.1) }
         #expect(session.achievement == nil)
 
@@ -355,8 +471,6 @@ struct SoundTableTests {
         try store.save(game)
 
         let session = GameSession(store: store, sound: nil)
-        #expect(!session.isEndingNear)
-        session.openVillage()
         #expect(session.isEndingNear)
         session.make(.shrine)
         #expect(session.screen == .riding)
@@ -388,7 +502,6 @@ struct SoundTableTests {
         #expect(session.storyFrame(SIMD2(440, 956)) == nil)
 
         // They can be watched again from the village, all the way through. The village is loaded before the eye gets there.
-        session.openVillage()
         session.showCredits()
         for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
         #expect(session.story?.scene == .credits)
