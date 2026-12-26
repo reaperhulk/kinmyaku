@@ -394,7 +394,7 @@ private struct SpeechBubble: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: speech.isNote ? .center : .leading)
-                .paperSheet()
+                .paperCard()
             if !speech.isNote {
                 // One for each side, and three of them out of sight.
                 ForEach(Placed.sides, id: \.angle) { side in
