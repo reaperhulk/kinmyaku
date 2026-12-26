@@ -4,7 +4,8 @@ import GameCore
 
 /// A game at any point of the way, and a first trip that plays itself, for looking at things in the simulator:
 /// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
-/// which needs a mountain without a cave under the hatch.
+/// which needs a mountain without a cave under the hatch. `-warp finn` goes to where he can be heard, `-hold left` keeps
+/// the stick there, and `-dig 90` begins after so many seconds of digging with the best tools.
 @MainActor
 final class Rehearsal {
     private(set) static var current: Rehearsal?
@@ -12,7 +13,8 @@ final class Rehearsal {
     /// Changes a new game as the launch arguments ask.
     static func game(_ game: Game) -> Game {
         let asked = UserDefaults.standard
-        if asked.bool(forKey: "trip") { current = Rehearsal() }
+        if asked.bool(forKey: "trip") || asked.object(forKey: "hold") != nil { current = Rehearsal() }
+        if asked.string(forKey: "warp") == "finn", let there = Warp.beforeFinn.game(seed: game.world.seed) { return there }
         func words(_ key: String) -> [String] { asked.string(forKey: key)?.split(separator: ",").map(String.init) ?? [] }
         let data = try! JSONEncoder().encode(game)
         var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -26,8 +28,15 @@ final class Rehearsal {
         // A launch argument cannot be negative, so `-west 36` is 36 to the left of the mountain.
         if asked.object(forKey: "west") != nil { spot["x"] = -asked.double(forKey: "west") }
         player["position"] = spot
+        let digTime = asked.double(forKey: "dig")
+        if digTime > 0 { progress["levels"] = Tool.allCases.flatMap { [$0.rawValue, $0.prices.count] as [Any] } }
         (text["progress"], text["player"]) = (progress, player)
-        return try! JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
+        var new = try! JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text))
+        for step in 0..<Int(digTime / Game.step) {
+            let time = Double(step) * Game.step, side = time.truncatingRemainder(dividingBy: 14) < 7 ? 1.0 : -1
+            _ = new.advance(time.truncatingRemainder(dividingBy: 3) < 1.4 ? Input(move: Vec2(0, 1)) : Input(move: Vec2(side, 0), swing: true))
+        }
+        return new
     }
 
     // MARK: The first trip
@@ -49,6 +58,7 @@ final class Rehearsal {
     /// What her hands do in a step: down through the hatch to the first three gold, up again, sell, and mend the lanterns.
     func input(_ session: GameSession) -> Input {
         age += Game.step
+        if let held = UserDefaults.standard.string(forKey: "hold") { return age < 3 ? Input() : Input(move: Vec2(held == "left" ? -1 : 1, 0)) }
         let game = session.game, player = game.player
         switch leg {
         case .look: if age > 6 { goOn() }

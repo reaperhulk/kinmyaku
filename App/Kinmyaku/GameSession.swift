@@ -292,8 +292,6 @@ final class GameSession {
         // Neither may touch a saved game.
         if Soak.minutes > 0 { return Soak.session() }
         if Measurement.isAsked { return GameSession(store: nil, seed: 7, sound: SoundPlayer(), opensWithTitle: true) }
-        #endif
-        #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
             return GameSession(store: nil, sound: SoundPlayer(), defaults: .standard, game: Rehearsal.game(Game(world: World(seed: seed))))
         }
