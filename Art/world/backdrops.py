@@ -167,8 +167,8 @@ close('BackRoseCity')
 layer('BackRedEarth', 'back_red_earth', ('8c5466', 'f6cc84'))
 def far_pad(a, x, y, w, h, c, l, seed, k=.7):
     """A flat pad of leaves far away: a ragged edge above, level below, light on top and a few leaves in the shade."""
-    r = random.Random(seed); n = max(5, int(w / 5)); top = []
-    for i in range(n + 1): u = i / n * 2 - 1; v = -h * (1 - u * u) ** .55; top += [(x + u * w, y + v + r.uniform(0, .10) * h), (x + (u + 1 / n) * w, y - h * (max(0, 1 - (u + 1 / n) ** 2)) ** .55 - h * r.uniform(.10, .26))] if i < n else [(x + w, y)]
+    r = random.Random(seed); lumps = [(r.uniform(-.82, .82), r.uniform(.10, .20), r.uniform(.08, .20)) for _ in range(9)]
+    top = [(x + u * w, y - h * (1 - u * u) ** .55 * (1 + sum(q * math.exp(-((u - m) / s) ** 2) for m, s, q in lumps) * .7)) for u in np.linspace(-1, 1, 44)]
     low = [(x + u * w, y + h * .34 * (1 - u * u) + r.uniform(-.06, .06) * h) for u in np.linspace(.9, -.9, 9)]; a.poly(top + low, c, k)
     a.poly([(x + u * w * .80 - w * .06, y - h * (1 - u * u) ** .55 * .84 + h * .04) for u in np.linspace(-1, 1, 15)] + [(x + u * w * .80 - w * .06, y - h * (.30 + r.uniform(0, .20)) * (1 - u * u) ** .4 + h * .04) for u in np.linspace(.9, -.9, 13)], l, 0)
     for _ in range(int(w / 6)): u = r.uniform(-.75, .75); a.fill(taper([(x + u * w, y + h * .10), (x + u * w + 3, y - h * .10), (x + u * w + 7, y - h * .16)], [1, 3, .8]), l, 0)
