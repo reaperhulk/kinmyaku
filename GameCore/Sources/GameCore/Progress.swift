@@ -23,6 +23,9 @@ public struct Progress: Codable, Sendable, Equatable {
     public internal(set) var reached: Set<LiftStop> = [.village]
     /// Ropes that take her home from anywhere, with everything in the pack.
     public internal(set) var ropes = 0
+    /// Blast crackers, and the festival rocket. See Gear.swift.
+    public internal(set) var crackers = 0
+    public internal(set) var hasRocket = false
     /// Stamps being worn as charms, oldest first.
     public private(set) var charms: [Place] = []
 
@@ -79,7 +82,7 @@ public struct Progress: Codable, Sendable, Equatable {
             + (repairs.contains(.carpenter) ? 10 : 0) + (repairs.contains(.boathouse) ? 10 : 0)
             + (wears(.italy) ? 8 : 0)
     }
-    public var isPackFull: Bool { packCount >= packCapacity }
+    public var isPackFull: Bool { packLoad >= packCapacity }
 
     public var pickPower: Double { [1, 1.6, 2.6, 4, 6, 9][level(.pickaxe)] }
     /// A strong pickaxe also strikes the tile behind the one it hits.
@@ -116,7 +119,7 @@ public struct Progress: Codable, Sendable, Equatable {
     public func wears(_ place: Place) -> Bool { charms.contains(place) }
 
     public var charmSlots: Int {
-        1 + [Repair.stampOffice, .pottery].count(where: repairs.contains)
+        1 + [Repair.stampOffice, .pottery].count(where: repairs.contains) + (has(.mendedCup) ? 1 : 0)
     }
 
     /// Puts a charm on, taking off the oldest when every slot is full, or takes it off again.
@@ -168,7 +171,7 @@ public struct Progress: Codable, Sendable, Equatable {
 
     /// True once everything hidden has been found as well.
     public var isComplete: Bool {
-        isFinished && finds.contains(.finn) && Place.allCases.allSatisfy { finds.contains(.stamp($0)) }
+        isFinished && finds.contains(.finn) && Place.allCases.allSatisfy { finds.contains(.stamp($0)) } && Treasure.allCases.allSatisfy(has)
     }
 
     /// Running out of health costs half the sellable ore, rounded up. Gold is always kept.

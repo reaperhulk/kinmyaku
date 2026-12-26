@@ -331,7 +331,7 @@ public struct Scenery: Sendable {
             addOre(game, view, t, to: &list)
             addBoulders(game, view, blend, of: .cedarRoots, common, to: &list)
         }
-        addFinds(game.world, view, t, to: &picture)
+        addFinds(game, view, t, to: &picture)
 
         for room in rooms {
             let style = room.style
@@ -444,8 +444,16 @@ public struct Scenery: Sendable {
     // MARK: Hidden things
 
     /// Signs where stamps wait and tools on their stones. The cats and Finn are drawn as figures.
-    private func addFinds(_ world: World, _ view: View, _ t: Float, to picture: inout Picture) {
-        for hidden in world.hidden {
+    private func addFinds(_ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
+        for cracker in game.gear.crackers {
+            guard let part = extras.parts["cracker"] else { continue }
+            let floor = SIMD2(Float(cracker.cell.x) + 0.5, Float(cracker.cell.y + 1))
+            // It trembles harder as the fuse runs down.
+            let late = 1 - Float(cracker.fuse / Gear.fuseTime)
+            picture.glows.append(Glow(place: floor - SIMD2(0, 0.45), radius: 1.6 + 1.4 * late, strength: 0.7 + 0.3 * sin(t * 40)))
+            picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor, scale: 0.8, angle: 0.09 * late * sin(t * 55))) }
+        }
+        for hidden in game.world.hidden {
             let floor = SIMD2(Float(hidden.cell.x) + 0.5, Float(hidden.cell.y + 1))
             guard view.shows(floor, within: 3) else { continue }
             let name: String
@@ -454,11 +462,15 @@ public struct Scenery: Sendable {
             case .ability(let ability):
                 name = "tool_\(ability.partName)"
                 picture.glows.append(Glow(place: floor - SIMD2(0, 0.7), radius: 2.4, strength: 0.7 + 0.1 * sin(t * 1.7)))
+            case .treasure(let treasure):
+                name = "treasure_\(treasure.rawValue)"
+                picture.glows.append(Glow(place: floor - SIMD2(0, 0.6), radius: 2, strength: 0.6 + 0.1 * sin(t * 1.3)))
             case .elara, .finn: continue
             }
             guard let part = extras.parts[name] else { continue }
             picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor + SIMD2(0, 0.04), scale: 0.72)) }
-            guard case .ability = hidden.find, let glint = common.parts["glint"] else { continue }
+            if case .stamp = hidden.find { continue }
+            guard let glint = common.parts["glint"] else { continue }
             picture.batch(.common) { list in
                 for index in 0..<3 {
                     let beat = (t * 0.5 + Float(index) / 3).truncatingRemainder(dividingBy: 1), side = scatter(hidden.cell.x, Int(t * 0.5 + Float(index) / 3), index) - 0.5
@@ -548,7 +560,7 @@ public struct Scenery: Sendable {
             var instance = PartInstance(part, common, at: middle, scale: scale, angle: angle)
             instance.flags |= PartInstance.inRock
             // A bright lamp makes gold glint from inside the dark rock.
-            if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
+            if game.progress.seesOre || ore == .gold && game.progress.seesGold { instance.flags |= PartInstance.shines }
             list.append(instance)
         } }
     }
@@ -603,7 +615,7 @@ public struct Scenery: Sendable {
             let place = SIMD2(Float(x) + 0.25 + 0.5 * scatter(x, y, turn + 5), Float(y) + 0.25 + 0.5 * scatter(x, y, turn + 6))
             var instance = PartInstance(part, common, at: place, scale: 0.75 * sin(part01 * .pi), angle: part01 * 0.8)
             instance.flags |= PartInstance.inRock
-            if ore == .gold, game.progress.seesGold { instance.flags |= PartInstance.shines }
+            if game.progress.seesOre || ore == .gold && game.progress.seesGold { instance.flags |= PartInstance.shines }
             list.append(instance)
         } }
     }
@@ -735,6 +747,7 @@ extension Place {
 extension Ability {
     var partName: String {
         switch self {
+        case .umbrella: "umbrella"
         case .springBoots: "boots"
         case .grapple: "line"
         case .mirrorLamp: "mirror"

@@ -353,6 +353,7 @@ extension PartSheet {
         let extras = try sheet(.extras)
         for place in Place.allCases { #expect(extras.parts["sign_\(place.partName)"] != nil) }
         for ability in Ability.allCases { #expect(extras.parts["tool_\(ability.partName)"] != nil) }
+        for treasure in Treasure.allCases { #expect(extras.parts["treasure_\(treasure.rawValue)"] != nil) }
     }
 
     @Test func everyGoldLinkHasItsPieceOfVein() throws {

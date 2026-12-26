@@ -3,7 +3,7 @@ import Foundation
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
     private struct Envelope: Codable { var version: Int; var game: Game }
-    public static let version = 6
+    public static let version = 7
 
     /// Turns the game in a save of each older version into the next version, as plain JSON.
     /// Once a version has been on her phone it needs a step here and a file in Tests/GameCoreTests/Saves.
@@ -43,6 +43,15 @@ public struct SaveStore: Sendable {
             game["progress"] = progress
             // Achievements. `decode` then works out what has been done already.
             game["deeds"] = ["earned": [Any](), "animalsMet": [Any](), "tilesDug": 0, "steamRides": 0, "vaultsOpened": 0] as [String: Any]
+        },
+        // Crackers and the rocket. The world itself hides the umbrella and the treasures.
+        6: { game in
+            var progress = game["progress"] as? [String: Any] ?? [:]
+            progress["crackers"] = 0
+            progress["hasRocket"] = false
+            game["progress"] = progress
+            game["gear"] = ["crackers": [Any](), "fuel": Gear.flight, "isFlying": false, "isDrifting": false, "unhurt": 0,
+                            "hasRisen": false, "hasUsedKnot": false] as [String: Any]
         },
     ]
 
@@ -99,6 +108,7 @@ public struct SaveStore: Sendable {
         if version < 6 { game.recallDeeds() }
         game.world.addHalfwayLandings()
         game.mendStreet()
+        game.world.hideTreasures(notIn: game.progress.finds)
         // Without a word, because it was earned before today.
         game.earnAchievements()
         return game

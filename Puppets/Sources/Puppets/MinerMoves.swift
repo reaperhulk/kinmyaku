@@ -310,6 +310,7 @@ extension Miner {
         let w = weights, k = swing
         var out = standing().mixed(moving(abs(speed.x)), w.run).mixed(skidding(), w.skid)
         out = out.mixed(flying(), w.air).mixed(slidingDownWall(), w.wall).mixed(onSteam(), w.steam)
+        out = out.mixed(drifting(), umbrella).mixed(rocketing(), rocket * w.air)
         out = out.mixed(swimming(), w.swim).mixed(hanging(), w.line)
         if let act { out = playing(act.kind, act.time, over: out) }
         if w.sit > 0 { out = seated(out) }

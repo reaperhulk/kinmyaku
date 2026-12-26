@@ -9,6 +9,7 @@ public enum Find: Codable, Sendable, Hashable {
     case stamp(Place)
     case finn
     case ability(Ability)
+    case treasure(Treasure)
 }
 
 public struct HiddenFind: Codable, Sendable, Equatable {

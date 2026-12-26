@@ -14,6 +14,7 @@ extension Miner {
             let onBack = lerp(Point(-52, -236), Point(-30, -270), pickOut * 2)
             drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004)
         }
+        drawRocket(&mesh)
         drawHair(&mesh, MinerArt.locksBehind)
         drawLine(&mesh)
         drawLantern(&mesh)
@@ -24,7 +25,8 @@ extension Miner {
         drawLeg(&mesh, joints.nearLeg, joints.nearFoot, .trousers, .boot)
         drawCoat(&mesh)
         // Raised to the line, the arm goes up behind her head, so that her face still shows.
-        let raised = pickOut < 0.5 && (weights.line > 0.5 || hook.missed && hook.age < Hook.throwTime * 0.8)
+        let raised = pickOut < 0.5 && (weights.line > 0.5 || umbrella > 0.3 || hook.missed && hook.age < Hook.throwTime * 0.8)
+        drawUmbrella(&mesh)
         if raised { drawArm(&mesh, joints.nearArm, nearHand, holds: pickWay, fitted, sleeve: .coat, skin: .skin) }
         drawHair(&mesh, MinerArt.lockBeyond)
         drawFace(&mesh)

@@ -96,6 +96,10 @@ public struct Miner: Sendable {
     var surface: Double?
     /// 0 off and 1 on.
     var helmet = 0.0
+    /// How far the umbrella is open and the rocket is out, from 0 to 1.
+    var umbrella = 0.0, rocket = 0.0
+    var isDrifting = false, isFlying = false
+    var canopy = Spring(hertz: 1.7, damping: 0.3)
     private var sinceSwim = 9.0
     private var hasStepped = false
     var beamWay = Point(1, 0)
@@ -140,14 +144,16 @@ public struct Miner: Sendable {
     ///   - water: the row of the water's surface when her head is under it, from `World.waterLine`.
     ///   - hasBell: whether she owns the diving bell, and so wears a helmet in water.
     ///   - mirrorHeat: `game.mirrorHeat`.
+    ///   - gear: `game.gear`, for the umbrella and the rocket.
     ///   - events: everything that happened since the last drawn frame.
     public mutating func update(
         _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, rhythm: Double = 0.2, friend: Vec2? = nil,
-        water: Double? = nil, hasBell: Bool = false, mirrorHeat: Double = 0, events: [Event]
+        water: Double? = nil, hasBell: Bool = false, mirrorHeat: Double = 0, gear: Gear = Gear(), events: [Event]
     ) {
         footfalls.removeAll(keepingCapacity: true)
         surface = sits ? nil : water.map { $0 * Puppet.unitsPerTile }
         self.rhythm = rhythm
+        (isDrifting, isFlying) = (gear.isDrifting && !sits, gear.isFlying && !sits)
         for event in events { react(to: event, input, isDigging: digging != nil) }
         if mirrorHeat > 0 { beamGoal = Self.beam(input) }
         beamHeat = mirrorHeat
@@ -211,8 +217,15 @@ public struct Miner: Sendable {
             tilt.velocity -= 6
         case .fainted:
             begin(.wake)
-        case .steamLift:
+        case .steamLift, .launched:
             stretch.velocity += 3
+        case .stomped:
+            crouch.velocity += 900
+            lantern.velocity += 2
+        case .rose:
+            begin(.cheer)
+        case .found(.treasure):
+            begin(.cheer)
         case .sealBroken:
             begin(.cheer)
         case .grappled:
@@ -231,7 +244,7 @@ public struct Miner: Sendable {
         case .surfaced:
             // Water flies out of her hair.
             curl.velocity += 1.6
-        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature, .earned:
+        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature, .earned, .healed, .exploded, .putBack:
             break
         }
     }
@@ -343,6 +356,7 @@ public struct Miner: Sendable {
         hem.step(toward: clamp(forward * 0.05, -0.5, 0.5) + clamp(speed.y * 0.02, -0.25, 0.35) - 0.6 * weights.steam + weights.wet * 0.3 * sin(time * 1.5), dt)
         updateHook(player, dt)
         updateSwimming(player, dt)
+        updateFlight(dt)
 
         solve(pose(), dt)
         follow(dt)
