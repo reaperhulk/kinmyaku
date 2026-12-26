@@ -3,7 +3,9 @@
 Usage: places.py          writes GameCore/Sources/GameCore/Places/*.json, one file for each place
 The characters are those of the rooms, and some more: `D` a doorway, `L` a stone lantern, `P` a painting to look at, and `B` boards that
 slide away when every lantern burns. At the hot spring there are also `k` clay that holds the water back, `W` the spring itself, and `T` the
-bath that it fills. In the kiln `L` is a hearth, and `k` the clay in the doors between its rooms. The first `D` from the top is where she comes in, and in the kiln the last. Lanterns and paintings count from the top down.
+bath that it fills. In the kiln `L` is a hearth, and `k` the clay in the doors between its rooms. In the walled garden `U` is the crack that lets
+the daylight in, `/` and `\\` are mirrors, `6` to `9` the seeds in the order in which they wake, `=` stone lattice that light falls through,
+and `x` `y` `z` the hatches that the first three seeds push open. The first `D` from the top is where she comes in, and in the kiln the last. Lanterns and paintings count from the top down.
 """
 import rooms
 from rooms import HERE, room, write
@@ -156,6 +158,46 @@ wall_porthole 6.8 6.4 .8; driftwood 7 9 .7; sea_stalactite_1 3.8 4 .7; hang_buoy
 kelp_1 13.4 26 1; kelp_2 15.4 26 1; coral_1 11.8 26 .8; sea_fan 16.3 26 .7; anemone 14.4 26 .7; barnacle_barrel 9.8 22 .6; pool_rocks 18.6 26 .7; crab 21.6 26 .7; shells 22.6 26.02 .7
 kelp_3 25 26 1; coral_2 28.8 26 .9; kelp_1 27.4 26 .8; sponge 30.2 26 .7; amphora_fallen 26.2 26 .7; wall_starfish 24.8 14 .8; wall_mussels 30.2 13 .8; sea_stalactite_1 26 5 .9; sea_stalactite_2 29.4 5 .7; wall_porthole 25.2 8 .7
 hang_bunting_shells 34.4 4 1; glass_floats 32.4 10 .7; ship_lantern 38 7 .8; cat_mosaic 31.4 8 .6
+''')
+
+# Midori's garden: daylight falls in at the top, and mirrors carry it down through four courts. Each seed that wakes pushes open the way to the next.
+room('walled_garden', 2, 'quiet', r'''
+######################################
+#...................U..#..##.........#
+#......................#..##.........#
+#......................#..##.........#
+#.........................##.........#
+#.D..P..\.........../.....cc...6.....#
+########=##########################xx#
+########.##########################..#
+#..........####.......7..............#
+#..........####......................#
+#..........####......................#
+#..........####......................#
+#..........####......................#
+#....P../..cccc.......\..............#
+#yy###################=###############
+#..###################.###############
+#...............##.........####..8...#
+#...............##.........####......#
+#...............##.........####......#
+#...............##.........####......#
+#...........\...cc..../....cccc..\...#
+############=######################zz#
+############.######################..#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#.........../..........9......P..D...#
+######################################
+''', '''
+tile_arch 2.6 6 .8; stele 5.5 6 .9; olive_trunk 14.6 6 .8; hang_star_string 11 1 .9; hang_mint 16.8 1 .8; hang_dyed_wool 28.6 1 .8; tomb_jar_1 17.4 6 .7; cactus 24.6 6 .7; prickly_pear 29.2 6 .7; column_broken 33.4 6 .7
+column 2.6 14 .8; stele 5.5 14 .9; tomb_jar_2 7.2 14 .6; date_basket 9.6 14 .7; hang_mint 3.4 8 .8; hang_star_string 18 8 .9; hang_dyed_wool 27.4 8 .8; cactus 16.6 14 .7; rug 27.6 14 .8; column_drum 30.6 14 .8; tomb_jar_3 25.2 14 .7
+column 5 21 .8; prickly_pear 8.6 21 .8; hang_star_string 8 16 .9; hang_mint 25 16 .8; tomb_jar_1 19.4 21 .7; column_broken 14.4 21 .7; date_basket 24.8 21 .7; cactus 31.6 21 .6
+stele 30.5 30 .9; column 3.4 30 1; column 16.8 30 1; tile_arch 33.5 30 .9; cactus 7 30 .9; prickly_pear 14.6 30 .9; column_broken 27.6 30 .8; hang_star_string 6 23 1; hang_dyed_wool 14.6 23 1; hang_star_string 31 23 1; hang_mint 27.6 23 .9; tomb_jar_2 1.6 30 .7
 ''')
 
 if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

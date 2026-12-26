@@ -1,6 +1,7 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
 // Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker]
 // LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is, or opens that much of its spring.
+// PLAYED=PROOF.json:200 plays that many moves of a recorded way through the place where the picture is, and shows where they end.
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
@@ -97,6 +98,24 @@ if let count = ProcessInfo.processInfo.environment["LIT"].flatMap(Int.init), let
         try stand(place.doorways[0].x, place.doorways[0].y + 1)
         for _ in 0..<(70 * 120) { _ = game.advance(Input()) }
     }
+}
+if let word = ProcessInfo.processInfo.environment["PLAYED"], let place = SidePlace.at(row: Int(feet.y) - 1) {
+    let parts = word.split(separator: ":"), door = place.isKiln ? place.doorways.last! : place.doorways[0]
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+    var player = saved["player"] as! [String: Any]
+    player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(door.x) + 0.5, Double(door.y + 1))))
+    saved["player"] = player
+    game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+    // One letter for each way of holding the controls, as in the tests, for a twelfth of a second.
+    for letter in try JSONDecoder().decode(String.self, from: Data(contentsOf: URL(filePath: String(parts[0])))).prefix(Int(parts[1])!) {
+        let number = Int(letter.asciiValue!) - 48, x = Double(number % 3 - 1), y = Double(number / 3 % 3 - 1), size = x != 0 && y != 0 ? 0.7071 : 1
+        let input = Input(move: Vec2(x * size, y * size), jump: number / 9 % 2 == 1, tool: number / 18 % 2 == 1, swing: number / 36 == 1)
+        for _ in 0..<10 {
+            for event in game.advance(input) { scenery.handle(event, player: SIMD2(Float(game.player.position.x), Float(game.player.position.y)), time: time) }
+            scenery.update(game.world, player: SIMD2(Float(game.player.position.x), Float(game.player.position.y)), speed: Float(game.player.velocity.x), elapsed: 1 / 120)
+        }
+    }
+    feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
 }
 if words.last == "stash" || words.last == "smash", let stash = game.world.stashes.first(where: { $0.cell.y >= Int(feet.y) }) {
     // Beside the next thing to break open, or a moment after it broke.

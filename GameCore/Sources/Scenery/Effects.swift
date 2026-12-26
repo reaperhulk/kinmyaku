@@ -110,6 +110,17 @@ public struct Effects: Sendable {
         case .launched: sparks(at: player - SIMD2(0, 0.2), count: 10, speed: 4)
         case .rose: sparks(at: player - SIMD2(0, 0.5), count: 16, speed: 5)
         case .healed: sparks(at: player - SIMD2(0, 0.6), count: 6, speed: 2)
+        case .turned(let cell): sparks(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5), count: 5, speed: 2.4)
+        case .bloomed(let cell, let left):
+            let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            mended(at: middle - SIMD2(0, left == 0 ? 2.2 : 0), half: left == 0 ? SIMD2(3, 2.4) : SIMD2(1.1, 0.7))
+            // The way that its roots push open.
+            guard let place = SidePlace.at(row: cell.y), let seed = place.seeds.firstIndex(of: cell) else { break }
+            for stone in place.hatch(of: seed) {
+                let crack = SIMD2(Float(stone.x) + 0.5, Float(stone.y) + 0.5)
+                fling(debris, at: crack, count: 6, from: nil, power: 3)
+                puff(at: crack, spread: 0.35, size: 0.5, rise: 0.4, of: debris.powder)
+            }
         case .steamLift: puff(at: player, spread: 0.2, size: 0.45, rise: 1.5)
         case .collected(let ore):
             add(Particle(part: Self.piece(ore), place: player + SIMD2(any(-0.5...0.5), -0.9), speed: SIMD2(any(-1.5...1.5), -3),

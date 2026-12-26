@@ -63,6 +63,10 @@ public struct Room: Codable, Sendable {
         "D": Tile(.air), "L": Tile(.air), "P": Tile(.air), "B": Tile(.bedrock),
         // At the hot spring, and in the doors of the kiln: clay that holds the water back, the spring itself, and the bath that it fills.
         "k": Tile(.clay), "W": Tile(.air), "T": Tile(.air),
+        // In the walled garden: the crack that lets the daylight in, mirrors that lean either way, seeds in the order in which they wake,
+        // stone lattice that light falls through, and the hatches that the roots of the first three seeds push open.
+        "U": Tile(.air), "/": Tile(.air), "\\": Tile(.air), "6": Tile(.air), "7": Tile(.air), "8": Tile(.air), "9": Tile(.air),
+        "=": Tile(.bedrock), "x": Tile(.bedrock), "y": Tile(.bedrock), "z": Tile(.bedrock),
         "1": Tile(.clay, ore: .copper), "2": Tile(.clay, ore: .silver), "3": Tile(.clay, ore: .amethyst),
         "4": Tile(.clay, ore: .opal), "5": Tile(.clay, ore: .pearl), "g": Tile(.clay, ore: .gold), "G": Tile(.stone, ore: .gold),
     ]
