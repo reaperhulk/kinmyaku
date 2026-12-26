@@ -1062,6 +1062,12 @@ final class GameSession {
         changedInVillage()
     }
 
+    func buyLeaf() {
+        guard game.buyLeaf() else { return }
+        sound?.play("count_gold_\(Int.random(in: 1...3))")
+        changedInVillage()
+    }
+
     func buyRocket() {
         guard game.buyRocket() else { return }
         cast.cheer()
@@ -1413,7 +1419,8 @@ extension Repair {
         case .lift: "Rides to every layer you have reached"
         case .teahouse, .bathhouse, .herbGarden, .pagoda: "One more heart"
         case .stampOffice, .pottery: "Wear one more charm"
-        case .assayOffice, .fishMarket: "Ore sells for more"
+        case .assayOffice: "Ore sells for more, and coins buy gold leaf"
+        case .fishMarket: "Ore sells for more"
         case .storehouse: "Takes one load home on each trip"
         case .carpenter, .boathouse: "More room in the pack"
         case .observatory: "Shows where hidden things are"

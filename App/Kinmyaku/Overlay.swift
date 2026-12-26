@@ -66,7 +66,7 @@ struct Overlay: View {
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        buyRope: session.buyRope, buyCracker: session.buyCracker, buyRocket: session.buyRocket, toggleCharm: session.toggle, hear: session.hear, close: session.close)
+                        buyRope: session.buyRope, buyCracker: session.buyCracker, buyLeaf: session.buyLeaf, buyRocket: session.buyRocket, toggleCharm: session.toggle, hear: session.hear, close: session.close)
         case .pack: PackPage(state: VillageState(session.game.progress), close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)

@@ -9,6 +9,7 @@ struct VillageMenu: View {
     var buy: (Tool) -> Void = { _ in }
     var buyRope: () -> Void = {}
     var buyCracker: () -> Void = {}
+    var buyLeaf: () -> Void = {}
     var buyRocket: () -> Void = {}
     var toggleCharm: (Place) -> Void = { _ in }
     var hear: (Sale.Step) -> Void = { _ in }
@@ -28,7 +29,7 @@ struct VillageMenu: View {
                         SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, hear: hear)
                     }
                 } else {
-                    Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope, buyCracker: buyCracker, buyRocket: buyRocket) }
+                    Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope, buyCracker: buyCracker, buyLeaf: buyLeaf, buyRocket: buyRocket) }
                 }
             case .charm: Page { CharmPage(state: state, width: size.width, toggle: toggleCharm) }
             }
@@ -54,6 +55,7 @@ private struct ShopPage: View {
     let buy: (Tool) -> Void
     let buyRope: () -> Void
     let buyCracker: () -> Void
+    let buyLeaf: () -> Void
     let buyRocket: () -> Void
 
     var body: some View {
@@ -66,6 +68,7 @@ private struct ShopPage: View {
             ForEach(state.tools) { offer in row(offer) }
             if let ropes = state.ropes { smallRow("Rope", "Takes you home with everything", "rope", ropes, buyRope) }
             if let crackers = state.crackers { smallRow("Blast cracker", "Clears boulders and the rock around them", "cracker", crackers, buyCracker) }
+            if let needed = state.leafNeeded { leafRow(needed) }
             if let price = state.rocketPrice { rocketRow(price) }
         }
     }
@@ -85,6 +88,18 @@ private struct ShopPage: View {
             } else {
                 Text("The best").font(.carved(15)).foregroundStyle(ScreenArt.oldGold).frame(minWidth: 90)
             }
+        }
+    }
+
+    /// Coins for gold, for as long as something is still broken.
+    private func leafRow(_ needed: Int) -> some View {
+        let price = GameCore.Progress.leafPrice
+        return MenuRow(title: "Gold leaf", detail: "One gold for the village, from the assay office") {
+            slot("Icons/gold")
+        } extra: {
+            Text("The village needs \(needed) more").font(.printed(14, .subheadline))
+        } trailing: {
+            buyButton(price, canBuy: price <= state.coins, isOffered: true, name: "Gold leaf", action: buyLeaf)
         }
     }
 
