@@ -22,7 +22,8 @@ struct Nursery: Act {
         floor = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 1)
         // Where she is has to be ready too.
         sets = scenery.sets(near: Float(game.player.position.y)).union([SceneName.common, .extras, .cedarRoots, .nursery, .story])
-        cues = Self.knocks.map { ($0, .play("boulder_loosened")) } + [(Self.falls, .play("boulder_landed")), (Self.falls + 0.5, .play("spark_rises"))]
+        cues = [(Self.knocks[0], .play("wall_cracks_1")), (Self.knocks[1], .play("wall_cracks_2")), (Self.calls, .play("finn_calls")),
+                (Self.falls, .play("wall_falls")), (Self.falls + 0.6, .play("nursery_opened"))]
         backdrop = Backdrop(game, scenery, sheets, sets: sets)
         var closed = game.world
         for y in (cell.y - 3)...cell.y { for x in (cell.x - 3)...(cell.x + 3) { closed[x, y] = Tile(.clay) } }

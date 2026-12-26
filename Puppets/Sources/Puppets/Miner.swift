@@ -36,6 +36,8 @@ public struct Miner: Sendable {
         guard let passenger, lift == 1, duck < 0.2 else { return nil }
         return passenger.mouthOnBack(seat: backSeat, lean: backLean) / Puppet.unitsPerTile
     }
+    /// He is under the cloth, and nothing is seen of him.
+    public var finnHides: Bool { passenger != nil && duck > 0.5 }
     public var finnSleeps: Bool { (passenger?.sleep ?? 0) > 0.5 }
     var passenger: Finn?
     /// Below 0 he waits on the ground until she kneels, and at 1 he is on her back.

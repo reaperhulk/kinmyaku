@@ -415,6 +415,7 @@ final class GameSession {
     }
 
     private var gearSounds = GearSounds()
+    private var finnSounds = FinnSounds()
 
     private func show(_ new: Lesson?) {
         #if DEBUG
@@ -536,6 +537,8 @@ final class GameSession {
         cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen,
                     points: pointing.target.map { Vec2(Double($0.x) + 0.5, Double($0.y) + 0.5) })
         listenToFinn(elapsed)
+        let finn = finnSounds.cues(rides: cast.miner.carriesFinn, isUp: cast.finnsMouth != nil, hides: cast.miner.finnHides, sleeps: cast.miner.finnSleeps, recent)
+        for name in finn { sound?.play(name, varied: true) }
         talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -620,6 +623,8 @@ final class GameSession {
         calls += 1
         call = SmallCall(number: calls, nearness: 0.5, place: Vec2(mouth.x, mouth.y - 0.45), point: headPlace, isFinn: true)
         callEnd = clock + 2.6
+        // The same block that knocked behind the wall, close to her ear now.
+        sound?.play("finn_calls", varied: true, volume: 0.5)
     }
 
     /// Nothing is said about who it is, and it stays silent while anything else asks for her eyes.
