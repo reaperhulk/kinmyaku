@@ -11,19 +11,24 @@ struct PickupStack: UIViewRepresentable {
     let point: CGPoint
     /// Where the labels may be.
     let area: CGRect
+    /// A card at the top takes room, so there are fewer labels and they stay below it.
+    var isCardUp = false
     @Environment(\.accessibilityReduceMotion) private var isStill
 
     /// Half of the widest label, so that none runs off the side.
     private static let halfWidth: CGFloat = 124
     private static let height: CGFloat = 190
+    /// From the top of the area to under a card, and the two labels below that.
+    private static let underCard: CGFloat = 320
 
     func makeUIView(context: Context) -> PickupLabels { PickupLabels() }
 
     func updateUIView(_ view: PickupLabels, context: Context) {
         let x = min(max(point.x, area.minX + Self.halfWidth), max(area.maxX - Self.halfWidth, area.minX + Self.halfWidth))
         // A low screen has room for fewer.
-        view.show(pickups.suffix(area.height < 500 ? 3 : PickupLog.most), isStill: isStill)
-        view.move(to: CGPoint(x: x, y: max(point.y, area.minY + Self.height)))
+        let isLow = area.height < 500
+        view.show(pickups.suffix(isCardUp ? (isLow ? 1 : 2) : isLow ? 3 : PickupLog.most), isStill: isStill)
+        view.move(to: CGPoint(x: x, y: max(point.y, area.minY + (isCardUp && !isLow ? Self.underCard : Self.height))))
     }
 }
 
