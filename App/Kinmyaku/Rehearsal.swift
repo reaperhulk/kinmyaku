@@ -6,7 +6,7 @@ import GameCore
 /// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
 /// which needs a mountain without a cave under the hatch. `-warp finn` goes to where he can be heard, `-warp ended` has
 /// everything found, `-faints 3` has the village offer help, `-hold left` keeps
-/// the stick there, `-hold door` with `-warp finns_doors` goes in, to the end and back out, and `-dig 90` begins after so many seconds of digging with the best tools.
+/// the stick there, `-hold door` with `-warp finns_doors` goes in, to the end and back out, `-hold bells` with `-warp bell_hall` listens and rings, and `-dig 90` begins after so many seconds of digging with the best tools.
 @MainActor
 final class Rehearsal {
     private(set) static var current: Rehearsal?
@@ -47,7 +47,7 @@ final class Rehearsal {
 
     enum Leg: Int, CaseIterable { case look, hatch, down, right, left, back, up, shop, sell, door, mend, end }
     private(set) var leg = Leg.look
-    private var age = 0.0, tour = DoorTour()
+    private var age = 0.0, tour = DoorTour(), ringer = BellRinger()
 
     private func goOn() {
         (leg, age) = (Leg(rawValue: leg.rawValue + 1)!, 0)
@@ -63,6 +63,7 @@ final class Rehearsal {
     func input(_ session: GameSession) -> Input {
         age += Game.step
         if UserDefaults.standard.string(forKey: "hold") == "door" { return tour.input(session) }
+        if UserDefaults.standard.string(forKey: "hold") == "bells" { return ringer.input(session) }
         if let held = UserDefaults.standard.string(forKey: "hold") { return age < 3 ? Input() : Input(move: Vec2(held == "left" ? -1 : 1, 0)) }
         let game = session.game, player = game.player
         switch leg {
@@ -124,6 +125,42 @@ struct DoorTour {
             return abs(away) < 0.2 ? Input() : Input(move: Vec2((away < 0 ? -1 : 1) * min(1, 0.4 + abs(away) / 3), 0))
         }
         return time < 2 ? Input() : Input(move: Vec2(1, 0))
+    }
+}
+
+/// Listens in each of the three halls, knocks the bells in the same order, and drops through the floor that opens.
+@MainActor
+struct BellRinger {
+    private var time = 0.0, since: Double?, hall = 0, listensUntil = 5.0, knockedAt = -9.0
+
+    mutating func input(_ session: GameSession) -> Input {
+        guard session.screen == .play else { return Input() }
+        time += Game.step
+        let game = session.game, place = SidePlace.bellHall, songs = place.songs, sung = game.sung(in: place), player = game.player
+        if sung != hall { (hall, listensUntil) = (sung, .infinity) }
+        // Down through the floor of the hall that is done.
+        if sung > 0, sung < songs.count, player.position.y < Double(songs[sung - 1].stone.y) + 1.5 {
+            return walk(to: Double(songs[sung - 1].floor[0].x) + 1, player)
+        }
+        guard sung < songs.count else { return Input() }
+        if listensUntil == .infinity { if player.grounded { listensUntil = time + 6 } }
+        guard time > listensUntil else { return Input() }
+        let song = songs[sung], bell = song.bells[song.phrase[game.songNote(in: place)]]
+        if game.nearBell == bell, abs(player.position.x - Double(bell.x) - 0.5) < 0.5 {
+            // One knock, and then a moment for the note.
+            if time - knockedAt > 0.7 { knockedAt = time; return Input(swing: true) }
+            return Input()
+        }
+        return walk(to: Double(bell.x) + 0.5, player)
+    }
+
+    /// With a jump wherever something is in the way.
+    private mutating func walk(to x: Double, _ player: Player) -> Input {
+        let away = x - player.position.x
+        guard abs(away) > 0.15 else { since = nil; return Input() }
+        let isStuck = abs(player.velocity.x) < 0.3
+        since = isStuck ? since ?? time : player.grounded ? nil : since
+        return Input(move: Vec2((away < 0 ? -1 : 1) * min(1, 0.45 + abs(away)), 0), jump: since.map { (time - $0).truncatingRemainder(dividingBy: 0.8) > 0.2 } ?? false)
     }
 }
 #endif

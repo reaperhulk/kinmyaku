@@ -81,12 +81,15 @@ import Testing
         let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World").standardizedFileURL
         let skies = try JSONDecoder().decode(Skies.self, from: Data(contentsOf: root.appending(path: "skies.json")))
         let isReport = ProcessInfo.processInfo.environment["REPORT"] != nil
-        var costs: [String: Cost] = [:]
+        // What is drawn without its pictures is not there.
+        var costs: [String: Cost] = [:], missing: [String: Set<SceneName>] = [:]
         func look(_ place: String, _ scenery: Scenery, _ game: Game, _ camera: SIMD2<Float>, _ time: Double) {
-            let used = scenery.sets(near: camera.y, column: camera.x, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
+            let sets = scenery.sets(near: camera.y, column: camera.x, repairs: game.progress.repairs), used = sets.reduce(0) { $0 + memory[$1]! }
             for reach in Self.screens {
                 let view = View(camera: camera, reach: reach)
-                var cost = Self.cost(scenery.picture(game, view, time: time, blend: 1), sheets, view)
+                let picture = scenery.picture(game, view, time: time, blend: 1)
+                missing[place, default: []].formUnion(Set(picture.batches.filter { !$0.range.isEmpty }.map(\.set)).subtracting(sets))
+                var cost = Self.cost(picture, sheets, view)
                 cost.memory = used
                 costs[place, default: Cost()].grow(to: cost)
             }
@@ -111,6 +114,7 @@ import Testing
                 }
             }
         }
+        for (place, sets) in missing { #expect(sets.isEmpty, "\(place) draws from \(sets), which nobody has loaded") }
         for (place, cost) in costs {
             // The street is drawn back to front, with snow, the shrine and the festival from sets of their own in between.
             let isVillage = place.hasSuffix("village") || place == "festival"

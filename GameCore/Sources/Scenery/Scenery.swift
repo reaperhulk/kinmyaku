@@ -272,11 +272,12 @@ public struct Scenery: Sendable {
     public func sets(near row: Float, column: Float? = nil, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if let place = SidePlace.at(row: Int(row)) {
-            if place.source != nil || place.isKiln || place.tide != nil || !place.finnsDoors.isEmpty || !place.songs.isEmpty { sets.insert(.sideStories) }
+            // His own toys lie there.
+            if !place.finnsDoors.isEmpty { sets.insert(.nursery) }
+            if place.source != nil || place.isKiln || place.tide != nil || !place.finnsDoors.isEmpty || !place.songs.isEmpty || !place.seeds.isEmpty { sets.insert(.sideStories) }
             return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
                 .union(flourishes.map(\.set).filter { $0 == .caveFlourishes })
         }
-        if !(SidePlace.at(row: Int(row))?.finnsDoors.isEmpty ?? true) { sets.insert(.nursery) }
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if landings.areNeeded(near: row) { sets.insert(.landings) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }

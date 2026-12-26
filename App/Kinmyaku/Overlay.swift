@@ -182,7 +182,8 @@ private struct OverHead: View {
         }
         ZStack(alignment: .topLeading) {
             if !session.offers.isEmpty {
-                let isLow = layout.playArea.height < 500
+                // In a low window the rows of the display reach down to her head.
+                let isLow = layout.playArea.height < 640
                 DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Overlay.head + 0.3) * layout.tile) : session.headPlace,
                             isBelow: isLow, area: layout.wordArea, act: session.act)
                     .environment(\.takesFocus, false)

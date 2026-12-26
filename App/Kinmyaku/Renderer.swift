@@ -175,6 +175,7 @@ final class Renderer {
     #if DEBUG || MEASURE
     /// The graphics memory of all pictures, in megabytes. The simulator reports none, so there it is what they would take without
     /// compression. A phone with an A15 or later keeps the coloured ones in half of that.
+    var partNames: [String] { parts.names }
     var pictureMemory: (parts: Double, all: Double) {
         func size(_ textures: [any MTLTexture]) -> Double {
             textures.reduce(0) { sum, texture in

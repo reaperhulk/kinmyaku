@@ -171,6 +171,7 @@ final class GameView: UIView {
         readPads(at: link.targetTimestamp, &input)
         #if DEBUG || MEASURE
         if let soak = Soak.current {
+            soak.renderer = renderer
             input = soak.input(session, steps: steps)
             soak.isShowing(session)
         }

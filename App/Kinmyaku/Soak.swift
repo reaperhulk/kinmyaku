@@ -24,13 +24,19 @@ final class Soak {
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
+        try! store.save(side.flatMap { Warp.place($0).game() } ?? Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
+
+    /// `-place tide_cave` stays in one of the places under the street. In the Bell Hall she rings the bells.
+    static let side = UserDefaults.standard.string(forKey: "place").flatMap(SidePlace.init)
+    private var ringer = BellRinger(), tour = DoorTour(), hall = 0
 
     /// `-party 1` has Finn on her back, and she lights a cracker every five seconds.
     static let isParty = UserDefaults.standard.bool(forKey: "party")
     private var nextCracker = 0.0
+    /// To ask it how much its pictures take.
+    weak var renderer: Renderer?
 
     private init() {
         UIApplication.shared.isIdleTimerDisabled = true
@@ -58,7 +64,7 @@ final class Soak {
     /// `-scenes 0` goes straight to the play.
     private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count, legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
-    private var place: String { scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
+    private var place: String { Self.side.map { $0.songs.isEmpty ? $0.title : "\($0.title), \(hall) done" } ?? scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
     private(set) var sky: SkyName? = .snow
 
     private func goOn(_ session: GameSession) {
@@ -77,6 +83,13 @@ final class Soak {
         scene = session.story?.scene
         if session.isStoryWaiting { session.closeStory() }
         guard session.screen == .play, !session.isAskingToGoHome else { return Input() }
+        if let side = Self.side {
+            legTime += Double(steps) / 120
+            if side == .finnsDoors { return (0..<steps).map { _ in tour.input(session) }.last ?? Input() }
+            if side.songs.isEmpty { return Input(move: Vec2(sin(legTime / 3) < 0 ? -1 : 1, 0), jump: legTime.truncatingRemainder(dividingBy: 2.5) < 0.35) }
+            hall = session.game.sung(in: side)
+            return (0..<steps).map { _ in ringer.input(session) }.last ?? Input()
+        }
         if let story = leg.story {
             if isTold { goOn(session) } else {
                 isTold = true
@@ -242,6 +255,10 @@ final class Soak {
         let work = Meters.work, count = Double(numbers.between.count) * 1_000_000, footprint = Meters.footprint, info = ProcessInfo.processInfo
         let heat = switch info.thermalState { case .nominal: "nominal"; case .fair: "fair"; case .serious: "serious"; case .critical: "critical"; @unknown default: "unknown" }
         let battery = UIDevice.current.batteryLevel
+        if let renderer {
+            let pictures = renderer.pictureMemory
+            Meters.say(String(format: "pictures %.0f MB, of them parts %.0f MB, in %@: ", pictures.all, pictures.parts, place) + renderer.partNames.joined(separator: ", "))
+        }
         Meters.say("minute \(minute): \(numbers.text), "
             + String(format: "%.1f million instructions and %.1f million cycles a frame, footprint %.0f MB, at most %.0f MB, graphics %.0f MB, ",
                      (work.instructions - lastWork.instructions) / count, (work.cycles - lastWork.cycles) / count, footprint.now, footprint.peak, Meters.graphicsMemory)

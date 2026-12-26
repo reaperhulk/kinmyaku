@@ -7,6 +7,60 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## The late frames of play, 26 December 2026
+
+`App/phone.sh lab`: milliseconds a frame with the graphics chip at full speed, on a large phone. At 120 a second there are 8.3. A gap is
+a build that was not measured there.
+
+| Scene | 25 December | With all the new places | With clean cave openings too |
+|---|---|---|---|
+| Festival in the snow | 1.59 | 1.67 | 1.67 |
+| Honeycomb | 2.68 | 2.75 | 2.75 |
+| Cedar Roots | 2.05 | 2.29 | 2.33 |
+| Fire and Ice | 2.06 | 2.03 | 2.06 |
+| Rose City | 2.18 | 1.83 | 1.87 |
+| Red Earth | 2.38 | 2.56 | 2.57 |
+| Edge of the Sea | 2.34 | 2.27 | 2.27 |
+| The Seam | 2.23 | 2.50 | 2.52 |
+| Ending | 1.18 | 1.25 | 1.25 |
+| Credits | 2.28 | 2.47 | 2.48 |
+
+`App/phone.sh soak`: how many of about 7,100 frames came late, for each minute of play by itself.
+
+| Build | Late frames in each minute |
+|---|---|
+| 25 December | 10, 23, 15, 12 |
+| Nothing over the world | 1, 2, 4, 4, 4, 2 |
+| With the wide display, before this work | 153, 292, 355, 359, 245 |
+| The display is laid out once | 33, 66, 96, 62, 64 |
+| Bars and hearts are plain layers | 41, 72 |
+| A card is drawn as one picture | 41, 51, 65, 67, 68 |
+| No animation in the display at all | 7, 14, 11 |
+| Only the card that comes or goes is animated | 5, 26, 37 |
+| Finds and achievements rise and fade, without a spring | 7, 15, 14 |
+| The same with the first tools | 6, 7, 6, 20, 19 |
+| Finn on her back and a cracker every five seconds | 9, 14, 22, 23, 49 |
+| Bell Hall | minutes 2 and 3: 8, 11 |
+| Tide Cave with its moving water | 9, 4 |
+
+- An animation that was attached to the whole display moved everything in it whenever a card came or went. While it ran, about every third
+  frame came after 12.5 ms and not after 8.3, though neither the processor nor the graphics chip was busy. So an animation belongs to
+  the one thing that moves, and nothing during play springs.
+- Drawing the bars and cards in another way did not help. Both stayed, because they look the same.
+- With the crackers it is the place and not the time: 51 of the late frames came at the Edge of the Sea and at most 20 anywhere else.
+  Many are where labels of what she picks up move, and two where new ground is read.
+- Any change of the display can cost one frame of 16.8 ms, such as a percent less in the lamp. That is one every few seconds.
+
+### Trades
+
+What was tried for speed or for looks, what it was expected to cost, and what it did.
+
+| Change | Expected | Measured | Does it show? | Decision |
+|---|---|---|---|---|
+| Sky behind the openings of the caves, still or moving | nothing that matters | at most 0.02 ms | yes, that is the point | on for every phone |
+| Clean lines along the openings | under 0.05 ms | 0.01 to 0.04 ms | yes, and the line does not shimmer | on for every phone |
+| Finds and achievements fade in without a spring | no late frames from them | 37 late frames a minute became 14 | hardly | on for every phone |
+
 ## Less work for the graphics chip, 25 December 2026
 
 The same `App/phone.sh lab` as below on the same phone, after these changes. The pictures of `-stills 1` stayed the same but for steps of
