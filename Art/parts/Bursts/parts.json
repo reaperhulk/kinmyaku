@@ -1,0 +1,123 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "blast_1": {
+   "files": {
+    "fill": "blast_1.png",
+    "line": "blast_1_line.png",
+    "glow": "blast_1_glow.png"
+   },
+   "size": [
+    1.1429,
+    1.1488
+   ],
+   "pivot": [
+    0.4695,
+    0.498
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "blast_2": {
+   "files": {
+    "fill": "blast_2.png",
+    "line": "blast_2_line.png",
+    "glow": "blast_2_glow.png"
+   },
+   "size": [
+    1.75,
+    1.7857
+   ],
+   "pivot": [
+    0.4897,
+    0.4799
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "blast_3": {
+   "files": {
+    "fill": "blast_3.png",
+    "line": "blast_3_line.png",
+    "glow": "blast_3_glow.png"
+   },
+   "size": [
+    1.8214,
+    2.0
+   ],
+   "pivot": [
+    0.4901,
+    0.4819
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "blast_4": {
+   "files": {
+    "fill": "blast_4.png",
+    "line": "blast_4_line.png",
+    "glow": "blast_4_glow.png"
+   },
+   "size": [
+    1.6786,
+    1.8214
+   ],
+   "pivot": [
+    0.5105,
+    0.4314
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "dust_ring_1": {
+   "files": {
+    "fill": "dust_ring_1.png",
+    "line": "dust_ring_1_line.png"
+   },
+   "size": [
+    1.2857,
+    0.7202
+   ],
+   "pivot": [
+    0.5004,
+    0.7944
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "dust_ring_2": {
+   "files": {
+    "fill": "dust_ring_2.png",
+    "line": "dust_ring_2_line.png"
+   },
+   "size": [
+    1.8929,
+    0.6845
+   ],
+   "pivot": [
+    0.5092,
+    0.7838
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "dust_ring_3": {
+   "files": {
+    "fill": "dust_ring_3.png",
+    "line": "dust_ring_3_line.png"
+   },
+   "size": [
+    2.2857,
+    0.5417
+   ],
+   "pivot": [
+    0.4996,
+    0.7276
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {}
+}

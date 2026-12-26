@@ -24,8 +24,8 @@ def ground():
     if is_new(out, [*WORLD.glob("*.png"), *(WORLD / "Ground").iterdir()]): return out
     materials = json.loads((WORLD / "Ground/materials.json").read_text()); data = struct.pack("i", len(NAMES))
     for n in NAMES:
-        m = materials[n]; inks = sum((rgb(c) for c in m["inks"] + (m["second"] or m["inks"])), [])
-        data += struct.pack("36f", *inks, bool(m["second"]), m["glow"], m["tiles"], 0)
+        m = materials[n]; inks = sum((rgb(c) for c in m["inks"] + (m["second"] or m["inks"]) + (m.get("far") or m["inks"][2:3] * 2)), [])
+        data += struct.pack("44f", *inks, bool(m["second"]), m["glow"], m["tiles"], 0)
     noise = np.dstack([np.asarray(Image.open(WORLD / "noise.png").convert("RGB")), np.asarray(Image.open(WORLD / "grain.png").convert("L"))])
     out.write_bytes(data + picture(noise) + b"".join(picture(np.asarray(Image.open(WORLD / f"Ground/{n}.png").convert("RGBA"))) for n in NAMES))
     return out

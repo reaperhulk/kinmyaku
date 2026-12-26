@@ -59,6 +59,14 @@ enum VillageStreet {
         return sets
     }
 
+    /// Above everything that is seen from the street. The nearer ones slide past faster.
+    private static let highClouds: [(part: Int, x: Float, y: Float, depth: Float)] = [
+        (3, 4.5, -9.2, 0.16), (2, 10.5, -10.4, 0.1), (3, 17, -9.6, 0.2), (1, 24, -10.8, 0.14),
+        (1, 7, -12.2, 0.12), (2, 14.6, -12.8, 0.18), (3, 21.5, -13.4, 0.1), (2, 1.6, -13.8, 0.2),
+        (3, 9.5, -15.8, 0.14), (2, 16.8, -16.6, 0.1), (1, 23.6, -17, 0.18), (1, 4, -18.2, 0.1),
+        (2, 12.4, -19.4, 0.16), (3, 19.6, -20.4, 0.12), (2, 7.6, -21.8, 0.1)
+    ]
+
     static func dressed(_ street: [Placement], _ sheets: [SceneName: PartSheet]) -> [Item] {
         func scene(_ set: SceneName, _ name: String, _ look: Look = .always) -> [Item] { (sheets[set]?.scenes[name] ?? []).map { Item($0, look) } }
         func lone(_ part: String, _ x: Float, _ y: Float, _ depth: Float, _ look: Look) -> Item {
@@ -77,6 +85,8 @@ enum VillageStreet {
 
         var list = scene(.weather, "stars", .stars)
         list += [lone("sun", 13.4, -2.8, 0, .risingSun), lone("sun_pale", 13.4, -4.4, 0, .highSun), lone("sun", 12.6, -2.95, 0, .settingSun)]
+        // Banks of cloud that only the rocket gets to see. Lower ones are bigger, and the cup has a clear sky around it.
+        list += highClouds.map { lone("cloud_\($0.part)", $0.x, $0.y, $0.depth, .always) }
         // Trees stand behind the houses of the lower street, and lanterns float on the sea in front of the boats.
         let firstHouse = street.firstIndex { $0.depth >= 1 && $0.part.hasSuffix("_mended") && $0.y > -0.5 }, shore = street.firstIndex { $0.depth >= 1 }
         let lastOfShrine = street.lastIndex { $0.repair == .shrine }

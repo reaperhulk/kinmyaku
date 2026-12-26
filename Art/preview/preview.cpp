@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     FILE *f = fopen(argv[1], "rb"); if (!f) return 1;
     auto load = [&](texture2d<float> &t) { get(f, &t.w); get(f, &t.h); t.pixels->resize(size_t(t.w) * t.h * 4); get(f, t.pixels->data(), t.pixels->size()); };
     int materialCount; get(f, &materialCount);
-    vector<MaterialInks> inks(materialCount); for (auto &m : inks) get(f, (float *)&m, 36);
+    vector<MaterialInks> inks(materialCount); for (auto &m : inks) get(f, (float *)&m, 44);
     texture2d<float> noise; load(noise);
     texture2d_array<float> textures; textures.layers->resize(materialCount); for (auto &t : *textures.layers) load(t);
     int setCount; get(f, &setCount); vector<PartSet> sets(setCount);
