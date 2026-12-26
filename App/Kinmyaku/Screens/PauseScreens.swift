@@ -26,6 +26,8 @@ struct PaperCard<Content: View>: View {
 }
 
 struct PauseScreen: View {
+    /// How many houses are mended.
+    var mended = 0
     let resume: () -> Void
     let openMap: () -> Void
     let openStamps: () -> Void
@@ -34,6 +36,9 @@ struct PauseScreen: View {
     let openHowToPlay: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
+    /// Nil until the story is over.
+    var readMessage: (() -> Void)?
+    var showCredits: (() -> Void)?
     /// Only in the versions for trying things out.
     var openSlots: (() -> Void)?
 
@@ -42,6 +47,7 @@ struct PauseScreen: View {
             let isLow = space.size.height < 560 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
                 Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
+                Text("\(mended) of \(Repair.allCases.count) mended").font(.printed(16))
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)
@@ -50,6 +56,8 @@ struct PauseScreen: View {
                     choice("settings", "Settings", .blue, openSettings)
                     choice("help", "How to play", .blue, openHowToPlay)
                     if let goHome { choice("house", "Go home", .paper, goHome) }
+                    if let readMessage { choice("stamp", "Message", .gold, readMessage) }
+                    if let showCredits { choice("play", "Credits", .gold, showCredits) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
                 }
             }

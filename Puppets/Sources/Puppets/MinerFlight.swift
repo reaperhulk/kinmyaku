@@ -50,11 +50,11 @@ extension Miner {
     /// Tied to her back, with a tail of fire while it burns.
     func drawRocket(_ mesh: inout Mesh) {
         guard rocket > 0.02 else { return }
-        let grip = placeBody(Point(-66, -262))
+        let grip = placeBody(Point(-88, -258))
         func move(_ p: Point) -> Point { grip + turned(Point(p.x * side, p.y) * lerp(0.7, 1, rocket), joints.chestAngle * side) }
         if isFlying {
-            let long = 150 + 34 * sin(time * 71) + 22 * sin(time * 43)
-            for (width, share, ink) in [(44.0, 1.0, Ink.glowLava), (28, 0.72, .glowPaper), (14, 0.45, .glowCore)] {
+            let long = 190 + 40 * sin(time * 71) + 22 * sin(time * 43)
+            for (width, share, ink) in [(54.0, 1.0, Ink.glowLava), (35, 0.72, .glowPaper), (17, 0.45, .glowCore)] {
                 let tail = (0...6).map { i in let t = Double(i) / 6; return Point(9 * sin(time * 37 + t * 7) * t, 74 + long * share * t) }
                 mesh.band(ribbon(tail, width: { width * (1 - pow($0, 1.6)) + 1 }).map(move), ink, line: ink == .glowLava ? 0.8 : 0)
             }
