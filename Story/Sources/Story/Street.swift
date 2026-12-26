@@ -56,15 +56,8 @@ struct Street: Sendable {
 
     private static func group(_ repair: Repair, _ kind: Kind) -> Int { Repair.allCases.firstIndex(of: repair)! * 5 + kind.rawValue }
 
-    private func addDark(to picture: inout Scenery.Picture, _ view: View, _ strength: Float) {
-        guard strength > 0, let sheet = story.parts["night"] else { return }
-        picture.batch(.story) { list in
-            var instance = PartInstance(sheet, story, at: SIMD2(view.camera.x, -20), scale: 60)
-            instance.opacity = strength
-            instance.flags |= PartInstance.sky
-            list.append(instance)
-        }
-    }
+    /// 1a2f5c in the light of a lantern.
+    private static let dark = SIMD3<Float>(26 * 1.02, 47 * 0.99, 92 * 0.92) / 255
 
     /// - Parameter night: how dark the sky behind the village is, from 0 to 1.
     func add(to picture: inout Scenery.Picture, _ view: View, _ time: Float, night: Float = 0, behind: (inout Scenery.Picture) -> Void = { _ in },
@@ -79,9 +72,14 @@ struct Street: Sendable {
         }
         // Part of the dark lies behind the far things and part in front, so that the moon and the snow on the mountain still stand out.
         let front = 0.5 * night
-        addDark(to: &picture, view, 1 - (1 - night) / (1 - front))
-        picture.batch(.village) { sky.add(to: &$0, view, time: time, breeze: nil) }
-        addDark(to: &picture, view, front)
+        if night > 0 { picture.sky = picture.sky.covered(Self.dark, sky: 1 - (1 - night) / (1 - front), far: front) }
+        picture.batch(.village) { list in
+            let first = list.count
+            sky.add(to: &list, view, time: time, breeze: nil)
+            guard night > 0 else { return }
+            // All of them as far away as can be, the moon too, so that the dark covers them alike.
+            for index in first..<list.count { list[index].flags = list[index].flags & 127 | 127 << PartInstance.distance }
+        }
         behind(&picture)
         for run in runs { picture.batch(run.set) { run.stage.add(to: &$0, view, time: time, breeze: nil, where: shown.contains) } }
         picture.batch(.village, inFront: true) { grass.add(to: &$0, view, time: time, breeze: nil) }

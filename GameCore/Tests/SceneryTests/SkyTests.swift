@@ -36,6 +36,16 @@ import Testing
         #expect(!scenery.sets(near: 60).contains(.weather) && !scenery.sets(near: 60).contains(.villageSnow))
     }
 
+    /// The ending's night: the same as one sheet of ink behind the far things and another in front of them.
+    @Test func darkOverTheSkyIsLikeTwoSheets() {
+        let ink = SIMD3<Float>(0.1, 0.2, 0.4), sky = SkyInks.evening.covered(ink, sky: 0.6, far: 0.3)
+        for (old, new) in zip(SkyInks.evening.values, sky.values).prefix(8) {
+            let old3 = SIMD3(old.x, old.y, old.z), behind = old3 + (ink - old3) * 0.6, both = behind + (ink - behind) * 0.3
+            #expect(abs(new.x - both.x) + abs(new.y - both.y) + abs(new.z - both.z) < 0.0001 && new.w == old.w)
+        }
+        #expect(sky.values[8] == SkyInks.evening.values[8] && sky.values[10] == SIMD4(ink, 0.3))
+    }
+
     @Test func theSkyChangesSlowly() throws {
         let game = Game(world: World(seed: 7))
         var scenery = try scenery(game)

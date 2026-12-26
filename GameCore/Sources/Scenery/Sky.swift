@@ -40,6 +40,16 @@ public struct SkyInks: Sendable, Equatable {
         return inks
     }
 
+    /// The same sky with one ink over it, and over the far things in front of it by another amount.
+    /// Cheaper than drawing two sheets over the whole screen, and the same picture.
+    public func covered(_ ink: SIMD3<Float>, sky: Float, far: Float) -> SkyInks {
+        var inks = self
+        let all = 1 - (1 - sky) * (1 - far)
+        for index in 0..<8 { inks.values[index] += (SIMD4(ink, values[index].w) - values[index]) * all }
+        inks.values[10] = SIMD4(ink, far)
+        return inks
+    }
+
     func mixed(with other: SkyInks, _ share: Float) -> SkyInks {
         var inks = self
         for index in values.indices { inks.values[index] += (other.values[index] - values[index]) * share }
