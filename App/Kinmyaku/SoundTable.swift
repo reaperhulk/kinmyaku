@@ -49,7 +49,7 @@ struct SoundTable {
         case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
         // The tune finishes first.
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
-        case .nurseryOpened: Cue(name: "nursery_opened", delay: 2)
+        case .nurseryOpened: Cue(name: "nursery_opened", delay: 2.5)
         case .steamLift: Cue(name: "steam_lift")
         case .reached(.seam): Cue(name: "reached_seam")
         case .reached(.village): nil
