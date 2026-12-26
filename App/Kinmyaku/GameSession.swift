@@ -436,6 +436,7 @@ final class GameSession {
             if log != pickups { pickups = log }
         }
         lookAtDoors()
+        listenForVoice(elapsed)
         showAchievements()
         giveHint()
         offerAssist()

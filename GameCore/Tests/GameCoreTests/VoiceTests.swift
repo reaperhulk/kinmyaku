@@ -38,6 +38,20 @@ struct VoiceTests {
         #expect(found)
     }
 
+    /// From the place in the test menu, digging toward the voice is enough: nothing else has to be known.
+    @Test func followingTheVoiceFindsHim() throws {
+        var game = try #require(Warp.beforeFinn.game())
+        let voice = try #require(game.world.voice), way = Double(voice.x) + 0.5 < game.player.position.x ? -1.0 : 1.0
+        var ears = Voice(), heard: Double?, opened: Double?
+        for step in 0..<(90 * 120) where opened == nil {
+            let events = game.advance(Input(move: Vec2(heard == nil ? 0 : way, 0)))
+            if step % 2 == 0, ears.update(1.0 / 60, game) != nil, heard == nil { heard = game.time }
+            if events.contains(.nurseryOpened) { opened = game.time }
+        }
+        #expect(try #require(heard) < 4)
+        #expect(try #require(opened) < 60)
+    }
+
     @Test func nothingIsTooHardForHerThere() throws {
         var game = Game(world: World(seed: 3))
         let voice = try #require(game.world.voice)

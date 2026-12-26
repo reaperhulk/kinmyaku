@@ -69,8 +69,9 @@ public enum Warp: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// A game that stands there. Nil only if no mountain near this seed has the room.
+    /// A game that stands there. Nil only if no mountain near this seed has room for it.
     public func game(seed: UInt64 = 7) -> Game? {
+        if self == .beforeFinn { return (seed..<(seed + 60)).lazy.compactMap { prepared(World(seed: $0)) }.first }
         guard case .room(let name) = self else { return prepared(World(seed: seed)) }
         for seed in seed..<(seed + 60) {
             let world = World(seed: seed)
@@ -117,14 +118,19 @@ public enum Warp: Hashable, Sendable, Identifiable {
             guard world.hasLanding(stop) else { return nil }
             game.player.position = Vec2(Double(World.landing.lowerBound) + 1.5, Double(stop.floor))
         case .beforeFinn:
-            // In a cave a little higher up and some way off.
+            // In a small hollow beside him, where the first pickaxe gets through all that lies between.
             guard let voice = world.voice else { return nil }
-            func distance(_ cell: Cell) -> Int { abs(abs(cell.x - voice.x) - 11) + abs(voice.y - 8 - cell.y) }
-            let ledges = (10...21).flatMap { y in (1..<world.width - 1).map { Cell($0, y) } }.filter {
-                !world.isSolid($0.x, $0.y) && !world.isSolid($0.x, $0.y - 1) && world.isSolid($0.x, $0.y + 1) && world.water($0.x, $0.y) == 0
+            let side = voice.x * 2 < world.width ? 1 : -1
+            func isOpen(_ row: Int, _ far: Int) -> Bool {
+                (3...far + 1).allSatisfy { away in
+                    let x = voice.x + side * away
+                    return [row, row + 1].allSatisfy { world.isSolid(x, $0) && world[x, $0].material.requiredPickaxe == 0 && world[x, $0].material.toughness != nil && world[x, $0].material != .sand }
+                }
             }
-            guard let ledge = ledges.min(by: { distance($0) < distance($1) }) else { return nil }
-            game.player.position = Vec2(Double(ledge.x) + 0.5, Double(ledge.y + 1))
+            let rows = Array(((voice.y - 3)...voice.y).reversed())
+            guard let (far, row) = (6...12).reversed().lazy.compactMap({ far in rows.first { isOpen($0, far) }.map { (far, $0) } }).first else { return nil }
+            for away in [far, far + 1] { for y in [row - 1, row] { game.world[voice.x + side * away, y] = Tile(.air) } }
+            game.player.position = Vec2(Double(voice.x + side * far) + 0.5, Double(row + 1))
         case .lastGate:
             guard let cave = world.seamCave else { return nil }
             // The end without the shaft is where one walks in.
