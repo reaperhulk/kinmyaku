@@ -177,4 +177,24 @@ import Testing
             #expect(scenery.moments.needsWeather && (after.sky != before.sky) == (sky == .rain))
         }
     }
+
+    /// The great wave and the roofs hide much of the sky, and lightning that nobody sees is a waste.
+    @Test func lightningStrikesWhereTheSkyIsOpen() throws {
+        let game = Game(world: World(seed: 7))
+        var scenery = try scenery(game)
+        scenery.show(SkyState(.rain), atOnce: true)
+        for x in stride(from: Float(5), through: 35, by: 5) {
+            var things: [PartInstance] = []
+            scenery.villageBack.add(to: &things, View(camera: SIMD2(x, -3), reach: SIMD2(6, 6)), time: 0, breeze: nil) { scenery.conditions[$0] == .init() }
+            let near = things.filter { $0.flags >> PartInstance.distance <= 101 }
+            func isOpen(_ place: SIMD2<Float>) -> Bool { !near.contains { $0.covers(place + SIMD2(x, 0)) } }
+            var chosen = 0
+            for _ in 0..<200 {
+                scenery.showMoment("bolt", age: 0, near: x)
+                chosen += isOpen(scenery.moments.now!.place) ? 1 : 0
+            }
+            // Beside the wave only a few of a hundred places are open.
+            #expect(chosen > 170, "at \(x): \(chosen) of 200")
+        }
+    }
 }

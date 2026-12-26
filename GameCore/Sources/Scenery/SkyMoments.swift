@@ -28,6 +28,10 @@ struct SkyMoments: Sendable {
         }
     }
 
+    private static func scale(_ kind: Kind) -> Float {
+        switch kind { case .bolt: 1.15; case .farBolt: 0.55; case .star: 0.9; case .rainbow: 1.25 }
+    }
+
     var needsWeather: Bool { owesRainbow || now != nil }
 
     /// Call when the sky starts to change where she could see it.
@@ -42,8 +46,11 @@ struct SkyMoments: Sendable {
         sky.weather != .rain && sky.weather != .snow && [.dawn, .day, .evening].contains(sky.hour)
     }
 
+    /// Picks one of some places, each with the points that should be seen when something happens there.
+    typealias Chooser = ([(place: SIMD2<Float>, points: [SIMD2<Float>])]) -> SIMD2<Float>
+
     /// `isSeen` is false while she is below. A rainbow waits until she comes up, and so does the rest.
-    mutating func update(_ sky: SkyState, isSettled: Bool, isSeen: Bool, elapsed: Float) {
+    mutating func update(_ sky: SkyState, isSettled: Bool, isSeen: Bool, elapsed: Float, choose: Chooser) {
         if owesRainbow, !Self.canHaveRainbow(sky) { owesRainbow = false }
         if var moment = now {
             moment.age += elapsed
@@ -57,24 +64,30 @@ struct SkyMoments: Sendable {
         guard isSeen, isSettled, now == nil else { return }
         if owesRainbow {
             owesRainbow = false
-            start(.rainbow)
+            start(.rainbow, choose)
         }
         let isRaining = sky.weather == .rain, isStarry = sky.hour == .night && sky.weather != .rain && sky.weather != .snow
         guard now == nil, isRaining || isStarry else { return }
         wait -= elapsed
         guard wait <= 0 else { return }
         wait = isRaining ? .random(in: 14...40) : .random(in: 25...70)
-        start(isRaining ? (Int.random(in: 0..<3) == 0 ? .bolt : .farBolt) : .star)
+        start(isRaining ? (Int.random(in: 0..<3) == 0 ? .bolt : .farBolt) : .star, choose)
     }
 
-    mutating func start(_ kind: Kind) {
+    mutating func start(_ kind: Kind, _ choose: Chooser) {
+        let flip = kind != .rainbow && Bool.random()
         let place: SIMD2<Float> = switch kind {
-        case .bolt: SIMD2(.random(in: -3...3), -4.1)
-        case .farBolt: SIMD2(.random(in: -3.4...3.4), -4.3)
+        case .bolt, .farBolt:
+            // All across the screen, in no order, so that places that are equally open are equally likely.
+            choose((0..<24).shuffled().map { slot in
+                let place = SIMD2<Float>(-3.4 + 6.8 * (Float(slot) + .random(in: 0...1)) / 24, kind == .bolt ? -4.1 : -4.3)
+                // Down the middle of it, from its top to its lower end.
+                return (place, [-1.1, -0.7, -0.3, 0.1, 0.5, 0.9].map { place + SIMD2(0, $0 * Self.scale(kind)) })
+            })
         case .star: SIMD2(.random(in: -2.4...2.4), .random(in: -6.2 ... -4.6))
         case .rainbow: SIMD2(-0.5, -1.5)
         }
-        now = Moment(kind: kind, place: place, flip: kind != .rainbow && Bool.random())
+        now = Moment(kind: kind, place: place, flip: flip)
         let side = min(max(place.x / 4, -0.6), 0.6)
         // The farther the lightning, the later the thunder.
         switch kind {
@@ -101,22 +114,19 @@ struct SkyMoments: Sendable {
         guard let now else { return }
         let name = switch now.kind { case .bolt, .farBolt: "lightning"; case .star: "falling_star"; case .rainbow: "rainbow" }
         guard let part = sheet.parts[name] else { return }
-        var place = SIMD2(view.camera.x + now.place.x, now.place.y), scale: Float, opacity: Float
+        var place = SIMD2(view.camera.x + now.place.x, now.place.y), opacity: Float
         switch now.kind {
         case .bolt, .farBolt:
-            scale = now.kind == .bolt ? 1.15 : 0.55
             opacity = Self.fade(now.age, 0.03, Self.life(now.kind), 0.4)
         case .star:
             // Along its own tail.
             place += SIMD2(now.flip ? -1 : 1, 0.4) * 4.2 * now.age
-            scale = 0.9
             opacity = Self.fade(now.age, 0.2, Self.life(.star), 0.6)
         case .rainbow:
-            scale = 1.25
             opacity = 0.85 * Self.fade(now.age, 6, Self.life(.rainbow), 22)
         }
         picture.batch(.weather) { list in
-            var instance = PartInstance(part, sheet, at: place, scale: scale)
+            var instance = PartInstance(part, sheet, at: place, scale: Self.scale(now.kind))
             if now.flip { (instance.axes.x, instance.axes.y) = (-instance.axes.x, -instance.axes.y) }
             instance.flags |= PartInstance.sky | PartInstance.heavenly
             instance.opacity = opacity

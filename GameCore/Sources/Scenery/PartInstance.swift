@@ -156,6 +156,14 @@ extension PartInstance {
         }
     }
 
+    /// Whether a place in the world is within the box of the part as it stands without bending.
+    func covers(_ place: SIMD2<Float>) -> Bool {
+        let away = place - origin, area = axes.x * axes.w - axes.y * axes.z
+        guard area != 0 else { return false }
+        let x = (away.x * axes.w - away.y * axes.z) / area - box.x, y = (away.y * axes.x - away.x * axes.y) / area - box.y
+        return x >= 0 && x <= box.z && y >= 0 && y <= box.w
+    }
+
     /// Where a point of the part, measured from its pivot, stands in the world. The shader does the same.
     public func place(_ point: SIMD2<Float>) -> SIMD2<Float> {
         var p = point

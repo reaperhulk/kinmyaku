@@ -149,10 +149,29 @@ public struct Scenery: Sendable {
     }
 
     /// Starts one of the moments of the sky at a certain age, for previews: bolt, farBolt, star or rainbow.
-    public mutating func showMoment(_ name: String, age: Float) {
+    public mutating func showMoment(_ name: String, age: Float, near x: Float = 20) {
         guard let kind = SkyMoments.Kind.allCases.first(where: { "\($0)" == name }) else { return }
-        moments.start(kind)
-        moments.update(sky.state, isSettled: false, isSeen: true, elapsed: age)
+        var moments = moments
+        moments.start(kind) { openSky(near: x, $0) }
+        moments.update(sky.state, isSettled: false, isSeen: true, elapsed: age) { $0[0].place }
+        self.moments = moments
+    }
+
+    /// Which of some places in the sky, measured from the middle of the screen, has the least in front of it.
+    /// Clouds don't count, because lightning may well come out of one. Buildings count as they are once mended, which is when they are tallest.
+    func openSky(near x: Float, _ choices: [(place: SIMD2<Float>, points: [SIMD2<Float>])]) -> SIMD2<Float> {
+        // The camera stops before the ends of the street, which is 40 tiles long.
+        let middle = min(max(x, 4), 36)
+        var things: [PartInstance] = []
+        villageBack.add(to: &things, View(camera: SIMD2(middle, -3), reach: SIMD2(6, 6)), time: 0, breeze: nil) { group in
+            let condition = conditions[group]
+            return condition.look == .always && !condition.isFestive && condition.shrine != 6...6
+        }
+        things.removeAll { $0.flags >> PartInstance.distance > 101 || $0.flags & PartInstance.heavenly != 0 }
+        func hidden(_ points: [SIMD2<Float>]) -> Int {
+            points.count { point in things.contains { $0.covers(point + SIMD2(middle, 0)) } }
+        }
+        return choices.map { ($0.place, hidden($0.points)) }.min { $0.1 < $1.1 }!.0
     }
 
     /// The building whose door is at this place in the street, and the top of it.
@@ -190,7 +209,9 @@ public struct Scenery: Sendable {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
         sky.update(elapsed)
-        moments.update(sky.state, isSettled: sky.isSettled, isSeen: player.y < 2 && finale == nil, elapsed: elapsed)
+        var moments = moments
+        moments.update(sky.state, isSettled: sky.isSettled, isSeen: player.y < 2 && finale == nil, elapsed: elapsed) { openSky(near: player.x, $0) }
+        self.moments = moments
         openNursery(world)
         if let age = finale {
             finale = age + elapsed

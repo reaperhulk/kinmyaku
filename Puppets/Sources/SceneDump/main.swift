@@ -25,7 +25,7 @@ var scenery = Scenery(game.world, sheets: sheets, digging: try JSONDecoder().dec
                       skies: try JSONDecoder().decode(Skies.self, from: Data(contentsOf: URL(filePath: words[1]).appending(path: "../skies.json"))))
 if let name = ProcessInfo.processInfo.environment["SKY"].flatMap(SkyName.init) { scenery.show(SkyState(name), atOnce: true) }
 if let word = ProcessInfo.processInfo.environment["MOMENT"], let digit = word.firstIndex(where: \.isNumber) {
-    scenery.showMoment(String(word[..<digit]), age: Float(word[digit...]) ?? 0)
+    scenery.showMoment(String(word[..<digit]), age: Float(word[digit...]) ?? 0, near: feet.x)
 }
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
