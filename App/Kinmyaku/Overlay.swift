@@ -6,6 +6,9 @@ import SwiftUI
 struct Overlay: View {
     @Bindable var session: GameSession
 
+    /// From her feet to where the things over her head begin, in tiles.
+    static let head: CGFloat = 1.35
+
     /// Hides the world without covering it completely. The system stops taking pictures from a view that cannot be seen at all,
     /// and the game would stand still for a second, waiting to hand over the next one.
     static let cover = 0.99
@@ -58,7 +61,9 @@ struct Overlay: View {
             PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
         }
         if !session.offers.isEmpty {
-            DoorCards(offers: session.offers, point: session.headPlace, area: layout.wordArea, isLow: layout.playArea.height < 500, act: session.act)
+            let isLow = layout.playArea.height < 500
+            DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Self.head + 0.3) * layout.tile) : session.headPlace,
+                        isBelow: isLow, area: layout.wordArea, act: session.act)
                 .transition(.opacity)
         }
     }
@@ -98,8 +103,10 @@ struct Overlay: View {
         case .pause:
             // With its type given, because the compiler gives up on a choice between nil and a method.
             let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
-            PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
+            let isOver = session.game.progress.isFinished && session.status.isAtSurface
+            let message: (() -> Void)? = isOver ? { session.readMessage() } : nil, credits: (() -> Void)? = isOver ? { session.showCredits() } : nil
+            PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in

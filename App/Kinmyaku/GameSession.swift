@@ -184,9 +184,10 @@ final class GameSession {
     private(set) var storyMessage: CGRect?
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
-    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1) {
+    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1,
+         game started: Game? = nil) {
         let saved = store?.load()
-        let game = saved ?? Game(world: World(seed: seed))
+        let game = saved ?? started ?? Game(world: World(seed: seed))
         lessonsKey = store == nil ? nil : Self.lessonsKey(slot: slot)
         lessons = lessonsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Lessons.self, from: $0) } ?? Lessons(for: game)
         hasGame = saved != nil
@@ -234,7 +235,7 @@ final class GameSession {
         #endif
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
-            return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
+            return GameSession(store: nil, sound: SoundPlayer(), defaults: .standard, game: Rehearsal.game(Game(world: World(seed: seed))))
         }
         #endif
         return session(slot: slots.current, sound: SoundPlayer())
@@ -365,7 +366,10 @@ final class GameSession {
         if screen == .play, !isStoryNear, game.isAtSurface { here = scenery.doors(at: Float(player.position.x)) }
         if abs(player.velocity.x) > Self.slowWalk, !here.contains(where: doors.contains) { here = [] }
         doors = here
-        let new = here.flatMap { DoorOffer.all(at: $0, game) }
+        // Somebody who is learning to walk needs no doors yet.
+        var new = lesson == .walk || lesson == .jump ? [] : here.flatMap { DoorOffer.all(at: $0, game) }
+        // A house that is still far off keeps quiet beside something that can be done.
+        if new.contains(where: { !$0.isWaiting }) { new.removeAll(where: \.isWaiting) }
         if new != offers { offers = new }
     }
     private static let slowWalk = 2.5
@@ -453,6 +457,10 @@ final class GameSession {
             visits[villager.repair] = visit + 1
             say(villager.repair.lines.chat(visit: visit, isFinished: game.progress.isFinished), by: villager.repair,
                 ["hello", "hum", "wonder"][visit % 3], at: villager.speechPoint)
+        } else if let door = scenery.building(at: Float(x), among: Repair.allCases.filter { !game.progress.repairs.contains($0) }) {
+            guard speech == nil, spokeAt != door.repair, stoodStill > 0.35, lesson == nil, layout.playArea.height >= 500, offers.contains(where: { $0.act == .mend(door.repair) }) else { return }
+            spokeAt = door.repair
+            speech = Speech(text: door.repair.lines.note, place: SIMD2(door.top.x, max(door.top.y, -2.2)), isNote: true, end: clock + 6)
         } else if speech == nil {
             spokeAt = nil
         }
@@ -471,7 +479,7 @@ final class GameSession {
         if !offers.isEmpty || !pickups.pickups.isEmpty {
             // A button at a door keeps still when she jumps.
             let feet = game.player.position
-            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty ? Float(feet.y) : 0) - 1.35))
+            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty ? Float(feet.y) : 0) - Float(Overlay.head)))
             if abs(head.x - headPlace.x) > 0.25 || abs(head.y - headPlace.y) > 0.25 { headPlace = head }
         }
         guard let speech else { return }
@@ -930,7 +938,7 @@ final class GameSession {
 
     /// After the message, and at the shrine as often as she likes.
     func showCredits() {
-        guard screen == .play, game.isAtSurface, game.progress.isFinished else { return }
+        guard screen == .play || screen == .pause, game.isAtSurface, game.progress.isFinished else { return }
         // The dark hides the change, and the scene ends under the same sky as the game.
         scenery.show(Self.skyNow, atOnce: true)
         tell(.credits)
@@ -938,7 +946,7 @@ final class GameSession {
 
     /// The message can be read again at the shrine once the story is over.
     func readMessage() {
-        guard screen == .play, game.isAtSurface, game.progress.isFinished else { return }
+        guard screen == .play || screen == .pause, game.isAtSurface, game.progress.isFinished else { return }
         sound?.play("menu_tap")
         screen = .message
     }

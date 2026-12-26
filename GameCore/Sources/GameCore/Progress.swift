@@ -17,7 +17,7 @@ public struct Progress: Codable, Sendable, Equatable {
     public var coins = 0
     public var gold = 0
     public var pack: [Ore: Int] = [:]
-    public private(set) var levels: [Tool: Int] = [:]
+    public internal(set) var levels: [Tool: Int] = [:]
     public internal(set) var repairs: Set<Repair> = []
     public internal(set) var finds: Set<Find> = []
     public internal(set) var reached: Set<LiftStop> = [.village]

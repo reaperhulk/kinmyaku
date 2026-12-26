@@ -26,6 +26,7 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 - `PlayDisplay` shows the pack below ground, and at home for as long as something is in it. With an empty pack at home it shows the purse. `openPack` opens `PackPage(state:close:)`.
 - `VillageMenu` calls `rest` by itself when it opens at the shop with something in the pack, and then counts the sale out. The sale is made before the counting, so closing the menu loses nothing.
 - `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
+- `DoorCard(repair:standing:mend:)` stands at the door of a broken building, 260 points wide and at most about 160 high. `DoorCard.Standing(repair, progress, before:)` works out which of its three states it is in. Mark it with `takesRoom()`, and keep its touches from the stick.
 - `ToolChange` and `VillageGoal` get every number from `Progress`, so a change of the rules needs no change here.
 
 `HowToPlayScreen(jumpOnLeft:close:)` opens from the pause page, where `openHowToPlay` adds its button. `LessonCard("Push down to dig", sign: .dig)` is a prompt during play: keep it to one short sentence, show one at a time, and take it away once the player has done the move. `swing.png` and `swing_held.png` are the pickaxe button, 64 points across like the hook.
