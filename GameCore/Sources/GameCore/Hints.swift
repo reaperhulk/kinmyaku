@@ -10,8 +10,14 @@ extension Game {
         let isLeft = { (find: HiddenFind) in placed.contains(find.cell.x, find.cell.y) }
         let prize = room.cells(["*"]).first.map { Cell(placed.corner.x + $0.x, placed.corner.y + $0.y) }
         // A prize without a name is the ore beside its place, or one of the broken treasures.
+        let hasOre = { (place: Cell) in
+            (-2...2).contains { dy in (-3...3).contains { dx in
+                // Not what lies in the rock behind the walls.
+                placed.contains(place.x + dx, place.y + dy) && world[place.x + dx, place.y + dy].ore != nil
+            } }
+        }
         let hasPrize = if room.prize != nil { world.hidden.contains { $0.find == room.prize && isLeft($0) } } else {
-            world.hidden.contains { if case .treasure = $0.find { isLeft($0) } else { false } } || prize.map { place in (-2...2).contains { dy in (-3...3).contains { dx in world[place.x + dx, place.y + dy].ore != nil } } } ?? false
+            world.hidden.contains { if case .treasure = $0.find { isLeft($0) } else { false } } || prize.map(hasOre) ?? false
         }
         if hasPrize {
             if let missing = room.needs.first(where: { !progress.has($0) }) {
@@ -81,7 +87,7 @@ extension Room {
     static let hints: [String: String] = [
         "fox_shrine": "The earth in the base of the shrine is soft. Dig into it from the dip on the left",
         "sleeping_boulder": "Dig the clay out from under the boulder, then step aside until it has fallen",
-        "lantern_stair": "Go from ledge to ledge, and jump from the walls where a ledge is too far",
+        "lantern_stair": "Go down to the bottom. It lies on the lowest ledge, on the right, just above the floor",
         "lost_kite": "Jump up through the gap in the ceiling, and jump again in mid-air",
         "rope_well": "Climb a little way up the wall, then throw the line up toward the gap in the ceiling",
         "warm_stones": "Pick up the boots on the floor. With them you can jump again in mid-air, up through the gap",
