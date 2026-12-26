@@ -18,7 +18,26 @@ public struct Effects: Sendable {
         var pictures = 0
     }
 
+    /// A drawn blast or ring of dust, whose pictures follow each other at their own pace.
+    struct Burst: Sendable {
+        /// The start of the names of its pictures, and when each of them ends.
+        let part: String, ends: [Float]
+        let place: SIMD2<Float>
+        var age: Float = 0
+
+        static func blast(at place: SIMD2<Float>) -> Burst { Burst(part: "blast", ends: [0.05, 0.13, 0.23, 0.35], place: place) }
+        static func dust(at place: SIMD2<Float>) -> Burst { Burst(part: "dust_ring", ends: [0.07, 0.16, 0.3], place: place) }
+
+        /// The number of the picture that shows now, and how much of it is left. The last one fades.
+        var now: (picture: Int, opacity: Float)? {
+            guard let index = ends.firstIndex(where: { age < $0 }) else { return nil }
+            guard index == ends.count - 1 else { return (index + 1, 1) }
+            return (index + 1, (ends[index] - age) / (ends[index] - ends[index - 1]))
+        }
+    }
+
     static let most = 260
+    private(set) var bursts: [Burst] = []
     private(set) var particles: [Particle] = []
     private var random: SplitMix64
 
@@ -80,9 +99,11 @@ public struct Effects: Sendable {
         case .swam: spray(at: player - SIMD2(0, 0.3), power: 1.2, count: 3)
         case .exploded(let cell):
             let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
-            for _ in 0..<9 { puff(at: middle, spread: 1.1, size: 0.8, rise: 0.7) }
+            bursts.append(.blast(at: middle))
+            for _ in 0..<6 { puff(at: middle, spread: 1.1, size: 0.7, rise: 0.7) }
             sparks(at: middle, count: 26, speed: 9)
         case .stomped(let cell):
+            bursts.append(.dust(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y))))
             for side: Float in [-1.4, -0.7, 0.7, 1.4] {
                 puff(at: SIMD2(Float(cell.x) + 0.5 + side, Float(cell.y)), spread: 0.2, size: 0.6, rise: 0.5, drift: side * 1.6)
             }
@@ -187,6 +208,8 @@ public struct Effects: Sendable {
 
     public mutating func update(elapsed: Float, world: World, player: SIMD2<Float>) {
         guard elapsed > 0 else { return }
+        for index in bursts.indices { bursts[index].age += elapsed }
+        bursts.removeAll { $0.now == nil }
         for index in particles.indices {
             var p = particles[index]
             p.age += elapsed
@@ -226,5 +249,18 @@ extension PartInstance {
     public init(_ part: Part, _ sheet: PartSheet, at place: SIMD2<Float>, scale: Float, angle: Float = 0) {
         let (c, s) = (cos(angle) * scale, sin(angle) * scale)
         self.init(part, sheet, Pose(across: SIMD2(c, s), down: SIMD2(-s, c), origin: place))
+    }
+}
+
+extension Effects {
+    /// Blasts and dust, which are drawn at half size because their set is in memory everywhere.
+    func addBursts(to picture: inout Scenery.Picture, _ sheet: PartSheet, _ view: View) {
+        for burst in bursts where view.shows(burst.place, within: 3) {
+            guard let now = burst.now, let part = sheet.parts["\(burst.part)_\(now.picture)"] else { continue }
+            if burst.part == "blast" { picture.glows.append(Scenery.Glow(place: burst.place, radius: 4.5, strength: 1.2 * (1 - burst.age / burst.ends.last!))) }
+            var instance = PartInstance(part, sheet, at: burst.place, scale: 2)
+            instance.opacity = now.opacity
+            picture.batch(.extras, inFront: true) { $0.append(instance) }
+        }
     }
 }
