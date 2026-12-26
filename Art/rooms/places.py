@@ -117,7 +117,7 @@ room('climbing_kiln', 3, 'quiet', '''
 kiln_wood 8.9 21 .6; wall_hands 3.4 19.9 .8
 red_stalactite_1 3.6 16 .8; red_stalactite_2 8.4 16 .8; dry_grass_1 1.4 23 .7; spinifex 8.4 21 .6
 red_stalactite_2 13.4 12 .7; hang_gourds 12.8 12 .8; red_stalactite_1 20.4 8 .7; hang_gourds 22.4 8 .7; red_stalactite_2 27.6 4 .7; hang_gourds 26.4 4 .8
-red_stalactite_1 32 3 .8; red_stalactite_2 36.6 3 .8; hang_gourds 34.6 3 .9; woven_baskets 32 11 .8; miner_lamp 38.2 11 .8
+red_stalactite_1 32 3 .8; red_stalactite_2 36.6 3 .8; hang_gourds 34.6 3 .9; woven_baskets 32 11 .8
 ''')
 
 if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

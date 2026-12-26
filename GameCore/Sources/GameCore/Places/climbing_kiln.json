@@ -46,7 +46,6 @@
     {"set": "RedEarth", "part": "red_stalactite_1", "x": 32.0, "y": 3.0, "scale": 0.8},
     {"set": "RedEarth", "part": "red_stalactite_2", "x": 36.6, "y": 3.0, "scale": 0.8},
     {"set": "MoreRedEarth", "part": "hang_gourds", "x": 34.6, "y": 3.0, "scale": 0.9},
-    {"set": "MoreRedEarth", "part": "woven_baskets", "x": 32.0, "y": 11.0, "scale": 0.8},
-    {"set": "RedEarth", "part": "miner_lamp", "x": 38.2, "y": 11.0, "scale": 0.8}
+    {"set": "MoreRedEarth", "part": "woven_baskets", "x": 32.0, "y": 11.0, "scale": 0.8}
   ]
 }

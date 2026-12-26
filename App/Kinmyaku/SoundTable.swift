@@ -52,7 +52,8 @@ struct SoundTable {
         case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
         case .springReturned: Cue(name: "spring_returns")
-        case .nurseryOpened: Cue(name: "nursery_opened", delay: 2.5)
+        // The scene of the falling wall has its own sounds, in time with the stones.
+        case .nurseryOpened: nil
         case .steamLift: Cue(name: "steam_lift")
         case .reached(.seam): Cue(name: "reached_seam")
         case .reached(.village): nil
@@ -150,7 +151,9 @@ struct SoundTable {
         let isPrize = solves && !isLastOre
         // The notes for a piece of ore are always in tune. The piece itself knocks a little differently each time.
         let clink: Cue? = if case .collected(let ore) = event { Cue(name: variant("clink_\(ore)", of: 4)) } else { nil }
-        let own = [cue(for: event, ground: ground), clink, Self.echo(of: event, hasWick: hasWick)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
+        // Clay that holds back a spring lets the water go.
+        let water: Cue? = if case .broke(let cell, _) = event, SidePlace.at(row: cell.y)?.plugs.contains(cell) == true { Cue(name: variant("basin_opens", of: 2)) } else { nil }
+        let own = [cue(for: event, ground: ground), clink, water, Self.echo(of: event, hasWick: hasWick)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
         return isPrize ? [(Self.solved, 0)] + own : own
     }
     static let solved = Cue(name: "room_solved")
@@ -260,6 +263,13 @@ enum SoundMix {
             // Every part of the street has air and musicians of its own. The shop has its own music.
             let town = TownSounds.volumes(at: game.player.position.x, repairs: game.progress.repairs, isDark: [.dusk, .night].contains(sky))
             for (name, volume) in town where !(isInShop && name.hasPrefix("music_")) { volumes[name] = volume }
+            // The street sinks away under whoever flies up to the clouds, and only the wind is left. The tune can still be made out.
+            let height = height(game.player.position.y)
+            if height > 0 {
+                for name in volumes.keys where name.hasPrefix("ambient_") || name.hasPrefix("music_town_") { volumes[name]! *= 1 - 0.85 * height }
+                volumes[piece] = 1 - 0.4 * height
+                volumes["ambient_high_sky"] = height
+            }
             return volumes
         }
         // Half as loud under water, where everything sounds far away.
@@ -282,6 +292,9 @@ enum SoundMix {
         }
         return volumes
     }
+
+    /// 0 over the roofs, to 1 among the high clouds.
+    static func height(_ y: Double) -> Float { Float(min(max((-4 - y) / 7, 0), 1)) }
 
     /// Finn's room and the hand-made rooms have a piece that plays alone.
     private static func special(for game: Game) -> String? {
