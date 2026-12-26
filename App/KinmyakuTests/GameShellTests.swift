@@ -578,6 +578,25 @@ struct SoundTableTests {
         #expect(last.screen == .play)
     }
 
+    /// Somebody looks at the title of a new game and puts the phone away. The next time it still begins with the opening.
+    @Test func onlyLookingAtTheTitleKeepsNoGame() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder), session = GameSession(store: store, sound: nil, opensWithTitle: true)
+        session.frame(elapsed: 0.01)
+        session.open(.settings)
+        session.frame(elapsed: 0.01)
+        session.resignedActive()
+        session.save()
+        #expect(!GameSession(store: store, sound: nil, opensWithTitle: true).hasGame)
+        session.close()
+        session.becameActive()
+        session.start()
+        session.finishSaving()
+        #expect(store.load() != nil)
+    }
+
     /// Each saved game keeps what was learned in it, and erasing one forgets it.
     @Test func lessonsBelongToTheirGame() throws {
         let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))

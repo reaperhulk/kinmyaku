@@ -226,10 +226,15 @@ final class GameSession {
     private var doorRow: Float? {
         for offer in offers {
             guard case .enter(let doorway) = offer.act else { continue }
-            if case .into(let place) = doorway { return Float(place.doorways[0].y) }
-            return 0
+            return row(behind: doorway)
         }
         return nil
+    }
+    private func row(behind doorway: Doorway) -> Float {
+        switch doorway {
+        case .into(let place): Float(place.doorways[0].y)
+        case .home(let place): Float(place.home.y)
+        }
     }
     /// One more knock and she wakes up in the village, so that is kept ready.
     var isNearlyOut: Bool { game.player.health <= 1 && !game.isAtSurface }
@@ -764,6 +769,8 @@ final class GameSession {
         case .nurseryOpened:
             opensNursery = true
             remember(.nursery)
+            // Or the scene could come back without the wall that fell.
+            keep()
         case .earned(let achievement): untold.append(achievement)
         default: break
         }
@@ -1019,10 +1026,8 @@ final class GameSession {
     }
 
     private func go(through doorway: Doorway) {
-        var row: Float = 0
-        if case .into(let place) = doorway { row = Float(place.doorways[0].y) }
-        sound?.play(row > 0 ? "doorway_in" : "doorway_out")
-        goThroughDark(to: row) { $0.enter() }
+        sound?.play(game.sidePlace == nil ? "doorway_in" : "doorway_out")
+        goThroughDark(to: row(behind: doorway)) { $0.enter() }
     }
 
     func openPack() {
@@ -1358,6 +1363,8 @@ final class GameSession {
 
     /// Saves beside the game, which goes on without waiting.
     func keep() {
+        // A new game begins with its opening. Were it kept before that, the title would find a game to go on with, and nobody would see the opening.
+        guard hasGame || !isAtTitle || isStoryNear else { return }
         saveLessons()
         keeper?.keep(game)
         nextSave = clock + Self.saveEvery
