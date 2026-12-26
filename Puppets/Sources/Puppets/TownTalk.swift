@@ -226,6 +226,10 @@ public struct TownTalk: Sendable {
                              "You could buy \(tool.spoken) by now. I'd do it before the next trip."])
             if let text = mention("buy \(tool) \(progress.level(tool))", text) { return text }
         }
+        if progress.isLeafForSale, progress.coins >= Progress.leafPrice,
+           let text = mention("leaf", atMost: 3, person == .keeper(.assayOffice) ? "Coins to spare? I beat gold into leaf. It mends a wall just as well as the lump does."
+               : pick(["Kinji has gold leaf for \(Progress.leafPrice) coins. That's one more crack you needn't dig for.",
+                       "So many coins, and gold still missing? Kinji sells it as leaf. Very thin, very serious."])) { return text }
         if let text = promised(by: person, game, pick) { return text }
         for case .tool(let tool, _) in game.goals {
             if let text = TownAdvice.why(tool, after: progress.level(tool)).flatMap({ mention("why \(tool) \(progress.level(tool))", $0) }) { return text }
