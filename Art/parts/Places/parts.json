@@ -244,6 +244,23 @@
    "motion": [],
    "gust": false
   },
+  "garden_beam": {
+   "files": {
+    "fill": "garden_beam.png",
+    "line": "garden_beam_line.png",
+    "glow": "garden_beam_glow.png"
+   },
+   "size": [
+    0.6429,
+    1.1488
+   ],
+   "pivot": [
+    0.5023,
+    0.0641
+   ],
+   "motion": [],
+   "gust": false
+  },
   "path_wall": {
    "files": {
     "fill": "path_wall.png",
@@ -378,18 +395,25 @@
     "phase": 0.034
    },
    {
-    "part": "path_wall",
+    "part": "garden_beam",
     "x": 13,
     "y": 15,
     "depth": 1.0,
     "phase": 0.652
    },
    {
-    "part": "path_sun",
+    "part": "path_wall",
     "x": 18,
     "y": 15,
     "depth": 1.0,
     "phase": 0.27
+   },
+   {
+    "part": "path_sun",
+    "x": 3,
+    "y": 19,
+    "depth": 1.0,
+    "phase": 0.888
    }
   ]
  }

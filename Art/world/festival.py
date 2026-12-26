@@ -111,7 +111,7 @@ FESTIVAL = dict(PARTS), dict(PLACES); import street
 PARTS.clear(); PARTS.update(FESTIVAL[0]); PLACES.clear(); PLACES.update(FESTIVAL[1])
 S = 'festival'; X = street.LAMPS
 for k, x in zip(('goldfish', 'apples', 'ice', 'dumplings', 'masks') * 3, (-25.4, -18.95, -11.7, -4.4, 1.1, 29., 34., 38., 39.3, 58.4, 63.4, 69.3, 73., 76.6)): stall(S, k, x, s=.66)
-tower(S, 16.65, s=.7); shrine(S, 9.1, s=.58); [wheels(S, x, s=.6) for x in (-30.2, 6.3, 50.2, 79.4)]; [banner(S, i % 3 + 1, x, s=.62) for i, x in enumerate((-38.6, -33.6, -20.6, -13.2, -7.2, 4.2, 10.95, 13.35, 23.9, 32.4, 45., 54., 60., 66., 72.4, 76.))]
+tower(S, 16.65, s=.7); shrine(S, 9.1, s=.58); [wheels(S, x, s=.6) for x in (-30.2, 6.3, 56.1, 79.4)]; [banner(S, i % 3 + 1, x, s=.62) for i, x in enumerate((-38.6, -33.6, -20.6, -13.2, -7.2, 4.2, 10.95, 13.35, 23.9, 32.4, 45., 54., 60., 66., 72.4, 76.))]
 for i, (l, r) in enumerate(zip(X, X[1:])):
     n = max(1, round((r - l) / 3.5)); d = (r - l) / n
     for j in range(n + (r == X[-1])): place(S, 'garland_pole', l + j * d, 0)

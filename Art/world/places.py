@@ -9,6 +9,7 @@ letter               a lost letter on the floor
 path_painting_1..3   old paintings on a worn patch of plaster, 3.4 tiles wide and 2.4 high, hung by the middle of the lower edge
 path_bowl, path_crowd, path_gold_1..2, path_wall, path_sun       the last painting in pieces: the great bowl with gold in its cracks, a line of people, and
                      gold that runs away into the rock
+garden_beam          one tile of daylight, falling down from its pivot. The game stretches and turns it.
 """
 from parts import *
 from variety import leaf
@@ -205,6 +206,7 @@ def wall():
     a.fill('M-462,-104C-300,-126 -160,-92 0,-108C160,-124 300,-94 452,-110V-4H-462Z', 'fresco3', .4); pine(a, -402, -92, .9); pine(a, -210, -100, .62, -1); pine(a, 268, -98, .72); pine(a, 410, -92, .95, -1)
     for _ in range(46): x, y, q = r.uniform(-430, 430), r.uniform(-510, -330), r.uniform(2, 5.5); g = r.uniform(0, 1.5); a.poly([(x + q * math.cos(g + k * 1.571), y + q * math.sin(g + k * 1.571)) for k in range(4)], ('leafgold', 'leafgold1', 'leafgold2')[_ % 3], 0)                                   # flakes of gold leaf
     return wear(frame(a, r, 462, 532, half=True), r, 450, 520, 12)
+part('garden_beam', Art().fill('M-34,0H34V140H-34Z', thin_('glow_day3', 'f6dc94', .22), 0).fill('M-24,0H24V140H-24Z', thin_('glow_day2', 'fae6a8', .36), 0).fill('M-13,0H13V140H-13Z', thin_('glow_day1', 'fdf4cc', .66), 0), motion=())
 part('path_wall', wall()); part('path_sun', Art().ell(0, 0, 212, 212, 'pig2', 1.1).ell(0, 0, 196, 196, 'pig21', 0).ell(0, -3, 192, 190, 'pig2', 0)); S = 'places'
 for i, n in enumerate(PARTS): place(S, n, 3 + 5 * (i % 4), 3 + 4 * (i // 4))
 if __name__ == '__main__': export(f'{sys.argv[1]}/Places')

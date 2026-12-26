@@ -23,8 +23,12 @@ extension Game {
         return nil
     }
 
-    /// Which way to go for what is left to do in a place beside the mountain: a dark lantern, or clay in the way of the water or the fire.
+    /// Which way to go for what is left to do in a place beside the mountain: a dark lantern, a mirror, or clay in the way of the water, the fire or the light.
     private func placeHint(in place: SidePlace) -> String? {
+        if let step = gardenStep {
+            if let mirror = step.mirror { return "The mirror to knock round is " + way(to: [mirror]) }
+            return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) }
+        }
         let dark = lanterns(in: place).filter { !$0.isLit }.map(\.cell), shut = place.plugs.filter { world.isSolid($0.x, $0.y) }
         if place.isKiln {
             // The lowest hearth comes first, and then the doors.
