@@ -9,6 +9,8 @@ struct MaterialInks: BitwiseCopyable {
     typealias Four = (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>)
     var first: Four
     var second: Four
+    /// The distance behind an opening in this wall, at the top and the bottom of the screen.
+    var far: (SIMD4<Float>, SIMD4<Float>)
     var hasSecond: Float
     var glows: Float
     var tiles: Float
@@ -42,6 +44,8 @@ final class Grounds {
     private struct Entry: Decodable {
         let inks: [String]
         let second: [String]?
+        /// Only walls have it.
+        let far: [String]?
         let glow: Bool
         let tiles: Float
     }
@@ -58,6 +62,7 @@ final class Grounds {
         inks = GroundMaterial.names.map { name in
             let entry = entries[name]!
             return MaterialInks(first: Self.four(entry.inks), second: Self.four(entry.second ?? entry.inks),
+                                far: (SIMD4(hex: entry.far?[0] ?? entry.inks[2]), SIMD4(hex: entry.far?[1] ?? entry.inks[2])),
                                 hasSecond: entry.second == nil ? 0 : 1, glows: entry.glow ? 1 : 0, tiles: entry.tiles)
         }
         files = GroundMaterial.names.map { ground.appending(path: "\($0).png") }

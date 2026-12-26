@@ -94,7 +94,7 @@ import Testing
         #expect(MemoryLayout<PartPiece>.stride == 32)
         #expect(MemoryLayout<Puppets.Vertex>.stride == 24)
         #expect(MemoryLayout<FlowInks>.stride == 96)
-        #expect(MemoryLayout<MaterialInks>.stride == 144)
+        #expect(MemoryLayout<MaterialInks>.stride == 176)
     }
 }
 
