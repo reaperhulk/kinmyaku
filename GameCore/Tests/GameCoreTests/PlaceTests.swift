@@ -2,6 +2,45 @@ import Foundation
 import Testing
 @testable import GameCore
 
+/// Somebody who walks through a place in a straight line, digs what is in the way and jumps up the steps, and writes down every move.
+struct Walker {
+    var game: Game
+    private(set) var moves: [Move] = []
+    /// What the paintings on the way told.
+    private(set) var seen: Set<String> = []
+
+    init(game: Game) { self.game = game }
+
+    mutating func go(_ move: Move) {
+        moves.append(move)
+        for _ in 0..<Move.ticks {
+            for event in game.advance(move.input) { #expect(event != .hurt && event != .fainted) }
+            if let tale = game.painting?.lines { seen.formUnion(tale) }
+        }
+    }
+
+    /// Walks until she is within half a tile, and jumps over the hole if there is one.
+    mutating func walk(to x: Double, jumping gap: ClosedRange<Double>? = nil) throws {
+        var last = -1.0
+        for _ in 0..<600 {
+            let off = x - game.player.position.x
+            if abs(off) < 0.45 { for _ in 0..<6 { go(Move()) }; return }
+            let ahead = Move(x: off > 0 ? 1 : -1), isStuck = abs(game.player.position.x - last) < 0.02
+            last = game.player.position.x
+            // Up a step, but not while there is something to dig.
+            go(Move(x: ahead.x, jump: gap?.contains(last) ?? (isStuck && game.digTarget(ahead.input) == nil)))
+        }
+        Issue.record("stuck at \(RoomSearch.cell(game)) on the way to \(x)")
+        throw CancellationError()
+    }
+
+    /// With `WRITE_PROOFS=folder` this is the way that `canBeSolvedAndLeft` plays back.
+    func record(_ place: SidePlace) throws {
+        guard let folder = RoomTests.environment["WRITE_PROOFS"] else { return }
+        try JSONEncoder().encode(String(moves.map(\.letter))).write(to: URL(filePath: folder).appending(path: "place-\(place.rawValue).json"))
+    }
+}
+
 /// The places beside the mountain, and what people in the village ask for.
 @Suite struct PlaceTests {
     /// A mountain with somebody at the entrance of a place, with nothing but what everyone starts with.
@@ -58,7 +97,29 @@ import Testing
         #expect(isHome && game.isAtSurface && abs(game.player.position.x - place.door) < 0.1)
     }
 
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }) func findsAWay(place: SidePlace) throws {
+    /// A phone can put the game away at any moment. So the whole way through is played again, and every two seconds only what was saved goes on.
+    @Test(arguments: SidePlace.allCases) func canBePutAwayAtAnyMoment(place: SidePlace) throws {
+        let folder = try #require(Bundle.module.url(forResource: "Proofs", withExtension: nil))
+        let moves = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
+        let spot = FileManager.default.temporaryDirectory.appending(path: "away-\(UUID())")
+        try FileManager.default.createDirectory(at: spot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: spot) }
+        let store = SaveStore(directory: spot)
+        var game = visitor(in: place)
+        for (count, letter) in moves.enumerated() {
+            for _ in 0..<Move.ticks { _ = game.advance(Move(letter: letter).input) }
+            guard count % 24 == 23 else { continue }
+            try store.save(game)
+            let loaded = try #require(store.load())
+            #expect(loaded.player.position == game.player.position && loaded.promises == game.promises && loaded.time == game.time, "after \(count) moves")
+            #expect((place.plugs + place.gates).allSatisfy { loaded.world.isSolid($0.x, $0.y) == game.world.isSolid($0.x, $0.y) })
+            game = loaded
+        }
+        for _ in 0..<(90 * 120) where !game.isAwake(place) { _ = game.advance(Input()) }
+        #expect(game.isAwake(place) && game.doorway == .home(from: place))
+    }
+
+    @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath]) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
         for goal in place.lanterns + place.paintings {
             if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
@@ -77,7 +138,7 @@ import Testing
     }
 
     /// Wherever somebody can get to, there is a way back to a doorway with the gate shut and open.
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath], [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
         var game = visitor(in: place)
         if isLit {
             game.promises.lit[place] = Set(place.lanterns.indices)
@@ -100,56 +161,102 @@ import Testing
     /// The basins hang one below the other, and the way on from each is through its clay. So starting beside each piece of clay shows that nobody is shut in.
     @Test(arguments: 0...3) func theSpringTrapsNobody(start: Int) throws {
         let place = SidePlace.hotSpring, clay = place.plugs
-        var game = visitor(in: place), moves: [Move] = [], seen: Set<String> = []
-        func go(_ move: Move) {
-            moves.append(move)
-            for _ in 0..<Move.ticks {
-                for event in game.advance(move.input) { #expect(event != .hurt && event != .fainted) }
-                if let tale = game.painting?.lines { seen.formUnion(tale) }
-            }
-        }
-        /// Walks until she is within half a tile, over the hole if there is one, and digs what is in the way.
-        func walk(to x: Double, jumping gap: ClosedRange<Double>? = nil) throws {
-            var last = -1.0
-            for _ in 0..<240 {
-                let off = x - game.player.position.x
-                if abs(off) < 0.45 { for _ in 0..<6 { go(Move()) }; return }
-                let ahead = Move(x: off > 0 ? 1 : -1), isStuck = abs(game.player.position.x - last) < 0.02
-                last = game.player.position.x
-                // Up a step, but not while there is something to dig.
-                go(Move(x: ahead.x, jump: gap?.contains(last) ?? (isStuck && game.digTarget(ahead.input) == nil)))
-            }
-            Issue.record("stuck at \(RoomSearch.cell(game)) on the way to \(x)")
-            throw CancellationError()
-        }
+        var walker = Walker(game: visitor(in: place))
         func beside(_ cell: Cell, _ side: Double) -> Double { Double(cell.x) + 0.5 + side }
         let holes = [beside(clay[0], -5), beside(clay[1], 5.5)]
         if start > 0 {
             let cell = clay[start - 1]
             // The far side of the first two, and of the last the side where she lands.
-            game.player.position = Vec2(beside(cell, 1), Double(cell.y + 1))
+            walker.game.player.position = Vec2(beside(cell, 1), Double(cell.y + 1))
         }
         if start == 0 {
-            try walk(to: beside(clay[0], -8))
-            try walk(to: beside(clay[0], 1), jumping: (holes[0] - 1.6)...(holes[0] + 1))
+            try walker.walk(to: beside(clay[0], -8))
+            try walker.walk(to: beside(clay[0], 1), jumping: (holes[0] - 1.6)...(holes[0] + 1))
         }
         if start < 2 {
-            try walk(to: holes[0])
-            for _ in 0..<12 { go(Move()) }
-            try walk(to: beside(clay[1], 1))
+            try walker.walk(to: holes[0])
+            for _ in 0..<12 { walker.go(Move()) }
+            try walker.walk(to: beside(clay[1], 1))
         }
         if start < 3 {
-            try walk(to: holes[1])
-            for _ in 0..<12 { go(Move()) }
+            try walker.walk(to: holes[1])
+            for _ in 0..<12 { walker.go(Move()) }
         }
-        try walk(to: beside(clay[2], -1))
-        try walk(to: beside(place.paintings[0], 0))
-        try walk(to: beside(place.doorways[0], 0))
-        #expect(game.doorway == .home(from: place) && (start > 0 || game.openPlugs(in: place) == 3))
-        #expect(start > 0 || seen == Set(place.tales.joined()))
-        if start == 0, let folder = RoomTests.environment["WRITE_PROOFS"] {
-            try JSONEncoder().encode(String(moves.map(\.letter))).write(to: URL(filePath: folder).appending(path: "place-\(place.rawValue).json"))
+        try walker.walk(to: beside(clay[2], -1))
+        try walker.walk(to: beside(place.paintings[0], 0))
+        try walker.walk(to: beside(place.doorways[0], 0))
+        #expect(walker.game.doorway == .home(from: place) && (start > 0 || walker.game.openPlugs(in: place) == 3))
+        #expect(start > 0 || walker.seen == Set(place.tales.joined()))
+        if start == 0 { try walker.record(place) }
+    }
+
+    /// The fire comes after her as she opens the doors. Then the boards slide open, and she can go home from the hall or from where she came in.
+    /// Starting in every room with all doors shut shows that nobody is shut in, up or down.
+    @Test(arguments: [-1, 0, 1, 2, 3], [false, true]) func theKilnTrapsNobody(start: Int, isGoingUp: Bool) throws {
+        let place = SidePlace.climbingKiln, hall = place.paintings[0], entrance = place.doorways[0]
+        var walker = Walker(game: visitor(in: place))
+        func middle(_ cell: Cell) -> Double { Double(cell.x) + 0.5 }
+        if start >= 0 {
+            let hearth = place.lanterns[start]
+            walker.game.player.position = Vec2(middle(hearth), Double(hearth.y + 1))
         }
+        if isGoingUp {
+            // From higher up she has to go down to the first hearth before the boards open.
+            try walker.walk(to: middle(place.lanterns[3]))
+            try walker.walk(to: middle(place.lanterns[0]))
+            for _ in 0..<150 where !walker.game.isAwake(place) { walker.go(Move()) }
+            try walker.walk(to: middle(hall))
+        }
+        try walker.walk(to: middle(entrance))
+        #expect(walker.game.doorway == .home(from: place) && walker.game.isAwake(place) == isGoingUp)
+        #expect(!isGoingUp || walker.seen == Set(place.tales.joined()))
+        if start == -1, isGoingUp { try walker.record(place) }
+    }
+
+    /// In at low water, up at high water, and home from the hall. And back again to where she came in, at low water once more.
+    @Test(arguments: [0.0, 13, 26, 39], [false, true]) func theTideLetsHerThrough(late: Double, isGoingBack: Bool) throws {
+        let place = SidePlace.tideCave, tide = try #require(place.tide), left = Double(place.corner.x), top = Double(place.top)
+        var walker = Walker(game: visitor(in: place))
+        func wait(until isRight: (Double) -> Bool) { for _ in 0..<(45 * 12) where !isRight(tide.fullness(at: walker.game.time)) { walker.go(Move()) } }
+        /// Waits on the ground until the water comes, and then stays at the surface with strokes of the arms until she can climb out on one side.
+        func rise(to row: Double, toward x: Int) {
+            for count in 0..<(45 * 12) where walker.game.player.position.y > top + row + 0.01 || !walker.game.player.grounded {
+                let player = walker.game.player, isHigh = player.position.y < top + row + 1.5
+                walker.go(Move(x: isHigh ? x : 0, jump: player.isSwimming && count % 2 == 0))
+            }
+        }
+        for _ in 0..<Int(late * 12) { walker.go(Move()) }
+        try walker.walk(to: left + 5.5)
+        wait { $0 == 0 }
+        // Between the two ledges, and down.
+        try walker.walk(to: left + 13)
+        for _ in 0..<18 { walker.go(Move()) }
+        try walker.walk(to: left + 26.5)
+        #expect(walker.game.player.position.y > top + 24)
+        rise(to: 10, toward: 1)
+        try walker.walk(to: Double(place.lanterns[0].x) + 0.5)
+        #expect(walker.game.isAwake(place) && walker.game.isDone(.tide))
+        if isGoingBack {
+            wait { $0 == 0 }
+            try walker.walk(to: left + 13)
+            rise(to: 10, toward: -1)
+            try walker.walk(to: Double(place.doorways[0].x) + 0.5)
+        } else { try walker.walk(to: Double(place.doorways[1].x) + 0.5) }
+        #expect(walker.game.doorway == .home(from: place) && walker.seen == Set(place.tales.joined()))
+        if late == 0, !isGoingBack { try walker.record(place) }
+    }
+
+    @Test func theTideTurnsAndNeverReachesTheShrine() throws {
+        let place = SidePlace.tideCave, tide = try #require(place.tide)
+        var game = visitor(in: place), turns: [Bool] = []
+        for _ in 0..<(80 * 120) {
+            for case .tideTurned(let isRising) in game.advance(Input()) { turns.append(isRising) }
+            #expect((place.doorways + place.lanterns + place.paintings).allSatisfy { game.world.water($0.x, $0.y) == 0 })
+        }
+        #expect(turns == [false, true, false, true] || turns == [false, true, false])
+        // It stands still long enough for the way along the bottom.
+        let still = stride(from: 0, to: tide.period, by: 0.1).count { tide.fullness(at: $0) == 0 }
+        #expect(still >= 90)
     }
 
     @Test func lanternsBurnForGoodAndFillTheLamp() throws {
@@ -165,6 +272,31 @@ import Testing
         #expect(events.contains(.gateOpened(place)))
         let copy = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
         #expect(copy.promises == game.promises && copy.isGateOpen(in: place) && !copy.world.isSolid(place.gates[0].x, place.gates[0].y))
+    }
+
+    /// The fire waits at a shut door, takes the open ones by itself, and is not lit by hand higher up.
+    @Test func theFireClimbsThroughOpenDoors() throws {
+        let place = SidePlace.climbingKiln, hearths = place.lanterns
+        var game = visitor(in: place), events: [Event] = []
+        #expect(place.isKiln && hearths.count == 4 && place.plugs.count == 3 && game.progress(of: .kiln) == (0, 4))
+        func stand(at cell: Cell) { game.player.position = Vec2(Double(cell.x) + 0.5, Double(cell.y + 1)) }
+        func wait(_ seconds: Double) { for _ in 0..<Int(seconds * 120) { events += game.advance(Input()) } }
+        func open(_ door: Int) { let cell = place.plugs[2 - door]; game.world[cell.x, cell.y] = Tile(.air) }
+        stand(at: hearths[1])
+        wait(1)
+        #expect(game.progress(of: .kiln).done == 0)
+        // The second door is open before there is any fire, and the third is still shut.
+        open(1)
+        stand(at: hearths[3])
+        wait(10)
+        #expect(game.progress(of: .kiln).done == 1)
+        open(0)
+        wait(10)
+        #expect(game.progress(of: .kiln).done == 3 && !game.isAwake(place) && game.world.isSolid(place.gates[0].x, place.gates[0].y))
+        open(2)
+        wait(5)
+        #expect(game.isDone(.kiln) && game.isAwake(place) && !game.world.isSolid(place.gates[0].x, place.gates[0].y))
+        #expect(events.count { $0 == .gateOpened(place) } == 1)
     }
 
     /// In whatever order the clay goes, the bath fills, never spills over, and is still full in a loaded game.

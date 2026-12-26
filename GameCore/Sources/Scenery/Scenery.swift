@@ -272,7 +272,7 @@ public struct Scenery: Sendable {
     public func sets(near row: Float, column: Float? = nil, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if let place = SidePlace.at(row: Int(row)) {
-            if place.source != nil { sets.insert(.sideStories) }
+            if place.source != nil || place.isKiln || place.tide != nil { sets.insert(.sideStories) }
             return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
                 .union(flourishes.map(\.set).filter { $0 == .caveFlourishes })
         }

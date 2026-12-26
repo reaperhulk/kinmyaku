@@ -4,7 +4,7 @@ extension Game {
     /// A line of help for the hand-made room she is in, when hints are switched on and something is left to find there.
     public var roomHint: String? {
         guard progress.assist.hints else { return nil }
-        if let place = sidePlace { return lanternHint(in: place) }
+        if let place = sidePlace { return placeHint(in: place) }
         let middle = Cell(Int(player.position.x.rounded(.down)), Int((player.position.y - Player.height / 2).rounded(.down)))
         guard let placed = world.room(at: middle.x, middle.y), let room = Room.named(placed.name) else { return nil }
         let isLeft = { (find: HiddenFind) in placed.contains(find.cell.x, find.cell.y) }
@@ -23,15 +23,33 @@ extension Game {
         return nil
     }
 
-    /// Which way the nearest dark lantern is, in a place whose way on is shut until all of them burn.
-    private func lanternHint(in place: SidePlace) -> String? {
+    /// Which way to go for what is left to do in a place beside the mountain: a dark lantern, or clay in the way of the water or the fire.
+    private func placeHint(in place: SidePlace) -> String? {
+        let dark = lanterns(in: place).filter { !$0.isLit }.map(\.cell), shut = place.plugs.filter { world.isSolid($0.x, $0.y) }
+        if place.isKiln {
+            // The lowest hearth comes first, and then the doors.
+            guard let lowest = dark.last else { return nil }
+            if lowest == place.lanterns.last { return "The lowest hearth is " + way(to: [lowest]) }
+            return shut.isEmpty ? "Every door is open. Now the fire finds its own way" : "The nearest shut door is " + way(to: shut)
+        }
+        if let tide = place.tide {
+            guard let lamp = dark.first else { return nil }
+            // The wall between the two halves of the cave.
+            if player.position.x > Double(place.corner.x + 23) { return player.position.y < Double(lamp.y + 2) ? "The lamp is " + way(to: dark) : "Swim up as the water rises. It carries you to the shrine" }
+            return tide.isRising(at: time) ? "Wait for the water to go out. Then there is a way through at the bottom" : "The water is going out. Climb down, and go through at the bottom to the right"
+        }
+        if !dark.isEmpty { return "The nearest dark lantern is " + way(to: dark) }
+        return shut.isEmpty ? nil : "The nearest plug of clay is " + way(to: shut)
+    }
+
+    private func way(to cells: [Cell]) -> String {
         let p = player.position
-        let away = lanterns(in: place).filter { !$0.isLit }.map { Vec2(Double($0.cell.x) + 0.5 - p.x, Double($0.cell.y) + 1 - p.y) }
-        guard let nearest = away.min(by: { hypot($0.x, $0.y) < hypot($1.x, $1.y) }) else { return nil }
+        let away = cells.map { Vec2(Double($0.x) + 0.5 - p.x, Double($0.y) + 1 - p.y) }
+        guard let nearest = away.min(by: { hypot($0.x, $0.y) < hypot($1.x, $1.y) }) else { return "" }
         let upOrDown = nearest.y < -2 ? "up" : nearest.y > 2 ? "down" : nil
         let side = nearest.x < -2 ? "to the left" : nearest.x > 2 ? "to the right" : nil
         let way = [upOrDown, side].compactMap { $0 }
-        return "The nearest dark lantern is " + (way.isEmpty ? "right here" : way.joined(separator: " and "))
+        return way.isEmpty ? "right here" : way.joined(separator: " and ")
     }
 }
 
