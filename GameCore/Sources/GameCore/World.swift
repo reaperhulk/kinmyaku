@@ -99,6 +99,8 @@ public struct World: Codable, Sendable {
     var restless: Set<Cell> = []
     /// Where Finn plays, once his room is open.
     public internal(set) var nursery: Cell?
+    /// Where he calls from until then. See Voice.swift.
+    public internal(set) var voice: Cell?
     /// Where the hand-made rooms are. See Room.swift.
     public internal(set) var rooms: [PlacedRoom] = []
 
@@ -180,6 +182,7 @@ public struct World: Codable, Sendable {
             hideTreasures()
         }
         layPlaces()
+        voice = quietSpot()
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -311,7 +314,7 @@ extension World {
         var random = SplitMix64(seed: seed)
         for ability in Ability.allCases.filter({ $0 != .umbrella }).map(Find.ability) where !finds.contains(ability) && !hidden.contains(where: { $0.find == ability }) {
             guard case .ability(let kind) = ability else { continue }
-            let free = ledges(in: kind.layer).filter { ledge in !hidden.contains { $0.cell == ledge } }
+            let free = ledges(in: kind.layer).filter { ledge in !hidden.contains { $0.cell == ledge } && !hidesFinn(ledge) }
             hidden.append(HiddenFind(find: ability, cell: free.randomElement(using: &random) ?? digPocket(near: kind.layer.rawValue * Layer.rows + 10, &random)))
         }
     }
@@ -363,26 +366,13 @@ extension World {
             vents.append(Vent(cell: cell, offset: random.unit() * Vent.period))
         }
     }
-
-    /// Opens Finn's nursery in the first layer, on the side away from the player.
-    mutating func openNursery(awayFrom player: Vec2) {
-        let left = player.x > Double(width) / 2 ? 3 : width - 10
-        let floor = 24
-        for y in (floor - 3)...floor { for x in left..<(left + 7) { self[x, y] = Tile(.air) } }
-        for x in left..<(left + 7) {
-            self[x, floor + 1] = Tile(.clay)
-            if self[x, floor - 4].material == .boulder { self[x, floor - 4] = Tile(.clay) }
-        }
-        nursery = Cell(left + 3, floor)
-        hidden.append(HiddenFind(find: .finn, cell: Cell(left + 3, floor)))
-    }
 }
 
 // MARK: Saving
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, plan, places, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
+    private enum Keys: String, CodingKey { case width, height, seed, plan, places, tiles, damage, hidden, vents, nursery, voice, rooms, water, restless, stashes, opened }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -398,6 +388,7 @@ extension World {
         try box.encode(hidden, forKey: .hidden)
         try box.encode(vents, forKey: .vents)
         try box.encodeIfPresent(nursery, forKey: .nursery)
+        try box.encodeIfPresent(voice, forKey: .voice)
         try box.encode(stashes, forKey: .stashes)
         try box.encode(opened, forKey: .opened)
         try box.encode(rooms, forKey: .rooms)
@@ -432,6 +423,8 @@ extension World {
         for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
         opened = try box.decodeIfPresent([Cell].self, forKey: .opened) ?? []
         stashes = try box.decodeIfPresent([Stash].self, forKey: .stashes) ?? newStashes()
+        // A save from when he could only be found at the very end.
+        if seed != 0, nursery == nil { voice = try box.decodeIfPresent(Cell.self, forKey: .voice) ?? quietSpot() }
         if seed != 0, try box.decodeIfPresent(Int.self, forKey: .places) != SidePlace.newestPlan { layPlacesAgain() }
     }
 

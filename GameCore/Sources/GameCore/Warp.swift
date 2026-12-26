@@ -2,6 +2,8 @@
 /// Only the versions for trying things out offer it, in a saved game of its own.
 public enum Warp: Hashable, Sendable, Identifiable {
     case newVillage, halfMended, beforeTheShrine, afterTheEnding
+    /// Within hearing of Finn, before he has called.
+    case beforeFinn
     case stop(LiftStop)
     /// By the name of its file.
     case room(String)
@@ -12,14 +14,14 @@ public enum Warp: Hashable, Sendable, Identifiable {
 
     public var id: Self { self }
 
-    public static let all: [Warp] = [.newVillage, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
+    public static let all: [Warp] = [.newVillage, .beforeFinn, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
         + Room.all.sorted { ($0.layer, $0.name) < ($1.layer, $1.name) }.map { .room($0.name) }
         + SidePlace.allCases.map(Warp.place)
         + [.lastGate, .stop(.seam), .beforeTheShrine, .afterTheEnding]
 
     public var group: Group {
         switch self {
-        case .newVillage, .halfMended: .village
+        case .newVillage, .beforeFinn, .halfMended: .village
         case .stop(.seam), .lastGate, .beforeTheShrine, .afterTheEnding: .end
         case .stop: .stops
         case .room: .rooms
@@ -30,6 +32,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
     public var title: String {
         switch self {
         case .newVillage: return "A new mountain, without the opening"
+        case .beforeFinn: return "Just before the first \"Obey!\""
         case .halfMended: return "Half of the village mended"
         case .beforeTheShrine: return "The shrine, ready to be mended"
         case .afterTheEnding: return "After the ending, with everything found"
@@ -57,7 +60,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
     /// How far down it is: 0 for Cedar Roots and 5 for the end.
     private var depth: Int {
         switch self {
-        case .newVillage: 0
+        case .newVillage, .beforeFinn: 0
         case .halfMended: 2
         case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
         case .room(let name): Room.named(name)?.layer ?? 0
@@ -66,8 +69,9 @@ public enum Warp: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// A game that stands there. Nil only if no mountain near this seed has the room.
+    /// A game that stands there. Nil only if no mountain near this seed has room for it.
     public func game(seed: UInt64 = 7) -> Game? {
+        if self == .beforeFinn { return (seed..<(seed + 60)).lazy.compactMap { prepared(World(seed: $0)) }.first }
         guard case .room(let name) = self else { return prepared(World(seed: seed)) }
         for seed in seed..<(seed + 60) {
             let world = World(seed: seed)
@@ -104,6 +108,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .beforeTheShrine: game.progress.gold = Repair.shrine.gold + 5
         case .afterTheEnding:
             game.progress.repairs = Set(Repair.allCases)
+            game.world.openNursery()
             game.progress.finds = Set(world.hidden.map(\.find)).union([.finn])
         default: break
         }
@@ -114,6 +119,20 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .stop(let stop):
             guard world.hasLanding(stop) else { return nil }
             game.player.position = Vec2(Double(World.landing.lowerBound) + 1.5, Double(stop.floor))
+        case .beforeFinn:
+            // In a small hollow beside him, where the first pickaxe gets through all that lies between.
+            guard let voice = world.voice else { return nil }
+            let side = voice.x * 2 < world.width ? 1 : -1
+            func isOpen(_ row: Int, _ far: Int) -> Bool {
+                (3...far + 1).allSatisfy { away in
+                    let x = voice.x + side * away
+                    return [row, row + 1].allSatisfy { world.isSolid(x, $0) && world[x, $0].material.requiredPickaxe == 0 && world[x, $0].material.toughness != nil && world[x, $0].material != .sand }
+                }
+            }
+            let rows = Array(((voice.y - 3)...voice.y).reversed())
+            guard let (far, row) = (6...12).reversed().lazy.compactMap({ far in rows.first { isOpen($0, far) }.map { (far, $0) } }).first else { return nil }
+            for away in [far, far + 1] { for y in [row - 1, row] { game.world[voice.x + side * away, y] = Tile(.air) } }
+            game.player.position = Vec2(Double(voice.x + side * far) + 0.5, Double(row + 1))
         case .lastGate:
             guard let cave = world.seamCave else { return nil }
             // The end without the shaft is where one walks in.

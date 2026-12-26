@@ -3,9 +3,9 @@ import GameCore
 import Puppets
 import Scenery
 
-/// Far up in the first layer a wall falls, and there is Finn at play in a lit room.
+/// She has struck the wall that somebody called from. It falls, and there is Finn at play in a lit room.
 struct Nursery: Act {
-    static let knocks = [1.0, 1.75], falls = 2.5, leaves = 7.3, length = 7.8
+    static let knocks = [0.7, 1.35], calls = 1.5, falls = 2.5, leaves = 6.2, length = 7.4
 
     let sets: Set<SceneName>
     let end: Double? = length, skip: Double? = leaves
@@ -17,19 +17,22 @@ struct Nursery: Act {
     private var lead: Lead
     private let floor: SIMD2<Float>, bursts: [Burst]
 
-    init(_ game: Game, _ scenery: Scenery, _ sheets: [SceneName: PartSheet]) {
-        let cell = game.world.nursery ?? Cell(33, 24)
+    init(_ game: Game, _ scenery: Scenery, _ sheets: [SceneName: PartSheet], carriesElara: Bool) {
+        let cell = game.world.nursery ?? game.world.voice ?? Cell(33, 24)
         floor = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 1)
-        // Where she is when it happens has to be ready too, for the way back.
+        // Where she is has to be ready too.
         sets = scenery.sets(near: Float(game.player.position.y)).union([SceneName.common, .extras, .cedarRoots, .nursery, .story])
         cues = Self.knocks.map { ($0, .play("boulder_loosened")) } + [(Self.falls, .play("boulder_landed")), (Self.falls + 0.5, .play("spark_rises"))]
         backdrop = Backdrop(game, scenery, sheets, sets: sets)
         var closed = game.world
         for y in (cell.y - 3)...cell.y { for x in (cell.x - 3)...(cell.x + 3) { closed[x, y] = Tile(.clay) } }
+        // But for the hole that she has just made, and wherever she is.
+        let feet = game.player.position, body = Cell(Int(feet.x.rounded(.down)), Int((feet.y - Player.height / 2).rounded(.down)))
+        for place in [body, Cell(min(max(body.x, cell.x - 3), cell.x + 3), min(max(body.y, cell.y - 3), cell.y))] { closed[place.x, place.y] = Tile(.air) }
         self.closed = closed
         finn = Finn(at: Vec2(Double(floor.x), Double(floor.y)))
         lead = Lead(game.player, x: game.player.position.x, y: game.player.position.y, facing: game.player.facing)
-        lead.carriesElara = true
+        lead.carriesElara = carriesElara
         let middle = floor - SIMD2(0, 2)
         bursts = [
             Burst(kind: .rubble, time: Self.knocks[0], middle: middle, half: SIMD2(1, 0.8), count: 10, power: 0.5),
@@ -53,8 +56,10 @@ struct Nursery: Act {
     func nextRow(at time: Double) -> Float? { Float(backdrop.game.player.position.y) }
 
     func frame(at t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
-        guard t < Self.leaves else { return home(t, screen) }
-        var shot = Shot(floor.x, floor.y - 1.9, 8.6, 6.4).to(Shot(floor.x + 0.1, floor.y - 1.1, 4.0, 3.1), ease(t, Self.falls + 1, 6.4))
+        let play = Shot.play(backdrop.game.player.position, screen)
+        var shot = Shot(floor.x, floor.y - 1.9, 8.2, 6.4).to(Shot(floor.x + 0.1, floor.y - 1.1, 5.2, 3.6), ease(t, Self.falls + 0.6, 5))
+        // The eye goes over from her to the wall and comes back in the end.
+        shot = play.to(shot, ease(t, 0, 1) * (1 - ease(t, Self.leaves, Self.length - 0.1)))
         for moment in Self.knocks + [Self.falls] where t >= moment {
             let force = Float(exp(-(t - moment) * 5)) * (moment == Self.falls ? 0.12 : 0.06)
             shot.middle += SIMD2(Float(sin(t * 61)), Float(sin(t * 47 + 1))) * force
@@ -72,19 +77,13 @@ struct Nursery: Act {
         } else {
             frame.scenery.glows.removeAll { abs($0.place.x - floor.x) < 5 && abs($0.place.y - floor.y) < 6 }
         }
+        frame.figures.append(lead.figure)
         // Light finds its way through the rock before the wall goes.
-        let light = isOpen ? 0.95 : 0.35 + 0.3 * ease(t, Self.knocks[0], Self.knocks[0] + 0.3) + 0.2 * ease(t, Self.knocks[1], Self.knocks[1] + 0.3)
-        frame.lamps = Backdrop.lamps([Lamp(position: floor - SIMD2(0, 1.8), radius: isOpen ? 7 : 4.6, strength: light)], frame.scenery, view)
-        frame.veil = max(1 - ease(t, 0, 0.5), blink(t, at: Self.leaves, 0.35))
-        return frame
-    }
-
-    /// Back to the game, as it was left.
-    private func home(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
-        let (view, tile) = Shot.play(backdrop.game.player.position, screen).camera(screen)
-        var frame = StoryFrame(view: view, tile: tile, map: backdrop.map(view, t), lamps: [], scenery: backdrop.mountain(nil, view, t), figures: [lead.figure], time: t)
-        frame.lamps = Backdrop.lamps([lead.lamp], frame.scenery, view)
-        frame.veil = blink(t, at: Self.leaves, 0.35)
+        let light = isOpen ? 0.95 : 0.3 * ease(t, Self.knocks[0], Self.knocks[0] + 0.3) + 0.3 * ease(t, Self.knocks[1], Self.knocks[1] + 0.3)
+        frame.lamps = Backdrop.lamps([lead.lamp, Lamp(position: floor - SIMD2(0, 1.8), radius: isOpen ? 7 : 4.6, strength: light)], frame.scenery, view)
+        frame.card = StoryCard(title: "Obey!", lines: [])
+        frame.cardStrength = ease(t, Self.calls, Self.calls + 0.12) * (1 - ease(t, Self.falls + 0.1, Self.falls + 0.5))
+        if frame.cardStrength == 0 { frame.card = nil }
         return frame
     }
 }
