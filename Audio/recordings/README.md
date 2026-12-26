@@ -11,7 +11,7 @@ three of the packs under their own file names.
 | Files | Pack |
 | --- | --- |
 | `impact…`, `footstep_…` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) |
-| `footstep00` to `footstep09`, `cloth…`, `handle…`, `dropLeather` | [RPG Audio](https://kenney.nl/assets/rpg-audio) |
+| `footstep00` to `footstep09`, `cloth…`, `handle…`, `metal…`, `dropLeather` | [RPG Audio](https://kenney.nl/assets/rpg-audio) |
 | `chip…` | [Casino Audio](https://kenney.nl/assets/casino-audio) |
 
 ## luanti

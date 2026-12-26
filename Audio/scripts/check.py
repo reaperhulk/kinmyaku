@@ -119,7 +119,7 @@ snake = lambda c: re.sub(r"([A-Z])", lambda k: "_" + k[1].lower(), c)
 # Events whose sounds are named after the thing rather than the event.
 named = {"grappled": "grapple_hit", "grappleMissed": "grapple_miss", "poured": "sand_pour", "splashed": "splash_in",
          "surfaced": "splash_out", "swam": "swim",
-         "swung": "swing", "struck": "strike", "smashed": "broke_wood", "earned": "achievement"}
+         "swung": "swing", "struck": "strike", "smashed": "broke_wood", "earned": "achievement", "lit": "lantern_lit", "gateOpened": "hall_opens"}
 for c in cases:
     expect(any(n.startswith(named.get(c, snake(c))) for n in names), f"Event.{c} has a sound")
 

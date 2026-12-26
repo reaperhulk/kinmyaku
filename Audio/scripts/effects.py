@@ -3,6 +3,7 @@ import numpy as np
 from scipy.fft import irfft, rfft
 
 import synth as s
+from recorded import debris, take
 from synth import SR, band, seconds
 
 
@@ -96,7 +97,6 @@ def pack_full(r):
 
 def boulder_loosened(r):
     """Lasts 0.7 seconds, the time a boulder shakes before it drops."""
-    from recorded import debris, take  # that module needs this one
     t = seconds(0.75)
     grind = band(r.standard_normal(len(t)), 110, 900) * (0.55 + 0.45 * np.sin(2 * np.pi * 17 * t + 2 * np.sin(9 * t)))
     grind *= np.minimum(1, t / 0.08) * (0.5 + 0.7 * t / 0.7)
@@ -111,7 +111,7 @@ def boulder_loosened(r):
 
 
 def hurt(r):
-    return tune(0.6, [(0, thud(r, 170, 0.05), 0.9), (0, burst(r, 350, 1700, 0.025), 0.7),
+    return tune(0.6, [(0, take(r, "impactPunch_medium", 1.0, 80, 2600, 0.09), 1.0), (0, take(r, "footstep_carpet", 0.8, 150, 3000, 0.05), 0.5),
                       (0.02, s.koto(63, 1.5, 0.9), 0.6), (0.10, s.koto(57, 1.5, 0.8), 0.6)], 0.6, 0.12)
 
 
@@ -172,7 +172,7 @@ def reached_seam():
 
 def lift_ride(r):
     """A wooden cage on a rope: the latch, a turning ratchet, a creak, and a bell on arrival."""
-    latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (chips(r, 0.03, 2, 700, 1600, 0.06), 0.6), (burst(r, 500, 2500, 0.01), 0.6))
+    latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (take(r, "metalLatch", 0.8, 250, 8000, 0.05), 0.5), (take(r, "impactPlank_medium", 1.2, 100, 5000, 0.07), 0.7))
     t = seconds(0.88)
     creak = np.zeros(len(t))
     at = 0.0
@@ -218,7 +218,7 @@ def grapple_hit(r):
     """An iron hook biting rock, and the line snapping tight behind it."""
     iron = s.modal([1, 1.58, 2.41, 3.83], [1, 0.7, 0.45, 0.25], [0.16, 0.12, 0.08, 0.05], 1720, 0.3, r, 0.01)
     line = s.fade(s.string(196, 0.35, 0.35, 0.3, 0.2, 2600, r), 0.001, 0.15)
-    x = layers(0.45, (thud(r, 190, 0.022), 0.8), (burst(r, 900, 6000, 0.006), 1.0), (iron, 0.45), (chips(r, 0.18, 9, 1800, 5000, 0.05), 0.4))
+    x = layers(0.45, (thud(r, 190, 0.022), 0.8), (burst(r, 900, 6000, 0.006), 1.0), (iron, 0.2), (take(r, "impactMetal_medium", 1.1, 300, 8000, 0.06), 0.8), (debris(r, 0.3, 9, "default_gravel_dug", 0.8, 1.5, 0.03, 0.02, 600, 7000), 0.4))
     put(x, line / np.abs(line).max(), 0.03, 0.45)
     return x
 
@@ -263,7 +263,8 @@ def seal_broken(r):
         f = np.exp(r.uniform(np.log(1300), np.log(4800)))
         x = s.modal([1, 2.32, 4.25], [1, 0.45, 0.2], np.array([0.13, 0.07, 0.04]) * r.uniform(0.6, 1.4), f, 0.2, r, 0.03)
         put(tiles, s.fade(x, 0.0006, 0.05), at, r.uniform(0.15, 0.8) * np.exp(-at / 0.8))
-    crack = layers(0.5, (thud(r, 118, 0.06), 1.0), (burst(r, 500, 5500, 0.022), 1.4))
+    crack = layers(0.5, (take(r, "impactPlate_medium", 0.9, 120, 7000, 0.09), 1.0), (take(r, "impactGlass_medium", 0.8, 250, 7000, 0.06), 0.7), (thud(r, 118, 0.06), 0.5))
+    put(tiles, debris(r, 1.3, 40, "chips-", 0.4, 0.9, 0.06, 0.03, 500, 8000), 0, 0.9)
     notes = [(0, crack, 1.0), (0, tiles, 0.55), (0.05, crumbs(r, 1.2, 160, 1800, 7500, 0.005), 0.6)]
     notes += [(0.06 + 0.07 * k, s.glass(n, 0.6), 0.22) for k, n in enumerate([86, 91, 93, 98])]
     return tune(1.8, notes, 1.4, 0.16)
@@ -278,7 +279,10 @@ def sand_pour(r):
     grains = np.zeros(len(t))
     for _ in range(420):
         at = 0.6 * r.beta(1.6, 2.4)
-        put(grains, burst(r, 2800, 9500, 0.0016, 0.012), at, r.uniform(0.1, 1))
+        put(grains, burst(r, 2800, 9500, 0.0016, 0.012), at, r.uniform(0.05, 0.4))
+    for k in range(9):
+        x = take(r, "default_sand_footstep", r.uniform(0.9, 1.3), 700, 8500)[:int(0.2 * SR)]
+        put(grains, x * np.hanning(len(x)), 0.055 * k, np.sin(np.pi * (k + 1) / 10))
     bed = band(r.standard_normal(len(t)), 1800, 6500) * np.sin(np.pi * t / 0.7) ** 1.5
     return s.fade(grains * 0.5 + bed * 0.35, 0.02, 0.2)
 
@@ -382,13 +386,23 @@ def found_finn():
 
 
 def nursery_opened(r):
-    """Stone sliding aside somewhere in the mountain, and light behind it."""
-    t = seconds(1.5)
-    grind = band(r.standard_normal(len(t)), 130, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * t))
-    grind = s.fade(grind * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 0.7, 0.05, 0.3)
-    notes = [(0, grind, 1.1), (1.45, thud(r, 120, 0.07), 0.6), (1.4, s.bowl(62, 0.7, 5), 0.3)]
-    notes += [(1.45 + 0.14 * k, s.glass(n, 0.7), 0.36) for k, n in enumerate([74, 79, 81, 86, 91])]
-    return tune(4.2, notes, 2.6, 0.3)
+    """Finn's wall has fallen, right in front of her. The last stones roll out of the way, and his room is warm and lit."""
+    stones = debris(r, 1.3, 26, "default_gravel_dig", 0.4, 0.8, 0.07, 0.02, 120, 3500)
+    parts = [(0, take(r, "impactMining", 0.8, 60, 3000, 0.14), 0.45), (0, stones, 0.5), (0.1, take(r, "default_sand_footstep", 0.6, 250, 3000, 0.25), 0.18)]
+    parts += [(0.55, s.pad(n, 3.4, seed="nursery", attack=0.7, release=1.6)[0], 0.13) for n in (55, 62, 67, 71)]
+    parts += [(0.7 + 0.17 * k, s.kalimba(n, 0.75), 0.42) for k, n in enumerate([62, 67, 71, 74, 79])]
+    parts += [(1.38, s.harp(n, 4, 0.6), 0.28) for n in (55, 62, 71)]
+    # Two notes of his music box, still turning.
+    parts += [(1.85, s.glass(86, 0.5, seed="box"), 0.2), (2.15, s.glass(83, 0.45, seed="box"), 0.18)]
+    return tune(4.2, parts, 1.0, 0.16)
+
+
+def finn_calls(r):
+    """A wooden block, knocked twice on the wall between them. The second knock is a little higher, and means it."""
+    block = lambda ratio: layers(0.24, (take(r, "impactWood_light", ratio, 150, 8000, 0.07, 0.01), 0.9), (take(r, "impactPlank_medium", ratio * 1.05, 150, 4000, 0.06, 0.01), 0.45))
+    x = layers(0.45, (block(1.3), 0.75))
+    put(x, block(1.46), 0.17, 1.0)
+    return x
 
 
 def steam_loop():
@@ -438,6 +452,7 @@ _add("found_elara", found_elara, -6)
 _add("found_stamp", lambda: found_stamp(s.rng("stamp")), -6)
 _add("found_finn", found_finn, -6)
 _add("nursery_opened", lambda: nursery_opened(s.rng("nursery")), -6)
+_add("finn_calls", lambda: finn_calls(s.rng("block")), -12)
 _add("steam_lift", lambda: steam_lift(s.rng("lift")), -8)
 _add("hurt", lambda: hurt(s.rng("hurt")), -6)
 _add("fainted", fainted, -6)

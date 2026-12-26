@@ -147,6 +147,7 @@ Not every creature has all four acts. If a file is missing, stay silent.
 - **Ore:** play `clink_<ore>_1` to `_4` together with `collected_<ore>`. The clink is the stone itself. The notes stay in tune with the music, so don't vary their speed.
 - **Sliding down a wall:** `wall_slide_loop`, louder the faster she slides.
 - **Caves:** effects are dry. `Space` in `SoundTable.swift` says which room answers them and how much, from 7% among the roots to 18% in the hall of gold.
+- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. `nursery_opened` starts as his wall falls.
 - In the village: `step_wood` on porches, `step_wet` in rain, `step_snow` in snow and `step_leaves` in autumn.
 
 ### Village weather
@@ -336,6 +337,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | found_stamp | 1.800 | 86400 | mono |  |  |
 | found_finn | 4.600 | 220799 | mono |  |  |
 | nursery_opened | 4.200 | 201600 | mono |  |  |
+| finn_calls | 0.450 | 21600 | mono |  |  |
 | steam_lift | 0.700 | 33600 | mono |  |  |
 | hurt | 0.600 | 28800 | mono |  |  |
 | fainted | 3.600 | 172800 | mono |  |  |
@@ -343,7 +345,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | repair | 4.500 | 216000 | stereo |  |  |
 | reached_layer | 2.400 | 115200 | mono |  |  |
 | reached_seam | 6.800 | 326400 | stereo |  |  |
-| lift_ride | 2.400 | 115200 | mono |  |  |
+| lift_ride | 1.780 | 85440 | mono |  |  |
 | finale | 18.600 | 892800 | stereo |  |  |
 | steam | 1.700 | 81600 | mono |  |  |
 | grapple_hit | 0.450 | 21600 | mono |  |  |
@@ -1075,12 +1077,12 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | rocket_loop | 4.000 | 192000 | mono | 48000 | 144000 |
 | rocket_spent | 1.400 | 67200 | mono |  |  |
 | rocket_ready | 0.700 | 33600 | mono |  |  |
-| pierce_1 | 0.400 | 19200 | mono |  |  |
-| pierce_2 | 0.400 | 19200 | mono |  |  |
-| pierce_3 | 0.400 | 19200 | mono |  |  |
-| wide_blow_1 | 0.800 | 38400 | mono |  |  |
-| wide_blow_2 | 0.800 | 38400 | mono |  |  |
-| wide_blow_3 | 0.800 | 38400 | mono |  |  |
+| pierce_1 | 0.450 | 21600 | mono |  |  |
+| pierce_2 | 0.450 | 21600 | mono |  |  |
+| pierce_3 | 0.450 | 21600 | mono |  |  |
+| wide_blow_1 | 0.900 | 43200 | mono |  |  |
+| wide_blow_2 | 0.900 | 43200 | mono |  |  |
+| wide_blow_3 | 0.900 | 43200 | mono |  |  |
 | wall_grip_1 | 0.300 | 14400 | mono |  |  |
 | wall_grip_2 | 0.300 | 14400 | mono |  |  |
 | ground_dive | 0.600 | 28800 | mono |  |  |
@@ -1090,7 +1092,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | gold_glints_2 | 1.200 | 57600 | mono |  |  |
 | gold_glints_3 | 1.200 | 57600 | mono |  |  |
 | pack_swap | 0.800 | 38400 | mono |  |  |
-| treasure_daruma | 4.800 | 230400 | stereo |  |  |
+| treasure_daruma | 4.600 | 220799 | stereo |  |  |
 | treasure_foxmask | 4.600 | 220799 | stereo |  |  |
 | treasure_sunstone | 4.800 | 230400 | stereo |  |  |
 | treasure_hotspringstone | 4.600 | 220799 | stereo |  |  |

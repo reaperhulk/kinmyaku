@@ -836,8 +836,17 @@
   "frames": 201600,
   "seconds": 4.2,
   "loop": null,
-  "lufs": -21.8,
+  "lufs": -19.7,
   "peak": -6.0
+ },
+ {
+  "name": "finn_calls",
+  "channels": 1,
+  "frames": 21600,
+  "seconds": 0.45,
+  "loop": null,
+  "lufs": -34.2,
+  "peak": -12.0
  },
  {
   "name": "steam_lift",
@@ -854,7 +863,7 @@
   "frames": 28800,
   "seconds": 0.6,
   "loop": null,
-  "lufs": -25.9,
+  "lufs": -25.2,
   "peak": -6.1
  },
  {
@@ -905,10 +914,10 @@
  {
   "name": "lift_ride",
   "channels": 1,
-  "frames": 115200,
-  "seconds": 2.4,
+  "frames": 85440,
+  "seconds": 1.78,
   "loop": null,
-  "lufs": -28.4,
+  "lufs": -30.2,
   "peak": -7.6
  },
  {
@@ -935,8 +944,8 @@
   "frames": 21600,
   "seconds": 0.45,
   "loop": null,
-  "lufs": -30.8,
-  "peak": -8.1
+  "lufs": -28.9,
+  "peak": -8.3
  },
  {
   "name": "grapple_miss",
@@ -963,7 +972,7 @@
   "seconds": 1.8,
   "loop": null,
   "lufs": -23.7,
-  "peak": -4.9
+  "peak": -4.8
  },
  {
   "name": "sand_pour_1",
@@ -971,7 +980,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -34.6,
+  "lufs": -34.8,
   "peak": -24.0
  },
  {
@@ -980,8 +989,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -36.5,
-  "peak": -24.7
+  "lufs": -35.6,
+  "peak": -24.1
  },
  {
   "name": "sand_pour_3",
@@ -989,7 +998,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -34.8,
+  "lufs": -36.4,
   "peak": -24.1
  },
  {
@@ -1118,8 +1127,8 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -24.6,
-  "peak": -8.1
+  "lufs": -23.8,
+  "peak": -8.2
  },
  {
   "name": "repair_lift",
@@ -1127,8 +1136,8 @@
   "frames": 105600,
   "seconds": 2.2,
   "loop": null,
-  "lufs": -28.9,
-  "peak": -8.1
+  "lufs": -27.2,
+  "peak": -8.2
  },
  {
   "name": "repair_teahouse",
@@ -1136,8 +1145,8 @@
   "frames": 124800,
   "seconds": 2.6,
   "loop": null,
-  "lufs": -23.1,
-  "peak": -8.1
+  "lufs": -23.2,
+  "peak": -8.0
  },
  {
   "name": "repair_bathhouse",
@@ -1145,7 +1154,7 @@
   "frames": 134400,
   "seconds": 2.8,
   "loop": null,
-  "lufs": -24.0,
+  "lufs": -22.1,
   "peak": -8.0
  },
  {
@@ -1154,8 +1163,8 @@
   "frames": 115200,
   "seconds": 2.4,
   "loop": null,
-  "lufs": -22.3,
-  "peak": -7.9
+  "lufs": -22.8,
+  "peak": -7.7
  },
  {
   "name": "repair_stampoffice",
@@ -1172,8 +1181,8 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -24.2,
-  "peak": -8.2
+  "lufs": -23.9,
+  "peak": -8.0
  },
  {
   "name": "repair_storehouse",
@@ -1181,7 +1190,7 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -26.4,
+  "lufs": -26.5,
   "peak": -8.2
  },
  {
@@ -1190,7 +1199,7 @@
   "frames": 100800,
   "seconds": 2.1,
   "loop": null,
-  "lufs": -22.2,
+  "lufs": -21.1,
   "peak": -8.2
  },
  {
@@ -1217,8 +1226,8 @@
   "frames": 144000,
   "seconds": 3.0,
   "loop": null,
-  "lufs": -24.4,
-  "peak": -8.1
+  "lufs": -25.6,
+  "peak": -7.2
  },
  {
   "name": "repair_glassworks",
@@ -1235,7 +1244,7 @@
   "frames": 110399,
   "seconds": 2.3,
   "loop": null,
-  "lufs": -23.7,
+  "lufs": -25.9,
   "peak": -8.0
  },
  {
@@ -1244,8 +1253,8 @@
   "frames": 144000,
   "seconds": 3.0,
   "loop": null,
-  "lufs": -23.4,
-  "peak": -8.1
+  "lufs": -22.9,
+  "peak": -7.8
  },
  {
   "name": "repair_fishmarket",
@@ -1253,8 +1262,8 @@
   "frames": 110399,
   "seconds": 2.3,
   "loop": null,
-  "lufs": -25.2,
-  "peak": -7.8
+  "lufs": -24.6,
+  "peak": -8.4
  },
  {
   "name": "repair_boathouse",
@@ -1280,8 +1289,8 @@
   "frames": 134400,
   "seconds": 2.8,
   "loop": null,
-  "lufs": -28.8,
-  "peak": -7.8
+  "lufs": -28.9,
+  "peak": -8.0
  },
  {
   "name": "repair_shrine",
@@ -1289,8 +1298,8 @@
   "frames": 172800,
   "seconds": 3.6,
   "loop": null,
-  "lufs": -27.6,
-  "peak": -8.5
+  "lufs": -27.2,
+  "peak": -7.9
  },
  {
   "name": "charm_japan",
@@ -1659,7 +1668,7 @@
   "seconds": 0.3,
   "loop": null,
   "lufs": -70.0,
-  "peak": -15.1
+  "peak": -15.0
  },
  {
   "name": "menu_refused",
@@ -1668,7 +1677,7 @@
   "seconds": 0.35,
   "loop": null,
   "lufs": -70.0,
-  "peak": -12.9
+  "peak": -13.1
  },
  {
   "name": "game_start",
@@ -1685,8 +1694,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -29.2,
-  "peak": -12.9
+  "lufs": -29.8,
+  "peak": -13.0
  },
  {
   "name": "shop_close",
@@ -1694,7 +1703,7 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -35.4,
+  "lufs": -33.7,
   "peak": -14.0
  },
  {
@@ -1703,8 +1712,8 @@
   "frames": 62400,
   "seconds": 1.3,
   "loop": null,
-  "lufs": -24.9,
-  "peak": -8.7
+  "lufs": -25.2,
+  "peak": -8.6
  },
  {
   "name": "tool_made",
@@ -1712,8 +1721,8 @@
   "frames": 115200,
   "seconds": 2.4,
   "loop": null,
-  "lufs": -24.8,
-  "peak": -7.1
+  "lufs": -23.8,
+  "peak": -7.0
  },
  {
   "name": "message",
@@ -2207,8 +2216,8 @@
   "frames": 19200,
   "seconds": 0.4,
   "loop": null,
-  "lufs": -33.2,
-  "peak": -13.1
+  "lufs": -36.2,
+  "peak": -13.0
  },
  {
   "name": "creature_hermitcrab_settle",
@@ -5622,7 +5631,7 @@
   "seconds": 0.24,
   "loop": null,
   "lufs": -70.0,
-  "peak": -18.0
+  "peak": -17.9
  },
  {
   "name": "strike_soft_3",
@@ -5729,8 +5738,8 @@
   "frames": 28800,
   "seconds": 0.6,
   "loop": null,
-  "lufs": -33.7,
-  "peak": -13.1
+  "lufs": -33.4,
+  "peak": -12.9
  },
  {
   "name": "creature_jerboa_knocked",
@@ -5792,8 +5801,8 @@
   "frames": 28800,
   "seconds": 0.6,
   "loop": null,
-  "lufs": -35.4,
-  "peak": -12.9
+  "lufs": -39.6,
+  "peak": -13.0
  },
  {
   "name": "collected_copper_2",
@@ -5955,7 +5964,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.9
+  "peak": -17.8
  },
  {
   "name": "count_opal_1",
@@ -5964,7 +5973,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.8
+  "peak": -17.0
  },
  {
   "name": "count_pearl_1",
@@ -5973,7 +5982,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.2
+  "peak": -17.1
  },
  {
   "name": "count_gold_1",
@@ -5991,7 +6000,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.0
+  "peak": -17.1
  },
  {
   "name": "count_silver_2",
@@ -6000,7 +6009,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -16.9
+  "peak": -16.8
  },
  {
   "name": "count_amethyst_2",
@@ -6045,7 +6054,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.3
+  "peak": -17.1
  },
  {
   "name": "count_silver_3",
@@ -6054,7 +6063,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.2
+  "peak": -17.0
  },
  {
   "name": "count_amethyst_3",
@@ -6063,7 +6072,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.2
+  "peak": -17.3
  },
  {
   "name": "count_opal_3",
@@ -6072,7 +6081,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.1
+  "peak": -17.3
  },
  {
   "name": "count_pearl_3",
@@ -6081,7 +6090,7 @@
   "seconds": 0.22,
   "loop": null,
   "lufs": -70.0,
-  "peak": -16.9
+  "peak": -16.5
  },
  {
   "name": "count_gold_3",
@@ -6098,7 +6107,7 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -27.3,
+  "lufs": -23.9,
   "peak": -9.1
  },
  {
@@ -6116,8 +6125,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -26.2,
-  "peak": -9.1
+  "lufs": -26.5,
+  "peak": -9.2
  },
  {
   "name": "made_lamp",
@@ -6125,8 +6134,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -25.1,
-  "peak": -9.1
+  "lufs": -25.4,
+  "peak": -9.0
  },
  {
   "name": "made_pack",
@@ -6143,8 +6152,8 @@
   "frames": 67200,
   "seconds": 1.4,
   "loop": null,
-  "lufs": -28.5,
-  "peak": -9.0
+  "lufs": -27.7,
+  "peak": -8.9
  },
  {
   "name": "made_rope",
@@ -6170,7 +6179,7 @@
   "frames": 124800,
   "seconds": 2.6,
   "loop": null,
-  "lufs": -28.9,
+  "lufs": -27.6,
   "peak": -9.0
  },
  {
@@ -6224,7 +6233,7 @@
   "frames": 182400,
   "seconds": 3.8,
   "loop": null,
-  "lufs": -20.8,
+  "lufs": -21.0,
   "peak": -6.1
  },
  {
@@ -6242,8 +6251,8 @@
   "frames": 81600,
   "seconds": 1.7,
   "loop": null,
-  "lufs": -30.5,
-  "peak": -10.1
+  "lufs": -28.1,
+  "peak": -10.0
  },
  {
   "name": "reached_halfway",
@@ -6251,7 +6260,7 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -31.0,
+  "lufs": -30.1,
   "peak": -13.0
  },
  {
@@ -6260,7 +6269,7 @@
   "frames": 43200,
   "seconds": 0.9,
   "loop": null,
-  "lufs": -38.4,
+  "lufs": -36.0,
   "peak": -13.1
  },
  {
@@ -6341,8 +6350,8 @@
   "frames": 364800,
   "seconds": 7.6,
   "loop": null,
-  "lufs": -20.5,
-  "peak": -4.0
+  "lufs": -18.8,
+  "peak": -4.1
  },
  {
   "name": "painting_1",
@@ -6413,8 +6422,8 @@
   "frames": 172800,
   "seconds": 3.6,
   "loop": null,
-  "lufs": -27.1,
-  "peak": -8.0
+  "lufs": -27.9,
+  "peak": -7.8
  },
  {
   "name": "doorway_in",
@@ -6422,8 +6431,8 @@
   "frames": 91200,
   "seconds": 1.9,
   "loop": null,
-  "lufs": -31.3,
-  "peak": -12.1
+  "lufs": -30.0,
+  "peak": -12.0
  },
  {
   "name": "doorway_out",
@@ -6431,8 +6440,8 @@
   "frames": 81600,
   "seconds": 1.7,
   "loop": null,
-  "lufs": -32.8,
-  "peak": -13.0
+  "lufs": -30.0,
+  "peak": -13.2
  },
  {
   "name": "spring_returns",
@@ -6557,7 +6566,7 @@
   "frames": 67200,
   "seconds": 1.4,
   "loop": null,
-  "lufs": -37.4,
+  "lufs": -37.5,
   "peak": -18.0
  },
  {
@@ -6584,7 +6593,7 @@
   "frames": 52800,
   "seconds": 1.1,
   "loop": null,
-  "lufs": -37.2,
+  "lufs": -38.3,
   "peak": -19.1
  },
  {
@@ -6593,7 +6602,7 @@
   "frames": 86400,
   "seconds": 1.8,
   "loop": null,
-  "lufs": -33.1,
+  "lufs": -32.8,
   "peak": -10.0
  },
  {
@@ -6626,8 +6635,8 @@
   "frames": 91200,
   "seconds": 1.9,
   "loop": null,
-  "lufs": -32.6,
-  "peak": -13.1
+  "lufs": -28.2,
+  "peak": -9.4
  },
  {
   "name": "bamboo_knocks_1",
@@ -6662,8 +6671,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -29.0,
-  "peak": -15.0
+  "lufs": -30.0,
+  "peak": -14.8
  },
  {
   "name": "wish_plaques_1",
@@ -6671,7 +6680,7 @@
   "frames": 38400,
   "seconds": 0.8,
   "loop": null,
-  "lufs": -39.5,
+  "lufs": -41.4,
   "peak": -19.0
  },
  {
@@ -6680,7 +6689,7 @@
   "frames": 38400,
   "seconds": 0.8,
   "loop": null,
-  "lufs": -37.5,
+  "lufs": -41.9,
   "peak": -19.0
  },
  {
@@ -6698,8 +6707,8 @@
   "frames": 24000,
   "seconds": 0.5,
   "loop": null,
-  "lufs": -35.1,
-  "peak": -16.2
+  "lufs": -35.2,
+  "peak": -16.3
  },
  {
   "name": "paper_cranes_1",
@@ -6932,8 +6941,8 @@
   "frames": 86400,
   "seconds": 1.8,
   "loop": null,
-  "lufs": -33.4,
-  "peak": -18.5
+  "lufs": -32.4,
+  "peak": -19.0
  },
  {
   "name": "brass_star_2",
@@ -6941,8 +6950,8 @@
   "frames": 86400,
   "seconds": 1.8,
   "loop": null,
-  "lufs": -32.3,
-  "peak": -19.1
+  "lufs": -32.5,
+  "peak": -18.9
  },
  {
   "name": "windpump",
@@ -6950,7 +6959,7 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -40.1,
+  "lufs": -40.0,
   "peak": -18.1
  },
  {
@@ -6959,8 +6968,8 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -42.1,
-  "peak": -20.1
+  "lufs": -42.4,
+  "peak": -19.9
  },
  {
   "name": "tank_drip_2",
@@ -6968,8 +6977,8 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -41.2,
-  "peak": -18.1
+  "lufs": -41.1,
+  "peak": -17.7
  },
  {
   "name": "tank_drip_3",
@@ -6977,8 +6986,8 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -41.2,
-  "peak": -20.1
+  "lufs": -41.5,
+  "peak": -20.0
  },
  {
   "name": "gourds_knock_1",
@@ -7040,8 +7049,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -43.3,
-  "peak": -21.0
+  "lufs": -44.2,
+  "peak": -21.1
  },
  {
   "name": "billy_boils",
@@ -7049,7 +7058,7 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -36.7,
+  "lufs": -36.6,
   "peak": -20.0
  },
  {
@@ -7067,8 +7076,8 @@
   "frames": 134400,
   "seconds": 2.8,
   "loop": null,
-  "lufs": -34.0,
-  "peak": -15.2
+  "lufs": -36.1,
+  "peak": -15.1
  },
  {
   "name": "buoy_bell_2",
@@ -7076,8 +7085,8 @@
   "frames": 134400,
   "seconds": 2.8,
   "loop": null,
-  "lufs": -37.3,
-  "peak": -17.4
+  "lufs": -36.0,
+  "peak": -17.3
  },
  {
   "name": "harp_brushed",
@@ -7148,7 +7157,7 @@
   "frames": 105600,
   "seconds": 2.2,
   "loop": null,
-  "lufs": -35.1,
+  "lufs": -35.5,
   "peak": -14.0
  },
  {
@@ -7157,8 +7166,8 @@
   "frames": 62400,
   "seconds": 1.3,
   "loop": null,
-  "lufs": -37.2,
-  "peak": -18.0
+  "lufs": -37.8,
+  "peak": -17.9
  },
  {
   "name": "lighthouse_horn",
@@ -7352,8 +7361,8 @@
   "frames": 115200,
   "seconds": 2.4,
   "loop": null,
-  "lufs": -31.1,
-  "peak": -14.9
+  "lufs": -30.0,
+  "peak": -15.0
  },
  {
   "name": "toy_ball",
@@ -7370,7 +7379,7 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -33.0,
+  "lufs": -35.7,
   "peak": -14.0
  },
  {
@@ -7379,8 +7388,8 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -29.1,
-  "peak": -16.9
+  "lufs": -29.4,
+  "peak": -17.1
  },
  {
   "name": "gate_1",
@@ -7451,7 +7460,7 @@
   "frames": 19200,
   "seconds": 0.4,
   "loop": null,
-  "lufs": -33.1,
+  "lufs": -33.2,
   "peak": -17.7
  },
  {
@@ -7464,7 +7473,7 @@
    240000
   ],
   "lufs": -34.9,
-  "peak": -21.9
+  "peak": -21.8
  },
  {
   "name": "cracker_lit",
@@ -7481,8 +7490,8 @@
   "frames": 81600,
   "seconds": 1.7,
   "loop": null,
-  "lufs": -23.6,
-  "peak": -3.1
+  "lufs": -21.8,
+  "peak": -2.9
  },
  {
   "name": "cracker_blast_2",
@@ -7490,8 +7499,8 @@
   "frames": 81600,
   "seconds": 1.7,
   "loop": null,
-  "lufs": -22.6,
-  "peak": -3.1
+  "lufs": -20.5,
+  "peak": -3.0
  },
  {
   "name": "cracker_blast_3",
@@ -7499,8 +7508,8 @@
   "frames": 81600,
   "seconds": 1.7,
   "loop": null,
-  "lufs": -23.8,
-  "peak": -2.9
+  "lufs": -21.5,
+  "peak": -3.0
  },
  {
   "name": "rocket_start",
@@ -7538,62 +7547,62 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -28.6,
+  "lufs": -26.8,
   "peak": -16.9
  },
  {
   "name": "pierce_1",
   "channels": 1,
-  "frames": 19200,
-  "seconds": 0.4,
+  "frames": 21600,
+  "seconds": 0.45,
   "loop": null,
-  "lufs": -27.4,
-  "peak": -8.9
+  "lufs": -28.5,
+  "peak": -9.2
  },
  {
   "name": "pierce_2",
   "channels": 1,
-  "frames": 19200,
-  "seconds": 0.4,
+  "frames": 21600,
+  "seconds": 0.45,
   "loop": null,
-  "lufs": -28.1,
+  "lufs": -28.4,
   "peak": -8.9
  },
  {
   "name": "pierce_3",
   "channels": 1,
-  "frames": 19200,
-  "seconds": 0.4,
+  "frames": 21600,
+  "seconds": 0.45,
   "loop": null,
-  "lufs": -28.6,
-  "peak": -9.0
+  "lufs": -28.2,
+  "peak": -8.9
  },
  {
   "name": "wide_blow_1",
   "channels": 1,
-  "frames": 38400,
-  "seconds": 0.8,
+  "frames": 43200,
+  "seconds": 0.9,
   "loop": null,
-  "lufs": -28.1,
-  "peak": -6.0
+  "lufs": -26.7,
+  "peak": -5.9
  },
  {
   "name": "wide_blow_2",
   "channels": 1,
-  "frames": 38400,
-  "seconds": 0.8,
+  "frames": 43200,
+  "seconds": 0.9,
   "loop": null,
-  "lufs": -27.3,
-  "peak": -6.5
+  "lufs": -26.1,
+  "peak": -6.2
  },
  {
   "name": "wide_blow_3",
   "channels": 1,
-  "frames": 38400,
-  "seconds": 0.8,
+  "frames": 43200,
+  "seconds": 0.9,
   "loop": null,
-  "lufs": -28.9,
-  "peak": -5.9
+  "lufs": -28.6,
+  "peak": -6.1
  },
  {
   "name": "wall_grip_1",
@@ -7602,7 +7611,7 @@
   "seconds": 0.3,
   "loop": null,
   "lufs": -70.0,
-  "peak": -17.9
+  "peak": -18.0
  },
  {
   "name": "wall_grip_2",
@@ -7611,7 +7620,7 @@
   "seconds": 0.3,
   "loop": null,
   "lufs": -70.0,
-  "peak": -18.2
+  "peak": -18.1
  },
  {
   "name": "ground_dive",
@@ -7628,8 +7637,8 @@
   "frames": 62400,
   "seconds": 1.3,
   "loop": null,
-  "lufs": -26.9,
-  "peak": -3.6
+  "lufs": -25.5,
+  "peak": -4.0
  },
  {
   "name": "ground_smash_2",
@@ -7637,8 +7646,8 @@
   "frames": 62400,
   "seconds": 1.3,
   "loop": null,
-  "lufs": -26.1,
-  "peak": -3.7
+  "lufs": -26.2,
+  "peak": 0.6
  },
  {
   "name": "gold_glints_1",
@@ -7679,11 +7688,11 @@
  {
   "name": "treasure_daruma",
   "channels": 2,
-  "frames": 230400,
-  "seconds": 4.8,
+  "frames": 220799,
+  "seconds": 4.6,
   "loop": null,
-  "lufs": -21.7,
-  "peak": -5.1
+  "lufs": -20.0,
+  "peak": -5.0
  },
  {
   "name": "treasure_foxmask",
@@ -7691,8 +7700,8 @@
   "frames": 220799,
   "seconds": 4.6,
   "loop": null,
-  "lufs": -20.6,
-  "peak": -5.1
+  "lufs": -20.2,
+  "peak": -5.6
  },
  {
   "name": "treasure_sunstone",
@@ -7718,8 +7727,8 @@
   "frames": 220799,
   "seconds": 4.6,
   "loop": null,
-  "lufs": -19.5,
-  "peak": -5.0
+  "lufs": -20.1,
+  "peak": -4.8
  },
  {
   "name": "treasure_masonshammer",
@@ -7727,8 +7736,8 @@
   "frames": 220799,
   "seconds": 4.6,
   "loop": null,
-  "lufs": -23.6,
-  "peak": -5.0
+  "lufs": -24.3,
+  "peak": -5.3
  },
  {
   "name": "treasure_baobabgourd",
@@ -7772,8 +7781,8 @@
   "frames": 134400,
   "seconds": 2.8,
   "loop": null,
-  "lufs": -25.7,
-  "peak": -6.1
+  "lufs": -26.1,
+  "peak": -6.4
  },
  {
   "name": "sunstone_points",
@@ -7799,8 +7808,8 @@
   "frames": 76800,
   "seconds": 1.6,
   "loop": null,
-  "lufs": -28.2,
-  "peak": -7.9
+  "lufs": -28.0,
+  "peak": -8.0
  },
  {
   "name": "vein_falls_2",
@@ -7808,8 +7817,8 @@
   "frames": 76800,
   "seconds": 1.6,
   "loop": null,
-  "lufs": -28.1,
-  "peak": -8.1
+  "lufs": -30.4,
+  "peak": -8.0
  },
  {
   "name": "vein_falls_3",
@@ -7817,8 +7826,8 @@
   "frames": 76800,
   "seconds": 1.6,
   "loop": null,
-  "lufs": -29.4,
-  "peak": -7.9
+  "lufs": -27.4,
+  "peak": -7.5
  },
  {
   "name": "wick_glows",
@@ -7835,7 +7844,7 @@
   "frames": 91200,
   "seconds": 1.9,
   "loop": null,
-  "lufs": -26.8,
+  "lufs": -23.9,
   "peak": -13.0
  },
  {
@@ -7844,8 +7853,8 @@
   "frames": 72000,
   "seconds": 1.5,
   "loop": null,
-  "lufs": -33.5,
-  "peak": -12.0
+  "lufs": -32.5,
+  "peak": -12.1
  },
  {
   "name": "work_lanterns_1",
@@ -7871,8 +7880,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -37.5,
-  "peak": -14.9
+  "lufs": -37.8,
+  "peak": -15.0
  },
  {
   "name": "work_workshop_2",
@@ -7880,7 +7889,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -38.1,
+  "lufs": -38.8,
   "peak": -15.0
  },
  {
@@ -7889,8 +7898,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -35.5,
-  "peak": -18.1
+  "lufs": -35.9,
+  "peak": -17.9
  },
  {
   "name": "work_lift_2",
@@ -7898,7 +7907,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -35.4,
+  "lufs": -35.8,
   "peak": -18.0
  },
  {
@@ -7907,8 +7916,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -40.2,
-  "peak": -17.9
+  "lufs": -40.0,
+  "peak": -18.0
  },
  {
   "name": "work_teahouse_2",
@@ -7916,8 +7925,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -40.5,
-  "peak": -18.1
+  "lufs": -39.9,
+  "peak": -17.8
  },
  {
   "name": "work_bathhouse_1",
@@ -7943,7 +7952,7 @@
   "frames": 38400,
   "seconds": 0.8,
   "loop": null,
-  "lufs": -36.1,
+  "lufs": -36.0,
   "peak": -15.0
  },
  {
@@ -7952,7 +7961,7 @@
   "frames": 38400,
   "seconds": 0.8,
   "loop": null,
-  "lufs": -36.0,
+  "lufs": -36.1,
   "peak": -15.0
  },
  {
@@ -7979,8 +7988,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -32.7,
-  "peak": -17.9
+  "lufs": -33.6,
+  "peak": -18.1
  },
  {
   "name": "work_assayoffice_2",
@@ -7988,8 +7997,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -32.5,
-  "peak": -18.1
+  "lufs": -33.6,
+  "peak": -18.6
  },
  {
   "name": "work_storehouse_1",
@@ -8042,7 +8051,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -30.7,
+  "lufs": -30.6,
   "peak": -17.4
  },
  {
@@ -8069,7 +8078,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -35.8,
+  "lufs": -35.5,
   "peak": -18.0
  },
  {
@@ -8078,7 +8087,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -35.6,
+  "lufs": -35.3,
   "peak": -18.0
  },
  {
@@ -8123,8 +8132,8 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -38.2,
-  "peak": -14.9
+  "lufs": -37.1,
+  "peak": -15.0
  },
  {
   "name": "work_windmill_2",
@@ -8132,7 +8141,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -38.7,
+  "lufs": -36.4,
   "peak": -15.0
  },
  {
@@ -8177,7 +8186,7 @@
   "frames": 105600,
   "seconds": 2.2,
   "loop": null,
-  "lufs": -38.8,
+  "lufs": -35.6,
   "peak": -18.1
  },
  {
@@ -8186,8 +8195,8 @@
   "frames": 105600,
   "seconds": 2.2,
   "loop": null,
-  "lufs": -39.2,
-  "peak": -17.9
+  "lufs": -35.8,
+  "peak": -18.0
  },
  {
   "name": "work_festivalhall_1",
@@ -8195,8 +8204,8 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -35.0,
-  "peak": -15.0
+  "lufs": -34.9,
+  "peak": -14.8
  },
  {
   "name": "work_festivalhall_2",
@@ -8204,8 +8213,8 @@
   "frames": 48000,
   "seconds": 1.0,
   "loop": null,
-  "lufs": -35.6,
-  "peak": -14.8
+  "lufs": -35.9,
+  "peak": -14.9
  },
  {
   "name": "work_shrine_1",
@@ -8258,7 +8267,7 @@
   "frames": 124800,
   "seconds": 2.6,
   "loop": null,
-  "lufs": -35.1,
+  "lufs": -35.0,
   "peak": -17.2
  },
  {
@@ -8267,7 +8276,7 @@
   "frames": 124800,
   "seconds": 2.6,
   "loop": null,
-  "lufs": -45.9,
+  "lufs": -46.5,
   "peak": -18.2
  },
  {
@@ -8276,7 +8285,7 @@
   "frames": 124800,
   "seconds": 2.6,
   "loop": null,
-  "lufs": -43.0,
+  "lufs": -44.0,
   "peak": -18.0
  },
  {
@@ -8303,7 +8312,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -41.4,
+  "lufs": -43.5,
   "peak": -18.0
  },
  {
@@ -8312,7 +8321,7 @@
   "frames": 33600,
   "seconds": 0.7,
   "loop": null,
-  "lufs": -41.3,
+  "lufs": -43.6,
   "peak": -18.0
  },
  {
@@ -8339,7 +8348,7 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -36.8,
+  "lufs": -36.9,
   "peak": -18.0
  },
  {
@@ -8411,8 +8420,8 @@
   "frames": 96000,
   "seconds": 2.0,
   "loop": null,
-  "lufs": -33.8,
-  "peak": -17.7
+  "lufs": -34.9,
+  "peak": -18.1
  },
  {
   "name": "work_florist_2",
@@ -8429,7 +8438,7 @@
   "frames": 129600,
   "seconds": 2.7,
   "loop": null,
-  "lufs": -36.5,
+  "lufs": -36.8,
   "peak": -18.0
  },
  {
