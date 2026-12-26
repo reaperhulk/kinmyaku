@@ -209,4 +209,15 @@ import Testing
             #expect(chosen > 170, "at \(x): \(chosen) of 200")
         }
     }
+
+    /// The shop is open from the first day, and only one of its two looks shows at a time, whatever the weather.
+    @Test func theShopIsAlwaysThereOnce() throws {
+        let street = VillageStreet.dressed(try #require(try sheet(.village).scenes["street"]), [.villageSnow: try sheet(.villageSnow)])
+        for count in 0...Repair.allCases.count {
+            let repairs = Set(Repair.allCases.prefix(count))
+            let shown = street.filter { ["shop_worn", "shop_mended", "snow_shop_worn", "snow_shop_mended"].contains($0.placement.part) && $0.condition.strength(repairs) { _ in 1 } > 0 }
+            let look = count < VillageStreet.smartShop ? "worn" : "mended"
+            #expect(shown.map(\.placement.part) == ["shop_\(look)", "snow_shop_\(look)"], "after \(count) repairs")
+        }
+    }
 }

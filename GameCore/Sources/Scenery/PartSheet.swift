@@ -142,13 +142,15 @@ public struct Placement: Sendable, Decodable {
     public var `repeat` = false
     /// The number of the placement that this one is drawn right after, such as snow on its roof, and the tag it moves with.
     public var over: Int?, rides: String?
-    /// The stage of the shrine from which it is there.
+    /// The stage of the shrine from which it is there, or in the street 0 and 1 for the two looks of the shop.
     public var stage: Int?
     /// Where a small animal lives: floor, wall or air.
     var spot: String?
     /// Shown only while this part of the village is broken, or only once it is `mended`.
     public var repair: Repair?
     public var mended = false
+    /// What lies on the ground of the street or in its mine mouth, and so is drawn over the ground.
+    public var isInFront: Bool { ["grass", "paving", "mine_hatch", "mine_props", "mine_lamp"].contains(where: part.hasPrefix) }
     /// The sun, the moon and the stars.
     var isHeavenly: Bool { depth < 0.03 }
     /// What it belongs to when that is not a repair, such as the great bowl of the Seam.

@@ -77,7 +77,7 @@ for kind, cols, dot, shape in (('cherry', ('sakura3', 'sakura2', 'sakura1'), 'wh
     a = Art(); r = random.Random(4); [a.add(Art().fill(PETAL if shape == 'flower' else MAPLE, r.choice(cols), .6), r.gauss(0, 62), -5 * r.random(), .62, False, r.uniform(0, 180)) for _ in range(34)]; part(f'{kind}_drift', a)
 def put_tree(scene, kind, x, y, s, flip=False):
     f_ = -1 if flip else 1; t = f'{kind}{x}'; place(scene, f'{kind}_trunk', x, y, scale=s, flip=flip, tag=t); [place(scene, f'{kind}_head_{n}', x + f_ * dx * s / UNIT, y + dy * s / UNIT, scale=s, flip=flip, parent=t) for n, dx, dy in AT]; place(scene, f'{kind}_drift', x, y + .02, scale=s)
-for kind in ('cherry', 'maple'): [put_tree(kind, kind, x, y, s, g) for x, y, s, g in ((.5, -1.53, .95, False), (6.45, .02, .86, False), (10.0, -1.53, 1.05, False), (12.0, .02, .74, True), (22.1, .02, .7, True), (30.9, -1.53, .84, False), (37.0, .02, .72, True), (38.2, -1.53, .8, True))]
+for kind in ('cherry', 'maple'): [put_tree(kind, kind, x, y, s, g) for x, y, s, g in ((.5, -1.53, .95, False), (6.45, .02, .86, False), (10.0, -1.53, 1.05, False), (13.1, .02, .74, True), (22.1, .02, .7, True), (30.9, -1.53, .84, False), (37.0, .02, .72, True), (38.2, -1.53, .8, True))]
 for i, x in enumerate(np.arange(1, 40, 3.7)): place('puddles', f'puddle_{1 + i % 2}', x, .08); place('puddles', 'ripple', x + .1, .08, scale=.8, phase=(i * .37) % 1); place('puddles', 'ripple', x - .2, .09, scale=.5, phase=(i * .61) % 1)
 for i in range(9): place('stars', f'stars_{1 + i % 3}', 2 + i * 3.6, -4.2 - .5 * (i % 2), depth=.02 + 1e-3 * i); place('stars', 'twinkle', 3.1 + i * 3.4, -3.9 - .7 * ((i * 2) % 3) / 2, depth=.02, phase=(i * .37) % 1, scale=.8)
 WEATHER = dict(PARTS), dict(PLACES); PARTS.clear(); PLACES.clear()
@@ -101,7 +101,7 @@ def caps(p, seed, thick=15, low=-30):
 seen = {}
 for i, q in enumerate(STREET):
     n = q['part']; standing = q.get('depth', 1) >= 1
-    if standing and (n.endswith(('_broken', '_mended')) or n.startswith('pine_pad') or n in ('bush_1', 'bush_2', 'torii', 'stone_lantern')) and n not in seen: a = caps(VILLAGE[n], len(seen) + 1, *((15, -30) if n[:4] != 'pine' else (20, 20))); seen[n] = a; a and part(f'snow_{n}', a, motion=VILLAGE[n]['motion'], gust=VILLAGE[n]['gust'])
+    if standing and (n.endswith(('_broken', '_mended', '_worn')) or n.startswith('pine_pad') or n in ('bush_1', 'bush_2', 'torii', 'stone_lantern')) and n not in seen: a = caps(VILLAGE[n], len(seen) + 1, *((15, -30) if n[:4] != 'pine' else (20, 20))); seen[n] = a; a and part(f'snow_{n}', a, motion=VILLAGE[n]['motion'], gust=VILLAGE[n]['gust'])
 for i, q in enumerate(STREET):
     if seen.get(q['part']): o = {k: v for k, v in q.items() if k not in ('tag', 'parent')}; PLACES.setdefault('street_snow', []).append({**o, 'part': 'snow_' + q['part'], 'over': i, **({'rides': q['parent']} if 'parent' in q else {})})
 def drift_(seed, w, h): x = np.linspace(-1, 1, 50); r = random.Random(seed); y = -h * np.maximum(np.cos(x * 1.5707), 0) ** .7 * (1 + .16 * np.sin(5 * x + seed)); a = Art().poly([*zip(x * w / 2, y + 3), (w / 2, 8), (-w / 2, 8)], 'snow1'); m = slice(26, 47); return a.fill(taper([*zip(x[m] * w / 2, y[m] * .55 + 3)], np.sin(np.linspace(.1, 3, 21)) * h * .3), 'snow2', 0)
