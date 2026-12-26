@@ -28,7 +28,7 @@ extension Game {
         if place == .finnsDoors { return isAwake(place) ? nil : "Go right up to the door, and leave the talking to Finn" }
         if let step = gardenStep {
             if let mirror = step.mirror { return "The mirror to knock round is " + way(to: [mirror]) }
-            return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) }
+            return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) } ?? "The light is on its way to the seed. Give it a moment"
         }
         let dark = lanterns(in: place).filter { !$0.isLit }.map(\.cell), shut = place.plugs.filter { world.isSolid($0.x, $0.y) }
         if place.isKiln {
@@ -41,10 +41,12 @@ extension Game {
             guard let lamp = dark.first else { return nil }
             // The wall between the two halves of the cave.
             if player.position.x > Double(place.corner.x + 23) { return player.position.y < Double(lamp.y + 2) ? "The lamp is " + way(to: dark) : "Swim up as the water rises. It carries you to the shrine" }
+            if tide.fullness(at: time) == 0 { return "The water is out. Go through at the bottom to the right, before it comes back" }
             return tide.isRising(at: time) ? "Wait for the water to go out. Then there is a way through at the bottom" : "The water is going out. Climb down, and go through at the bottom to the right"
         }
         if !dark.isEmpty { return "The nearest dark lantern is " + way(to: dark) }
-        return shut.isEmpty ? nil : "The nearest plug of clay is " + way(to: shut)
+        if !shut.isEmpty { return "The nearest plug of clay is " + way(to: shut) }
+        return isAwake(place) ? nil : "The water is on its way down. Give it a moment"
     }
 
     private func way(to cells: [Cell]) -> String {
