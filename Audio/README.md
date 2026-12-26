@@ -89,7 +89,7 @@ Load the effects (not the music or ambience) from the WAV files, not the AAC one
 | `boulderLoosened` | `boulder_loosened`, as long as the 0.7 second shake |
 | `boulderLanded` | `boulder_landed` |
 | `found(.elara)`, `found(.stamp)`, `found(.finn)` | `found_elara`, `found_stamp`, `found_finn` |
-| `nurseryOpened` | `nursery_opened`; start it about 2 seconds after `found_elara`, which arrives in the same step |
+| `nurseryOpened` | None. The scene in `Story/Nursery.swift` plays `wall_cracks_1`, `wall_cracks_2`, `finn_calls`, `wall_falls` and `nursery_opened` in time with the stones |
 | `steamLift` | `steam_lift` |
 | `reached(.fireAndIce)`, `reached(.roseCity)` | `reached_layer` |
 | `reached(.seam)` | `reached_seam` (stereo) |
@@ -147,7 +147,8 @@ Not every creature has all four acts. If a file is missing, stay silent.
 - **Ore:** play `clink_<ore>_1` to `_4` together with `collected_<ore>`. The clink is the stone itself. The notes stay in tune with the music, so don't vary their speed.
 - **Sliding down a wall:** `wall_slide_loop`, louder the faster she slides.
 - **Caves:** effects are dry. `Space` in `SoundTable.swift` says which room answers them and how much, from 7% among the roots to 18% in the hall of gold.
-- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. `nursery_opened` starts as his wall falls.
+- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. He has no voice, here or anywhere.
+- **Finn on her back:** `finn_climbs` as he gets on, `finn_bounces_1` to `_3` as she lands, `finn_hides_1` under his cloth and `_2` out again, and `finn_dozes` as he falls asleep.
 - In the village: `step_wood` on porches, `step_wet` in rain, `step_snow` in snow and `step_leaves` in autumn.
 
 ### Village weather
@@ -191,7 +192,7 @@ Play these from where the thing stands, quieter with distance, and only when it 
 
 `lava_loop` and `fire_loop` mutter and crackle but never hiss, because hissing means a steam vent.
 
-Read these sounds when they are first needed. All the effects together would take about 180 MB of memory.
+Read these sounds when they are first needed. All the effects together would take about 250 MB of memory.
 
 ## The town, tools, treasures and places
 
@@ -255,6 +256,10 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | A wall painting is looked at | `painting_1` to `_4` |
 | In and out through a doorway | `doorway_in`, `doorway_out` |
 | Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
+| Beside a burning stone lantern | `stone_light_loop` |
+| The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
+| Beside the fire of the kiln | `kiln_fire_loop` |
+| Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
 | The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
 
 ## Files
@@ -321,6 +326,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_town_crafts | 81.000 | 3888000 | stereo | 48000 | 3840000 |
 | ambient_town_temple | 84.000 | 4032000 | stereo | 48000 | 3984000 |
 | ambient_town_empty | 82.000 | 3936000 | stereo | 48000 | 3888000 |
+| ambient_high_sky | 73.000 | 3504000 | stereo | 48000 | 3456000 |
 | ambient_lantern_path | 80.000 | 3840000 | stereo | 48000 | 3792000 |
 | ambient_hot_spring | 74.000 | 3552000 | stereo | 48000 | 3504000 |
 | ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
@@ -459,6 +465,146 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | villager_child_thanks | 1.700 | 81600 | mono |  |  |
 | villager_child_laugh | 1.700 | 81600 | mono |  |  |
 | villager_child_wonder | 1.700 | 81600 | mono |  |  |
+| thunder_far_1 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_1 | 2.600 | 124800 | mono |  |  |
+| thunder_far_2 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_2 | 2.600 | 124800 | mono |  |  |
+| thunder_far_3 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_3 | 2.600 | 124800 | mono |  |  |
+| thunder_near_1 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_1 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_1 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_1 | 0.800 | 38400 | mono |  |  |
+| thunder_near_2 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_2 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_2 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_2 | 0.800 | 38400 | mono |  |  |
+| falling_star | 2.800 | 134400 | stereo |  |  |
+| rainbow | 4.600 | 220799 | stereo |  |  |
+| lamps_lit | 3.200 | 153600 | stereo |  |  |
+| temple_bell | 6.500 | 312000 | stereo |  |  |
+| wind_chime_1 | 2.600 | 124800 | mono |  |  |
+| wind_chime_2 | 2.600 | 124800 | mono |  |  |
+| wind_chime_3 | 2.600 | 124800 | mono |  |  |
+| carp_flap_1 | 0.850 | 40800 | mono |  |  |
+| carp_flap_2 | 0.850 | 40800 | mono |  |  |
+| carp_flap_3 | 0.850 | 40800 | mono |  |  |
+| cloth_flap_1 | 0.650 | 31200 | mono |  |  |
+| cloth_flap_2 | 0.650 | 31200 | mono |  |  |
+| pinwheel | 1.450 | 69600 | mono |  |  |
+| lift_wheel | 1.400 | 67200 | mono |  |  |
+| boat_rocks_1 | 1.400 | 67200 | mono |  |  |
+| boat_rocks_2 | 1.400 | 67200 | mono |  |  |
+| scale_tips | 1.100 | 52800 | mono |  |  |
+| festival_drum | 1.800 | 86400 | mono |  |  |
+| windmill_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+| spring_loop | 7.000 | 336000 | mono | 48000 | 288000 |
+| deer_scarer | 1.900 | 91200 | mono |  |  |
+| bamboo_knocks_1 | 1.400 | 67200 | mono |  |  |
+| bamboo_knocks_2 | 1.400 | 67200 | mono |  |  |
+| bamboo_knocks_3 | 1.400 | 67200 | mono |  |  |
+| shrine_bell | 1.500 | 72000 | mono |  |  |
+| wish_plaques_1 | 0.800 | 38400 | mono |  |  |
+| wish_plaques_2 | 0.800 | 38400 | mono |  |  |
+| well_bucket | 2.200 | 105600 | mono |  |  |
+| umbrella_opens | 0.500 | 24000 | mono |  |  |
+| paper_cranes_1 | 0.950 | 45600 | mono |  |  |
+| paper_cranes_2 | 0.950 | 45600 | mono |  |  |
+| mushroom_glows | 1.800 | 86400 | mono |  |  |
+| waterfall_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| rain_drips_loop | 11.000 | 528000 | mono | 48000 | 480000 |
+| ice_chimes_1 | 2.200 | 105600 | mono |  |  |
+| ice_chimes_2 | 2.200 | 105600 | mono |  |  |
+| ice_chimes_3 | 2.200 | 105600 | mono |  |  |
+| ice_sings_1 | 2.400 | 115200 | mono |  |  |
+| ice_sings_2 | 2.400 | 115200 | mono |  |  |
+| ice_sings_3 | 2.400 | 115200 | mono |  |  |
+| lava_blob_1 | 0.600 | 28800 | mono |  |  |
+| lava_blob_2 | 0.600 | 28800 | mono |  |  |
+| lava_blob_3 | 0.600 | 28800 | mono |  |  |
+| weather_cups | 1.600 | 76800 | mono |  |  |
+| aurora | 5.500 | 264000 | mono |  |  |
+| lava_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
+| fountain_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+| sand_fall_loop | 7.000 | 336000 | mono | 48000 | 288000 |
+| lamp_catches | 0.900 | 43200 | mono |  |  |
+| tea_poured | 2.200 | 105600 | mono |  |  |
+| camel_grumbles | 1.200 | 57600 | mono |  |  |
+| brass_star_1 | 1.800 | 86400 | mono |  |  |
+| brass_star_2 | 1.800 | 86400 | mono |  |  |
+| windpump | 2.000 | 96000 | mono |  |  |
+| tank_drip_1 | 1.000 | 48000 | mono |  |  |
+| tank_drip_2 | 1.000 | 48000 | mono |  |  |
+| tank_drip_3 | 1.000 | 48000 | mono |  |  |
+| gourds_knock_1 | 1.200 | 57600 | mono |  |  |
+| gourds_knock_2 | 1.200 | 57600 | mono |  |  |
+| seed_pods_1 | 0.900 | 43200 | mono |  |  |
+| seed_pods_2 | 0.900 | 43200 | mono |  |  |
+| tyre_swing | 1.900 | 91200 | mono |  |  |
+| elephant_rumbles | 1.900 | 91200 | mono |  |  |
+| truck_ticks | 1.500 | 72000 | mono |  |  |
+| billy_boils | 1.500 | 72000 | mono |  |  |
+| opal_shimmers | 2.000 | 96000 | mono |  |  |
+| buoy_bell_1 | 2.800 | 134400 | mono |  |  |
+| buoy_bell_2 | 2.800 | 134400 | mono |  |  |
+| harp_brushed | 2.800 | 134400 | mono |  |  |
+| bagpipe_sighs | 1.800 | 86400 | mono |  |  |
+| shell_bunting_1 | 1.100 | 52800 | mono |  |  |
+| shell_bunting_2 | 1.100 | 52800 | mono |  |  |
+| glass_floats_1 | 0.900 | 43200 | mono |  |  |
+| glass_floats_2 | 0.900 | 43200 | mono |  |  |
+| clam_opens | 1.800 | 86400 | mono |  |  |
+| chest_opens | 2.200 | 105600 | mono |  |  |
+| ship_wheel | 1.300 | 62400 | mono |  |  |
+| lighthouse_horn | 4.000 | 192000 | mono |  |  |
+| sheep_bleats_1 | 1.200 | 57600 | mono |  |  |
+| sheep_bleats_2 | 1.200 | 57600 | mono |  |  |
+| highland_cow | 2.000 | 96000 | mono |  |  |
+| whale_song_1 | 5.000 | 240000 | mono |  |  |
+| whale_song_2 | 5.000 | 240000 | mono |  |  |
+| bubbles_rise_1 | 1.000 | 48000 | mono |  |  |
+| bubbles_rise_2 | 1.000 | 48000 | mono |  |  |
+| bubbles_rise_3 | 1.000 | 48000 | mono |  |  |
+| kelp_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| shards_chime_1 | 2.200 | 105600 | mono |  |  |
+| shards_chime_2 | 2.200 | 105600 | mono |  |  |
+| shards_chime_3 | 2.200 | 105600 | mono |  |  |
+| candle_lit | 1.600 | 76800 | mono |  |  |
+| gold_mote_1 | 1.400 | 67200 | mono |  |  |
+| gold_mote_2 | 1.400 | 67200 | mono |  |  |
+| gold_mote_3 | 1.400 | 67200 | mono |  |  |
+| pillar_mended | 4.200 | 201600 | stereo |  |  |
+| gold_fall_loop | 10.000 | 480000 | mono | 48000 | 432000 |
+| mobile_turns | 3.000 | 144000 | mono |  |  |
+| toy_train | 2.400 | 115200 | mono |  |  |
+| toy_ball | 1.400 | 67200 | mono |  |  |
+| blocks_tumble | 1.000 | 48000 | mono |  |  |
+| star_lamp | 2.000 | 96000 | mono |  |  |
+| gate_1 | 4.000 | 192000 | stereo |  |  |
+| gate_2 | 4.000 | 192000 | stereo |  |  |
+| gate_3 | 4.000 | 192000 | stereo |  |  |
+| gate_4 | 4.000 | 192000 | stereo |  |  |
+| gate_5 | 4.000 | 192000 | stereo |  |  |
+| room_entered | 2.400 | 115200 | mono |  |  |
+| room_solved | 3.000 | 144000 | stereo |  |  |
+| finn_climbs | 2.300 | 110399 | mono |  |  |
+| finn_bounces_1 | 0.420 | 20160 | mono |  |  |
+| finn_bounces_2 | 0.420 | 20160 | mono |  |  |
+| finn_bounces_3 | 0.420 | 20160 | mono |  |  |
+| finn_hides_1 | 0.340 | 16320 | mono |  |  |
+| finn_hides_2 | 0.340 | 16320 | mono |  |  |
+| finn_dozes | 4.200 | 201600 | mono |  |  |
+| wall_cracks_1 | 1.200 | 57600 | mono |  |  |
+| wall_cracks_2 | 1.200 | 57600 | mono |  |  |
+| wall_falls | 2.900 | 139200 | stereo |  |  |
+| stone_light_loop | 8.000 | 384000 | mono | 48000 | 336000 |
+| basin_opens_1 | 2.300 | 110399 | mono |  |  |
+| basin_opens_2 | 2.300 | 110399 | mono |  |  |
+| monkeys_bathe_1 | 2.000 | 96000 | mono |  |  |
+| monkeys_bathe_2 | 2.000 | 96000 | mono |  |  |
+| monkeys_bathe_3 | 2.000 | 96000 | mono |  |  |
+| kiln_fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
 | creature_piglet_notice | 0.850 | 40800 | mono |  |  |
 | creature_piglet_act | 1.150 | 55199 | mono |  |  |
 | creature_piglet_bump | 0.500 | 24000 | mono |  |  |
@@ -499,24 +645,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | firework_1 | 2.600 | 124800 | mono |  |  |
 | firework_2 | 2.600 | 124800 | mono |  |  |
 | firework_3 | 2.600 | 124800 | mono |  |  |
-| thunder_far_1 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_1 | 2.600 | 124800 | mono |  |  |
-| thunder_far_2 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_2 | 2.600 | 124800 | mono |  |  |
-| thunder_far_3 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_3 | 2.600 | 124800 | mono |  |  |
-| thunder_near_1 | 5.500 | 264000 | stereo |  |  |
-| snow_slides_1 | 1.700 | 81600 | mono |  |  |
-| icicle_falls_1 | 1.000 | 48000 | mono |  |  |
-| leaves_kicked_1 | 0.800 | 38400 | mono |  |  |
-| thunder_near_2 | 5.500 | 264000 | stereo |  |  |
-| snow_slides_2 | 1.700 | 81600 | mono |  |  |
-| icicle_falls_2 | 1.000 | 48000 | mono |  |  |
-| leaves_kicked_2 | 0.800 | 38400 | mono |  |  |
-| falling_star | 2.800 | 134400 | stereo |  |  |
-| rainbow | 4.600 | 220799 | stereo |  |  |
-| lamps_lit | 3.200 | 153600 | stereo |  |  |
-| temple_bell | 6.500 | 312000 | stereo |  |  |
 | hit_soil_1 | 0.290 | 13919 | mono |  |  |
 | broke_soil_1 | 0.620 | 29760 | mono |  |  |
 | hit_soil_2 | 0.290 | 13919 | mono |  |  |
@@ -962,111 +1090,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | kiln_lit | 4.400 | 211200 | stereo |  |  |
 | kiln_opened | 4.400 | 211200 | stereo |  |  |
 | tide_turns | 4.600 | 220799 | stereo |  |  |
-| wind_chime_1 | 2.600 | 124800 | mono |  |  |
-| wind_chime_2 | 2.600 | 124800 | mono |  |  |
-| wind_chime_3 | 2.600 | 124800 | mono |  |  |
-| carp_flap_1 | 0.850 | 40800 | mono |  |  |
-| carp_flap_2 | 0.850 | 40800 | mono |  |  |
-| carp_flap_3 | 0.850 | 40800 | mono |  |  |
-| cloth_flap_1 | 0.650 | 31200 | mono |  |  |
-| cloth_flap_2 | 0.650 | 31200 | mono |  |  |
-| pinwheel | 1.450 | 69600 | mono |  |  |
-| lift_wheel | 1.400 | 67200 | mono |  |  |
-| boat_rocks_1 | 1.400 | 67200 | mono |  |  |
-| boat_rocks_2 | 1.400 | 67200 | mono |  |  |
-| scale_tips | 1.100 | 52800 | mono |  |  |
-| festival_drum | 1.800 | 86400 | mono |  |  |
-| windmill_loop | 8.000 | 384000 | mono | 48000 | 336000 |
-| spring_loop | 7.000 | 336000 | mono | 48000 | 288000 |
-| deer_scarer | 1.900 | 91200 | mono |  |  |
-| bamboo_knocks_1 | 1.400 | 67200 | mono |  |  |
-| bamboo_knocks_2 | 1.400 | 67200 | mono |  |  |
-| bamboo_knocks_3 | 1.400 | 67200 | mono |  |  |
-| shrine_bell | 1.500 | 72000 | mono |  |  |
-| wish_plaques_1 | 0.800 | 38400 | mono |  |  |
-| wish_plaques_2 | 0.800 | 38400 | mono |  |  |
-| well_bucket | 2.200 | 105600 | mono |  |  |
-| umbrella_opens | 0.500 | 24000 | mono |  |  |
-| paper_cranes_1 | 0.950 | 45600 | mono |  |  |
-| paper_cranes_2 | 0.950 | 45600 | mono |  |  |
-| mushroom_glows | 1.800 | 86400 | mono |  |  |
-| waterfall_loop | 9.000 | 432000 | mono | 48000 | 384000 |
-| rain_drips_loop | 11.000 | 528000 | mono | 48000 | 480000 |
-| ice_chimes_1 | 2.200 | 105600 | mono |  |  |
-| ice_chimes_2 | 2.200 | 105600 | mono |  |  |
-| ice_chimes_3 | 2.200 | 105600 | mono |  |  |
-| ice_sings_1 | 2.400 | 115200 | mono |  |  |
-| ice_sings_2 | 2.400 | 115200 | mono |  |  |
-| ice_sings_3 | 2.400 | 115200 | mono |  |  |
-| lava_blob_1 | 0.600 | 28800 | mono |  |  |
-| lava_blob_2 | 0.600 | 28800 | mono |  |  |
-| lava_blob_3 | 0.600 | 28800 | mono |  |  |
-| weather_cups | 1.600 | 76800 | mono |  |  |
-| aurora | 5.500 | 264000 | mono |  |  |
-| lava_loop | 10.000 | 480000 | mono | 48000 | 432000 |
-| fire_loop | 9.000 | 432000 | mono | 48000 | 384000 |
-| fountain_loop | 8.000 | 384000 | mono | 48000 | 336000 |
-| sand_fall_loop | 7.000 | 336000 | mono | 48000 | 288000 |
-| lamp_catches | 0.900 | 43200 | mono |  |  |
-| tea_poured | 2.200 | 105600 | mono |  |  |
-| camel_grumbles | 1.200 | 57600 | mono |  |  |
-| brass_star_1 | 1.800 | 86400 | mono |  |  |
-| brass_star_2 | 1.800 | 86400 | mono |  |  |
-| windpump | 2.000 | 96000 | mono |  |  |
-| tank_drip_1 | 1.000 | 48000 | mono |  |  |
-| tank_drip_2 | 1.000 | 48000 | mono |  |  |
-| tank_drip_3 | 1.000 | 48000 | mono |  |  |
-| gourds_knock_1 | 1.200 | 57600 | mono |  |  |
-| gourds_knock_2 | 1.200 | 57600 | mono |  |  |
-| seed_pods_1 | 0.900 | 43200 | mono |  |  |
-| seed_pods_2 | 0.900 | 43200 | mono |  |  |
-| tyre_swing | 1.900 | 91200 | mono |  |  |
-| elephant_rumbles | 1.900 | 91200 | mono |  |  |
-| truck_ticks | 1.500 | 72000 | mono |  |  |
-| billy_boils | 1.500 | 72000 | mono |  |  |
-| opal_shimmers | 2.000 | 96000 | mono |  |  |
-| buoy_bell_1 | 2.800 | 134400 | mono |  |  |
-| buoy_bell_2 | 2.800 | 134400 | mono |  |  |
-| harp_brushed | 2.800 | 134400 | mono |  |  |
-| bagpipe_sighs | 1.800 | 86400 | mono |  |  |
-| shell_bunting_1 | 1.100 | 52800 | mono |  |  |
-| shell_bunting_2 | 1.100 | 52800 | mono |  |  |
-| glass_floats_1 | 0.900 | 43200 | mono |  |  |
-| glass_floats_2 | 0.900 | 43200 | mono |  |  |
-| clam_opens | 1.800 | 86400 | mono |  |  |
-| chest_opens | 2.200 | 105600 | mono |  |  |
-| ship_wheel | 1.300 | 62400 | mono |  |  |
-| lighthouse_horn | 4.000 | 192000 | mono |  |  |
-| sheep_bleats_1 | 1.200 | 57600 | mono |  |  |
-| sheep_bleats_2 | 1.200 | 57600 | mono |  |  |
-| highland_cow | 2.000 | 96000 | mono |  |  |
-| whale_song_1 | 5.000 | 240000 | mono |  |  |
-| whale_song_2 | 5.000 | 240000 | mono |  |  |
-| bubbles_rise_1 | 1.000 | 48000 | mono |  |  |
-| bubbles_rise_2 | 1.000 | 48000 | mono |  |  |
-| bubbles_rise_3 | 1.000 | 48000 | mono |  |  |
-| kelp_loop | 10.000 | 480000 | mono | 48000 | 432000 |
-| shards_chime_1 | 2.200 | 105600 | mono |  |  |
-| shards_chime_2 | 2.200 | 105600 | mono |  |  |
-| shards_chime_3 | 2.200 | 105600 | mono |  |  |
-| candle_lit | 1.600 | 76800 | mono |  |  |
-| gold_mote_1 | 1.400 | 67200 | mono |  |  |
-| gold_mote_2 | 1.400 | 67200 | mono |  |  |
-| gold_mote_3 | 1.400 | 67200 | mono |  |  |
-| pillar_mended | 4.200 | 201600 | stereo |  |  |
-| gold_fall_loop | 10.000 | 480000 | mono | 48000 | 432000 |
-| mobile_turns | 3.000 | 144000 | mono |  |  |
-| toy_train | 2.400 | 115200 | mono |  |  |
-| toy_ball | 1.400 | 67200 | mono |  |  |
-| blocks_tumble | 1.000 | 48000 | mono |  |  |
-| star_lamp | 2.000 | 96000 | mono |  |  |
-| gate_1 | 4.000 | 192000 | stereo |  |  |
-| gate_2 | 4.000 | 192000 | stereo |  |  |
-| gate_3 | 4.000 | 192000 | stereo |  |  |
-| gate_4 | 4.000 | 192000 | stereo |  |  |
-| gate_5 | 4.000 | 192000 | stereo |  |  |
-| room_entered | 2.400 | 115200 | mono |  |  |
-| room_solved | 3.000 | 144000 | stereo |  |  |
 | umbrella_shut | 0.400 | 19200 | mono |  |  |
 | umbrella_glide_loop | 6.000 | 288000 | mono | 48000 | 240000 |
 | cracker_lit | 1.250 | 60000 | mono |  |  |
