@@ -29,21 +29,28 @@ struct PauseScreen: View {
     let resume: () -> Void
     let openMap: () -> Void
     let openStamps: () -> Void
+    let openAchievements: () -> Void
     let openSettings: () -> Void
+    let openHelp: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
+    /// Only in the versions for trying things out.
+    var openSlots: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 430
+            let isLow = space.size.height < 560
             PaperCard(width: isLow ? 540 : 360) {
                 Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)
                     choice("stamp", "Stamp book", .blue, openStamps)
+                    choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
+                    choice("touch", "How to play", .blue, openHelp)
                     if let goHome { choice("house", "Go home", .paper, goHome) }
+                    if let openSlots { choice("back", "Saved games", .paper, openSlots) }
                 }
             }
         }
@@ -63,6 +70,19 @@ struct ScreenSettings: Equatable, Codable, Sendable {
     var sounds = 0.9
     var vibration = true
     var jumpOnLeft = false
+    var turn = ScreenTurn.automatic
+
+    init() {}
+
+    /// Settings from an older version lack the newer ones, and must not be lost for that.
+    init(from decoder: any Decoder) throws {
+        let saved = try decoder.container(keyedBy: CodingKeys.self)
+        music = try saved.decodeIfPresent(Double.self, forKey: .music) ?? music
+        sounds = try saved.decodeIfPresent(Double.self, forKey: .sounds) ?? sounds
+        vibration = try saved.decodeIfPresent(Bool.self, forKey: .vibration) ?? vibration
+        jumpOnLeft = try saved.decodeIfPresent(Bool.self, forKey: .jumpOnLeft) ?? jumpOnLeft
+        turn = (try? saved.decodeIfPresent(ScreenTurn.self, forKey: .turn)) ?? turn
+    }
 }
 
 struct SettingsScreen: View {
@@ -70,17 +90,36 @@ struct SettingsScreen: View {
     let close: () -> Void
 
     var body: some View {
-        PaperCard(width: 400) {
+        GeometryReader { space in card(isLow: space.size.height < 470) }
+    }
+
+    /// Two beside each other on a low screen, so that nothing has to be scrolled to.
+    private func card(isLow: Bool) -> some View {
+        let pair = isLow ? AnyLayout(HStackLayout(spacing: 26)) : AnyLayout(VStackLayout(spacing: 10))
+        return PaperCard(width: isLow ? 660 : 400) {
             HStack {
                 Text("Settings").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 RoundButton(sign: "close", title: "Close", kind: .red, action: close)
             }
-            InkSlider(sign: "music", title: "Music", value: $settings.music)
-            InkSlider(sign: "sound", title: "Sounds", value: $settings.sounds)
+            pair {
+                InkSlider(sign: "music", title: "Music", value: $settings.music)
+                InkSlider(sign: "sound", title: "Sounds", value: $settings.sounds)
+            }
             RowLine()
-            row("touch", "Vibration", $settings.vibration)
-            row("back", "Jump on the left", $settings.jumpOnLeft)
+            pair {
+                row("touch", "Vibration", $settings.vibration)
+                row("back", "Jump on the left", $settings.jumpOnLeft)
+            }
+            RowLine()
+            Text("Screen").font(.carved(17)).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+                ForEach(ScreenTurn.allCases, id: \.self) { turn in
+                    Button(turn.rawValue.capitalized) { settings.turn = turn }
+                        .buttonStyle(InkButtonStyle(kind: settings.turn == turn ? .blue : .paper, size: 14, height: 46, fills: true))
+                        .accessibilityAddTraits(settings.turn == turn ? .isSelected : [])
+                }
+            }
         }
     }
 

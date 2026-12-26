@@ -84,6 +84,7 @@ g['settings'] = cog(); g['sound'] = Art().fill('M3,10.2H8L14.6,4.4V23.6L8,17.8H3
 g['touch'] = Art().stroke('M4,9C2.4,12 2.4,16 4,19M24,9C25.6,12 25.6,16 24,19', 'ink', 2.2).fill('M9,4H19C20,4 20.6,4.6 20.6,5.6V22.4C20.6,23.4 20,24 19,24H9C8,24 7.4,23.4 7.4,22.4V5.6C7.4,4.6 8,4 9,4Z', 'ink', 0); g['lock'] = Art().stroke('M9,13V9C9,2.6 19,2.6 19,9V13', 'ink', 2.8).fill('M5.6,12.4H22.4V24.6H5.6Z', 'ink', 0); g['tick'] = Art().fill('M3.6,14.4L7,11.4L11.4,16.4L21.8,4.6L25,7.4L11.8,23.4Z', 'ink', 0)
 g['here'] = Art().fill('M14,26C9,18.6 5.4,14.6 5.4,10.2C5.4,-.6 22.6,-.6 22.6,10.2C22.6,14.6 19,18.6 14,26Z', 'ink', 0); g['paw'] = Art().ell(14, 18.6, 6.6, 5.4, 'ink', 0).ell(5.6, 12.4, 2.8, 3.7, 'ink', 0).ell(11, 7.4, 2.8, 3.9, 'ink', 0).ell(17.4, 7.4, 2.8, 3.9, 'ink', 0).ell(22.6, 12.4, 2.8, 3.7, 'ink', 0)
 def pick(): return Art().fill(taper([(5, 25), (20.4, 7)], [3.6, 3]), 'ink', 0).fill('M7,5.6C14,1.4 23.6,3 26.6,16.4C22.6,10 17,6.6 7,5.6Z', 'ink', 0)
+g['medal'] = Art().fill('M8.4,15.6L4.6,25.4L9,24.4L11.2,27.4L14,20.4L16.8,27.4L19,24.4L23.4,25.4L19.6,15.6Z', 'ink', 0).fill('M5.4,10a8.6,8.6 0 1,1 17.2,0a8.6,8.6 0 1,1 -17.2,0ZM8.4,10a5.6,5.6 0 1,0 11.2,0a5.6,5.6 0 1,0 -11.2,0Z', 'ink', 0).ell(14, 10, 2.9, 2.9, 'ink', 0)
 g['shop'] = pick(); g['mend'] = Art().fill('M3,8.6H25C25,17.4 20.6,22.4 14,22.4C7.4,22.4 3,17.4 3,8.6ZM9.4,23.4H18.6V25.8H9.4Z', 'ink', 0); g['charm'] = Art().fill('M9,8.4L14,4.8L19,8.4H21.6V25.6H6.4V8.4Z', 'ink', 0).stroke('M14,5C10,3 12,.8 14,1.6C16,.8 18,3 14,5', 'ink', 1.6); g['stamp'] = Art().fill('M10.6,4.4C10.6,.6 17.4,.6 17.4,4.4C17.4,8 15.8,9.4 16.2,13.4H23V20H5V13.4H11.8C12.2,9.4 10.6,8 10.6,4.4ZM5.6,22.2H22.4V25H5.6Z', 'ink', 0)
 for k, a in g.items():
     if k == 'lift': a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
@@ -145,7 +146,7 @@ def borrowed(out):
         c = Image.open(A / folder / f'{part}.png').convert('RGBA'); lp = Image.open(A / folder / f'{part}_line.png').convert('L'); z = Image.new('RGBA', c.size); z.paste(c, (2, 1)); ln = Image.new('RGBA', c.size, (0x14, 0x28, 0x4a, 0)); ln.putalpha(lp); z.alpha_composite(ln); return z.crop(z.getbbox())
     def sized(z, k): return z.convert('RGBa').resize((max(1, round(z.width * k)), max(1, round(z.height * k))), 3).convert('RGBA')
     def take(folder, part, name, w, h, sub):
-        z = inked(folder, part); k = min(w * P / z.width, h * P / z.height, 1.35); z = sized(z, k); o = Image.new('RGBA', (w * P, h * P)); o.paste(z, ((o.width - z.width) // 2, (o.height - z.height) // (2 if sub in ('Icons', 'Stamps') else 1)))
+        z = inked(folder, part); k = min(w * P / z.width, h * P / z.height, 1.35); z = sized(z, k); o = Image.new('RGBA', (w * P, h * P)); o.paste(z, ((o.width - z.width) // 2, (o.height - z.height) // (2 if sub in ('Icons', 'Stamps', 'Achievements') else 1)))
         if name == 'lanterns_mended': n = sized(inked('Village', 'lantern_small'), k * 1.25); o.alpha_composite(n, (172 - n.width // 2, 46))      # the lantern hangs from the arm
         p = out / sub; p.mkdir(exist_ok=True); o.save(p / f'{name}.png'); META[f'{sub}/{name}'] = dict(size=[w, h])
     for n in ('heart', 'heart_empty', 'heart_gold', 'lamp', 'pack', 'coin', 'gold'): take('Extras', f'icon_{n}', n, 32, 32, 'Icons')
@@ -155,6 +156,11 @@ def borrowed(out):
     for n in ('lanterns workshop lift teahouse bathhouse forge stampOffice assayOffice storehouse carpenter toolmaker herbGarden observatory glassworks pottery windmill fishMarket boathouse pagoda festivalHall shrine').split(): [take('Village', f'{V.get(n, n)}_{s}', f'{n}_{s}', 92, 84, 'Repairs') for s in ('broken', 'mended')]
     for n in 'japan iceland antarctica jordan egypt morocco australia madagascar botswana tanzania ireland scotland rapa_nui chile italy'.split(): take('Stamps', f'stamp_{n}', 'rapaNui' if n == 'rapa_nui' else n, 108, 108, 'Stamps')
     take('Stamps', 'stamp_empty', 'empty', 108, 108, 'Stamps'); e = np.asarray(Image.open(out / 'Stamps/empty.png')).copy(); e[..., :3] = (0x14, 0x28, 0x4a); e[..., 3] = e[..., 3] * .45; Image.fromarray(e).save(out / 'Stamps/empty.png')
+    for name, part in dict(stashes='Landings/stash_cedar', darkHome='CedarRoots/lantern_lost', steam='FireAndIce/steam_vent', vault='RoseCity/tile_arch', animals='MarksCedarRoots/gate_fox',
+                           fireAndIce='Thresholds/gate_1', roseCity='Thresholds/gate_2', redEarth='Thresholds/gate_3', edgeOfTheSea='Thresholds/gate_4', seam='Thresholds/gate_5',
+                           firstRepair='CedarRoots/pot_mended', tenRepairs='Village/lantern_big', wholeStreet='Village/festival_drum', charms='MoreCedarRoots/wish_plaques',
+                           firstStamp='Village/giant_stamp', allStamps='Landings/landing_case', allElaras='Story/scroll_paw', everything='SeamWonders/moon_gate_mended').items():
+        take(*part.split('/'), name, 60, 60, 'Achievements')
 if __name__ == '__main__':
     out = Path(sys.argv[1]); textures(out); (out / 'Icons').mkdir(parents=True, exist_ok=True); borrowed(out)
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, [(*j, str(out)) for j in JOBS], chunksize=4))

@@ -1,4 +1,112 @@
 {
+"Achievements/allElaras": {
+"size": [
+60,
+60
+]
+},
+"Achievements/allStamps": {
+"size": [
+60,
+60
+]
+},
+"Achievements/animals": {
+"size": [
+60,
+60
+]
+},
+"Achievements/charms": {
+"size": [
+60,
+60
+]
+},
+"Achievements/darkHome": {
+"size": [
+60,
+60
+]
+},
+"Achievements/edgeOfTheSea": {
+"size": [
+60,
+60
+]
+},
+"Achievements/everything": {
+"size": [
+60,
+60
+]
+},
+"Achievements/fireAndIce": {
+"size": [
+60,
+60
+]
+},
+"Achievements/firstRepair": {
+"size": [
+60,
+60
+]
+},
+"Achievements/firstStamp": {
+"size": [
+60,
+60
+]
+},
+"Achievements/redEarth": {
+"size": [
+60,
+60
+]
+},
+"Achievements/roseCity": {
+"size": [
+60,
+60
+]
+},
+"Achievements/seam": {
+"size": [
+60,
+60
+]
+},
+"Achievements/stashes": {
+"size": [
+60,
+60
+]
+},
+"Achievements/steam": {
+"size": [
+60,
+60
+]
+},
+"Achievements/tenRepairs": {
+"size": [
+60,
+60
+]
+},
+"Achievements/vault": {
+"size": [
+60,
+60
+]
+},
+"Achievements/wholeStreet": {
+"size": [
+60,
+60
+]
+},
 "Glyphs/back": {
 "size": [
 28,
@@ -42,6 +150,12 @@
 ]
 },
 "Glyphs/map": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/medal": {
 "size": [
 28,
 28

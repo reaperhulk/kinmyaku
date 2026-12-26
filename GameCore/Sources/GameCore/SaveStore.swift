@@ -41,6 +41,8 @@ public struct SaveStore: Sendable {
             let reached = Set((progress["reached"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue })
             progress["reached"] = (reached.union(reached.filter { (1...5).contains($0) }.map { $0 + 5 })).sorted()
             game["progress"] = progress
+            // Achievements. `decode` then works out what has been done already.
+            game["deeds"] = ["earned": [Any](), "animalsMet": [Any](), "tilesDug": 0, "steamRides": 0, "vaultsOpened": 0] as [String: Any]
         },
     ]
 
@@ -95,6 +97,9 @@ public struct SaveStore: Sendable {
         game.world.hideNewAbilities(notIn: game.progress.finds)
         game.world.addHalfwayLandings()
         game.mendStreet()
+        if version < 6 { game.recallDeeds() }
+        // Without a word, because it was earned before today.
+        game.earnAchievements()
         return game
     }
 }

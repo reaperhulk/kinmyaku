@@ -28,42 +28,63 @@ struct PlayDisplay: View {
     let state: PlayDisplayState
     let actions: [PlayAction]
     let pause: () -> Void
+    /// On a low screen the buttons go between the others, where there is room for them.
+    var isLow = false
 
     var body: some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 8) {
-                    health
-                    Spacer(minLength: 0)
-                    stores
-                    pauseButton
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    health
-                    Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 6) { pauseButton; stores }
-                }
-            }
-            HStack(spacing: 8) {
-                ForEach(actions) { item in
-                    Button(action: item.action) {
-                        HStack(spacing: 7) {
-                            Sign(item.sign, size: 20)
-                            Text(item.title).font(.carved(15, .callout)).lineLimit(1).fixedSize()
-                        }
-                        .padding(.horizontal, 13)
-                        .frame(minHeight: 44)
-                        .plaque()
-                        .contentShape(.rect)
+                if isLow {
+                    HStack(alignment: .top, spacing: 8) {
+                        health
+                        Spacer(minLength: 0)
+                        buttons
+                        Spacer(minLength: 0)
+                        stores
+                        pauseButton
                     }
-                    .buttonStyle(.plain)
-                    .takesRoom()
                 }
+                VStack(spacing: 10) { plates; buttons }
             }
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private var plates: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 8) {
+                health
+                Spacer(minLength: 0)
+                stores
+                pauseButton
+            }
+            HStack(alignment: .top, spacing: 8) {
+                health
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 6) { pauseButton; stores }
+            }
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 8) {
+            ForEach(actions) { item in
+                Button(action: item.action) {
+                    HStack(spacing: 7) {
+                        Sign(item.sign, size: 20)
+                        Text(item.title).font(.carved(15, .callout)).lineLimit(1).fixedSize()
+                    }
+                    .padding(.horizontal, 13)
+                    .frame(minHeight: 44)
+                    .plaque()
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .takesRoom()
+            }
+        }
     }
 
     private var pauseButton: some View { RoundButton(sign: "pause", title: "Pause", action: pause).takesRoom() }
@@ -183,6 +204,10 @@ struct TouchArt: View {
     /// Nil until the line is found.
     let hookCenter: CGPoint?
     let isHookHeld: Bool
+    let pickaxeCenter: CGPoint
+    /// Which of her pickaxes is drawn on it.
+    let pickaxeLevel: Int
+    let isPickaxeHeld: Bool
 
     var body: some View {
         ZStack {
@@ -191,6 +216,10 @@ struct TouchArt: View {
                 Drawing("stick_knob", 56).position(stick.knob)
             }
             button("jump", 88, isJumpHeld).position(jumpCenter)
+            PickaxePlate(level: pickaxeLevel, size: 64, isHeld: isPickaxeHeld)
+                .scaleEffect(isPickaxeHeld ? 0.94 : 1)
+                .animation(.easeOut(duration: 0.07), value: isPickaxeHeld)
+                .position(pickaxeCenter)
             if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
         }
         .opacity(0.92)

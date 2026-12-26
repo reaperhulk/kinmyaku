@@ -55,6 +55,32 @@ enum Meters {
         return waits
     }
 
+    // What the main thread did in this frame, and what was loaded or let go lately, to find out why a frame came late.
+    @MainActor private static var laps: [(name: String, seconds: Double)] = [], lapStart = 0.0
+    @MainActor private static var events: [(time: Double, name: String)] = []
+
+    @MainActor static func beginLaps() { (laps, lapStart) = ([], CACurrentMediaTime()) }
+    /// Everything since the last lap was this.
+    @MainActor static func lap(_ name: String) {
+        let now = CACurrentMediaTime()
+        laps.append((name, now - lapStart))
+        lapStart = now
+    }
+
+    @MainActor static func happened(_ name: String) {
+        guard Soak.current != nil else { return }
+        let now = CACurrentMediaTime()
+        events.removeAll { now - $0.time > 0.3 }
+        events.append((now, name))
+    }
+
+    /// The longest laps of this frame, and what happened just before it ended.
+    @MainActor static var story: String {
+        let now = CACurrentMediaTime()
+        let slow = laps.filter { $0.seconds > 0.001 }.map { String(format: "\($0.name) %.1f", $0.seconds * 1000) }
+        return (slow + events.filter { now - $0.time < 0.15 }.map { String(format: "\($0.name) %.0f ms ago", (now - $0.time) * 1000) }).joined(separator: ", ")
+    }
+
     static func note(_ buffer: any MTLCommandBuffer) {
         guard buffer.status == .completed else { return }
         let seconds = buffer.gpuEndTime - buffer.gpuStartTime

@@ -4,3 +4,6 @@
 #include? "Local.xcconfig"
 
 CODE_SIGN_STYLE = Automatic
+
+// Three saved games to choose from, for trying things out. Remove this line for the version that is a present: it plays the first one.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = SLOTS

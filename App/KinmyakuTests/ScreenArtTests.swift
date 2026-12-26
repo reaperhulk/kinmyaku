@@ -25,6 +25,7 @@ struct ScreenArtTests {
         for name in ["springBoots", "grapple_line", "mirrorLamp", "divingBell"] { expectPicture("Tools/\(name)") }
         for name in ["elara", "finn"] { expectPicture("Portraits/\(name)") }
         for ore in Ore.allCases { expectPicture("Icons/ore_\(ore)") }
+        for achievement in Achievement.allCases { expectPicture(achievement.picture) }
     }
 
     @Test func bothTypefacesLoad() {

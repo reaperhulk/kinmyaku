@@ -10,6 +10,8 @@ struct TitleScreen<Miner: View>: View {
     let hasGame: Bool
     let start: () -> Void
     let openSettings: () -> Void
+    /// Only in the versions for trying things out.
+    var openSlots: (() -> Void)?
     @ViewBuilder let miner: Miner
     @Environment(\.accessibilityReduceMotion) private var isStill
 
@@ -174,6 +176,12 @@ struct TitleScreen<Miner: View>: View {
                 .buttonStyle(InkButtonStyle(kind: .blue, height: 56, fills: true))
                 .frame(width: 56)
                 .accessibilityLabel("Settings")
+            if let openSlots {
+                Button(action: openSlots) { Sign("stamp", size: 24) }
+                    .buttonStyle(InkButtonStyle(kind: .paper, height: 56, fills: true))
+                    .frame(width: 56)
+                    .accessibilityLabel("Saved games")
+            }
         }
         .padding(.bottom, place.isLow ? 6 : 14)
         .padding(.trailing, place.isLow ? 10 : 0)
