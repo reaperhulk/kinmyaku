@@ -38,6 +38,14 @@ struct VoiceTests {
         #expect(found)
     }
 
+    @Test func nothingIsTooHardForHerThere() throws {
+        var game = Game(world: World(seed: 3))
+        let voice = try #require(game.world.voice)
+        for y in 21...24 { for x in (voice.x - 3)...(voice.x + 3) { game.world[x, y] = Tile(.hardRock) } }
+        stand(&game, voice.x - 4, voice.y + 1)
+        #expect(dig(&game, Vec2(1, 0)).contains(.nurseryOpened))
+    }
+
     @Test func callsMoreOftenFromCloseBy() throws {
         var game = Game(world: World(seed: 3))
         let place = try #require(game.world.voice)

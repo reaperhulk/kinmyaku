@@ -47,7 +47,13 @@ extension Game {
     mutating func listenAtTheWall(_ events: inout [Event]) {
         guard let voice = world.voice, abs(player.position.y - Double(voice.y)) < 9 else { return }
         let feet = player.position, body = Cell(Int(feet.x.rounded(.down)), Int((feet.y - Player.height / 2).rounded(.down)))
-        let isBroken = events.contains { if case .broke(let cell, _) = $0 { world.hidesFinn(cell) } else { false } }
+        // Rock that is too hard for her gives way just the same: she did what she was told.
+        let isBroken = events.contains {
+            switch $0 {
+            case .broke(let cell, _), .tooHard(let cell): world.hidesFinn(cell)
+            default: false
+            }
+        }
         guard isBroken || world.hidesFinn(body) else { return }
         world.openNursery()
         // Whoever came up through his floor stands on it now.
