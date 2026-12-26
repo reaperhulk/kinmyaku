@@ -51,7 +51,7 @@ struct PlayDisplay: View {
                         pauseButton
                     }
                 }
-                VStack(spacing: 10) { plates; buttons }
+                VStack(spacing: 10) { plates; ViewThatFits(in: .horizontal) { buttons; pairs } }
             }
         }
         .padding(.horizontal, 12)
@@ -74,7 +74,16 @@ struct PlayDisplay: View {
         }
     }
 
-    private var buttons: some View {
+    private var buttons: some View { row(actions) }
+
+    /// Two in a row, where there is no room for all of them.
+    private var pairs: some View {
+        VStack(spacing: 8) {
+            ForEach(Array(stride(from: 0, to: actions.count, by: 2)), id: \.self) { row(Array(actions[$0..<min($0 + 2, actions.count)])) }
+        }
+    }
+
+    private func row(_ actions: [PlayAction]) -> some View {
         HStack(spacing: 8) {
             ForEach(actions) { item in
                 Button(action: item.action) {
@@ -243,9 +252,8 @@ struct TouchArt: View {
 }
 
 extension PlayDisplayState {
-    /// `packWorth` is what the pack would sell for today, from `progress.value(of:)`.
-    init(_ status: Status, packWorth: Int? = nil) {
-        self.packWorth = packWorth
+    init(_ status: Status) {
+        packWorth = status.packWorth
         packGold = status.pack[.gold, default: 0]
         isAtHome = status.isAtSurface
         health = status.health

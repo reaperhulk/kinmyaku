@@ -48,10 +48,9 @@ struct Shot: Sendable {
         return (View(camera: SIMD2(x, middle.y - up * max(0, reach.y - box.y / 2)), reach: reach), tile)
     }
 
-    /// How the game itself looks at a player. Must match `ScreenLayout.tileSize` and `GameView.drawScene`.
+    /// How the game itself looks at a player. Must match `ScreenLayout.tile` and `GameView.drawScene`.
     static func play(_ feet: Vec2, _ screen: SIMD2<Float>) -> Shot {
-        Shot(Float(feet.x), Float(feet.y) - 0.44, screen.x / playTile, screen.y / playTile)
+        let tile: Float = screen.y < 500 ? 48 : 56, box = screen / tile
+        return Shot(Float(feet.x), View.row(feet: Float(feet.y), reach: box.y / 2), box.x, box.y)
     }
-
-    static let playTile: Float = 56
 }

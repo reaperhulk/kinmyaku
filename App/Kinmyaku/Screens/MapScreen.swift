@@ -4,7 +4,7 @@ import SwiftUI
 /// What the map shows: the ground that has been opened, and nothing that is still buried.
 struct MapState: Equatable, Sendable {
     struct Marker: Equatable, Sendable, Identifiable {
-        enum Kind: Equatable, Sendable { case lift, stamp, cat, tool }
+        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool }
         var kind: Kind
         var cell: Cell
         var id: Cell { cell }
@@ -32,10 +32,10 @@ extension MapState {
         player = Cell(min(max(Int(position.x), 0), width - 1), min(max(Int((position.y - 0.5).rounded(.down)), 0), height - 1))
 
         var next = [player] + (0..<width).map { Cell($0, 0) }
-        for stop in LiftStop.allCases where stop != .village && progress.reached.contains(stop) {
-            let cell = Cell(2, min(stop.rawValue * Layer.rows + 1, height - 1))
-            next.append(cell)
-            markers.append(Marker(kind: .lift, cell: cell))
+        for stop in LiftStop.allCases where stop != .village && world.hasLanding(stop) {
+            let cell = Cell(2, min(stop.row + 1, height - 1)), isOpen = progress.reached.contains(stop)
+            if isOpen { next.append(cell) }
+            markers.append(Marker(kind: .lift(stop, isOpen: isOpen), cell: cell))
         }
         while let cell = next.popLast() {
             guard cell.x >= 0, cell.x < width, cell.y >= 0, cell.y < height, !open[cell.y * width + cell.x],
@@ -63,9 +63,11 @@ struct MapScreen: View {
     var body: some View {
         MenuFrame(title: "Map", close: close) { size in
             // Clear of the border. On a wide sheet the rock runs on past both sides of the mountain.
-            let width = size.width - 22
+            let overview: CGFloat = size.width < 600 ? 92 : 148
+            let width = size.width - 22 - overview
             let tile = min(width, 560) / CGFloat(state.width)
             ScrollViewReader { reader in
+              HStack(spacing: 0) {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(MapBand.all(height: state.height)) { band in
@@ -85,10 +87,55 @@ struct MapScreen: View {
                     let share = Double(state.player.y - rows.lowerBound) / Double(max(rows.count, 1))
                     reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: share))
                 }
+                MountainOverview(state: state) { band in withAnimation { reader.scrollTo(band, anchor: .top) } }
+                    .frame(width: overview)
+              }
             }
             .clipShape(.rect(cornerRadius: 9))
             .padding(11)
         }
+    }
+}
+
+/// The whole mountain at a glance: every place by its name, reached or not, how deep it starts, and where she is.
+private struct MountainOverview: View {
+    let state: MapState
+    let show: (Int) -> Void
+
+    var body: some View {
+        GeometryReader { space in
+            let bands = MapBand.all(height: state.height), tall = space.size.height / CGFloat(max(bands.count, 1))
+            let here = bands.last { $0.rows.lowerBound <= state.player.y } ?? bands[0]
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 0) {
+                    ForEach(bands) { band in
+                        Button { show(band.id) } label: {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(MapBand.names[band.id]).font(.carved(space.size.width < 120 ? 12 : 15, .caption)).fixedSize(horizontal: false, vertical: true)
+                                Text("\(band.rows.lowerBound) m").font(.printed(12, .caption)).opacity(0.9)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(ScreenArt.paper)
+                            .padding(.leading, 26)
+                            .padding(.trailing, 4)
+                            .padding(.top, 6)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .background(MapBand.rock[band.id])
+                            .overlay(alignment: .top) { if band.id > 0 { ScreenArt.paper.frame(height: 1.5) } }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(MapBand.names[band.id]), from \(band.rows.lowerBound) metres\(band == here ? ". You are here" : "")")
+                    }
+                }
+                Sign("here", size: 26)
+                    .foregroundStyle(ScreenArt.gold)
+                    .shadow(color: ScreenArt.deepInk, radius: 1)
+                    .position(x: 13, y: max(13, tall * (CGFloat(here.id) + CGFloat(max(state.player.y, 0) - here.rows.lowerBound) / CGFloat(max(here.rows.count, 1)))))
+            }
+        }
+        .overlay(alignment: .leading) { ScreenArt.ink.frame(width: 2) }
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 
@@ -132,8 +179,8 @@ private struct MapBandView: View {
                 drawRock(context, size)
                 drawGround(context, left)
             }
-            Text(MapBand.names[band.id])
-                .font(.carved(isSmall ? 14 : 18, .subheadline))
+            Text(isSmall ? MapBand.names[band.id] : "\(MapBand.names[band.id]) · \(band.rows.lowerBound) m")
+                .font(.carved(isSmall ? 14 : 16, .subheadline))
                 .foregroundStyle(ScreenArt.paper)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -142,7 +189,9 @@ private struct MapBandView: View {
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             ForEach(state.markers.filter { band.rows.contains($0.cell.y) }) { marker in
-                mark(marker.kind).scaleEffect(isSmall ? 0.67 : 1).position(point(marker.cell, left))
+                mark(marker.kind).scaleEffect(isSmall ? 0.67 : 1)
+                    .overlay(alignment: .leading) { if !isSmall { depth(of: marker.kind) } }
+                    .position(point(marker.cell, left))
             }
             if band.rows.contains(state.player.y) {
                 Sign("here", size: isSmall ? 30 : 40)
@@ -163,9 +212,20 @@ private struct MapBandView: View {
         CGPoint(x: left + (CGFloat(cell.x) + 0.5) * tile, y: (CGFloat(cell.y - band.rows.lowerBound) + 0.5) * tile)
     }
 
+    /// Beside each stop of the lift, whether it is open yet or not.
+    @ViewBuilder private func depth(of kind: MapState.Marker.Kind) -> some View {
+        if case .lift(let stop, _) = kind, stop.isHalfway {
+            Text("Halfway · \(stop.row) m").font(.carved(13, .caption)).foregroundStyle(ScreenArt.paper).fixedSize()
+                .padding(.horizontal, 9).padding(.vertical, 4).plaque().offset(x: 34)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .accessibilityHidden(true)
+        }
+    }
+
     private func mark(_ kind: MapState.Marker.Kind) -> some View {
         let (sign, color, name) = switch kind {
-        case .lift: ("lift", "round_ink", "Lift")
+        case .lift(let stop, true): ("lift", "round_ink", "Lift, \(stop.row) metres")
+        case .lift(let stop, false): ("lock", "round_ink", "Lift, \(stop.row) metres, not reached yet")
         case .stamp: ("stamp", "round_red", "Travel stamp")
         case .cat: ("paw", "round_paper", "Cat")
         case .tool: ("shop", "round_red", "Tool")

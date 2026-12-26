@@ -48,6 +48,7 @@ struct SaveSlots {
     /// Only this one. The next game in it begins at the opening.
     func erase(_ slot: Int) {
         for name in ["kinmyaku.save", "kinmyaku.previous.save"] { try? FileManager.default.removeItem(at: folder(of: slot).appending(path: name)) }
+        defaults?.removeObject(forKey: GameSession.lessonsKey(slot: slot))
     }
 }
 
