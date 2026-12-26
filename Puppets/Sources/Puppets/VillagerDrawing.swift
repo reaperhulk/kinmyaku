@@ -125,12 +125,14 @@ extension Villager {
         /// Places for the body, and for the bench, which stays where it is when they walk away.
         func body(_ p: Point) -> Point { ground + Point(p.x * mirror, p.y) * scale }
         let bench = Point(benchPlace, 0) * Puppet.unitsPerTile
-        func yard(_ p: Point) -> Point { bench + Point(p.x * repair.workplace.facing, p.y) * scale }
+        func yard(_ p: Point) -> Point { bench + Point(p.x * person.workplace.facing, p.y) * scale }
 
         // Whoever works holds the tools in front of them, and whoever leaves walks in front of the tools.
         let holds = engaged > 0.45
         if !holds { drawBench(&mesh, pose.task, yard); drawSecond(&mesh, pose.task, yard); drawTool(&mesh, pose.task, yard) }
         if look.rolls { drawChairBack(&mesh, body) }
+        if look.sits { drawSeat(&mesh, body) }
+        if look.carriesBaby { drawBaby(&mesh, pose, body) }
         drawBackHair(&mesh, pose, body)
         drawArm(&mesh, 1, pose, body)
         drawLegs(&mesh, pose, body)
@@ -172,7 +174,7 @@ extension Villager {
         func place(_ p: Point) -> Point {
             guard p.y > Self.hips.y else { return body(pose.chest(p)) }
             let low = p.y - Self.hips.y, trail = self.cloth.value * low * 0.22
-            return body(Point(pose.hips.x * (1 - low / 200) + p.x + trail, p.y + (pose.hips.y - Self.hips.y) * (look.rolls ? 1 : max(0, 1 - low / 160))))
+            return body(Point(pose.hips.x * (1 - low / 200) + p.x + trail, p.y + (pose.hips.y - Self.hips.y) * (look.isSeated ? 1 : max(0, 1 - low / 160))))
         }
         let left = smooth(rows.map { Point($0.middle - $0.half, $0.y) }, detail: 2), right = smooth(rows.map { Point($0.middle + $0.half, $0.y) }, detail: 2)
         let cloth = Drape(left: left.map(place), right: right.map(place))
@@ -215,7 +217,8 @@ extension Villager {
 
     /// Where a foot is. Flat on the ground for over half of each step, so it never slides.
     func foot(_ i: Int, _ pose: Pose) -> (ankle: Point, toe: Double, line: Double) {
-        guard !look.rolls else { return (Point(i == 0 ? 60 : 68, -44), 0, 0) }
+        if look.rolls { return (Point(i == 0 ? 60 : 68, -44), 0, 0) }
+        if look.sits { return (Point(i == 0 ? 46 : 64, -22), 0, 0) }
         let phase = (stride + (i == 0 ? 0 : 0.5)).truncatingRemainder(dividingBy: 1), down = 0.58, on = phase < down
         let reachOver = look.stride * Puppet.unitsPerTile * down / look.height
         let along = on ? 0.5 - phase / down : ramp(down, 1, phase) - 0.5
@@ -233,7 +236,7 @@ extension Villager {
         for i in [1, 0] {
             let foot = foot(i, pose), hip = pose.hips + Point(i == 0 ? -8 : 10, 6)
             let limb = reach(from: hip, to: foot.ankle, 86, 84, bend: -1)
-            let line = bend(hip, limb.joint, limb.end, fullness: look.rolls ? 0.95 : 0.75, detail: 16)
+            let line = bend(hip, limb.joint, limb.end, fullness: look.isSeated ? 0.95 : 0.75, detail: 16)
             let g = lerp(1, look.girth, 0.6)
             let ink = i == 0 ? look.legs : look.legs.darker
             if look.garment == .jacket { mesh.band(ribbon(line, width: { lerp(48 * g, look.shoe == .boot ? 28 : 24, ramp(-0.1, 0.65, $0)) }).map(body), ink) }
@@ -444,7 +447,7 @@ extension Villager {
 
     private func drawMouth(_ mesh: inout Mesh, _ head: @escaping (Point) -> Point) {
         let words = talking * (0.5 + 0.5 * sin(time * 13)) * (0.6 + 0.4 * sin(time * 5.3))
-        let calls = repair == .fishMarket && engaged > 0.9 ? max(0, sin(time * 2.1)) * abs(sin(time * 8)) : 0
+        let calls = person == .keeper(.fishMarket) && engaged > 0.9 ? max(0, sin(time * 2.1)) * abs(sin(time * 8)) : 0
         let wide = max(words, calls), glad = max(waving, thanking, talking)
         if wide > 0.12 {
             mesh.round(ellipse(Point(24, -11), 5.5, 1.5 + 5 * wide, detail: 14).map(head), .lip, line: 0.7)

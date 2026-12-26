@@ -15,6 +15,20 @@ public struct View: Sendable {
         return -0.44 - (up > calm ? (up - calm) * (up - calm) / (up + calm) : 0)
     }
 
+    /// The street, and the mountain under it.
+    public static let street: ClosedRange<Float> = -40...80, mountain: ClosedRange<Float> = 0...40
+
+    /// Column in the middle of the screen while somebody plays. It stops at the sides of the mountain, or in the middle of it when the
+    /// screen is wider. In the street it goes on to the ends of that, and on the way down it slides from one to the other.
+    public static func column(feet: SIMD2<Float>, reach: Float) -> Float {
+        func middle(_ sides: ClosedRange<Float>) -> Float {
+            let low = sides.lowerBound + reach, high = sides.upperBound - reach
+            return low < high ? min(max(feet.x, low), high) : (low + high) / 2
+        }
+        let share = min(max(feet.y / 6, 0), 1), eased = share * share * (3 - 2 * share)
+        return middle(street) + (middle(mountain) - middle(street)) * eased
+    }
+
     func shows(_ spot: SIMD2<Float>, within radius: Float) -> Bool {
         abs(spot.x - camera.x) < reach.x + radius && abs(spot.y - camera.y) < reach.y + radius
     }

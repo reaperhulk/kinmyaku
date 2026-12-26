@@ -26,7 +26,11 @@ struct Overlay: View {
             }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
-            inArea { page }
+            ZStack(alignment: .topLeading) {
+                if session.screen == .play, !session.isPaused { overHead }
+                inArea { page }
+            }
+                .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
                 .backgroundPreferenceValue(TakenKey.self) { taken in
                     if let speech = session.speech, session.screen == .play {
                         GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
@@ -44,6 +48,19 @@ struct Overlay: View {
         .animation(.easeInOut(duration: 0.4), value: session.lesson)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
         .animation(.easeOut(duration: 0.2), value: session.speech)
+        .animation(.easeOut(duration: 0.2), value: session.offers)
+    }
+
+    /// What was picked up, and what can be done at a door.
+    @ViewBuilder private var overHead: some View {
+        let layout = session.layout
+        if !session.pickups.pickups.isEmpty {
+            PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
+        }
+        if !session.offers.isEmpty {
+            DoorCards(offers: session.offers, point: session.headPlace, area: layout.wordArea, isLow: layout.playArea.height < 500, act: session.act)
+                .transition(.opacity)
+        }
     }
 
     private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
@@ -74,14 +91,18 @@ struct Overlay: View {
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        mend: session.make, toggleCharm: session.toggle, readMessage: session.readMessage, showCredits: session.showCredits, close: session.close)
+                        buyRope: session.buyRope, toggleCharm: session.toggle, close: session.close)
+        case .pack: PackPage(state: VillageState(session.game.progress), close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
         case .pause:
             // With its type given, because the compiler gives up on a choice between nil and a method.
             let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
+            let isOver = session.status.isAtSurface && session.game.progress.isFinished
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome,
+                        openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
+                        mendedCount: session.game.progress.repairs.count, readMessage: isOver ? session.readMessage : nil, showCredits: isOver ? session.showCredits : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
@@ -91,12 +112,13 @@ struct Overlay: View {
         case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
         case .settings: if !session.isAtTitle { settings }
         case .slots: if !session.isAtTitle { slots }
+        case .goTo: GoToScreen(places: Warp.all.map { .init(title: $0.title, group: $0.group.rawValue) }, go: { session.go(to: Warp.all[$0]) }, close: session.close)
         case .story: EmptyView()
         case .message: Message(session: session)
         }
     }
 
-    private var settings: some View { SettingsScreen(settings: $session.settings, close: session.close) }
+    private var settings: some View { SettingsScreen(settings: $session.settings, showTips: session.forgetLessons, close: session.close) }
 
     private var slots: some View {
         SlotsScreen(slots: GameSession.slots, play: session.play, erase: session.erase, close: session.close)
@@ -114,8 +136,8 @@ struct Overlay: View {
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
-        case .village, .map, .stamps, .achievements: waves(session.layout.controlHalf)
-        case .pause, .settings, .help, .slots, .lift: Color.black.opacity(0.58)
+        case .village, .pack, .map, .stamps, .achievements, .help, .goTo: waves(session.layout.controlHalf)
+        case .pause, .settings, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
         case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
         default: EmptyView()
@@ -149,7 +171,7 @@ private struct PlayPage: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, isLow: session.layout.playArea.height < 500)
+            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack)
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
@@ -162,12 +184,13 @@ private struct PlayPage: View {
     private var actions: [PlayAction] {
         let status = session.status
         var actions: [PlayAction] = []
-        if status.isAtSurface { actions.append(PlayAction(sign: "village", title: "Village", action: session.openVillage)) }
+        // In the village everything has its own door.
+        guard !status.isAtSurface else { return [] }
         if !status.liftDestinations.isEmpty { actions.append(PlayAction(sign: "lift", title: "Lift", action: session.openLift)) }
         if status.canSendPack { actions.append(PlayAction(sign: "send", title: "Send pack", action: session.sendPack)) }
-        if status.canVisitFootBath { actions.append(PlayAction(sign: "paw", title: "Foot bath", action: session.visitFootBath)) }
-        // Always offered below ground, so there is a way home from any spot.
-        if !status.isAtSurface { actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome)) }
+        if status.ropes > 0 { actions.append(PlayAction(sign: "climb", title: "Rope home (\(status.ropes))", action: session.climbRope)) }
+        // Always offered, so there is a way home from any spot.
+        actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome))
         return actions
     }
 }

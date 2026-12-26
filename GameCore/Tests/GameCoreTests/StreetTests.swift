@@ -18,6 +18,20 @@ private func shaft() -> Game {
 }
 
 @Suite struct StreetTests {
+    @Test func sheWalksTheWholeStreetAndStopsAtItsEnds() {
+        for (way, end) in [(-1.0, World.street.lowerBound), (1.0, World.street.upperBound)] {
+            var game = Game(world: World(seed: 7))
+            for _ in 0..<(120 * 60) { _ = game.advance(Input(move: Vec2(way, 0))) }
+            #expect(abs(game.player.position.x - end) < 1e-6)
+            #expect(game.player.position.y == 0 && game.player.grounded)
+            // The ground out there can't be dug, and she walks back as usual.
+            for _ in 0..<120 { _ = game.advance(Input(move: Vec2(0, 1), swing: true)) }
+            #expect(game.isAtSurface)
+            for _ in 0..<120 { _ = game.advance(Input(move: Vec2(-way, 0))) }
+            #expect(abs(game.player.position.x - end) > 2)
+        }
+    }
+
     // MARK: Climbing
 
     /// However hard somebody pushes, the walls of a shaft stay whole, and there is a way out.

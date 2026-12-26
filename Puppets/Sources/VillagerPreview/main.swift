@@ -1,6 +1,6 @@
 // Writes the villagers' triangles, frame by frame, for Tools/preview.py.
 // Usage: VillagerPreview OUT_FOLDER [FRAMES_PER_SECOND [SCENE...]]
-// Scenes: street, visit (a walk to the right), back (a walk to the left), or the name of a repair.
+// Scenes: street, start (the few who never left), visit (a walk to the right), back (a walk to the left), or the id of a townsperson, such as forge or oldMiner.
 import Foundation
 import GameCore
 import Puppets
@@ -22,13 +22,17 @@ let names = asked.isEmpty ? ["street"] : asked
 
 for name in names {
     // Everybody at work, or the miner's walk past all of them, or one villager who is thanked, visited and left alone.
-    let one = Repair(rawValue: name), walks = name == "visit" || name == "back"
+    let one = Townsperson.allCases.first { $0.id == name }, walks = name == "visit" || name == "back"
     let seconds = one != nil ? 24.0 : walks ? 25 : 12
-    let repairs = one.map { [$0] } ?? Set(Repair.allCases)
+    let repairs: Set<Repair> = switch one {
+    case .keeper(let repair)?: [repair]
+    case .neighbour(let neighbour)?: Set(Repair.allCases.prefix(neighbour.repairs))
+    case nil: name == "start" ? [] : Set(Repair.allCases)
+    }
     var cast = VillagerCast(), out = Writer(), most = 0
     var world = World(width: 40, height: 6, fill: .clay)
     for x in 0..<40 { world[x, 5] = Tile(.bedrock) }
-    var game = Game(world: world), miner = Miner(), mesh = Mesh(), steps = 0, middle = game.player.position.x
+    var game = Game(world: world), miner = Miner(), mesh = Mesh(), figure = Mesh(), steps = 0, middle = game.player.position.x
     // Walks to the right and rests beside somebody now and then.
     func move(_ t: Double) -> Double { t < 1 || t.truncatingRemainder(dividingBy: 9.5) < 5 ? 0 : name == "back" ? -0.35 : 0.35 }
     func path(_ t: Double) -> Double {
@@ -36,17 +40,18 @@ for name in names {
         let home = Villager(one).position.x
         return t < 8 ? home - 5 : home - 5 + 3.8 * min((t - 8) / 2, 1) + (t > 15 ? (t - 15) * 1.2 : 0)
     }
-    if one != nil { cast.update(0, repairs: [], position: Vec2(0, 0), reach: Vec2(40, 8)) { _ in true } }
+    if let one, !one.isHere([]) { cast.update(0, repairs: [], position: Vec2(0, 0), reach: Vec2(40, 8)) { _ in true } }
     for frame in 0..<Int(seconds * rate) {
         let now = Double(frame) / rate, input = Input(move: Vec2(walks ? move(now) : 0, 0))
         var events: [Event] = []
         while Double(steps) * Game.step <= now { events += game.advance(input); steps += 1 }
         let player = game.player.position, place = walks ? player : Vec2(path(now), 0)
-        cast.update(1 / rate, repairs: repairs, position: place, reach: Vec2(walks ? 1.2 : 40, 8)) { _ in true }
-        middle = walks ? middle + (player.x + (name == "back" ? -0.4 : 0.4) - middle) * (1 - exp(-3 / rate)) : one == nil ? 20 : (cast.villagers.first?.position.x ?? 0)
+        cast.update(1 / rate, repairs: repairs, position: place, reach: Vec2(walks ? 1.2 : one == nil ? 80 : 2, 8)) { _ in true }
+        middle = walks ? middle + (player.x + (name == "back" ? -0.4 : 0.4) - middle) * (1 - exp(-3 / rate)) : one == nil ? 20 : (cast.villagers.first { $0.person == one }?.position.x ?? 0)
         out.put(SIMD8<Float>(Float(now), Float(middle), 0, -99, 0, 0, 1, 0))
-        out.put(Int32(cast.figures.count + (walks ? 1 : 0)))
-        for figure in cast.figures { out.put(figure.mesh); most = max(most, figure.mesh.indices.count / 3) }
+        let seen = cast.visible.filter { one == nil || $0.person == one }
+        out.put(Int32(seen.count + (walks ? 1 : 0)))
+        for villager in seen { villager.draw(into: &figure); out.put(figure); most = max(most, figure.indices.count / 3) }
         if walks {
             miner.update(1 / rate, position: player, player: game.player, input: input, pack: [:], capacity: 10, digging: nil, friend: nil, events: events)
             miner.draw(into: &mesh)

@@ -36,12 +36,22 @@ struct PauseScreen: View {
     var goHome: (() -> Void)?
     /// Only in the versions for trying things out.
     var openSlots: (() -> Void)?
+    var openGoTo: (() -> Void)?
+    var mendedCount = 0
+    /// Both only at home once the shrine is mended.
+    var readMessage: (() -> Void)?
+    var showCredits: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
             let isLow = space.size.height < 560 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
-                Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    Text("\(mendedCount) of \(Repair.allCases.count) mended").font(.printed(16, .callout))
+                }
+                if !isLow { GoldLine(share: Double(mendedCount) / Double(Repair.allCases.count)) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)
@@ -51,6 +61,13 @@ struct PauseScreen: View {
                     choice("help", "How to play", .blue, openHowToPlay)
                     if let goHome { choice("house", "Go home", .paper, goHome) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
+                    if let openGoTo { choice("map", "Test: go to", .paper, openGoTo) }
+                }
+                if readMessage != nil || showCredits != nil {
+                    HStack(spacing: 9) {
+                        if let readMessage { choice("stamp", "Message", .gold, readMessage) }
+                        if let showCredits { choice("play", "Credits", .gold, showCredits) }
+                    }
                 }
             }
         }
@@ -71,6 +88,7 @@ struct ScreenSettings: Equatable, Codable, Sendable {
     var vibration = true
     var jumpOnLeft = false
     var turn = ScreenTurn.automatic
+    var graphics = GraphicsChoice.automatic
 
     init() {}
 
@@ -82,21 +100,40 @@ struct ScreenSettings: Equatable, Codable, Sendable {
         vibration = try saved.decodeIfPresent(Bool.self, forKey: .vibration) ?? vibration
         jumpOnLeft = try saved.decodeIfPresent(Bool.self, forKey: .jumpOnLeft) ?? jumpOnLeft
         turn = (try? saved.decodeIfPresent(ScreenTurn.self, forKey: .turn)) ?? turn
+        graphics = (try? saved.decodeIfPresent(GraphicsChoice.self, forKey: .graphics)) ?? graphics
+    }
+}
+
+/// How much the graphics chip is given to do.
+enum GraphicsChoice: String, Codable, CaseIterable, Sendable {
+    case automatic, low, medium, high
+
+    var use: String {
+        switch self {
+        case .automatic: "Chosen for this device, and lower when it gets hot"
+        case .low: "Softer picture, coolest and longest on a battery"
+        case .medium: "Sharp picture, with a few effects left out"
+        case .high: "Everything, as sharp as the screen can show"
+        }
     }
 }
 
 struct SettingsScreen: View {
     @Binding var settings: ScreenSettings
+    /// Starts the short prompts again.
+    var showTips: () -> Void = {}
     let close: () -> Void
+    @State private var hasShownTips = false
 
     var body: some View {
-        GeometryReader { space in card(isLow: space.size.height < 470) }
+        GeometryReader { space in card(isLow: space.size.height < 470, isWide: space.size.width >= 780) }
     }
 
     /// Two beside each other on a low screen, so that nothing has to be scrolled to.
-    private func card(isLow: Bool) -> some View {
+    private func card(isLow: Bool, isWide: Bool) -> some View {
         let pair = isLow ? AnyLayout(HStackLayout(spacing: 26)) : AnyLayout(VStackLayout(spacing: 10))
-        return PaperCard(width: isLow ? 660 : 400) {
+        let choices = isLow && isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: 26)) : AnyLayout(VStackLayout(spacing: 10))
+        return PaperCard(width: isLow ? isWide ? 780 : 660 : 400) {
             HStack {
                 Text("Settings").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -111,16 +148,38 @@ struct SettingsScreen: View {
                 row("touch", "Vibration", $settings.vibration)
                 row("back", "Jump on the left", $settings.jumpOnLeft)
             }
-            RowLine()
-            Text("Screen").font(.carved(17)).frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 8) {
-                ForEach(ScreenTurn.allCases, id: \.self) { turn in
-                    Button(turn.rawValue.capitalized) { settings.turn = turn }
-                        .buttonStyle(InkButtonStyle(kind: settings.turn == turn ? .blue : .paper, size: 14, height: 46, fills: true))
-                        .accessibilityAddTraits(settings.turn == turn ? .isSelected : [])
+            Button { showTips(); hasShownTips = true } label: {
+                HStack(spacing: 9) {
+                    Sign(hasShownTips ? "tick" : "help", size: 20)
+                    Text(hasShownTips ? "The tips will come again" : "Show the tips again")
                 }
             }
+            .buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 46, fills: true))
+            .disabled(hasShownTips)
+            RowLine()
+            choices {
+                choice("Graphics", settings.graphics.use, $settings.graphics)
+                // An iPad may give the game a window of any shape, and then nothing here could turn it.
+                if UIDevice.current.userInterfaceIdiom != .pad { choice("Screen", nil, $settings.turn) }
+            }
         }
+    }
+
+    private func choice<Value: CaseIterable & Hashable & RawRepresentable>(_ title: String, _ use: String?, _ value: Binding<Value>) -> some View
+    where Value.RawValue == String, Value.AllCases: RandomAccessCollection {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.carved(17))
+            HStack(spacing: 6) {
+                ForEach(Value.allCases, id: \.self) { item in
+                    Button(item.rawValue == "automatic" ? "Auto" : item.rawValue.capitalized) { value.wrappedValue = item }
+                        .buttonStyle(InkButtonStyle(kind: value.wrappedValue == item ? .blue : .paper, size: 14, height: 46, fills: true))
+                        .accessibilityLabel("\(title), \(item.rawValue)")
+                        .accessibilityAddTraits(value.wrappedValue == item ? .isSelected : [])
+                }
+            }
+            if let use { Text(use).font(.printed(14, .subheadline)).fixedSize(horizontal: false, vertical: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ sign: String, _ title: String, _ isOn: Binding<Bool>) -> some View {
@@ -169,7 +228,8 @@ private struct InkSlider: View {
     }
 }
 
-/// The places the lift can go. The stop the player stands at is red and cannot be pressed.
+/// Every place where the lift stops, from the top down, so that it is clear how far the mountain goes. A stop opens once she has been there on foot.
+/// The one where she stands is red.
 struct LiftMenu: View {
     let here: LiftStop?
     let destinations: [LiftStop]
@@ -177,29 +237,37 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        let stops = LiftStop.allCases.filter { $0 == here || destinations.contains($0) }
         MenuFrame(title: "Lift", close: close) { _ in
             Page {
-                VStack(spacing: 8) {
-                    ForEach(stops, id: \.self) { stop in
-                        Button { if stop != here { ride(stop) } } label: {
-                            HStack(spacing: 12) {
-                                Sign(stop == here ? "here" : stop == .village ? "village" : "lift", size: 24)
-                                Text(stop.title).frame(maxWidth: .infinity, alignment: .leading)
-                                if stop != .village {
-                                    Text("\(stop.rawValue * Layer.rows) m").font(.printed(15, .subheadline))
-                                }
-                            }
-                        }
-                        .buttonStyle(InkButtonStyle(kind: stop == here ? .red : .blue, size: 19, height: 62, fills: true))
-                        .allowsHitTesting(stop != here)
-                        .accessibilityHint(stop == here ? "You are here" : "")
+                VStack(spacing: 7) {
+                    HStack(spacing: 7) { stop(.village); stop(.cedarHalf) }
+                    ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
+                        HStack(spacing: 7) { stop(LiftStop(layer)); stop(LiftStop(halfway: layer)) }
                     }
+                    stop(.seam)
                 }
             }
         }
-        // As tall as its stops, so that all of them are seen at once where the screen allows it.
-        .frame(maxWidth: 432, maxHeight: 122 + 70 * CGFloat(stops.count))
+        .frame(maxWidth: 520, maxHeight: 510)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func stop(_ stop: LiftStop) -> some View {
+        let isHere = stop == here, isOpen = destinations.contains(stop)
+        return Button { ride(stop) } label: {
+            HStack(spacing: 8) {
+                Sign(isHere ? "here" : stop == .village ? "village" : isOpen ? "lift" : "lock", size: 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(stop.isHalfway ? "Halfway" : stop.title)
+                    Text(stop == .village ? "Home" : "\(stop.row) m").font(.printed(14, .subheadline)).opacity(0.9)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: 54, fills: true))
+        .disabled(!isOpen && !isHere)
+        .allowsHitTesting(!isHere)
+        .accessibilityLabel("\(stop.isHalfway ? "Halfway through " : "")\(stop.title)\(stop == .village ? "" : ", \(stop.row) metres down")")
+        .accessibilityHint(isHere ? "You are here" : isOpen ? "" : "Not reached yet")
     }
 }

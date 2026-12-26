@@ -37,17 +37,17 @@ For the scene after the ending. The companion carries Finn on their shoulders, h
 
 ### The villagers
 
-One comes back for each repair, works beside the building, strolls, waves when the miner stops near, and says thank you when the building is mended. Keep one `VillagerCast`:
+A `Townsperson` is the keeper of a building, who comes back when it is mended, or a `Neighbour`. Four neighbours are there from the start and teach how the game goes round; the others come as more is mended. They all work, stroll and wave when the miner stops near. Keep one `VillagerCast`:
 
 ```swift
 villagers.update(dt, game, position: drawnPosition, reach: reach)
 let figures = villagers.figures        // draw after the buildings, before Elara and the miner
 ```
 
-- **Words.** `repair.lines` in `VillagerLines.swift` holds a note for the door while the building is broken, the first thank you, some chat with hints, and a line for the ending. `repair.villager` is their name. `villagers.neighbour(of:)` finds whom to talk to, `speak(_:for:)` moves their mouth, and the bubble goes at `speechPoint`.
+- **Words.** Keep one `TownTalk` for each saved game. `notice(_:_:)` tells it what happened, `words(from:_:)` gives what somebody says next, and `thanks(_:)` what they say when they come home: first what the player needs to know now, then the news, then what to aim for, then something of their own. The lessons and aims are in `TownTalk.swift`, the news in `TownLines.swift`, their own words in `VillagerLines.swift` and `NeighbourLines.swift`. Prompts are about buttons, and people about why. Nobody uses a name for the miner. `villagers.neighbour(of:)` finds whom to talk to, `speak(_:for:)` moves their mouth, and the bubble goes at `speechPoint`. The note on a broken door is `repair.lines.note`.
 - **Digging.** They move aside when the ground beneath them is dug away, and go indoors if there is none left nearby.
 - **Colours.** The villagers added nine `Ink` cases, from indigo to umber2, after pine2.
-- **Change them** in `VillagerLook.swift` (who they are), `VillagerWork.swift` (how they work) and `VillagerTools.swift` (what they work with).
+- **Change them** in `VillagerLook.swift` (who they are), `VillagerWork.swift` (how they work) and `VillagerTools.swift` (what they work with). For the neighbours these are `Townsperson.swift`, `NeighbourWork.swift` and `NeighbourTools.swift`.
 
 ```sh
 swift run -c release VillagerPreview OUT 60 street visit forge

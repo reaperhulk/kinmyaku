@@ -31,7 +31,7 @@ private enum Sample {
         }
         open(20...21, 0...12); open(9...21, 12...13); open(9...10, 13...31); open(10...28, 30...31); open(27...28, 31...52)
         open(18...30, 46...52); open(1...3, 55...61); open(3...18, 51...52); open(3...4, 52...58)
-        state.markers = [.init(kind: .lift, cell: Cell(2, 61)), .init(kind: .stamp, cell: Cell(28, 40)), .init(kind: .cat, cell: Cell(10, 25))]
+        state.markers = [.init(kind: .lift(.fireAndIce, isOpen: true), cell: Cell(2, 61)), .init(kind: .stamp, cell: Cell(28, 40)), .init(kind: .cat, cell: Cell(10, 25))]
         state.player = Cell(24, 51)
         return state
     }
@@ -93,14 +93,24 @@ private struct SettingsPreview: View {
 #Preview("Pickups") {
     PickupPreview()
 }
-#Preview("Mend") { VillagePreview(tab: .mend) }
+#Preview("Doors") {
+    VStack(spacing: 0) {
+        ForEach([DoorOffer(act: .mend(.teahouse), title: "Mend the teahouse", gold: 10),
+                 DoorOffer(act: .mend(.lift), title: "Mend the lift", detail: "2 more gold", gold: 8, missing: 2, isOpen: false),
+                 DoorOffer(act: .mend(.forge), title: "Mend the forge", detail: "Reach Fire and Ice first", gold: 9, isOpen: false)]) { offer in
+            GeometryReader { space in
+                DoorCards(offers: [offer], point: CGPoint(x: space.size.width / 2, y: 240), area: CGRect(origin: .zero, size: space.size), isLow: false) { _ in }
+            }
+            .frame(height: 250)
+        }
+    }
+}
 #Preview("Charms") { VillagePreview(tab: .charm) }
-#Preview("Stamps") { VillagePreview(tab: .stamp) }
 #Preview("Map") { MapScreen(state: Sample.map) {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, mendedCount: 21, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
 #Preview("Achievements") {
     AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
@@ -113,8 +123,12 @@ private struct SettingsPreview: View {
     }
     .background(Color(red: 0.2, green: 0.33, blue: 0.42))
 }
+#Preview("Go to") {
+    GoToScreen(places: ["Street", "Shrine", "Cedar Roots", "Fire and Ice", "Grapple line", "Ending"].enumerated().map { .init(title: $1, group: ["Village", "Lift stops", "The end"][$0 / 2]) },
+               go: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
+}
 #Preview("Settings") { SettingsPreview() }
-#Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .roseCity, .redEarth], ride: { _ in }) {} }
+#Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .cedarHalf, .iceHalf, .roseCity], ride: { _ in }) {} }
 #Preview("Play") {
     ZStack(alignment: .top) {
         Color(red: 0.2, green: 0.33, blue: 0.42).ignoresSafeArea()
