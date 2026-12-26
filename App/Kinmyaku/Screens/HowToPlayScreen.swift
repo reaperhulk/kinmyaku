@@ -59,7 +59,7 @@ enum HowTo: String, CaseIterable, Identifiable {
         case .walk where kind == .keyboard: return "Hold the arrow that points the way you want to go."
         case .jump where kind != nil: return "Press this \(button). Keep holding it as you fall, and you float down slowly."
         case .dig where kind == .keyboard: return "Stand on the ground and hold the down arrow, or an arrow toward a wall beside you."
-        case .swing where kind != nil: return "Press this \(button) to knock back an animal that is about to hurt you. On a wall, it digs."
+        case .swing where kind != nil: return "Press this \(button) to dig the way you face, or hold a direction to aim. It also knocks back an animal that is about to hurt you."
         default: return touchText(jumpOnLeft: jumpOnLeft)
         }
     }
@@ -70,10 +70,10 @@ enum HowTo: String, CaseIterable, Identifiable {
         case .jump: "Press the arrow. Keep holding it as you fall, and you float down slowly."
         case .dig: "Stand on the ground and push into it, or into a wall beside you."
         case .climb: "Push toward a wall in the air and press jump again and again. This never digs."
-        case .swing: "Press the pickaxe to knock back an animal that is about to hurt you. On a wall, it digs."
+        case .swing: "Press the pickaxe to dig the way you face, or push up or down to aim. It also knocks back an animal that is about to hurt you."
         case .lamp: "The lamp burns down below ground. If you lose your last heart, you wake at home with half of your ore."
         case .home: "Climb out, or pause and choose Go home. That costs half of your ore, but no gold. Later there is a lift."
-        case .village: "Sell your ore, fill your lamp and buy tools. Your gold mends the village."
+        case .village: "Sell your ore at the shop, left of the red gate, and buy tools. Your gold mends the village: stop at a broken house. The lift is right of the gate."
         }
     }
 }

@@ -254,11 +254,19 @@ public struct Game: Codable, Sendable {
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)
+        bringGoldHome()
         deeds.count(events)
         countFaints(events)
         // Looking takes as long as everything else in a step, so when nothing happens a few times a second is enough.
         if !events.isEmpty || Int(time * 4) != Int((time - dt) * 4) { events += earnAchievements().map { .earned($0) } }
         return events
+    }
+
+    /// Gold is the village's as soon as she is back, so that a house can be mended without a stop at the shop.
+    private mutating func bringGoldHome() {
+        guard isAtSurface, world.hasStreet, player.grounded, let gold = progress.pack[.gold] else { return }
+        progress.gold += gold
+        progress.pack[.gold] = nil
     }
 
     private mutating func updateLamp(_ dt: Double, _ events: inout [Event]) {
@@ -501,7 +509,8 @@ public struct Game: Codable, Sendable {
             let gap = dx > 0
                 ? Double(target.x) - (player.position.x + Player.halfWidth)
                 : (player.position.x - Player.halfWidth) - Double(target.x + 1)
-            guard gap < 0.1 else { return nil }
+            // Pushing digs only what she leans on. A swing reaches the tile beside her from anywhere in a shaft.
+            guard gap < (input.swing ? 0.7 : 0.1) else { return nil }
         } else if dy > 0 {
             guard player.grounded else { return nil }
             target = Cell(column, Int((player.position.y + 0.01).rounded(.down)))
@@ -565,7 +574,8 @@ public struct Game: Codable, Sendable {
 
     mutating func take(_ ore: Ore, from cell: Cell, _ events: inout [Event]) {
         if progress.hasRoom(for: ore) {
-            let twins = progress.wears(.botswana) && ore != .gold && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
+            let hasRoomForTwo = progress.isWeightless(ore) || progress.packLoad + 2 <= progress.packCapacity
+            let twins = progress.wears(.botswana) && ore != .gold && hasRoomForTwo && (cell.x &* 7 &+ cell.y &* 13) % 5 == 0
             progress.pack[ore, default: 0] += twins ? 2 : 1
             events.append(.collected(ore))
         } else if let cheap = progress.swap(for: ore) {

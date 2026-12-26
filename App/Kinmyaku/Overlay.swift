@@ -8,6 +8,8 @@ struct Overlay: View {
 
     /// From her feet to where the things over her head begin, in tiles.
     static let head: CGFloat = 1.35
+    /// From the street up to the sign that shows somebody new where to go, in tiles.
+    static let signHeight: Float = 2.4
 
     /// Hides the world without covering it completely. The system stops taking pictures from a view that cannot be seen at all,
     /// and the game would stand still for a second, waiting to hand over the next one.
@@ -178,6 +180,7 @@ private struct OverHead: View {
     var body: some View {
         let layout = session.layout
         let pickups = session.pickups.pickups
+        if let signpost = session.signpost { WaySign(signpost: signpost, point: session.signPlace, area: layout.wordArea) }
         PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea).allowsHitTesting(false)
         ZStack(alignment: .topLeading) {
             if !session.offers.isEmpty {
@@ -190,6 +193,56 @@ private struct OverHead: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: session.offers)
+    }
+}
+
+/// A small sign over the place in the street where somebody new should go next. When that is out of sight, it waits at the edge and points there.
+private struct WaySign: View {
+    let signpost: Signpost
+    let point: CGPoint
+    let area: CGRect
+    private static let halfWidth: CGFloat = 92
+
+    var body: some View {
+        let low = area.minX + Self.halfWidth, high = max(area.maxX - Self.halfWidth, low)
+        let x = min(max(point.x, low), high)
+        let isLeft = point.x < area.minX + 20, isRight = point.x > area.maxX - 20
+        HStack(spacing: 8) {
+            if isLeft { arrow(-90) }
+            Sign(picture, size: 20)
+            Text(title).font(.carved(16)).lineLimit(1)
+            if !isLeft { arrow(isRight ? 90 : 180) }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .paperCard()
+        .fixedSize()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title + (isLeft ? ", to the left" : isRight ? ", to the right" : ""))
+        .takesRoom()
+        .position(x: x, y: min(max(point.y, area.minY + 24), area.maxY - 24))
+        .allowsHitTesting(false)
+        .transition(.opacity)
+    }
+
+    private func arrow(_ turned: Double) -> some View { Sign("arrow", size: 15).rotationEffect(.degrees(turned)) }
+
+    private var title: String {
+        switch signpost {
+        case .hatch: "Way down"
+        case .sell: "Sell your ore"
+        case .tools: "Better tools"
+        case .lift: "Mend the lift"
+        }
+    }
+
+    private var picture: String {
+        switch signpost {
+        case .hatch: "dig"
+        case .sell, .tools: "shop"
+        case .lift: "mend"
+        }
     }
 }
 
@@ -221,7 +274,7 @@ private struct Voices: View {
     }
 }
 
-/// What comes up under the buttons for a moment.
+/// One thing at a time comes up under the buttons for a moment.
 private struct Cards: View {
     let session: GameSession
 
@@ -231,8 +284,8 @@ private struct Cards: View {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
             else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
+            else if let toast = session.toast { Toast(text: toast).takesRoom() }
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
-            if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
         .animation(.easeOut(duration: 0.3), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)

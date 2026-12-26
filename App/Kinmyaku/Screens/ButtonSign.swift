@@ -97,6 +97,7 @@ struct ButtonSigns: Equatable {
         case .dig: dig
         // One direction is enough: against the wall.
         case .climb: walk.suffix(1) + [jump]
+        case .door: [door]
         case .home, .coin, .lamp: []
         }
     }

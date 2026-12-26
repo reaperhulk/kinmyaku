@@ -1,6 +1,6 @@
 /// One thing to learn, told in one line at the moment it is needed.
 public enum Lesson: String, Codable, Sendable, ByCase {
-    case walk, jump, hatch, digDown, digAside, climb, swing, full, lamp, lift, shop, mend
+    case walk, jump, hatch, digDown, climb, swing, full, lamp, pickaxe, digAside, sell, lift, shop, mend
 
     public var text: String {
         switch self {
@@ -8,12 +8,14 @@ public enum Lesson: String, Codable, Sendable, ByCase {
         case .jump: "Press the arrow to jump. Hold it to fall slowly"
         case .hatch: "The way down is under the red gate. Stand on the hatch and pull down"
         case .digDown: "Pull down to dig"
+        case .pickaxe: "Press the pickaxe to dig the way you face. Push up or down to aim"
         case .digAside: "Standing on the ground, push into a wall to dig through it"
         case .climb: "To climb, push against a wall and jump, again and again"
         case .swing: "Careful! Press the pickaxe to knock it back"
         case .full: "Your pack is full. Climb out and sell it at the shop"
         case .lamp: "Your lamp is burning low. Time to head home"
-        case .lift: "Mend the lift with gold, and you'll never have to climb this far again"
+        case .sell: "Sell your ore at the shop, just left of the red gate"
+        case .lift: "Mend the lift with your gold. It stands just right of the red gate"
         case .shop: "The shop by the shrine has better tools, and ropes that take you home"
         case .mend: "Stand at a broken house to mend it with gold"
         }
@@ -44,8 +46,10 @@ public struct Lessons: Codable, Sendable, Equatable {
     public mutating func forget() { self = Lessons(learned: []) }
     private init(learned: Set<Lesson>) { self.learned = learned }
 
-    public mutating func update(_ dt: Double, _ game: Game, _ input: Input, _ events: [Event]) {
+    /// `isHidden` is true while something else is up to read. The time of a lesson stands still then, and only danger goes ahead.
+    public mutating func update(_ dt: Double, _ game: Game, _ input: Input, _ events: [Event], isHidden: Bool = false) {
         watch(game, input, events)
+        if isHidden, current != .swing, learned.contains(.swing) || !isDue(.swing, game) { return }
         pause = max(0, pause - dt)
         if let lesson = current {
             shown += dt
@@ -76,11 +80,13 @@ public struct Lessons: Codable, Sendable, Equatable {
                 if player.wall != 0 || !player.grounded && abs(player.velocity.x) > 4 { wallJumps += 1 }
                 if wallJumps >= 4 { learned.insert(.climb) }
             case .broke:
+                if input.swing { learned.insert(.pickaxe) }
                 if input.move.y > abs(input.move.x) { learned.insert(.digDown) } else if abs(input.move.x) > abs(input.move.y) { learned.insert(.digAside) }
             case .struck: learned.insert(.swing)
             default: break
             }
         }
+        if game.progress.hasTraded { learned.insert(.sell) }
         if !game.progress.repairs.isEmpty { learned.insert(.mend) }
         if game.progress.repairs.contains(.lift) { learned.insert(.lift) }
         if game.progress.ropes > 0 || Tool.allCases.contains(where: { game.progress.level($0) > 0 }) { learned.insert(.shop) }
@@ -94,6 +100,7 @@ public struct Lessons: Codable, Sendable, Equatable {
         // Down first, and later again only while nothing can be bought or mended yet.
         case .hatch: isHome && learned.contains(.jump) && isNew
         case .digDown: !isHome && player.grounded
+        case .pickaxe: !isHome && player.grounded && learned.contains(.digDown)
         case .digAside: !isHome && player.grounded && learned.contains(.digDown) && player.position.y > 3
         case .climb: player.position.y > 3 && (progress.isPackFull || player.lampLeft < progress.lampSeconds * 0.5 || player.position.y > 14)
         case .swing: !isHome && game.creatures.all.contains {
@@ -102,10 +109,39 @@ public struct Lessons: Codable, Sendable, Equatable {
         }
         case .full: !isHome && progress.isPackFull && progress.repairs.isEmpty
         case .lamp: !isHome && player.lampLeft < progress.lampSeconds * 0.25
+        case .sell: isHome && progress.packCount > 0
         // She has just come up the long way, so this is when it is welcome.
         case .lift: isHome && progress.gold >= Repair.lift.gold && progress.isAvailable(.lift)
         case .shop: isHome && progress.coins >= Progress.ropePrice
         case .mend: isHome && progress.gold >= Repair.lanterns.gold
         }
+    }
+}
+
+/// Where somebody new has to go next in the street. A sign stands over it until they have been there once.
+public enum Signpost: Sendable, Equatable {
+    case hatch, sell, tools, lift
+
+    /// Its column in the street.
+    public var column: Double {
+        switch self {
+        case .hatch: Double(World.mouth.lowerBound + World.mouth.upperBound) / 2
+        case .sell, .tools: World.shop
+        case .lift: World.liftHouse
+        }
+    }
+}
+
+extension Progress {
+    /// True once something has been sold, bought or mended.
+    var hasTraded: Bool { coins > 0 || ropes > 0 || !levels.isEmpty || !repairs.isEmpty }
+}
+
+extension Game {
+    public var signpost: Signpost? {
+        guard isAtSurface, world.hasStreet else { return nil }
+        if !progress.hasTraded { return progress.packCount > 0 ? .sell : progress.gold >= Repair.lift.gold ? .lift : .hatch }
+        if progress.levels.isEmpty, progress.repairs.count < 2, goals.contains(where: { if case .tool(_, let price) = $0 { price <= progress.coins } else { false } }) { return .tools }
+        return progress.repairs.count < 2 && progress.isAvailable(.lift) && progress.gold >= Repair.lift.gold ? .lift : nil
     }
 }

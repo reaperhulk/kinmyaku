@@ -282,6 +282,9 @@ private func shaft() -> Game {
         #expect(lessons.learned.isSuperset(of: [.hatch, .digDown]))
         go(3) { _, _ in Input(move: Vec2(1, 0)) }
         #expect(lessons.learned.contains(.digAside))
+        #expect(seen.last == .pickaxe)
+        go(3) { game, _ in Input(move: Vec2(0, 1), swing: true) }
+        #expect(lessons.learned.contains(.pickaxe))
         game.progress.pack[.copper] = game.progress.packCapacity
         go(8) { _, _ in Input() }
         #expect(seen.contains(.climb))
@@ -296,5 +299,58 @@ private func shaft() -> Game {
         }
         #expect(shown < Lessons.enough * 3 + 10)
         for lesson in Lesson.allCases { #expect(lesson.text.count <= 76, "\(lesson)") }
+    }
+
+    // MARK: The first minutes
+
+    /// The pickaxe digs to the side she faces from anywhere in a shaft, without a direction held.
+    @Test(arguments: [1.0, -1.0]) func aSwingDigsTheWayTheyFace(side: Double) {
+        var game = shaft()
+        // Against the other wall first, and then only a glance back.
+        _ = play(&game, 0.1) { _, _ in Input(move: Vec2(-side * 0.4, 0)) }
+        _ = play(&game, 0.02) { _, _ in Input(move: Vec2(side * 0.3, 0)) }
+        let events = play(&game, 1.5) { _, _ in Input(swing: true) }
+        let broken = events.compactMap { if case .broke(let cell, _) = $0 { cell } else { nil } }
+        #expect(broken.first == Cell(4 + Int(side), 23))
+    }
+
+    /// Gold takes no room, so the count is never more than the pack holds.
+    @Test func aFullPackNeverShowsMoreThanItHolds() {
+        var game = Game(world: World(width: 9, height: 10, fill: .soil)), events: [Event] = []
+        for _ in 0..<3 { game.take(.gold, from: Cell(7, 5), &events) }
+        #expect(game.progress.packLoad == 0)
+        for _ in 0..<20 { game.take(.copper, from: Cell(7, 5), &events) }
+        #expect(game.progress.pack[.copper] == game.progress.packCapacity && game.progress.packLoad == game.progress.packCapacity)
+        game.take(.gold, from: Cell(7, 5), &events)
+        #expect(game.progress.pack[.gold] == 4 && game.progress.packLoad == game.progress.packCapacity)
+    }
+
+    /// From the first ore to the lift: a sign stands over each place, and gold is at hand without a stop at the shop.
+    @Test func signsLeadToTheShopAndTheLift() {
+        var game = Game(world: World(seed: 12)), lessons = Lessons(for: game)
+        #expect(game.signpost == .hatch)
+        game.progress.pack = [.copper: 8, .gold: 5]
+        let events = game.advance(Input())
+        lessons.update(Game.step, game, Input(), events)
+        #expect(game.progress.gold == 5 && game.progress.pack == [.copper: 8])
+        #expect(game.signpost == .sell && !lessons.learned.contains(.sell))
+        game.rest()
+        lessons.update(Game.step, game, Input(), [])
+        #expect(lessons.learned.contains(.sell) && game.signpost == .tools)
+        let hasBought = game.buy(.pickaxe)
+        #expect(hasBought && game.signpost == .lift)
+        let hasMended = game.make(.lift)
+        #expect(hasMended && game.signpost == nil)
+    }
+
+    /// A lesson that nobody can see does not run out, and danger does not wait.
+    @Test func aHiddenLessonWaits() {
+        var game = Game(world: World(seed: 12)), lessons = Lessons(for: game)
+        for _ in 0..<120 { _ = game.advance(Input()); lessons.update(Game.step, game, Input(), []) }
+        #expect(lessons.current == .walk)
+        for _ in 0..<(120 * 30) { lessons.update(Game.step, game, Input(), [], isHidden: true) }
+        #expect(lessons.current == .walk)
+        for _ in 0..<(120 * 10) { lessons.update(Game.step, game, Input(), []) }
+        #expect(lessons.current == nil)
     }
 }
