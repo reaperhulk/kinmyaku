@@ -30,7 +30,7 @@ final class Soak {
 
     /// `-place tide_cave` stays in one of the places under the street. In the Bell Hall she rings the bells.
     static let side = UserDefaults.standard.string(forKey: "place").flatMap(SidePlace.init)
-    private var ringer = BellRinger(), tour = DoorTour(), hall = 0
+    private var ringer = BellRinger(), tour = DoorTour(), hall = 0, goesHome = false
 
     /// `-party 1` has Finn on her back, and she lights a cracker every five seconds.
     static let isParty = UserDefaults.standard.bool(forKey: "party")
@@ -86,7 +86,12 @@ final class Soak {
         if let side = Self.side {
             legTime += Double(steps) / 120
             if side == .finnsDoors { return (0..<steps).map { _ in tour.input(session) }.last ?? Input() }
-            if side.songs.isEmpty { return Input(move: Vec2(sin(legTime / 3) < 0 ? -1 : 1, 0), jump: legTime.truncatingRemainder(dividingBy: 2.5) < 0.35) }
+            if side.songs.isEmpty {
+                // Back and forth near the door, where nothing can happen to her.
+                let away = session.game.player.position.x - Double(side.doorways[0].x) - 0.5
+                if away > 5 { goesHome = true } else if away < 0 { goesHome = false }
+                return Input(move: Vec2(goesHome ? -1 : 1, 0))
+            }
             hall = session.game.sung(in: side)
             return (0..<steps).map { _ in ringer.input(session) }.last ?? Input()
         }

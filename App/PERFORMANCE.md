@@ -41,7 +41,8 @@ a build that was not measured there.
 | The same with the first tools | 6, 7, 6, 20, 19 |
 | Finn on her back and a cracker every five seconds | 9, 14, 22, 23, 49 |
 | Bell Hall | minutes 2 and 3: 8, 11 |
-| Tide Cave with its moving water | 9, 4 |
+| Tide Cave, walking beside its moving water | 0, 0 |
+| Finn's Door, the hall and his room | 14 |
 
 - An animation that was attached to the whole display moved everything in it whenever a card came or went. While it ran, about every third
   frame came after 12.5 ms and not after 8.3, though neither the processor nor the graphics chip was busy. So an animation belongs to
@@ -50,6 +51,10 @@ a build that was not measured there.
 - With the crackers it is the place and not the time: 51 of the late frames came at the Edge of the Sea and at most 20 anywhere else.
   Many are where labels of what she picks up move, and two where new ground is read.
 - Any change of the display can cost one frame of 16.8 ms, such as a percent less in the lamp. That is one every few seconds.
+
+Pictures of the scenery, in megabytes by the calculation of `BudgetTests`, which allows 100: hot spring and Bell Hall 58, climbing
+kiln and Tide Cave 57, Finn's room 56, the layers 69 to 84, the Seam and the broken village 93. The festival takes 102 in the larger check
+with `REPORT=1`. Near a door the phone keeps what lies behind it as well, so that nobody waits there: up to 153 in the Tide Cave.
 
 ### Trades
 
