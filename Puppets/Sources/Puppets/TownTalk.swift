@@ -12,6 +12,7 @@ public struct TownTalk: Sendable {
     /// Something worth talking about.
     enum News: Hashable, Sendable {
         case ore(Ore), find(Find), mended(Repair), reached(LiftStop), bought(Tool)
+        case lantern, gate(SidePlace), kept(Promise)
         case fainted, lampOut, packFull, tooHard
     }
 
@@ -24,6 +25,8 @@ public struct TownTalk: Sendable {
     private var visits: [Townsperson: Int] = [:], chats: [Townsperson: Int] = [:]
     private var seen: Set<Ore> = []
     private var last: Progress?
+    /// Promises that were kept when they were last asked. Those from before that are old news.
+    private var kept: Set<Promise>?
 
     public init() {}
 
@@ -36,6 +39,8 @@ public struct TownTalk: Sendable {
             case .collected(let ore): if !(last ?? progress).knows(ore), seen.insert(ore).inserted { add(.ore(ore)) }
             case .found(let find): add(.find(find))
             case .reached(let stop): add(.reached(stop))
+            case .lit: add(.lantern)
+            case .gateOpened(let place): add(.gate(place))
             case .fainted: add(.fainted)
             case .lampOut: add(.lampOut)
             case .packFull: add(.packFull)
@@ -67,7 +72,9 @@ public struct TownTalk: Sendable {
 
     /// The next thing they say to somebody who stops beside them.
     public mutating func words(from person: Townsperson, _ game: Game) -> Words {
-        let progress = game.progress
+        let progress = game.progress, promises = game.promises
+        if let kept { for promise in Promise.allCases where promises.kept.contains(promise) && !kept.contains(promise) { add(.kept(promise)) } }
+        kept = promises.kept
         let visit = visits[person, default: 0]
         visits[person] = visit + 1
         let isNew = met.insert(person).inserted, lines = person.lines
@@ -81,7 +88,7 @@ public struct TownTalk: Sendable {
         // Something of their own, in turn.
         let turn = chats[person, default: 0]
         chats[person] = turn + 1
-        let text = lines.chat[turn % lines.chat.count]
+        let chat = person.memories(of: promises) + lines.chat, text = chat[turn % chat.count]
         return Words(text: text, tone: ["hum", "wonder", "laugh"][visit % 3])
     }
 
@@ -97,6 +104,7 @@ public struct TownTalk: Sendable {
         for item in news.reversed() {
             // Nobody gossips about themselves.
             if case .mended(let repair) = item, person == .keeper(repair) { continue }
+            if case .kept(let promise) = item, person == .keeper(promise.giver) { continue }
             for (speaker, text) in TownLines.about(item) where speaker.fits(person) {
                 if let text = mention("\(item)", text) { return Words(text: text, tone: TownLines.tone(item)) }
             }
@@ -180,6 +188,7 @@ public struct TownTalk: Sendable {
                              "You could buy \(tool.spoken) by now. I'd do it before the next trip."])
             if let text = mention("buy \(tool) \(progress.level(tool))", text) { return text }
         }
+        if let text = promised(by: person, game, pick) { return text }
         if let next = open.first(where: { $0.gold > gold }) {
             let missing = next.gold - gold
             let text = pick(["\(missing) more gold, and we could mend \(next.spoken).",
@@ -192,6 +201,29 @@ public struct TownTalk: Sendable {
             return mention("shrine", atMost: 4, progress.reached.contains(.seam)
                 ? pick(["Only the shrine is left. It takes \(Repair.shrine.gold) gold, and then I'll cry, so be warned.", "One more roof. The whole street is holding its breath."])
                 : pick(["There's only the shrine now. Its light comes from below the last sea, they say.", "Go down as far as it goes, and then a little farther. The shrine is waiting for that."]))
+        }
+        return nil
+    }
+
+    /// Letters in her pack, and people who would like to ask her for something.
+    private mutating func promised(by person: Townsperson, _ game: Game, _ pick: ([String]) -> String) -> String? {
+        for letter in game.letters {
+            let isHome = game.progress.repairs.contains(letter.recipient)
+            if let text = mention("letter \(letter) \(isHome)", isHome
+                ? pick(["That letter you've got is for \(letter.address). They're at home. Go on, knock!",
+                        "Isn't that a letter for \(letter.address)? I'd run, if I were you. Or walk nicely."])
+                : pick(["That letter's for \(letter.address), and nobody's home yet. Mend the door, and they'll come.",
+                        "A letter for \(letter.address)? Somebody would have to come home to it first."])) { return text }
+        }
+        for promise in Promise.allCases where game.progress.repairs.contains(promise.giver) && person != .keeper(promise.giver) {
+            guard !game.promises.made.contains(promise) else { continue }
+            let text = switch promise {
+            case .lanterns: pick(["Hotaru keeps looking down the little stair by the stream. You could ask what's there.",
+                                  "Hotaru wants to ask you something, and is hopping from one foot to the other."])
+            case .letters: pick(["Fumi has lost something, and won't say what. Stop by the stamp office, will you?",
+                                 "Fumi's counted the letters four times today. I think there's something to ask you."])
+            }
+            if let text = mention("asks \(promise)", text) { return text }
         }
         return nil
     }
@@ -281,5 +313,14 @@ extension Layer {
         case .redEarth: "the Red Earth"
         case .edgeOfTheSea: "the Edge of the Sea"
         }
+    }
+}
+
+private extension Townsperson {
+    /// What they like to come back to, once a promise is kept or their letter has come. Goes before their other talk.
+    func memories(of promises: Promises) -> [String] {
+        guard case .keeper(let repair) = self else { return [] }
+        return Promise.allCases.filter { $0.giver == repair && promises.kept.contains($0) }.flatMap(\.after)
+            + Letter.allCases.filter { $0.recipient == repair && promises.delivered.contains($0) }.map(TownLines.memory)
     }
 }
