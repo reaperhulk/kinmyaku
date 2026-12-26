@@ -95,9 +95,10 @@ public struct SaveStore: Sendable {
         }
         var game = try JSONDecoder().decode(Envelope.self, from: data).game
         game.world.hideNewAbilities(notIn: game.progress.finds)
+        // Before the new landings are cut, or they would count as dug.
+        if version < 6 { game.recallDeeds() }
         game.world.addHalfwayLandings()
         game.mendStreet()
-        if version < 6 { game.recallDeeds() }
         // Without a word, because it was earned before today.
         game.earnAchievements()
         return game

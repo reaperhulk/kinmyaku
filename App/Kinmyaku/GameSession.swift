@@ -130,6 +130,7 @@ final class GameSession {
     /// Earned, and not told yet.
     @ObservationIgnored private var untold: [Achievement] = []
     @ObservationIgnored private var achievementEnd = 0.0
+    @ObservationIgnored private var noticeStart = 0.0
     @ObservationIgnored private var mapAge = 0.0
     /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
@@ -310,9 +311,13 @@ final class GameSession {
 
     /// One at a time, and only once nothing else has something to say.
     private func showAchievements() {
-        if achievement != nil {
-            if clock > achievementEnd { achievement = nil }
-        } else if !untold.isEmpty, !isPaused, finds.isEmpty, moment == nil, toast == nil {
+        // One prompt may follow another after a moment, and a notice should not flash up between them.
+        if lesson != nil { noticeStart = clock + 1 }
+        if let shown = achievement {
+            // A prompt may warn of danger, so it goes first. A notice that nobody had time to read comes back later.
+            if lesson != nil, achievementEnd - clock > Self.findTime / 2 { untold.insert(shown, at: 0) }
+            if lesson != nil || clock > achievementEnd { achievement = nil }
+        } else if !untold.isEmpty, !isPaused, finds.isEmpty, moment == nil, toast == nil, clock > noticeStart {
             achievement = untold.removeFirst()
             achievementEnd = clock + Self.findTime
             play(SoundTable.earned)
