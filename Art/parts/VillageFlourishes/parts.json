@@ -1,0 +1,2296 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "light_lamp": {
+   "files": {
+    "fill": "light_lamp.png",
+    "line": "light_lamp_line.png"
+   },
+   "size": [
+    2.6726,
+    2.6786
+   ],
+   "pivot": [
+    0.4938,
+    0.3997
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 5.3,
+     "x": [
+      0.975,
+      1.025
+     ],
+     "y": [
+      0.975,
+      1.025
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "light_small": {
+   "files": {
+    "fill": "light_small.png",
+    "line": "light_small_line.png"
+   },
+   "size": [
+    1.5714,
+    1.6429
+   ],
+   "pivot": [
+    0.5,
+    0.4133
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 5.3,
+     "x": [
+      0.975,
+      1.025
+     ],
+     "y": [
+      0.975,
+      1.025
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "path_moon_1": {
+   "files": {
+    "fill": "path_moon_1.png",
+    "line": "path_moon_1_line.png"
+   },
+   "size": [
+    1.8929,
+    1.6786
+   ],
+   "pivot": [
+    0.528,
+    0.0651
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 2.3,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 3.1,
+     "period_x": 3.1
+    }
+   ],
+   "gust": false
+  },
+  "path_moon_2": {
+   "files": {
+    "fill": "path_moon_2.png",
+    "line": "path_moon_2_line.png"
+   },
+   "size": [
+    1.5714,
+    1.3988
+   ],
+   "pivot": [
+    0.5454,
+    0.0527
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 2.9,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 4.1,
+     "period_x": 4.1
+    }
+   ],
+   "gust": false
+  },
+  "path_moon_3": {
+   "files": {
+    "fill": "path_moon_3.png",
+    "line": "path_moon_3_line.png"
+   },
+   "size": [
+    1.4643,
+    1.4702
+   ],
+   "pivot": [
+    0.488,
+    0.0017
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 3.7,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 5.1,
+     "period_x": 5.1
+    }
+   ],
+   "gust": false
+  },
+  "path_sun_1": {
+   "files": {
+    "fill": "path_sun_1.png",
+    "line": "path_sun_1_line.png"
+   },
+   "size": [
+    1.8929,
+    1.6786
+   ],
+   "pivot": [
+    0.528,
+    0.0651
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 2.3,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 3.1,
+     "period_x": 3.1
+    }
+   ],
+   "gust": false
+  },
+  "path_sun_2": {
+   "files": {
+    "fill": "path_sun_2.png",
+    "line": "path_sun_2_line.png"
+   },
+   "size": [
+    1.5714,
+    1.3988
+   ],
+   "pivot": [
+    0.5454,
+    0.0527
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 2.9,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 4.1,
+     "period_x": 4.1
+    }
+   ],
+   "gust": false
+  },
+  "path_sun_3": {
+   "files": {
+    "fill": "path_sun_3.png",
+    "line": "path_sun_3_line.png"
+   },
+   "size": [
+    1.4643,
+    1.4702
+   ],
+   "pivot": [
+    0.488,
+    0.0017
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 3.7,
+     "x": [
+      0.55,
+      1.1
+     ],
+     "y": [
+      1,
+      1
+     ]
+    },
+    {
+     "type": "bob",
+     "x": 0.02,
+     "y": 0,
+     "period": 5.1,
+     "period_x": 5.1
+    }
+   ],
+   "gust": false
+  },
+  "fuji_red": {
+   "files": {
+    "fill": "fuji_red.png",
+    "line": "fuji_red_line.png"
+   },
+   "size": [
+    9.4048,
+    2.75
+   ],
+   "pivot": [
+    0.5,
+    0.8166
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "firework_1": {
+   "files": {
+    "fill": "firework_1.png",
+    "line": "firework_1_line.png",
+    "glow": "firework_1_glow.png"
+   },
+   "size": [
+    2.1429,
+    2.2143
+   ],
+   "pivot": [
+    0.483,
+    0.4513
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "firework_2": {
+   "files": {
+    "fill": "firework_2.png",
+    "line": "firework_2_line.png",
+    "glow": "firework_2_glow.png"
+   },
+   "size": [
+    2.0357,
+    2.0
+   ],
+   "pivot": [
+    0.4909,
+    0.4463
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "firework_3": {
+   "files": {
+    "fill": "firework_3.png",
+    "line": "firework_3_line.png",
+    "glow": "firework_3_glow.png"
+   },
+   "size": [
+    1.8214,
+    1.75
+   ],
+   "pivot": [
+    0.4901,
+    0.4694
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "firework_4": {
+   "files": {
+    "fill": "firework_4.png",
+    "line": "firework_4_line.png",
+    "glow": "firework_4_glow.png"
+   },
+   "size": [
+    2.25,
+    2.3214
+   ],
+   "pivot": [
+    0.5075,
+    0.3078
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "firework_spark": {
+   "files": {
+    "fill": "firework_spark.png",
+    "line": "firework_spark_line.png",
+    "glow": "firework_spark_glow.png"
+   },
+   "size": [
+    0.2202,
+    0.7202
+   ],
+   "pivot": [
+    0.4961,
+    0.1517
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "gleam": {
+   "files": {
+    "fill": "gleam.png",
+    "line": "gleam_line.png",
+    "glow": "gleam_glow.png"
+   },
+   "size": [
+    0.4345,
+    0.5774
+   ],
+   "pivot": [
+    0.4973,
+    0.4976
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "paths": [
+   {
+    "part": "path_moon_1",
+    "x": 12.75,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.0
+   },
+   {
+    "part": "path_moon_2",
+    "x": 12.75,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.33
+   },
+   {
+    "part": "path_moon_3",
+    "x": 12.75,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.66
+   },
+   {
+    "part": "path_sun_1",
+    "x": 13.0,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.0
+   },
+   {
+    "part": "path_sun_2",
+    "x": 13.0,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.33
+   },
+   {
+    "part": "path_sun_3",
+    "x": 13.0,
+    "y": -2.0,
+    "depth": 0,
+    "phase": 0.66
+   }
+  ],
+  "dawn": [
+   {
+    "part": "fuji_red",
+    "x": 8.156,
+    "y": -1.95,
+    "depth": 0.04,
+    "phase": 0.0,
+    "scale": 1.72
+   }
+  ],
+  "gleams": [
+   {
+    "part": "gleam",
+    "x": -12.9202,
+    "y": -2.1961,
+    "depth": 1.0,
+    "phase": 0.587,
+    "scale": 0.8031365092249084,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -12.9135,
+    "y": -2.1839,
+    "depth": 1.0,
+    "phase": 0.476,
+    "scale": 0.9215601250884194,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -13.6441,
+    "y": -2.5881,
+    "depth": 1.0,
+    "phase": 0.094,
+    "scale": 0.917190749007981,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -11.2914,
+    "y": -3.2923,
+    "depth": 1.0,
+    "phase": 0.693,
+    "scale": 0.923857813746871,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -11.1518,
+    "y": -2.7957,
+    "depth": 1.0,
+    "phase": 0.396,
+    "scale": 0.8381746023362678,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -10.8523,
+    "y": -2.6732,
+    "depth": 1.0,
+    "phase": 0.616,
+    "scale": 0.8615690134135361,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -9.5694,
+    "y": -2.8165,
+    "depth": 1.0,
+    "phase": 0.88,
+    "scale": 0.6142611121839531,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -9.4187,
+    "y": -2.7681,
+    "depth": 1.0,
+    "phase": 0.464,
+    "scale": 0.6120330356899154,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -9.3465,
+    "y": -2.6916,
+    "depth": 1.0,
+    "phase": 0.195,
+    "scale": 0.836383777387223,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -6.1452,
+    "y": -2.4582,
+    "depth": 1.0,
+    "phase": 0.085,
+    "scale": 0.6018375088645503,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -7.0136,
+    "y": -2.1355,
+    "depth": 1.0,
+    "phase": 0.998,
+    "scale": 0.7112651598655544,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -6.9677,
+    "y": -2.4405,
+    "depth": 1.0,
+    "phase": 0.315,
+    "scale": 0.8831238485991797,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -3.0017,
+    "y": -3.4363,
+    "depth": 1.0,
+    "phase": 0.766,
+    "scale": 0.6280893998239704,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -2.494,
+    "y": -2.2469,
+    "depth": 1.0,
+    "phase": 0.291,
+    "scale": 0.6431212420659769,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -3.0262,
+    "y": -3.3591,
+    "depth": 1.0,
+    "phase": 0.847,
+    "scale": 0.9832169533279254,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -0.7136,
+    "y": -2.7332,
+    "depth": 1.0,
+    "phase": 0.98,
+    "scale": 0.7879949104054665,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 0.107,
+    "y": -2.8104,
+    "depth": 1.0,
+    "phase": 0.566,
+    "scale": 0.7679165603907059,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 1.0826,
+    "y": -2.239,
+    "depth": 1.0,
+    "phase": 0.27,
+    "scale": 0.9114043434706603,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 3.8722,
+    "y": -2.8263,
+    "depth": 1.0,
+    "phase": 0.758,
+    "scale": 0.9856304866375056,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 3.7754,
+    "y": -2.9433,
+    "depth": 1.0,
+    "phase": 0.707,
+    "scale": 0.6538385875415442,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 4.6016,
+    "y": -2.4441,
+    "depth": 1.0,
+    "phase": 0.797,
+    "scale": 0.6239573611764306,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 6.2857,
+    "y": -2.83,
+    "depth": 1.0,
+    "phase": 0.985,
+    "scale": 0.8035461759289635,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 6.7083,
+    "y": -2.3112,
+    "depth": 1.0,
+    "phase": 0.384,
+    "scale": 0.7676921982875917,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 6.0273,
+    "y": -3.4914,
+    "depth": 1.0,
+    "phase": 0.213,
+    "scale": 0.7683022468985684,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 15.0865,
+    "y": -2.1839,
+    "depth": 1.0,
+    "phase": 0.394,
+    "scale": 0.6842840885737758,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 15.0914,
+    "y": -2.0706,
+    "depth": 1.0,
+    "phase": 0.1,
+    "scale": 0.8567342626361842,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 14.1446,
+    "y": -2.675,
+    "depth": 1.0,
+    "phase": 0.258,
+    "scale": 0.685297347431009,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 17.0924,
+    "y": -2.1826,
+    "depth": 1.0,
+    "phase": 0.09,
+    "scale": 0.6293594213553696,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 16.382,
+    "y": -3.4657,
+    "depth": 1.0,
+    "phase": 0.369,
+    "scale": 0.6062036293783302,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 16.6086,
+    "y": -3.2923,
+    "depth": 1.0,
+    "phase": 0.959,
+    "scale": 0.7812832418895396,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 17.9592,
+    "y": -2.3198,
+    "depth": 1.0,
+    "phase": 0.154,
+    "scale": 0.673131086311474,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 17.9641,
+    "y": -2.3137,
+    "depth": 1.0,
+    "phase": 0.249,
+    "scale": 0.9271207797838593,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 19.0346,
+    "y": -2.457,
+    "depth": 1.0,
+    "phase": 0.629,
+    "scale": 0.6633902840001117,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 27.6745,
+    "y": -3.2048,
+    "depth": 1.0,
+    "phase": 0.421,
+    "scale": 0.8414136859133774,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 27.4791,
+    "y": -3.5122,
+    "depth": 1.0,
+    "phase": 0.512,
+    "scale": 0.6436189056596054,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 26.5819,
+    "y": -2.3743,
+    "depth": 1.0,
+    "phase": 0.705,
+    "scale": 0.6953628770703931,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 29.4657,
+    "y": -3.3475,
+    "depth": 1.0,
+    "phase": 0.929,
+    "scale": 0.8080296849472326,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 29.086,
+    "y": -3.1827,
+    "depth": 1.0,
+    "phase": 0.479,
+    "scale": 0.6505600697648416,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 29.1791,
+    "y": -3.1105,
+    "depth": 1.0,
+    "phase": 0.614,
+    "scale": 0.9409599501367526,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 34.4917,
+    "y": -2.0528,
+    "depth": 1.0,
+    "phase": 0.269,
+    "scale": 0.606629917231662,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 33.3367,
+    "y": -2.8422,
+    "depth": 1.0,
+    "phase": 0.047,
+    "scale": 0.6996256114854085,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 34.2798,
+    "y": -2.1961,
+    "depth": 1.0,
+    "phase": 0.572,
+    "scale": 0.747514148148905,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 37.3482,
+    "y": -2.7957,
+    "depth": 1.0,
+    "phase": 0.98,
+    "scale": 0.956376091987925,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 37.7365,
+    "y": -2.6273,
+    "depth": 1.0,
+    "phase": 0.522,
+    "scale": 0.8931620409823107,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 36.982,
+    "y": -3.4657,
+    "depth": 1.0,
+    "phase": 0.924,
+    "scale": 0.8359502525182978,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 40.8509,
+    "y": -2.6364,
+    "depth": 1.0,
+    "phase": 0.636,
+    "scale": 0.6085036712836406,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 39.901,
+    "y": -2.83,
+    "depth": 1.0,
+    "phase": 0.311,
+    "scale": 0.6269082299783765,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 40.1087,
+    "y": -2.6848,
+    "depth": 1.0,
+    "phase": 0.075,
+    "scale": 0.9997430505527021,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 43.3864,
+    "y": -2.1355,
+    "depth": 1.0,
+    "phase": 0.13,
+    "scale": 0.8948597183933574,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 43.4611,
+    "y": -2.3229,
+    "depth": 1.0,
+    "phase": 0.685,
+    "scale": 0.7407336386589015,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 44.3626,
+    "y": -2.4901,
+    "depth": 1.0,
+    "phase": 0.417,
+    "scale": 0.9484405036488044,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 46.0448,
+    "y": -2.8796,
+    "depth": 1.0,
+    "phase": 0.012,
+    "scale": 0.7516705679377285,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 46.1446,
+    "y": -2.675,
+    "depth": 1.0,
+    "phase": 0.639,
+    "scale": 0.6320808115322841,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 47.0798,
+    "y": -2.1961,
+    "depth": 1.0,
+    "phase": 0.728,
+    "scale": 0.9519167316444107,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 55.0819,
+    "y": -2.3743,
+    "depth": 1.0,
+    "phase": 0.084,
+    "scale": 0.9353480116762275,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 54.7892,
+    "y": -2.5703,
+    "depth": 1.0,
+    "phase": 0.088,
+    "scale": 0.7240939962902226,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 56.2976,
+    "y": -3.2213,
+    "depth": 1.0,
+    "phase": 0.698,
+    "scale": 0.6920886574905984,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 58.0972,
+    "y": -3.2789,
+    "depth": 1.0,
+    "phase": 0.143,
+    "scale": 0.7471805402667303,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 59.0428,
+    "y": -2.0748,
+    "depth": 1.0,
+    "phase": 0.17,
+    "scale": 0.6810297653627235,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 58.5657,
+    "y": -3.3475,
+    "depth": 1.0,
+    "phase": 0.442,
+    "scale": 0.8639960018703383,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 62.2622,
+    "y": -2.5568,
+    "depth": 1.0,
+    "phase": 0.634,
+    "scale": 0.7002397215321832,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 61.8513,
+    "y": -2.754,
+    "depth": 1.0,
+    "phase": 0.384,
+    "scale": 0.9521075672334113,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 61.2897,
+    "y": -2.3302,
+    "depth": 1.0,
+    "phase": 0.135,
+    "scale": 0.6839570168738851,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 64.6028,
+    "y": -2.2882,
+    "depth": 1.0,
+    "phase": 0.113,
+    "scale": 0.9287430500064162,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 64.0094,
+    "y": -2.665,
+    "depth": 1.0,
+    "phase": 0.214,
+    "scale": 0.7100651291779634,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 64.0118,
+    "y": -3.5922,
+    "depth": 1.0,
+    "phase": 0.52,
+    "scale": 0.7530192423633741,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 67.9937,
+    "y": -2.1257,
+    "depth": 1.0,
+    "phase": 0.031,
+    "scale": 0.6298716867826204,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 67.8914,
+    "y": -2.0706,
+    "depth": 1.0,
+    "phase": 0.709,
+    "scale": 0.6165953596778354,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 67.1559,
+    "y": -2.5881,
+    "depth": 1.0,
+    "phase": 0.649,
+    "scale": 0.741685886111946,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 74.0264,
+    "y": -3.129,
+    "depth": 1.0,
+    "phase": 0.19,
+    "scale": 0.7620756222451699,
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 74.6211,
+    "y": -3.4854,
+    "depth": 1.0,
+    "phase": 0.141,
+    "scale": 0.6949636035539337,
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 73.8127,
+    "y": -3.2539,
+    "depth": 1.0,
+    "phase": 0.115,
+    "scale": 0.9936050463592419,
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -35.1296,
+    "y": -1.0824,
+    "depth": 1.0,
+    "phase": 0.199,
+    "scale": 0.8737970983923982,
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -34.4565,
+    "y": -0.4113,
+    "depth": 1.0,
+    "phase": 0.714,
+    "scale": 0.7024168884118976,
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -35.1046,
+    "y": -0.9607,
+    "depth": 1.0,
+    "phase": 0.036,
+    "scale": 0.8139394095962373,
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -32.0907,
+    "y": -1.5506,
+    "depth": 1.0,
+    "phase": 0.52,
+    "scale": 0.878924628933724,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -32.5087,
+    "y": -1.8036,
+    "depth": 1.0,
+    "phase": 0.792,
+    "scale": 0.7574064846299942,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -31.0393,
+    "y": -1.3388,
+    "depth": 1.0,
+    "phase": 0.933,
+    "scale": 0.6348838639571732,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -26.8417,
+    "y": -1.9884,
+    "depth": 1.0,
+    "phase": 0.626,
+    "scale": 0.7814144617226026,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -26.6019,
+    "y": -1.8239,
+    "depth": 1.0,
+    "phase": 0.569,
+    "scale": 0.7507211075723561,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -26.6648,
+    "y": -1.9628,
+    "depth": 1.0,
+    "phase": 0.944,
+    "scale": 0.9187068963630496,
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -23.0957,
+    "y": -0.4512,
+    "depth": 1.0,
+    "phase": 0.818,
+    "scale": 0.8887742604796838,
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -22.9036,
+    "y": -1.4633,
+    "depth": 1.0,
+    "phase": 0.9,
+    "scale": 0.6853186316558477,
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -22.819,
+    "y": -1.3916,
+    "depth": 1.0,
+    "phase": 0.537,
+    "scale": 0.9909434089358378,
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -13.8437,
+    "y": -1.3208,
+    "depth": 1.0,
+    "phase": 0.083,
+    "scale": 0.7394028172037579,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -14.4727,
+    "y": -2.2007,
+    "depth": 1.0,
+    "phase": 0.421,
+    "scale": 0.7368216352173743,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -14.1563,
+    "y": -1.1773,
+    "depth": 1.0,
+    "phase": 0.028,
+    "scale": 0.794978996872181,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -12.6937,
+    "y": -1.3653,
+    "depth": 1.0,
+    "phase": 0.687,
+    "scale": 0.8132487873286137,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -12.034,
+    "y": -1.4328,
+    "depth": 1.0,
+    "phase": 1.0,
+    "scale": 0.7882247959037887,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -12.678,
+    "y": -1.4878,
+    "depth": 1.0,
+    "phase": 0.689,
+    "scale": 0.9359905769761988,
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -7.4758,
+    "y": -1.1622,
+    "depth": 1.0,
+    "phase": 0.559,
+    "scale": 0.7757688389023047,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -9.1811,
+    "y": -0.5359,
+    "depth": 1.0,
+    "phase": 0.164,
+    "scale": 0.8246124644245837,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -9.1706,
+    "y": -1.0895,
+    "depth": 1.0,
+    "phase": 0.56,
+    "scale": 0.9374493596172692,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -4.9671,
+    "y": -0.6859,
+    "depth": 1.0,
+    "phase": 0.968,
+    "scale": 0.940308493796439,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -4.9841,
+    "y": -0.6198,
+    "depth": 1.0,
+    "phase": 0.201,
+    "scale": 0.8291956320334899,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -6.4287,
+    "y": -0.7678,
+    "depth": 1.0,
+    "phase": 0.005,
+    "scale": 0.6457122489904585,
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -3.2813,
+    "y": -0.6997,
+    "depth": 1.0,
+    "phase": 0.544,
+    "scale": 0.9669414412992714,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -2.3811,
+    "y": -0.8071,
+    "depth": 1.0,
+    "phase": 0.093,
+    "scale": 0.6487723812193883,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -3.3233,
+    "y": -0.817,
+    "depth": 1.0,
+    "phase": 0.539,
+    "scale": 0.6263600913608843,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 0.0625,
+    "y": -0.9966,
+    "depth": 1.0,
+    "phase": 0.127,
+    "scale": 0.7892645999581711,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 0.0381,
+    "y": -0.8458,
+    "depth": 1.0,
+    "phase": 0.936,
+    "scale": 0.9603578919640692,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -0.7624,
+    "y": -1.4676,
+    "depth": 1.0,
+    "phase": 0.109,
+    "scale": 0.809992713681503,
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 3.8566,
+    "y": -0.8247,
+    "depth": 1.0,
+    "phase": 0.779,
+    "scale": 0.6517845800581773,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 3.8607,
+    "y": -0.824,
+    "depth": 1.0,
+    "phase": 0.156,
+    "scale": 0.6142499422851401,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 3.4967,
+    "y": -1.5113,
+    "depth": 1.0,
+    "phase": 0.322,
+    "scale": 0.8748136141421825,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 5.0168,
+    "y": -2.0493,
+    "depth": 1.0,
+    "phase": 0.582,
+    "scale": 0.7998705647316389,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 5.1222,
+    "y": -2.0526,
+    "depth": 1.0,
+    "phase": 0.718,
+    "scale": 0.8494103766994286,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 4.9067,
+    "y": -1.6693,
+    "depth": 1.0,
+    "phase": 0.437,
+    "scale": 0.8121407535038339,
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 10.6075,
+    "y": 0.0237,
+    "depth": 1.0,
+    "phase": 0.538,
+    "scale": 0.8463177536717906,
+    "repair": "shrine",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 9.4453,
+    "y": -0.0318,
+    "depth": 1.0,
+    "phase": 0.218,
+    "scale": 0.8136019040300464,
+    "repair": "shrine",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 10.5365,
+    "y": -0.9451,
+    "depth": 1.0,
+    "phase": 0.612,
+    "scale": 0.940503268071834,
+    "repair": "shrine",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 14.6604,
+    "y": -0.625,
+    "depth": 1.0,
+    "phase": 0.315,
+    "scale": 0.7263495195005163,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 15.0443,
+    "y": -2.2203,
+    "depth": 1.0,
+    "phase": 0.998,
+    "scale": 0.6872577243397073,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 15.3987,
+    "y": -1.4951,
+    "depth": 1.0,
+    "phase": 0.239,
+    "scale": 0.6535728898315754,
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 18.0469,
+    "y": -1.4755,
+    "depth": 1.0,
+    "phase": 0.941,
+    "scale": 0.7739188934331194,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 19.0421,
+    "y": -1.5763,
+    "depth": 1.0,
+    "phase": 0.126,
+    "scale": 0.9159743300224512,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 19.1956,
+    "y": -0.1657,
+    "depth": 1.0,
+    "phase": 0.799,
+    "scale": 0.8511970838463749,
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 24.5284,
+    "y": -0.4914,
+    "depth": 1.0,
+    "phase": 0.506,
+    "scale": 0.6461640975019682,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 26.1648,
+    "y": -1.5175,
+    "depth": 1.0,
+    "phase": 0.686,
+    "scale": 0.8011141776996453,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 24.3703,
+    "y": -0.7178,
+    "depth": 1.0,
+    "phase": 0.482,
+    "scale": 0.9211374910788301,
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 30.246,
+    "y": -1.4191,
+    "depth": 1.0,
+    "phase": 0.569,
+    "scale": 0.80592972905964,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 29.5169,
+    "y": -0.9152,
+    "depth": 1.0,
+    "phase": 0.115,
+    "scale": 0.6758284544483909,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 31.0689,
+    "y": -1.2808,
+    "depth": 1.0,
+    "phase": 0.99,
+    "scale": 0.9360857163608887,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 33.6239,
+    "y": -1.1524,
+    "depth": 1.0,
+    "phase": 0.765,
+    "scale": 0.7848282965350319,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 33.2151,
+    "y": -1.3195,
+    "depth": 1.0,
+    "phase": 0.426,
+    "scale": 0.7563537492363449,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 33.1417,
+    "y": -1.3693,
+    "depth": 1.0,
+    "phase": 0.601,
+    "scale": 0.772032499939457,
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 35.6515,
+    "y": -1.4607,
+    "depth": 1.0,
+    "phase": 0.36,
+    "scale": 0.7631823404251068,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 35.6997,
+    "y": -2.0378,
+    "depth": 1.0,
+    "phase": 0.195,
+    "scale": 0.7621208367403225,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 34.992,
+    "y": -2.3623,
+    "depth": 1.0,
+    "phase": 0.792,
+    "scale": 0.6379206613080525,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 39.3081,
+    "y": -1.3693,
+    "depth": 1.0,
+    "phase": 0.191,
+    "scale": 0.8278735834348355,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 38.6294,
+    "y": -1.0895,
+    "depth": 1.0,
+    "phase": 0.805,
+    "scale": 0.9930720995097594,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 38.6936,
+    "y": -0.7744,
+    "depth": 1.0,
+    "phase": 0.116,
+    "scale": 0.7118063059785933,
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 43.9444,
+    "y": -1.5973,
+    "depth": 1.0,
+    "phase": 0.88,
+    "scale": 0.9586180279550275,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 42.9925,
+    "y": -0.4317,
+    "depth": 1.0,
+    "phase": 0.432,
+    "scale": 0.7479472362019711,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 43.0239,
+    "y": -1.4538,
+    "depth": 1.0,
+    "phase": 0.723,
+    "scale": 0.7622982031310461,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 41.5098,
+    "y": -0.0596,
+    "depth": 1.0,
+    "phase": 0.888,
+    "scale": 0.6403452754336434,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 41.6717,
+    "y": -0.0013,
+    "depth": 1.0,
+    "phase": 0.05,
+    "scale": 0.9610818494082102,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 42.2777,
+    "y": -0.1795,
+    "depth": 1.0,
+    "phase": 0.666,
+    "scale": 0.9778702734751237,
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 45.7988,
+    "y": -1.556,
+    "depth": 1.0,
+    "phase": 0.39,
+    "scale": 0.8132318707610189,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 46.0681,
+    "y": -1.3862,
+    "depth": 1.0,
+    "phase": 0.701,
+    "scale": 0.8569061047232709,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 46.6891,
+    "y": -0.4539,
+    "depth": 1.0,
+    "phase": 0.023,
+    "scale": 0.9920346843448673,
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 48.5768,
+    "y": -0.9113,
+    "depth": 1.0,
+    "phase": 0.402,
+    "scale": 0.7026533974517777,
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 49.2758,
+    "y": -1.2848,
+    "depth": 1.0,
+    "phase": 0.648,
+    "scale": 0.9045221006734553,
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 49.0871,
+    "y": -1.3254,
+    "depth": 1.0,
+    "phase": 0.251,
+    "scale": 0.6393796362237859,
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 56.6358,
+    "y": -2.4981,
+    "depth": 1.0,
+    "phase": 0.568,
+    "scale": 0.9868545130511366,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 55.8581,
+    "y": -1.5501,
+    "depth": 1.0,
+    "phase": 0.81,
+    "scale": 0.8552050395141362,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 55.8044,
+    "y": -2.5027,
+    "depth": 1.0,
+    "phase": 0.668,
+    "scale": 0.8197662401125925,
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 59.963,
+    "y": -1.3254,
+    "depth": 1.0,
+    "phase": 0.169,
+    "scale": 0.7887046127619444,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 61.6546,
+    "y": -1.2828,
+    "depth": 1.0,
+    "phase": 0.597,
+    "scale": 0.8167814779614555,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 59.8339,
+    "y": -1.3437,
+    "depth": 1.0,
+    "phase": 0.421,
+    "scale": 0.9781093641952667,
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 64.561,
+    "y": -0.8347,
+    "depth": 1.0,
+    "phase": 0.286,
+    "scale": 0.7462301329684495,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 64.3462,
+    "y": -0.7108,
+    "depth": 1.0,
+    "phase": 0.929,
+    "scale": 0.7079023228902943,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 65.1133,
+    "y": -1.3267,
+    "depth": 1.0,
+    "phase": 0.772,
+    "scale": 0.6107445240438355,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 68.9437,
+    "y": -0.1612,
+    "depth": 1.0,
+    "phase": 0.39,
+    "scale": 0.901857807291535,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 67.1394,
+    "y": -1.8069,
+    "depth": 1.0,
+    "phase": 0.05,
+    "scale": 0.8993452471428247,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 67.0352,
+    "y": -1.8895,
+    "depth": 1.0,
+    "phase": 0.906,
+    "scale": 0.6294017130064714,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 71.5773,
+    "y": -0.9631,
+    "depth": 1.0,
+    "phase": 0.244,
+    "scale": 0.9892672293052053,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 71.3523,
+    "y": -2.1086,
+    "depth": 1.0,
+    "phase": 0.723,
+    "scale": 0.9749083811347735,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 71.4211,
+    "y": -2.1482,
+    "depth": 1.0,
+    "phase": 0.96,
+    "scale": 0.6577458202207708,
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -37.7467,
+    "y": -0.6768,
+    "depth": 1.0,
+    "phase": 0.417,
+    "scale": 0.6201598990686177,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -30.5363,
+    "y": -0.5686,
+    "depth": 1.0,
+    "phase": 0.357,
+    "scale": 0.9444516511322728,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -25.8467,
+    "y": -0.6768,
+    "depth": 1.0,
+    "phase": 0.14,
+    "scale": 0.7453208251084807,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -20.9301,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.64,
+    "scale": 0.8404203929368538,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -13.5302,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.531,
+    "scale": 0.9111867002960051,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -10.0302,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.238,
+    "scale": 0.8937138829495657,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -6.8802,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.625,
+    "scale": 0.9137235269169569,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": -1.7802,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.685,
+    "scale": 0.7086047369534033,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 1.3198,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.19,
+    "scale": 0.9013398386223198,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 6.1637,
+    "y": -0.5686,
+    "depth": 1.0,
+    "phase": 0.04,
+    "scale": 0.9515105625485496,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 8.4733,
+    "y": -0.6768,
+    "depth": 1.0,
+    "phase": 0.425,
+    "scale": 0.7083757795677152,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 13.4533,
+    "y": -0.6768,
+    "depth": 1.0,
+    "phase": 0.278,
+    "scale": 0.6890245006729607,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 17.0637,
+    "y": -0.5686,
+    "depth": 1.0,
+    "phase": 0.631,
+    "scale": 0.820251444681746,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 21.0199,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.211,
+    "scale": 0.7914222012582399,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 26.7699,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.839,
+    "scale": 0.8979307268064096,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 32.0533,
+    "y": -0.6768,
+    "depth": 1.0,
+    "phase": 0.822,
+    "scale": 0.778923823860833,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 36.4699,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.258,
+    "scale": 0.769744133196237,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 41.6698,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.836,
+    "scale": 0.6613866229464342,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 47.3198,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.746,
+    "scale": 0.8194453887909207,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 54.0199,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.581,
+    "scale": 0.8615225653924361,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 57.3698,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.083,
+    "scale": 0.6314030484665423,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 62.3199,
+    "y": -0.3464,
+    "depth": 1.0,
+    "phase": 0.776,
+    "scale": 0.7195482695802934,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 66.1198,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.662,
+    "scale": 0.6853041467388986,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 69.5698,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.764,
+    "scale": 0.7979045025259172,
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "gleam",
+    "x": 78.8698,
+    "y": -0.4552,
+    "depth": 1.0,
+    "phase": 0.219,
+    "scale": 0.9526843105045502,
+    "repair": "lanterns",
+    "mended": true
+   }
+  ]
+ }
+}

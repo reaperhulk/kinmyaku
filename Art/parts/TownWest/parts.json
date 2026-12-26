@@ -1,0 +1,499 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "rice_bale": {
+   "files": {
+    "fill": "rice_bale.png",
+    "line": "rice_bale_line.png"
+   },
+   "size": [
+    0.9286,
+    0.9702
+   ],
+   "pivot": [
+    0.5011,
+    0.1493
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 4,
+     "period": 3.3
+    }
+   ],
+   "gust": true
+  },
+  "windmill_sails": {
+   "files": {
+    "fill": "windmill_sails.png",
+    "line": "windmill_sails_line.png"
+   },
+   "size": [
+    2.7798,
+    2.7857
+   ],
+   "pivot": [
+    0.5004,
+    0.4994
+   ],
+   "motion": [
+    {
+     "type": "spin",
+     "speed": 24
+    }
+   ],
+   "gust": true
+  },
+  "hung_fish": {
+   "files": {
+    "fill": "hung_fish.png",
+    "line": "hung_fish_line.png"
+   },
+   "size": [
+    0.9286,
+    0.7917
+   ],
+   "pivot": [
+    0.5011,
+    0.138
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 4,
+     "period": 2.7
+    }
+   ],
+   "gust": true
+  },
+  "catch_flag_pole": {
+   "files": {
+    "fill": "catch_flag_pole.png",
+    "line": "catch_flag_pole_line.png"
+   },
+   "size": [
+    0.3988,
+    2.5357
+   ],
+   "pivot": [
+    0.5418,
+    0.9277
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "catch_flag": {
+   "files": {
+    "fill": "catch_flag.png",
+    "line": "catch_flag_line.png"
+   },
+   "size": [
+    1.3571,
+    0.9702
+   ],
+   "pivot": [
+    0.1067,
+    0.1493
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.22,
+     "period": 2.2,
+     "power": 1.1,
+     "ripple": 0.8,
+     "axis": "x"
+    }
+   ],
+   "gust": true
+  },
+  "hung_boat": {
+   "files": {
+    "fill": "hung_boat.png",
+    "line": "hung_boat_line.png"
+   },
+   "size": [
+    1.7857,
+    0.8274
+   ],
+   "pivot": [
+    0.4999,
+    0.1751
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2,
+     "period": 4.2
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.01,
+     "period": 3.1,
+     "period_x": 3.1
+    }
+   ],
+   "gust": true
+  },
+  "storehouse_broken": {
+   "files": {
+    "fill": "storehouse_broken.png",
+    "line": "storehouse_broken_line.png"
+   },
+   "size": [
+    2.5,
+    3.3214
+   ],
+   "pivot": [
+    0.4852,
+    0.9334
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "storehouse_mended": {
+   "files": {
+    "fill": "storehouse_mended.png",
+    "line": "storehouse_mended_line.png",
+    "glow": "storehouse_mended_glow.png"
+   },
+   "size": [
+    2.5,
+    3.2857
+   ],
+   "pivot": [
+    0.4995,
+    0.9327
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "windmill_broken": {
+   "files": {
+    "fill": "windmill_broken.png",
+    "line": "windmill_broken_line.png"
+   },
+   "size": [
+    1.9286,
+    3.5
+   ],
+   "pivot": [
+    0.4998,
+    0.9366
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "windmill_mended": {
+   "files": {
+    "fill": "windmill_mended.png",
+    "line": "windmill_mended_line.png",
+    "glow": "windmill_mended_glow.png"
+   },
+   "size": [
+    1.9286,
+    3.3571
+   ],
+   "pivot": [
+    0.4998,
+    0.9341
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "fish_market_broken": {
+   "files": {
+    "fill": "fish_market_broken.png",
+    "line": "fish_market_broken_line.png"
+   },
+   "size": [
+    3.244,
+    2.5714
+   ],
+   "pivot": [
+    0.5056,
+    0.9148
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "fish_market_mended": {
+   "files": {
+    "fill": "fish_market_mended.png",
+    "line": "fish_market_mended_line.png",
+    "glow": "fish_market_mended_glow.png"
+   },
+   "size": [
+    3.2798,
+    2.5714
+   ],
+   "pivot": [
+    0.5001,
+    0.9148
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "boathouse_broken": {
+   "files": {
+    "fill": "boathouse_broken.png",
+    "line": "boathouse_broken_line.png"
+   },
+   "size": [
+    3.244,
+    2.8929
+   ],
+   "pivot": [
+    0.4837,
+    0.924
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "boathouse_mended": {
+   "files": {
+    "fill": "boathouse_mended.png",
+    "line": "boathouse_mended_line.png",
+    "glow": "boathouse_mended_glow.png"
+   },
+   "size": [
+    3.2798,
+    2.8571
+   ],
+   "pivot": [
+    0.5001,
+    0.9355
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "fisher_hut_ruin": {
+   "files": {
+    "fill": "fisher_hut_ruin.png",
+    "line": "fisher_hut_ruin_line.png"
+   },
+   "size": [
+    2.0714,
+    1.7857
+   ],
+   "pivot": [
+    0.5169,
+    0.8787
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "fisher_hut_home": {
+   "files": {
+    "fill": "fisher_hut_home.png",
+    "line": "fisher_hut_home_line.png",
+    "glow": "fisher_hut_home_glow.png"
+   },
+   "size": [
+    2.0714,
+    1.7857
+   ],
+   "pivot": [
+    0.4997,
+    0.8787
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "net_loft_ruin": {
+   "files": {
+    "fill": "net_loft_ruin.png",
+    "line": "net_loft_ruin_line.png"
+   },
+   "size": [
+    2.25,
+    3.0714
+   ],
+   "pivot": [
+    0.4758,
+    0.9282
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "net_loft_home": {
+   "files": {
+    "fill": "net_loft_home.png",
+    "line": "net_loft_home_line.png",
+    "glow": "net_loft_home_glow.png"
+   },
+   "size": [
+    2.2857,
+    3.0
+   ],
+   "pivot": [
+    0.4996,
+    0.9384
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "net_rack_ruin": {
+   "files": {
+    "fill": "net_rack_ruin.png",
+    "line": "net_rack_ruin_line.png"
+   },
+   "size": [
+    1.5714,
+    1.3274
+   ],
+   "pivot": [
+    0.5,
+    0.8602
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "net_rack_home": {
+   "files": {
+    "fill": "net_rack_home.png",
+    "line": "net_rack_home_line.png"
+   },
+   "size": [
+    1.5714,
+    1.3274
+   ],
+   "pivot": [
+    0.5,
+    0.8602
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "crane_ruin": {
+   "files": {
+    "fill": "crane_ruin.png",
+    "line": "crane_ruin_line.png"
+   },
+   "size": [
+    1.7857,
+    1.5774
+   ],
+   "pivot": [
+    0.46,
+    0.8593
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "crane_home": {
+   "files": {
+    "fill": "crane_home.png",
+    "line": "crane_home_line.png"
+   },
+   "size": [
+    1.8929,
+    2.2857
+   ],
+   "pivot": [
+    0.3963,
+    0.9046
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "crates": {
+   "files": {
+    "fill": "crates.png",
+    "line": "crates_line.png"
+   },
+   "size": [
+    1.1071,
+    0.9345
+   ],
+   "pivot": [
+    0.5168,
+    0.8027
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sea_light": {
+   "files": {
+    "fill": "sea_light.png",
+    "line": "sea_light_line.png",
+    "glow": "sea_light_glow.png"
+   },
+   "size": [
+    1.2857,
+    2.8214
+   ],
+   "pivot": [
+    0.5004,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "quay": {
+   "files": {
+    "fill": "quay.png",
+    "line": "quay_line.png"
+   },
+   "size": [
+    4.0,
+    0.8988
+   ],
+   "pivot": [
+    0.0,
+    0.6762
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "moored_boat": {
+   "files": {
+    "fill": "moored_boat.png",
+    "line": "moored_boat_line.png"
+   },
+   "size": [
+    1.8571,
+    1.256
+   ],
+   "pivot": [
+    0.4806,
+    0.8241
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.6,
+     "period": 4.4
+    },
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.025,
+     "period": 3.7,
+     "period_x": 3.7
+    }
+   ],
+   "gust": false
+  },
+  "bollard": {
+   "files": {
+    "fill": "bollard.png",
+    "line": "bollard_line.png"
+   },
+   "size": [
+    0.9286,
+    0.7202
+   ],
+   "pivot": [
+    0.3094,
+    0.7449
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {}
+}

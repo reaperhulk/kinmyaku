@@ -1,5 +1,5 @@
-"""The 21 things the player mends with gold, each drawn broken and mended, on a street 40 tiles wide.
-Usage: village_repairs.py OUTDIR [PART ...]     writes the parts of village.py as well, so run this one for Art/parts/Village
+"""The 21 things the player mends with gold, each drawn broken and mended.
+street.py places and writes them, together with the homes of town.py and what is left of village.py.
 
 Both states come from one drawing. Broken: faded colours, dark windows, tiles missing, cracks, and moss and
 flowers that have moved in. Mended: every one of those same cracks is filled with gold, as in kintsugi.
@@ -340,58 +340,7 @@ BUILD = dict(lanterns=('lamp_post', lamp_post), workshop=('tool_shop', tool_shop
 for n, f_ in BUILD.values(): [part(f'{n}_{"mended" if m else "broken"}', f_(m), (0, 0), weight=2.7) for m in (False, True)]
 [part(f'jars_{"mended" if m else "broken"}', jars(m)) for m in (False, True)]
 
-# ---- the street. x in tiles from the left edge of the 40-tile world. Things set back stand on the terrace.
-def P(n, x, y=0., repair=None, mended=None, **k):
-    place(S, n, x, y, **k)
-    if repair: PLACES[S][-1].update(repair=repair, mended=mended)
-UP = -1.55
-def put(repair, x, y=0., s=1., movers=(), idle=()):
-    """Both states of one building, then what moves when it is mended and what keeps it company while broken. Offsets are in drawing units."""
-    n = BUILD[repair][0]; u = s / UNIT; P(f'{n}_broken', x, y, repair, False, scale=s, tag=f'{repair}_old'); P(f'{n}_mended', x, y, repair, True, scale=s, tag=repair)
-    for L, m in ((movers, True), (idle, False)):
-        for q, dx, dy, *k in L: k = k[0] if k else dict(scale=.6 / s) if q == 'sparrow' else {}; P(q, x + dx * u, y + dy * u, repair, m, scale=s * k.get('scale', 1), flip=k.get('flip', False), parent=repair if m else f'{repair}_old')
-MID = 20.6
-for q in BACK:
-    if q['depth'] == 1: continue
-    q = dict(q); 'speed' in q or q.update(x=round(q['x'] + (MID - HOME) * q['depth'], 4)); PLACES.setdefault(S, []).append(q)
-for x in (0, 6, 12, 22, 28, 34): P('terrace', x, UP, phase=0)
-def put_pine(x, y, s=1., flip=False, tag='pine'):
-    f = -1 if flip else 1; P('pine_trunk', x, y + .02, scale=s, flip=flip, tag=tag); [P(f'pine_pad_{n}', x + f * dx * s / UNIT, y + dy * s / UNIT, scale=s, flip=flip, parent=tag) for n, dx, dy in ((1, -92, -150), (2, 132, -222), (3, -62, -290), (1, 88, -352))]
-put_pine(.5, UP, .85, False, 'pine1'); put_pine(10.2, UP, .8, True, 'pine2'); put_pine(38.2, UP, .7, True, 'pine3')
-put('windmill', 3.6, UP, .86, [('windmill_sails', 0, -352)], [('sparrow', 60, -418)])
-put('pagoda', 7.35, UP, .78, [('pagoda_bell', d * w, y) for w, y in ((172, -152), (146, -300), (120, -440)) for d in (-1, 1)], [('sparrow', -60, -346)])
-put('assayOffice', 13.3, UP, .88, [('scale_post', 0, -278), ('scale_beam', 0, -350), ('scale_pan', -58, -348, dict(scale=.8)), ('scale_pan', 58, -348, dict(scale=.8))], [('weather_doll', 40, -150)])
-put('storehouse', 16.1, UP, .88, [('rice_bale', 96, -262, dict(scale=.8))], [('sparrow', 40, -376)])
-put('festivalHall', 25.15, UP, .80, [('festival_drum', 0, -58)] + [(f'paper_lamp_{i%2+1}', x, -214 + 8 * abs(i - 2.5)) for i, x in enumerate((-170, -118, -66, 66, 118, 170))], [('weather_doll', -110, -212)])
-put('carpenter', 28.95, UP, .84, [('sawhorse', 190, 0), ('pinwheel_stick', -196, 0), ('pinwheel', -196, -100)], [('sparrow', 30, -98)])
-put('herbGarden', 36.1, UP, .84, [(f'herb_{i%3+1}', x, -38) for i, x in enumerate((-160, -108, -58, 60, 112, 162))] + [('butterfly', 90, -120, dict(scale=.6)), ('butterfly', -120, -140, dict(scale=.45))], [('sparrow', -146, -102)])
-put('observatory', 32.3, UP, .84, [('telescope', 22, -330), ('star_vane_pole', -30, -390), ('star_vane', -30, -446)], [('sparrow', -80, -292)])
-put('boathouse', 1.75, 0, .9, [('hung_boat', -44, -178), ('lantern_small', 184, -214)], [('sparrow', 150, -72)])
-put('fishMarket', 5.05, 0, .92, [('hung_fish', -78, -178), ('hung_fish', 78, -178), ('catch_flag_pole', 196, 0), ('catch_flag', 199, -296)], [('weather_doll', -80, -172)])
-SHOP = 7.5
-for i, n in enumerate(('worn', 'mended')): P(f'shop_{n}', SHOP, tag='shop'); PLACES[S][-1]['stage'] = i
-P('shop_curtain', SHOP + 56 / UNIT, -150 / UNIT, parent='shop'); P('lantern_small', SHOP - 112 / UNIT, -172 / UNIT, scale=1.15, parent='shop'); P('shop_basket', SHOP - 92 / UNIT, .02, scale=.8, parent='shop')
-put('shrine', 10, 0, .95, [('shrine_rope', 0, -176, dict(scale=.78)), *[('paper_streamer', d, -158 + abs(d) * .2, dict(scale=.6)) for d in (-52, 0, 52)]], [('sparrow', -70, -304)])
-put('stampOffice', 14.55, 0, .98, [('giant_stamp', 0, -302)], [('sparrow', 60, -292)])
-put('teahouse', 17.3, 0, .95, [('smoke_1', -92, -292, dict(scale=.7)), ('tea_curtain', 36, -150), ('tea_bench', -80, 0), ('tea_parasol', -132, 0)], [('weather_doll', -60, -162)])
-put('bathhouse', 20.75, 0, .92, [('smoke_3', 167, -478), ('smoke_2', -120, -430, dict(scale=.8)), ('shadow_mother', -150, -80, dict(scale=.9)), ('shadow_child', -118, -80, dict(scale=.9)), ('bath_curtain', 0, -160), ('lantern_small', -92, -190), ('lantern_small', 92, -190), ('wind_chime', 230, -198), ('wind_chime', -230, -198)], [('weather_doll', -90, -190), ('sparrow', -120, -286)])
-put('lift', 23.35, 0, .8, [('lift_wheel', 0, -284, dict(scale=1)), ('lift_cage', 0, -250 + 0)], [('sparrow', 60, -340)])
-put('workshop', 26.35, 0, .95, [('grindstone', 30, -76), ('wind_chime', 170, -190)], [('weather_doll', 112, -186)])
-put('forge', 29.55, 0, 1., [('smoke_2', 126, -250), ('lantern_small', -150, -140)], [('sparrow', -60, -236)])
-put('toolmaker', 32.55, 0, .98, [('smoke_1', -40, -412, dict(scale=.6)), ('pick_sign', 142, -196)], [('sparrow', 60, -276)])
-put('pottery', 35.35, 0, .88, [('smoke_3', 190, -270, dict(scale=.9)), ('jars_mended', -232, 0)], [('jars_broken', -232, 0), ('sparrow', -90, -286)])
-put('glassworks', 38.35, 0, .95, [('smoke_2', 74, -430, dict(scale=.8)), *[(f'glass_float_{i%3+1}', x, -186) for i, x in enumerate((-110, -76, -42, -8, 26))]], [('weather_doll', -70, -184)])
-for i, x in enumerate((3.55, 8.52, 13.5, 15.85, 18.65, 22.55 + 1.75, 27.95, 31.15, 37.05)): put('lanterns', x, 0, .8, [('lantern_small', 46, -172)], [('sparrow', 10, -218)] if i % 4 == 1 else [])
-MINE, K = 12, 1.15
-P('torii', MINE, 0, scale=K, tag='torii'); P('shrine_rope', MINE, -1.21 * K / .78, scale=K, parent='torii'); [P('paper_streamer', MINE + d * K / .78, (-1.07 + .05 * abs(d)) * K / .78, scale=.8, parent='torii') for d in (-.36, 0, .36)]
-P('lantern_big', MINE - .5, -1.44, scale=.6, parent='torii'); P('mine_sign', MINE + .5, .02, scale=.9); P('mine_ladder', MINE - .52, .02)
-P('mine_props', MINE); P('mine_lamp', MINE + .62, .17); P('mine_hatch', MINE)
-[P('paving', x, 0) for x in (-1, 2, 5, 8, *range(13, 40, 3))]
-P('streamer_pole', 39.15, UP, tag='pole'); [P(n, 39.11, UP + y, flip=True) for n, y in (('carp_father', -3.75), ('carp_mother', -3.10), ('carp_finn', -2.55))]
-r = random.Random(5)
-[P(b, x, .02, scale=.8) for b, x in (('bush_1', 8.85), ('bush_2', 13.35), ('bush_1', 24.45), ('bush_2', 33.95), ('bush_1', 3.35))]; [P('plume_grass', x, .02, flip=x > 20, scale=.85) for x in (.15, 18.9, 24.2, 27.75, 36.9)]
-for i in range(56): x = i * .72 + r.uniform(-.3, .3); g, k = r.randrange(4) + 1, r.random() < .5; abs(x - MINE) < 1.12 or P(f'grass_{g}', x, .02, flip=k, scale=.8)
+# ---- street.py says where all of this stands
 # the first village, which this street replaced, and the parts that only it used
 for n in ('inn', 'curtain_1', 'curtain_2', 'curtain_3', 'workshop', 'shrine', 'lift_frame'): del PARTS[n]
 del PLACES['village']
-if __name__ == '__main__': export(sys.argv[1], sys.argv[2:])

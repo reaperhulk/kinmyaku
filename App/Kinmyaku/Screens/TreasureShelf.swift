@@ -46,6 +46,7 @@ struct TreasureShelf: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .focusTarget { chosen = treasure }
             .accessibilityLabel("\(treasure.name). \(treasure.perk)")
         } else {
             // Only the shadow of it, so there is something to wonder about.

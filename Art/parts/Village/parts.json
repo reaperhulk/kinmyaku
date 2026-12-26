@@ -519,54 +519,6 @@
    ],
    "gust": true
   },
-  "shadow_mother": {
-   "files": {
-    "fill": "shadow_mother.png",
-    "line": "shadow_mother_line.png"
-   },
-   "size": [
-    0.4345,
-    0.7917
-   ],
-   "pivot": [
-    0.4973,
-    0.9026
-   ],
-   "motion": [
-    {
-     "type": "bob",
-     "x": 0.22,
-     "y": 0.012,
-     "period": 0.9,
-     "period_x": 11
-    }
-   ],
-   "gust": false
-  },
-  "shadow_child": {
-   "files": {
-    "fill": "shadow_child.png",
-    "line": "shadow_child_line.png"
-   },
-   "size": [
-    0.2917,
-    0.4702
-   ],
-   "pivot": [
-    0.4967,
-    0.8381
-   ],
-   "motion": [
-    {
-     "type": "bob",
-     "x": 0.26,
-     "y": 0.02,
-     "period": 0.55,
-     "period_x": 11
-    }
-   ],
-   "gust": false
-  },
   "torii": {
    "files": {
     "fill": "torii.png",
@@ -1267,31 +1219,6 @@
    "motion": [],
    "gust": false
   },
-  "bath_curtain": {
-   "files": {
-    "fill": "bath_curtain.png",
-    "line": "bath_curtain_line.png"
-   },
-   "size": [
-    1.2143,
-    0.8274
-   ],
-   "pivot": [
-    0.5005,
-    0.2181
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.045,
-     "period": 3.4,
-     "power": 1.4,
-     "ripple": 0.3,
-     "axis": "y"
-    }
-   ],
-   "gust": true
-  },
   "giant_stamp": {
    "files": {
     "fill": "giant_stamp.png",
@@ -1384,563 +1311,6 @@
      "type": "sway",
      "degrees": 3,
      "period": 3.1
-    }
-   ],
-   "gust": true
-  },
-  "rice_bale": {
-   "files": {
-    "fill": "rice_bale.png",
-    "line": "rice_bale_line.png"
-   },
-   "size": [
-    0.9286,
-    0.9702
-   ],
-   "pivot": [
-    0.5011,
-    0.1493
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 4,
-     "period": 3.3
-    }
-   ],
-   "gust": true
-  },
-  "sawhorse": {
-   "files": {
-    "fill": "sawhorse.png",
-    "line": "sawhorse_line.png"
-   },
-   "size": [
-    1.2143,
-    0.8274
-   ],
-   "pivot": [
-    0.5298,
-    0.7776
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pinwheel_stick": {
-   "files": {
-    "fill": "pinwheel_stick.png",
-    "line": "pinwheel_stick_line.png"
-   },
-   "size": [
-    0.2202,
-    1.006
-   ],
-   "pivot": [
-    0.4961,
-    0.8165
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pinwheel": {
-   "files": {
-    "fill": "pinwheel.png",
-    "line": "pinwheel_line.png"
-   },
-   "size": [
-    0.9286,
-    0.9345
-   ],
-   "pivot": [
-    0.5011,
-    0.4979
-   ],
-   "motion": [
-    {
-     "type": "spin",
-     "speed": 150
-    }
-   ],
-   "gust": true
-  },
-  "pick_sign": {
-   "files": {
-    "fill": "pick_sign.png",
-    "line": "pick_sign_line.png"
-   },
-   "size": [
-    1.1429,
-    1.006
-   ],
-   "pivot": [
-    0.5006,
-    0.144
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 6,
-     "period": 3.4
-    }
-   ],
-   "gust": true
-  },
-  "herb_1": {
-   "files": {
-    "fill": "herb_1.png",
-    "line": "herb_1_line.png"
-   },
-   "size": [
-    1.0714,
-    0.8631
-   ],
-   "pivot": [
-    0.5008,
-    0.8279
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.045,
-     "period": 2.8,
-     "power": 1.6,
-     "ripple": 0.0,
-     "axis": "y"
-    }
-   ],
-   "gust": true
-  },
-  "herb_2": {
-   "files": {
-    "fill": "herb_2.png",
-    "line": "herb_2_line.png"
-   },
-   "size": [
-    1.0714,
-    0.7917
-   ],
-   "pivot": [
-    0.5008,
-    0.8127
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.045,
-     "period": 3.3,
-     "power": 1.6,
-     "ripple": 0.0,
-     "axis": "y"
-    }
-   ],
-   "gust": true
-  },
-  "herb_3": {
-   "files": {
-    "fill": "herb_3.png",
-    "line": "herb_3_line.png"
-   },
-   "size": [
-    1.0714,
-    0.9345
-   ],
-   "pivot": [
-    0.5008,
-    0.8408
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.045,
-     "period": 3.8,
-     "power": 1.6,
-     "ripple": 0.0,
-     "axis": "y"
-    }
-   ],
-   "gust": true
-  },
-  "butterfly": {
-   "files": {
-    "fill": "butterfly.png",
-    "line": "butterfly_line.png"
-   },
-   "size": [
-    0.7857,
-    0.6488
-   ],
-   "pivot": [
-    0.5016,
-    0.4977
-   ],
-   "motion": [
-    {
-     "type": "squash",
-     "period": 0.42,
-     "x": [
-      0.25,
-      1.05
-     ],
-     "y": [
-      1,
-      1
-     ]
-    },
-    {
-     "type": "bob",
-     "x": 0.7,
-     "y": 0.3,
-     "period": 3.1,
-     "period_x": 7.9
-    }
-   ],
-   "gust": false
-  },
-  "telescope": {
-   "files": {
-    "fill": "telescope.png",
-    "line": "telescope_line.png"
-   },
-   "size": [
-    1.3929,
-    1.0417
-   ],
-   "pivot": [
-    0.3596,
-    0.6518
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 9,
-     "period": 13
-    }
-   ],
-   "gust": false
-  },
-  "star_vane_pole": {
-   "files": {
-    "fill": "star_vane_pole.png",
-    "line": "star_vane_pole_line.png"
-   },
-   "size": [
-    0.2202,
-    0.5417
-   ],
-   "pivot": [
-    0.4961,
-    0.7276
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "star_vane": {
-   "files": {
-    "fill": "star_vane.png",
-    "line": "star_vane_line.png",
-    "glow": "star_vane_glow.png"
-   },
-   "size": [
-    0.6429,
-    0.6131
-   ],
-   "pivot": [
-    0.5023,
-    0.5267
-   ],
-   "motion": [
-    {
-     "type": "squash",
-     "period": 5.4,
-     "x": [
-      -1,
-      1
-     ],
-     "y": [
-      1,
-      1
-     ]
-    },
-    {
-     "type": "sway",
-     "degrees": 3,
-     "period": 3.7
-    }
-   ],
-   "gust": false
-  },
-  "glass_float_1": {
-   "files": {
-    "fill": "glass_float_1.png",
-    "line": "glass_float_1_line.png"
-   },
-   "size": [
-    0.5774,
-    0.9345
-   ],
-   "pivot": [
-    0.4976,
-    0.155
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 7,
-     "period": 2.0
-    }
-   ],
-   "gust": true
-  },
-  "glass_float_2": {
-   "files": {
-    "fill": "glass_float_2.png",
-    "line": "glass_float_2_line.png"
-   },
-   "size": [
-    0.5774,
-    0.9345
-   ],
-   "pivot": [
-    0.4976,
-    0.155
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 8,
-     "period": 2.37
-    }
-   ],
-   "gust": true
-  },
-  "glass_float_3": {
-   "files": {
-    "fill": "glass_float_3.png",
-    "line": "glass_float_3_line.png"
-   },
-   "size": [
-    0.5774,
-    0.9345
-   ],
-   "pivot": [
-    0.4976,
-    0.155
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 9,
-     "period": 2.74
-    }
-   ],
-   "gust": true
-  },
-  "windmill_sails": {
-   "files": {
-    "fill": "windmill_sails.png",
-    "line": "windmill_sails_line.png"
-   },
-   "size": [
-    2.7798,
-    2.7857
-   ],
-   "pivot": [
-    0.5004,
-    0.4994
-   ],
-   "motion": [
-    {
-     "type": "spin",
-     "speed": 24
-    }
-   ],
-   "gust": true
-  },
-  "hung_fish": {
-   "files": {
-    "fill": "hung_fish.png",
-    "line": "hung_fish_line.png"
-   },
-   "size": [
-    0.9286,
-    0.7917
-   ],
-   "pivot": [
-    0.5011,
-    0.138
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 4,
-     "period": 2.7
-    }
-   ],
-   "gust": true
-  },
-  "catch_flag_pole": {
-   "files": {
-    "fill": "catch_flag_pole.png",
-    "line": "catch_flag_pole_line.png"
-   },
-   "size": [
-    0.3988,
-    2.5357
-   ],
-   "pivot": [
-    0.5418,
-    0.9277
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "catch_flag": {
-   "files": {
-    "fill": "catch_flag.png",
-    "line": "catch_flag_line.png"
-   },
-   "size": [
-    1.3571,
-    0.9702
-   ],
-   "pivot": [
-    0.1067,
-    0.1493
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.22,
-     "period": 2.2,
-     "power": 1.1,
-     "ripple": 0.8,
-     "axis": "x"
-    }
-   ],
-   "gust": true
-  },
-  "hung_boat": {
-   "files": {
-    "fill": "hung_boat.png",
-    "line": "hung_boat_line.png"
-   },
-   "size": [
-    1.7857,
-    0.8274
-   ],
-   "pivot": [
-    0.4999,
-    0.1751
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 2,
-     "period": 4.2
-    },
-    {
-     "type": "bob",
-     "x": 0,
-     "y": 0.01,
-     "period": 3.1,
-     "period_x": 3.1
-    }
-   ],
-   "gust": true
-  },
-  "pagoda_bell": {
-   "files": {
-    "fill": "pagoda_bell.png",
-    "line": "pagoda_bell_line.png"
-   },
-   "size": [
-    0.506,
-    0.7202
-   ],
-   "pivot": [
-    0.4975,
-    0.2011
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 9,
-     "period": 2.3
-    }
-   ],
-   "gust": true
-  },
-  "festival_drum": {
-   "files": {
-    "fill": "festival_drum.png",
-    "line": "festival_drum_line.png"
-   },
-   "size": [
-    1.0,
-    1.1131
-   ],
-   "pivot": [
-    0.5009,
-    0.8339
-   ],
-   "motion": [
-    {
-     "type": "squash",
-     "period": 1.05,
-     "x": [
-      0.985,
-      1.02
-     ],
-     "y": [
-      1.012,
-      0.985
-     ]
-    }
-   ],
-   "gust": false
-  },
-  "paper_lamp_1": {
-   "files": {
-    "fill": "paper_lamp_1.png",
-    "line": "paper_lamp_1_line.png",
-    "glow": "paper_lamp_1_glow.png"
-   },
-   "size": [
-    0.6429,
-    0.7202
-   ],
-   "pivot": [
-    0.5023,
-    0.2011
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 5,
-     "period": 2.7
-    }
-   ],
-   "gust": true
-  },
-  "paper_lamp_2": {
-   "files": {
-    "fill": "paper_lamp_2.png",
-    "line": "paper_lamp_2_line.png",
-    "glow": "paper_lamp_2_glow.png"
-   },
-   "size": [
-    0.6429,
-    0.7202
-   ],
-   "pivot": [
-    0.5023,
-    0.2011
-   ],
-   "motion": [
-    {
-     "type": "sway",
-     "degrees": 5,
-     "period": 3.0
     }
    ],
    "gust": true
@@ -2086,43 +1456,6 @@
    ],
    "gust": false
   },
-  "smoke_3": {
-   "files": {
-    "fill": "smoke_3.png",
-    "line": "smoke_3_line.png"
-   },
-   "size": [
-    0.9286,
-    2.0
-   ],
-   "pivot": [
-    0.4628,
-    0.9092
-   ],
-   "motion": [
-    {
-     "type": "bend",
-     "amount": 0.3,
-     "period": 6.199999999999999,
-     "power": 1.2,
-     "ripple": 0.8,
-     "axis": "y"
-    },
-    {
-     "type": "squash",
-     "period": 7.8,
-     "x": [
-      1,
-      1
-     ],
-     "y": [
-      0.9,
-      1.1
-     ]
-    }
-   ],
-   "gust": false
-  },
   "terrace": {
    "files": {
     "fill": "terrace.png",
@@ -2139,22 +1472,6 @@
    "motion": [],
    "gust": false,
    "repeats": true
-  },
-  "stone_steps": {
-   "files": {
-    "fill": "stone_steps.png",
-    "line": "stone_steps_line.png"
-   },
-   "size": [
-    1.2857,
-    1.4702
-   ],
-   "pivot": [
-    0.5004,
-    0.8735
-   ],
-   "motion": [],
-   "gust": false
   },
   "shop_worn": {
    "files": {
@@ -2466,39 +1783,6 @@
    "motion": [],
    "gust": false
   },
-  "bathhouse_broken": {
-   "files": {
-    "fill": "bathhouse_broken.png",
-    "line": "bathhouse_broken_line.png"
-   },
-   "size": [
-    4.2798,
-    3.7798
-   ],
-   "pivot": [
-    0.4914,
-    0.9427
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "bathhouse_mended": {
-   "files": {
-    "fill": "bathhouse_mended.png",
-    "line": "bathhouse_mended_line.png",
-    "glow": "bathhouse_mended_glow.png"
-   },
-   "size": [
-    4.2798,
-    3.8155
-   ],
-   "pivot": [
-    0.4997,
-    0.9432
-   ],
-   "motion": [],
-   "gust": false
-  },
   "forge_broken": {
    "files": {
     "fill": "forge_broken.png",
@@ -2598,402 +1882,6 @@
    "motion": [],
    "gust": false
   },
-  "storehouse_broken": {
-   "files": {
-    "fill": "storehouse_broken.png",
-    "line": "storehouse_broken_line.png"
-   },
-   "size": [
-    2.5,
-    3.3214
-   ],
-   "pivot": [
-    0.4852,
-    0.9334
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "storehouse_mended": {
-   "files": {
-    "fill": "storehouse_mended.png",
-    "line": "storehouse_mended_line.png",
-    "glow": "storehouse_mended_glow.png"
-   },
-   "size": [
-    2.5,
-    3.2857
-   ],
-   "pivot": [
-    0.4995,
-    0.9327
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "carpenter_broken": {
-   "files": {
-    "fill": "carpenter_broken.png",
-    "line": "carpenter_broken_line.png"
-   },
-   "size": [
-    3.0655,
-    2.6071
-   ],
-   "pivot": [
-    0.5119,
-    0.916
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "carpenter_mended": {
-   "files": {
-    "fill": "carpenter_mended.png",
-    "line": "carpenter_mended_line.png",
-    "glow": "carpenter_mended_glow.png"
-   },
-   "size": [
-    3.0655,
-    2.5714
-   ],
-   "pivot": [
-    0.5003,
-    0.9148
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "toolmaker_broken": {
-   "files": {
-    "fill": "toolmaker_broken.png",
-    "line": "toolmaker_broken_line.png"
-   },
-   "size": [
-    2.6369,
-    3.5
-   ],
-   "pivot": [
-    0.487,
-    0.9366
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "toolmaker_mended": {
-   "files": {
-    "fill": "toolmaker_mended.png",
-    "line": "toolmaker_mended_line.png",
-    "glow": "toolmaker_mended_glow.png"
-   },
-   "size": [
-    2.6369,
-    3.5
-   ],
-   "pivot": [
-    0.5005,
-    0.9366
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "herb_garden_broken": {
-   "files": {
-    "fill": "herb_garden_broken.png",
-    "line": "herb_garden_broken_line.png"
-   },
-   "size": [
-    3.0655,
-    2.2857
-   ],
-   "pivot": [
-    0.5003,
-    0.9046
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "herb_garden_mended": {
-   "files": {
-    "fill": "herb_garden_mended.png",
-    "line": "herb_garden_mended_line.png",
-    "glow": "herb_garden_mended_glow.png"
-   },
-   "size": [
-    3.0655,
-    2.2857
-   ],
-   "pivot": [
-    0.5003,
-    0.9046
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "observatory_broken": {
-   "files": {
-    "fill": "observatory_broken.png",
-    "line": "observatory_broken_line.png"
-   },
-   "size": [
-    2.0714,
-    3.2143
-   ],
-   "pivot": [
-    0.4997,
-    0.9313
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "observatory_mended": {
-   "files": {
-    "fill": "observatory_mended.png",
-    "line": "observatory_mended_line.png",
-    "glow": "observatory_mended_glow.png"
-   },
-   "size": [
-    2.0714,
-    3.2143
-   ],
-   "pivot": [
-    0.4997,
-    0.9313
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "glassworks_broken": {
-   "files": {
-    "fill": "glassworks_broken.png",
-    "line": "glassworks_broken_line.png"
-   },
-   "size": [
-    2.8512,
-    3.4286
-   ],
-   "pivot": [
-    0.4879,
-    0.9354
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "glassworks_mended": {
-   "files": {
-    "fill": "glassworks_mended.png",
-    "line": "glassworks_mended_line.png",
-    "glow": "glassworks_mended_glow.png"
-   },
-   "size": [
-    2.8512,
-    3.4643
-   ],
-   "pivot": [
-    0.5004,
-    0.936
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pottery_broken": {
-   "files": {
-    "fill": "pottery_broken.png",
-    "line": "pottery_broken_line.png"
-   },
-   "size": [
-    3.5298,
-    2.6429
-   ],
-   "pivot": [
-    0.5051,
-    0.9171
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pottery_mended": {
-   "files": {
-    "fill": "pottery_mended.png",
-    "line": "pottery_mended_line.png",
-    "glow": "pottery_mended_glow.png"
-   },
-   "size": [
-    3.494,
-    2.6071
-   ],
-   "pivot": [
-    0.5,
-    0.916
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "windmill_broken": {
-   "files": {
-    "fill": "windmill_broken.png",
-    "line": "windmill_broken_line.png"
-   },
-   "size": [
-    1.9286,
-    3.5
-   ],
-   "pivot": [
-    0.4998,
-    0.9366
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "windmill_mended": {
-   "files": {
-    "fill": "windmill_mended.png",
-    "line": "windmill_mended_line.png",
-    "glow": "windmill_mended_glow.png"
-   },
-   "size": [
-    1.9286,
-    3.3571
-   ],
-   "pivot": [
-    0.4998,
-    0.9341
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "fish_market_broken": {
-   "files": {
-    "fill": "fish_market_broken.png",
-    "line": "fish_market_broken_line.png"
-   },
-   "size": [
-    3.244,
-    2.5714
-   ],
-   "pivot": [
-    0.5056,
-    0.9148
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "fish_market_mended": {
-   "files": {
-    "fill": "fish_market_mended.png",
-    "line": "fish_market_mended_line.png",
-    "glow": "fish_market_mended_glow.png"
-   },
-   "size": [
-    3.2798,
-    2.5714
-   ],
-   "pivot": [
-    0.5001,
-    0.9148
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "boathouse_broken": {
-   "files": {
-    "fill": "boathouse_broken.png",
-    "line": "boathouse_broken_line.png"
-   },
-   "size": [
-    3.244,
-    2.8929
-   ],
-   "pivot": [
-    0.4837,
-    0.924
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "boathouse_mended": {
-   "files": {
-    "fill": "boathouse_mended.png",
-    "line": "boathouse_mended_line.png",
-    "glow": "boathouse_mended_glow.png"
-   },
-   "size": [
-    3.2798,
-    2.8571
-   ],
-   "pivot": [
-    0.5001,
-    0.9355
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pagoda_broken": {
-   "files": {
-    "fill": "pagoda_broken.png",
-    "line": "pagoda_broken_line.png"
-   },
-   "size": [
-    2.8155,
-    4.7083
-   ],
-   "pivot": [
-    0.4941,
-    0.9534
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "pagoda_mended": {
-   "files": {
-    "fill": "pagoda_mended.png",
-    "line": "pagoda_mended_line.png",
-    "glow": "pagoda_mended_glow.png"
-   },
-   "size": [
-    2.8512,
-    4.7083
-   ],
-   "pivot": [
-    0.5004,
-    0.9534
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "festival_hall_broken": {
-   "files": {
-    "fill": "festival_hall_broken.png",
-    "line": "festival_hall_broken_line.png"
-   },
-   "size": [
-    3.8869,
-    3.0357
-   ],
-   "pivot": [
-    0.5045,
-    0.9274
-   ],
-   "motion": [],
-   "gust": false
-  },
-  "festival_hall_mended": {
-   "files": {
-    "fill": "festival_hall_mended.png",
-    "line": "festival_hall_mended_line.png",
-    "glow": "festival_hall_mended_glow.png"
-   },
-   "size": [
-    3.9226,
-    3.0
-   ],
-   "pivot": [
-    0.4999,
-    0.9266
-   ],
-   "motion": [],
-   "gust": false
-  },
   "shrine_broken": {
    "files": {
     "fill": "shrine_broken.png",
@@ -3027,35 +1915,689 @@
    "motion": [],
    "gust": false
   },
-  "jars_broken": {
+  "row_house_ruin": {
    "files": {
-    "fill": "jars_broken.png",
-    "line": "jars_broken_line.png"
+    "fill": "row_house_ruin.png",
+    "line": "row_house_ruin_line.png"
    },
    "size": [
-    1.2857,
-    0.8274
+    3.994,
+    2.3571
    ],
    "pivot": [
-    0.4727,
-    0.7776
+    0.4998,
+    0.9074
    ],
    "motion": [],
    "gust": false
   },
-  "jars_mended": {
+  "row_house_home": {
    "files": {
-    "fill": "jars_mended.png",
-    "line": "jars_mended_line.png",
-    "glow": "jars_mended_glow.png"
+    "fill": "row_house_home.png",
+    "line": "row_house_home_line.png",
+    "glow": "row_house_home_glow.png"
    },
    "size": [
-    1.2857,
+    3.994,
+    2.3571
+   ],
+   "pivot": [
+    0.4998,
+    0.9074
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "townhouse_ruin": {
+   "files": {
+    "fill": "townhouse_ruin.png",
+    "line": "townhouse_ruin_line.png"
+   },
+   "size": [
+    2.1071,
+    3.1786
+   ],
+   "pivot": [
+    0.5081,
+    0.9305
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "townhouse_home": {
+   "files": {
+    "fill": "townhouse_home.png",
+    "line": "townhouse_home_line.png",
+    "glow": "townhouse_home_glow.png"
+   },
+   "size": [
+    2.1429,
+    3.1429
+   ],
+   "pivot": [
+    0.4996,
+    0.9298
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sake_shop_ruin": {
+   "files": {
+    "fill": "sake_shop_ruin.png",
+    "line": "sake_shop_ruin_line.png"
+   },
+   "size": [
+    2.6012,
+    2.6071
+   ],
+   "pivot": [
+    0.4937,
+    0.916
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "sake_shop_home": {
+   "files": {
+    "fill": "sake_shop_home.png",
+    "line": "sake_shop_home_line.png",
+    "glow": "sake_shop_home_glow.png"
+   },
+   "size": [
+    2.5714,
+    2.6071
+   ],
+   "pivot": [
+    0.4994,
+    0.916
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "farmhouse_ruin": {
+   "files": {
+    "fill": "farmhouse_ruin.png",
+    "line": "farmhouse_ruin_line.png"
+   },
+   "size": [
+    3.1012,
+    2.8214
+   ],
+   "pivot": [
+    0.4945,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "farmhouse_home": {
+   "files": {
+    "fill": "farmhouse_home.png",
+    "line": "farmhouse_home_line.png",
+    "glow": "farmhouse_home_glow.png"
+   },
+   "size": [
+    3.1369,
+    2.8214
+   ],
+   "pivot": [
+    0.5002,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "rice_shop_ruin": {
+   "files": {
+    "fill": "rice_shop_ruin.png",
+    "line": "rice_shop_ruin_line.png"
+   },
+   "size": [
+    2.25,
+    2.3214
+   ],
+   "pivot": [
+    0.5075,
+    0.906
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "rice_shop_home": {
+   "files": {
+    "fill": "rice_shop_home.png",
+    "line": "rice_shop_home_line.png",
+    "glow": "rice_shop_home_glow.png"
+   },
+   "size": [
+    2.2857,
+    2.3214
+   ],
+   "pivot": [
+    0.4996,
+    0.906
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "paper_shop_ruin": {
+   "files": {
+    "fill": "paper_shop_ruin.png",
+    "line": "paper_shop_ruin_line.png"
+   },
+   "size": [
+    2.25,
+    2.3214
+   ],
+   "pivot": [
+    0.5075,
+    0.906
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "paper_shop_home": {
+   "files": {
+    "fill": "paper_shop_home.png",
+    "line": "paper_shop_home_line.png",
+    "glow": "paper_shop_home_glow.png"
+   },
+   "size": [
+    2.2857,
+    2.3214
+   ],
+   "pivot": [
+    0.4996,
+    0.906
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "inn_ruin": {
+   "files": {
+    "fill": "inn_ruin.png",
+    "line": "inn_ruin_line.png"
+   },
+   "size": [
+    3.0298,
+    3.3214
+   ],
+   "pivot": [
+    0.4944,
+    0.9334
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "inn_home": {
+   "files": {
+    "fill": "inn_home.png",
+    "line": "inn_home_line.png",
+    "glow": "inn_home_glow.png"
+   },
+   "size": [
+    2.994,
+    3.2857
+   ],
+   "pivot": [
+    0.5003,
+    0.9327
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "timber_shed_ruin": {
+   "files": {
+    "fill": "timber_shed_ruin.png",
+    "line": "timber_shed_ruin_line.png"
+   },
+   "size": [
+    2.25,
+    1.9286
+   ],
+   "pivot": [
+    0.5075,
+    0.8875
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "timber_shed_home": {
+   "files": {
+    "fill": "timber_shed_home.png",
+    "line": "timber_shed_home_line.png"
+   },
+   "size": [
+    2.2857,
+    1.7857
+   ],
+   "pivot": [
+    0.4996,
+    0.8787
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "well_ruin": {
+   "files": {
+    "fill": "well_ruin.png",
+    "line": "well_ruin_line.png"
+   },
+   "size": [
+    1.25,
+    1.7143
+   ],
+   "pivot": [
+    0.4292,
+    0.853
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "well_home": {
+   "files": {
+    "fill": "well_home.png",
+    "line": "well_home_line.png"
+   },
+   "size": [
+    1.2143,
+    1.6786
+   ],
+   "pivot": [
+    0.5005,
+    0.8712
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bridge_ruin": {
+   "files": {
+    "fill": "bridge_ruin.png",
+    "line": "bridge_ruin_line.png"
+   },
+   "size": [
+    2.9226,
+    1.006
+   ],
+   "pivot": [
+    0.5003,
+    0.7811
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bridge_home": {
+   "files": {
+    "fill": "bridge_home.png",
+    "line": "bridge_home_line.png"
+   },
+   "size": [
+    2.9226,
+    1.006
+   ],
+   "pivot": [
+    0.5003,
+    0.7811
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_1_ruin": {
+   "files": {
+    "fill": "far_row_1_ruin.png",
+    "line": "far_row_1_ruin_line.png"
+   },
+   "size": [
+    4.0655,
+    1.75
+   ],
+   "pivot": [
+    0.5261,
+    0.7949
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_1_home": {
+   "files": {
+    "fill": "far_row_1_home.png",
+    "line": "far_row_1_home_line.png",
+    "glow": "far_row_1_home_glow.png"
+   },
+   "size": [
+    4.7024,
+    1.8214
+   ],
+   "pivot": [
+    0.4548,
+    0.8224
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_2_ruin": {
+   "files": {
+    "fill": "far_row_2_ruin.png",
+    "line": "far_row_2_ruin_line.png"
+   },
+   "size": [
+    4.8452,
+    1.6131
+   ],
+   "pivot": [
+    0.4414,
+    0.7741
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_2_home": {
+   "files": {
+    "fill": "far_row_2_home.png",
+    "line": "far_row_2_home_line.png",
+    "glow": "far_row_2_home_glow.png"
+   },
+   "size": [
+    4.1012,
+    1.6429
+   ],
+   "pivot": [
+    0.5302,
+    0.8034
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_3_ruin": {
+   "files": {
+    "fill": "far_row_3_ruin.png",
+    "line": "far_row_3_ruin_line.png"
+   },
+   "size": [
+    4.4226,
+    1.6131
+   ],
+   "pivot": [
+    0.4756,
+    0.7741
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "far_row_3_home": {
+   "files": {
+    "fill": "far_row_3_home.png",
+    "line": "far_row_3_home_line.png",
+    "glow": "far_row_3_home_glow.png"
+   },
+   "size": [
+    4.5595,
+    1.5774
+   ],
+   "pivot": [
+    0.4691,
+    0.7916
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "canal": {
+   "files": {
+    "fill": "canal.png",
+    "line": "canal_line.png"
+   },
+   "size": [
+    2.7798,
+    1.3988
+   ],
+   "pivot": [
+    0.5004,
+    0.129
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "canal_lines": {
+   "files": {
+    "fill": "canal_lines.png",
+    "line": "canal_lines_line.png"
+   },
+   "size": [
+    2.1071,
+    0.756
+   ],
+   "pivot": [
+    0.5081,
+    -0.2323
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0.05,
+     "y": 0.012,
+     "period": 3.1,
+     "period_x": 4.7
+    }
+   ],
+   "gust": false
+  },
+  "bridge_deck": {
+   "files": {
+    "fill": "bridge_deck.png",
+    "line": "bridge_deck_line.png"
+   },
+   "size": [
+    2.9226,
+    0.4702
+   ],
+   "pivot": [
+    0.5003,
+    0.3081
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "willow_trunk": {
+   "files": {
+    "fill": "willow_trunk.png",
+    "line": "willow_trunk_line.png"
+   },
+   "size": [
+    1.7143,
+    2.1786
+   ],
+   "pivot": [
+    0.4791,
+    0.9
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.02,
+     "period": 6.1,
+     "power": 2,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": false
+  },
+  "willow_1": {
+   "files": {
+    "fill": "willow_1.png",
+    "line": "willow_1_line.png"
+   },
+   "size": [
+    0.7143,
+    1.3274
+   ],
+   "pivot": [
+    0.5019,
+    0.0555
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.2,
+     "period": 4.1,
+     "power": 1.5,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "willow_2": {
+   "files": {
+    "fill": "willow_2.png",
+    "line": "willow_2_line.png"
+   },
+   "size": [
+    0.7857,
+    1.3274
+   ],
+   "pivot": [
+    0.5016,
+    0.0555
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.2,
+     "period": 4.8,
+     "power": 1.5,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "camellia": {
+   "files": {
+    "fill": "camellia.png",
+    "line": "camellia_line.png"
+   },
+   "size": [
+    1.3571,
+    0.6845
+   ],
+   "pivot": [
+    0.5003,
+    0.7318
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.9,
+     "power": 1.5,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "laundry_poles": {
+   "files": {
+    "fill": "laundry_poles.png",
+    "line": "laundry_poles_line.png"
+   },
+   "size": [
+    1.9286,
+    1.3631
+   ],
+   "pivot": [
+    0.4998,
+    0.8899
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "laundry": {
+   "files": {
+    "fill": "laundry.png",
+    "line": "laundry_line.png"
+   },
+   "size": [
+    1.9286,
     0.8274
    ],
    "pivot": [
-    0.4727,
-    0.7776
+    0.4998,
+    0.1751
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.07,
+     "period": 2.9,
+     "power": 1.3,
+     "ripple": 0.3,
+     "axis": "y"
+    }
+   ],
+   "gust": true
+  },
+  "handcart": {
+   "files": {
+    "fill": "handcart.png",
+    "line": "handcart_line.png"
+   },
+   "size": [
+    1.75,
+    0.8988
+   ],
+   "pivot": [
+    0.4287,
+    0.795
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "barrels": {
+   "files": {
+    "fill": "barrels.png",
+    "line": "barrels_line.png"
+   },
+   "size": [
+    1.0714,
+    1.0774
+   ],
+   "pivot": [
+    0.5008,
+    0.8285
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "woodpile": {
+   "files": {
+    "fill": "woodpile.png",
+    "line": "woodpile_line.png"
+   },
+   "size": [
+    1.2143,
+    0.7917
+   ],
+   "pivot": [
+    0.5005,
+    0.7677
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "notice_board": {
+   "files": {
+    "fill": "notice_board.png",
+    "line": "notice_board_line.png"
+   },
+   "size": [
+    1.3571,
+    1.3631
+   ],
+   "pivot": [
+    0.5003,
+    0.8638
    ],
    "motion": [],
    "gust": false
@@ -3072,50 +2614,50 @@
    },
    {
     "part": "cloud_2",
-    "x": 4.32,
+    "x": 3.168,
     "y": -6.5,
     "depth": 0.12,
     "phase": 0.618
    },
    {
     "part": "cloud_1",
-    "x": 15.45,
+    "x": 14.01,
     "y": -5.35,
     "depth": 0.15,
     "phase": 0.236
    },
    {
     "part": "cloud_3",
-    "x": 22.1,
+    "x": 21.14,
     "y": -6.0,
     "depth": 0.1,
     "phase": 0.854
    },
    {
     "part": "cloud_2",
-    "x": 28.76,
+    "x": 27.224,
     "y": -5.1,
     "depth": 0.16,
     "phase": 0.472
    },
    {
     "part": "cloud_1",
-    "x": 9.7,
+    "x": 8.74,
     "y": -7.2,
     "depth": 0.1,
     "phase": 0.09
    },
    {
     "part": "fuji",
-    "x": 9.2,
+    "x": 8.156,
     "y": -1.95,
-    "depth": 0.1,
+    "depth": 0.04,
     "phase": 0.708,
     "scale": 1.72
    },
    {
     "part": "hills",
-    "x": 1.54,
+    "x": 0.196,
     "y": -1.97,
     "depth": 0.14,
     "phase": 0.326,
@@ -3123,49 +2665,71 @@
    },
    {
     "part": "mist_1",
-    "x": 7.52,
+    "x": 6.368,
     "y": -2.58,
     "depth": 0.12,
     "phase": 0.944
    },
    {
     "part": "mist_2",
-    "x": 13.83,
+    "x": 12.582,
     "y": -2.72,
     "depth": 0.13,
     "phase": 0.562
    },
    {
     "part": "mist_1",
-    "x": 21.82,
+    "x": 20.668,
     "y": -2.62,
     "depth": 0.12,
     "phase": 0.18
    },
    {
     "part": "mist_2",
-    "x": 28.93,
+    "x": 27.682,
     "y": -2.55,
     "depth": 0.13,
     "phase": 0.798
    },
    {
     "part": "headland_1",
-    "x": 3.62,
+    "x": 1.508,
     "y": -1.99,
     "depth": 0.22,
     "phase": 0.416
    },
    {
     "part": "headland_2",
-    "x": 20.24,
+    "x": -3.2,
+    "y": -1.99,
+    "depth": 0.23,
+    "phase": 0.034
+   },
+   {
+    "part": "headland_2",
+    "x": 9.0,
+    "y": -1.99,
+    "depth": 0.23,
+    "phase": 0.652
+   },
+   {
+    "part": "headland_1",
+    "x": 24.8,
+    "y": -1.99,
+    "depth": 0.23,
+    "phase": 0.27,
+    "flip": true
+   },
+   {
+    "part": "headland_2",
+    "x": 17.936,
     "y": -1.99,
     "depth": 0.24,
     "phase": 0.034
    },
    {
     "part": "plover",
-    "x": 11.85,
+    "x": 8.49,
     "y": -4.51,
     "depth": 0.35,
     "phase": 0.0,
@@ -3174,7 +2738,7 @@
    },
    {
     "part": "plover_wing",
-    "x": 11.85,
+    "x": 8.49,
     "y": -4.53,
     "depth": 0.35,
     "phase": 0.0,
@@ -3183,7 +2747,7 @@
    },
    {
     "part": "plover",
-    "x": 12.67,
+    "x": 9.31,
     "y": -3.85,
     "depth": 0.35,
     "phase": 0.13,
@@ -3192,7 +2756,7 @@
    },
    {
     "part": "plover_wing",
-    "x": 12.67,
+    "x": 9.31,
     "y": -3.87,
     "depth": 0.35,
     "phase": 0.37,
@@ -3201,7 +2765,7 @@
    },
    {
     "part": "plover",
-    "x": 13.09,
+    "x": 9.73,
     "y": -4.15,
     "depth": 0.35,
     "phase": 0.26,
@@ -3210,7 +2774,7 @@
    },
    {
     "part": "plover_wing",
-    "x": 13.09,
+    "x": 9.73,
     "y": -4.17,
     "depth": 0.35,
     "phase": 0.74,
@@ -3219,7 +2783,7 @@
    },
    {
     "part": "plover",
-    "x": 13.91,
+    "x": 10.55,
     "y": -3.85,
     "depth": 0.35,
     "phase": 0.39,
@@ -3228,7 +2792,7 @@
    },
    {
     "part": "plover_wing",
-    "x": 13.91,
+    "x": 10.55,
     "y": -3.87,
     "depth": 0.35,
     "phase": 0.11,
@@ -3237,7 +2801,7 @@
    },
    {
     "part": "plover",
-    "x": 14.33,
+    "x": 10.97,
     "y": -4.51,
     "depth": 0.35,
     "phase": 0.52,
@@ -3246,7 +2810,7 @@
    },
    {
     "part": "plover_wing",
-    "x": 14.33,
+    "x": 10.97,
     "y": -4.53,
     "depth": 0.35,
     "phase": 0.48,
@@ -3255,7 +2819,7 @@
    },
    {
     "part": "sea_far",
-    "x": 0.8,
+    "x": -2.08,
     "y": -2.05,
     "depth": 0.3,
     "phase": 0.832,
@@ -3263,7 +2827,7 @@
    },
    {
     "part": "sea_lines",
-    "x": 0.8,
+    "x": -2.08,
     "y": -1.99,
     "depth": 0.3,
     "phase": 0.45,
@@ -3271,7 +2835,7 @@
    },
    {
     "part": "boat",
-    "x": 16.72,
+    "x": 13.648,
     "y": -1.91,
     "depth": 0.32,
     "phase": 0.068,
@@ -3279,7 +2843,7 @@
    },
    {
     "part": "boat",
-    "x": 7.34,
+    "x": 4.076,
     "y": -1.85,
     "depth": 0.34,
     "phase": 0.686,
@@ -3287,7 +2851,7 @@
    },
    {
     "part": "boat",
-    "x": 26.03,
+    "x": 22.862,
     "y": -1.88,
     "depth": 0.33,
     "phase": 0.304,
@@ -3295,766 +2859,1350 @@
    },
    {
     "part": "swell_near",
-    "x": 3.5,
+    "x": -2.26,
     "y": -1.32,
     "depth": 0.6,
     "phase": 0.922,
     "repeat": true
    },
    {
+    "part": "far_row_1_ruin",
+    "x": -9.26,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.394,
+    "tag": "far_row_1_1_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": -9.26,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.012,
+    "tag": "far_row_1_1",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "far_row_2_ruin",
+    "x": -5.652,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.63,
+    "tag": "far_row_2_1_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "far_row_2_home",
+    "x": -5.652,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.248,
+    "tag": "far_row_2_1",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "far_row_3_ruin",
+    "x": -2.044,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.866,
+    "tag": "far_row_3_1_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "far_row_3_home",
+    "x": -2.044,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.484,
+    "tag": "far_row_3_1",
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "far_row_1_ruin",
+    "x": 1.564,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.102,
+    "tag": "far_row_1_2_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": 1.564,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.72,
+    "tag": "far_row_1_2",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "far_row_2_ruin",
+    "x": 5.172,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.338,
+    "tag": "far_row_2_2_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "far_row_2_home",
+    "x": 5.172,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.956,
+    "tag": "far_row_2_2",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "far_row_3_ruin",
+    "x": 8.78,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.574,
+    "tag": "far_row_3_2_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "far_row_3_home",
+    "x": 8.78,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.192,
+    "tag": "far_row_3_2",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "far_row_1_ruin",
+    "x": 12.388,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.81,
+    "tag": "far_row_1_3_old",
+    "repair": "lift",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": 12.388,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.428,
+    "tag": "far_row_1_3",
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "far_row_2_ruin",
+    "x": 15.996,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.046,
+    "tag": "far_row_2_3_old",
+    "repair": "workshop",
+    "mended": false
+   },
+   {
+    "part": "far_row_2_home",
+    "x": 15.996,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.664,
+    "tag": "far_row_2_3",
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "far_row_3_ruin",
+    "x": 22.72,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.282,
+    "tag": "far_row_3_3_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "far_row_3_home",
+    "x": 22.72,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.9,
+    "tag": "far_row_3_3",
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "far_row_1_ruin",
+    "x": 26.328,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.518,
+    "tag": "far_row_1_4_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": 26.328,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.136,
+    "tag": "far_row_1_4",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "far_row_2_ruin",
+    "x": 29.936,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.754,
+    "tag": "far_row_2_4_old",
+    "repair": "toolmaker",
+    "mended": false
+   },
+   {
+    "part": "far_row_2_home",
+    "x": 29.936,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.372,
+    "tag": "far_row_2_4",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "far_row_3_ruin",
+    "x": 33.544,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.99,
+    "tag": "far_row_3_4_old",
+    "repair": "pottery",
+    "mended": false
+   },
+   {
+    "part": "far_row_3_home",
+    "x": 33.544,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.608,
+    "tag": "far_row_3_4",
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "far_row_1_ruin",
+    "x": 37.152,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.226,
+    "tag": "far_row_1_5_old",
+    "repair": "glassworks",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": 37.152,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.844,
+    "tag": "far_row_1_5",
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "far_row_2_ruin",
+    "x": 40.596,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.462,
+    "tag": "far_row_2_5_old",
+    "repair": "herbGarden",
+    "mended": false
+   },
+   {
+    "part": "far_row_2_home",
+    "x": 40.596,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.08,
+    "tag": "far_row_2_5",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "far_row_3_ruin",
+    "x": 48.796,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.698,
+    "tag": "far_row_3_5_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "far_row_3_home",
+    "x": 48.796,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.316,
+    "tag": "far_row_3_5",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "far_row_1_ruin",
+    "x": 52.568,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.934,
+    "tag": "far_row_1_6_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "far_row_1_home",
+    "x": 52.568,
+    "y": -1.27,
+    "depth": 0.82,
+    "phase": 0.552,
+    "tag": "far_row_1_6",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "moored_boat",
+    "x": -35.9,
+    "y": -0.5,
+    "depth": 1.0,
+    "phase": 0.17,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "moored_boat",
+    "x": -25.4,
+    "y": -0.5,
+    "depth": 1.0,
+    "phase": 0.788,
+    "scale": 0.95
+   },
+   {
+    "part": "quay",
+    "x": -41,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "quay",
+    "x": -37,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "quay",
+    "x": -33,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "quay",
+    "x": -29,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "quay",
+    "x": -25,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "quay",
+    "x": -21,
+    "y": -0.02,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "mound",
+    "x": 74.3,
+    "y": -1.0,
+    "depth": 1.0,
+    "phase": 0.114,
+    "scale": 2.3
+   },
+   {
     "part": "terrace",
-    "x": 0,
+    "x": -15.4,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
    },
    {
     "part": "terrace",
-    "x": 6,
+    "x": -9.4,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
    },
    {
     "part": "terrace",
-    "x": 12,
+    "x": -3.4,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
    },
    {
     "part": "terrace",
-    "x": 22,
+    "x": 2.6,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
    },
    {
     "part": "terrace",
-    "x": 28,
+    "x": 8.6,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
    },
    {
     "part": "terrace",
-    "x": 34,
+    "x": 14.6,
     "y": -1.55,
     "depth": 1.0,
     "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 23.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 29.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 35.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 41.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 45.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 54.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 60.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 66.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 72.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "terrace",
+    "x": 78.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0
+   },
+   {
+    "part": "farmhouse_ruin",
+    "x": -13.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.62,
+    "scale": 0.86,
+    "tag": "farmhouse_1_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "farmhouse_home",
+    "x": -13.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.238,
+    "scale": 0.86,
+    "tag": "farmhouse_1",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "smoke_1",
+    "x": -13.4163,
+    "y": -3.571,
+    "depth": 1.0,
+    "phase": 0.856,
+    "scale": 0.55,
+    "parent": "farmhouse_1",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -13.9675,
+    "y": -3.522,
+    "depth": 1.0,
+    "phase": 0.474,
+    "scale": 0.6,
+    "parent": "farmhouse_1_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": -11.3,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.092,
+    "scale": 0.86,
+    "tag": "townhouse_1_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": -11.3,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.71,
+    "scale": 0.86,
+    "tag": "townhouse_1",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "inn_ruin",
+    "x": -8.9,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.328,
+    "scale": 0.86,
+    "tag": "inn_1_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "inn_home",
+    "x": -8.9,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.946,
+    "scale": 0.86,
+    "tag": "inn_1",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -8.5325,
+    "y": -3.8282,
+    "depth": 1.0,
+    "phase": 0.564,
+    "scale": 0.6,
+    "parent": "inn_1_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "paper_shop_ruin",
+    "x": -6.4,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.182,
+    "scale": 0.86,
+    "tag": "paper_shop_1_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "paper_shop_home",
+    "x": -6.4,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.8,
+    "scale": 0.86,
+    "tag": "paper_shop_1",
+    "repair": "stampOffice",
+    "mended": true
    },
    {
     "part": "pine_trunk",
-    "x": 0.5,
+    "x": -4.6,
     "y": -1.53,
     "depth": 1.0,
-    "phase": 0.248,
-    "scale": 0.85,
-    "tag": "pine1"
+    "phase": 0.418,
+    "scale": 0.8,
+    "tag": "pine0"
    },
    {
     "part": "pine_pad_1",
-    "x": -0.0569,
-    "y": -2.458,
+    "x": -5.1241,
+    "y": -2.4045,
     "depth": 1.0,
-    "phase": 0.866,
-    "scale": 0.85,
-    "parent": "pine1"
+    "phase": 0.036,
+    "scale": 0.8,
+    "parent": "pine0"
    },
    {
     "part": "pine_pad_2",
-    "x": 1.299,
-    "y": -2.8938,
+    "x": -3.848,
+    "y": -2.8147,
     "depth": 1.0,
-    "phase": 0.484,
-    "scale": 0.85,
-    "parent": "pine1"
+    "phase": 0.654,
+    "scale": 0.8,
+    "parent": "pine0"
    },
    {
     "part": "pine_pad_3",
-    "x": 0.1247,
-    "y": -3.3054,
+    "x": -4.9532,
+    "y": -3.2021,
     "depth": 1.0,
-    "phase": 0.102,
-    "scale": 0.85,
-    "parent": "pine1"
+    "phase": 0.272,
+    "scale": 0.8,
+    "parent": "pine0"
    },
    {
     "part": "pine_pad_1",
-    "x": 1.0327,
-    "y": -3.6807,
+    "x": -4.0987,
+    "y": -3.5553,
     "depth": 1.0,
-    "phase": 0.72,
-    "scale": 0.85,
-    "parent": "pine1"
+    "phase": 0.89,
+    "scale": 0.8,
+    "parent": "pine0"
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": -2.9,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.508,
+    "scale": 0.86,
+    "tag": "townhouse_2_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": -2.9,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.126,
+    "scale": 0.86,
+    "tag": "townhouse_2",
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "row_house_ruin",
+    "x": -0.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.744,
+    "scale": 0.86,
+    "tag": "row_house_1_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "row_house_home",
+    "x": -0.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.362,
+    "scale": 0.86,
+    "tag": "row_house_1",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -0.6512,
+    "y": -3.0566,
+    "depth": 1.0,
+    "phase": 0.98,
+    "scale": 0.6,
+    "parent": "row_house_1_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "laundry_poles",
+    "x": 2.35,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.598,
+    "scale": 0.8,
+    "tag": "poles_2.35"
+   },
+   {
+    "part": "laundry",
+    "x": 2.35,
+    "y": -2.3476,
+    "depth": 1.0,
+    "phase": 0.216,
+    "scale": 0.8,
+    "parent": "poles_2.35"
+   },
+   {
+    "part": "sake_shop_ruin",
+    "x": 4.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.834,
+    "scale": 0.86,
+    "tag": "sake_shop_1_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "sake_shop_home",
+    "x": 4.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.452,
+    "scale": 0.86,
+    "tag": "sake_shop_1",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 6.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.07,
+    "scale": 0.86,
+    "tag": "townhouse_3_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 6.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.688,
+    "scale": 0.86,
+    "tag": "townhouse_3",
+    "repair": "lanterns",
+    "mended": true
    },
    {
     "part": "pine_trunk",
     "x": 10.2,
     "y": -1.53,
     "depth": 1.0,
-    "phase": 0.338,
+    "phase": 0.306,
     "scale": 0.8,
     "flip": true,
-    "tag": "pine2"
+    "tag": "pine1"
    },
    {
     "part": "pine_pad_1",
     "x": 10.7241,
     "y": -2.4045,
     "depth": 1.0,
-    "phase": 0.956,
+    "phase": 0.924,
     "scale": 0.8,
     "flip": true,
-    "parent": "pine2"
+    "parent": "pine1"
    },
    {
     "part": "pine_pad_2",
     "x": 9.448,
     "y": -2.8147,
     "depth": 1.0,
-    "phase": 0.574,
+    "phase": 0.542,
     "scale": 0.8,
     "flip": true,
-    "parent": "pine2"
+    "parent": "pine1"
    },
    {
     "part": "pine_pad_3",
     "x": 10.5532,
     "y": -3.2021,
     "depth": 1.0,
-    "phase": 0.192,
+    "phase": 0.16,
     "scale": 0.8,
     "flip": true,
-    "parent": "pine2"
+    "parent": "pine1"
    },
    {
     "part": "pine_pad_1",
     "x": 9.6987,
     "y": -3.5553,
     "depth": 1.0,
-    "phase": 0.81,
+    "phase": 0.778,
     "scale": 0.8,
     "flip": true,
-    "parent": "pine2"
+    "parent": "pine1"
+   },
+   {
+    "part": "farmhouse_ruin",
+    "x": 14.4,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.396,
+    "scale": 0.86,
+    "tag": "farmhouse_2_old",
+    "repair": "lift",
+    "mended": false
+   },
+   {
+    "part": "farmhouse_home",
+    "x": 14.4,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.014,
+    "scale": 0.86,
+    "tag": "farmhouse_2",
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "smoke_2",
+    "x": 14.2163,
+    "y": -3.571,
+    "depth": 1.0,
+    "phase": 0.632,
+    "scale": 0.55,
+    "parent": "farmhouse_2",
+    "repair": "lift",
+    "mended": true
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 16.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.25,
+    "scale": 0.86,
+    "tag": "townhouse_4_old",
+    "repair": "workshop",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 16.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.868,
+    "scale": 0.86,
+    "tag": "townhouse_4",
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 16.7225,
+    "y": -3.7057,
+    "depth": 1.0,
+    "phase": 0.486,
+    "scale": 0.6,
+    "parent": "townhouse_4_old",
+    "repair": "workshop",
+    "mended": false
+   },
+   {
+    "part": "rice_shop_ruin",
+    "x": 18.5,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.104,
+    "scale": 0.86,
+    "tag": "rice_shop_1_old",
+    "repair": "workshop",
+    "mended": false
+   },
+   {
+    "part": "rice_shop_home",
+    "x": 18.5,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.722,
+    "scale": 0.86,
+    "tag": "rice_shop_1",
+    "repair": "workshop",
+    "mended": true
+   },
+   {
+    "part": "timber_shed_ruin",
+    "x": 24.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.34,
+    "scale": 0.86,
+    "tag": "timber_shed_1_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "timber_shed_home",
+    "x": 24.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.958,
+    "scale": 0.86,
+    "tag": "timber_shed_1",
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "inn_ruin",
+    "x": 27.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.576,
+    "scale": 0.86,
+    "tag": "inn_2_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "inn_home",
+    "x": 27.1,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.194,
+    "scale": 0.86,
+    "tag": "inn_2",
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 26.6713,
+    "y": -3.8405,
+    "depth": 1.0,
+    "phase": 0.812,
+    "scale": 0.6,
+    "parent": "inn_2_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 29.5,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.43,
+    "scale": 0.86,
+    "tag": "townhouse_5_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 29.5,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.048,
+    "scale": 0.86,
+    "tag": "townhouse_5",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "timber_shed_ruin",
+    "x": 31.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.666,
+    "scale": 0.86,
+    "flip": true,
+    "tag": "timber_shed_2_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "timber_shed_home",
+    "x": 31.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.284,
+    "scale": 0.86,
+    "flip": true,
+    "tag": "timber_shed_2",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "farmhouse_ruin",
+    "x": 33.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.902,
+    "scale": 0.86,
+    "tag": "farmhouse_3_old",
+    "repair": "toolmaker",
+    "mended": false
+   },
+   {
+    "part": "farmhouse_home",
+    "x": 33.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.52,
+    "scale": 0.86,
+    "tag": "farmhouse_3",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "smoke_1",
+    "x": 33.845,
+    "y": -3.571,
+    "depth": 1.0,
+    "phase": 0.138,
+    "scale": 0.55,
+    "parent": "farmhouse_3",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "laundry_poles",
+    "x": 35.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.756,
+    "scale": 0.8,
+    "tag": "poles_35.6"
+   },
+   {
+    "part": "laundry",
+    "x": 35.6,
+    "y": -2.3476,
+    "depth": 1.0,
+    "phase": 0.374,
+    "scale": 0.8,
+    "parent": "poles_35.6"
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 37.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.992,
+    "scale": 0.86,
+    "tag": "townhouse_6_old",
+    "repair": "toolmaker",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 37.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.61,
+    "scale": 0.86,
+    "tag": "townhouse_6",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "row_house_ruin",
+    "x": 39.8,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.228,
+    "scale": 0.86,
+    "tag": "row_house_2_old",
+    "repair": "pottery",
+    "mended": false
+   },
+   {
+    "part": "row_house_home",
+    "x": 39.8,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.846,
+    "scale": 0.86,
+    "tag": "row_house_2",
+    "repair": "pottery",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 40.5349,
+    "y": -3.0566,
+    "depth": 1.0,
+    "phase": 0.464,
+    "scale": 0.6,
+    "parent": "row_house_2_old",
+    "repair": "pottery",
+    "mended": false
    },
    {
     "part": "pine_trunk",
-    "x": 38.2,
+    "x": 42.3,
     "y": -1.53,
     "depth": 1.0,
-    "phase": 0.428,
-    "scale": 0.7,
-    "flip": true,
-    "tag": "pine3"
+    "phase": 0.082,
+    "scale": 0.75,
+    "tag": "pine2"
    },
    {
     "part": "pine_pad_1",
-    "x": 38.6586,
-    "y": -2.2977,
+    "x": 41.8086,
+    "y": -2.3511,
     "depth": 1.0,
-    "phase": 0.046,
-    "scale": 0.7,
-    "flip": true,
-    "parent": "pine3"
+    "phase": 0.7,
+    "scale": 0.75,
+    "parent": "pine2"
    },
    {
     "part": "pine_pad_2",
-    "x": 37.542,
-    "y": -2.6566,
+    "x": 43.005,
+    "y": -2.7357,
     "depth": 1.0,
-    "phase": 0.664,
-    "scale": 0.7,
-    "flip": true,
-    "parent": "pine3"
+    "phase": 0.318,
+    "scale": 0.75,
+    "parent": "pine2"
    },
    {
     "part": "pine_pad_3",
-    "x": 38.5091,
-    "y": -2.9956,
+    "x": 41.9689,
+    "y": -3.0989,
     "depth": 1.0,
-    "phase": 0.282,
-    "scale": 0.7,
-    "flip": true,
-    "parent": "pine3"
+    "phase": 0.936,
+    "scale": 0.75,
+    "parent": "pine2"
    },
    {
     "part": "pine_pad_1",
-    "x": 37.7613,
-    "y": -3.3047,
+    "x": 42.77,
+    "y": -3.43,
     "depth": 1.0,
-    "phase": 0.9,
-    "scale": 0.7,
-    "flip": true,
-    "parent": "pine3"
+    "phase": 0.554,
+    "scale": 0.75,
+    "parent": "pine2"
    },
    {
-    "part": "windmill_broken",
-    "x": 3.6,
+    "part": "paper_shop_ruin",
+    "x": 44.0,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.518,
+    "phase": 0.172,
     "scale": 0.86,
-    "tag": "windmill_old",
-    "repair": "windmill",
+    "tag": "paper_shop_2_old",
+    "repair": "glassworks",
     "mended": false
    },
    {
-    "part": "windmill_mended",
-    "x": 3.6,
+    "part": "paper_shop_home",
+    "x": 44.0,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.136,
+    "phase": 0.79,
     "scale": 0.86,
-    "tag": "windmill",
-    "repair": "windmill",
+    "tag": "paper_shop_2",
+    "repair": "glassworks",
     "mended": true
    },
    {
-    "part": "windmill_sails",
-    "x": 3.6,
-    "y": -3.7057,
+    "part": "farmhouse_ruin",
+    "x": 46.4,
+    "y": -1.55,
     "depth": 1.0,
-    "phase": 0.754,
+    "phase": 0.408,
     "scale": 0.86,
-    "parent": "windmill",
-    "repair": "windmill",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 3.9675,
-    "y": -4.1099,
-    "depth": 1.0,
-    "phase": 0.372,
-    "scale": 0.6,
-    "parent": "windmill_old",
-    "repair": "windmill",
+    "tag": "farmhouse_4_old",
+    "repair": "glassworks",
     "mended": false
    },
    {
-    "part": "pagoda_broken",
-    "x": 7.35,
+    "part": "farmhouse_home",
+    "x": 46.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.99,
-    "scale": 0.78,
-    "tag": "pagoda_old",
-    "repair": "pagoda",
-    "mended": false
+    "phase": 0.026,
+    "scale": 0.86,
+    "tag": "farmhouse_4",
+    "repair": "glassworks",
+    "mended": true
    },
    {
-    "part": "pagoda_mended",
-    "x": 7.35,
+    "part": "smoke_2",
+    "x": 46.2775,
+    "y": -3.571,
+    "depth": 1.0,
+    "phase": 0.644,
+    "scale": 0.55,
+    "parent": "farmhouse_4",
+    "repair": "glassworks",
+    "mended": true
+   },
+   {
+    "part": "fence_ruin",
+    "x": 48.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.608,
-    "scale": 0.78,
-    "tag": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 6.3946,
-    "y": -2.3943,
-    "depth": 1.0,
-    "phase": 0.226,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 8.3054,
-    "y": -2.3943,
-    "depth": 1.0,
-    "phase": 0.844,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 6.539,
-    "y": -3.2164,
-    "depth": 1.0,
-    "phase": 0.462,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 8.161,
-    "y": -3.2164,
-    "depth": 1.0,
-    "phase": 0.08,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 6.6835,
-    "y": -3.994,
-    "depth": 1.0,
-    "phase": 0.698,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "pagoda_bell",
-    "x": 8.0165,
-    "y": -3.994,
-    "depth": 1.0,
-    "phase": 0.316,
-    "scale": 0.78,
-    "parent": "pagoda",
-    "repair": "pagoda",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 7.0167,
-    "y": -3.4719,
-    "depth": 1.0,
-    "phase": 0.934,
-    "scale": 0.6,
-    "parent": "pagoda_old",
-    "repair": "pagoda",
-    "mended": false
-   },
-   {
-    "part": "assay_office_broken",
-    "x": 13.3,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.552,
-    "scale": 0.88,
-    "tag": "assayOffice_old",
-    "repair": "assayOffice",
-    "mended": false
-   },
-   {
-    "part": "assay_office_mended",
-    "x": 13.3,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.17,
-    "scale": 0.88,
-    "tag": "assayOffice",
-    "repair": "assayOffice",
-    "mended": true
-   },
-   {
-    "part": "scale_post",
-    "x": 13.3,
-    "y": -3.2921,
-    "depth": 1.0,
-    "phase": 0.788,
-    "scale": 0.88,
-    "parent": "assayOffice",
-    "repair": "assayOffice",
-    "mended": true
-   },
-   {
-    "part": "scale_beam",
-    "x": 13.3,
-    "y": -3.7433,
-    "depth": 1.0,
-    "phase": 0.406,
-    "scale": 0.88,
-    "parent": "assayOffice",
-    "repair": "assayOffice",
-    "mended": true
-   },
-   {
-    "part": "scale_pan",
-    "x": 12.9365,
-    "y": -3.7308,
-    "depth": 1.0,
-    "phase": 0.024,
-    "scale": 0.7040000000000001,
-    "parent": "assayOffice",
-    "repair": "assayOffice",
-    "mended": true
-   },
-   {
-    "part": "scale_pan",
-    "x": 13.6635,
-    "y": -3.7308,
-    "depth": 1.0,
-    "phase": 0.642,
-    "scale": 0.7040000000000001,
-    "parent": "assayOffice",
-    "repair": "assayOffice",
-    "mended": true
-   },
-   {
-    "part": "weather_doll",
-    "x": 13.5507,
-    "y": -2.49,
-    "depth": 1.0,
-    "phase": 0.26,
-    "scale": 0.88,
-    "parent": "assayOffice_old",
-    "repair": "assayOffice",
-    "mended": false
-   },
-   {
-    "part": "storehouse_broken",
-    "x": 16.1,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.878,
-    "scale": 0.88,
-    "tag": "storehouse_old",
-    "repair": "storehouse",
-    "mended": false
-   },
-   {
-    "part": "storehouse_mended",
-    "x": 16.1,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.496,
-    "scale": 0.88,
-    "tag": "storehouse",
-    "repair": "storehouse",
-    "mended": true
-   },
-   {
-    "part": "rice_bale",
-    "x": 16.7016,
-    "y": -3.1919,
-    "depth": 1.0,
-    "phase": 0.114,
-    "scale": 0.7040000000000001,
-    "parent": "storehouse",
-    "repair": "storehouse",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 16.3507,
-    "y": -3.9063,
-    "depth": 1.0,
-    "phase": 0.732,
-    "scale": 0.6,
-    "parent": "storehouse_old",
-    "repair": "storehouse",
-    "mended": false
-   },
-   {
-    "part": "festival_hall_broken",
-    "x": 25.15,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.35,
-    "scale": 0.8,
-    "tag": "festivalHall_old",
-    "repair": "festivalHall",
-    "mended": false
-   },
-   {
-    "part": "festival_hall_mended",
-    "x": 25.15,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.968,
-    "scale": 0.8,
-    "tag": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "festival_drum",
-    "x": 25.15,
-    "y": -1.8804,
-    "depth": 1.0,
-    "phase": 0.586,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_1",
-    "x": 24.1815,
-    "y": -2.6552,
-    "depth": 1.0,
-    "phase": 0.204,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_2",
-    "x": 24.4778,
-    "y": -2.7008,
-    "depth": 1.0,
-    "phase": 0.822,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_1",
-    "x": 24.774,
-    "y": -2.7464,
-    "depth": 1.0,
-    "phase": 0.44,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_2",
-    "x": 25.526,
-    "y": -2.7464,
-    "depth": 1.0,
-    "phase": 0.058,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_1",
-    "x": 25.8222,
-    "y": -2.7008,
-    "depth": 1.0,
-    "phase": 0.676,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "paper_lamp_2",
-    "x": 26.1185,
-    "y": -2.6552,
-    "depth": 1.0,
-    "phase": 0.294,
-    "scale": 0.8,
-    "parent": "festivalHall",
-    "repair": "festivalHall",
-    "mended": true
-   },
-   {
-    "part": "weather_doll",
-    "x": 24.5233,
-    "y": -2.7578,
-    "depth": 1.0,
-    "phase": 0.912,
-    "scale": 0.8,
-    "parent": "festivalHall_old",
-    "repair": "festivalHall",
-    "mended": false
-   },
-   {
-    "part": "carpenter_broken",
-    "x": 28.95,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.53,
-    "scale": 0.84,
-    "tag": "carpenter_old",
-    "repair": "carpenter",
-    "mended": false
-   },
-   {
-    "part": "carpenter_mended",
-    "x": 28.95,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.148,
-    "scale": 0.84,
-    "tag": "carpenter",
-    "repair": "carpenter",
-    "mended": true
-   },
-   {
-    "part": "sawhorse",
-    "x": 30.0865,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.766,
-    "scale": 0.84,
-    "parent": "carpenter",
-    "repair": "carpenter",
-    "mended": true
-   },
-   {
-    "part": "pinwheel_stick",
-    "x": 27.7776,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.384,
-    "scale": 0.84,
-    "parent": "carpenter",
-    "repair": "carpenter",
-    "mended": true
-   },
-   {
-    "part": "pinwheel",
-    "x": 27.7776,
-    "y": -2.1482,
-    "depth": 1.0,
-    "phase": 0.002,
-    "scale": 0.84,
-    "parent": "carpenter",
-    "repair": "carpenter",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 29.1295,
-    "y": -2.1362,
-    "depth": 1.0,
-    "phase": 0.62,
-    "scale": 0.6,
-    "parent": "carpenter_old",
-    "repair": "carpenter",
-    "mended": false
-   },
-   {
-    "part": "herb_garden_broken",
-    "x": 36.1,
-    "y": -1.55,
-    "depth": 1.0,
-    "phase": 0.238,
-    "scale": 0.84,
-    "tag": "herbGarden_old",
+    "phase": 0.262,
+    "scale": 0.86,
+    "tag": "fence_1_old",
     "repair": "herbGarden",
     "mended": false
    },
    {
-    "part": "herb_garden_mended",
-    "x": 36.1,
+    "part": "fence_home",
+    "x": 48.6,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.856,
-    "scale": 0.84,
-    "tag": "herbGarden",
+    "phase": 0.88,
+    "scale": 0.86,
+    "tag": "fence_1",
     "repair": "herbGarden",
     "mended": true
    },
    {
-    "part": "herb_1",
-    "x": 35.1429,
-    "y": -1.7773,
+    "part": "persimmon",
+    "x": 49.8,
+    "y": -1.53,
     "depth": 1.0,
-    "phase": 0.474,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
+    "phase": 0.498,
+    "scale": 0.95
    },
    {
-    "part": "herb_2",
-    "x": 35.454,
-    "y": -1.7773,
+    "part": "inn_ruin",
+    "x": 55.6,
+    "y": -1.55,
     "depth": 1.0,
-    "phase": 0.092,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "herb_3",
-    "x": 35.7531,
-    "y": -1.7773,
-    "depth": 1.0,
-    "phase": 0.71,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "herb_1",
-    "x": 36.4589,
-    "y": -1.7773,
-    "depth": 1.0,
-    "phase": 0.328,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "herb_2",
-    "x": 36.77,
-    "y": -1.7773,
-    "depth": 1.0,
-    "phase": 0.946,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "herb_3",
-    "x": 37.0691,
-    "y": -1.7773,
-    "depth": 1.0,
-    "phase": 0.564,
-    "scale": 0.84,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "butterfly",
-    "x": 36.6384,
-    "y": -2.2678,
-    "depth": 1.0,
-    "phase": 0.182,
-    "scale": 0.504,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "butterfly",
-    "x": 35.3822,
-    "y": -2.3875,
-    "depth": 1.0,
-    "phase": 0.8,
-    "scale": 0.378,
-    "parent": "herbGarden",
-    "repair": "herbGarden",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 35.2267,
-    "y": -2.1601,
-    "depth": 1.0,
-    "phase": 0.418,
-    "scale": 0.6,
-    "parent": "herbGarden_old",
-    "repair": "herbGarden",
+    "phase": 0.116,
+    "scale": 0.86,
+    "tag": "inn_3_old",
+    "repair": "bathhouse",
     "mended": false
+   },
+   {
+    "part": "inn_home",
+    "x": 55.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.734,
+    "scale": 0.86,
+    "tag": "inn_3",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 58.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.352,
+    "scale": 0.86,
+    "tag": "townhouse_7_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 58.6,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.97,
+    "scale": 0.86,
+    "tag": "townhouse_7",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "persimmon",
+    "x": 60.3,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.588,
+    "scale": 0.9,
+    "flip": true
+   },
+   {
+    "part": "pavilion_ruin",
+    "x": 61.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.206,
+    "scale": 0.86,
+    "tag": "pavilion_1_old",
+    "repair": "observatory",
+    "mended": false
+   },
+   {
+    "part": "pavilion_home",
+    "x": 61.7,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.824,
+    "scale": 0.86,
+    "tag": "pavilion_1",
+    "repair": "observatory",
+    "mended": true
    },
    {
     "part": "observatory_broken",
-    "x": 32.3,
+    "x": 64.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.036,
+    "phase": 0.442,
     "scale": 0.84,
     "tag": "observatory_old",
     "repair": "observatory",
@@ -4062,10 +4210,10 @@
    },
    {
     "part": "observatory_mended",
-    "x": 32.3,
+    "x": 64.4,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.654,
+    "phase": 0.06,
     "scale": 0.84,
     "tag": "observatory",
     "repair": "observatory",
@@ -4073,10 +4221,10 @@
    },
    {
     "part": "telescope",
-    "x": 32.4316,
+    "x": 64.5316,
     "y": -3.524,
     "depth": 1.0,
-    "phase": 0.272,
+    "phase": 0.678,
     "scale": 0.84,
     "parent": "observatory",
     "repair": "observatory",
@@ -4084,10 +4232,10 @@
    },
    {
     "part": "star_vane_pole",
-    "x": 32.1205,
+    "x": 64.2205,
     "y": -3.8829,
     "depth": 1.0,
-    "phase": 0.89,
+    "phase": 0.296,
     "scale": 0.84,
     "parent": "observatory",
     "repair": "observatory",
@@ -4095,10 +4243,10 @@
    },
    {
     "part": "star_vane",
-    "x": 32.1205,
+    "x": 64.2205,
     "y": -4.2179,
     "depth": 1.0,
-    "phase": 0.508,
+    "phase": 0.914,
     "scale": 0.84,
     "parent": "observatory",
     "repair": "observatory",
@@ -4106,153 +4254,1146 @@
    },
    {
     "part": "sparrow",
-    "x": 31.8215,
+    "x": 63.9215,
     "y": -3.2967,
     "depth": 1.0,
-    "phase": 0.126,
+    "phase": 0.532,
     "scale": 0.6,
     "parent": "observatory_old",
     "repair": "observatory",
     "mended": false
    },
    {
-    "part": "boathouse_broken",
-    "x": 1.75,
+    "part": "farmhouse_ruin",
+    "x": 67.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.15,
+    "scale": 0.86,
+    "tag": "farmhouse_5_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "farmhouse_home",
+    "x": 67.2,
+    "y": -1.55,
+    "depth": 1.0,
+    "phase": 0.768,
+    "scale": 0.86,
+    "tag": "farmhouse_5",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "smoke_1",
+    "x": 67.3837,
+    "y": -3.571,
+    "depth": 1.0,
+    "phase": 0.386,
+    "scale": 0.55,
+    "parent": "farmhouse_5",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "pine_trunk",
+    "x": 69.4,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.004,
+    "scale": 0.85,
+    "flip": true,
+    "tag": "pine3"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 69.9569,
+    "y": -2.458,
+    "depth": 1.0,
+    "phase": 0.622,
+    "scale": 0.85,
+    "flip": true,
+    "parent": "pine3"
+   },
+   {
+    "part": "pine_pad_2",
+    "x": 68.601,
+    "y": -2.8938,
+    "depth": 1.0,
+    "phase": 0.24,
+    "scale": 0.85,
+    "flip": true,
+    "parent": "pine3"
+   },
+   {
+    "part": "pine_pad_3",
+    "x": 69.7753,
+    "y": -3.3054,
+    "depth": 1.0,
+    "phase": 0.858,
+    "scale": 0.85,
+    "flip": true,
+    "parent": "pine3"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 68.8673,
+    "y": -3.6807,
+    "depth": 1.0,
+    "phase": 0.476,
+    "scale": 0.85,
+    "flip": true,
+    "parent": "pine3"
+   },
+   {
+    "part": "pine_trunk",
+    "x": 71.3,
+    "y": -2.33,
+    "depth": 1.0,
+    "phase": 0.094,
+    "scale": 0.7,
+    "flip": true,
+    "tag": "pine4"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 71.7586,
+    "y": -3.0977,
+    "depth": 1.0,
+    "phase": 0.712,
+    "scale": 0.7,
+    "flip": true,
+    "parent": "pine4"
+   },
+   {
+    "part": "pine_pad_2",
+    "x": 70.642,
+    "y": -3.4566,
+    "depth": 1.0,
+    "phase": 0.33,
+    "scale": 0.7,
+    "flip": true,
+    "parent": "pine4"
+   },
+   {
+    "part": "pine_pad_3",
+    "x": 71.6091,
+    "y": -3.7956,
+    "depth": 1.0,
+    "phase": 0.948,
+    "scale": 0.7,
+    "flip": true,
+    "parent": "pine4"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 70.8613,
+    "y": -4.1047,
+    "depth": 1.0,
+    "phase": 0.566,
+    "scale": 0.7,
+    "flip": true,
+    "parent": "pine4"
+   },
+   {
+    "part": "pagoda_broken",
+    "x": 74.4,
+    "y": -2.47,
+    "depth": 1.0,
+    "phase": 0.184,
+    "scale": 0.86,
+    "tag": "pagoda_old",
+    "repair": "pagoda",
+    "mended": false
+   },
+   {
+    "part": "pagoda_mended",
+    "x": 74.4,
+    "y": -2.47,
+    "depth": 1.0,
+    "phase": 0.802,
+    "scale": 0.86,
+    "tag": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 73.3466,
+    "y": -3.4009,
+    "depth": 1.0,
+    "phase": 0.42,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 75.4534,
+    "y": -3.4009,
+    "depth": 1.0,
+    "phase": 0.038,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 73.5059,
+    "y": -4.3073,
+    "depth": 1.0,
+    "phase": 0.656,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 75.2941,
+    "y": -4.3073,
+    "depth": 1.0,
+    "phase": 0.274,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 73.6651,
+    "y": -5.1647,
+    "depth": 1.0,
+    "phase": 0.892,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "pagoda_bell",
+    "x": 75.1349,
+    "y": -5.1647,
+    "depth": 1.0,
+    "phase": 0.51,
+    "scale": 0.86,
+    "parent": "pagoda",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 74.0325,
+    "y": -4.589,
+    "depth": 1.0,
+    "phase": 0.128,
+    "scale": 0.6,
+    "parent": "pagoda_old",
+    "repair": "pagoda",
+    "mended": false
+   },
+   {
+    "part": "pine_trunk",
+    "x": 77.2,
+    "y": -2.29,
+    "depth": 1.0,
+    "phase": 0.746,
+    "scale": 0.72,
+    "tag": "pine5"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 76.7283,
+    "y": -3.0791,
+    "depth": 1.0,
+    "phase": 0.364,
+    "scale": 0.72,
+    "parent": "pine5"
+   },
+   {
+    "part": "pine_pad_2",
+    "x": 77.8768,
+    "y": -3.4483,
+    "depth": 1.0,
+    "phase": 0.982,
+    "scale": 0.72,
+    "parent": "pine5"
+   },
+   {
+    "part": "pine_pad_3",
+    "x": 76.8821,
+    "y": -3.7969,
+    "depth": 1.0,
+    "phase": 0.6,
+    "scale": 0.72,
+    "parent": "pine5"
+   },
+   {
+    "part": "pine_pad_1",
+    "x": 77.6512,
+    "y": -4.1148,
+    "depth": 1.0,
+    "phase": 0.218,
+    "scale": 0.72,
+    "parent": "pine5"
+   },
+   {
+    "part": "little_torii",
+    "x": 70.3,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.836,
+    "scale": 0.62
+   },
+   {
+    "part": "little_torii",
+    "x": 71.2,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.454,
+    "scale": 0.62
+   },
+   {
+    "part": "little_torii",
+    "x": 72.1,
+    "y": -1.53,
+    "depth": 1.0,
+    "phase": 0.072,
+    "scale": 0.62
+   },
+   {
+    "part": "sea_light",
+    "x": -38.6,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.744,
-    "scale": 0.9,
+    "phase": 0.69,
+    "scale": 1.05
+   },
+   {
+    "part": "net_rack_ruin",
+    "x": -36.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.308,
+    "scale": 0.92,
+    "tag": "net_rack_1_old",
+    "repair": "windmill",
+    "mended": false
+   },
+   {
+    "part": "net_rack_home",
+    "x": -36.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.926,
+    "scale": 0.92,
+    "tag": "net_rack_1",
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "windmill_broken",
+    "x": -34.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.544,
+    "scale": 0.95,
+    "tag": "windmill_old",
+    "repair": "windmill",
+    "mended": false
+   },
+   {
+    "part": "windmill_mended",
+    "x": -34.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.162,
+    "scale": 0.95,
+    "tag": "windmill",
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "windmill_sails",
+    "x": -34.7,
+    "y": -2.3813,
+    "depth": 1.0,
+    "phase": 0.78,
+    "scale": 0.95,
+    "parent": "windmill",
+    "repair": "windmill",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -34.2941,
+    "y": -2.8278,
+    "depth": 1.0,
+    "phase": 0.398,
+    "scale": 0.6,
+    "parent": "windmill_old",
+    "repair": "windmill",
+    "mended": false
+   },
+   {
+    "part": "boathouse_broken",
+    "x": -32.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.016,
+    "scale": 0.95,
     "tag": "boathouse_old",
     "repair": "boathouse",
     "mended": false
    },
    {
     "part": "boathouse_mended",
-    "x": 1.75,
+    "x": -32.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.362,
-    "scale": 0.9,
+    "phase": 0.634,
+    "scale": 0.95,
     "tag": "boathouse",
     "repair": "boathouse",
     "mended": true
    },
    {
     "part": "hung_boat",
-    "x": 1.468,
-    "y": -1.1408,
+    "x": -32.2977,
+    "y": -1.2042,
     "depth": 1.0,
-    "phase": 0.98,
-    "scale": 0.9,
+    "phase": 0.252,
+    "scale": 0.95,
     "parent": "boathouse",
     "repair": "boathouse",
     "mended": true
    },
    {
     "part": "lantern_small",
-    "x": 2.9293,
-    "y": -1.3715,
+    "x": -30.7552,
+    "y": -1.4477,
     "depth": 1.0,
-    "phase": 0.598,
-    "scale": 0.9,
+    "phase": 0.87,
+    "scale": 0.95,
     "parent": "boathouse",
     "repair": "boathouse",
     "mended": true
    },
    {
     "part": "sparrow",
-    "x": 2.7114,
-    "y": -0.4615,
+    "x": -30.9852,
+    "y": -0.4871,
     "depth": 1.0,
-    "phase": 0.216,
+    "phase": 0.488,
     "scale": 0.6,
     "parent": "boathouse_old",
     "repair": "boathouse",
     "mended": false
    },
    {
+    "part": "bollard",
+    "x": -30.1,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.106
+   },
+   {
+    "part": "fisher_hut_ruin",
+    "x": -28.8,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.724,
+    "scale": 0.92,
+    "tag": "fisher_hut_1_old",
+    "repair": "boathouse",
+    "mended": false
+   },
+   {
+    "part": "fisher_hut_home",
+    "x": -28.8,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.342,
+    "scale": 0.92,
+    "tag": "fisher_hut_1",
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -29.0621,
+    "y": -1.2841,
+    "depth": 1.0,
+    "phase": 0.96,
+    "scale": 0.6,
+    "parent": "fisher_hut_1_old",
+    "repair": "boathouse",
+    "mended": false
+   },
+   {
+    "part": "net_loft_ruin",
+    "x": -26.9,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.578,
+    "scale": 0.92,
+    "tag": "net_loft_1_old",
+    "repair": "boathouse",
+    "mended": false
+   },
+   {
+    "part": "net_loft_home",
+    "x": -26.9,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.196,
+    "scale": 0.92,
+    "tag": "net_loft_1",
+    "repair": "boathouse",
+    "mended": true
+   },
+   {
+    "part": "crates",
+    "x": -25.55,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.814,
+    "scale": 0.85
+   },
+   {
+    "part": "crane_ruin",
+    "x": -24.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.432,
+    "scale": 0.92,
+    "tag": "crane_1_old",
+    "repair": "fishMarket",
+    "mended": false
+   },
+   {
+    "part": "crane_home",
+    "x": -24.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.05,
+    "scale": 0.92,
+    "tag": "crane_1",
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
     "part": "fish_market_broken",
-    "x": 5.05,
+    "x": -22.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.834,
-    "scale": 0.92,
+    "phase": 0.668,
+    "scale": 0.95,
     "tag": "fishMarket_old",
     "repair": "fishMarket",
     "mended": false
    },
    {
     "part": "fish_market_mended",
-    "x": 5.05,
+    "x": -22.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.452,
-    "scale": 0.92,
+    "phase": 0.286,
+    "scale": 0.95,
     "tag": "fishMarket",
     "repair": "fishMarket",
     "mended": true
    },
    {
     "part": "hung_fish",
-    "x": 4.539,
-    "y": -1.1662,
+    "x": -22.7277,
+    "y": -1.2042,
     "depth": 1.0,
-    "phase": 0.07,
-    "scale": 0.92,
+    "phase": 0.904,
+    "scale": 0.95,
     "parent": "fishMarket",
     "repair": "fishMarket",
     "mended": true
    },
    {
     "part": "hung_fish",
-    "x": 5.561,
-    "y": -1.1662,
+    "x": -21.6723,
+    "y": -1.2042,
     "depth": 1.0,
-    "phase": 0.688,
-    "scale": 0.92,
+    "phase": 0.522,
+    "scale": 0.95,
     "parent": "fishMarket",
     "repair": "fishMarket",
     "mended": true
    },
    {
     "part": "catch_flag_pole",
-    "x": 6.3341,
+    "x": -20.874,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.306,
-    "scale": 0.92,
+    "phase": 0.14,
+    "scale": 0.95,
     "parent": "fishMarket",
     "repair": "fishMarket",
     "mended": true
    },
    {
     "part": "catch_flag",
-    "x": 6.3538,
-    "y": -1.9392,
+    "x": -20.8537,
+    "y": -2.0025,
     "depth": 1.0,
-    "phase": 0.924,
-    "scale": 0.92,
+    "phase": 0.758,
+    "scale": 0.95,
     "parent": "fishMarket",
     "repair": "fishMarket",
     "mended": true
    },
    {
     "part": "weather_doll",
-    "x": 4.5259,
-    "y": -1.1269,
+    "x": -22.7412,
+    "y": -1.1636,
     "depth": 1.0,
-    "phase": 0.542,
-    "scale": 0.92,
+    "phase": 0.376,
+    "scale": 0.95,
     "parent": "fishMarket_old",
     "repair": "fishMarket",
     "mended": false
+   },
+   {
+    "part": "fisher_hut_ruin",
+    "x": -19.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.994,
+    "scale": 0.92,
+    "flip": true,
+    "tag": "fisher_hut_2_old",
+    "repair": "fishMarket",
+    "mended": false
+   },
+   {
+    "part": "fisher_hut_home",
+    "x": -19.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.612,
+    "scale": 0.92,
+    "flip": true,
+    "tag": "fisher_hut_2",
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "smoke_1",
+    "x": -19.9465,
+    "y": -1.2448,
+    "depth": 1.0,
+    "phase": 0.23,
+    "scale": 0.5,
+    "parent": "fisher_hut_2",
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "canal",
+    "x": -17.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.848
+   },
+   {
+    "part": "canal_lines",
+    "x": -17.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.466
+   },
+   {
+    "part": "bridge_ruin",
+    "x": -17.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.084,
+    "tag": "bridge_1_old",
+    "repair": "fishMarket",
+    "mended": false
+   },
+   {
+    "part": "bridge_home",
+    "x": -17.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.702,
+    "tag": "bridge_1",
+    "repair": "fishMarket",
+    "mended": true
+   },
+   {
+    "part": "bridge_deck",
+    "x": -17.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.32
+   },
+   {
+    "part": "willow_trunk",
+    "x": -15.95,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.938,
+    "scale": 0.95,
+    "tag": "willow_-15.95"
+   },
+   {
+    "part": "willow_1",
+    "x": -16.613,
+    "y": -1.6236,
+    "depth": 1.0,
+    "phase": 0.556,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "willow_2",
+    "x": -16.3694,
+    "y": -1.7319,
+    "depth": 1.0,
+    "phase": 0.174,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "willow_1",
+    "x": -16.0988,
+    "y": -1.7725,
+    "depth": 1.0,
+    "phase": 0.792,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "willow_2",
+    "x": -15.8553,
+    "y": -1.6913,
+    "depth": 1.0,
+    "phase": 0.41,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "willow_2",
+    "x": -15.5712,
+    "y": -1.7589,
+    "depth": 1.0,
+    "phase": 0.028,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "willow_1",
+    "x": -15.26,
+    "y": -1.6101,
+    "depth": 1.0,
+    "phase": 0.646,
+    "scale": 0.95,
+    "parent": "willow_-15.95"
+   },
+   {
+    "part": "storehouse_broken",
+    "x": -14.55,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.264,
+    "scale": 0.92,
+    "tag": "storehouse_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "storehouse_mended",
+    "x": -14.55,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.882,
+    "scale": 0.92,
+    "tag": "storehouse",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "rice_bale",
+    "x": -13.9211,
+    "y": -1.7165,
+    "depth": 1.0,
+    "phase": 0.5,
+    "scale": 0.7360000000000001,
+    "parent": "storehouse",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -14.2879,
+    "y": -2.4634,
+    "depth": 1.0,
+    "phase": 0.118,
+    "scale": 0.6,
+    "parent": "storehouse_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "sake_shop_ruin",
+    "x": -12.45,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.736,
+    "scale": 0.92,
+    "tag": "sake_shop_2_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "sake_shop_home",
+    "x": -12.45,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.354,
+    "scale": 0.92,
+    "tag": "sake_shop_2",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "well_ruin",
+    "x": -11.0,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.972,
+    "scale": 0.92,
+    "tag": "well_1_old",
+    "repair": "storehouse",
+    "mended": false
+   },
+   {
+    "part": "well_home",
+    "x": -11.0,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.59,
+    "scale": 0.92,
+    "tag": "well_1",
+    "repair": "storehouse",
+    "mended": true
+   },
+   {
+    "part": "camellia",
+    "x": -10.45,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.208,
+    "scale": 0.85
+   },
+   {
+    "part": "row_house_ruin",
+    "x": -8.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.826,
+    "scale": 0.92,
+    "tag": "row_house_3_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "row_house_home",
+    "x": -8.6,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.444,
+    "scale": 0.92,
+    "tag": "row_house_3",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -8.2069,
+    "y": -1.6117,
+    "depth": 1.0,
+    "phase": 0.062,
+    "scale": 0.6,
+    "parent": "row_house_3_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "assay_office_broken",
+    "x": -5.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.68,
+    "scale": 0.92,
+    "tag": "assayOffice_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "assay_office_mended",
+    "x": -5.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.298,
+    "scale": 0.92,
+    "tag": "assayOffice",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "scale_post",
+    "x": -5.75,
+    "y": -1.8213,
+    "depth": 1.0,
+    "phase": 0.916,
+    "scale": 0.92,
+    "parent": "assayOffice",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "scale_beam",
+    "x": -5.75,
+    "y": -2.293,
+    "depth": 1.0,
+    "phase": 0.534,
+    "scale": 0.92,
+    "parent": "assayOffice",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "scale_pan",
+    "x": -6.13,
+    "y": -2.2799,
+    "depth": 1.0,
+    "phase": 0.152,
+    "scale": 0.7360000000000001,
+    "parent": "assayOffice",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "scale_pan",
+    "x": -5.37,
+    "y": -2.2799,
+    "depth": 1.0,
+    "phase": 0.77,
+    "scale": 0.7360000000000001,
+    "parent": "assayOffice",
+    "repair": "assayOffice",
+    "mended": true
+   },
+   {
+    "part": "weather_doll",
+    "x": -5.4879,
+    "y": -0.9827,
+    "depth": 1.0,
+    "phase": 0.388,
+    "scale": 0.92,
+    "parent": "assayOffice_old",
+    "repair": "assayOffice",
+    "mended": false
+   },
+   {
+    "part": "handcart",
+    "x": -4.1,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.006,
+    "scale": 0.85
+   },
+   {
+    "part": "rice_shop_ruin",
+    "x": -2.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.624,
+    "scale": 0.92,
+    "tag": "rice_shop_2_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "rice_shop_home",
+    "x": -2.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.242,
+    "scale": 0.92,
+    "tag": "rice_shop_2",
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "stamp_office_broken",
+    "x": -0.65,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.86,
+    "scale": 0.98,
+    "tag": "stampOffice_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "stamp_office_mended",
+    "x": -0.65,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.478,
+    "scale": 0.98,
+    "tag": "stampOffice",
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "giant_stamp",
+    "x": -0.65,
+    "y": -2.1076,
+    "depth": 1.0,
+    "phase": 0.096,
+    "scale": 0.98,
+    "parent": "stampOffice",
+    "repair": "stampOffice",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -0.2313,
+    "y": -2.0378,
+    "depth": 1.0,
+    "phase": 0.714,
+    "scale": 0.6,
+    "parent": "stampOffice_old",
+    "repair": "stampOffice",
+    "mended": false
+   },
+   {
+    "part": "barrels",
+    "x": 0.72,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.332,
+    "scale": 0.8
+   },
+   {
+    "part": "teahouse_broken",
+    "x": 2.9,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.95,
+    "scale": 0.95,
+    "tag": "teahouse_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "teahouse_mended",
+    "x": 2.9,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.568,
+    "scale": 0.95,
+    "tag": "teahouse",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "smoke_1",
+    "x": 2.2776,
+    "y": -1.9754,
+    "depth": 1.0,
+    "phase": 0.186,
+    "scale": 0.6649999999999999,
+    "parent": "teahouse",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "tea_curtain",
+    "x": 3.1435,
+    "y": -1.0148,
+    "depth": 1.0,
+    "phase": 0.804,
+    "scale": 0.95,
+    "parent": "teahouse",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "tea_bench",
+    "x": 2.3588,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.422,
+    "scale": 0.95,
+    "parent": "teahouse",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "tea_parasol",
+    "x": 2.007,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.04,
+    "scale": 0.95,
+    "parent": "teahouse",
+    "repair": "teahouse",
+    "mended": true
+   },
+   {
+    "part": "weather_doll",
+    "x": 2.4941,
+    "y": -1.096,
+    "depth": 1.0,
+    "phase": 0.658,
+    "scale": 0.95,
+    "parent": "teahouse_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 5.25,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.276,
+    "scale": 0.92,
+    "tag": "townhouse_8_old",
+    "repair": "teahouse",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 5.25,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.894,
+    "scale": 0.92,
+    "tag": "townhouse_8",
+    "repair": "teahouse",
+    "mended": true
    },
    {
     "part": "shop_worn",
     "x": 7.5,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.16,
+    "phase": 0.512,
     "tag": "shop",
     "stage": 0
    },
@@ -4261,7 +5402,7 @@
     "x": 7.5,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.778,
+    "phase": 0.13,
     "tag": "shop",
     "stage": 1
    },
@@ -4270,7 +5411,7 @@
     "x": 7.8988,
     "y": -1.0682,
     "depth": 1.0,
-    "phase": 0.396,
+    "phase": 0.748,
     "parent": "shop"
    },
    {
@@ -4278,7 +5419,7 @@
     "x": 6.7024,
     "y": -1.2248,
     "depth": 1.0,
-    "phase": 0.014,
+    "phase": 0.366,
     "scale": 1.15,
     "parent": "shop"
    },
@@ -4287,7 +5428,7 @@
     "x": 6.8448,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.632,
+    "phase": 0.984,
     "scale": 0.8,
     "parent": "shop"
    },
@@ -4296,7 +5437,7 @@
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.25,
+    "phase": 0.602,
     "scale": 0.95,
     "tag": "shrine_old",
     "repair": "shrine",
@@ -4307,7 +5448,7 @@
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.868,
+    "phase": 0.22,
     "scale": 0.95,
     "tag": "shrine",
     "repair": "shrine",
@@ -4318,7 +5459,7 @@
     "x": 10.0,
     "y": -1.1907,
     "depth": 1.0,
-    "phase": 0.486,
+    "phase": 0.838,
     "scale": 0.741,
     "parent": "shrine",
     "repair": "shrine",
@@ -4329,7 +5470,7 @@
     "x": 9.6482,
     "y": -0.9985,
     "depth": 1.0,
-    "phase": 0.104,
+    "phase": 0.456,
     "scale": 0.57,
     "parent": "shrine",
     "repair": "shrine",
@@ -4340,7 +5481,7 @@
     "x": 10.0,
     "y": -1.0689,
     "depth": 1.0,
-    "phase": 0.722,
+    "phase": 0.074,
     "scale": 0.57,
     "parent": "shrine",
     "repair": "shrine",
@@ -4351,7 +5492,7 @@
     "x": 10.3518,
     "y": -0.9985,
     "depth": 1.0,
-    "phase": 0.34,
+    "phase": 0.692,
     "scale": 0.57,
     "parent": "shrine",
     "repair": "shrine",
@@ -4362,337 +5503,81 @@
     "x": 9.5264,
     "y": -2.0566,
     "depth": 1.0,
-    "phase": 0.958,
+    "phase": 0.31,
     "scale": 0.6,
     "parent": "shrine_old",
     "repair": "shrine",
     "mended": false
    },
    {
-    "part": "stamp_office_broken",
-    "x": 14.55,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.576,
-    "scale": 0.98,
-    "tag": "stampOffice_old",
-    "repair": "stampOffice",
-    "mended": false
-   },
-   {
-    "part": "stamp_office_mended",
-    "x": 14.55,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.194,
-    "scale": 0.98,
-    "tag": "stampOffice",
-    "repair": "stampOffice",
-    "mended": true
-   },
-   {
-    "part": "giant_stamp",
-    "x": 14.55,
-    "y": -2.1076,
-    "depth": 1.0,
-    "phase": 0.812,
-    "scale": 0.98,
-    "parent": "stampOffice",
-    "repair": "stampOffice",
-    "mended": true
-   },
-   {
-    "part": "sparrow",
-    "x": 14.9687,
-    "y": -2.0378,
-    "depth": 1.0,
-    "phase": 0.43,
-    "scale": 0.6,
-    "parent": "stampOffice_old",
-    "repair": "stampOffice",
-    "mended": false
-   },
-   {
-    "part": "teahouse_broken",
-    "x": 17.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.048,
-    "scale": 0.95,
-    "tag": "teahouse_old",
-    "repair": "teahouse",
-    "mended": false
-   },
-   {
-    "part": "teahouse_mended",
-    "x": 17.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.666,
-    "scale": 0.95,
-    "tag": "teahouse",
-    "repair": "teahouse",
-    "mended": true
-   },
-   {
-    "part": "smoke_1",
-    "x": 16.6776,
-    "y": -1.9754,
-    "depth": 1.0,
-    "phase": 0.284,
-    "scale": 0.6649999999999999,
-    "parent": "teahouse",
-    "repair": "teahouse",
-    "mended": true
-   },
-   {
-    "part": "tea_curtain",
-    "x": 17.5435,
-    "y": -1.0148,
-    "depth": 1.0,
-    "phase": 0.902,
-    "scale": 0.95,
-    "parent": "teahouse",
-    "repair": "teahouse",
-    "mended": true
-   },
-   {
-    "part": "tea_bench",
-    "x": 16.7588,
-    "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.52,
-    "scale": 0.95,
-    "parent": "teahouse",
-    "repair": "teahouse",
-    "mended": true
-   },
-   {
-    "part": "tea_parasol",
-    "x": 16.407,
-    "y": 0.0,
-    "depth": 1.0,
-    "phase": 0.138,
-    "scale": 0.95,
-    "parent": "teahouse",
-    "repair": "teahouse",
-    "mended": true
-   },
-   {
-    "part": "weather_doll",
-    "x": 16.8941,
-    "y": -1.096,
-    "depth": 1.0,
-    "phase": 0.756,
-    "scale": 0.95,
-    "parent": "teahouse_old",
-    "repair": "teahouse",
-    "mended": false
-   },
-   {
-    "part": "bathhouse_broken",
-    "x": 20.75,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.374,
-    "scale": 0.92,
-    "tag": "bathhouse_old",
-    "repair": "bathhouse",
-    "mended": false
-   },
-   {
-    "part": "bathhouse_mended",
-    "x": 20.75,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.992,
-    "scale": 0.92,
-    "tag": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "smoke_3",
-    "x": 21.8441,
-    "y": -3.1316,
-    "depth": 1.0,
-    "phase": 0.61,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "smoke_2",
-    "x": 19.9638,
-    "y": -2.8172,
-    "depth": 1.0,
-    "phase": 0.228,
-    "scale": 0.7360000000000001,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "shadow_mother",
-    "x": 19.7673,
-    "y": -0.5241,
-    "depth": 1.0,
-    "phase": 0.846,
-    "scale": 0.8280000000000001,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "shadow_child",
-    "x": 19.9769,
-    "y": -0.5241,
-    "depth": 1.0,
-    "phase": 0.464,
-    "scale": 0.8280000000000001,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "bath_curtain",
-    "x": 20.75,
-    "y": -1.0482,
-    "depth": 1.0,
-    "phase": 0.082,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "lantern_small",
-    "x": 20.1473,
-    "y": -1.2448,
-    "depth": 1.0,
-    "phase": 0.7,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "lantern_small",
-    "x": 21.3527,
-    "y": -1.2448,
-    "depth": 1.0,
-    "phase": 0.318,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "wind_chime",
-    "x": 22.2568,
-    "y": -1.2972,
-    "depth": 1.0,
-    "phase": 0.936,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "wind_chime",
-    "x": 19.2432,
-    "y": -1.2972,
-    "depth": 1.0,
-    "phase": 0.554,
-    "scale": 0.92,
-    "parent": "bathhouse",
-    "repair": "bathhouse",
-    "mended": true
-   },
-   {
-    "part": "weather_doll",
-    "x": 20.1604,
-    "y": -1.2448,
-    "depth": 1.0,
-    "phase": 0.172,
-    "scale": 0.92,
-    "parent": "bathhouse_old",
-    "repair": "bathhouse",
-    "mended": false
-   },
-   {
-    "part": "sparrow",
-    "x": 19.9638,
-    "y": -1.8737,
-    "depth": 1.0,
-    "phase": 0.79,
-    "scale": 0.6,
-    "parent": "bathhouse_old",
-    "repair": "bathhouse",
-    "mended": false
-   },
-   {
     "part": "lift_house_broken",
-    "x": 23.35,
+    "x": 15.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.408,
-    "scale": 0.8,
+    "phase": 0.928,
+    "scale": 0.92,
     "tag": "lift_old",
     "repair": "lift",
     "mended": false
    },
    {
     "part": "lift_house_mended",
-    "x": 23.35,
+    "x": 15.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.026,
-    "scale": 0.8,
+    "phase": 0.546,
+    "scale": 0.92,
     "tag": "lift",
     "repair": "lift",
     "mended": true
    },
    {
     "part": "lift_wheel",
-    "x": 23.35,
-    "y": -1.6179,
+    "x": 15.1,
+    "y": -1.8606,
     "depth": 1.0,
-    "phase": 0.644,
-    "scale": 0.8,
+    "phase": 0.164,
+    "scale": 0.92,
     "parent": "lift",
     "repair": "lift",
     "mended": true
    },
    {
     "part": "lift_cage",
-    "x": 23.35,
-    "y": -1.4242,
+    "x": 15.1,
+    "y": -1.6379,
     "depth": 1.0,
-    "phase": 0.262,
-    "scale": 0.8,
+    "phase": 0.782,
+    "scale": 0.92,
     "parent": "lift",
     "repair": "lift",
     "mended": true
    },
    {
     "part": "sparrow",
-    "x": 23.6918,
-    "y": -1.937,
+    "x": 15.4931,
+    "y": -2.2275,
     "depth": 1.0,
-    "phase": 0.88,
+    "phase": 0.4,
     "scale": 0.6,
     "parent": "lift_old",
     "repair": "lift",
     "mended": false
    },
    {
+    "part": "notice_board",
+    "x": 16.55,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.018,
+    "scale": 0.9
+   },
+   {
     "part": "tool_shop_broken",
-    "x": 26.35,
+    "x": 18.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.498,
+    "phase": 0.636,
     "scale": 0.95,
     "tag": "workshop_old",
     "repair": "workshop",
@@ -4700,10 +5585,10 @@
    },
    {
     "part": "tool_shop_mended",
-    "x": 26.35,
+    "x": 18.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.116,
+    "phase": 0.254,
     "scale": 0.95,
     "tag": "workshop",
     "repair": "workshop",
@@ -4711,10 +5596,10 @@
    },
    {
     "part": "grindstone",
-    "x": 26.553,
+    "x": 18.553,
     "y": -0.5142,
     "depth": 1.0,
-    "phase": 0.734,
+    "phase": 0.872,
     "scale": 0.95,
     "parent": "workshop",
     "repair": "workshop",
@@ -4722,10 +5607,10 @@
    },
    {
     "part": "wind_chime",
-    "x": 27.5001,
+    "x": 19.5001,
     "y": -1.2854,
     "depth": 1.0,
-    "phase": 0.352,
+    "phase": 0.49,
     "scale": 0.95,
     "parent": "workshop",
     "repair": "workshop",
@@ -4733,72 +5618,306 @@
    },
    {
     "part": "weather_doll",
-    "x": 27.1077,
+    "x": 19.1077,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.97,
+    "phase": 0.108,
     "scale": 0.95,
     "parent": "workshop_old",
     "repair": "workshop",
     "mended": false
    },
    {
-    "part": "forge_broken",
-    "x": 29.55,
+    "part": "woodpile",
+    "x": 20.05,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.726,
+    "scale": 0.8
+   },
+   {
+    "part": "canal",
+    "x": 22.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.588,
+    "phase": 0.344
+   },
+   {
+    "part": "canal_lines",
+    "x": 22.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.962
+   },
+   {
+    "part": "bridge_ruin",
+    "x": 22.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.58,
+    "tag": "bridge_2_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "bridge_home",
+    "x": 22.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.198,
+    "tag": "bridge_2",
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "bridge_deck",
+    "x": 22.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.816
+   },
+   {
+    "part": "willow_trunk",
+    "x": 23.65,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.434,
+    "scale": 0.95,
+    "flip": true,
+    "tag": "willow_23.65"
+   },
+   {
+    "part": "willow_1",
+    "x": 24.313,
+    "y": -1.6236,
+    "depth": 1.0,
+    "phase": 0.052,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "willow_2",
+    "x": 24.0694,
+    "y": -1.7319,
+    "depth": 1.0,
+    "phase": 0.67,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "willow_1",
+    "x": 23.7988,
+    "y": -1.7725,
+    "depth": 1.0,
+    "phase": 0.288,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "willow_2",
+    "x": 23.5553,
+    "y": -1.6913,
+    "depth": 1.0,
+    "phase": 0.906,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "willow_2",
+    "x": 23.2712,
+    "y": -1.7589,
+    "depth": 1.0,
+    "phase": 0.524,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "willow_1",
+    "x": 22.96,
+    "y": -1.6101,
+    "depth": 1.0,
+    "phase": 0.142,
+    "scale": 0.95,
+    "parent": "willow_23.65"
+   },
+   {
+    "part": "forge_broken",
+    "x": 25.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.76,
     "tag": "forge_old",
     "repair": "forge",
     "mended": false
    },
    {
     "part": "forge_mended",
-    "x": 29.55,
+    "x": 25.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.206,
+    "phase": 0.378,
     "tag": "forge",
     "repair": "forge",
     "mended": true
    },
    {
     "part": "smoke_2",
-    "x": 30.4473,
+    "x": 26.2973,
     "y": -1.7803,
     "depth": 1.0,
-    "phase": 0.824,
+    "phase": 0.996,
     "parent": "forge",
     "repair": "forge",
     "mended": true
    },
    {
     "part": "lantern_small",
-    "x": 28.4818,
+    "x": 24.3318,
     "y": -0.997,
     "depth": 1.0,
-    "phase": 0.442,
+    "phase": 0.614,
     "parent": "forge",
     "repair": "forge",
     "mended": true
    },
    {
     "part": "sparrow",
-    "x": 29.1227,
+    "x": 24.9727,
     "y": -1.6806,
     "depth": 1.0,
-    "phase": 0.06,
+    "phase": 0.232,
     "scale": 0.6,
     "parent": "forge_old",
     "repair": "forge",
     "mended": false
    },
    {
-    "part": "toolmaker_broken",
-    "x": 32.55,
+    "part": "timber_shed_ruin",
+    "x": 27.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.85,
+    "scale": 0.92,
+    "tag": "timber_shed_3_old",
+    "repair": "forge",
+    "mended": false
+   },
+   {
+    "part": "timber_shed_home",
+    "x": 27.75,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.468,
+    "scale": 0.92,
+    "tag": "timber_shed_3",
+    "repair": "forge",
+    "mended": true
+   },
+   {
+    "part": "carpenter_broken",
+    "x": 30.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.678,
+    "phase": 0.086,
+    "scale": 0.92,
+    "tag": "carpenter_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "carpenter_mended",
+    "x": 30.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.704,
+    "scale": 0.92,
+    "tag": "carpenter",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "sawhorse",
+    "x": 31.6448,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.322,
+    "scale": 0.92,
+    "parent": "carpenter",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "pinwheel_stick",
+    "x": 29.1159,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.94,
+    "scale": 0.92,
+    "parent": "carpenter",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "pinwheel",
+    "x": 29.1159,
+    "y": -0.6552,
+    "depth": 1.0,
+    "phase": 0.558,
+    "scale": 0.92,
+    "parent": "carpenter",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 30.5965,
+    "y": -0.642,
+    "depth": 1.0,
+    "phase": 0.176,
+    "scale": 0.6,
+    "parent": "carpenter_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "townhouse_ruin",
+    "x": 33.05,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.794,
+    "scale": 0.92,
+    "tag": "townhouse_9_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "townhouse_home",
+    "x": 33.05,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.412,
+    "scale": 0.92,
+    "tag": "townhouse_9",
+    "repair": "carpenter",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 33.181,
+    "y": -2.3061,
+    "depth": 1.0,
+    "phase": 0.03,
+    "scale": 0.6,
+    "parent": "townhouse_9_old",
+    "repair": "carpenter",
+    "mended": false
+   },
+   {
+    "part": "toolmaker_broken",
+    "x": 35.2,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.648,
     "scale": 0.98,
     "tag": "toolmaker_old",
     "repair": "toolmaker",
@@ -4806,10 +5925,10 @@
    },
    {
     "part": "toolmaker_mended",
-    "x": 32.55,
+    "x": 35.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.296,
+    "phase": 0.266,
     "scale": 0.98,
     "tag": "toolmaker",
     "repair": "toolmaker",
@@ -4817,10 +5936,10 @@
    },
    {
     "part": "smoke_1",
-    "x": 32.2708,
+    "x": 34.9208,
     "y": -2.8753,
     "depth": 1.0,
-    "phase": 0.914,
+    "phase": 0.884,
     "scale": 0.588,
     "parent": "toolmaker",
     "repair": "toolmaker",
@@ -4828,10 +5947,10 @@
    },
    {
     "part": "pick_sign",
-    "x": 33.541,
+    "x": 36.191,
     "y": -1.3678,
     "depth": 1.0,
-    "phase": 0.532,
+    "phase": 0.502,
     "scale": 0.98,
     "parent": "toolmaker",
     "repair": "toolmaker",
@@ -4839,76 +5958,128 @@
    },
    {
     "part": "sparrow",
-    "x": 32.9687,
+    "x": 35.6187,
     "y": -1.9261,
     "depth": 1.0,
-    "phase": 0.15,
+    "phase": 0.12,
     "scale": 0.6,
     "parent": "toolmaker_old",
     "repair": "toolmaker",
     "mended": false
    },
    {
+    "part": "well_ruin",
+    "x": 36.95,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.738,
+    "scale": 0.92,
+    "tag": "well_2_old",
+    "repair": "toolmaker",
+    "mended": false
+   },
+   {
+    "part": "well_home",
+    "x": 36.95,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.356,
+    "scale": 0.92,
+    "tag": "well_2",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "row_house_ruin",
+    "x": 39.2,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.974,
+    "scale": 0.92,
+    "tag": "row_house_4_old",
+    "repair": "toolmaker",
+    "mended": false
+   },
+   {
+    "part": "row_house_home",
+    "x": 39.2,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.592,
+    "scale": 0.92,
+    "tag": "row_house_4",
+    "repair": "toolmaker",
+    "mended": true
+   },
+   {
+    "part": "hydrangea",
+    "x": 41.15,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.21,
+    "scale": 0.85
+   },
+   {
     "part": "pottery_broken",
-    "x": 35.35,
+    "x": 43.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.768,
-    "scale": 0.88,
+    "phase": 0.828,
+    "scale": 0.92,
     "tag": "pottery_old",
     "repair": "pottery",
     "mended": false
    },
    {
     "part": "pottery_mended",
-    "x": 35.35,
+    "x": 43.4,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.386,
-    "scale": 0.88,
+    "phase": 0.446,
+    "scale": 0.92,
     "tag": "pottery",
     "repair": "pottery",
     "mended": true
    },
    {
     "part": "smoke_3",
-    "x": 36.5407,
-    "y": -1.692,
+    "x": 44.6448,
+    "y": -1.7689,
     "depth": 1.0,
-    "phase": 0.004,
-    "scale": 0.792,
+    "phase": 0.064,
+    "scale": 0.8280000000000001,
     "parent": "pottery",
     "repair": "pottery",
     "mended": true
    },
    {
     "part": "jars_mended",
-    "x": 33.8961,
+    "x": 41.88,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.622,
-    "scale": 0.88,
+    "phase": 0.682,
+    "scale": 0.92,
     "parent": "pottery",
     "repair": "pottery",
     "mended": true
    },
    {
     "part": "jars_broken",
-    "x": 33.8961,
+    "x": 41.88,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.24,
-    "scale": 0.88,
+    "phase": 0.3,
+    "scale": 0.92,
     "parent": "pottery_old",
     "repair": "pottery",
     "mended": false
    },
    {
     "part": "sparrow",
-    "x": 34.786,
-    "y": -1.7923,
+    "x": 42.8104,
+    "y": -1.8737,
     "depth": 1.0,
-    "phase": 0.858,
+    "phase": 0.918,
     "scale": 0.6,
     "parent": "pottery_old",
     "repair": "pottery",
@@ -4916,10 +6087,10 @@
    },
    {
     "part": "glassworks_broken",
-    "x": 38.35,
+    "x": 46.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.476,
+    "phase": 0.536,
     "scale": 0.95,
     "tag": "glassworks_old",
     "repair": "glassworks",
@@ -4927,10 +6098,10 @@
    },
    {
     "part": "glassworks_mended",
-    "x": 38.35,
+    "x": 46.2,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.094,
+    "phase": 0.154,
     "scale": 0.95,
     "tag": "glassworks",
     "repair": "glassworks",
@@ -4938,10 +6109,10 @@
    },
    {
     "part": "smoke_2",
-    "x": 38.8506,
+    "x": 46.7006,
     "y": -2.909,
     "depth": 1.0,
-    "phase": 0.712,
+    "phase": 0.772,
     "scale": 0.76,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -4949,10 +6120,10 @@
    },
    {
     "part": "glass_float_1",
-    "x": 37.6058,
+    "x": 45.4558,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.33,
+    "phase": 0.39,
     "scale": 0.95,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -4960,10 +6131,10 @@
    },
    {
     "part": "glass_float_2",
-    "x": 37.8358,
+    "x": 45.6858,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.948,
+    "phase": 0.008,
     "scale": 0.95,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -4971,10 +6142,10 @@
    },
    {
     "part": "glass_float_3",
-    "x": 38.0659,
+    "x": 45.9159,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.566,
+    "phase": 0.626,
     "scale": 0.95,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -4982,10 +6153,10 @@
    },
    {
     "part": "glass_float_1",
-    "x": 38.2959,
+    "x": 46.1459,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.184,
+    "phase": 0.244,
     "scale": 0.95,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -4993,10 +6164,10 @@
    },
    {
     "part": "glass_float_2",
-    "x": 38.5259,
+    "x": 46.3759,
     "y": -1.2583,
     "depth": 1.0,
-    "phase": 0.802,
+    "phase": 0.862,
     "scale": 0.95,
     "parent": "glassworks",
     "repair": "glassworks",
@@ -5004,21 +6175,671 @@
    },
    {
     "part": "weather_doll",
-    "x": 37.8764,
+    "x": 45.7264,
     "y": -1.2448,
     "depth": 1.0,
-    "phase": 0.42,
+    "phase": 0.48,
     "scale": 0.95,
     "parent": "glassworks_old",
     "repair": "glassworks",
     "mended": false
    },
    {
-    "part": "lamp_post_broken",
-    "x": 3.55,
+    "part": "herb_garden_broken",
+    "x": 49.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.038,
+    "phase": 0.098,
+    "scale": 0.92,
+    "tag": "herbGarden_old",
+    "repair": "herbGarden",
+    "mended": false
+   },
+   {
+    "part": "herb_garden_mended",
+    "x": 49.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.716,
+    "scale": 0.92,
+    "tag": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_1",
+    "x": 47.9518,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.334,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_2",
+    "x": 48.2924,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.952,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_3",
+    "x": 48.62,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.57,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_1",
+    "x": 49.3931,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.188,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_2",
+    "x": 49.7338,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.806,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "herb_3",
+    "x": 50.0613,
+    "y": -0.249,
+    "depth": 1.0,
+    "phase": 0.424,
+    "scale": 0.92,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "butterfly",
+    "x": 49.5896,
+    "y": -0.7862,
+    "depth": 1.0,
+    "phase": 0.042,
+    "scale": 0.552,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "butterfly",
+    "x": 48.2138,
+    "y": -0.9172,
+    "depth": 1.0,
+    "phase": 0.66,
+    "scale": 0.41400000000000003,
+    "parent": "herbGarden",
+    "repair": "herbGarden",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 48.0435,
+    "y": -0.6683,
+    "depth": 1.0,
+    "phase": 0.278,
+    "scale": 0.6,
+    "parent": "herbGarden_old",
+    "repair": "herbGarden",
+    "mended": false
+   },
+   {
+    "part": "canal",
+    "x": 52.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.896
+   },
+   {
+    "part": "canal_lines",
+    "x": 52.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.514
+   },
+   {
+    "part": "bridge_ruin",
+    "x": 52.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.132,
+    "tag": "bridge_3_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "bridge_home",
+    "x": 52.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.75,
+    "tag": "bridge_3",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "bridge_deck",
+    "x": 52.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.368
+   },
+   {
+    "part": "willow_trunk",
+    "x": 51.0,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.986,
+    "scale": 0.9,
+    "tag": "willow_51.0"
+   },
+   {
+    "part": "willow_1",
+    "x": 50.3719,
+    "y": -1.5382,
+    "depth": 1.0,
+    "phase": 0.604,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "willow_2",
+    "x": 50.6026,
+    "y": -1.6407,
+    "depth": 1.0,
+    "phase": 0.222,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "willow_1",
+    "x": 50.859,
+    "y": -1.6792,
+    "depth": 1.0,
+    "phase": 0.84,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "willow_2",
+    "x": 51.0897,
+    "y": -1.6023,
+    "depth": 1.0,
+    "phase": 0.458,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "willow_2",
+    "x": 51.3589,
+    "y": -1.6664,
+    "depth": 1.0,
+    "phase": 0.076,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "willow_1",
+    "x": 51.6537,
+    "y": -1.5254,
+    "depth": 1.0,
+    "phase": 0.694,
+    "scale": 0.9,
+    "parent": "willow_51.0"
+   },
+   {
+    "part": "bathhouse_broken",
+    "x": 55.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.312,
+    "scale": 0.92,
+    "tag": "bathhouse_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "bathhouse_mended",
+    "x": 55.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.93,
+    "scale": 0.92,
+    "tag": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "smoke_3",
+    "x": 56.6941,
+    "y": -3.1316,
+    "depth": 1.0,
+    "phase": 0.548,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "smoke_2",
+    "x": 54.8138,
+    "y": -2.8172,
+    "depth": 1.0,
+    "phase": 0.166,
+    "scale": 0.7360000000000001,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "shadow_mother",
+    "x": 54.6173,
+    "y": -0.5241,
+    "depth": 1.0,
+    "phase": 0.784,
+    "scale": 0.8280000000000001,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "shadow_child",
+    "x": 54.8269,
+    "y": -0.5241,
+    "depth": 1.0,
+    "phase": 0.402,
+    "scale": 0.8280000000000001,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "bath_curtain",
+    "x": 55.6,
+    "y": -1.0482,
+    "depth": 1.0,
+    "phase": 0.02,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 54.9973,
+    "y": -1.2448,
+    "depth": 1.0,
+    "phase": 0.638,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 56.2027,
+    "y": -1.2448,
+    "depth": 1.0,
+    "phase": 0.256,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "wind_chime",
+    "x": 57.1068,
+    "y": -1.2972,
+    "depth": 1.0,
+    "phase": 0.874,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "wind_chime",
+    "x": 54.0932,
+    "y": -1.2972,
+    "depth": 1.0,
+    "phase": 0.492,
+    "scale": 0.92,
+    "parent": "bathhouse",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "weather_doll",
+    "x": 55.0104,
+    "y": -1.2448,
+    "depth": 1.0,
+    "phase": 0.11,
+    "scale": 0.92,
+    "parent": "bathhouse_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "sparrow",
+    "x": 54.8138,
+    "y": -1.8737,
+    "depth": 1.0,
+    "phase": 0.728,
+    "scale": 0.6,
+    "parent": "bathhouse_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "garden_ruin",
+    "x": 58.15,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.346,
+    "scale": 0.92,
+    "tag": "garden_1_old",
+    "repair": "bathhouse",
+    "mended": false
+   },
+   {
+    "part": "garden_home",
+    "x": 58.15,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.964,
+    "scale": 0.92,
+    "tag": "garden_1",
+    "repair": "bathhouse",
+    "mended": true
+   },
+   {
+    "part": "row_house_ruin",
+    "x": 60.7,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.582,
+    "scale": 0.92,
+    "tag": "row_house_5_old",
+    "repair": "observatory",
+    "mended": false
+   },
+   {
+    "part": "row_house_home",
+    "x": 60.7,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.2,
+    "scale": 0.92,
+    "tag": "row_house_5",
+    "repair": "observatory",
+    "mended": true
+   },
+   {
+    "part": "jizo",
+    "x": 62.95,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.818,
+    "scale": 0.85
+   },
+   {
+    "part": "stone_lamp",
+    "x": 63.75,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.436,
+    "scale": 0.9
+   },
+   {
+    "part": "pavilion_ruin",
+    "x": 65.0,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.054,
+    "scale": 0.92,
+    "tag": "pavilion_2_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "pavilion_home",
+    "x": 65.0,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.672,
+    "scale": 0.92,
+    "tag": "pavilion_2",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "festival_hall_broken",
+    "x": 67.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.29,
+    "scale": 0.92,
+    "tag": "festivalHall_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "festival_hall_mended",
+    "x": 67.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.908,
+    "scale": 0.92,
+    "tag": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "festival_drum",
+    "x": 67.75,
+    "y": -0.38,
+    "depth": 1.0,
+    "phase": 0.526,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_1",
+    "x": 66.6362,
+    "y": -1.271,
+    "depth": 1.0,
+    "phase": 0.144,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_2",
+    "x": 66.9769,
+    "y": -1.3234,
+    "depth": 1.0,
+    "phase": 0.762,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_1",
+    "x": 67.3176,
+    "y": -1.3758,
+    "depth": 1.0,
+    "phase": 0.38,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_2",
+    "x": 68.1824,
+    "y": -1.3758,
+    "depth": 1.0,
+    "phase": 0.998,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_1",
+    "x": 68.5231,
+    "y": -1.3234,
+    "depth": 1.0,
+    "phase": 0.616,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "paper_lamp_2",
+    "x": 68.8638,
+    "y": -1.271,
+    "depth": 1.0,
+    "phase": 0.234,
+    "scale": 0.92,
+    "parent": "festivalHall",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "weather_doll",
+    "x": 67.0293,
+    "y": -1.3889,
+    "depth": 1.0,
+    "phase": 0.852,
+    "scale": 0.92,
+    "parent": "festivalHall_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "town_gate_ruin",
+    "x": 70.95,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.47,
+    "scale": 1.05,
+    "tag": "town_gate_1_old",
+    "repair": "festivalHall",
+    "mended": false
+   },
+   {
+    "part": "town_gate_home",
+    "x": 70.95,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.088,
+    "scale": 1.05,
+    "tag": "town_gate_1",
+    "repair": "festivalHall",
+    "mended": true
+   },
+   {
+    "part": "stone_lamp",
+    "x": 72.6,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.706
+   },
+   {
+    "part": "fox",
+    "x": 73.4,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.324,
+    "scale": 0.9
+   },
+   {
+    "part": "stone_steps",
+    "x": 74.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.942,
+    "scale": 1.25
+   },
+   {
+    "part": "fox",
+    "x": 75.4,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.56,
+    "scale": 0.9,
+    "flip": true
+   },
+   {
+    "part": "stone_lamp",
+    "x": 76.2,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.178
+   },
+   {
+    "part": "fence_ruin",
+    "x": 77.9,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.796,
+    "scale": 0.92,
+    "tag": "fence_2_old",
+    "repair": "pagoda",
+    "mended": false
+   },
+   {
+    "part": "fence_home",
+    "x": 77.9,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.414,
+    "scale": 0.92,
+    "tag": "fence_2",
+    "repair": "pagoda",
+    "mended": true
+   },
+   {
+    "part": "camellia",
+    "x": 77.4,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.032
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -37.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.65,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5026,10 +6847,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 3.55,
+    "x": -37.7,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.656,
+    "phase": 0.268,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5037,10 +6858,10 @@
    },
    {
     "part": "lantern_small",
-    "x": 3.8121,
+    "x": -37.4379,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.274,
+    "phase": 0.886,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5048,10 +6869,340 @@
    },
    {
     "part": "lamp_post_broken",
+    "x": -30.55,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.504,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -30.55,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.122,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -30.2879,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.74,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -30.493,
+    "y": -1.2419,
+    "depth": 1.0,
+    "phase": 0.358,
+    "scale": 0.6,
+    "parent": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -25.8,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.976,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -25.8,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.594,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -25.5379,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.212,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -20.95,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.83,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -20.95,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.448,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -20.6879,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.066,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -13.5,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.684,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -13.5,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.302,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -13.2379,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.92,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -10.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.538,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -10.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.156,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -9.7379,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.774,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": -9.943,
+    "y": -1.2419,
+    "depth": 1.0,
+    "phase": 0.392,
+    "scale": 0.6,
+    "parent": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -6.85,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.01,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -6.85,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.628,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -6.5879,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.246,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": -1.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.864,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": -1.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.482,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": -1.4879,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.1,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 1.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.718,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 1.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.336,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 1.6121,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.954,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 6.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.572,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 6.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.19,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 6.4121,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.808,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 6.207,
+    "y": -1.2419,
+    "depth": 1.0,
+    "phase": 0.426,
+    "scale": 0.6,
+    "parent": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_broken",
     "x": 8.52,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.892,
+    "phase": 0.044,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5062,7 +7213,7 @@
     "x": 8.52,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.51,
+    "phase": 0.662,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5073,29 +7224,18 @@
     "x": 8.7821,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.128,
+    "phase": 0.28,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
     "mended": true
    },
    {
-    "part": "sparrow",
-    "x": 8.577,
-    "y": -1.2419,
-    "depth": 1.0,
-    "phase": 0.746,
-    "scale": 0.6,
-    "parent": "lanterns_old",
-    "repair": "lanterns",
-    "mended": false
-   },
-   {
     "part": "lamp_post_broken",
     "x": 13.5,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.364,
+    "phase": 0.898,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5106,7 +7246,7 @@
     "x": 13.5,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.982,
+    "phase": 0.516,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5117,7 +7257,7 @@
     "x": 13.7621,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.6,
+    "phase": 0.134,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5125,10 +7265,10 @@
    },
    {
     "part": "lamp_post_broken",
-    "x": 15.85,
+    "x": 17.05,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.218,
+    "phase": 0.752,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5136,10 +7276,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 15.85,
+    "x": 17.05,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.836,
+    "phase": 0.37,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5147,10 +7287,10 @@
    },
    {
     "part": "lantern_small",
-    "x": 16.1121,
+    "x": 17.3121,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.454,
+    "phase": 0.988,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5158,10 +7298,10 @@
    },
    {
     "part": "lamp_post_broken",
-    "x": 18.65,
+    "x": 21.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.072,
+    "phase": 0.606,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5169,10 +7309,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 18.65,
+    "x": 21.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.69,
+    "phase": 0.224,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5180,43 +7320,10 @@
    },
    {
     "part": "lantern_small",
-    "x": 18.9121,
+    "x": 21.2621,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.308,
-    "scale": 0.8,
-    "parent": "lanterns",
-    "repair": "lanterns",
-    "mended": true
-   },
-   {
-    "part": "lamp_post_broken",
-    "x": 24.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.926,
-    "scale": 0.8,
-    "tag": "lanterns_old",
-    "repair": "lanterns",
-    "mended": false
-   },
-   {
-    "part": "lamp_post_mended",
-    "x": 24.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.544,
-    "scale": 0.8,
-    "tag": "lanterns",
-    "repair": "lanterns",
-    "mended": true
-   },
-   {
-    "part": "lantern_small",
-    "x": 24.5621,
-    "y": -0.9799,
-    "depth": 1.0,
-    "phase": 0.162,
+    "phase": 0.842,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5224,10 +7331,10 @@
    },
    {
     "part": "sparrow",
-    "x": 24.357,
+    "x": 21.057,
     "y": -1.2419,
     "depth": 1.0,
-    "phase": 0.78,
+    "phase": 0.46,
     "scale": 0.6,
     "parent": "lanterns_old",
     "repair": "lanterns",
@@ -5235,10 +7342,10 @@
    },
    {
     "part": "lamp_post_broken",
-    "x": 27.95,
+    "x": 26.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.398,
+    "phase": 0.078,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5246,10 +7353,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 27.95,
+    "x": 26.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.016,
+    "phase": 0.696,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5257,10 +7364,10 @@
    },
    {
     "part": "lantern_small",
-    "x": 28.2121,
+    "x": 27.0121,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.634,
+    "phase": 0.314,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5268,10 +7375,10 @@
    },
    {
     "part": "lamp_post_broken",
-    "x": 31.15,
+    "x": 32.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.252,
+    "phase": 0.932,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5279,10 +7386,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 31.15,
+    "x": 32.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.87,
+    "phase": 0.55,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5290,10 +7397,10 @@
    },
    {
     "part": "lantern_small",
-    "x": 31.4121,
+    "x": 32.3621,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.488,
+    "phase": 0.168,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5301,10 +7408,10 @@
    },
    {
     "part": "lamp_post_broken",
-    "x": 37.05,
+    "x": 36.45,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.106,
+    "phase": 0.786,
     "scale": 0.8,
     "tag": "lanterns_old",
     "repair": "lanterns",
@@ -5312,10 +7419,10 @@
    },
    {
     "part": "lamp_post_mended",
-    "x": 37.05,
+    "x": 36.45,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.724,
+    "phase": 0.404,
     "scale": 0.8,
     "tag": "lanterns",
     "repair": "lanterns",
@@ -5323,10 +7430,296 @@
    },
    {
     "part": "lantern_small",
-    "x": 37.3121,
+    "x": 36.7121,
     "y": -0.9799,
     "depth": 1.0,
-    "phase": 0.342,
+    "phase": 0.022,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 41.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.64,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 41.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.258,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 41.9621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.876,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 41.757,
+    "y": -1.2419,
+    "depth": 1.0,
+    "phase": 0.494,
+    "scale": 0.6,
+    "parent": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 47.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.112,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 47.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.73,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 47.6121,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.348,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 54.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.966,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 54.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.584,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 54.2621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.202,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 57.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.82,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 57.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.438,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 57.6621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.056,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 62.3,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.674,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 62.3,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.292,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 62.5621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.91,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "sparrow",
+    "x": 62.357,
+    "y": -1.2419,
+    "depth": 1.0,
+    "phase": 0.528,
+    "scale": 0.6,
+    "parent": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 66.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.146,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 66.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.764,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 66.4121,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.382,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 69.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.0,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 69.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.618,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 69.8621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.236,
+    "scale": 0.8,
+    "parent": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lamp_post_broken",
+    "x": 78.9,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.854,
+    "scale": 0.8,
+    "tag": "lanterns_old",
+    "repair": "lanterns",
+    "mended": false
+   },
+   {
+    "part": "lamp_post_mended",
+    "x": 78.9,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.472,
+    "scale": 0.8,
+    "tag": "lanterns",
+    "repair": "lanterns",
+    "mended": true
+   },
+   {
+    "part": "lantern_small",
+    "x": 79.1621,
+    "y": -0.9799,
+    "depth": 1.0,
+    "phase": 0.09,
     "scale": 0.8,
     "parent": "lanterns",
     "repair": "lanterns",
@@ -5337,7 +7730,7 @@
     "x": 12,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.96,
+    "phase": 0.708,
     "scale": 1.15,
     "tag": "torii"
    },
@@ -5346,7 +7739,7 @@
     "x": 12,
     "y": -1.784,
     "depth": 1.0,
-    "phase": 0.578,
+    "phase": 0.326,
     "scale": 1.15,
     "parent": "torii"
    },
@@ -5355,7 +7748,7 @@
     "x": 11.4692,
     "y": -1.551,
     "depth": 1.0,
-    "phase": 0.196,
+    "phase": 0.944,
     "scale": 0.8,
     "parent": "torii"
    },
@@ -5364,7 +7757,7 @@
     "x": 12.0,
     "y": -1.5776,
     "depth": 1.0,
-    "phase": 0.814,
+    "phase": 0.562,
     "scale": 0.8,
     "parent": "torii"
    },
@@ -5373,7 +7766,7 @@
     "x": 12.5308,
     "y": -1.551,
     "depth": 1.0,
-    "phase": 0.432,
+    "phase": 0.18,
     "scale": 0.8,
     "parent": "torii"
    },
@@ -5382,7 +7775,7 @@
     "x": 11.5,
     "y": -1.44,
     "depth": 1.0,
-    "phase": 0.05,
+    "phase": 0.798,
     "scale": 0.6,
     "parent": "torii"
    },
@@ -5391,7 +7784,7 @@
     "x": 12.5,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.668,
+    "phase": 0.416,
     "scale": 0.9
    },
    {
@@ -5399,150 +7792,339 @@
     "x": 11.48,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.286
+    "phase": 0.034
    },
    {
     "part": "mine_props",
     "x": 12,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.904
+    "phase": 0.652
    },
    {
     "part": "mine_lamp",
     "x": 12.62,
     "y": 0.17,
     "depth": 1.0,
-    "phase": 0.522
+    "phase": 0.27
    },
    {
     "part": "mine_hatch",
     "x": 12,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.14
+    "phase": 0.888
    },
    {
     "part": "paving",
-    "x": -1,
+    "x": -40.0,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.758
+    "phase": 0.506
    },
    {
     "part": "paving",
-    "x": 2,
+    "x": -37.3714,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.376
+    "phase": 0.124
    },
    {
     "part": "paving",
-    "x": 5,
+    "x": -34.7429,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.994
+    "phase": 0.742
    },
    {
     "part": "paving",
-    "x": 8,
+    "x": -32.1143,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.612
+    "phase": 0.36
    },
    {
     "part": "paving",
-    "x": 13,
+    "x": -29.4857,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.23
+    "phase": 0.978
    },
    {
     "part": "paving",
-    "x": 16,
+    "x": -26.8571,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.848
+    "phase": 0.596
    },
    {
     "part": "paving",
-    "x": 19,
+    "x": -24.2286,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.466
+    "phase": 0.214
    },
    {
     "part": "paving",
-    "x": 22,
+    "x": -21.6,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.084
+    "phase": 0.832
    },
    {
     "part": "paving",
-    "x": 25,
+    "x": -16.1,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.702
+    "phase": 0.45
    },
    {
     "part": "paving",
-    "x": 28,
+    "x": -13.4222,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.32
+    "phase": 0.068
    },
    {
     "part": "paving",
-    "x": 31,
+    "x": -10.7444,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.938
+    "phase": 0.686
    },
    {
     "part": "paving",
-    "x": 34,
+    "x": -8.0667,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.556
+    "phase": 0.304
    },
    {
     "part": "paving",
-    "x": 37,
+    "x": -5.3889,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.174
+    "phase": 0.922
+   },
+   {
+    "part": "paving",
+    "x": -2.7111,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.54
+   },
+   {
+    "part": "paving",
+    "x": -0.0333,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.158
+   },
+   {
+    "part": "paving",
+    "x": 2.6444,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.776
+   },
+   {
+    "part": "paving",
+    "x": 5.3222,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.394
+   },
+   {
+    "part": "paving",
+    "x": 8.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.012
+   },
+   {
+    "part": "paving",
+    "x": 13.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.63
+   },
+   {
+    "part": "paving",
+    "x": 15.425,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.248
+   },
+   {
+    "part": "paving",
+    "x": 17.85,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.866
+   },
+   {
+    "part": "paving",
+    "x": 23.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.484
+   },
+   {
+    "part": "paving",
+    "x": 26.1056,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.102
+   },
+   {
+    "part": "paving",
+    "x": 28.8611,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.72
+   },
+   {
+    "part": "paving",
+    "x": 31.6167,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.338
+   },
+   {
+    "part": "paving",
+    "x": 34.3722,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.956
+   },
+   {
+    "part": "paving",
+    "x": 37.1278,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.574
+   },
+   {
+    "part": "paving",
+    "x": 39.8833,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.192
+   },
+   {
+    "part": "paving",
+    "x": 42.6389,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.81
+   },
+   {
+    "part": "paving",
+    "x": 45.3944,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.428
+   },
+   {
+    "part": "paving",
+    "x": 48.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.046
+   },
+   {
+    "part": "paving",
+    "x": 53.65,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.664
+   },
+   {
+    "part": "paving",
+    "x": 56.5688,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.282
+   },
+   {
+    "part": "paving",
+    "x": 59.4875,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.9
+   },
+   {
+    "part": "paving",
+    "x": 62.4062,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.518
+   },
+   {
+    "part": "paving",
+    "x": 65.325,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.136
+   },
+   {
+    "part": "paving",
+    "x": 68.2438,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.754
+   },
+   {
+    "part": "paving",
+    "x": 71.1625,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.372
+   },
+   {
+    "part": "paving",
+    "x": 74.0812,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.99
+   },
+   {
+    "part": "paving",
+    "x": 77.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.608
    },
    {
     "part": "streamer_pole",
-    "x": 39.15,
+    "x": 5.35,
     "y": -1.55,
     "depth": 1.0,
-    "phase": 0.792,
+    "phase": 0.226,
     "tag": "pole"
    },
    {
     "part": "carp_father",
-    "x": 39.11,
+    "x": 5.31,
     "y": -5.3,
     "depth": 1.0,
-    "phase": 0.41,
+    "phase": 0.844,
     "flip": true
    },
    {
     "part": "carp_mother",
-    "x": 39.11,
+    "x": 5.31,
     "y": -4.65,
     "depth": 1.0,
-    "phase": 0.028,
+    "phase": 0.462,
     "flip": true
    },
    {
     "part": "carp_finn",
-    "x": 39.11,
+    "x": 5.31,
     "y": -4.1,
     "depth": 1.0,
-    "phase": 0.646,
+    "phase": 0.08,
     "flip": true
    },
    {
@@ -5550,7 +8132,7 @@
     "x": 8.85,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.264,
+    "phase": 0.698,
     "scale": 0.8
    },
    {
@@ -5558,531 +8140,1794 @@
     "x": 13.35,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.882,
+    "phase": 0.316,
     "scale": 0.8
    },
    {
     "part": "bush_1",
-    "x": 24.45,
+    "x": -29.8,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.5,
+    "phase": 0.934,
     "scale": 0.8
    },
    {
     "part": "bush_2",
-    "x": 33.95,
+    "x": -10.6,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.118,
+    "phase": 0.552,
     "scale": 0.8
    },
    {
     "part": "bush_1",
-    "x": 3.35,
+    "x": 33.95,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.736,
+    "phase": 0.17,
+    "scale": 0.8
+   },
+   {
+    "part": "bush_2",
+    "x": 48.0,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.788,
+    "scale": 0.8
+   },
+   {
+    "part": "bush_1",
+    "x": 59.2,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.406,
+    "scale": 0.8
+   },
+   {
+    "part": "bush_2",
+    "x": 69.2,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.024,
+    "scale": 0.8
+   },
+   {
+    "part": "bush_1",
+    "x": 79.4,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.642,
     "scale": 0.8
    },
    {
     "part": "plume_grass",
-    "x": 0.15,
+    "x": -39.6,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.354,
+    "phase": 0.26,
     "scale": 0.85
    },
    {
     "part": "plume_grass",
-    "x": 18.9,
+    "x": -37.2,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.972,
+    "phase": 0.878,
     "scale": 0.85
    },
    {
     "part": "plume_grass",
-    "x": 24.2,
+    "x": -30.8,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.59,
+    "phase": 0.496,
+    "scale": 0.85
+   },
+   {
+    "part": "plume_grass",
+    "x": -18.95,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.114,
+    "scale": 0.85
+   },
+   {
+    "part": "plume_grass",
+    "x": -15.6,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.732,
+    "scale": 0.85
+   },
+   {
+    "part": "plume_grass",
+    "x": 20.75,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.35,
     "scale": 0.85,
     "flip": true
    },
    {
     "part": "plume_grass",
-    "x": 27.75,
+    "x": 23.5,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.208,
+    "phase": 0.968,
     "scale": 0.85,
     "flip": true
    },
    {
     "part": "plume_grass",
-    "x": 36.9,
+    "x": 37.8,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.826,
+    "phase": 0.586,
+    "scale": 0.85,
+    "flip": true
+   },
+   {
+    "part": "plume_grass",
+    "x": 50.6,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.204,
+    "scale": 0.85,
+    "flip": true
+   },
+   {
+    "part": "plume_grass",
+    "x": 54.1,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.822,
+    "scale": 0.85,
+    "flip": true
+   },
+   {
+    "part": "plume_grass",
+    "x": 72.1,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.44,
+    "scale": 0.85,
+    "flip": true
+   },
+   {
+    "part": "plume_grass",
+    "x": 79.7,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.058,
     "scale": 0.85,
     "flip": true
    },
    {
     "part": "grass_3",
-    "x": 0.0737,
+    "x": -39.9263,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.444,
+    "phase": 0.676,
     "scale": 0.8
    },
    {
     "part": "grass_1",
-    "x": 0.9855,
+    "x": -39.0145,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.062,
+    "phase": 0.294,
     "scale": 0.8
    },
    {
     "part": "grass_2",
-    "x": 1.6056,
+    "x": -38.3944,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.68,
+    "phase": 0.912,
     "scale": 0.8
    },
    {
     "part": "grass_1",
-    "x": 2.4005,
+    "x": -37.5995,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.298,
+    "phase": 0.53,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_4",
-    "x": 3.1011,
+    "x": -36.8989,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.916,
+    "phase": 0.148,
     "scale": 0.8
    },
    {
     "part": "grass_1",
-    "x": 3.6444,
+    "x": -36.3556,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.534,
+    "phase": 0.766,
     "scale": 0.8
    },
    {
     "part": "grass_2",
-    "x": 4.2649,
+    "x": -35.7351,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.152,
+    "phase": 0.384,
     "scale": 0.8
    },
    {
     "part": "grass_2",
-    "x": 5.1994,
+    "x": -34.8006,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.77,
+    "phase": 0.002,
     "scale": 0.8
    },
    {
     "part": "grass_4",
-    "x": 5.5032,
+    "x": -34.4968,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.388,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_1",
-    "x": 6.1811,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.006,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_2",
-    "x": 7.0293,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.624,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_2",
-    "x": 7.7936,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.242,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_2",
-    "x": 8.7467,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.86,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_2",
-    "x": 9.6411,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.478,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_3",
-    "x": 10.3162,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.096,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_2",
-    "x": 10.7489,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.714,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_4",
-    "x": 13.1511,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.332,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_4",
-    "x": 13.4909,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.95,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_1",
-    "x": 14.1342,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.568,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_4",
-    "x": 15.0346,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.186,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_3",
-    "x": 16.0126,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.804,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_4",
-    "x": 16.7647,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.422,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_2",
-    "x": 17.0886,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.04,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_4",
-    "x": 17.8477,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.658,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_3",
-    "x": 18.6329,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.276,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_3",
-    "x": 19.2048,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.894,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_1",
-    "x": 19.882,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.512,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_3",
-    "x": 20.8877,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.13,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_1",
-    "x": 21.504,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.748,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_2",
-    "x": 22.2101,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.366,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_3",
-    "x": 23.1161,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.984,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_1",
-    "x": 23.5569,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.602,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_4",
-    "x": 24.5404,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.22,
-    "scale": 0.8,
-    "flip": true
-   },
-   {
-    "part": "grass_3",
-    "x": 25.3443,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.838,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_4",
-    "x": 25.8934,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.456,
+    "phase": 0.62,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_1",
-    "x": 26.9274,
+    "x": -33.8189,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.074,
-    "scale": 0.8
-   },
-   {
-    "part": "grass_2",
-    "x": 27.2605,
-    "y": 0.02,
-    "depth": 1.0,
-    "phase": 0.692,
+    "phase": 0.238,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_2",
-    "x": 28.219,
+    "x": -32.9707,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.31,
+    "phase": 0.856,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": -32.2064,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.474,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": -31.2533,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.092,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": -30.3589,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.71,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": -29.6838,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.328,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": -29.2511,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.946,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": -28.5809,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.564,
     "scale": 0.8
    },
    {
     "part": "grass_1",
-    "x": 28.9728,
+    "x": -27.6354,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.928,
+    "phase": 0.182,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": -26.8489,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.8,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": -26.5091,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.418,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": -25.8658,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.036,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": -24.9654,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.654,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": -23.9874,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.272,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": -23.2353,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.89,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": -22.9114,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.508,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": -22.1523,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.126,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": -21.3671,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.744,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": -20.7952,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.362,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": -20.118,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.98,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": -19.1123,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.598,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": -15.4596,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.216,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": -14.6557,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.834,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": -14.1066,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.452,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_1",
-    "x": 29.4438,
+    "x": -13.0726,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.546,
+    "phase": 0.07,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": -12.7395,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.688,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": -11.781,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.306,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": -11.0272,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.924,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": -10.5562,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.542,
     "scale": 0.8
    },
    {
     "part": "grass_4",
-    "x": 30.1169,
+    "x": -9.8831,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.164,
+    "phase": 0.16,
     "scale": 0.8
    },
    {
     "part": "grass_2",
-    "x": 31.0322,
+    "x": -8.9678,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.782,
+    "phase": 0.778,
     "scale": 0.8
    },
    {
     "part": "grass_4",
-    "x": 31.6521,
+    "x": -8.3479,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.4,
+    "phase": 0.396,
     "scale": 0.8
    },
    {
     "part": "grass_3",
-    "x": 32.2906,
+    "x": -7.7094,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.018,
+    "phase": 0.014,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_2",
-    "x": 33.0623,
+    "x": -6.9377,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.636,
+    "phase": 0.632,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_2",
-    "x": 34.0332,
+    "x": -5.9668,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.254,
+    "phase": 0.25,
     "scale": 0.8
    },
    {
     "part": "grass_3",
-    "x": 34.5596,
+    "x": -5.4404,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.872,
+    "phase": 0.868,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_3",
-    "x": 35.2751,
+    "x": -4.7249,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.49,
+    "phase": 0.486,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_3",
-    "x": 36.1771,
+    "x": -3.8229,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.108,
+    "phase": 0.104,
     "scale": 0.8
    },
    {
     "part": "grass_3",
-    "x": 36.8184,
+    "x": -3.1816,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.726,
+    "phase": 0.722,
     "scale": 0.8,
     "flip": true
    },
    {
     "part": "grass_3",
-    "x": 37.5627,
+    "x": -2.4373,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.344,
+    "phase": 0.34,
     "scale": 0.8
    },
    {
     "part": "grass_3",
-    "x": 38.0189,
+    "x": -1.9811,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.962,
+    "phase": 0.958,
     "scale": 0.8
    },
    {
     "part": "grass_2",
-    "x": 38.784,
+    "x": -1.216,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.58,
+    "phase": 0.576,
     "scale": 0.8
    },
    {
     "part": "grass_3",
-    "x": 39.3069,
+    "x": -0.6931,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.198,
+    "phase": 0.194,
     "scale": 0.8,
     "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 0.1842,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.812,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 1.1285,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.43,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 1.8464,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.048,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 2.6857,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.666,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 3.4739,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.284,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 3.7197,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.902,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 4.6263,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.52,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 5.4982,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.138,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 6.3417,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.756,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 6.8319,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.374,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 7.2366,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.992,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 8.3144,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.61,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 9.0716,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.228,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 9.9679,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.846,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 10.1801,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.464,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 13.2232,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.082,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 14.2198,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.7,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 14.75,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.318,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 15.4671,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.936,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 16.0359,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.554,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 16.8315,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.172,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 17.3941,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.79,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 18.5943,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.408,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 18.9507,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.026,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 19.6556,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.644,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 20.7059,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.262,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 24.0293,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.88,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 24.6845,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.498,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 25.2343,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.116,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 25.964,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.734,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 26.6679,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.352,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 27.6646,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.97,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 28.2606,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.588,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 28.9914,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.206,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 29.8248,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.824,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 30.3356,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.442,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 31.1817,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.06,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 31.716,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.678,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 32.867,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.296,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 33.2915,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.914,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 33.9246,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.532,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 35.047,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.15,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 35.7134,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.768,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 36.5247,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.386,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 37.2511,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.004,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 37.7391,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.622,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 38.1819,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.24,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 39.289,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.858,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 39.7056,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.476,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 40.8732,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.094,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 41.3153,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.712,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 41.918,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.33,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 42.8982,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.948,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 43.4776,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.566,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 44.3607,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.184,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 44.7334,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.802,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 45.4608,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.42,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 46.3628,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.038,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 47.0684,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.656,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 47.6679,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.274,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 48.7073,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.892,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 49.3252,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.51,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 49.7806,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.128,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 50.8313,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.746,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 54.351,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.364,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 54.9101,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.982,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 55.9781,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.6,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 56.2876,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.218,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 56.9511,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.836,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 57.6949,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.454,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 58.8662,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.072,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 59.1245,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.69,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 60.0108,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.308,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 60.7576,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.926,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 61.2703,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.544,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 62.0239,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.162,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 62.801,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.78,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 63.8032,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.398,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 64.5336,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.016,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 65.3027,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.634,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 65.7573,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.252,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 66.604,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.87,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_1",
+    "x": 67.0382,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.488,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 67.8174,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.106,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 68.7086,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.724,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 69.4221,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.342,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 70.1371,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.96,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 70.6754,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.578,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 71.8213,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.196,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 72.1724,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.814,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_2",
+    "x": 73.1902,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.432,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_3",
+    "x": 73.9978,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.05,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_1",
+    "x": 74.4014,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.668,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_4",
+    "x": 75.3043,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.286,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 75.7136,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.904,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 76.7447,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.522,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_2",
+    "x": 77.4889,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.14,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 78.1505,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.758,
+    "scale": 0.8
+   },
+   {
+    "part": "grass_3",
+    "x": 78.6107,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.376,
+    "scale": 0.8,
+    "flip": true
+   },
+   {
+    "part": "grass_4",
+    "x": 79.6594,
+    "y": 0.02,
+    "depth": 1.0,
+    "phase": 0.994,
+    "scale": 0.8,
+    "flip": true
+   }
+  ],
+  "stands": [
+   {
+    "part": "stand",
+    "x": 64.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_observatory"
+   },
+   {
+    "part": "stand",
+    "x": 74.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_pagoda"
+   },
+   {
+    "part": "stand",
+    "x": -34.7,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_windmill"
+   },
+   {
+    "part": "stand",
+    "x": -32.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_boathouse"
+   },
+   {
+    "part": "stand",
+    "x": -22.2,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_fishMarket"
+   },
+   {
+    "part": "stand",
+    "x": -14.55,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_storehouse"
+   },
+   {
+    "part": "stand",
+    "x": -5.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_assayOffice"
+   },
+   {
+    "part": "stand",
+    "x": -0.2592,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_stampOffice"
+   },
+   {
+    "part": "stand",
+    "x": 3.1435,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_teahouse"
+   },
+   {
+    "part": "stand",
+    "x": 7.8988,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_shop"
+   },
+   {
+    "part": "stand",
+    "x": 10.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_shrine"
+   },
+   {
+    "part": "stand",
+    "x": 15.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_lift"
+   },
+   {
+    "part": "stand",
+    "x": 18.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_workshop"
+   },
+   {
+    "part": "stand",
+    "x": 25.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_forge"
+   },
+   {
+    "part": "stand",
+    "x": 30.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_carpenter"
+   },
+   {
+    "part": "stand",
+    "x": 34.8929,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_toolmaker"
+   },
+   {
+    "part": "stand",
+    "x": 43.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_pottery"
+   },
+   {
+    "part": "stand",
+    "x": 46.2,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_glassworks"
+   },
+   {
+    "part": "stand",
+    "x": 49.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_herbGarden"
+   },
+   {
+    "part": "stand",
+    "x": 55.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_bathhouse"
+   },
+   {
+    "part": "stand",
+    "x": 67.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_festivalHall"
+   },
+   {
+    "part": "stand",
+    "x": 74.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "door_pagoda"
+   },
+   {
+    "part": "stand",
+    "x": 12,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "mine"
+   },
+   {
+    "part": "stand",
+    "x": -37.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_1"
+   },
+   {
+    "part": "stand",
+    "x": -30.3,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_2"
+   },
+   {
+    "part": "stand",
+    "x": -25.3,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_3"
+   },
+   {
+    "part": "stand",
+    "x": -11.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_4"
+   },
+   {
+    "part": "stand",
+    "x": -4.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_5"
+   },
+   {
+    "part": "stand",
+    "x": 1.1,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_6"
+   },
+   {
+    "part": "stand",
+    "x": 6.35,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_7"
+   },
+   {
+    "part": "stand",
+    "x": 13.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_8"
+   },
+   {
+    "part": "stand",
+    "x": 16.2,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_9"
+   },
+   {
+    "part": "stand",
+    "x": 20.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_10"
+   },
+   {
+    "part": "stand",
+    "x": 28.95,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_11"
+   },
+   {
+    "part": "stand",
+    "x": 34.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_12"
+   },
+   {
+    "part": "stand",
+    "x": 37.5,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_13"
+   },
+   {
+    "part": "stand",
+    "x": 41.2,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_14"
+   },
+   {
+    "part": "stand",
+    "x": 47.75,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_15"
+   },
+   {
+    "part": "stand",
+    "x": 58.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_16"
+   },
+   {
+    "part": "stand",
+    "x": 63.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_17"
+   },
+   {
+    "part": "stand",
+    "x": 69.4,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_18"
+   },
+   {
+    "part": "stand",
+    "x": 73.0,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_19"
+   },
+   {
+    "part": "stand",
+    "x": 76.6,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0,
+    "tag": "gap_20"
    }
   ]
  }

@@ -1,6 +1,6 @@
 """Packs drawn parts into the pictures that the app loads.
 
-Usage: pack.py            packs every scene in Art/parts into Assets/World/Parts, which takes a few seconds
+Usage: pack.py [SET...]   packs every scene in Art/parts into Assets/World/Parts, or only the named ones
 
 Parts that every layer needs, such as ore and splashes, go into a set of their own called Common.
 The signs of hidden stamps go into Extras.
@@ -12,6 +12,7 @@ Writes that picture in pages of 2048 rows, page_N.png with fill and line already
 size, flow.raw with the running-water fields as pairs of 16-bit numbers at half size, and parts.json with the places.
 """
 import json
+import sys
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE, TARGET = ROOT / "Art/parts", ROOT / "Assets/World/Parts"
 COMMON = ("ore_", "piece_", "vein_", "boulder_", "crack_", "glint", "chip_", "puff_", "spray_",
           "bits_", "powder_", "split_", "swing_", "hit_", "sparkle_", "splash_")
-EXTRA = ("sign_",)                                       # needed in every layer, but drawn elsewhere
+EXTRA = ("sign_", "letter", "place_stair", "place_rope")                                       # needed in every layer, but drawn elsewhere
 LAYERS = dict(cedar="MoreCedarRoots", ice="MoreFireAndIce", rose="MoreRoseCity", red="MoreRedEarth", sea="MoreEdgeOfTheSea", seam="Landings")
 BY_LAYER = ("rock", "stash")                             # the layer is the second word of the name
 HALVED = ("Stamps",)                                      # never seen at more than a third of its size
@@ -174,6 +175,7 @@ def main():
         for k in [k for k, v in data["scenes"].items() if homes.get(v[0]["part"], name) != name]: v = data["scenes"].pop(k); sets[homes[v[0]["part"]]]["scenes"][k] = v
     sets = {name: data for name, data in sets.items() if data["parts"]}
     sets["Common"] = dict(home=9.6, parts=common, scenes={})
+    if len(sys.argv) > 1: sets = {n: sets[n] for n in sys.argv[1:]}
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(pack, sets.keys(), sets.values()): print(line)
 

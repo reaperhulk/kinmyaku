@@ -5,14 +5,16 @@ public enum Warp: Hashable, Sendable, Identifiable {
     case stop(LiftStop)
     /// By the name of its file.
     case room(String)
+    case place(SidePlace)
     case lastGate
 
-    public enum Group: String, CaseIterable, Sendable { case village = "Village", stops = "Lift stops", rooms = "Hidden rooms", end = "The end" }
+    public enum Group: String, CaseIterable, Sendable { case village = "Village", stops = "Lift stops", rooms = "Hidden rooms", places = "Under the street", end = "The end" }
 
     public var id: Self { self }
 
     public static let all: [Warp] = [.newVillage, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
         + Room.all.sorted { ($0.layer, $0.name) < ($1.layer, $1.name) }.map { .room($0.name) }
+        + SidePlace.allCases.map(Warp.place)
         + [.lastGate, .stop(.seam), .beforeTheShrine, .afterTheEnding]
 
     public var group: Group {
@@ -21,6 +23,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .stop(.seam), .lastGate, .beforeTheShrine, .afterTheEnding: .end
         case .stop: .stops
         case .room: .rooms
+        case .place: .places
         }
     }
 
@@ -31,6 +34,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .beforeTheShrine: return "The shrine, ready to be mended"
         case .afterTheEnding: return "After the ending, with everything found"
         case .lastGate: return "The last gate"
+        case .place(let place): return place.title
         case .stop(let stop):
             guard let layer = stop.layer else { return "The Seam" }
             return Self.name(layer) + (stop.isHalfway ? ", halfway" : "")
@@ -57,6 +61,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .halfMended: 2
         case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
         case .room(let name): Room.named(name)?.layer ?? 0
+        case .place(let place): place.opener.layer?.rawValue ?? 0
         case .lastGate, .beforeTheShrine, .afterTheEnding: Layer.allCases.count
         }
     }
@@ -115,6 +120,9 @@ public enum Warp: Hashable, Sendable, Identifiable {
             let floor = cave.corner.y + cave.height - 2, ends = [cave.corner.x, cave.corner.x + cave.width - 1]
             guard let column = ends.first(where: { world.isSolid($0, floor) }) else { return nil }
             game.player.position = Vec2(Double(column) + 0.5, Double(floor))
+        case .place(let place):
+            game.progress.repairs.insert(place.opener)
+            game.stand(in: place)
         case .room(let name):
             guard let room, let placed = world.rooms.first(where: { $0.name == name }), let door = game.world.openDoor(of: room, at: placed.corner) else { return nil }
             game.player.position = Vec2(Double(door.x) + 0.5, Double(door.y + 1))

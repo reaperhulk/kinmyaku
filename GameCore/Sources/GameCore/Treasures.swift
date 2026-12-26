@@ -143,9 +143,9 @@ extension World {
 // MARK: What they do
 
 extension Game {
-    /// From her middle to the nearest hidden thing that she can get to, for the sunstone.
+    /// From her middle to the nearest hidden thing that she can get to, for the sunstone, or for anyone who asked for hints.
     public var sunstoneTarget: Vec2? {
-        guard progress.has(.sunstone) else { return nil }
+        guard progress.has(.sunstone) || progress.assist.hints else { return nil }
         let from = player.chest
         return world.hidden.filter { world.isWithinReach($0, of: progress) }
             .map { Vec2(Double($0.cell.x) + 0.5 - from.x, Double($0.cell.y) + 0.5 - from.y) }

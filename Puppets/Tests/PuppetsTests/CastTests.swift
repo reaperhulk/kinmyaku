@@ -17,7 +17,7 @@ struct CastTests {
         let game = Game(world: World(seed: 7))
         var cast = Cast()
         play(&cast, game, at: game.player.position, seconds: 0.5)
-        #expect(cast.figures.count == 1)
+        #expect(cast.figures.count == cast.villagers.visible.count + 1)
         check(cast.figures.last!.mesh, near: game.player.position)
     }
 

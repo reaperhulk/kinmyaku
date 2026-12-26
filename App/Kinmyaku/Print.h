@@ -231,6 +231,12 @@ static inline float3 spriteTint(float level, float amount) {
 /// `found` is what the map has at `p + wander`.
 static inline int materialAt(float2 p, uint found, constant PrintUniforms &u, texture2d<uint> map) {
     if (found == 0 || found == 255) found = tileAt(map, u.mapSize, floor(p)).x;
+    if (found == 255) {
+        // Beside the mountain, under the ends of the street, the ground goes on as its mirror image.
+        float2 tile = floor(p);
+        tile.x = tile.x < 0 ? -1 - tile.x : 2 * u.mapSize.x - 1 - tile.x;
+        found = tileAt(map, u.mapSize, tile).x;
+    }
     if (found == 0 || found == 255) {
         // Just outside a rounded inner corner: use whichever neighbour is solid.
         float2 side = sign(fract(p) - 0.5);

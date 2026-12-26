@@ -51,6 +51,10 @@ public enum Event: Equatable, Sendable {
     /// Loose sand slid out of a tile.
     case poured(Cell)
     case splashed(speed: Double), surfaced, swam
+    /// A stone lantern has been lit, and this many are still dark.
+    case lit(Cell, left: Int)
+    /// All of them burn, and the way on is open.
+    case gateOpened(SidePlace)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -91,6 +95,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var progress = Progress()
     /// See Achievements.swift.
     public internal(set) var deeds = Deeds()
+    /// See Promises.swift.
+    public internal(set) var promises = Promises()
     public private(set) var falling: [Boulder] = []
     /// See Gear.swift.
     public internal(set) var gear = Gear()
@@ -138,6 +144,7 @@ public struct Game: Codable, Sendable {
         hasSentPack = false
         hasUsedSpareWick = false
         (gear.hasRisen, gear.hasUsedKnot) = (false, false)
+        if progress.assist.spared > 0 { progress.assist.spared = 0 }
         return earned
     }
 
@@ -149,13 +156,13 @@ public struct Game: Codable, Sendable {
 
     /// The caravan knot gives one on every trip, which goes before the bought ones.
     public var hasFreeRope: Bool { progress.has(.caravanKnot) && !gear.hasUsedKnot }
-    public var canClimbRope: Bool { !isAtSurface && (hasFreeRope || progress.ropes > 0) }
+    public var canClimbRope: Bool { !isAtSurface && (progress.assist.freeRopes || hasFreeRope || progress.ropes > 0) }
 
     /// Up the rope and out, from anywhere, with everything in the pack.
     @discardableResult
     public mutating func climbRope() -> Bool {
         guard canClimbRope else { return false }
-        if hasFreeRope { gear.hasUsedKnot = true } else { progress.ropes -= 1 }
+        if progress.assist.freeRopes {} else if hasFreeRope { gear.hasUsedKnot = true } else { progress.ropes -= 1 }
         player.position = villageSpot
         player.velocity = .zero
         player.grounded = true
@@ -166,7 +173,11 @@ public struct Game: Codable, Sendable {
     }
 
     @discardableResult
-    public mutating func make(_ repair: Repair) -> Bool { isAtSurface && progress.make(repair) }
+    public mutating func make(_ repair: Repair) -> Bool {
+        guard isAtSurface, progress.make(repair) else { return false }
+        goesWell()
+        return true
+    }
 
     /// The storehouse takes one load home from anywhere on each trip.
     public var canSendPack: Bool {
@@ -208,10 +219,12 @@ public struct Game: Codable, Sendable {
         warmUp(dt, &events)
         shineMirror(input, dt, &events)
         collectFinds(&events)
+        lightLanterns(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)
         deeds.count(events)
+        countFaints(events)
         // Looking takes as long as everything else in a step, so when nothing happens a few times a second is enough.
         if !events.isEmpty || Int(time * 4) != Int((time - dt) * 4) { events += earnAchievements().map { .earned($0) } }
         return events
@@ -219,6 +232,7 @@ public struct Game: Codable, Sendable {
 
     private mutating func updateLamp(_ dt: Double, _ events: inout [Event]) {
         guard !isAtSurface, player.lampLeft > 0 else { return }
+        if progress.assist.lamp == .endless { progress.assist.spared += dt; return }
         player.lampLeft -= dt
         if player.lampLeft <= 0 {
             player.lampLeft = 0
@@ -246,6 +260,9 @@ public struct Game: Codable, Sendable {
         coyote = player.grounded ? Feel.lateJump : max(0, coyote - dt)
         jumpBuffer = input.jump && !jumpWasHeld ? Feel.earlyJump : max(0, jumpBuffer - dt)
         jumpWasHeld = input.jump
+        // Climbs by itself, except while she works at the wall with the pickaxe.
+        if progress.assist.easyClimb, input.jump, !input.swing, player.wall != 0, Double(player.wall) * stick > 0, player.velocity.y >= 0,
+           player.line == nil, !player.isSwimming { jumpBuffer = Feel.earlyJump }
         if player.grounded || player.wall != 0 { hasSprung = false }
         if jumpBuffer > 0 {
             if player.line != nil {
@@ -353,6 +370,10 @@ public struct Game: Codable, Sendable {
             next.x = dx > 0
                 ? (edge - 1e-6).rounded(.up) - Player.halfWidth
                 : (edge + 1e-6).rounded(.down) + Player.halfWidth
+            player.velocity.x = 0
+        }
+        if world.hasStreet, next.y <= 0, !World.street.contains(next.x) {
+            next.x = min(max(next.x, World.street.lowerBound), World.street.upperBound)
             player.velocity.x = 0
         }
         player.position.x = next.x
@@ -596,7 +617,7 @@ public struct Game: Codable, Sendable {
     }
 
     mutating func hurt(_ events: inout [Event]) {
-        guard player.invulnerable == 0 else { return }
+        guard player.invulnerable == 0, !progress.assist.staysWell else { return }
         player.invulnerable = 1.2
         player.health -= 1
         gear.unhurt = 0
@@ -625,7 +646,9 @@ public struct Game: Codable, Sendable {
     }
 
     /// Dropped ore settles into the nearest rock, so the mountain never runs short and nothing is lost for good.
-    private mutating func returnToMountain(_ ore: Ore, near cell: Cell) {
+    private mutating func returnToMountain(_ ore: Ore, near place: Cell) {
+        // What is lost in a place beside the mountain turns up under its doorway, near the top.
+        let cell = SidePlace.at(row: place.y).map { Cell(min(max(Int($0.door), 4), world.width - 5), 8) } ?? place
         for reach in 2..<max(world.width, world.height) {
             for dy in -reach...reach {
                 let edge = abs(dy) == reach

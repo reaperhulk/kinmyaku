@@ -4,7 +4,7 @@ import SwiftUI
 /// What the map shows: the ground that has been opened, and nothing that is still buried.
 struct MapState: Equatable, Sendable {
     struct Marker: Equatable, Sendable, Identifiable {
-        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, treasure }
+        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, treasure, letter }
         var kind: Kind
         var cell: Cell
         var id: Cell { cell }
@@ -26,9 +26,11 @@ extension MapState {
     /// Walks out from the surface, the player and the lift landings, so a cave stays off the map until it is broken into.
     init(world: World, progress: GameCore.Progress, player position: Vec2) {
         width = world.width
-        height = world.height
+        height = min(world.height, World.mountainHeight)
         open = Array(repeating: false, count: width * height)
         // The feet rest on the line below the tile the player is in.
+        // In a place beside the mountain, the map shows her at its doorway in the street.
+        let position = SidePlace.at(row: Int(position.y)).map { Vec2($0.door, 0) } ?? position
         player = Cell(min(max(Int(position.x), 0), width - 1), min(max(Int((position.y - 0.5).rounded(.down)), 0), height - 1))
 
         var next = [player] + (0..<width).map { Cell($0, 0) }
@@ -44,12 +46,13 @@ extension MapState {
             next += [Cell(cell.x - 1, cell.y), Cell(cell.x + 1, cell.y), Cell(cell.x, cell.y - 1), Cell(cell.x, cell.y + 1)]
         }
 
-        let showsHidden = progress.repairs.contains(.observatory)
+        let showsHidden = progress.showsHidden
         for hidden in world.hidden where showsHidden || isOpen(hidden.cell.x, hidden.cell.y) {
             let kind: Marker.Kind = switch hidden.find {
             case .stamp: .stamp
             case .ability: .tool
             case .treasure: .treasure
+            case .letter: .letter
             case .elara, .finn: .cat
             }
             markers.append(Marker(kind: kind, cell: hidden.cell))
@@ -62,11 +65,11 @@ struct MapScreen: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Map", close: close) { size in
+        MenuFrame(title: "Map", most: CGSize(width: 1040, height: CGFloat.infinity), close: close) { size in
             // Clear of the border. On a wide sheet the rock runs on past both sides of the mountain.
             let overview: CGFloat = size.width < 600 ? 92 : 148
             let width = size.width - 22 - overview
-            let tile = min(width, 560) / CGFloat(state.width)
+            let tile = min(width, max(560, size.height * 0.75)) / CGFloat(state.width)
             ScrollViewReader { reader in
               HStack(spacing: 0) {
                 ScrollView {
@@ -132,6 +135,7 @@ private struct MountainOverview: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .focusTarget { show(band.id) }
                         .accessibilityLabel("\(MapBand.names[band.id]), from \(band.rows.lowerBound) metres\(band == here ? ". You are here" : "")")
                     }
                 }
@@ -237,6 +241,7 @@ private struct MapBandView: View {
         case .cat: ("paw", "round_paper", "Cat")
         case .tool: ("shop", "round_red", "Tool")
         case .treasure: ("mend", "round_red", "Treasure")
+        case .letter: ("send", "round_red", "Letter")
         }
         return Sign(sign, size: 16)
             .foregroundStyle(kind == .cat ? ScreenArt.ink : ScreenArt.paper)

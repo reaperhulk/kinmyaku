@@ -9,7 +9,7 @@ struct PaperCard<Content: View>: View {
     var body: some View {
         ViewThatFits(in: .vertical) {
             sheet
-            ScrollView { sheet }.scrollIndicators(.hidden)
+            ScrollView { sheet }.scrollIndicators(.hidden).focusScroller()
         }
         .frame(maxWidth: width)
         .padding(.horizontal, 12)
@@ -34,6 +34,7 @@ struct PauseScreen: View {
     let openAchievements: () -> Void
     let openSettings: () -> Void
     let openHowToPlay: () -> Void
+    let openAssist: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
     /// Nil until the story is over.
@@ -41,13 +42,22 @@ struct PauseScreen: View {
     var showCredits: (() -> Void)?
     /// Only in the versions for trying things out.
     var openSlots: (() -> Void)?
+    var openGoTo: (() -> Void)?
+    /// The ways home that also have buttons in play, for hands that hold a controller.
+    var climbRope: (() -> Void)?
+    var sendPack: (() -> Void)?
+    var blowWhistle: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
             let isLow = space.size.height < 560 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
-                Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
-                Text("\(mended) of \(Repair.allCases.count) mended").font(.printed(16))
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    Text("\(mended) of \(Repair.allCases.count) mended").font(.printed(16, .callout))
+                }
+                if !isLow { GoldLine(share: Double(mended) / Double(Repair.allCases.count)) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)
@@ -55,10 +65,19 @@ struct PauseScreen: View {
                     choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
                     choice("help", "How to play", .blue, openHowToPlay)
+                    choice("heart", "Assist", .blue, openAssist)
+                    if let climbRope { choice("house", "Rope home", .paper, climbRope) }
+                    if let blowWhistle { choice("whistle", "Whistle", .paper, blowWhistle) }
+                    if let sendPack { choice("send", "Send pack", .paper, sendPack) }
                     if let goHome { choice("house", "Go home", .paper, goHome) }
-                    if let readMessage { choice("stamp", "Message", .gold, readMessage) }
-                    if let showCredits { choice("play", "Credits", .gold, showCredits) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
+                    if let openGoTo { choice("map", "Test: go to", .paper, openGoTo) }
+                }
+                if readMessage != nil || showCredits != nil {
+                    HStack(spacing: 9) {
+                        if let readMessage { choice("stamp", "Message", .gold, readMessage) }
+                        if let showCredits { choice("play", "Credits", .gold, showCredits) }
+                    }
                 }
             }
         }
@@ -79,6 +98,7 @@ struct ScreenSettings: Equatable, Codable, Sendable {
     var vibration = true
     var jumpOnLeft = false
     var turn = ScreenTurn.automatic
+    var graphics = GraphicsChoice.automatic
 
     init() {}
 
@@ -90,6 +110,21 @@ struct ScreenSettings: Equatable, Codable, Sendable {
         vibration = try saved.decodeIfPresent(Bool.self, forKey: .vibration) ?? vibration
         jumpOnLeft = try saved.decodeIfPresent(Bool.self, forKey: .jumpOnLeft) ?? jumpOnLeft
         turn = (try? saved.decodeIfPresent(ScreenTurn.self, forKey: .turn)) ?? turn
+        graphics = (try? saved.decodeIfPresent(GraphicsChoice.self, forKey: .graphics)) ?? graphics
+    }
+}
+
+/// How much the graphics chip is given to do.
+enum GraphicsChoice: String, Codable, CaseIterable, Sendable {
+    case automatic, low, medium, high
+
+    var use: String {
+        switch self {
+        case .automatic: "Chosen for this device, and lower when it gets hot"
+        case .low: "Softer picture, coolest and longest on a battery"
+        case .medium: "Sharp picture, with a few effects left out"
+        case .high: "Everything, as sharp as the screen can show"
+        }
     }
 }
 
@@ -101,13 +136,14 @@ struct SettingsScreen: View {
     @State private var hasShownTips = false
 
     var body: some View {
-        GeometryReader { space in card(isLow: space.size.height < 470) }
+        GeometryReader { space in card(isLow: space.size.height < 470, isWide: space.size.width >= 780) }
     }
 
     /// Two beside each other on a low screen, so that nothing has to be scrolled to.
-    private func card(isLow: Bool) -> some View {
+    private func card(isLow: Bool, isWide: Bool) -> some View {
         let pair = isLow ? AnyLayout(HStackLayout(spacing: 26)) : AnyLayout(VStackLayout(spacing: 10))
-        return PaperCard(width: isLow ? 660 : 400) {
+        let choices = isLow && isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: 26)) : AnyLayout(VStackLayout(spacing: 10))
+        return PaperCard(width: isLow ? isWide ? 780 : 660 : 400) {
             HStack {
                 Text("Settings").font(.carved(26, .title)).accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -131,15 +167,29 @@ struct SettingsScreen: View {
             .buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 46, fills: true))
             .disabled(hasShownTips)
             RowLine()
-            Text("Screen").font(.carved(17)).frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 8) {
-                ForEach(ScreenTurn.allCases, id: \.self) { turn in
-                    Button(turn.rawValue.capitalized) { settings.turn = turn }
-                        .buttonStyle(InkButtonStyle(kind: settings.turn == turn ? .blue : .paper, size: 14, height: 46, fills: true))
-                        .accessibilityAddTraits(settings.turn == turn ? .isSelected : [])
-                }
+            choices {
+                choice("Graphics", settings.graphics.use, $settings.graphics)
+                // An iPad may give the game a window of any shape, and then nothing here could turn it.
+                if UIDevice.current.userInterfaceIdiom != .pad { choice("Screen", nil, $settings.turn) }
             }
         }
+    }
+
+    private func choice<Value: CaseIterable & Hashable & RawRepresentable>(_ title: String, _ use: String?, _ value: Binding<Value>) -> some View
+    where Value.RawValue == String, Value.AllCases: RandomAccessCollection {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.carved(17))
+            HStack(spacing: 6) {
+                ForEach(Value.allCases, id: \.self) { item in
+                    Button(item.rawValue == "automatic" ? "Auto" : item.rawValue.capitalized) { value.wrappedValue = item }
+                        .buttonStyle(InkButtonStyle(kind: value.wrappedValue == item ? .blue : .paper, size: 14, height: 46, fills: true))
+                        .accessibilityLabel("\(title), \(item.rawValue)")
+                        .accessibilityAddTraits(value.wrappedValue == item ? .isSelected : [])
+                }
+            }
+            if let use { Text(use).font(.printed(14, .subheadline)).fixedSize(horizontal: false, vertical: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ sign: String, _ title: String, _ isOn: Binding<Bool>) -> some View {
@@ -183,6 +233,7 @@ private struct InkSlider: View {
             }
             .frame(height: 46)
         }
+        .focusTarget(adjust: { value = min(max(value + $0, 0), 1) }) {}
         .accessibilityElement(children: .ignore)
         .accessibilityRepresentation { Slider(value: $value, in: 0...1) { Text(title) } }
     }

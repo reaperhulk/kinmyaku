@@ -11,20 +11,12 @@ public struct VillagerLines: Sendable {
     /// Said once the shrine is mended.
     public let ending: String
 
-    /// The line for a visit, counted from 0.
-    public func chat(visit: Int, isFinished: Bool) -> String {
-        let all = isFinished ? [ending] + chat : chat
-        return all[((visit % all.count) + all.count) % all.count]
+    init(note: String = "", thanks: String, chat: [String], ending: String) {
+        (self.note, self.thanks, self.chat, self.ending) = (note, thanks, chat, ending)
     }
 }
 
 extension Repair {
-    /// Which of the wordless voices speaks for them: elder, man, woman or child.
-    public var voice: String {
-        let look = self.look
-        return look.face == .child ? "child" : look.wrinkles ? "elder" : look.lashes ? "woman" : "man"
-    }
-
     public var lines: VillagerLines {
         switch self {
         // MARK: Cedar Roots
@@ -62,7 +54,7 @@ extension Repair {
             note: "No hot water, no bath. The spring is still down there somewhere. Tamaki",
             thanks: "Feel that steam! Leave your boots by the door. The big tub is yours tonight.",
             chat: ["The steam down there comes and goes like breath. Wait for it, and let it carry you up.",
-                   "There's a grey cat who sits by my porch and thinks she's the owner. She may be right.",
+                   "A grey cat comes by when the tub is warm. She thinks she's the owner. She may be right.",
                    "Sore arms? In you get. The water comes a long way just to help."],
             ending: "The spring's running gold at sunset. I've never been so proud of a bath.")
         case .forge: VillagerLines(

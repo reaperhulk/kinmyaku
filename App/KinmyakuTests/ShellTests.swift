@@ -22,6 +22,29 @@ struct ScreenLayoutTests {
         #expect(layout.jumpCenter == CGPoint(x: 398, y: 576))
     }
 
+    /// The 13-inch, the 11-inch and the mini, both ways up.
+    @Test(arguments: [CGSize(width: 1032, height: 1376), CGSize(width: 834, height: 1194), CGSize(width: 744, height: 1133)], [false, true])
+    func anIPadShowsMoreAndKeepsItsButtonsUnderTheThumbs(upright: CGSize, isTurned: Bool) {
+        let size = isTurned ? CGSize(width: upright.height, height: upright.width) : upright
+        let layout = ScreenLayout(size: size, insets: .init(top: 32, bottom: 20)), phone = ScreenLayout(size: CGSize(width: 440, height: 956))
+        #expect(size.width * size.height / (layout.tile * layout.tile) > 1.5 * phone.size.width * phone.size.height / (phone.tile * phone.tile))
+        #expect(layout.tile >= phone.tile && layout.tile <= 72)
+        // Beside the lower half of the screen, where the hands hold it, and not in the corner.
+        #expect(layout.jumpCenter.y > size.height * 0.6 && layout.jumpCenter.y < size.height * 0.85)
+        #expect(size.width - layout.pickaxeCenter.x < 200)
+    }
+
+    /// A window can be pulled to any size, and nothing may leap about on the way.
+    @Test func resizingAWindowMovesTheButtonsLittleByLittle() {
+        var last: CGFloat?
+        for side in stride(from: 500 as CGFloat, through: 1000, by: 2) {
+            let layout = ScreenLayout(size: CGSize(width: side, height: 1000), insets: .init(top: 32, bottom: 20))
+            #expect(layout.controlArea.contains(layout.toolCenter) && layout.controlArea.contains(layout.jumpCenter))
+            if let last { #expect(abs(layout.jumpCenter.y - last) < 6) }
+            last = layout.jumpCenter.y
+        }
+    }
+
     @Test func horizontalFoldStacks() {
         let layout = ScreenLayout(size: size, fold: CGRect(x: 0, y: 440, width: 700, height: 20))
         #expect(layout.arrangement == .stacked)
@@ -113,7 +136,7 @@ struct TouchControlsTests {
         #expect(!controls.isCrackerHeld)
     }
 
-    @Test(arguments: [CGSize(width: 440, height: 956), CGSize(width: 956, height: 440), CGSize(width: 466, height: 678), CGSize(width: 669, height: 951)], [false, true])
+    @Test(arguments: [CGSize(width: 440, height: 956), CGSize(width: 956, height: 440), CGSize(width: 466, height: 678), CGSize(width: 669, height: 951), CGSize(width: 1032, height: 1376), CGSize(width: 1194, height: 834)], [false, true])
     func everyButtonIsWhereItIsDrawn(size: CGSize, left: Bool) {
         let layout = ScreenLayout(size: size, insets: .init(bottom: 21), jumpOnLeft: left), screen = CGRect(origin: .zero, size: size)
         for (button, center, radius) in [(ScreenLayout.Button.jump, layout.jumpCenter, ScreenLayout.jumpRadius),
@@ -193,6 +216,13 @@ struct FixedStepLoopTests {
         #expect(loop.isFrozen(at: 10.34))
         // Resumes from 10.35 without catching up on the frozen time.
         #expect(loop.advance(to: 10.375) == 3)
+    }
+
+    @Test func slowerPlayRunsFewerSteps() {
+        var loop = FixedStepLoop()
+        _ = loop.advance(to: 10)
+        let steps = (1...240).reduce(0) { $0 + loop.advance(to: 10 + Double($1) / 120, speed: 0.7) }
+        #expect(abs(steps - 168) <= 1)
     }
 
     @Test func aLongStallIsDropped() {

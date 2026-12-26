@@ -153,6 +153,8 @@ public struct Placement: Sendable, Decodable {
     public var isInFront: Bool { ["grass", "paving", "mine_hatch", "mine_props", "mine_lamp"].contains(where: part.hasPrefix) }
     /// The sun, the moon and the stars.
     var isHeavenly: Bool { depth < 0.03 }
+    /// One of the drawings of a whole building, and not something that hangs on it or stands beside it.
+    public var isBuilding: Bool { depth == 1 && (part.hasSuffix("_mended") || part.hasSuffix("_home")) }
     /// What it belongs to when that is not a repair, such as the great bowl of the Seam.
     public var piece: String?
 
@@ -226,7 +228,7 @@ public struct PartSheet: Sendable, Decodable {
     }
 
     /// This sheet with the parts of others added, so that one scene can use them all. Parts that share a name keep the first.
-    func joined(with others: [(set: SceneName, sheet: PartSheet?)]) -> PartSheet {
+    public func joined(with others: [(set: SceneName, sheet: PartSheet?)]) -> PartSheet {
         var whole = self
         for case (let set, let sheet?) in others {
             whole.parts.merge(sheet.parts.mapValues { $0.from(set) }) { first, _ in first }
@@ -261,6 +263,12 @@ public enum SceneName: String, Sendable, CaseIterable {
     case landings = "Landings"
     /// What only the story scenes need.
     case story = "Story"
+    /// The ends of the street, past the sides of the mountain.
+    case townWest = "TownWest", townEast = "TownEast"
+    /// What each `Flourish` draws.
+    case villageFlourishes = "VillageFlourishes", caveFlourishes = "CaveFlourishes"
+    /// What only the places beside the mountain have.
+    case places = "Places"
 }
 
 extension SceneName {

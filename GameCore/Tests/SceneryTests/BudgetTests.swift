@@ -48,6 +48,34 @@ import Testing
         Dictionary(uniqueKeysWithValues: try SceneName.allCases.map { ($0, try sheet($0)) })
     }
 
+    /// What each flourish adds where it adds the most, on every screen.
+    private static func costsOfFlourishes(_ sheets: [SceneName: PartSheet], _ skies: Skies) throws -> [String] {
+        var game = Game(world: World(seed: 1)), most: [Flourish: Cost] = [:]
+        game.progress.repairs = Set(Repair.allCases)
+        var scenery = Scenery(game.world, sheets: sheets, skies: skies)
+        for sky in [SkyName.night, .dusk, .dawn] {
+            scenery.show(SkyState(sky), atOnce: true)
+            for (index, camera) in (stride(from: Float(-36), through: 76, by: 8).map { SIMD2($0, -0.4) } + stride(from: Float(20), to: 300, by: 7).map { SIMD2(20, $0) }).enumerated() {
+                scenery.showFireworks(at: Float(index) * 1.3)
+                for reach in screens {
+                    let view = View(camera: camera, reach: reach)
+                    scenery.flourishes = []
+                    let plain = cost(scenery.picture(game, view, time: Double(index), blend: 1), sheets, view)
+                    for flourish in Flourish.allCases {
+                        scenery.flourishes = [flourish]
+                        var more = cost(scenery.picture(game, view, time: Double(index), blend: 1), sheets, view)
+                        (more.parts, more.batches, more.layers) = (more.parts - plain.parts, more.batches - plain.batches, more.layers - plain.layers)
+                        most[flourish, default: Cost()].grow(to: more)
+                    }
+                }
+            }
+        }
+        return Flourish.allCases.map { flourish in
+            let cost = most[flourish] ?? Cost()
+            return String(format: "+ %@: %d parts, %d batches, %.2f layers", flourish.rawValue, cost.parts, cost.batches, cost.layers)
+        }
+    }
+
     @Test func picturesStayWithinTheirBudget() throws {
         let sheets = try Self.sheets(), memory = sheets.mapValues(Self.memory)
         let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World").standardizedFileURL
@@ -55,7 +83,7 @@ import Testing
         let isReport = ProcessInfo.processInfo.environment["REPORT"] != nil
         var costs: [String: Cost] = [:]
         func look(_ place: String, _ scenery: Scenery, _ game: Game, _ camera: SIMD2<Float>, _ time: Double) {
-            let used = scenery.sets(near: camera.y, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
+            let used = scenery.sets(near: camera.y, column: camera.x, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
             for reach in Self.screens {
                 let view = View(camera: camera, reach: reach)
                 var cost = Self.cost(scenery.picture(game, view, time: time, blend: 1), sheets, view)
@@ -70,11 +98,16 @@ import Testing
                 let place = Int(row) < Layer.allCases.count * Layer.rows ? "\(Layer.at(depth: Int(row)))" : "theSeam"
                 for column in stride(from: Float(6), through: 34, by: 7) { look(place, scenery, game, SIMD2(column, row), Double(row)) }
             }
+            for place in SidePlace.allCases {
+                for row in stride(from: Float(place.top), to: Float(place.top + place.room.height), by: 4) {
+                    for column in stride(from: Float(6), through: 34, by: 7) { look(place.rawValue, scenery, game, SIMD2(column, row), Double(row)) }
+                }
+            }
             for isMended in [false, true] {
                 game.progress.repairs = isMended ? Set(Repair.allCases) : []
                 for sky in SkyName.allCases {
                     scenery.show(SkyState(sky), atOnce: true)
-                    for column in stride(from: Float(4), through: 36, by: 4) { look(isMended ? "festival" : "broken village", scenery, game, SIMD2(column, -0.4), Double(column)) }
+                    for column in stride(from: Float(-36), through: 76, by: 4) { look(isMended ? "festival" : "broken village", scenery, game, SIMD2(column, -0.4), Double(column)) }
                 }
             }
         }
@@ -87,7 +120,7 @@ import Testing
             #expect(cost.memory <= 100, "\(place) needs \(cost.memory) MB of pictures")
         }
         guard isReport else { return }
-        var lines: [String] = []
+        var lines = try Self.costsOfFlourishes(sheets, skies)
         for (place, cost) in costs.sorted(by: { $0.key < $1.key }) {
             lines.append(String(format: "%@: %d parts, %d batches, %.1f layers, %.0f MB", place, cost.parts, cost.batches, cost.layers, cost.memory))
         }

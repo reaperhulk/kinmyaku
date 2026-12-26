@@ -243,5 +243,5 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
     }
 
     /// Mountains from before there were hand-made rooms stay as they were.
-    @Test func canBeLeftOut() { #expect(World(seed: 7, plan: 1).rooms.isEmpty) }
+    @Test func canBeLeftOut() { #expect(World(seed: 7, plan: 1).rooms.allSatisfy { SidePlace(rawValue: $0.name) != nil }) }
 }

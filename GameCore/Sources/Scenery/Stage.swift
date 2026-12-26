@@ -15,6 +15,20 @@ public struct View: Sendable {
         return -0.44 - (up > calm ? (up - calm) * (up - calm) / (up + calm) : 0)
     }
 
+    /// The street, and the mountain under it.
+    public static let street: ClosedRange<Float> = -40...80, mountain: ClosedRange<Float> = 0...40
+
+    /// Column in the middle of the screen while somebody plays. It stops at the sides of the mountain, or in the middle of it when the
+    /// screen is wider. In the street it goes on to the ends of that, and on the way down it slides from one to the other.
+    public static func column(feet: SIMD2<Float>, reach: Float) -> Float {
+        func middle(_ sides: ClosedRange<Float>) -> Float {
+            let low = sides.lowerBound + reach, high = sides.upperBound - reach
+            return low < high ? min(max(feet.x, low), high) : (low + high) / 2
+        }
+        let share = min(max(feet.y / 6, 0), 1), eased = share * share * (3 - 2 * share)
+        return middle(street) + (middle(mountain) - middle(street)) * eased
+    }
+
     func shows(_ spot: SIMD2<Float>, within radius: Float) -> Bool {
         abs(spot.x - camera.x) < reach.x + radius && abs(spot.y - camera.y) < reach.y + radius
     }
@@ -70,7 +84,7 @@ public struct Stage: Sendable {
     }
 
     /// The same for a sheet that was joined from several. `strength` says how solid each group is, from 0 to 1.
-    func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
+    public func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
              strength: (Int) -> Float) {
         for item in items where strength(item.group) > 0 {
             picture.batch(item.part.set ?? set, inFront: inFront) { add(item, to: &$0, view, time, breeze, strength) }
@@ -86,8 +100,8 @@ public struct Stage: Sendable {
         let slide = far ? offset.x + (middle - sheet.home) * (1 - placement.depth) : 0
         let lift = far ? offset.y : 0
 
-        if !far, item.parent == nil, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
-           !view.shows(SIMD2(placement.x, placement.y), within: item.radius) { return }
+        if item.parent == nil, !placement.repeat, !placement.isHeavenly, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
+           !view.shows(SIMD2(placement.x + slide, placement.y + lift), within: item.radius) { return }
         let opacity = strength(item.group)
         guard opacity > 0 else { return }
 

@@ -109,6 +109,7 @@ public struct SaveStore: Sendable {
         game.world.addHalfwayLandings()
         game.mendStreet()
         game.world.hideTreasures(notIn: game.progress.finds)
+        game.settlePlaces()
         // Without a word, because it was earned before today.
         game.earnAchievements()
         return game

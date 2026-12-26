@@ -32,7 +32,10 @@ struct VillagerLook: Sendable {
     var legs = Ink.trousers, shoe = Shoe.tabi
     var stance = Stance.easy
     var thanks = Thanks.bow
-    var rolls = false
+    /// In a wheeled chair, or on a crate.
+    var rolls = false, sits = false
+    var isSeated: Bool { rolls || sits }
+    var carriesBaby = false
     /// Tiles for each pair of steps, and tiles a second.
     var stride = 0.62, pace = 0.72
 }
@@ -65,30 +68,31 @@ extension Repair {
         }
     }
 
-    /// Where they work on the street, in tiles, and which way they face. Clear of Elara's porch and the shrine's ground.
+    /// Where they work on the street, in tiles, and which way they face: a step beside the door that they look after.
+    /// The doors are in the scene `stands` of the village's parts.json. The lanterns have none, so Hotaru stays near the shop.
     var workplace: (x: Double, facing: Double) {
         switch self {
-        case .boathouse: (1.25, 1)
-        case .windmill: (3.0, 1)
-        case .fishMarket: (4.9, 1)
-        case .pagoda: (7.0, 1)
-        case .shrine: (11.75, 1)
-        case .assayOffice: (13.35, 1)
-        case .stampOffice: (14.75, 1)
-        case .storehouse: (16.1, 1)
-        case .teahouse: (17.75, 1)
-        case .bathhouse: (21.0, 1)
-        case .lift: (22.55, 1)
-        case .lanterns: (24.12, 1)
-        case .festivalHall: (25.35, 1)
-        case .workshop: (26.75, 1)
-        case .carpenter: (28.15, 1)
-        case .forge: (29.75, 1)
-        case .observatory: (31.45, 1)
-        case .toolmaker: (32.75, 1)
-        case .pottery: (34.25, 1)
-        case .herbGarden: (35.85, 1)
-        case .glassworks: (38.0, 1)
+        case .windmill: (-35.7, 1)
+        case .boathouse: (-33.1, 1)
+        case .fishMarket: (-23.2, 1)
+        case .storehouse: (-15.6, 1)
+        case .assayOffice: (-6.75, 1)
+        case .stampOffice: (-1.25, 1)
+        case .teahouse: (2.15, 1)
+        case .lanterns: (6.0, 1)
+        case .shrine: (9.0, 1)
+        case .lift: (14.5, 1)
+        case .workshop: (17.3, 1)
+        case .forge: (24.4, 1)
+        case .carpenter: (29.4, 1)
+        case .toolmaker: (33.9, 1)
+        case .pottery: (42.5, 1)
+        case .glassworks: (45.2, 1)
+        case .herbGarden: (49.95, 1)
+        case .bathhouse: (54.55, 1)
+        case .observatory: (63.4, 1)
+        case .festivalHall: (66.75, 1)
+        case .pagoda: (73.4, 1)
         }
     }
 

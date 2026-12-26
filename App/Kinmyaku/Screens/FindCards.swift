@@ -9,6 +9,7 @@ struct FindCard: View {
         case treasure(Treasure)
         /// A round portrait: "elara" or "finn".
         case portrait(String)
+        case letter
     }
 
     let picture: Picture
@@ -16,6 +17,7 @@ struct FindCard: View {
     let title: String
     let detail: String
     var vibrates = true
+    @Environment(\.buttonSigns) private var signs
     @State private var hasLanded = false
     @Environment(\.accessibilityReduceMotion) private var isStill
 
@@ -56,6 +58,9 @@ struct FindCard: View {
                 .opacity(hasLanded ? 1 : 0)
         case .tool(let ability):
             Drawing("Tools/\(ability.pictureName)", 70).scaleEffect(hasLanded ? 1 : 0.8)
+                .pressed(by: ability == .grapple ? signs?.line : nil, at: .bottomTrailing, size: 30, over: CGSize(width: 8, height: 6))
+        case .letter:
+            Drawing("Tools/letter", 76).rotationEffect(.degrees(hasLanded ? -5 : 8)).scaleEffect(hasLanded ? 1 : 0.8)
         case .treasure(let treasure): MendedPicture(treasure: treasure, size: 80)
         case .portrait(let name):
             Drawing("Portraits/\(name)", 86)
@@ -133,6 +138,8 @@ extension FindCard {
             case 1: "One more place to look"
             default: "\(catsLeft) more places to look"
             }
+        case .letter(let letter):
+            (picture, kind, title, detail) = (.letter, "Lost letter", "For \(letter.address)", "Bring it to the door it was written for")
         case .finn:
             (picture, kind, title, detail) = (.portrait("finn"), "You found", "Finn", "He was here all along")
         }

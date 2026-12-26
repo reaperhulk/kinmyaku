@@ -107,7 +107,19 @@
 60
 ]
 },
+"Glyphs/arrow": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/back": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/bars": {
 "size": [
 28,
 28
@@ -137,7 +149,25 @@
 28
 ]
 },
+"Glyphs/cross": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/dig": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/dpad": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/heart": {
 "size": [
 28,
 28
@@ -227,6 +257,12 @@
 28
 ]
 },
+"Glyphs/ring": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/send": {
 "size": [
 28,
@@ -251,6 +287,12 @@
 28
 ]
 },
+"Glyphs/square": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/stamp": {
 "size": [
 28,
@@ -269,6 +311,12 @@
 28
 ]
 },
+"Glyphs/thumbstick": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/tick": {
 "size": [
 28,
@@ -276,6 +324,12 @@
 ]
 },
 "Glyphs/touch": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/triangle": {
 "size": [
 28,
 28
@@ -1097,6 +1151,24 @@
 14
 ]
 },
+"focus_ring": {
+"size": [
+72,
+72
+],
+"slice": [
+26,
+26,
+26,
+26
+]
+},
+"focus_round": {
+"size": [
+60,
+60
+]
+},
 "gold_line": {
 "size": [
 240,
@@ -1161,6 +1233,36 @@
 14,
 2,
 14
+]
+},
+"pad_key": {
+"size": [
+42,
+42
+],
+"slice": [
+13,
+13,
+15,
+13
+]
+},
+"pad_round": {
+"size": [
+42,
+42
+]
+},
+"pad_shoulder": {
+"size": [
+42,
+42
+],
+"slice": [
+18,
+17,
+11,
+17
 ]
 },
 "panel_frame": {

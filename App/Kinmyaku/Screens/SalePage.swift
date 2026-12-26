@@ -41,6 +41,7 @@ struct SalePage: View {
         }
         .contentShape(.rect)
         .onTapGesture { share = 1 }
+        .focusTarget(isMinor: true) { share = 1 }
         .animation(isStill ? nil : .easeOut(duration: 0.3), value: isDone)
         .task { await count() }
     }
@@ -106,7 +107,7 @@ struct SalePage: View {
             ForEach(goals) { goal in
                 let row = VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
                 // Houses are mended at their doors, so there is nothing to press for them here.
-                if goal.isForGold { row } else { Button(action: openShop) { row }.buttonStyle(.plain) }
+                if goal.isForGold { row } else { Button(action: openShop) { row }.buttonStyle(.plain).focusTarget(openShop) }
             }
         }
         if !isLow {

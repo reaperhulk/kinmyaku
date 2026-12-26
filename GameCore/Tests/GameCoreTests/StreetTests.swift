@@ -18,6 +18,20 @@ private func shaft() -> Game {
 }
 
 @Suite struct StreetTests {
+    @Test func sheWalksTheWholeStreetAndStopsAtItsEnds() {
+        for (way, end) in [(-1.0, World.street.lowerBound), (1.0, World.street.upperBound)] {
+            var game = Game(world: World(seed: 7))
+            for _ in 0..<(120 * 60) { _ = game.advance(Input(move: Vec2(way, 0))) }
+            #expect(abs(game.player.position.x - end) < 1e-6)
+            #expect(game.player.position.y == 0 && game.player.grounded)
+            // The ground out there can't be dug, and she walks back as usual.
+            for _ in 0..<120 { _ = game.advance(Input(move: Vec2(0, 1), swing: true)) }
+            #expect(game.isAtSurface)
+            for _ in 0..<120 { _ = game.advance(Input(move: Vec2(-way, 0))) }
+            #expect(abs(game.player.position.x - end) > 2)
+        }
+    }
+
     // MARK: Climbing
 
     /// However hard somebody pushes, the walls of a shaft stay whole, and there is a way out.
@@ -220,6 +234,17 @@ private func shaft() -> Game {
             #expect(isBetter && isMended)
             #expect(game.goals.contains(.mend(.lift, gold: 4)))
         }
+    }
+
+    /// Digging straight down for the first ore must not end in a cave with a long climb out of it.
+    @Test(arguments: 1...(ProcessInfo.processInfo.environment["SEEDS"].flatMap(Int.init) ?? 60)) func noCaveLiesUnderTheFirstOre(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        let holes = (1..<9).flatMap { y in (8..<17).filter { !world.isSolid($0, y) }.map { Cell($0, y) } }
+        let floating = world.stashes.filter { !world.canStand($0) }.map(\.cell)
+        let finds = world.hidden.map(\.cell), buried = finds.filter { world.isSolid($0.x, $0.y) && $0.y < 12 }
+        #expect(holes == [])
+        #expect(floating == [])
+        #expect(buried == [])
     }
 
     /// Every better pickaxe is quicker than the one before, and the last is about twice as quick as the first.

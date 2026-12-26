@@ -76,6 +76,31 @@ for k in range(4):
     a_ = k * 90; base.add(Art().fill('M0,-50C3,-45 7,-42 12,-40C5,-39 -5,-39 -12,-40C-7,-42 -3,-45 0,-50Z', 'cream', .6), 60, 60, 1, False, a_)
 art('stick_base', base, 120, 120, 1.); art('stick_knob', disc(28, 'cream', 'ink', 6).ell(28, 28, 7, 7, 'ink', 0).ell(28, 28, 4.4, 4.4, 'cream', 0), 56, 56, 1.6)
 art('round_paper', disc(22, 'paper', 'line', 7, 60, .5), 44, 44, 1.5); art('round_red', disc(22, 'seal', 'cream2', 8, 60, .5), 44, 44, 1.5); art('round_ink', disc(22, 'ink', 'cream2', 9, 60, .5), 44, 44, 1.2)
+# ---- the buttons of a game controller and the keys of a keyboard. The app puts a sign or letters on them, a little above the middle.
+def cap(outer, inner, line):
+    """A button of paper seen from a little above: its side shows below."""
+    return Art().poly(outer, 'ink', 0).poly(inner, 'paper', 0).fill(pathof(line(0)) + pathof(line(.8)[::-1]), 'line', 0)
+def circle(cx, cy, r, seed, z=.2): q = random.Random(seed); return [(cx + (r + q.uniform(-z, z)) * math.cos(t), cy + (r + q.uniform(-z, z)) * math.sin(t)) for t in np.linspace(0, 6.2832, 60, endpoint=False)]
+art('pad_round', cap(circle(21, 19.6, 18.6, 101) + [(39.6, 19.6), (39.6, 22.4)] + circle(21, 22.4, 18.6, 102)[:31] + [(2.4, 19.6)], circle(21, 19.6, 16.4, 103), lambda k: circle(21, 19.6, 14 - k, 104, .15)), 42, 42, 1.2)
+art('pad_key', cap(carved(1.5, 2, 40.5, 41, 8, 105, .7), carved(3.8, 4.2, 38.2, 35.6, 6, 106, .5), lambda k: carved(6 + k, 6.4 + k, 36 - k, 33.4 - k, 4.4 - k * .5, 107, .25)), 42, 42, 1.2, [13, 13, 15, 13])
+def shoulder(x0, y0, x1, y1, R, r_, seed, z):
+    """High round corners above and tight ones below, like the button at the edge of a controller."""
+    q = random.Random(seed); arc = lambda cx, cy, r, a: [(cx + r * math.cos(math.radians(a + d)), cy + r * math.sin(math.radians(a + d))) for d in range(0, 91, 10)]
+    return [(x + q.uniform(-z, z), y + q.uniform(-z, z)) for x, y in arc(x1 - R, y0 + R, R, -90) + arc(x1 - r_, y1 - r_, r_, 0) + arc(x0 + r_, y1 - r_, r_, 90) + arc(x0 + R, y0 + R, R, 180)]
+art('pad_shoulder', cap(shoulder(1.5, 5, 40.5, 38.6, 15, 5, 108, .3), shoulder(3.8, 7.2, 38.2, 33.6, 13, 3.6, 109, .25), lambda k: shoulder(6 + k, 9.4 + k, 36 - k, 31.4 - k, 11 - k, 2.4, 110, .12)), 42, 42, 1.2, [18, 17, 11, 17])
+# ---- the ring around what a controller has chosen: a seam of gold, thicker at two corners, where it runs on a little
+def hoop(edge, n_out, n_in, col, a): return a.fill(pathof(edge(n_out)) + pathof(edge(n_in)[::-1]), col, 0)
+def focus_box(k, seed=120):
+    """The ring's edge, k points from the picture's edge."""
+    return carved(k, k, 72 - k, 72 - k, 17.4 - k, seed + int(k * 10), .5, 4)
+fr = hoop(focus_box, .8, 7.4, 'ink', Art()); hoop(focus_box, 2.4, 6, 'gold', fr); hoop(focus_box, 2.5, 3.5, 'gold1', fr)
+for t in (0, 180):
+    c = Art()
+    for w, col in ((2.2, 'ink'), (0, 'gold')): c.fill(taper([(-32, -14), (-31.6, -24), (-28.6, -28.6), (-24, -31.6), (-14, -32)], [3 + w, 5 + w, 7.4 + w, 5 + w, 3 + w]), col, 0)
+    fr.add(c.stroke('M-31.4,-22C-30.6,-28 -28,-30.6 -22,-31.4', 'gold1', 1.1), 36, 36, 1, False, t)
+art('focus_ring', fr, 72, 72, 1, [26, 26, 26, 26])
+fo = Art(); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10)), .8, 7.4, 'ink', fo); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10)), 2.4, 6, 'gold', fo); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10), .15), 2.5, 3.5, 'gold1', fo)
+art('focus_round', fo, 60, 60, 1)
 # ---- one-ink signs, 28 points
 g = {}
 g['pause'] = Art().fill('M6,4.5L12,4L11.6,24L6.4,23.6ZM16.4,4.2L22,4.6L21.7,23.5L16,24Z', 'ink', 0); g['close'] = Art().fill('M5,7.6L8,5L14.1,11.4L20.4,4.8L23.2,7.7L16.8,14.1L23,20.6L20.2,23.4L13.8,16.8L7.6,23.2L4.8,20.3L11.2,14Z', 'ink', 0)
@@ -93,6 +118,7 @@ def pick(): return Art().fill(taper([(5, 25), (20.4, 7)], [3.6, 3]), 'ink', 0).f
 g['medal'] = Art().fill('M8.4,15.6L4.6,25.4L9,24.4L11.2,27.4L14,20.4L16.8,27.4L19,24.4L23.4,25.4L19.6,15.6Z', 'ink', 0).fill('M5.4,10a8.6,8.6 0 1,1 17.2,0a8.6,8.6 0 1,1 -17.2,0ZM8.4,10a5.6,5.6 0 1,0 11.2,0a5.6,5.6 0 1,0 -11.2,0Z', 'ink', 0).ell(14, 10, 2.9, 2.9, 'ink', 0)
 g['shop'] = pick(); g['mend'] = Art().fill('M3,8.6H25C25,17.4 20.6,22.4 14,22.4C7.4,22.4 3,17.4 3,8.6ZM9.4,23.4H18.6V25.8H9.4Z', 'ink', 0); g['charm'] = Art().fill('M9,8.4L14,4.8L19,8.4H21.6V25.6H6.4V8.4Z', 'ink', 0).stroke('M14,5C10,3 12,.8 14,1.6C16,.8 18,3 14,5', 'ink', 1.6); g['stamp'] = Art().fill('M10.6,4.4C10.6,.6 17.4,.6 17.4,4.4C17.4,8 15.8,9.4 16.2,13.4H23V20H5V13.4H11.8C12.2,9.4 10.6,8 10.6,4.4ZM5.6,22.2H22.4V25H5.6Z', 'ink', 0)
 # ---- the signs of the short prompts
+g['heart'] = Art().fill('M14,25C6.4,19.4 2.6,15 2.6,9.9C2.6,6 5.4,3.4 8.6,3.4C11,3.4 13,4.8 14,7C15,4.8 17,3.4 19.4,3.4C22.6,3.4 25.4,6 25.4,9.9C25.4,15 21.6,19.4 14,25Z', 'ink', 0)
 g['help'] = Art().fill(glyphs('?', ROOT / 'Assets/Screens/Fonts/ReggaeOne-Regular.ttf', 30, 5.6, 25)[0], 'ink', 0)
 g['swing'] = Art().add(strike('ink'), 14, 14); g['jump'] = up(14, 13.4, .68, 'ink')
 g['stick'] = Art().ell(14, 14, 6, 6, 'ink', 0); [g['stick'].add(Art().fill('M0,-13.4L4.6,-8.8H-4.6Z', 'ink', 0), 14, 14, 1, False, t) for t in (0, 90, 180, 270)]
@@ -101,8 +127,13 @@ g['climb'] = Art().fill('M20,1H27V27H20.4L21.4,20L19.6,14L21.2,8Z', 'ink', 0).st
 g['lamp'] = Art().stroke('M9.6,7C9.6,.6 18.4,.6 18.4,7', 'ink', 2).fill('M8,6.6H20V9H8Z', 'ink', 0).fill('M8,23.6H20V26.4H8Z', 'ink', 0).fill('M7.6,10.2H20.4C23,14 23,18.6 20.4,22.4H7.6C5,18.6 5,14 7.6,10.2ZM14,12C11.4,15 10.6,16.4 11.2,18.4C11.8,20.6 16.2,20.6 16.8,18.4C17.4,16.4 16.6,15 14,12Z', 'ink', 0)
 g['coin'] = Art().fill(pathof([(14 + 12 * math.cos(t), 14 + 12 * math.sin(t)) for t in np.linspace(0, 6.283, 60)]) + 'M10.4,10.4V17.6H17.6V10.4Z', 'ink', 0)
 g['whistle'] = Art().fill('M11,8.4H27V15.4H18.6A8.6,8.6 0 1,1 11,8.4ZM10.4,14.2A3,3 0 1,0 10.4,20.2A3,3 0 1,0 10.4,14.2Z', 'ink', 0).stroke('M4.6,7.4L1.6,4.4M9.4,5L8.2,1M2.4,11.4H-1', 'ink', 2)
+g['cross'] = Art().fill('M5.4,8L8.2,5.2L14.1,11.4L20.2,5L23,7.9L16.8,14L22.8,20.2L19.9,23L13.9,16.9L7.8,23.1L5,20.1L11.2,14.1Z', 'ink', 0); g['ring'] = Art().fill(ring(14, 14, 10.4, 10.4, 3.5), 'ink', 0)
+g['square'] = Art().fill('M4.6,4.8L23.3,4.5L23.5,23.4L4.4,23.2ZM8.2,8.2V19.8H19.9V8.1Z', 'ink', 0); g['triangle'] = Art().fill('M14,2.6L25.8,23.2H2.3ZM14,9.6L8.3,19.8H19.8Z', 'ink', 0)
+g['bars'] = Art().fill('M4.4,5.6L23.4,5.2V8.6L4.6,8.9ZM4.6,12.4L23.6,12.2V15.7L4.4,15.6ZM4.4,19.2L23.4,19.4V22.7L4.7,22.9Z', 'ink', 0); g['arrow'] = Art().fill('M14,3L24.4,14.2L20.8,16.6L16.2,12.4V25H11.8V12.4L7.2,16.6L3.6,14.2Z', 'ink', 0)
+g['dpad'] = Art().fill('M9.4,1.6H18.6V9.4H26.4V18.6H18.6V26.4H9.4V18.6H1.6V9.4H9.4ZM14,4.4L11.2,8H16.8ZM14,23.6L16.8,20H11.2ZM4.4,14L8,16.8V11.2ZM23.6,14L20,11.2V16.8Z', 'ink', 0)
+g['thumbstick'] = Art().fill(ring(14, 14, 13, 13, 2), 'ink', 0).ell(14, 14, 6.4, 6.4, 'ink', 0); [g['thumbstick'].add(Art().fill('M0,-10.6L2.4,-8H-2.4Z', 'ink', 0), 14, 14, 1, False, t) for t in (0, 90, 180, 270)]
 for k, a in g.items():
-    if k in ('lift', 'lamp', 'coin'): a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
+    if k in ('lift', 'lamp', 'coin', 'square', 'triangle', 'dpad'): a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
     art(k, a, 28, 28, glyph=True, folder='Glyphs')
 CUTS = dict(mend='M4.6,12.6L9.6,14.4L12.4,11.4L16.4,16.4L15,21.6', charm='M10,14.4H18M10,18.4H18', shop=None)
 # ---- tools at each level: the metal and the trim get finer

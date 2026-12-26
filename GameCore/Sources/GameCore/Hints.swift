@@ -1,0 +1,70 @@
+extension Game {
+    /// A line of help for the hand-made room she is in, when hints are switched on and something is left to find there.
+    public var roomHint: String? {
+        guard progress.assist.hints else { return nil }
+        let middle = Cell(Int(player.position.x.rounded(.down)), Int((player.position.y - Player.height / 2).rounded(.down)))
+        guard let placed = world.room(at: middle.x, middle.y), let room = Room.named(placed.name) else { return nil }
+        let isLeft = { (find: HiddenFind) in placed.contains(find.cell.x, find.cell.y) }
+        let prize = room.cells(["*"]).first.map { Cell(placed.corner.x + $0.x, placed.corner.y + $0.y) }
+        // A prize without a name is the ore beside its place, or one of the broken treasures.
+        let hasPrize = if room.prize != nil { world.hidden.contains { $0.find == room.prize && isLeft($0) } } else {
+            world.hidden.contains { if case .treasure = $0.find { isLeft($0) } else { false } } || prize.map { place in (-2...2).contains { dy in (-3...3).contains { dx in world[place.x + dx, place.y + dy].ore != nil } } } ?? false
+        }
+        if hasPrize {
+            if let missing = room.needs.first(where: { !progress.has($0) }) {
+                return "This one needs \(missing.words), hidden somewhere else in the mountain. The room will wait for you"
+            }
+            if let line = Room.hints[room.name] { return line }
+        }
+        if world.hidden.contains(where: { if case .elara = $0.find { isLeft($0) } else { false } }) { return "Somebody small is asleep in this room" }
+        return nil
+    }
+}
+
+extension Ability {
+    fileprivate var words: String {
+        switch self {
+        case .springBoots: "the spring boots"
+        case .grapple: "the grapple line"
+        case .mirrorLamp: "the mirror lamp"
+        case .divingBell: "the diving bell"
+        case .umbrella: "the umbrella"
+        }
+    }
+}
+
+extension Room {
+    /// How to get to the prize, by the name of the room's file. Quiet rooms have nothing to solve.
+    static let hints: [String: String] = [
+        "fox_shrine": "The earth in the base of the shrine is soft. Dig into it from the dip on the left",
+        "sleeping_boulder": "Dig the clay out from under the boulder, then step aside until it has fallen",
+        "lantern_stair": "Go from ledge to ledge, and jump from the walls where a ledge is too far",
+        "lost_kite": "Jump up through the gap in the ceiling, and jump again in mid-air",
+        "rope_well": "Climb a little way up the wall, then throw the line up toward the gap in the ceiling",
+        "warm_stones": "Pick up the boots on the floor. With them you can jump again in mid-air, up through the gap",
+        "northern_lights": "Stand on the crack in the floor and wait. The steam carries you up to the ledges",
+        "penguin_camp": "Jump up through the gap in the ceiling, and jump again in mid-air. Then go left",
+        "steam_ladder": "Stand on a crack and wait for the steam. It carries you up to the next one",
+        "ice_chimney": "Climb a little way up the wall, then throw the line up toward the gap in the ceiling",
+        "treasury": "The front has no way in. The soft earth is in its side, down on the right",
+        "painted_tomb": "Dig out the clay and step back. Once the sand has poured out, you can go in",
+        "riad": "Climb a little way up the wall, then throw the line up toward the gap in the ceiling",
+        "dry_well": "Pick up the line on the floor. Aim up at the gap, and hold its button to be pulled along",
+        "lantern_swing": "Jump, throw the line at the ceiling ahead and swing. Let go, and throw it again",
+        "sun_gallery": "Stand facing the blue tiles and hold the light on them until they crumble",
+        "opal_dugout": "Dig down through the soft earth beside the ledge. There is a small room under it",
+        "lemur_roots": "Go up from root to root, and jump from the walls where a root is too far",
+        "river_delta": "The stamp lies at the bottom of the river. Dive for it, and come up before your air runs out",
+        "first_footprints": "Follow the footprints to the soft earth in the floor, and dig down",
+        "mirror_hall": "Pick up the mirror lamp. Then climb up on the right, and shine it at the blue tiles",
+        "two_suns": "Shine the lamp at the blue tiles. It also shines straight up, and there are more round the corner",
+        "drowned_burrow": "The tunnel winds from side to side. The diving bell gives you all the time you need to follow it",
+        "causeway": "The highest stone is hollow. Go round to the right, and dig up into it from below",
+        "loch": "The stamp lies at the bottom of the loch. Dive for it, and come up before your air runs out",
+        "moai_row": "One of the statues stands on soft earth. Dig down there",
+        "stilt_houses": "Dive down under the houses to the deepest end, and dig up through the rock into a dry room",
+        "bell_chamber": "The diving bell stands on the floor. With it you can stay under water as long as you like",
+        "kelp_passage": "Swim across, down on the far side, and back underneath. There is air where the tunnel ends",
+        "sunken_villa": "The rooms wind from side to side. The diving bell gives you all the time you need to swim to the last one",
+    ]
+}

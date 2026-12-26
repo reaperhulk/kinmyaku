@@ -115,6 +115,11 @@ extension Game {
 
     // MARK: Boots
 
+    /// True while she comes down fast enough to break the ground.
+    public func isDiving(_ input: Input) -> Bool {
+        progress.smashesGround && input.move.y > 0.5 && !player.grounded && !player.isSwimming && !isAtSurface && player.velocity.y >= Gear.smash
+    }
+
     /// Coming down hard with the stick held down breaks the ground under her feet.
     mutating func smashGround(_ input: Input, _ events: inout [Event]) {
         guard progress.smashesGround, input.move.y > 0.5, player.grounded, !isAtSurface else { return }

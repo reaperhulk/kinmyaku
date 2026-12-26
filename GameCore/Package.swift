@@ -9,7 +9,7 @@ let package = Package(
         .library(name: "Scenery", targets: ["Scenery"]),
     ],
     targets: [
-        .target(name: "GameCore", resources: [.copy("Rooms")]),
+        .target(name: "GameCore", resources: [.copy("Rooms"), .copy("Places")]),
         .target(name: "Scenery", dependencies: ["GameCore"]),
         .testTarget(name: "GameCoreTests", dependencies: ["GameCore"], resources: [.copy("Saves"), .copy("Proofs")]),
         .testTarget(name: "SceneryTests", dependencies: ["GameCore", "Scenery"], resources: [.copy("motion.json")]),

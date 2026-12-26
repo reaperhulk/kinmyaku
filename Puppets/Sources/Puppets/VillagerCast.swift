@@ -1,6 +1,6 @@
 import GameCore
 
-/// Everybody who has come back to the village. Give it the repairs, and draw those who can be seen.
+/// Everybody who lives in the village now. Give it the repairs, and draw those who can be seen.
 public struct VillagerCast: Sendable {
     /// Who can be seen, farthest first. Draw them in front of the buildings and behind Elara and the miner.
     public private(set) var visible: [Villager] = []
@@ -13,7 +13,7 @@ public struct VillagerCast: Sendable {
             return figure
         }
     }
-    /// Everyone who is here, in the order in which their buildings are listed.
+    /// Everyone who is here, in the order of `Townsperson.allCases`.
     public private(set) var villagers: [Villager] = []
     private var isSet = false
 
@@ -28,11 +28,11 @@ public struct VillagerCast: Sendable {
 
     /// - Parameter isGround: whether there is firm ground in this column of the top row.
     public mutating func update(_ dt: Double, repairs: Set<Repair>, position: Vec2, reach: Vec2, isGround: (Int) -> Bool) {
-        villagers.removeAll { !repairs.contains($0.repair) }
-        for (i, repair) in Repair.allCases.enumerated() where repairs.contains(repair) && !villagers.contains(where: { $0.repair == repair }) {
+        villagers.removeAll { !$0.person.isHere(repairs) }
+        for person in Townsperson.allCases where person.isHere(repairs) && !villagers.contains(where: { $0.person == person }) {
             // Those who are here when the game opens are at work already.
-            let place = villagers.firstIndex { Repair.allCases.firstIndex(of: $0.repair)! > i } ?? villagers.count
-            villagers.insert(Villager(repair, arrives: isSet), at: place)
+            let place = villagers.firstIndex { $0.person.index > person.index } ?? villagers.count
+            villagers.insert(Villager(person, arrives: isSet), at: place)
         }
         isSet = true
 
@@ -52,8 +52,8 @@ public struct VillagerCast: Sendable {
     }
 
     /// Moves somebody's mouth while their words are shown.
-    public mutating func speak(_ repair: Repair, for seconds: Double) {
-        guard let i = villagers.firstIndex(where: { $0.repair == repair }) else { return }
+    public mutating func speak(_ person: Townsperson, for seconds: Double) {
+        guard let i = villagers.firstIndex(where: { $0.person == person }) else { return }
         villagers[i].speak(for: seconds)
     }
 

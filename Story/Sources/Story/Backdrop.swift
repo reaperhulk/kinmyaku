@@ -22,6 +22,8 @@ struct Backdrop: Sendable {
 
     init(_ game: Game, _ scenery: Scenery, _ sheets: [SceneName: PartSheet], sets: Set<SceneName>) {
         (self.game, self.scenery, self.sets) = (game, scenery, sets)
+        // The ending has fireworks of its own.
+        self.scenery.flourishes.remove(.fireworks)
         street = Street(sheets)
         (common, story, villageSheet) = (sheets[.common]!, sheets[.story]!, sheets[.village]!)
     }
@@ -35,12 +37,12 @@ struct Backdrop: Sendable {
     }
 
     /// The village and the rock below it. Closures draw behind the buildings and in front of everyone.
-    func village(_ view: View, _ time: Double, night: Float = 0, behind: (inout Scenery.Picture) -> Void = { _ in },
+    func village(_ view: View, _ time: Double, night: Float = 0, hasMine: Bool = true, behind: (inout Scenery.Picture) -> Void = { _ in },
                  between: (inout Scenery.Picture) -> Void = { _ in }, state: (Repair) -> Street.State) -> Scenery.Picture {
         let rock = scenery.picture(game, view, time: time, blend: 1)
         var street = Scenery.Picture()
-        self.street.add(to: &street, view, Float(time), night: night, behind: behind, state: state)
-        let isWanted = { (set: SceneName) in set != .village && sets.contains(set) }
+        self.street.add(to: &street, view, Float(time), night: night, hasMine: hasMine, behind: behind, state: state)
+        let isWanted = { (set: SceneName) in ![.village, .townWest, .townEast, .villageFlourishes].contains(set) && sets.contains(set) }
         var picture = Scenery.Picture()
         picture.add(street, inFront: false)
         picture.add(rock, inFront: false, where: isWanted)

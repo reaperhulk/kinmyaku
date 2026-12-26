@@ -66,21 +66,27 @@ public enum Layer: Int, Codable, Sendable, CaseIterable {
 
     public static let rows = 60
 
+    /// The layer that a row is in, or the one that a place beside the mountain looks like.
     public static func at(depth y: Int) -> Layer {
+        if let place = SidePlace.around(row: y) { return place.look }
+        return inMountain(depth: y)
+    }
+
+    static func inMountain(depth y: Int) -> Layer {
         Layer(rawValue: min(max(y, 0) / rows, allCases.count - 1))!
     }
 }
 
 public struct World: Codable, Sendable {
     public let width: Int
-    public let height: Int
+    public private(set) var height: Int
     public let seed: UInt64
     /// Which way of laying out a mountain this one was made with, so that `asNew` can make the same one again.
     /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
     let plan: Int
     /// 1 has no hand-made rooms, 2 has them, 3 has a passage into the Seam too, 4 has lift stops halfway down each layer,
-    /// and 5 has the umbrella and the treasures, with enough ore at the bottom to pay for the rocket.
-    static let newestPlan = 5
+    /// 5 has whole ground under the first ore, and 6 has the umbrella and the treasures, with enough ore at the bottom to pay for the rocket.
+    static let newestPlan = 6
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
@@ -112,6 +118,8 @@ public struct World: Codable, Sendable {
     /// Row 0 is the first row of ground. Negative rows are open sky above the village.
     public subscript(x: Int, y: Int) -> Tile {
         get {
+            // The street goes on beside a real mountain. One made by hand has walls there.
+            if y < 0, seed != 0 { return Tile(.air) }
             if x < 0 || x >= width || y >= height { return Tile(.bedrock) }
             if y < 0 { return Tile(.air) }
             return tiles[y * width + x]
@@ -134,7 +142,7 @@ public struct World: Codable, Sendable {
         self.seed = seed
         self.plan = plan
         let depth = Layer.rows * Layer.allCases.count
-        height = depth + Self.seamHeight
+        height = Self.fullHeight
         tiles = []
         waterLevels = Array(repeating: 0, count: width * height)
         tiles.reserveCapacity(width * height)
@@ -148,6 +156,7 @@ public struct World: Codable, Sendable {
             }
         }
         tiles += Array(repeating: Tile(.air), count: width * Self.seamHeight)
+        tiles += Array(repeating: Tile(.bedrock), count: width * (height - Self.mountainHeight))
         carveCaves(above: depth, &random)
         placeVeins(above: depth, &random)
         placeSand(&random)
@@ -157,6 +166,8 @@ public struct World: Codable, Sendable {
         topUpOre(&random)
         placeBoulders(above: depth, &random)
         for x in Self.shrineGround { self[x, 0] = Tile(.bedrock) }
+        // Before anything is hidden in the caves.
+        if plan >= 5 { closeFirstSteps() }
         hideFinds(&random)
         placeVents(&random)
         placePools(&random)
@@ -164,10 +175,11 @@ public struct World: Codable, Sendable {
         // Last, so that a seed still gives the same mountain below.
         layStreet()
         if plan >= 4 { layFirstSteps() }
-        if plan >= 5 {
+        if plan >= 6 {
             enrichTheSea()
             hideTreasures()
         }
+        layPlaces()
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -328,6 +340,7 @@ extension World {
         for y in row..<(row + 40) {
             let free = (2..<(width - 2)).filter { x in
                 (-2...1).allSatisfy { !isInRoom(x, y + $0) }
+                    && !(plan >= 5 && Self.isFirstFloor(x, y))
                     && !(-6...6).contains { step in (-4...4).contains { self[x + step, y + $0].material == .seal } }
             }
             if let x = free.randomElement(using: &random) { cell = Cell(x, y); break }
@@ -369,7 +382,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, plan, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
+    private enum Keys: String, CodingKey { case width, height, seed, plan, places, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -377,6 +390,7 @@ extension World {
         try box.encode(height, forKey: .height)
         try box.encode(seed, forKey: .seed)
         try box.encode(plan, forKey: .plan)
+        try box.encode(SidePlace.newestPlan, forKey: .places)
         let bytes = tiles.map { $0.material.rawValue | ($0.ore.map { $0.rawValue + 1 } ?? 0) << 4 }
         try box.encode(Data(bytes), forKey: .tiles)
         let damaged = tiles.indices.filter { tiles[$0].damage > 0 }
@@ -418,5 +432,21 @@ extension World {
         for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
         opened = try box.decodeIfPresent([Cell].self, forKey: .opened) ?? []
         stashes = try box.decodeIfPresent([Stash].self, forKey: .stashes) ?? newStashes()
+        if seed != 0, try box.decodeIfPresent(Int.self, forKey: .places) != SidePlace.newestPlan { layPlacesAgain() }
+    }
+
+    /// For a save that has none of the places beside the mountain, or older ones. The mountain itself stays as it is.
+    private mutating func layPlacesAgain() {
+        let end = Self.mountainHeight
+        guard height >= end else { return }
+        let count = width * (Self.fullHeight - end)
+        tiles = tiles.prefix(width * end) + Array(repeating: Tile(.bedrock), count: count)
+        waterLevels = waterLevels.prefix(width * end) + Array(repeating: 0, count: count)
+        height = Self.fullHeight
+        rooms.removeAll { $0.corner.y >= end }
+        hidden.removeAll { $0.cell.y >= end }
+        vents.removeAll { $0.cell.y >= end }
+        restless = restless.filter { $0.y < end }
+        layPlaces()
     }
 }

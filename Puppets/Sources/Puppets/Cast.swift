@@ -29,7 +29,7 @@ public struct Cast: Sendable {
     public init(seat: Vec2 = porch) { self.seat = seat }
 
     /// Moves a villager's mouth while their words are shown.
-    public mutating func speak(_ repair: Repair, for seconds: Double) { villagers.speak(repair, for: seconds) }
+    public mutating func speak(_ person: Townsperson, for seconds: Double) { villagers.speak(person, for: seconds) }
 
     public mutating func cheer() {
         miner.cheer()

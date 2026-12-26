@@ -8,7 +8,7 @@ skies.json has the inks of each hour: `sky` as (height from 0 at the top to 1 at
 FALLING says how each thing falls: tiles a second to the right and down, how many on a screen 8 tiles wide, and how it turns.
 weather_play.py shows all of it moving.
 """
-import village_repairs as R
+import street as R
 from parts import *
 from cedar_roots import blob, path
 VILLAGE, STREET = dict(PARTS), list(PLACES['street']); PARTS.clear(); PLACES.clear()
@@ -77,8 +77,12 @@ for kind, cols, dot, shape in (('cherry', ('sakura3', 'sakura2', 'sakura1'), 'wh
     a = Art(); r = random.Random(4); [a.add(Art().fill(PETAL if shape == 'flower' else MAPLE, r.choice(cols), .6), r.gauss(0, 62), -5 * r.random(), .62, False, r.uniform(0, 180)) for _ in range(34)]; part(f'{kind}_drift', a)
 def put_tree(scene, kind, x, y, s, flip=False):
     f_ = -1 if flip else 1; t = f'{kind}{x}'; place(scene, f'{kind}_trunk', x, y, scale=s, flip=flip, tag=t); [place(scene, f'{kind}_head_{n}', x + f_ * dx * s / UNIT, y + dy * s / UNIT, scale=s, flip=flip, parent=t) for n, dx, dy in AT]; place(scene, f'{kind}_drift', x, y + .02, scale=s)
-for kind in ('cherry', 'maple'): [put_tree(kind, kind, x, y, s, g) for x, y, s, g in ((.5, -1.53, .95, False), (6.45, .02, .86, False), (10.0, -1.53, 1.05, False), (13.1, .02, .74, True), (22.1, .02, .7, True), (30.9, -1.53, .84, False), (37.0, .02, .72, True), (38.2, -1.53, .8, True))]
-for i, x in enumerate(np.arange(1, 40, 3.7)): place('puddles', f'puddle_{1 + i % 2}', x, .08); place('puddles', 'ripple', x + .1, .08, scale=.8, phase=(i * .37) % 1); place('puddles', 'ripple', x - .2, .09, scale=.5, phase=(i * .61) % 1)
+TREES = [(x, -1.53, z, i % 3 == 1) for i, (x, z) in enumerate(((-12.4, .95), (-7.6, .9), (-1.5, .95), (2.3, .9), (9.2, 1.05), (12.4, .95), (22.2, .95), (32.4, .9), (35.6, .84), (41.3, .95), (50., 1.05), (53.7, .9), (60., .9), (68.7, 1.), (72.6, .95), (79., 1.)))]
+TREES += [(x, .02, z, i % 2 == 1) for i, (x, z) in enumerate(((-38.1, .95), (-30.3, .9), (-25.6, .8), (-18.9, .8), (6.4, .82), (13.6, .72), (20.9, .8), (37.9, .72), (58.5, .8), (63.4, .72)))]
+for kind in ('cherry', 'maple'): [put_tree(kind, kind, *q) for q in TREES]
+def lies(x, room): return not any(a - room < x < b + room for a, b in R.OPEN)
+for i, x in enumerate(np.arange(-39.7, 80, 3.7)):
+    if lies(x, .55): place('puddles', f'puddle_{1 + i % 2}', x, .08); place('puddles', 'ripple', x + .1, .08, scale=.8, phase=(i * .37) % 1); place('puddles', 'ripple', x - .2, .09, scale=.5, phase=(i * .61) % 1)
 for i in range(9): place('stars', f'stars_{1 + i % 3}', 2 + i * 3.6, -4.2 - .5 * (i % 2), depth=.02 + 1e-3 * i); place('stars', 'twinkle', 3.1 + i * 3.4, -3.9 - .7 * ((i * 2) % 3) / 2, depth=.02, phase=(i * .37) % 1, scale=.8)
 WEATHER = dict(PARTS), dict(PLACES); PARTS.clear(); PLACES.clear()
 
@@ -100,8 +104,8 @@ def caps(p, seed, thick=15, low=-30):
     return a if n else None
 seen = {}
 for i, q in enumerate(STREET):
-    n = q['part']; standing = q.get('depth', 1) >= 1
-    if standing and (n.endswith(('_broken', '_mended', '_worn')) or n.startswith('pine_pad') or n in ('bush_1', 'bush_2', 'torii', 'stone_lantern')) and n not in seen: a = caps(VILLAGE[n], len(seen) + 1, *((15, -30) if n[:4] != 'pine' else (20, 20))); seen[n] = a; a and part(f'snow_{n}', a, motion=VILLAGE[n]['motion'], gust=VILLAGE[n]['gust'])
+    n = q['part']; standing = q.get('depth', 1) >= .8
+    if standing and (n.endswith(('_broken', '_mended', '_worn', '_ruin', '_home')) or n.startswith('pine_pad') or n in ('bush_1', 'bush_2', 'torii', 'stone_lantern', 'stone_lamp', 'little_torii', 'jizo', 'camellia', 'hydrangea', 'woodpile', 'barrels', 'crates', 'handcart', 'notice_board', 'sea_light')) and n not in seen: a = caps(VILLAGE[n], len(seen) + 1, *((15, -30) if n[:4] != 'pine' else (20, 20))); seen[n] = a; a and part(f'snow_{n}', a, motion=VILLAGE[n]['motion'], gust=VILLAGE[n]['gust'])
 for i, q in enumerate(STREET):
     if seen.get(q['part']): o = {k: v for k, v in q.items() if k not in ('tag', 'parent')}; PLACES.setdefault('street_snow', []).append({**o, 'part': 'snow_' + q['part'], 'over': i, **({'rides': q['parent']} if 'parent' in q else {})})
 def drift_(seed, w, h): x = np.linspace(-1, 1, 50); r = random.Random(seed); y = -h * np.maximum(np.cos(x * 1.5707), 0) ** .7 * (1 + .16 * np.sin(5 * x + seed)); a = Art().poly([*zip(x * w / 2, y + 3), (w / 2, 8), (-w / 2, 8)], 'snow1'); m = slice(26, 47); return a.fill(taper([*zip(x[m] * w / 2, y[m] * .55 + 3)], np.sin(np.linspace(.1, 3, 21)) * h * .3), 'snow2', 0)
@@ -110,7 +114,7 @@ part('snow_ground', Art().poly([(x, -9 - 4 * math.sin(x / (3 * UNIT) * 6.283) - 
 part('eave_icicles', Art()); [PARTS['eave_icicles']['art'].fill(f'M{x-6},-5L{x},{L}L{x+6},-5Z', 'ice1', .6) for x, L in ((-52, 20), (-38, 34), (-24, 16), (-9, 42), (6, 24), (20, 36), (35, 14), (49, 28))]
 part('snow_rabbit', Art().fill('M-38,5C-42,-24 -14,-34 8,-32C30,-30 42,-14 38,5Z', 'snow1').fill('M12,-30C2,-50 -10,-58 -20,-54C-20,-42 -6,-32 6,-26ZM22,-28C18,-46 10,-58 -2,-60C-4,-46 6,-34 16,-26Z', 'leaf', .8).ell(26, -14, 3.4, 3.4, 'red', .5).fill('M-38,5C-41,-12 -34,-22 -24,-27C-28,-12 -14,0 4,5Z', 'snow2', 0))
 part('snow_pair', Art().ell(-22, -22, 26, 24, 'snow1').ell(-22, -58, 18, 17, 'snow1').ell(26, -14, 17, 16, 'snow1').ell(26, -38, 12, 11, 'snow1').fill('M-40,-48C-30,-40 -14,-40 -4,-48L-4,-40C-14,-34 -30,-34 -40,-40Z', 'red', .7).fill('M14,-32C20,-26 32,-26 38,-32L38,-26C32,-21 20,-21 14,-26Z', 'streak', .7).ell(-27, -62, 2, 2.4, 'dark', 0).ell(-17, -62, 2, 2.4, 'dark', 0).ell(22, -40, 1.6, 2, 'dark', 0).ell(30, -40, 1.6, 2, 'dark', 0).fill('M-22,-58l12,3l-12,2Z', 'orange', .5).fill('M26,-37l8,2l-8,1Z', 'orange', .4))
-place('street_ground_snow', 'snow_ground', 0, .06, repeat=True); [place('street_ground_snow', f'snow_drift_{1 + i % 3}', x, .08, scale=.8) for i, x in enumerate(np.arange(.6, 40, 2.9))]; place('street_ground_snow', 'snow_rabbit', 11.2, .05, scale=.6); place('street_ground_snow', 'snow_pair', 19.1, .05, scale=.9)
+place('street_ground_snow', 'snow_ground', 0, .06, repeat=True); [place('street_ground_snow', f'snow_drift_{1 + i % 3}', x, .08, scale=.8) for i, x in enumerate(np.arange(-40, 80, 2.9)) if lies(x, 1.1)]; [place('street_ground_snow', 'snow_rabbit', x, .05, scale=.6) for x in (-25.4, 9.05, 58.6)]; [place('street_ground_snow', 'snow_pair', x, .05, scale=.9) for x in (-3.9, 20.6, 37.9)]
 SNOW = dict(PARTS), dict(PLACES)
 if __name__ == '__main__':
     for folder, (parts, places) in (('Weather', WEATHER), ('VillageSnow', SNOW)): PARTS.clear(); PARTS.update(parts); PLACES.clear(); PLACES.update(places); export(f'{sys.argv[1]}/{folder}')

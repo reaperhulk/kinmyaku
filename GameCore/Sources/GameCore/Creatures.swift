@@ -682,6 +682,12 @@ extension Game {
             creatures.all[index].moodTime = 0
             return
         }
+        // It bounces off without moving her, and a moment passes before it can again.
+        if progress.assist.staysWell {
+            creatures.all[index].mood = .settle
+            creatures.all[index].moodTime = 0
+            return
+        }
         hurt(&events)
         guard !isAtSurface else { return }
         player.velocity = Vec2(side * 4.5, player.isSwimming ? 0 : -4)

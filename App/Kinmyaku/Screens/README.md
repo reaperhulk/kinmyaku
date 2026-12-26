@@ -28,12 +28,26 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 - `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
 - `VillageState.crackers` and `rocketPrice` add the later things to the shop. The rocket stands there once the festival hall is mended.
 - `TreasureShelf(found:width:)` stands above the stamps. A treasure that is still lost shows only its shadow.
-- `DoorCard(repair:standing:mend:)` stands at the door of a broken building, 260 points wide and at most about 160 high. `DoorCard.Standing(repair, progress, before:)` works out which of its three states it is in. Mark it with `takesRoom()`, and keep its touches from the stick.
+- `DoorCards` shows what can be done at a door, over her head. A broken house gets a card of 260 points: what it gives, its price, and Mend, or what is missing.
+- `GoToScreen(places:go:close:)` is the long list "Test: go to", for test versions only. `go` gets the number of the place. `PauseScreen(openGoTo:)` opens it.
+- `PauseScreen(mendedCount:readMessage:showCredits:)`: leave the last two nil until the shrine is mended.
+- On an iPad a `MenuFrame` stops growing at `most` and stands in the middle. `ScreenLayout` raises the buttons to where the thumbs are, and `playTile` sets how much of the world is seen. Try a window of any size with `600x900/shop`.
 - `ToolChange` and `VillageGoal` get every number from `Progress`, so a change of the rules needs no change here.
 
 `HowToPlayScreen(jumpOnLeft:close:)` opens from the pause page, where `openHowToPlay` adds its button. `LessonCard("Push down to dig", sign: .dig)` is a prompt during play: keep it to one short sentence, show one at a time, and take it away once the player has done the move. `swing.png` and `swing_held.png` are the pickaxe button, 64 points across like the hook.
 
 The prints on that page are stills of the real miner. To draw them again, run `PuppetPreview MINER 30 walk run dig wall stand` and `CreaturePreview ANIMALS 15 piglet`, then `Art/screens/lessons.py MINER ANIMALS Assets/Screens`.
+
+### Controllers and keyboards
+
+Put `.environment(\.buttonSigns, signs)` around the screens while the last thing used was a controller or a keyboard, and nil after a touch. The prompts, How to play, the door cards, the find card of the grapple line, Pause and Close then print the button to press, and `TouchArt` goes away. `LessonCard(lesson, signs:)` also takes the words that fit.
+
+- `ButtonSigns.controller(jump:swing:door:back:line:pause:)` takes a `ButtonSign(symbol:name:)` for each button. Give it the `sfSymbolsName` and `localizedName` of the element, so that every make of controller, and a player who has swapped buttons in the system's settings, sees the right print. A button without a print shows the system's symbol.
+- `ButtonSigns.keys` is a guess at the keys. Change it to the ones the game reads.
+- `ButtonPlate(sign:size:)` draws one anywhere, and `.pressed(by:at:size:over:)` hangs one on a corner.
+- `FocusRing(isRound:)` goes around what the controller has chosen. It lies in an overlay and reaches 8 points beyond the button.
+
+In the browser, add `playstation`, `xbox` or `keys` to the address: `max/prompts/xbox`.
 
 ## Motion
 

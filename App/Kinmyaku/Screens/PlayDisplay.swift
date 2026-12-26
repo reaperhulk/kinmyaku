@@ -35,21 +35,18 @@ struct PlayDisplay: View {
     let pause: () -> Void
     /// Opens the pack page.
     var openPack: () -> Void = {}
-    /// On a low screen the buttons go between the others, where there is room for them.
-    var isLow = false
 
     var body: some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                if isLow {
-                    HStack(alignment: .top, spacing: 8) {
-                        health
-                        Spacer(minLength: 0)
-                        buttons
-                        Spacer(minLength: 0)
-                        stores
-                        pauseButton
-                    }
+                // The buttons go between the others where there is room for them.
+                HStack(alignment: .top, spacing: 8) {
+                    health
+                    Spacer(minLength: 0)
+                    buttons
+                    Spacer(minLength: 0)
+                    stores
+                    pauseButton
                 }
                 VStack(spacing: 10) { plates; ViewThatFits(in: .horizontal) { buttons; pairs } }
             }
@@ -106,9 +103,13 @@ struct PlayDisplay: View {
 
     private var health: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 1) {
-                ForEach(0..<max(state.maxHealth, 1), id: \.self) { index in
-                    Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(heartRows, id: \.lowerBound) { row in
+                    HStack(spacing: 1) {
+                        ForEach(row, id: \.self) { index in
+                            Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+                        }
+                    }
                 }
             }
             .modifier(LastHeartBeat(isBeating: state.health == 1))
@@ -141,6 +142,12 @@ struct PlayDisplay: View {
         .plaque()
         .takesRoom()
         .allowsHitTesting(false)
+    }
+
+    /// In two rows when there are too many for one.
+    private var heartRows: [Range<Int>] {
+        let count = max(state.maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
+        return stride(from: 0, to: count, by: length).map { $0..<min($0 + length, count) }
     }
 
     private func airColor(_ bubbles: Int) -> Color {
@@ -207,7 +214,7 @@ private struct LastHeartBeat: ViewModifier {
     }
 }
 
-/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself.
+/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself. With a controller or a keyboard they are not there.
 struct TouchArt: View {
     struct Stick: Equatable {
         var base: CGPoint
@@ -229,6 +236,7 @@ struct TouchArt: View {
     var crackerCenter: CGPoint?
     var crackers = 0
     var isCrackerHeld = false
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         ZStack {
@@ -242,6 +250,11 @@ struct TouchArt: View {
                 .animation(.easeOut(duration: 0.07), value: isPickaxeHeld)
                 .position(pickaxeCenter)
             if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
+        }
+        .opacity(signs == nil ? 0.92 : 0)
+        .animation(.easeInOut(duration: 0.3), value: signs == nil)
+        .overlay {
+            // Stays for a controller too, because it tells how many are left.
             if let crackerCenter {
                 button("light", 64, isCrackerHeld)
                     .overlay(alignment: .bottomTrailing) {
@@ -250,10 +263,11 @@ struct TouchArt: View {
                             .background(ScreenArt.paper, in: .circle)
                             .overlay { Circle().stroke(ScreenArt.ink, lineWidth: 1.5) }
                     }
+                    .pressed(by: signs?.cracker, at: .topLeading, size: 30, over: CGSize(width: -8, height: -8))
+                    .opacity(0.92)
                     .position(crackerCenter)
             }
         }
-        .opacity(0.92)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
