@@ -360,6 +360,18 @@
   "peak": -4.6
  },
  {
+  "name": "music_walled_garden",
+  "channels": 2,
+  "frames": 2976000,
+  "seconds": 62.0,
+  "loop": [
+   48000,
+   2928000
+  ],
+  "lufs": -21.1,
+  "peak": -4.1
+ },
+ {
   "name": "music_village_night",
   "channels": 2,
   "frames": 5856000,
@@ -742,6 +754,18 @@
   ],
   "lufs": -32.1,
   "peak": -15.4
+ },
+ {
+  "name": "ambient_walled_garden",
+  "channels": 2,
+  "frames": 4032000,
+  "seconds": 84.0,
+  "loop": [
+   48000,
+   3984000
+  ],
+  "lufs": -32.0,
+  "peak": -15.9
  },
  {
   "name": "collected_copper",
@@ -7624,6 +7648,81 @@
   "loop": null,
   "lufs": -20.7,
   "peak": -7.1
+ },
+ {
+  "name": "mirror_turns_1",
+  "channels": 1,
+  "frames": 47040,
+  "seconds": 0.98,
+  "loop": null,
+  "lufs": -30.9,
+  "peak": -10.1
+ },
+ {
+  "name": "mirror_turns_2",
+  "channels": 1,
+  "frames": 47040,
+  "seconds": 0.98,
+  "loop": null,
+  "lufs": -30.2,
+  "peak": -10.0
+ },
+ {
+  "name": "mirror_turns_3",
+  "channels": 1,
+  "frames": 47040,
+  "seconds": 0.98,
+  "loop": null,
+  "lufs": -30.0,
+  "peak": -10.0
+ },
+ {
+  "name": "seed_blooms_1",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -23.5,
+  "peak": -8.7
+ },
+ {
+  "name": "seed_blooms_2",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -23.4,
+  "peak": -9.1
+ },
+ {
+  "name": "seed_blooms_3",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -24.9,
+  "peak": -9.3
+ },
+ {
+  "name": "garden_blooms",
+  "channels": 2,
+  "frames": 297600,
+  "seconds": 6.2,
+  "loop": null,
+  "lufs": -19.6,
+  "peak": -5.1
+ },
+ {
+  "name": "almond_bees_loop",
+  "channels": 1,
+  "frames": 528000,
+  "seconds": 11.0,
+  "loop": [
+   48000,
+   480000
+  ],
+  "lufs": -40.4,
+  "peak": -24.1
  },
  {
   "name": "umbrella_shut",
