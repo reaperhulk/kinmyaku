@@ -226,6 +226,8 @@ public struct TownTalk: Sendable {
                                  "Fumi's counted the letters four times today. I think there's something to ask you."])
             case .spring: pick(["Tamaki keeps listening at the drains. You could ask what for.",
                                 "Tamaki says the bath used to fill by itself. Ask, before there's another bucket to carry."])
+            case .kiln: pick(["Haru has been knocking on the hillside and listening. It might be nice to ask why.",
+                              "There's a cold kiln inside the hill, and Haru is looking for somebody who has a good lamp."])
             }
             if let text = mention("asks \(promise)", text) { return text }
         }

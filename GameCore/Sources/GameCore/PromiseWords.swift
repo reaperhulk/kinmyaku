@@ -62,7 +62,7 @@ extension Promise {
             left: { $0 == 1 ? "I can hear it trickling. One more, and it's here." : "Not a drop yet. There's still clay in the way, in \($0) places." },
             waits: ["Water's lazy. Give it a way down, and it'll do the rest by itself.",
                     "The stairs are between the glassworks and the herb garden. Follow the old channels down."],
-            thanks: ["Hear that? That's a spring laughing. In you go, before Bunta puts noodles in it."])
+            thanks: ["Hear that? That's a spring laughing. In you go, before somebody puts noodles in it."])
         case .kiln: Words(
             asks: ["There's a kiln that climbs the hill inside, one room above the other. Would you wake it with me?",
                    "The doors were shut with clay after the last firing. Nobody ever came back to open them."],
