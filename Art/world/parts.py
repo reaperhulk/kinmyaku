@@ -104,3 +104,19 @@ def dripstone(seed, stones, inks, up=False):
         for q in (-.12, .22):  # grain that runs down between the rings
             i = r.randrange(5, 16); j = min(n - 14, i + r.randrange(9, 20)); a.line('M' + edge(np.stack([mid + (side[1] if q > 0 else side[0]) * q, y], 1)[i:j:3]), .45)
     return a
+
+def shrub(seed, w, h, inks, size=17, blooms=()):
+    """A round clipped shrub, leaf over leaf, light on its upper left. `inks` runs from the lightest leaf to the darkest,
+    and its last ink fills the gaps. `blooms` are drawings laid over it, with their places from -1 to 1 across and 0 to 1 up."""
+    r = random.Random(seed); a = Art(); heaps = [(q * w, y * h, k) for q, y, k in ((-.60, -.27, .30), (.60, -.25, .30), (-.24, -.46, .40), (.28, -.42, .38), (0, -.40, .42))]; spots = []
+    for o in (1, 0): [a.ell(x, y, k * w * .92, k * h * 1.02, inks[-1], o) for x, y, k in heaps]
+    for x, y, k in heaps:
+        for ring, n in ((1, 11), (.62, 7), (.2, 3)):
+            for i in range(n):
+                g = 6.283 * (i + .5 * (ring < 1)) / n + r.uniform(-.16, .16); u, v = x + math.cos(g) * k * w * .90 * ring, y + math.sin(g) * k * h * ring
+                if v < 2: spots.append((u, v, x, y))
+    for u, v, x, y in sorted(spots, key=lambda q: q[1]):
+        g = math.atan2(v - y - h * .22, u - x) + r.uniform(-.3, .3); e = np.array([math.cos(g), math.sin(g)]); L = size * r.uniform(.85, 1.15); light = -.42 * u / w - .85 * v / h + r.uniform(-.17, .17); c = inks[0 if light > .72 else 1 if light > .36 else 2]
+        p = np.array([u, min(v, 1)]); a.fill(taper(curve(p - e * L * .5, p - e * L * .1 + [0, -1.5], p + e * L * .3 + [0, -1.5], p + e * L * .6), np.sin(np.linspace(.35, 3.0, 24)) * L * .52), c, .5)
+    for bloom, u, v in blooms: a.add(bloom, u * w, -v * h)
+    return a

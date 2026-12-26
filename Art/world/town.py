@@ -214,11 +214,18 @@ def persimmon():
     for q in B: c = curve(*q); [a.fill(lock((x, y), (x + s * 8, y - 8), (x + s * 18, y - 6), (x + s * 24, y + 2), 12), ('leaf2', 'leaf', 'orange')[r.randrange(3)], .5) for x, y in c[8::4] for s in (-1, 1)]; [a.ell(x + r.uniform(-8, 8), y + 13, 9, 8.5, 'orange', .8).ell(x, y + 6, 3, 2, 'leaf', 0) for x, y in c[10::6]]
     return a
 part('persimmon', persimmon(), motion=[bend(.02, 5.2, 1.7)], gust=True)
-def flowers(cs, seed):
-    r = random.Random(seed); a = Art(); [a.ell(x, -14 - 10 * (i % 2), 22, 19, ('leaf', 'pine2')[i % 2], .7) for i, x in enumerate(range(-52, 60, 21))]
-    for i in range(6): x, y = -50 + 20 * i, -26 - 12 * (i % 2) - r.uniform(0, 8); [a.ell(x + 7 * math.cos(t), y + 6 * math.sin(t), 5.6, 5.2, cs[(i + k) % len(cs)], .35) for k, t in enumerate(np.linspace(0, 5.2, 6))]; a.ell(x, y, 5, 5, cs[i % len(cs)], .3)
+def camellia(R, c, dark):
+    """A camellia seen a little from the side: round petals folded over each other, and a brush of gold."""
+    a = Art(); [a.ell(R * .62 * math.cos(g), R * .52 * math.sin(g), R * .58, R * .50, c, .5) for g in np.linspace(-1.9, 3.13, 6)[:5]]
+    return a.ell(0, R * .06, R * .50, R * .40, dark, .4).ell(0, 0, R * .32, R * .26, 'gold1', .5).ell(-R * .06, -R * .06, R * .12, R * .09, 'cream', 0)
+def hydrangea(R, c, light, seed):
+    """A ball of small four-petaled flowers."""
+    r = random.Random(seed); a = Art().ell(0, 0, R, R * .82, c, .8)
+    for i in range(11): g, q = i * 2.4, R * .80 * math.sqrt((i + .4) / 11); x, y = q * math.cos(g), q * .80 * math.sin(g); [a.ell(x + s * 2.3, y + t * 2, 2.5, 2.2, light if y < R * .15 else c, .22) for s, t in ((-1, 0), (1, 0), (0, -1), (0, 1))]; a.ell(x, y, .9, .9, 'cream', 0)
     return a
-part('hydrangea', flowers(('sea3', 'am1', 'streak2'), 1), motion=[bend(.03, 3.6, 1.5)], gust=True); part('camellia', flowers(('red', 'pinkf', 'red'), 2), motion=[bend(.03, 3.9, 1.5)], gust=True)
+LEAVES = ('leaf', 'pine2', 'pine', 'pine')
+part('hydrangea', shrub(4, 66, 50, LEAVES, 19, [(hydrangea(R, c, l, i), x, y) for i, (x, y, R, c, l) in enumerate(((-.62, .50, 13, 'sea3', 'foam2'), (.02, .86, 14, 'am2', 'am1'), (.60, .56, 13, 'sea3', 'foam2'), (-.24, .34, 12, 'am2', 'am1'), (.30, .28, 12, 'streak2', 'am1')))]), motion=[bend(.03, 3.6, 1.5)], gust=True)
+part('camellia', shrub(6, 66, 50, LEAVES, 19, [(camellia(R, c, d), x, y) for x, y, R, c, d in ((-.66, .48, 11, 'red', 'red2'), (-.16, .88, 12, 'red', 'red2'), (.38, .74, 11, 'pinkf', 'pinkf2'), (.72, .32, 10, 'red', 'red2'), (-.28, .28, 10, 'pinkf', 'pinkf2'), (.18, .34, 11, 'red', 'red2'))]), motion=[bend(.03, 3.9, 1.5)], gust=True)
 def laundry():
     a = Art(); a.stroke('M-120,0H120', 'straw', 5)
     for x, w, h, c in ((-86, 46, 58, 'white'), (-34, 34, 74, 'noren'), (14, 44, 52, 'red2'), (68, 52, 64, 'cream')): a.fill(f'M{x-w/2},-2H{x+w/2}L{x+w/2+3},{h}Q{x},{h+7} {x-w/2-2},{h-3}Z', c, .8)
