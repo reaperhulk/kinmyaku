@@ -100,34 +100,45 @@ struct VillagerTests {
         for (a, b) in zip(places.sorted(), places.sorted().dropFirst()) { #expect(b - a > 1) }
     }
 
+    @Test func keepersStandBesideTheirDoorsAndNobodyInAStream() throws {
+        let file = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World/Parts/Village/parts.json")
+        let sheet = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let stands = try #require((sheet["scenes"] as? [String: Any])?["stands"] as? [[String: Any]])
+        for repair in Repair.allCases where repair != .lanterns {
+            let door = try #require(stands.first { $0["tag"] as? String == "door_\(repair.rawValue)" }?["x"] as? Double, "\(repair)")
+            #expect((0.5...1.3).contains(door - repair.workplace.x), "\(repair) at \(repair.workplace.x), door at \(door)")
+        }
+        for person in Townsperson.allCases { for stream in [-17.35, 22.1, 52.4] { #expect(abs(person.workplace.x - stream) > 1.4) } }
+    }
+
     // MARK: Together
 
     @Test func peopleComeAsTheirBuildingsAreMended() {
         var cast = VillagerCast()
         func play(_ repairs: Set<Repair>, _ seconds: Double, y: Double = 0) {
-            for _ in 0..<Int(seconds * 60) { cast.update(1 / 60, repairs: repairs, position: Vec2(24, y), reach: Vec2(8, 8)) { _ in true } }
+            for _ in 0..<Int(seconds * 60) { cast.update(1 / 60, repairs: repairs, position: Vec2(15, y), reach: Vec2(8, 8)) { _ in true } }
         }
         let atFirst: [Townsperson] = [.neighbour(.shopkeeper), .neighbour(.oldMiner), .neighbour(.oilGirl), .neighbour(.whittler)]
         play([], 0.5)
         #expect(cast.villagers.map(\.person) == atFirst && cast.villagers.allSatisfy { $0.opacity == 1 && $0.thanking == 0 })
-        #expect(cast.neighbour(of: Vec2(23.5, 0)) == nil && cast.neighbour(of: Vec2(22, 0))?.person == .neighbour(.oilGirl))
+        #expect(cast.neighbour(of: Vec2(11, 0)) == nil && cast.neighbour(of: Vec2(16.2, 0))?.person == .neighbour(.oilGirl))
         play([.lift], 0.1)
-        #expect(cast.villagers[0].person == .keeper(.lift) && cast.figures[0].opacity < 1)
+        #expect(cast.villagers[0].person == .keeper(.lift) && cast.villagers[0].opacity < 1)
         play([.lift], 2)
-        #expect(cast.figures[0].opacity == 1 && cast.villagers[0].thanking > 0.5)
+        #expect(cast.villagers[0].opacity == 1 && cast.villagers[0].thanking > 0.5)
         play([.lift, .lanterns, .boathouse], 2)
-        #expect(cast.villagers.map(\.person) == [.keeper(.lanterns), .keeper(.lift), .keeper(.boathouse)] + atFirst)
+        #expect(cast.villagers.map(\.person) == [.keeper(.lanterns), .keeper(.lift), .keeper(.boathouse)] + atFirst + [.neighbour(.kendamaBoy)])
         // The boathouse is too far away to be seen.
         #expect(!cast.visible.contains { $0.person == .keeper(.boathouse) })
-        #expect(cast.neighbour(of: Vec2(24.2, 0))?.person == .keeper(.lanterns))
+        #expect(cast.neighbour(of: Vec2(5.8, 0))?.person == .keeper(.lanterns))
         play([.lift, .lanterns], 1, y: 40)
         #expect(cast.figures.isEmpty)
     }
 
     @Test func thoseWhoWereHereBeforeAreAtWorkAtOnce() {
         var cast = VillagerCast()
-        cast.update(1 / 60, repairs: Set(Repair.allCases), position: Vec2(20, 0), reach: Vec2(40, 8)) { _ in true }
-        #expect(cast.figures.count >= 25 && cast.villagers.allSatisfy { $0.engaged > 0.9 && $0.opacity == 1 })
+        cast.update(1 / 60, repairs: Set(Repair.allCases), position: Vec2(20, 0), reach: Vec2(80, 8)) { _ in true }
+        #expect(cast.figures.count == Townsperson.allCases.count && cast.villagers.allSatisfy { $0.engaged > 0.9 && $0.opacity == 1 })
     }
 
     @Test func theyMoveAsideForAShaftAndLeaveWhenNothingIsLeft() {

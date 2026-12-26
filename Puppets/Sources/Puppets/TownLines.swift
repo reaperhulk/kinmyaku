@@ -100,11 +100,11 @@ enum TownLines {
                 (.child, "You found a cat! Can I hold her? Only if she wants to. She doesn't want to."),
                 (.anyone, "A grey cat came home in your basket and got out as if she'd only been shopping.")]
             case .fireAndIce: [
-                (.keeper(.bathhouse), "She's back on my porch, with frost on her whiskers. She wants the warm step."),
+                (.keeper(.workshop), "She's back by my door, with frost on her whiskers. I think she's sitting on my glasses."),
                 (.anyone, "Asleep on the ice, was she? That cat has a stove inside.")]
             case .roseCity: [
                 (.keeper(.shrine), "There were pink paw prints on the shrine steps. I haven't swept those."),
-                (.anyone, "There's pink sand all over the porch. I think I know whose.")]
+                (.anyone, "There's pink sand all down the street, in very small paw prints.")]
             case .redEarth: [
                 (.child, "She's got red socks! All four! Did you put them on her?"),
                 (.anyone, "Red paw prints, all the way down the street. She's been travelling again.")]

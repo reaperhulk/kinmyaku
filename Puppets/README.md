@@ -37,7 +37,7 @@ For the scene after the ending. The companion carries Finn on their shoulders, h
 
 ### The villagers
 
-A `Townsperson` is the keeper of a building, who comes back when it is mended, or a `Neighbour`. Four neighbours are there from the start and teach how the game goes round; the others come as more is mended. A neighbour whose `place` is nil has nowhere to stand yet and stays away. They all work, stroll and wave when the miner stops near. Keep one `VillagerCast`:
+A `Townsperson` is the keeper of a building, who comes back when it is mended, or a `Neighbour`. Four neighbours are there from the start and teach how the game goes round; the others come as more is mended. They all work, stroll and wave when the miner stops near. Keep one `VillagerCast`:
 
 ```swift
 villagers.update(dt, game, position: drawnPosition, reach: reach)

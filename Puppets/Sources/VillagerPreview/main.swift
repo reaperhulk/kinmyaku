@@ -46,7 +46,7 @@ for name in names {
         var events: [Event] = []
         while Double(steps) * Game.step <= now { events += game.advance(input); steps += 1 }
         let player = game.player.position, place = walks ? player : Vec2(path(now), 0)
-        cast.update(1 / rate, repairs: repairs, position: place, reach: Vec2(walks ? 1.2 : one == nil ? 40 : 2, 8)) { _ in true }
+        cast.update(1 / rate, repairs: repairs, position: place, reach: Vec2(walks ? 1.2 : one == nil ? 80 : 2, 8)) { _ in true }
         middle = walks ? middle + (player.x + (name == "back" ? -0.4 : 0.4) - middle) * (1 - exp(-3 / rate)) : one == nil ? 20 : (cast.villagers.first { $0.person == one }?.position.x ?? 0)
         out.put(SIMD8<Float>(Float(now), Float(middle), 0, -99, 0, 0, 1, 0))
         let seen = cast.visible.filter { one == nil || $0.person == one }

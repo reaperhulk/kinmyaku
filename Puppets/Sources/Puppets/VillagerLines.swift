@@ -54,7 +54,7 @@ extension Repair {
             note: "No hot water, no bath. The spring is still down there somewhere. Tamaki",
             thanks: "Feel that steam! Leave your boots by the door. The big tub is yours tonight.",
             chat: ["The steam down there comes and goes like breath. Wait for it, and let it carry you up.",
-                   "There's a grey cat who sits by my porch and thinks she's the owner. She may be right.",
+                   "A grey cat comes by when the tub is warm. She thinks she's the owner. She may be right.",
                    "Sore arms? In you get. The water comes a long way just to help."],
             ending: "The spring's running gold at sunset. I've never been so proud of a bath.")
         case .forge: VillagerLines(
