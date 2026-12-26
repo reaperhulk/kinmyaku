@@ -9,10 +9,13 @@ enum VillageStreet {
         /// The stages of the shrine that it is there for.
         var shrine: ClosedRange<Int>?
         var isFestive = false
+        /// 0 for the shop as it is at first, and 1 for the one that it becomes.
+        var shop: Int?
 
         func strength(_ repairs: Set<Repair>, _ sky: (Look) -> Float) -> Float {
             if let repair, repairs.contains(repair) != mended { return 0 }
             if let shrine, !shrine.contains(VillageStreet.shrineStage(repairs)) { return 0 }
+            if let shop, (shop == 1) != (repairs.count >= VillageStreet.smartShop) { return 0 }
             if isFestive, !VillageStreet.isFestival(repairs) { return 0 }
             return sky(look)
         }
@@ -32,6 +35,9 @@ enum VillageStreet {
         if repairs.contains(.shrine) { return 6 }
         return Layer.allCases.count { layer in Repair.allCases.allSatisfy { $0.layer != layer || repairs.contains($0) } }
     }
+
+    /// The shop is smartened up after this many repairs. Nobody has to pay for it.
+    static let smartShop = 7
 
     static func isFestival(_ repairs: Set<Repair>) -> Bool { repairs.count == Repair.allCases.count }
 
@@ -70,7 +76,9 @@ enum VillageStreet {
             let isRuin = placement.part == "shrine_broken"
             if isRuin { list += (sheets[.shrine]?.scenes["blessing"] ?? []).map { Item($0, shrine: 6...6) } }
             let look: Look = placement.part == "moon" ? .moon : placement.part.hasPrefix("pine_") ? .pine : .always
-            list.append(Item(placement, look, shrine: isRuin ? 0...0 : nil))
+            var item = Item(placement, look, shrine: isRuin ? 0...0 : nil)
+            item.condition.shop = placement.stage
+            list.append(item)
             if isRuin {
                 for stage in 1...5 {
                     guard var step = sheets[.shrine]?.scenes["shrine_\(stage)"]?.first else { continue }
@@ -78,7 +86,11 @@ enum VillageStreet {
                     list.append(Item(step, shrine: stage...stage))
                 }
             }
-            if let cover = lying[index] { list.append(Item(cover, .snow)) }
+            if let cover = lying[index] {
+                var snow = Item(cover, .snow)
+                snow.condition.shop = placement.stage
+                list.append(snow)
+            }
             // What the village brings to the shrine stands in front of it, after the last part of the shrine itself.
             if index == lastOfShrine { list += (sheets[.shrine]?.scenes["gifts"] ?? []).map { Item($0, shrine: ($0.stage ?? 1)...6) } }
         }

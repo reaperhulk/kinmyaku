@@ -106,9 +106,9 @@ def banner(S, i, x, y=0., s=.7): place(S, 'banner_pole', x, y, scale=s); place(S
 def wheels(S, x, y=0., s=.7): place(S, 'pinwheel_rack', x, y, scale=s); [place(S, f'festival_pinwheel_{(i + j) % 3 + 1}', x + (i - 1) * 42 * s / UNIT, y - (108, 62)[j] * s / UNIT, scale=s) for j in (0, 1) for i in range(3)]
 for i, k in enumerate(KIND): stall('stalls', k, 1 + i * 1.75)
 tower('stalls', 10.1); shrine('stalls', 12.1); wheels('stalls', 13.5); [banner('stalls', i + 1, 14.4 + i * .6) for i in range(3)]; place('stalls', 'lamp_garland_4', 3, -2.5); place('stalls', 'lamp_garland_3', 6.6, -2.5); place('stalls', 'flag_garland_4', 13.8, -2.5); [place('stalls', f'sea_lantern_{i+1}', 11.5 + i * .5, -2.2) for i in range(3)]
-S = 'festival'; X = [3.55, 8.15, 12.95, 15.85, 18.65, 24.3, 27.95, 31.15, 37.05]
-for k, x in zip(('goldfish', 'apples', 'ice', 'dumplings', 'masks'), (7.35, 15.95, 18.85, 27.95, 34.0)): stall(S, k, x, s=.66)
-tower(S, 12.95, s=.7); shrine(S, 11.2, s=.58); wheels(S, 24.6, s=.6); [banner(S, i % 3 + 1, x, s=.62) for i, x in enumerate((3.1, 8.6, 22.0, 30.9, 36.9))]
+S = 'festival'; X = [3.55, 8.52, 13.5, 15.85, 18.65, 24.3, 27.95, 31.15, 37.05]
+for k, x in zip(('goldfish', 'apples', 'ice', 'dumplings', 'masks'), (3.4, 15.95, 18.85, 27.95, 34.0)): stall(S, k, x, s=.66)
+tower(S, 14.1, s=.7); shrine(S, 9.1, s=.58); wheels(S, 24.6, s=.6); [banner(S, i % 3 + 1, x, s=.62) for i, x in enumerate((6.35, 10.8, 22.0, 30.9, 36.9))]
 for i, (l, r) in enumerate(zip(X, X[1:])):
     n = max(1, round((r - l) / 3.5)); d = (r - l) / n
     for j in range(n + (r == X[-1])): place(S, 'garland_pole', l + j * d, 0)
