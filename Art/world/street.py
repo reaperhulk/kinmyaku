@@ -60,7 +60,7 @@ def put_willow(x, y=0., s=1., flip=False):
     f = -1 if flip else 1; t = f'willow_{x}'; P('willow_trunk', x, y + .02, scale=s, flip=flip, tag=t); [P(f'willow_{n}', x + f * dx * s / UNIT, y + dy * s / UNIT, scale=s, parent=t) for n, dx, dy in ((1, -98, -240), (2, -62, -256), (1, -22, -262), (2, 14, -250), (2, 56, -260), (1, 102, -238))]
 def put_bridge(repair, x):
     """A stream across the street, with a flat bridge and a willow on its bank."""
-    P('canal', x, 0); P('canal_lines', x, 0); home(repair, 'bridge', x, 0, 1.); P('bridge_deck', x, 0)
+    P('canal', x, 0); P('canal_koi', x, 0); P('canal_koi_2', x + (.3 if x < 0 else -.1), .52); P('canal_lines', x, 0); home(repair, 'bridge', x, 0, 1.); P('bridge_deck', x, 0)
 def laundry(x, y, s=.8): P('laundry_poles', x, y, scale=s, tag=f'poles_{x}'); P('laundry', x, y - 140 * s / UNIT, scale=s, parent=f'poles_{x}')
 
 # ---- the upper lane
