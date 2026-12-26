@@ -135,9 +135,10 @@ struct Rascal {
             for seed in place.seeds.indices {
                 #expect(place.hatch(of: seed).allSatisfy { loaded.world.isSolid($0.x, $0.y) != game.hasGrown(seed, in: place) }, "\(place) \(part)")
             }
-            for _ in 0..<240 { _ = loaded.advance(Input()) }
+            // The clay is back, so whoever stood in a hole in it is at the entrance. Everybody else is where they were.
+            for _ in 0..<240 { _ = loaded.advance(Input()); _ = game.advance(Input()) }
             let cell = RoomSearch.cell(loaded)
-            #expect(loaded.sidePlace == place && !loaded.world.isSolid(cell.x, cell.y) && loaded.player.health == loaded.progress.maxHealth, "\(place) \(part)")
+            #expect(loaded.sidePlace == game.sidePlace && (cell == RoomSearch.cell(game) || cell == place.doorways[0]) && loaded.player.health == game.player.health, "\(place) \(part): \(cell), not \(RoomSearch.cell(game))")
         }
     }
 
