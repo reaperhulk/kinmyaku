@@ -222,7 +222,7 @@ struct RoomSearch {
                 case .broke(_, let material) where material != .boulder: return nil
                 case .hurt, .fainted: return nil
                 case .jumped where !before.grounded && before.wall == 0 && before.line == nil && !before.isSwimming: sprung = true
-                case .boulderLoosened, .boulderLanded, .poured, .sealBroken: isChanged = true
+                case .boulderLoosened, .boulderLanded, .poured, .sealBroken, .gateOpened: isChanged = true
                 default: break
                 }
             }
@@ -274,7 +274,13 @@ struct RoomPlayer {
     /// Whether a search had to stop early, so that finding nothing proves less.
     private(set) var isCutShort = false
 
-    init(_ game: Game) { self.game = game }
+    init(_ game: Game, after moves: [Move] = []) { (self.game, self.moves) = (game, moves) }
+
+    /// Stands still for one move.
+    mutating func wait() {
+        moves.append(Move())
+        for _ in 0..<Move.ticks { _ = game.advance(Input()) }
+    }
 
     /// False when no way was found.
     mutating func reach(_ goal: RoomSearch.Goal, exits: Set<Cell>, limit: Int = 150_000, digs: Int = 60, hasAir: Bool = false) -> Bool {

@@ -11,8 +11,11 @@ enum VillageStreet {
         var isFestive = false
         /// 0 for the shop as it is at first, and 1 for the one that it becomes.
         var shop: Int?
+        /// It is only there while this flourish is on.
+        var flourish: Flourish?
 
-        func strength(_ repairs: Set<Repair>, _ sky: (Look) -> Float) -> Float {
+        func strength(_ repairs: Set<Repair>, _ flourishes: Set<Flourish>, _ sky: (Look) -> Float) -> Float {
+            if let flourish, !flourishes.contains(flourish) { return 0 }
             if let repair, repairs.contains(repair) != mended { return 0 }
             if let shrine, !shrine.contains(VillageStreet.shrineStage(repairs)) { return 0 }
             if let shop, (shop == 1) != (repairs.count >= VillageStreet.smartShop) { return 0 }
@@ -39,11 +42,19 @@ enum VillageStreet {
     /// The shop is smartened up after this many repairs. Nobody has to pay for it.
     static let smartShop = 7
 
+    /// Nothing that stands between these two is in the sets for the ends of the street. The same as in Art/world/street.py.
+    static let west: Float = -6, east: Float = 28
+
     static func isFestival(_ repairs: Set<Repair>) -> Bool { repairs.count == Repair.allCases.count }
 
     /// The sets that have to be loaded near the village for these repairs.
-    static func sets(_ repairs: Set<Repair>) -> Set<SceneName> {
+    /// `column` is where she is. Without it, all of the street is wanted.
+    static func sets(_ repairs: Set<Repair>, near column: Float? = nil) -> Set<SceneName> {
         var sets: Set<SceneName> = shrineStage(repairs) > 0 ? [.shrine] : []
+        // Half of the widest screen, and a second or two of running.
+        let margin: Float = 15
+        if (column ?? -.infinity) < west + margin { sets.insert(.townWest) }
+        if (column ?? .infinity) > east - margin { sets.insert(.townEast) }
         if isFestival(repairs) { sets.insert(.festival) }
         return sets
     }

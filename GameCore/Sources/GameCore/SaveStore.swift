@@ -99,6 +99,7 @@ public struct SaveStore: Sendable {
         if version < 6 { game.recallDeeds() }
         game.world.addHalfwayLandings()
         game.mendStreet()
+        game.settlePlaces()
         // Without a word, because it was earned before today.
         game.earnAchievements()
         return game

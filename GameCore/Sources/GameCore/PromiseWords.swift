@@ -1,0 +1,109 @@
+/// Everything that is said about promises, what the old letters say, and what the paintings tell.
+/// Each line fits into one speech bubble, and the player's character has no name.
+extension Promise {
+    struct Words {
+        let asks: [String]
+        /// Said in turn while the promise is open. The first counts what is left.
+        let left: @Sendable (Int) -> String
+        let waits: [String]
+        let thanks: [String]
+    }
+
+    /// The name of the promise, and what there is to do.
+    public var title: String {
+        switch self {
+        case .lanterns: "Light on the old path"
+        case .letters: "The lost post"
+        }
+    }
+
+    public var task: String {
+        switch self {
+        case .lanterns: "Light the five stone lanterns on the Lantern Path. The little stair is by the stream."
+        case .letters: "Find the five lost letters, one in each part of the mountain, and bring each to its door."
+        }
+    }
+
+    /// Joins the other talk of whoever asked, once the promise is kept.
+    public var after: [String] {
+        switch self {
+        case .lanterns: ["I go down every evening now, just to say good night to them. Five times.",
+                         "Everybody in the pictures brought a handful of clay. Even the small ones. I looked."]
+        case .letters: ["Late isn't the same as lost. I've put that up over the counter."]
+        }
+    }
+
+    var words: Words {
+        switch self {
+        case .lanterns: Words(
+            asks: ["There's an old path under the street with five stone lanterns. All dark! Will you light them?",
+                   "It's too steep for my pole, and Mio says I'm too small. I'm not. But will you?"],
+            left: { "\($0 == 1 ? "One" : "\($0)") still dark down there. I can feel it. It's like an itch." },
+            waits: ["The little stair by the stream. Mind the third step. It's not there.",
+                    "Is it true there are pictures on the wall? Look at them slowly, and tell me everything."],
+            thanks: ["All five! I saw it shine up through the cracks in the street! We did it. Well, you did."])
+        case .letters: Words(
+            asks: ["Five letters slid off my cart, down the hatch. One in each part of the mountain. Will you look?",
+                   "I can roll to any door in this street. I can't roll down a mine. That part has to be you."],
+            left: { $0 == 1 ? "One still missing. Somebody is waiting for it, and doesn't know it."
+                            : "\($0) still missing. Somebody is waiting for each of them, and doesn't know it." },
+            waits: ["Found one? Take it straight to the door. A letter shouldn't have to wait twice.",
+                    "If nobody's home yet, keep it dry. They'll come. They always come for a letter."],
+            thanks: ["All five delivered, some of them years late. Nobody complained. They only read them twice."])
+        }
+    }
+}
+
+extension Letter {
+    /// The house that it is for, as on the card.
+    public var address: String {
+        switch self {
+        case .teahouse: "the teahouse"
+        case .forge: "the forge"
+        case .carpenter: "the carpenter"
+        case .glassworks: "the glassworks"
+        case .boathouse: "the boathouse"
+        }
+    }
+
+    /// What it says on the paper.
+    public var text: String {
+        switch self {
+        case .teahouse: "I still owe you for one cup of tea. It was raining. You said, pay me when it stops."
+        case .forge: "Master, I've made my first good nail. It's in the envelope. Please don't laugh at it."
+        case .carpenter: "The roof you built has held through nine winters. The children say thank you to the beams."
+        case .glassworks: "Your lamp is in our window. The boats steer by it now. Nonna says eat something."
+        case .boathouse: "The tree you planted is taller than you now. We measure it, and we say your name."
+        }
+    }
+
+    /// What whoever gets it says then.
+    var reply: String {
+        switch self {
+        case .teahouse: "Forty years ago, dear, and it did stop. I'd have given him the second cup for nothing."
+        case .forge: "Look at that. Straight as anything. I'm not laughing. Give me a minute."
+        case .carpenter: "They thank the beams? Good. The beams did the work. I'm going to read that again."
+        case .glassworks: "By my little lamp? The boats? Oh, Nonna. All right! I'm eating, I'm eating!"
+        case .boathouse: "I put that one in with my own hands. It was as long as my thumb. Taller than me!"
+        }
+    }
+}
+
+extension SidePlace {
+    /// Where the paintings are, in the order in which she comes to them.
+    public var paintings: [Cell] { Self.spots[self]! }
+    private static let spots = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["P"])) })
+
+    /// What each painting tells. Together they are the oldest story of the village.
+    var tales: [[String]] {
+        switch self {
+        case .lanternPath: [
+            ["Long ago the mountain shook, and every pot in the village broke with it."],
+            ["Everybody brought a handful of clay. The oldest did, and the smallest."],
+            ["They made one great bowl out of all of it, and carried it down together."],
+            ["When it cracked, they mended it with gold, where all could see.",
+             "And they left room for the next crack."],
+        ]
+        }
+    }
+}

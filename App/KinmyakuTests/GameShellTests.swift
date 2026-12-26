@@ -124,6 +124,14 @@ struct SoundTableTests {
         for material in GameCore.Material.allCases where material.toughness != nil { events += [.hit(cell, material), .broke(cell, material)] }
         events += Layer.allCases.map { .smashed(Cell(0, $0.rawValue * Layer.rows)) }
         events += Ore.allCases.map { .collected($0) } + Layer.allCases.map { .found(.elara($0)) }
+        events += CreatureKind.allCases.map { .struck($0, at: .zero) } + LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + [.swung]
+        for kind in CreatureKind.allCases {
+            let name = try #require(SoundTable.echo(of: .struck(kind, at: .zero))).name
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
+        }
+        for achievement in Achievement.allCases {
+            #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(SoundTable.earned(achievement).name).wav").path))
+        }
         for event in events {
             let cue = table.cue(for: event)
             let name = try #require(cue, "\(event)").name
@@ -142,6 +150,16 @@ struct SoundTableTests {
         }
         // The hardest rocks sound the same everywhere, because that tells the player how hard they are.
         #expect(table.cue(for: .hit(cell, .denseRock), ground: "ice")?.name.hasPrefix("hit_denserock_") == true)
+    }
+
+    @Test func oreInAQuickRowClimbs() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil))
+        for (ore, takes) in [(Ore.copper, 5), (.silver, 4), (.amethyst, 3), (.opal, 1), (.gold, 1)] {
+            let names = (0..<7).map { _ in table.cue(for: .collected(ore))!.name }
+            #expect(names == (1...7).map { min($0, takes) == 1 ? "collected_\(ore)" : "collected_\(ore)_\(min($0, takes))" })
+            for name in names { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)") }
+        }
     }
 
     /// At the sea it is a chest, with a lock of its own.
@@ -205,6 +223,7 @@ struct SoundTableTests {
         var names = SoundMix.places.flatMap { ["music_\($0)", "ambient_\($0)"] } + SoundMix.village.map(\.0)
         names += SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
         names += Array(SoundMix.skies.values) + SkyName.allCases.map(SoundMix.ambient)
+        names += TownSounds.allCases.flatMap { [$0.ambience, $0.music] } + [TownSounds.empty]
         names += ["music_shop", "music_rooms", "music_finns_room", "music_danger", "music_low_lamp"]
         for name in names {
             let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
@@ -250,6 +269,38 @@ struct SoundTableTests {
         slots.erase(1)
         #expect((1...3).map { slots.store($0).load()?.world.seed } == [nil, nil, 3])
         #expect(!GameSession(store: slots.store(1), sound: nil, opensWithTitle: true).hasGame)
+    }
+
+    /// Trying out a part of the game may never cost anybody their own.
+    @Test func goingSomewhereToTryItOutLeavesEverySavedGameAlone() throws {
+        let name = "goto-\(UUID().uuidString)", defaults = try #require(UserDefaults(suiteName: name))
+        let folder = FileManager.default.temporaryDirectory.appending(path: name)
+        defer {
+            defaults.removePersistentDomain(forName: name)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let slots = SaveSlots(folder: folder, defaults: defaults)
+        for slot in 1...3 { for _ in 0..<2 { try slots.store(slot).save(Game(world: World(seed: UInt64(slot)))) } }
+        slots.current = 2
+        func own() throws -> [[Data]] {
+            try (1...3).map { slot in try ["kinmyaku.save", "kinmyaku.previous.save"].map { try Data(contentsOf: slots.folder(of: slot).appending(path: $0)) } }
+        }
+        let before = try own()
+        var session = GameSession.session(slot: 2, sound: nil, in: slots)
+        for warp in Warp.all {
+            var next: GameSession?
+            session.changeSession = { next = $0 }
+            session.go(to: warp, in: slots)
+            guard SaveSlots.areShown else { #expect(next == nil); continue }
+            session = try #require(next, "\(warp.title)")
+            // It is played for a moment, and saved as it would be when the app is left.
+            #expect(session.screen == .play && session.game.progress.reached == warp.game()?.progress.reached, "\(warp.title)")
+            for _ in 0..<30 { session.step(Input()) }
+            session.save()
+            #expect(slots.store(SaveSlots.test).load() != nil)
+        }
+        #expect(try own() == before)
+        #expect(slots.current == (SaveSlots.areShown ? 2 : 1))
     }
 
     @Test func theChosenSlotIsRemembered() throws {
@@ -332,7 +383,7 @@ struct SoundTableTests {
         #expect(rich.offers.contains { $0.act == .lift && !$0.isOpen })
 
         var seen: Set<DoorOffer.Act> = []
-        for x in stride(from: 0.5, to: 39.5, by: 0.25) {
+        for x in stride(from: -39.5, to: 79.5, by: 0.25) {
             let doors = shop.scenery.doors(at: Float(x))
             #expect(doors.count <= 2)
             seen.formUnion(doors.flatMap { DoorOffer.all(at: $0, shop.game) }.map(\.act))
@@ -364,6 +415,27 @@ struct SoundTableTests {
         #expect(session.screen == .riding)
         for _ in 0..<100 where session.screen == .riding { try await Task.sleep(for: .milliseconds(50)) }
         #expect(session.screen == .play && session.game.isAtSurface && session.game.progress.pack == pack && session.game.progress.ropes == 0)
+    }
+
+    /// What is switched on works at once, and is still on when the game is opened again.
+    @Test func assistIsSavedWithTheGame() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        try store.save(game())
+        let session = GameSession(store: store, sound: nil)
+        #expect(session.speed == 1)
+        session.pause()
+        session.open(.assist)
+        #expect(session.screen == .assist && session.isPaused)
+        var assist = Assist()
+        (assist.moreHearts, assist.pace) = (true, .slowest)
+        session.setAssist(assist)
+        #expect(session.status.maxHealth == 3 + Assist.extraHearts && session.status.health == session.status.maxHealth && session.speed == 0.7)
+        session.close()
+        #expect(session.screen == .pause)
+        #expect(GameSession(store: store, sound: nil).game.progress.assist == assist)
     }
 
     /// Each saved game keeps what was learned in it, and erasing one forgets it.

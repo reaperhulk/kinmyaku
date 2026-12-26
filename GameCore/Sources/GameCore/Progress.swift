@@ -25,6 +25,8 @@ public struct Progress: Codable, Sendable, Equatable {
     public internal(set) var ropes = 0
     /// Stamps being worn as charms, oldest first.
     public private(set) var charms: [Place] = []
+    /// Missing in a save where nothing has been switched on. Read and change it through `assist`.
+    var savedAssist: Assist?
 
     public init() {}
 
@@ -81,7 +83,7 @@ public struct Progress: Codable, Sendable, Equatable {
     }
     public var isPackFull: Bool { packCount >= packCapacity }
 
-    public var pickPower: Double { [1, 2, 3, 4, 6, 9][level(.pickaxe)] }
+    public var pickPower: Double { [1, 2, 3, 4, 6, 9][level(.pickaxe)] * (assist.strongArms ? 2 : 1) }
     /// A strong pickaxe also strikes the tile behind the one it hits.
     public var strikesThrough: Bool { level(.pickaxe) >= 3 }
     /// Blows to break a tile, or nil for one that this pickaxe cannot dig.
@@ -94,7 +96,7 @@ public struct Progress: Codable, Sendable, Equatable {
 
     public var lampSeconds: Double {
         [130, 165, 205, 260, 325, 400][level(.lamp)]
-            * (repairs.contains(.lanterns) ? 1.15 : 1) * (wears(.antarctica) ? 1.3 : 1)
+            * (repairs.contains(.lanterns) ? 1.15 : 1) * (wears(.antarctica) ? 1.3 : 1) * (assist.lamp == .long ? 2 : 1)
     }
     public var lampRadius: Double { [4.5, 5, 5.6, 6.3, 7.1, 8][level(.lamp)] + (wears(.chile) ? 1.2 : 0) }
     /// A bright lamp makes gold glint from inside the rock.
@@ -107,6 +109,7 @@ public struct Progress: Codable, Sendable, Equatable {
 
     public var maxHealth: Int {
         3 + [Repair.teahouse, .bathhouse, .herbGarden, .pagoda].count(where: repairs.contains) + (wears(.japan) ? 1 : 0)
+            + (assist.moreHearts ? Assist.extraHearts : 0)
     }
 
     public func has(_ ability: Ability) -> Bool { finds.contains(.ability(ability)) }
@@ -173,7 +176,7 @@ public struct Progress: Codable, Sendable, Equatable {
 
     /// Running out of health costs half the sellable ore, rounded up. Gold is always kept.
     mutating func dropOre() -> [Ore] {
-        if wears(.ireland) || repairs.contains(.festivalHall) { return [] }
+        guard losesOre else { return [] }
         var dropped: [Ore] = []
         for ore in Ore.allCases where ore != .gold {
             guard let count = pack[ore] else { continue }

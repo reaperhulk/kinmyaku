@@ -2,10 +2,12 @@
 extension World {
     /// Columns of the hatch, under the red gate. She walks over it, drops through it and jumps up through it.
     public static let mouth = 11..<13
+    /// How far she can walk. The street is longer than the mountain is wide, and past its ends the houses go on without her.
+    public static let street = -39.0...79.0
     /// Where the shop stands, which is open from the start.
     public static let shop = 7.5
     /// Where the lift comes up.
-    public static let liftHouse = 23.35
+    public static let liftHouse = 15.1
 
     /// Only a real mountain has a village on it.
     public var hasStreet: Bool { seed != 0 }
@@ -24,6 +26,16 @@ extension World {
 
     mutating func layFirstSteps() {
         for (ore, cells) in Self.firstSteps { for (x, y) in cells { self[x, y] = Tile(.soil, ore: ore) } }
+    }
+
+    /// The rock around and just below the first ore, above every hand-made room. It hides no cave, so that nobody falls into a longer climb than the first trip should have.
+    static let firstFloor = (columns: 8..<17, rows: 1..<9)
+
+    /// Also for the pocket of a find, which is two tiles high and stands on a third.
+    static func isFirstFloor(_ x: Int, _ y: Int) -> Bool { firstFloor.columns.contains(x) && y <= firstFloor.rows.upperBound }
+
+    mutating func closeFirstSteps() {
+        for y in Self.firstFloor.rows { for x in Self.firstFloor.columns where self[x, y].material == .air { self[x, y] = Tile(.soil) } }
     }
 
     /// True where somebody stands at least partly on the hatch.

@@ -188,6 +188,70 @@ Play these from where the thing stands, quieter with distance, and only when it 
 
 Read these sounds when they are first needed. All the effects together would take about 180 MB of memory.
 
+## The town, tools, treasures and places
+
+`SoundTable.swift` and `TownSounds.swift` already play what is marked with ✓.
+
+### Swinging, digging and ore
+
+| When | Sound |
+| --- | --- |
+| ✓ `swung` | `swing_1` to `_3`; `swing_fine_1` to `_3` with a pickaxe of level 4 or better (`SoundTable.isFinePickaxe`) |
+| ✓ `struck(kind)` | `strike_<soft, shell, wet, spines>_1` to `_3`, then `creature_<kind>_knocked` 0.05 seconds later |
+| ✓ `collected(ore)` again within 1.5 seconds | `collected_copper_2` to `_5`, `collected_silver_2` to `_4`, `collected_amethyst_2`, `_3`: each a step higher |
+| The first piece of an ore in a saved game | `first_<ore>`, in place of `collected_<ore>` |
+| Several tiles break in one step | One sound, in place of a pile of `broke` sounds: `pierce_1` to `_3` for the tile behind, `wide_blow_1` to `_3` for three tiles, `vein_falls_1` to `_3` for the mason's hammer |
+
+### Selling, buying and going home
+
+| When | Sound |
+| --- | --- |
+| The sale counts another piece of ore | `count_<ore>_1` to `_3`. At most one every 60 milliseconds, or a full pack turns into noise |
+| The counting is done | `sale_total`, or `sale_total_big` for more than any sale before |
+| A tool is bought | `made_<pickaxe, lamp, pack, boots>`, and at the same moment `level_<2 to 6>`. They replace `tool_made` |
+| Other things are bought | `made_rope`, `made_crackers`, `made_rocket` |
+| Rope home | `rope_home` (stereo). The village arrives at 0.95 seconds, so cut the picture there |
+| She gives up, the pack goes ahead without her | `gave_up`, `pack_sent` |
+| ✓ A halfway stop is reached | `reached_halfway` |
+| She drops or jumps through the hatch | `hatch` |
+| ✓ An achievement's notice comes up | `achievement`, `achievement_secret` for the hidden ones, `achievement_all` for the last |
+
+### The parts of the street
+
+`TownSounds.volumes` says how loud each is, and ✓ `SoundMix` adds them to the village's own.
+
+- `ambient_town_<harbour, market, crafts, temple>` plays on top of the sky's ambience. It grows as the neighbours come back. `ambient_town_empty` fades out at the same time.
+- `music_town_<harbour, market, crafts, temple>` is a part without a tune: more players for whichever village piece is on. It shares the chords and the beat of all of them, night, snow and blossom included. Never play one alone, or with the shop's music.
+- `music_town_fiddler` is one fiddle, for the fiddler in the street. It fits the same pieces. Make it louder as she comes near, from silent at about 9 tiles, as with a loop of the scenery.
+- `work_<person>_1`, `_2` for those who stand in the street: shopkeeper, oldminer, oilgirl, whittler, kendamaboy, mother, noodlecook, bubblegirl, painter, teaseller, florist, umbrellamaker.
+
+### Tools and treasures
+
+| When | Sound |
+| --- | --- |
+| Umbrella | `umbrella_opens`, `umbrella_glide_loop`, `umbrella_shut` |
+| Blast cracker | `cracker_lit` holds the whole fuse of 1.2 seconds; then `cracker_blast_1` to `_3` in place of the `broke` sounds |
+| Festival rocket | `rocket_start`, `rocket_loop` while it burns, `rocket_spent`, and `rocket_ready` on the ground |
+| The best boots | `wall_grip_1`, `_2`; `ground_dive`, then `ground_smash_1`, `_2` |
+| The best lamp and pack | `gold_glints_1` to `_3`, `pack_swap` |
+| A treasure is found | `treasure_<name>` (stereo). Gold runs into its cracks from 0 to 1.2 seconds. `treasure_shelved` puts it on the shelf |
+| Later on | `daruma_rises` in place of `fainted`, `heart_returns`, `sunstone_points`, `station_whistle` with the coins in it, `wick_glows` after `lamp_out` |
+
+A fuse spits and a rocket whistles. Neither hisses, because that means a steam vent.
+
+### Places and promises
+
+`lantern_path`, `hot_spring`, `climbing_kiln` and `tide_cave` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
+
+| When | Sound |
+| --- | --- |
+| Stone lantern number 1 to 5 is lit, in any order | `lantern_lit_1` to `_5`. Each sings the village tune one note further |
+| The great hall opens after the last | `hall_opens` (stereo). Wait about 3 seconds after `lantern_lit_5`, so that the tune can finish. The boards slide from 0 to 1.6 seconds, and the light comes at 2.0 |
+| A wall painting is looked at | `painting_1` to `_4` |
+| In and out through a doorway | `doorway_in`, `doorway_out` |
+| Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
+| The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
+
 ## Files
 
 Loop start and end are frame numbers at 48 kHz. The end frame is not part of the loop. Names are the same in `wav/` and `aac/`.
@@ -216,6 +280,15 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_layer5_edge_of_the_sea_2 | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_low_lamp | 32.000 | 1536000 | stereo | 48000 | 1488000 |
 | music_danger | 32.000 | 1536000 | stereo | 48000 | 1488000 |
+| music_town_fiddler | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_town_harbour | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_town_market | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_town_crafts | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_town_temple | 122.000 | 5856000 | stereo | 48000 | 5808000 |
+| music_lantern_path | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_hot_spring | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_climbing_kiln | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_tide_cave | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
@@ -238,6 +311,15 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_village_snow | 84.000 | 4032000 | stereo | 48000 | 3984000 |
 | ambient_village_blossom | 81.000 | 3888000 | stereo | 48000 | 3840000 |
 | ambient_village_autumn | 82.000 | 3936000 | stereo | 48000 | 3888000 |
+| ambient_town_harbour | 76.000 | 3648000 | stereo | 48000 | 3600000 |
+| ambient_town_market | 79.000 | 3792000 | stereo | 48000 | 3744000 |
+| ambient_town_crafts | 81.000 | 3888000 | stereo | 48000 | 3840000 |
+| ambient_town_temple | 84.000 | 4032000 | stereo | 48000 | 3984000 |
+| ambient_town_empty | 82.000 | 3936000 | stereo | 48000 | 3888000 |
+| ambient_lantern_path | 80.000 | 3840000 | stereo | 48000 | 3792000 |
+| ambient_hot_spring | 74.000 | 3552000 | stereo | 48000 | 3504000 |
+| ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
+| ambient_tide_cave | 86.000 | 4128000 | stereo | 48000 | 4080000 |
 | hit_soil_1 | 0.200 | 9600 | mono |  |  |
 | hit_soil_2 | 0.200 | 9600 | mono |  |  |
 | hit_soil_3 | 0.200 | 9600 | mono |  |  |
@@ -312,7 +394,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | repair | 4.500 | 216000 | stereo |  |  |
 | reached_layer | 2.400 | 115200 | mono |  |  |
 | reached_seam | 6.800 | 326400 | stereo |  |  |
-| lift_ride | 1.780 | 85440 | mono |  |  |
+| lift_ride | 2.400 | 115200 | mono |  |  |
 | finale | 18.600 | 892800 | stereo |  |  |
 | menu_tap | 0.120 | 5760 | mono |  |  |
 | steam | 1.700 | 81600 | mono |  |  |
@@ -611,6 +693,132 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | step_leaves_3 | 0.200 | 9600 | mono |  |  |
 | step_leaves_4 | 0.200 | 9600 | mono |  |  |
 | landed_leaves | 0.420 | 20160 | mono |  |  |
+| thunder_far_1 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_1 | 2.600 | 124800 | mono |  |  |
+| thunder_far_2 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_2 | 2.600 | 124800 | mono |  |  |
+| thunder_far_3 | 6.500 | 312000 | stereo |  |  |
+| wind_gust_3 | 2.600 | 124800 | mono |  |  |
+| thunder_near_1 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_1 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_1 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_1 | 0.800 | 38400 | mono |  |  |
+| thunder_near_2 | 5.500 | 264000 | stereo |  |  |
+| snow_slides_2 | 1.700 | 81600 | mono |  |  |
+| icicle_falls_2 | 1.000 | 48000 | mono |  |  |
+| leaves_kicked_2 | 0.800 | 38400 | mono |  |  |
+| falling_star | 2.800 | 134400 | stereo |  |  |
+| rainbow | 4.600 | 220799 | stereo |  |  |
+| lamps_lit | 3.200 | 153600 | stereo |  |  |
+| temple_bell | 6.500 | 312000 | stereo |  |  |
+| swing_1 | 0.240 | 11520 | mono |  |  |
+| swing_fine_1 | 0.240 | 11520 | mono |  |  |
+| strike_soft_1 | 0.260 | 12480 | mono |  |  |
+| strike_shell_1 | 0.260 | 12480 | mono |  |  |
+| strike_wet_1 | 0.260 | 12480 | mono |  |  |
+| strike_spines_1 | 0.260 | 12480 | mono |  |  |
+| swing_2 | 0.240 | 11520 | mono |  |  |
+| swing_fine_2 | 0.240 | 11520 | mono |  |  |
+| strike_soft_2 | 0.260 | 12480 | mono |  |  |
+| strike_shell_2 | 0.260 | 12480 | mono |  |  |
+| strike_wet_2 | 0.260 | 12480 | mono |  |  |
+| strike_spines_2 | 0.260 | 12480 | mono |  |  |
+| swing_3 | 0.240 | 11520 | mono |  |  |
+| swing_fine_3 | 0.240 | 11520 | mono |  |  |
+| strike_soft_3 | 0.260 | 12480 | mono |  |  |
+| strike_shell_3 | 0.260 | 12480 | mono |  |  |
+| strike_wet_3 | 0.260 | 12480 | mono |  |  |
+| strike_spines_3 | 0.260 | 12480 | mono |  |  |
+| creature_piglet_knocked | 0.600 | 28800 | mono |  |  |
+| creature_bat_knocked | 0.600 | 28800 | mono |  |  |
+| creature_tanuki_knocked | 0.700 | 33600 | mono |  |  |
+| creature_newt_knocked | 0.550 | 26400 | mono |  |  |
+| creature_penguin_knocked | 0.700 | 33600 | mono |  |  |
+| creature_fox_knocked | 0.550 | 26400 | mono |  |  |
+| creature_scorpion_knocked | 0.500 | 24000 | mono |  |  |
+| creature_scarab_knocked | 0.600 | 28800 | mono |  |  |
+| creature_jerboa_knocked | 0.500 | 24000 | mono |  |  |
+| creature_echidna_knocked | 0.650 | 31200 | mono |  |  |
+| creature_frilledlizard_knocked | 0.650 | 31200 | mono |  |  |
+| creature_meerkat_knocked | 0.500 | 24000 | mono |  |  |
+| creature_puffer_knocked | 0.600 | 28800 | mono |  |  |
+| creature_seal_knocked | 0.700 | 33600 | mono |  |  |
+| creature_hermitcrab_knocked | 0.600 | 28800 | mono |  |  |
+| collected_copper_2 | 0.700 | 33600 | mono |  |  |
+| collected_copper_3 | 0.700 | 33600 | mono |  |  |
+| collected_copper_4 | 0.700 | 33600 | mono |  |  |
+| collected_copper_5 | 0.700 | 33600 | mono |  |  |
+| collected_silver_2 | 0.900 | 43200 | mono |  |  |
+| collected_silver_3 | 0.900 | 43200 | mono |  |  |
+| collected_silver_4 | 0.900 | 43200 | mono |  |  |
+| collected_amethyst_2 | 1.300 | 62400 | mono |  |  |
+| collected_amethyst_3 | 1.300 | 62400 | mono |  |  |
+| first_copper | 2.200 | 105600 | mono |  |  |
+| first_silver | 2.600 | 124800 | mono |  |  |
+| first_amethyst | 3.200 | 153600 | mono |  |  |
+| first_opal | 3.600 | 172800 | mono |  |  |
+| first_pearl | 4.000 | 192000 | mono |  |  |
+| first_gold | 4.400 | 211200 | mono |  |  |
+| count_copper_1 | 0.220 | 10560 | mono |  |  |
+| count_silver_1 | 0.220 | 10560 | mono |  |  |
+| count_amethyst_1 | 0.220 | 10560 | mono |  |  |
+| count_opal_1 | 0.220 | 10560 | mono |  |  |
+| count_pearl_1 | 0.220 | 10560 | mono |  |  |
+| count_gold_1 | 0.500 | 24000 | mono |  |  |
+| count_copper_2 | 0.220 | 10560 | mono |  |  |
+| count_silver_2 | 0.220 | 10560 | mono |  |  |
+| count_amethyst_2 | 0.220 | 10560 | mono |  |  |
+| count_opal_2 | 0.220 | 10560 | mono |  |  |
+| count_pearl_2 | 0.220 | 10560 | mono |  |  |
+| count_gold_2 | 0.500 | 24000 | mono |  |  |
+| count_copper_3 | 0.220 | 10560 | mono |  |  |
+| count_silver_3 | 0.220 | 10560 | mono |  |  |
+| count_amethyst_3 | 0.220 | 10560 | mono |  |  |
+| count_opal_3 | 0.220 | 10560 | mono |  |  |
+| count_pearl_3 | 0.220 | 10560 | mono |  |  |
+| count_gold_3 | 0.500 | 24000 | mono |  |  |
+| sale_total | 1.500 | 72000 | mono |  |  |
+| sale_total_big | 2.800 | 134400 | mono |  |  |
+| made_pickaxe | 1.500 | 72000 | mono |  |  |
+| made_lamp | 1.500 | 72000 | mono |  |  |
+| made_pack | 1.400 | 67200 | mono |  |  |
+| made_boots | 1.400 | 67200 | mono |  |  |
+| made_rope | 1.200 | 57600 | mono |  |  |
+| made_crackers | 1.200 | 57600 | mono |  |  |
+| made_rocket | 2.600 | 124800 | mono |  |  |
+| level_2 | 1.600 | 76800 | mono |  |  |
+| level_3 | 2.050 | 98400 | mono |  |  |
+| level_4 | 2.500 | 120000 | mono |  |  |
+| level_5 | 2.950 | 141600 | mono |  |  |
+| level_6 | 3.400 | 163200 | mono |  |  |
+| rope_home | 3.800 | 182400 | stereo |  |  |
+| gave_up | 3.000 | 144000 | mono |  |  |
+| pack_sent | 1.700 | 81600 | mono |  |  |
+| reached_halfway | 2.000 | 96000 | mono |  |  |
+| hatch | 0.900 | 43200 | mono |  |  |
+| achievement | 1.800 | 86400 | mono |  |  |
+| achievement_secret | 2.600 | 124800 | mono |  |  |
+| achievement_all | 5.200 | 249600 | stereo |  |  |
+| lantern_lit_1 | 2.200 | 105600 | mono |  |  |
+| lantern_lit_2 | 2.560 | 122880 | mono |  |  |
+| lantern_lit_3 | 2.740 | 131520 | mono |  |  |
+| lantern_lit_4 | 2.920 | 140160 | mono |  |  |
+| lantern_lit_5 | 3.460 | 166080 | mono |  |  |
+| hall_opens | 7.600 | 364800 | stereo |  |  |
+| painting_1 | 2.800 | 134400 | mono |  |  |
+| painting_2 | 2.800 | 134400 | mono |  |  |
+| painting_3 | 2.800 | 134400 | mono |  |  |
+| painting_4 | 4.200 | 201600 | mono |  |  |
+| promise_made | 1.700 | 81600 | mono |  |  |
+| promise_kept | 3.800 | 182400 | mono |  |  |
+| letter_found | 2.200 | 105600 | mono |  |  |
+| letter_given | 3.600 | 172800 | mono |  |  |
+| doorway_in | 1.900 | 91200 | mono |  |  |
+| doorway_out | 1.700 | 81600 | mono |  |  |
+| spring_returns | 5.400 | 259200 | stereo |  |  |
+| kiln_lit | 4.400 | 211200 | stereo |  |  |
+| kiln_opened | 4.400 | 211200 | stereo |  |  |
+| tide_turns | 4.600 | 220799 | stereo |  |  |
 | wind_chime_1 | 2.600 | 124800 | mono |  |  |
 | wind_chime_2 | 2.600 | 124800 | mono |  |  |
 | wind_chime_3 | 2.600 | 124800 | mono |  |  |
@@ -716,24 +924,50 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | gate_5 | 4.000 | 192000 | stereo |  |  |
 | room_entered | 2.400 | 115200 | mono |  |  |
 | room_solved | 3.000 | 144000 | stereo |  |  |
-| thunder_far_1 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_1 | 2.600 | 124800 | mono |  |  |
-| thunder_far_2 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_2 | 2.600 | 124800 | mono |  |  |
-| thunder_far_3 | 6.500 | 312000 | stereo |  |  |
-| wind_gust_3 | 2.600 | 124800 | mono |  |  |
-| thunder_near_1 | 5.500 | 264000 | stereo |  |  |
-| snow_slides_1 | 1.700 | 81600 | mono |  |  |
-| icicle_falls_1 | 1.000 | 48000 | mono |  |  |
-| leaves_kicked_1 | 0.800 | 38400 | mono |  |  |
-| thunder_near_2 | 5.500 | 264000 | stereo |  |  |
-| snow_slides_2 | 1.700 | 81600 | mono |  |  |
-| icicle_falls_2 | 1.000 | 48000 | mono |  |  |
-| leaves_kicked_2 | 0.800 | 38400 | mono |  |  |
-| falling_star | 2.800 | 134400 | stereo |  |  |
-| rainbow | 4.600 | 220799 | stereo |  |  |
-| lamps_lit | 3.200 | 153600 | stereo |  |  |
-| temple_bell | 6.500 | 312000 | stereo |  |  |
+| umbrella_shut | 0.400 | 19200 | mono |  |  |
+| umbrella_glide_loop | 6.000 | 288000 | mono | 48000 | 240000 |
+| cracker_lit | 1.250 | 60000 | mono |  |  |
+| cracker_blast_1 | 1.700 | 81600 | mono |  |  |
+| cracker_blast_2 | 1.700 | 81600 | mono |  |  |
+| cracker_blast_3 | 1.700 | 81600 | mono |  |  |
+| rocket_start | 0.900 | 43200 | mono |  |  |
+| rocket_loop | 4.000 | 192000 | mono | 48000 | 144000 |
+| rocket_spent | 1.400 | 67200 | mono |  |  |
+| rocket_ready | 0.700 | 33600 | mono |  |  |
+| pierce_1 | 0.400 | 19200 | mono |  |  |
+| pierce_2 | 0.400 | 19200 | mono |  |  |
+| pierce_3 | 0.400 | 19200 | mono |  |  |
+| wide_blow_1 | 0.800 | 38400 | mono |  |  |
+| wide_blow_2 | 0.800 | 38400 | mono |  |  |
+| wide_blow_3 | 0.800 | 38400 | mono |  |  |
+| wall_grip_1 | 0.300 | 14400 | mono |  |  |
+| wall_grip_2 | 0.300 | 14400 | mono |  |  |
+| ground_dive | 0.600 | 28800 | mono |  |  |
+| ground_smash_1 | 1.300 | 62400 | mono |  |  |
+| ground_smash_2 | 1.300 | 62400 | mono |  |  |
+| gold_glints_1 | 1.200 | 57600 | mono |  |  |
+| gold_glints_2 | 1.200 | 57600 | mono |  |  |
+| gold_glints_3 | 1.200 | 57600 | mono |  |  |
+| pack_swap | 0.800 | 38400 | mono |  |  |
+| treasure_daruma | 4.800 | 230400 | stereo |  |  |
+| treasure_foxmask | 4.600 | 220799 | stereo |  |  |
+| treasure_sunstone | 4.800 | 230400 | stereo |  |  |
+| treasure_hotspringstone | 4.600 | 220799 | stereo |  |  |
+| treasure_caravanknot | 4.600 | 220799 | stereo |  |  |
+| treasure_masonshammer | 4.600 | 220799 | stereo |  |  |
+| treasure_baobabgourd | 4.600 | 220799 | stereo |  |  |
+| treasure_everlastingwick | 4.600 | 220799 | stereo |  |  |
+| treasure_stationwhistle | 4.600 | 220799 | stereo |  |  |
+| treasure_mendedcup | 5.600 | 268800 | stereo |  |  |
+| daruma_rises | 2.800 | 134400 | mono |  |  |
+| sunstone_points | 1.800 | 86400 | mono |  |  |
+| heart_returns | 1.500 | 72000 | mono |  |  |
+| vein_falls_1 | 1.600 | 76800 | mono |  |  |
+| vein_falls_2 | 1.600 | 76800 | mono |  |  |
+| vein_falls_3 | 1.600 | 76800 | mono |  |  |
+| wick_glows | 2.200 | 105600 | mono |  |  |
+| station_whistle | 1.900 | 91200 | mono |  |  |
+| treasure_shelved | 1.500 | 72000 | mono |  |  |
 | work_lanterns_1 | 0.700 | 33600 | mono |  |  |
 | work_lanterns_2 | 0.700 | 33600 | mono |  |  |
 | work_workshop_1 | 0.700 | 33600 | mono |  |  |
@@ -776,4 +1010,28 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | work_festivalhall_2 | 1.000 | 48000 | mono |  |  |
 | work_shrine_1 | 0.900 | 43200 | mono |  |  |
 | work_shrine_2 | 0.900 | 43200 | mono |  |  |
+| work_shopkeeper_1 | 1.900 | 91200 | mono |  |  |
+| work_shopkeeper_2 | 1.900 | 91200 | mono |  |  |
+| work_oldminer_1 | 2.600 | 124800 | mono |  |  |
+| work_oldminer_2 | 2.600 | 124800 | mono |  |  |
+| work_oilgirl_1 | 2.600 | 124800 | mono |  |  |
+| work_oilgirl_2 | 2.600 | 124800 | mono |  |  |
+| work_whittler_1 | 0.900 | 43200 | mono |  |  |
+| work_whittler_2 | 0.900 | 43200 | mono |  |  |
+| work_kendamaboy_1 | 0.700 | 33600 | mono |  |  |
+| work_kendamaboy_2 | 0.700 | 33600 | mono |  |  |
+| work_mother_1 | 2.800 | 134400 | mono |  |  |
+| work_mother_2 | 2.800 | 134400 | mono |  |  |
+| work_noodlecook_1 | 2.000 | 96000 | mono |  |  |
+| work_noodlecook_2 | 2.000 | 96000 | mono |  |  |
+| work_bubblegirl_1 | 3.100 | 148800 | mono |  |  |
+| work_bubblegirl_2 | 3.100 | 148800 | mono |  |  |
+| work_painter_1 | 2.300 | 110399 | mono |  |  |
+| work_painter_2 | 2.300 | 110399 | mono |  |  |
+| work_teaseller_1 | 3.200 | 153600 | mono |  |  |
+| work_teaseller_2 | 3.200 | 153600 | mono |  |  |
+| work_florist_1 | 2.000 | 96000 | mono |  |  |
+| work_florist_2 | 2.000 | 96000 | mono |  |  |
+| work_umbrellamaker_1 | 2.700 | 129600 | mono |  |  |
+| work_umbrellamaker_2 | 2.700 | 129600 | mono |  |  |
 <!-- end -->

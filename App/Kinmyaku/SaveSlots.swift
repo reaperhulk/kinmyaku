@@ -5,6 +5,8 @@ import SwiftUI
 /// Three separate games, for trying things out. The first is where the only game has always been.
 struct SaveSlots {
     static let count = 3
+    /// Where the places to try out are played. It is never in the list.
+    static let test = 4
     #if SLOTS
     static let areShown = true
     #else
@@ -49,6 +51,7 @@ struct SaveSlots {
     func erase(_ slot: Int) {
         for name in ["kinmyaku.save", "kinmyaku.previous.save"] { try? FileManager.default.removeItem(at: folder(of: slot).appending(path: name)) }
         defaults?.removeObject(forKey: GameSession.lessonsKey(slot: slot))
+        defaults?.removeObject(forKey: GameSession.firstsKey(slot: slot))
     }
 }
 

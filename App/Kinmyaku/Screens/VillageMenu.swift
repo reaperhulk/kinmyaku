@@ -9,6 +9,7 @@ struct VillageMenu: View {
     var buy: (Tool) -> Void = { _ in }
     var buyRope: () -> Void = {}
     var toggleCharm: (Place) -> Void = { _ in }
+    var hear: (Sale.Step) -> Void = { _ in }
     let close: () -> Void
     /// The pack that was sold on the way in, until the player goes on to the shop.
     @State private var sale: Sale?
@@ -17,12 +18,12 @@ struct VillageMenu: View {
     var body: some View {
         // The purse fills as the pack is counted out.
         MenuFrame(title: "Shop", coins: sale.map { $0.coinsBefore + $0.coins(at: saleShare) } ?? state.coins,
-                  gold: sale.map { $0.goldBefore + $0.gold(at: saleShare) } ?? state.gold, tab: $tab, close: close) { size in
+                  gold: sale.map { $0.goldBefore + $0.gold(at: saleShare) } ?? state.gold, tab: $tab, most: CGSize(width: 960, height: 660), close: close) { size in
             switch tab {
             case .shop:
                 if let sale {
                     Page {
-                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil })
+                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, hear: hear)
                     }
                 } else {
                     Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }

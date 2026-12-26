@@ -1,4 +1,5 @@
 import CoreGraphics
+import Story
 
 /// Where things go on screen, in the game view's own points.
 struct ScreenLayout: Equatable, Sendable {
@@ -16,9 +17,9 @@ struct ScreenLayout: Equatable, Sendable {
         var top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0
     }
 
-    /// A bigger screen shows more world, not bigger tiles. Only a low one has smaller tiles, or the ground and the ceiling would not fit.
-    static let tileSize: CGFloat = 56, smallTileSize: CGFloat = 48
-    var tile: CGFloat { playArea.height < 500 ? Self.smallTileSize : Self.tileSize }
+    /// On a phone held upright.
+    static let tileSize: CGFloat = 56
+    var tile: CGFloat { CGFloat(playTile(SIMD2(Float(playArea.width), Float(playArea.height)))) }
     static let jumpRadius: CGFloat = 44
     static let toolRadius: CGFloat = 32
 
@@ -97,7 +98,13 @@ struct ScreenLayout: Equatable, Sendable {
         // Measured from the screen's edge, not the safe area: on a closed Duo that keeps a whole
         // strip clear for the camera in the top corner, which would push the button off the thumb.
         let margin = Self.jumpRadius + 24
-        return CGPoint(x: jumpOnLeft ? margin : size.width - margin, y: controlArea.maxY - margin)
+        return CGPoint(x: jumpOnLeft ? margin : size.width - margin, y: controlArea.maxY - margin - thumbRise)
+    }
+
+    /// An iPad is held by its sides, not by its lower corners, so the thumbs rest higher. It grows from nothing, because a window can have any size.
+    private var thumbRise: CGFloat {
+        guard arrangement == .full else { return 0 }
+        return min(max((min(size.width, size.height) - 670) / 80, 0), 1) * min(size.height * 0.18, 220)
     }
 
     /// Up and towards the middle from jump, where the thumb rolls over to it.

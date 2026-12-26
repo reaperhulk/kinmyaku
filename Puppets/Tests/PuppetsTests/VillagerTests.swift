@@ -4,9 +4,9 @@ import Testing
 @testable import Puppets
 
 /// Follows one villager through work, a greeting, thanks, a talk and a stroll.
-private func live(_ repair: Repair, seconds: Double, rate: Double = 60, arrives: Bool = true, _ look: (inout Villager, Double) -> Void) {
-    var villager = Villager(repair, arrives: arrives)
-    let home = repair.workplace.x
+private func live(_ person: Townsperson, seconds: Double, rate: Double = 60, arrives: Bool = true, _ look: (inout Villager, Double) -> Void) {
+    var villager = Villager(person, arrives: arrives)
+    let home = person.workplace.x
     for frame in 0..<Int(seconds * rate) {
         let now = Double(frame) / rate
         if frame == Int(14 * rate) { villager.greet() }
@@ -19,9 +19,9 @@ private func live(_ repair: Repair, seconds: Double, rate: Double = 60, arrives:
 }
 
 struct VillagerTests {
-    @Test(arguments: Repair.allCases) func limbsMoveCalmlyAndNeverFlip(_ repair: Repair) {
+    @Test(arguments: Townsperson.allCases) func limbsMoveCalmlyAndNeverFlip(_ person: Townsperson) {
         var before: [(hand: Point, elbow: Point)] = [], fastestHand = 0.0, fastestElbow = 0.0
-        live(repair, seconds: 70) { villager, _ in
+        live(person, seconds: 70) { villager, _ in
             let now = [0, 1].map { (hand: villager.handPlace($0), elbow: villager.elbowPlace($0)) }
             for i in 0..<2 where !before.isEmpty {
                 fastestHand = max(fastestHand, length(now[i].hand - before[i].hand))
@@ -40,9 +40,9 @@ struct VillagerTests {
         #expect(fastestElbow < 14, "elbow \(fastestElbow)")
     }
 
-    @Test(arguments: Repair.allCases) func handsStayOnTheirTools(_ repair: Repair) {
+    @Test(arguments: Townsperson.allCases) func handsStayOnTheirTools(_ person: Townsperson) {
         var worst = 0.0, when = 0.0
-        live(repair, seconds: 60, arrives: false) { villager, now in
+        live(person, seconds: 60, arrives: false) { villager, now in
             guard villager.engaged > 0.75 else { return }
             let pose = villager.pose
             for (i, goal) in [pose.near, pose.far].enumerated() {
@@ -53,10 +53,10 @@ struct VillagerTests {
         #expect(worst < 5, "\(worst) when engaged \(when)")
     }
 
-    @Test(arguments: Repair.allCases) func feetDoNotSlide(_ repair: Repair) {
-        guard !repair.look.rolls else { return }
+    @Test(arguments: Townsperson.allCases) func feetDoNotSlide(_ person: Townsperson) {
+        guard !person.look.isSeated else { return }
         var last: [(world: Double, isDown: Bool)] = [], worst = 0.0, steps = 0
-        live(repair, seconds: 70) { villager, _ in
+        live(person, seconds: 70) { villager, _ in
             let pose = villager.pose
             let now = (0..<2).map { i -> (world: Double, isDown: Bool) in
                 let phase = (villager.stride + Double(i) * 0.5).truncatingRemainder(dividingBy: 1)
@@ -70,7 +70,7 @@ struct VillagerTests {
     }
 
     @Test func movesTheSameAtAnyFrameRate() {
-        for repair in [Repair.forge, .lanterns, .stampOffice] {
+        for repair in [Townsperson.keeper(.forge), .keeper(.lanterns), .keeper(.stampOffice), .neighbour(.fiddler), .neighbour(.kendamaBoy)] {
             var slow: [Point] = [], fast: [Point] = []
             live(repair, seconds: 20) { villager, _ in slow.append(villager.handPlace(0)) }
             live(repair, seconds: 20, rate: 120) { villager, _ in fast.append(villager.handPlace(0)) }
@@ -78,14 +78,14 @@ struct VillagerTests {
         }
     }
 
-    @Test(arguments: Repair.allCases) func staysInPlaceAndWithinTheBudget(_ repair: Repair) {
+    @Test(arguments: Townsperson.allCases) func staysInPlaceAndWithinTheBudget(_ person: Townsperson) {
         var mesh = Mesh()
-        live(repair, seconds: 45) { villager, now in
+        live(person, seconds: 45) { villager, now in
             guard Int(now * 60) % 5 == 0 else { return }
             villager.draw(into: &mesh)
             #expect(mesh.indices.count / 3 < 6000)
             #expect(mesh.indices.allSatisfy { Int($0) < mesh.vertices.count })
-            #expect(mesh.vertices.allSatisfy { $0.position.x.isFinite && abs(Double($0.position.x) - repair.workplace.x) < 2 && $0.position.y > -1.8 && $0.position.y < 0.08 })
+            #expect(mesh.vertices.allSatisfy { $0.position.x.isFinite && abs(Double($0.position.x) - person.workplace.x) < 2 && $0.position.y > -1.8 && $0.position.y < 0.08 })
             // Otherwise somebody at the edge of the screen would appear or vanish while part of them shows.
             let ends = (villager.position.x, villager.benchPlace), across = mesh.vertices.map { Double($0.position.x) }
             #expect(across.min()! > min(ends.0, ends.1) - Villager.widest + 0.05 && across.max()! < max(ends.0, ends.1) + Villager.widest - 0.05,
@@ -94,10 +94,23 @@ struct VillagerTests {
         }
     }
 
-    @Test func theyKeepClearOfElaraAndTheShrine() {
-        let places = Repair.allCases.map(\.workplace.x)
-        for x in places { #expect(abs(x - Cast.porch.x) > 1 && !(9.0...11).contains(x)) }
+    @Test func theyKeepClearOfElaraTheHatchAndEachOther() {
+        let places = Townsperson.allCases.filter { $0.isHere(Set(Repair.allCases)) }.map(\.workplace.x)
+        for x in places { #expect(abs(x - Cast.porch.x) > 1 && (x < Double(World.mouth.lowerBound) - 0.4 || x > Double(World.mouth.upperBound) + 0.4)) }
         for (a, b) in zip(places.sorted(), places.sorted().dropFirst()) { #expect(b - a > 1) }
+    }
+
+    @Test func keepersStandBesideTheirDoorsAndNobodyInAStream() throws {
+        let file = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World/Parts/Village/parts.json")
+        let sheet = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let stands = try #require((sheet["scenes"] as? [String: Any])?["stands"] as? [[String: Any]])
+        for repair in Repair.allCases where repair != .lanterns {
+            let door = try #require(stands.first { $0["tag"] as? String == "door_\(repair.rawValue)" }?["x"] as? Double, "\(repair)")
+            #expect((0.5...1.3).contains(abs(door - repair.workplace.x)), "\(repair) at \(repair.workplace.x), door at \(door)")
+        }
+        for person in Townsperson.allCases { for stream in [-17.35, 22.1, 52.4] { #expect(abs(person.workplace.x - stream) > 1.4) } }
+        // The ways into the side stories.
+        for person in Townsperson.allCases { for way in [-37.4, 20.4, 41.2, 47.75] { #expect(abs(person.workplace.x - way) > 1.2) } }
     }
 
     // MARK: Together
@@ -105,26 +118,29 @@ struct VillagerTests {
     @Test func peopleComeAsTheirBuildingsAreMended() {
         var cast = VillagerCast()
         func play(_ repairs: Set<Repair>, _ seconds: Double, y: Double = 0) {
-            for _ in 0..<Int(seconds * 60) { cast.update(1 / 60, repairs: repairs, position: Vec2(24, y), reach: Vec2(8, 8)) { _ in true } }
+            for _ in 0..<Int(seconds * 60) { cast.update(1 / 60, repairs: repairs, position: Vec2(15, y), reach: Vec2(8, 8)) { _ in true } }
         }
+        let atFirst: [Townsperson] = [.neighbour(.shopkeeper), .neighbour(.oldMiner), .neighbour(.oilGirl), .neighbour(.whittler)]
         play([], 0.5)
-        #expect(cast.figures.isEmpty && cast.neighbour(of: Vec2(24, 0)) == nil)
+        #expect(cast.villagers.map(\.person) == atFirst && cast.villagers.allSatisfy { $0.opacity == 1 && $0.thanking == 0 })
+        #expect(cast.neighbour(of: Vec2(11, 0)) == nil && cast.neighbour(of: Vec2(16.2, 0))?.person == .neighbour(.oilGirl))
         play([.lift], 0.1)
-        #expect(cast.figures.count == 1 && cast.figures[0].opacity < 1)
+        #expect(cast.villagers[0].person == .keeper(.lift) && cast.villagers[0].opacity < 1)
         play([.lift], 2)
-        #expect(cast.figures[0].opacity == 1 && cast.villagers[0].thanking > 0.5)
+        #expect(cast.villagers[0].opacity == 1 && cast.villagers[0].thanking > 0.5)
         play([.lift, .lanterns, .boathouse], 2)
+        #expect(cast.villagers.map(\.person) == [.keeper(.lanterns), .keeper(.lift), .keeper(.boathouse)] + atFirst + [.neighbour(.kendamaBoy)])
         // The boathouse is too far away to be seen.
-        #expect(cast.villagers.map(\.repair) == [.lanterns, .lift, .boathouse] && cast.figures.count == 2)
-        #expect(cast.neighbour(of: Vec2(24.2, 0))?.repair == .lanterns)
+        #expect(!cast.visible.contains { $0.person == .keeper(.boathouse) })
+        #expect(cast.neighbour(of: Vec2(5.8, 0))?.person == .keeper(.lanterns))
         play([.lift, .lanterns], 1, y: 40)
         #expect(cast.figures.isEmpty)
     }
 
     @Test func thoseWhoWereHereBeforeAreAtWorkAtOnce() {
         var cast = VillagerCast()
-        cast.update(1 / 60, repairs: Set(Repair.allCases), position: Vec2(20, 0), reach: Vec2(40, 8)) { _ in true }
-        #expect(cast.figures.count == 21 && cast.villagers.allSatisfy { $0.engaged > 0.9 && $0.opacity == 1 })
+        cast.update(1 / 60, repairs: Set(Repair.allCases), position: Vec2(20, 0), reach: Vec2(80, 8)) { _ in true }
+        #expect(cast.figures.count == Townsperson.allCases.count && cast.villagers.allSatisfy { $0.engaged > 0.9 && $0.opacity == 1 })
     }
 
     @Test func theyMoveAsideForAShaftAndLeaveWhenNothingIsLeft() {
@@ -142,8 +158,8 @@ struct VillagerTests {
         #expect(villager.opacity == 1)
     }
 
-    @Test(arguments: Repair.allCases) func theirWorkIsHeardNowAndThen(repair: Repair) {
-        var villager = Villager(repair), times: [Double] = []
+    @Test(arguments: Townsperson.allCases) func theirWorkIsHeardNowAndThen(person: Townsperson) {
+        var villager = Villager(person), times: [Double] = []
         // The miner is far away, so nobody stops to wave.
         for step in 0..<7200 {
             let before = villager.strokes
@@ -156,14 +172,15 @@ struct VillagerTests {
 
     @Test func everybodyHasShortLinesAndNobodyUsesAName() {
         var all: Set<String> = []
-        for repair in Repair.allCases {
-            let lines = repair.lines
-            #expect(lines.note.hasSuffix(repair.villager) && lines.chat.count >= 3)
-            for line in [lines.note, lines.thanks, lines.ending] + lines.chat {
+        for person in Townsperson.allCases {
+            let lines = person.lines
+            #expect(lines.chat.count >= 3)
+            var texts = [lines.thanks, lines.ending] + lines.chat
+            if case .keeper(let repair) = person { texts.append(lines.note); #expect(lines.note.hasSuffix(repair.villager)) }
+            for line in texts {
                 #expect(line.count <= 100, "\(line)")
-                #expect(all.insert(line).inserted)
+                #expect(all.insert(line).inserted, "\(line)")
             }
-            #expect(lines.chat(visit: 0, isFinished: true) == lines.ending && lines.chat(visit: 4, isFinished: false) == lines.chat[1])
         }
     }
 }

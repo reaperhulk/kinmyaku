@@ -40,16 +40,24 @@ struct Shot: Sendable {
         return Shot(middle.x, middle.y, box.x, box.y, up: mix(up, other.up, t))
     }
 
-    /// The camera for a screen in points. It never looks past the sides of the mountain.
-    func camera(_ screen: SIMD2<Float>, width: Float = 40) -> (view: View, tile: Float) {
+    /// The camera for a screen in points. It never looks past the sides of the mountain, or past the ends of the street above it.
+    func camera(_ screen: SIMD2<Float>) -> (view: View, tile: Float) {
         let tile = min(screen.x / box.x, screen.y / box.y), reach = screen / tile / 2
-        let x = reach.x * 2 >= width ? width / 2 : min(max(middle.x, reach.x), width - reach.x)
+        let sides: ClosedRange<Float> = middle.y < 0 ? -40...80 : 0...40, room = (sides.upperBound - sides.lowerBound) / 2 - reach.x
+        let x = min(max(middle.x, 20 - max(0, room)), 20 + max(0, room))
         return (View(camera: SIMD2(x, middle.y - up * max(0, reach.y - box.y / 2)), reach: reach), tile)
     }
 
-    /// How the game itself looks at a player. Must match `ScreenLayout.tile` and `GameView.drawScene`.
+    /// How the game itself looks at a player. Must match `GameView.drawScene`.
     static func play(_ feet: Vec2, _ screen: SIMD2<Float>) -> Shot {
-        let tile: Float = screen.y < 500 ? 48 : 56, box = screen / tile
+        let tile = playTile(screen), box = screen / tile
         return Shot(Float(feet.x), View.row(feet: Float(feet.y), reach: box.y / 2), box.x, box.y)
     }
+}
+
+/// The side of a tile in points while playing. A bigger screen mostly shows more of the world. Only a low one has smaller tiles,
+/// or the ground and the ceiling would not fit, and an iPad, held further away, has somewhat bigger ones: about 13 across its
+/// short side on the 11-inch and 14 on the 13-inch, where a phone has 8.
+public func playTile(_ screen: SIMD2<Float>) -> Float {
+    screen.y < 500 ? 48 : min(max((min(screen.x, screen.y) / 13).rounded(), 56), 72)
 }

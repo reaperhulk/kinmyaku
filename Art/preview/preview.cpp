@@ -48,6 +48,7 @@ int main(int argc, char **argv) {
     SkyInks sky = eveningSky; if (fread((void *)&sky, sizeof sky, 1, f) != 1) sky = eveningSky;
     fclose(f);
     int W = atoi(argv[2]), H = W * 2868 / 1320; float scale = 3.f * W / 1320, tilePixels = W / across;
+    if (const char *height = getenv("HEIGHT")) H = atoi(height), scale = tilePixels / 56;   // a screen of another shape
     PrintUniforms u{}; u.camera = float2(camera[0], camera[1]); u.origin = u.camera - float2(W, H) * .5f / tilePixels;
     u.mapSize = float2(mw, mh); u.pixel = 1 / tilePixels; u.point = scale / tilePixels; u.time = time; u.skyHeight = 9; u.lampCount = lampCount;
     const int small = 4; int lw = W / small + 1, lh = H / small + 1; vector<float4> light(size_t(lw) * lh);

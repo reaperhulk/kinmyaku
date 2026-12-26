@@ -1,9 +1,11 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
 // Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME]
+// LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is.
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
-// A negative X looks for the most open place within ten rows of Y.
+// PLAIN=1 leaves out all flourishes. FIREWORKS=8 shows those of the festival at that second.
+// Under the ground, a negative X looks for the most open place within ten rows of Y.
 import Foundation
 import GameCore
 import Puppets
@@ -27,6 +29,8 @@ if let name = ProcessInfo.processInfo.environment["SKY"].flatMap(SkyName.init) {
 if let word = ProcessInfo.processInfo.environment["MOMENT"], let digit = word.firstIndex(where: \.isNumber) {
     scenery.showMoment(String(word[..<digit]), age: Float(word[digit...]) ?? 0, near: feet.x)
 }
+if ProcessInfo.processInfo.environment["PLAIN"] != nil { scenery.flourishes = [] }
+if let time = ProcessInfo.processInfo.environment["FIREWORKS"].flatMap(Float.init) { scenery.showFireworks(at: time) }
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     // The nearest place of this kind that can be stood in or beside.
@@ -45,7 +49,7 @@ if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     var y = placed.corner.y + (feet.y > 0 ? Int(feet.y) : Int(landmark?.y ?? 3) - 1)
     while !game.world.isSolid(x, y + 1), y < placed.corner.y + placed.height { y += 1 }
     feet = SIMD2(Float(x) + 0.5, Float(y + 1))
-} else if feet.x < 0 {
+} else if feet.x < 0, feet.y > 0 {
     var best = 0
     let middle = Int(feet.y)
     for y in max(middle - 10, 2)...(middle + 10) { for x in 3..<37 where !game.world.isSolid(x, y) && game.world.isSolid(x, y + 1) {
@@ -65,6 +69,17 @@ if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFi
     player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(feet.x), Double(feet.y))))
     saved["player"] = player
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+if let count = ProcessInfo.processInfo.environment["LIT"].flatMap(Int.init), let place = SidePlace.at(row: Int(feet.y) - 1) {
+    // Walk up to them one after another, without the way between.
+    for lantern in place.lanterns.prefix(count) {
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+        var player = saved["player"] as! [String: Any]
+        player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(lantern.x) + 0.5, Double(lantern.y + 1))))
+        saved["player"] = player
+        game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+        _ = game.advance(Input())
+    }
 }
 if words.last == "stash" || words.last == "smash", let stash = game.world.stashes.first(where: { $0.cell.y >= Int(feet.y) }) {
     // Beside the next thing to break open, or a moment after it broke.
@@ -114,6 +129,8 @@ if let word = words.last, let age = word.hasPrefix("finale") ? Float(word.dropFi
 let place = words.last == "dig" ? SIMD2(Float(game.player.position.x), Float(game.player.position.y)) : feet
 let shot = scenery.finale.map(Finale.camera)
 let view = View(camera: shot?.middle ?? place - SIMD2(0, 0.44), reach: shot.map { reach * ($0.across / 2 / reach.x) } ?? reach)
+// ACROSS=13 shows that many tiles from side to side, for a phone that is held sideways. HEIGHT in preview.py has to fit.
+let across = ProcessInfo.processInfo.environment["ACROSS"].flatMap(Float.init)
 let clock = ContinuousClock.now
 let picture = scenery.picture(game, view, time: time, blend: 1)
 let map = GroundMap(game.world, cuts: cuts, at: time,
@@ -130,7 +147,7 @@ print("\(picture.instances.count) parts, \(picture.batches.count) batches, \(lam
 var data = Data()
 @MainActor func put<T>(_ values: [T]) { values.withUnsafeBytes { data.append(contentsOf: $0) } }
 put([Int32(map.width), Int32(map.height), Int32(lamps.count), Int32(picture.instances.count), Int32(picture.batches.count)])
-put([view.camera.x, view.camera.y, place.x, place.y, Float(time), (shot?.across).map { $0 } ?? 1320 / 168])
+put([view.camera.x, view.camera.y, place.x, place.y, Float(time), shot?.across ?? across ?? 1320 / 168])
 put(map.texels)
 for lamp in lamps { put([lamp.position.x, lamp.position.y, lamp.radius, lamp.strength, lamp.violet, 0]) }
 put(picture.instances)

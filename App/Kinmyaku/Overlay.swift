@@ -44,6 +44,7 @@ struct Overlay: View {
                 inArea { if session.screen == .settings { settings } else if session.screen == .slots { slots } }
             }
         }
+        .environment(\.buttonSigns, session.signs)
         .frame(width: layout.size.width, height: layout.size.height)
         .animation(.easeOut(duration: 0.2), value: session.screen)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
@@ -64,6 +65,7 @@ struct Overlay: View {
             let isLow = layout.playArea.height < 500
             DoorButtons(offers: session.offers, point: isLow ? CGPoint(x: session.headPlace.x, y: session.headPlace.y + (Self.head + 0.3) * layout.tile) : session.headPlace,
                         isBelow: isLow, area: layout.wordArea, act: session.act)
+                .environment(\.takesFocus, false)
                 .transition(.opacity)
         }
     }
@@ -89,14 +91,15 @@ struct Overlay: View {
     @ViewBuilder private var page: some View {
         switch session.screen {
         case .play:
-            PlayPage(session: session)
+            PlayPage(session: session).environment(\.takesFocus, false)
             if session.isAskingToGoHome { GoHome(session: session) }
+            if session.isOfferingAssist { AssistOffer(open: session.openAssist, close: session.declineAssist) }
         case .title, .riding: EmptyView()
         case .village:
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        buyRope: session.buyRope, toggleCharm: session.toggle, close: session.close)
+                        buyRope: session.buyRope, toggleCharm: session.toggle, hear: session.hear, close: session.close)
         case .pack: PackPage(state: VillageState(session.game.progress), close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
@@ -106,7 +109,10 @@ struct Overlay: View {
             let isOver = session.game.progress.isFinished && session.status.isAtSurface
             let message: (() -> Void)? = isOver ? { session.readMessage() } : nil, credits: (() -> Void)? = isOver ? { session.showCredits() } : nil
             PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, openAssist: { session.open(.assist) }, goHome: goHome,
+                        readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
+                        climbRope: session.hands != .touch && !session.status.isAtSurface && session.game.progress.ropes > 0 ? { session.close(); session.climbRope() } : nil,
+                        sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
@@ -114,8 +120,10 @@ struct Overlay: View {
             }
         case .achievements: AchievementsScreen(state: AchievementsState(session.game), close: session.close)
         case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
+        case .assist: AssistScreen(assist: session.game.progress.assist, change: session.setAssist, close: session.close)
         case .settings: if !session.isAtTitle { settings }
         case .slots: if !session.isAtTitle { slots }
+        case .goTo: GoToScreen(places: Warp.all.map { .init(title: $0.title, group: $0.group.rawValue) }, go: { session.go(to: Warp.all[$0]) }, close: session.close)
         case .story: EmptyView()
         case .message: Message(session: session)
         }
@@ -132,6 +140,7 @@ struct Overlay: View {
                     openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil) {
             TitleMiner()
         }
+        .environment(\.takesFocus, session.screen == .title)
         .overlay { if session.screen != .title { Color.black.opacity(0.58) } }
         .accessibilityHidden(session.screen != .title)
         .transition(.opacity.animation(.easeInOut(duration: 0.8)))
@@ -139,10 +148,10 @@ struct Overlay: View {
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
-        case .village, .pack, .map, .stamps, .achievements: waves(session.layout.controlHalf)
-        case .pause, .settings, .help, .slots, .lift: Color.black.opacity(0.58)
+        case .village, .pack, .map, .stamps, .achievements, .help, .assist, .goTo: waves(session.layout.controlHalf)
+        case .pause, .settings, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
-        case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
+        case .play where session.isAsking: Color.black.opacity(0.58)
         default: EmptyView()
         }
     }
@@ -174,11 +183,11 @@ private struct PlayPage: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack, isLow: session.layout.playArea.height < 500)
+            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack)
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
-            else if let lesson = session.lesson { LessonCard(lesson.text, sign: LessonSign(lesson)).id(lesson).takesRoom() }
+            else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
@@ -191,7 +200,7 @@ private struct PlayPage: View {
         guard !status.isAtSurface else { return [] }
         if !status.liftDestinations.isEmpty { actions.append(PlayAction(sign: "lift", title: "Lift", action: session.openLift)) }
         if status.canSendPack { actions.append(PlayAction(sign: "send", title: "Send pack", action: session.sendPack)) }
-        if status.ropes > 0 { actions.append(PlayAction(sign: "climb", title: "Rope home (\(status.ropes))", action: session.climbRope)) }
+        if status.canClimbRope { actions.append(PlayAction(sign: "climb", title: status.hasFreeRopes ? "Rope home" : "Rope home (\(status.ropes))", action: session.climbRope)) }
         // Always offered, so there is a way home from any spot.
         actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome))
         return actions
@@ -358,7 +367,7 @@ private struct GoHome: View {
     var body: some View {
         PaperCard(width: 360) {
             Text("Go straight home?").font(.carved(24, .title2)).accessibilityAddTraits(.isHeader)
-            Text("Half of the ore in your pack settles back into the rock. You keep all of your gold.")
+            Text(session.game.progress.losesOre ? "Half of the ore in your pack settles back into the rock. You keep all of your gold." : "Everything in your pack comes home with you.")
                 .font(.printed(16)).multilineTextAlignment(.center)
             Button("Go home", action: session.giveUp).buttonStyle(InkButtonStyle(kind: .red, height: 54, fills: true))
             Button("Keep digging") { session.isAskingToGoHome = false }
@@ -379,7 +388,7 @@ private struct Message: View {
             let beside = layout.controlArea.maxX - layout.playArea.midX - Self.halfBowl
             ViewThatFits(in: .vertical) {
                 sheet
-                ScrollView { sheet }.scrollIndicators(.hidden)
+                ScrollView { sheet }.scrollIndicators(.hidden).focusScroller()
             }
             .frame(maxWidth: isWide ? min(max(beside - 12, 190), 300) : 420)
             .padding(isWide ? 6 : 12)
