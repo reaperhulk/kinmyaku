@@ -14,7 +14,7 @@ final class Soak {
     private(set) static var current: Soak?
     /// With `-bare 1` nothing lies over the world, to see what the display costs.
     static let isBare = UserDefaults.standard.bool(forKey: "bare")
-    /// `-hide labels` leaves out a part of the display, to see what it costs: labels, buttons, voices or page.
+    /// `-hide labels` leaves out a part of the display, to see what it costs: labels, buttons, voices, page, or of the page plates, actions or cards.
     static let hidden = Set((UserDefaults.standard.string(forKey: "hide") ?? "").split(separator: ",").map(String.init))
 
     /// Everything mended and every tool the best, as at the end of the game, when the most is on screen. `-tools 0` begins with the first ones.
@@ -158,6 +158,24 @@ final class Soak {
 
     private var numbers = Numbers(), places: [String: Numbers] = [:], began: Double?, last = 0.0, minute = 0, lastWork = Meters.work, lastEnd = 0.0
     private var order: [String] = []
+    /// For each thing that the display showed, or that changed in it within the last tenth of a second: in how many frames, and how many came late.
+    private var shown: [String: (frames: Int, missed: Int)] = [:], changes: [String: Double] = [:]
+
+    func changed(from old: Status, to new: Status) {
+        let now = CACurrentMediaTime()
+        for (one, other) in zip(Mirror(reflecting: old).children, Mirror(reflecting: new).children) where "\(one.value)" != "\(other.value)" {
+            changes["new " + (one.label ?? "")] = now
+        }
+    }
+
+    func isShowing(_ session: GameSession) {
+        let now = CACurrentMediaTime()
+        for (name, isThere) in [("lesson", session.lesson != nil), ("toast", session.toast != nil), ("find card", !session.finds.isEmpty), ("achievement", session.achievement != nil),
+                                ("labels", !session.pickups.pickups.isEmpty), ("doors", !session.offers.isEmpty), ("speech", session.speech != nil), ("call", session.call != nil),
+                                ("low lamp", session.status.lampPercent < 20), ("one heart", session.status.health == 1), ("in the cave", !session.status.isAtSurface)] where isThere {
+            changes["with " + name] = now
+        }
+    }
     private var hitches: [(seconds: Double, at: Double, place: String, story: String)] = []
     /// Frames that took the main thread longest, late or not.
     private var slow: [(seconds: Double, at: Double, place: String, story: String)] = []
@@ -184,9 +202,14 @@ final class Soak {
         new.outside = [outside]
         new.graphics = graphics
         new.missed = max(Int(((time - last) * Double(rate)).rounded()) - 1, 0)
-        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, outside %.1f, ", new.work[0] * 1000, waited * 1000, outside * 1000) + Meters.story)) }
+        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, outside %.1f, ", new.work[0] * 1000, waited * 1000, outside * 1000) + Meters.story + " | " + changes.filter { CACurrentMediaTime() - $0.value < 0.1 }.map(\.key).sorted().joined(separator: ", "))) }
         if new.work[0] > 0.005 { slow.append((new.work[0], time - began, place, Meters.story)) }
         last = time
+        let now = CACurrentMediaTime(), recent = changes.filter { now - $0.value < 0.1 }.map(\.key)
+        for name in recent.isEmpty ? ["nothing"] : recent {
+            shown[name, default: (0, 0)].frames += 1
+            shown[name, default: (0, 0)].missed += new.missed
+        }
         numbers.add(new)
         if places[place] == nil { order.append(place) }
         places[place, default: Numbers()].add(new)
@@ -218,6 +241,7 @@ final class Soak {
                 Meters.say(String(format: "  %.1f ms at %.1f s in \(one.place): ", one.seconds * 1000, one.at) + one.story)
             }
         }
+        for (name, count) in shown.sorted(by: { $0.key < $1.key }) { Meters.say("\(name): \(count.missed) late of \(count.frames)") }
         Meters.say("soak finished")
         exit(0)
     }

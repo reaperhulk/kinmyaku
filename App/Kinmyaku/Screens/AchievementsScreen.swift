@@ -94,7 +94,7 @@ struct AchievementNotice: View {
         .padding(.leading, 15)
         .padding(.trailing, 22)
         .padding(.vertical, 9)
-        .paperSheet(mended: true)
+        .paperCard(mended: true)
         .padding(.horizontal, 12)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .combine)
