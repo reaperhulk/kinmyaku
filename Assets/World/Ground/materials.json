@@ -57,7 +57,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "3f7488",
+   "c0ceb0"
+  ]
  },
  "wall2": {
   "inks": [
@@ -68,7 +72,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "3f7488",
+   "c0ceb0"
+  ]
  },
  "ice": {
   "inks": [
@@ -133,7 +141,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "2b5a86",
+   "c8dec8"
+  ]
  },
  "basaltwall": {
   "inks": [
@@ -144,7 +156,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "2b5a86",
+   "c8dec8"
+  ]
  },
  "rose": {
   "inks": [
@@ -214,7 +230,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "bc7c66",
+   "f8dfa8"
+  ]
  },
  "tombwall": {
   "inks": [
@@ -230,7 +250,11 @@
    "b45038"
   ],
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "bc7c66",
+   "f8dfa8"
+  ]
  },
  "redearth": {
   "inks": [
@@ -305,7 +329,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "8a4a5c",
+   "f4be74"
+  ]
  },
  "rootwall": {
   "inks": [
@@ -316,7 +344,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "8a4a5c",
+   "f4be74"
+  ]
  },
  "causeway": {
   "inks": [
@@ -391,7 +423,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "2c6684",
+   "cfe0bc"
+  ]
  },
  "grottowall": {
   "inks": [
@@ -402,7 +438,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "2c6684",
+   "cfe0bc"
+  ]
  },
  "seamwall": {
   "inks": [
@@ -418,7 +458,11 @@
    "f8e4a4"
   ],
   "glow": true,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "1a2150",
+   "7a6c94"
+  ]
  },
  "gravel": {
   "inks": [
@@ -450,7 +494,11 @@
    "c49a6c"
   ],
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "3f7488",
+   "c0ceb0"
+  ]
  },
  "strata": {
   "inks": [
@@ -493,7 +541,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "2b5a86",
+   "c8dec8"
+  ]
  },
  "mudbrick": {
   "inks": [
@@ -520,7 +572,11 @@
   ],
   "second": null,
   "glow": false,
-  "tiles": 6
+  "tiles": 6,
+  "far": [
+   "bc7c66",
+   "f8dfa8"
+  ]
  },
  "ochre": {
   "inks": [

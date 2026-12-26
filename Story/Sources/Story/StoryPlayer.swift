@@ -82,14 +82,16 @@ public struct StoryPlayer: Sendable {
 
     static let skipLength = 0.5
 
-    /// - Parameter scenery: the game's own scenery, which knows the caves that have been dug.
-    public init(_ scene: StoryScene, _ game: Game, _ scenery: Scenery, sheets: [SceneName: PartSheet]) {
+    /// - Parameters:
+    ///   - scenery: the game's own scenery, which knows the caves that have been dug.
+    ///   - carriesElara: whether Elara is in her basket just now.
+    public init(_ scene: StoryScene, _ game: Game, _ scenery: Scenery, sheets: [SceneName: PartSheet], carriesElara: Bool = false) {
         self.scene = scene
         act = switch scene {
         case .opening: Opening(game, scenery, sheets)
         case .ending: Ending(game, scenery, sheets)
         case .family: Family(game, sheets)
-        case .nursery: Nursery(game, scenery, sheets)
+        case .nursery: Nursery(game, scenery, sheets, carriesElara: carriesElara)
         case .credits: Credits(game, scenery, sheets)
         }
     }

@@ -384,7 +384,7 @@ func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [Scene
 
     @Test func finnsRoomIsDrawnWhereItOpens() throws {
         var world = World(seed: 7)
-        world.openNursery(awayFrom: Vec2(30, 60))
+        world.openNursery()
         let game = Game(world: world), scenery = Scenery(world, sheets: try sheets()), cell = try #require(world.nursery)
         let picture = scenery.picture(game, View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(5, 9)), time: 3, blend: 1)
         #expect(picture.batches.contains { $0.set == .nursery } && scenery.sets(near: Float(cell.y)).contains(.nursery))

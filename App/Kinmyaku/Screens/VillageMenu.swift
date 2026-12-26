@@ -141,8 +141,8 @@ private struct ChangeLine: View {
     var body: some View {
         Group {
             if let now = change.now {
-                // One text, so that a long line wraps between words. The number stays with its unit. The printed letters have no arrow.
-                Text("\(change.name) \(now) \(Image(systemName: "arrow.right")) \(Text("\(change.next)\(change.unit.isEmpty ? "" : "\u{A0}\(change.unit)")").foregroundStyle(ScreenArt.seal))")
+                // One text, so that a long line wraps between words. The new number stays with its arrow and its unit. The printed letters have no arrow.
+                Text("\(change.name) \(now) \(Image(systemName: "arrow.right"))\u{A0}\(Text("\(change.next)\(change.unit.isEmpty ? "" : "\u{A0}\(change.unit)")").foregroundStyle(ScreenArt.seal))")
             } else {
                 Text(change.name).foregroundStyle(ScreenArt.seal)
             }

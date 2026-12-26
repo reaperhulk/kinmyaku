@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
     std::map<int, PartSet> sets; vector<std::thread> loading;
     for (int i = 6; i < argc; i++) sets[atoi(argv[i])];
     loading.emplace_back([&] {
-        auto data = whole(argv[2]); Reader r{data.data()}; int n; r.get(&n); inks.resize(n); for (auto &m : inks) r.get((float *)&m, 36);
+        auto data = whole(argv[2]); Reader r{data.data()}; int n; r.get(&n); inks.resize(n); for (auto &m : inks) r.get((float *)&m, 44);
         load(r, noise); for (auto &t : textures) t.layers->resize(n);
         for (int i = 0; i < n; i++) { load(r, textures[0].layers[i]); for (int l = 1; l < levels; l++) textures[l].layers[i] = half(textures[l - 1].layers[i]); }
     });

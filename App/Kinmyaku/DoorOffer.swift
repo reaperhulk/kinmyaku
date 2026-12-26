@@ -18,7 +18,7 @@ extension DoorOffer {
         case .lift:
             let canRide = !game.liftDestinations.isEmpty
             return [DoorOffer(act: .lift, title: "Lift", detail: canRide ? "Ride down" : "First stop: \(LiftStop.cedarHalf.row) m down", isOpen: canRide)]
-        case .bathhouse: return progress.isComplete ? [DoorOffer(act: .footBath, title: "Foot bath")] : []
+        case .bathhouse: return progress.isFamilyTogether ? [DoorOffer(act: .footBath, title: "Foot bath")] : []
         case .shrine: return [DoorOffer(act: .message, title: "Message"), DoorOffer(act: .credits, title: "Credits")]
         default: return []
         }

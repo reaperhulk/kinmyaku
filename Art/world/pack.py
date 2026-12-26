@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE, TARGET = ROOT / "Art/parts", ROOT / "Assets/World/Parts"
 COMMON = ("ore_", "piece_", "vein_", "boulder_", "crack_", "glint", "chip_", "puff_", "spray_",
           "bits_", "powder_", "split_", "swing_", "hit_", "sparkle_", "splash_")
-EXTRA = ("sign_", "letter", "place_stair", "place_rope")                                       # needed in every layer, but drawn elsewhere
+EXTRA = ("sign_", "letter", "place_stair", "place_rope", "door_spring", "door_kiln", "blast_", "dust_ring_")                                       # needed in every layer, but drawn elsewhere
 LAYERS = dict(cedar="MoreCedarRoots", ice="MoreFireAndIce", rose="MoreRoseCity", red="MoreRedEarth", sea="MoreEdgeOfTheSea", seam="Landings")
 BY_LAYER = ("rock", "stash")                             # the layer is the second word of the name
 HALVED = ("Stamps",)                                      # never seen at more than a third of its size

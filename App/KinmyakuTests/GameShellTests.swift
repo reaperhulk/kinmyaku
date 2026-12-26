@@ -94,7 +94,7 @@ import Testing
         #expect(MemoryLayout<PartPiece>.stride == 32)
         #expect(MemoryLayout<Puppets.Vertex>.stride == 24)
         #expect(MemoryLayout<FlowInks>.stride == 96)
-        #expect(MemoryLayout<MaterialInks>.stride == 144)
+        #expect(MemoryLayout<MaterialInks>.stride == 176)
     }
 }
 
@@ -236,9 +236,9 @@ struct SoundTableTests {
         #expect(!SoundTable.solves(.found(.elara(.cedarRoots)), in: world) && !SoundTable.solves(.broke(Cell(1, 2), .soil), in: world))
     }
 
-    @Test func nurseryWaitsForElara() {
+    @Test func nurseryOpensWithTheWall() {
         var table = SoundTable()
-        #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2))
+        #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2.5))
         #expect(table.cue(for: .reached(.seam))?.name == "reached_seam")
         #expect(table.cue(for: .reached(.roseCity))?.name == "reached_layer")
         #expect(table.cue(for: .landed(speed: 12))?.name == "landed_hard")
@@ -614,7 +614,8 @@ struct SoundTableTests {
         session.pause()
         session.open(.achievements)
         #expect(session.screen == .achievements && AchievementsState(session.game).earned == 2)
-        #expect(AchievementsState(session.game).total == Achievement.allCases.count)
+        // Finn is not even counted until he is found.
+        #expect(AchievementsState(session.game).total == Achievement.allCases.count - 1)
         session.close()
         #expect(session.screen == .pause)
     }
