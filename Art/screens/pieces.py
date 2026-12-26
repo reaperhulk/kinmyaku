@@ -50,6 +50,13 @@ def noren(i):
     a = Art().poly([(2, 0), (78, 0), (78.6, 40), (77, 59), (58, 61.5), (40, 60), (20, 62), (2.6, 59.5), (1.4, 30)], 'ink3', 1.); a.fill('M66,1C69,20 66,42 71,60L77,59L78.6,40L78,1Z', 'ink2', 0).fill('M22,1C20,20 24,40 21,61L25,61.4C28,42 24,20 26,1Z', 'ink2', 0).fill('M46,1C48,20 45,40 48,60L51,60.4C49,42 52,20 49,1Z', 'ink2', 0)
     return a.stroke('M4,53C20,55.5 40,53.5 58,55.2C66,55 72,54 76,53', 'cream2', 1.1)
 art('noren', noren(0), 80, 64, 1.4, [4, 8, 14, 8], wear=.7)
+def shelf_board(w, h):
+    """The front of a wooden shelf on two brackets. The middle has only grain that runs along it, so it can be stretched."""
+    a = Art()
+    for x, g in ((13, 1), (w - 13, -1)): a.fill(f'M{x-3.2},8H{x+3.2}V{h-1.4}H{x-3.2}Z', 'pine_w2', .8).fill(f'M{x+3.2*g},9L{x+11*g},9Q{x+4.4*g},{h*.55:.1f} {x+3.2*g},{h-4}Z', 'pine_w2', .7)
+    a.poly(carved(1.5, 1.6, w - 1.5, 11.4, 1.6, 83, .35), 'pine_w', 1).fill(f'M3,2.6H{w-3}V4.6H3Z', 'pine_w1', 0).fill(f'M3,9H{w-3}V10.6H3Z', 'pine_w2', 0)
+    return a.line(f'M4,6.4H{w-4}M22,7.8H{w-22}', .32).ell(13, 6.3, 1.3, 1.3, 'wood2', .5).ell(w - 13, 6.3, 1.3, 1.3, 'wood2', .5)
+art('shelf_board', shelf_board(120, 22), 120, 22, 1.3, [4, 26, 4, 26])
 art('noren_rod', Art().poly(carved(1, 3, 79, 11, 3.6, 81, .4), 'wood', 1).stroke('M8,5.6H70', 'pine_w1', 1.2).ell(5, 7, 4.4, 6, 'wood2', .8).ell(75, 7, 4.4, 6, 'wood2', .8), 80, 14, 1.3, [2, 14, 2, 14])
 tab = 'M4,48V14C4,6 10,2 18,2H46C54,2 60,6 60,14V48Z'; art('tab_on', Art().fill(tab, 'paper', 1), 64, 48, 1.7, [20, 22, 6, 22]); art('tab_off', Art().fill(tab.replace('4,48V14', '4,48V18').replace('4,6 10,2 18,2H46C54,2 60,6 60,14', '4,10 10,6 18,6H46C54,6 60,10 60,18'), 'ink3', 1).stroke('M10,42V19C10,14 14,11 19,11H45C50,11 54,14 54,19V42', 'cream2', .9), 64, 48, 1.4, [20, 22, 6, 22])
 # ---- touch controls. Each has a held version, printed in the other ink.
