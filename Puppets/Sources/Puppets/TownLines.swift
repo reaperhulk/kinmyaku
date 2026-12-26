@@ -336,6 +336,7 @@ enum TownLines {
             (.anyone, "Fumi kept my letter for me the whole time. It says to bring a coat.")]
         case .assayOffice: [
             (.one(.shopkeeper), "Kinji's checked my scales. It turns out I owe you a bit more for everything."),
+            (.keeper(.assayOffice), "Coins to spare? I beat gold into leaf. It mends a wall just as well as the lump does."),
             (.anyone, "Kinji weighed my hat. He wouldn't say why.")]
         case .storehouse: [
             (.one(.noodleCook), "Flour! Real flour! Daikichi brought six sacks. In one go!"),

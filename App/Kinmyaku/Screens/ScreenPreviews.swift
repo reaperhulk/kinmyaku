@@ -20,7 +20,7 @@ private enum Sample {
         ],
         mendings: [.bathhouse, .forge, .stampOffice, .assayOffice].map { .init(repair: $0, isDone: false, canAfford: $0 != .assayOffice) }
             + [.lanterns, .workshop, .lift, .teahouse].map { .init(repair: $0, isDone: true, canAfford: false) },
-        ropes: .init(price: 25, held: 1, most: 3), crackers: .init(price: 30, held: 3, most: 5), rocketPrice: 6_000,
+        ropes: .init(price: 25, held: 1, most: 3), crackers: .init(price: 30, held: 3, most: 5), leafNeeded: 52, rocketPrice: 6_000,
         treasures: [.daruma, .sunstone, .caravanKnot, .baobabGourd, .stationWhistle],
         stamps: [.japan, .iceland, .antarctica, .jordan, .egypt, .morocco], worn: [.iceland, .antarctica], charmSlots: 2)
 
