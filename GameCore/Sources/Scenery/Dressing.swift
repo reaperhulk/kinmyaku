@@ -26,6 +26,8 @@ struct CaveStyle {
         var family: String?
         /// How far each is from the next of its kind, in tiles.
         var apart = 0
+        /// A small animal, which keeps away from others and from where `Creatures` live.
+        var isAnimal = false
         var light: Light?
         /// Lives under water, and is gone when the water is.
         var isWet = false
@@ -88,7 +90,7 @@ struct CaveStyle {
             case "wall": .behind
             default: .floor
             }
-            return Choice(parts: [animal.part], chance: 0.20, spot: spot, most: 4, family: animal.tag, apart: animal.part == "clownfish" ? 0 : 6, isWet: swimmers.contains(animal.part))
+            return Choice(parts: [animal.part], chance: 0.20, spot: spot, most: 4, family: animal.tag, apart: animal.part == "clownfish" ? 0 : 6, isAnimal: animal.part != "clownfish", isWet: swimmers.contains(animal.part))
         }
         // A different thing comes first in each part of the list, so that none is always tried last.
         return CaveStyle(set: SceneName(more: layer), choices: choices.sorted { $0.width * $0.height > $1.width * $1.height } + life, growth: "",
@@ -292,21 +294,23 @@ public struct Dressing: Sendable {
         var kept = Set(fresh.hidden.map(\.cell) + fresh.vents.map(\.cell) + fresh.stashes.map(\.cell))
         gates = Gates(fresh, sheets[.thresholds], taken: kept)
         kept.formUnion(gates.gates.flatMap(\.tiles))
+        let homes = Creatures.homes(in: fresh).map { Cell(Int($0.x), Int(($0.y - 0.5).rounded(.down))) }
         for layer in Layer.allCases {
             let style = CaveStyle.of(layer)
             guard let sheet = sheets[style.set] else { continue }
             var taken = kept
             if let more = sheets[SceneName(more: layer)] {
-                rooms.append(Self.dress(layer, .more(layer, more), more, fresh, &taken))
+                rooms.append(Self.dress(layer, .more(layer, more), more, fresh, homes, &taken))
             }
-            rooms.append(Self.dress(layer, style, sheet, fresh, &taken))
+            rooms.append(Self.dress(layer, style, sheet, fresh, homes, &taken))
         }
     }
 
-    private static func dress(_ layer: Layer, _ style: CaveStyle, _ sheet: PartSheet, _ world: World, _ taken: inout Set<Cell>) -> Room {
+    private static func dress(_ layer: Layer, _ style: CaveStyle, _ sheet: PartSheet, _ world: World, _ homes: [Cell], _ taken: inout Set<Cell>) -> Room {
         var room = Room(layer: layer, style: style, sheet: sheet, wall: Stage(sheet, []), back: Stage(sheet, []), front: Stage(sheet, []))
         let rows = layer.rawValue * Layer.rows ..< (layer.rawValue + 1) * Layer.rows
         var counts = Array(repeating: 0, count: style.choices.count)
+        var animals = homes
         func isOpen(_ x: Int, _ y: Int) -> Bool { rows.contains(y) && !world.isSolid(x, y) }
         func isFirm(_ x: Int, _ y: Int) -> Bool { world.isSolid(x, y) && world[x, y].material != .boulder }
 
@@ -322,6 +326,7 @@ public struct Dressing: Sendable {
                 guard cells.allSatisfy({ isOpen($0.x, $0.y) && !taken.contains($0) }),
                       choice.front || (world.water(x, y) > 0) == choice.isWet else { continue }
                 guard choice.apart == 0 || !room.decor.contains(where: { choice.parts.contains($0.placement.part) && abs($0.open.x - x) + abs($0.open.y - y) < choice.apart }) else { continue }
+                guard !choice.isAnimal || animals.allSatisfy({ abs($0.x - x) >= 2 || abs($0.y - y) >= 2 }) else { continue }
                 var stands = columns.map { Cell($0, y - up) }
                 var flip = scatter(x, y, index + 40) < 0.5
                 if choice.spot == .wall {
@@ -362,6 +367,7 @@ public struct Dressing: Sendable {
                 }
                 guard let part = sheet.parts[placement.part] else { continue }
                 counts[index] += 1
+                if choice.isAnimal { animals.append(Cell(x, y)) }
                 // Moss and roots leave room for other things. Anything larger keeps its place to itself.
                 if !choice.front, choice.spot != .wall { taken.formUnion(cells) }
                 room.decor.append(Decor(

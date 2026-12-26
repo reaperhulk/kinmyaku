@@ -97,6 +97,8 @@ public struct Creature: Sendable, Equatable {
     private var pace = 0.0
     private var idle = 0.0
     private var turns = 0
+    /// True from when it meets another walker until they are clear of each other.
+    private var isMeeting = false
 
     init(_ kind: CreatureKind, at home: Vec2, roll: Double) {
         self.kind = kind
@@ -216,12 +218,21 @@ public struct Creature: Sendable, Equatable {
             let roll = (Double(turns) * 0.6180339 + age * 0.013).truncatingRemainder(dividingBy: 1)
             pace = turns % 2 == 0 ? 0 : speed
             idle = 1.2 + 2.4 * roll
-            if pace > 0 { facing = abs(position.x - home.x) > range ? (home.x < position.x ? -1 : 1) : roll < 0.5 ? -1 : 1 }
+            if pace > 0, !isMeeting { facing = abs(position.x - home.x) > range ? (home.x < position.x ? -1 : 1) : roll < 0.5 ? -1 : 1 }
         }
+        if isMeeting { pace = speed; idle = max(idle, 0.3) }
         if !walk(dt, world, speed: pace * facing) {
             facing = -facing
             if !walk(0, world, speed: pace * facing) { pace = 0 }
         }
+    }
+
+    /// Two that meet on a stroll step away from each other, so that they never rest on one spot.
+    /// Takes the side of the other one, or nil when nobody is near.
+    mutating func meet(_ side: Double?) {
+        // Turns once and then keeps going, so that a wall behind it cannot make it dither.
+        if let side, !isMeeting { facing = -side }
+        isMeeting = side != nil
     }
 
     /// Glides through open tiles, or only through water. Slides along whatever is in the way.
@@ -505,13 +516,36 @@ public struct Creatures: Codable, Sendable {
             var spots = Self.spots(for: kind, in: fresh)
             spots.shuffle(using: &random)
             var homes: [Vec2] = []
-            for spot in spots where homes.count < kind.count {
-                let isApart = homes.allSatisfy { abs($0.x - spot.x) + abs($0.y - spot.y) > (kind.canHurt ? 6 : 4) }
-                let isQuiet = !kind.canHurt || all.allSatisfy { !$0.kind.canHurt || abs($0.home.x - spot.x) + abs($0.home.y - spot.y) > 7 }
-                if isApart, isQuiet { homes.append(spot) }
+            // Walkers live apart from each other where there is room, and never on the same tile.
+            for space in kind.home == .floor ? [3.0, 1] : [0] {
+                for spot in spots where homes.count < kind.count {
+                    let isApart = homes.allSatisfy { abs($0.x - spot.x) + abs($0.y - spot.y) > (kind.canHurt ? 6 : 4) }
+                    let isQuiet = !kind.canHurt || all.allSatisfy { !$0.kind.canHurt || abs($0.home.x - spot.x) + abs($0.home.y - spot.y) > 7 }
+                    let isFree = all.allSatisfy { $0.kind.home != .floor || abs($0.home.x - spot.x) >= space || abs($0.home.y - spot.y) >= 2 }
+                    if isApart, isQuiet, isFree { homes.append(spot) }
+                }
             }
             all += homes.map { Creature(kind, at: $0, roll: random.unit()) }
         }
+    }
+
+    /// The side, -1 or 1, on which another walker stands in the way of a calm one.
+    func sideOfNeighbour(_ index: Int) -> Double? {
+        let kind = all[index].kind, place = all[index].position
+        guard kind.home == .floor, all[index].mood == .calm else { return nil }
+        for i in all.indices where i != index {
+            let gap = all[i].position.x - place.x
+            guard abs(gap) < kind.size.x + all[i].kind.size.x + 0.1, abs(all[i].position.y - place.y) < 0.5, all[i].kind.home == .floor, !all[i].isGone else { continue }
+            return gap == 0 ? (index > i ? -1 : 1) : gap < 0 ? -1 : 1
+        }
+        return nil
+    }
+
+    /// Where the creatures of a mountain live.
+    public static func homes(in world: World) -> [Vec2] {
+        var creatures = Creatures()
+        creatures.place(in: world)
+        return creatures.all.map(\.home)
     }
 
     private static func spots(for kind: CreatureKind, in world: World) -> [Vec2] {
@@ -563,6 +597,7 @@ extension Game {
         for index in creatures.all.indices {
             let place = creatures.all[index].position
             guard abs(place.x - player.position.x) < Creatures.reach.x, abs(place.y - player.position.y) < Creatures.reach.y else { continue }
+            creatures.all[index].meet(creatures.sideOfNeighbour(index))
             for act in creatures.all[index].step(dt, world, player: player, lampIsLit: isLit) {
                 events.append(.creature(creatures.all[index].kind, act, at: creatures.all[index].middle))
             }

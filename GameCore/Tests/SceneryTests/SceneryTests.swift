@@ -153,8 +153,16 @@ extension PartSheet {
         var seen: [String: Int] = [:], wanted: Set<String> = []
         for layer in Layer.allCases { wanted.formUnion(all[SceneName(more: layer)]!.scenes["life_\(layer.shortName)"]!.compactMap(\.tag)) }
         for seed in 1...12 {
-            for room in Dressing(World(seed: UInt64(seed)), all).rooms {
-                for decor in room.decor where wanted.contains(decor.placement.part) { seen[decor.placement.part, default: 0] += 1 }
+            let world = World(seed: UInt64(seed))
+            var places = Creatures.homes(in: world).map { Cell(Int($0.x), Int(($0.y - 0.5).rounded(.down))) }
+            for room in Dressing(world, all).rooms {
+                for decor in room.decor where wanted.contains(decor.placement.part) {
+                    seen[decor.placement.part, default: 0] += 1
+                    // Clownfish live in a shoal. The others never sit on each other, or where something bigger lives.
+                    guard decor.placement.part != "clownfish" else { continue }
+                    #expect(places.allSatisfy { abs($0.x - decor.open.x) >= 2 || abs($0.y - decor.open.y) >= 2 })
+                    places.append(decor.open)
+                }
             }
         }
 

@@ -117,7 +117,32 @@ import Testing
             }
         }
         for layer in Layer.allCases { #expect(creatures.all.filter { $0.kind.layer == layer }.count >= 4, "\(layer) is empty") }
-        
+        let walkers = creatures.all.filter { $0.kind.home == .floor }
+        for (i, one) in walkers.enumerated() {
+            #expect(walkers[..<i].allSatisfy { abs($0.home.x - one.home.x) >= 1 || abs($0.home.y - one.home.y) >= 1 })
+        }
+    }
+
+    /// Two that meet may pass, but they do not stay on one spot.
+    @Test(arguments: [(CreatureKind.scorpion, CreatureKind.scarab), (.piglet, .tanuki), (.echidna, .meerkat), (.newt, .fox)])
+    func walkersDoNotRestOnEachOther(pair: (CreatureKind, CreatureKind)) {
+        var game = room(player: 3, pair.0, at: 14)
+        game.creatures.all.append(Creature(pair.1, at: Vec2(14.2, 4), roll: 0.3))
+        var together = 0.0, longest = 0.0
+        for _ in 0..<Int(180 / Game.step) {
+            for index in 0...1 { game.creatures.all[index].rest = 100 }
+            _ = game.advance(Input())
+            let gap = abs(game.creatures.all[0].position.x - game.creatures.all[1].position.x)
+            together = gap < (pair.0.size.x + pair.1.size.x) * 0.8 ? together + Game.step : 0
+            longest = max(longest, together)
+        }
+        #expect(longest < 3, "\(pair) stood on each other for \(longest) s")
+    }
+
+    @Test func everyKindHasRoomToLive() {
+        var lives: [CreatureKind: Int] = [:]
+        for seed in 1...30 { var creatures = Creatures(); creatures.place(in: World(seed: UInt64(seed))); for one in creatures.all { lives[one.kind, default: 0] += 1 } }
+        for kind in CreatureKind.allCases { #expect(lives[kind, default: 0] >= kind.count * 30 * 3 / 4, "\(kind): \(lives[kind, default: 0]) in 30 mountains") }
     }
 
     @Test func theyAreNeverSaved() throws {
