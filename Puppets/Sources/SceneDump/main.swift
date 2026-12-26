@@ -1,5 +1,5 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
-// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME]
+// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker]
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
@@ -93,6 +93,28 @@ if words.last == "nursery" {
     feet = SIMD2(4.4, 25)
     scenery.update(game.world, player: feet, speed: 0, elapsed: 0.01)
 }
+if let name = words.last, name.hasPrefix("found="), let item = game.world.hidden.first(where: { "found=" + ($0.find.treasure?.rawValue ?? "") == name }) {
+    feet = SIMD2(Float(item.cell.x) + 1.6, Float(item.cell.y + 1))
+}
+var held = Input()
+if let word = words.last, let seconds = word.hasPrefix("fly") ? Double(word.dropFirst(3)) : nil, let start = Warp.beforeTheShrine.game() {
+    // Up from the village on the festival rocket, and down again under the umbrella.
+    game = start
+    for step in 0..<Int(seconds * 120) {
+        held = Input(move: Vec2(step > 60 ? 0.5 : 0, 0), jump: step < 12 || step > 40)
+        let events = game.advance(held)
+        feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+        for event in events { scenery.handle(event, player: feet, time: time - seconds + Double(step) / 120) }
+        scenery.update(game.world, player: feet, speed: Float(game.player.velocity.x), elapsed: 1 / 120)
+    }
+}
+if words.last == "cracker", let start = Warp.stop(.redEarth).game() {
+    game = start
+    for _ in 0..<60 { _ = game.advance(Input(move: Vec2(1, 0))) }
+    game.lightCracker()
+    for _ in 0..<100 { _ = game.advance(Input(move: Vec2(-1, 0))) }
+    feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+}
 if words.last == "dig" {
     // Dig down and to the side from the village, then show the moment as it is.
     for step in 0..<(120 * 7) {
@@ -119,7 +141,7 @@ let picture = scenery.picture(game, view, time: time, blend: 1)
 let map = GroundMap(game.world, cuts: cuts, at: time,
                     rows: Int(view.camera.y - reach.y) - 1 ... Int(view.camera.y + reach.y) + 1)
 var cast = Cast(seat: shot == nil ? Cast.porch : Vec2(Double(Finale.cat.x), Double(Finale.cat.y)))
-let input = Input(move: words.last == "dig" ? Vec2(0, 1) : .zero)
+let input = words.last == "dig" ? Input(move: Vec2(0, 1)) : held
 for _ in 0..<90 {
     cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)))
 }
@@ -148,6 +170,10 @@ for figure in cast.figures {
 }
 put(picture.sky.values)
 try data.write(to: URL(filePath: words[2]))
+
+private extension Find {
+    var treasure: Treasure? { if case .treasure(let treasure) = self { treasure } else { nil } }
+}
 
 extension SIMD4<Float> {
     init(inkHex value: UInt32) { self = SIMD4(Float(value >> 16 & 255), Float(value >> 8 & 255), Float(value & 255), 255) / 255 }
