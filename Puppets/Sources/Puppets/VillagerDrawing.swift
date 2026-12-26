@@ -22,13 +22,13 @@ private struct Drape {
         mesh.band(row(v.lowerBound) + row(v.upperBound).reversed(), ink, line: line)
     }
 
-    func pattern(_ pattern: VillagerLook.Pattern, rows: Int, _ mesh: inout Mesh) {
+    func pattern(_ pattern: VillagerLook.Pattern, rows: Int, detail: Int = 6, _ mesh: inout Mesh) {
         switch pattern {
         case .plain: break
         case .stripes(let ink):
-            for i in 0..<5 { let u = -0.84 + 0.42 * Double(i); patch((u - 0.05)...(u + 0.05), 0...1, ink, &mesh) }
+            for i in 0..<5 { let u = -0.84 + 0.42 * Double(i); patch((u - 0.05)...(u + 0.05), 0...1, ink, detail: detail, &mesh) }
         case .checks(let ink):
-            for i in 0..<3 { let u = -0.62 + 0.62 * Double(i); patch((u - 0.09)...(u + 0.09), 0...1, ink, &mesh) }
+            for i in 0..<3 { let u = -0.62 + 0.62 * Double(i); patch((u - 0.09)...(u + 0.09), 0...1, ink, detail: detail, &mesh) }
             for i in 0..<rows { let v = (Double(i) + 0.5) / Double(rows); patch(-1...1, (v - 0.16 / Double(rows))...(v + 0.16 / Double(rows)), ink, detail: 1, &mesh) }
         case .dots(let ink):
             each(rows) { mesh.round(ellipse($0, 2.7 * $1, 2.7 * $1, detail: 8), ink, line: 0) }
@@ -115,12 +115,23 @@ extension Villager {
     /// The drawing ends less than this many tiles from the feet or from the bench.
     static let widest = 1.3
 
+    /// How wide somebody looks who is turning round.
+    private var narrow: Double { max(0.36, abs(turn)) }
+
+    /// A limb where it belongs on screen, and how much of its full width is seen. Whoever turns round gets narrow, and so do
+    /// upright limbs, but not those that point across.
+    private func limb(_ root: Point, _ joint: Point, _ end: Point, _ body: (Point) -> Point) -> (limb: Limb, size: Double) {
+        let limb = Limb(root: body(root), joint: body(joint), end: body(end))
+        let before = length(joint - root) + length(end - joint), after = length(limb.joint - limb.root) + length(limb.end - limb.joint)
+        return (limb, look.height * min(1, narrow * before * look.height / (after + 1e-6)))
+    }
+
     /// Replaces the mesh with the current pose, in the same tile coordinates as the game.
     public func draw(into mesh: inout Mesh) {
         mesh.clear()
         guard opacity > 0 else { return }
         let pose = pose, scale = look.height
-        let mirror = (turn < 0 ? -1.0 : 1) * max(0.36, abs(turn))
+        let mirror = (turn < 0 ? -1.0 : 1) * narrow
         let ground = Point(x, -hopHeight) * Puppet.unitsPerTile
         /// Places for the body, and for the bench, which stays where it is when they walk away.
         func body(_ p: Point) -> Point { ground + Point(p.x * mirror, p.y) * scale }
@@ -235,13 +246,17 @@ extension Villager {
         if look.garment == .hakama { return drawHakama(&mesh, pose, body) }
         for i in [1, 0] {
             let foot = foot(i, pose), hip = pose.hips + Point(i == 0 ? -8 : 10, 6)
-            let limb = reach(from: hip, to: foot.ankle, 86, 84, bend: -1)
-            let line = bend(hip, limb.joint, limb.end, fullness: look.isSeated ? 0.95 : 0.75, detail: 16)
-            let g = lerp(1, look.girth, 0.6)
-            let ink = i == 0 ? look.legs : look.legs.darker
-            if look.garment == .jacket { mesh.band(ribbon(line, width: { lerp(48 * g, look.shoe == .boot ? 28 : 24, ramp(-0.1, 0.65, $0)) }).map(body), ink) }
-            else { mesh.band(ribbon(Array(line[8...]), width: { lerp(24 * g, 15, $0) }).map(body), i == 0 ? look.skin : look.shade, line: 0.8) }
-            drawFoot(&mesh, foot, line, near: i == 0, body)
+            let bones = reach(from: hip, to: foot.ankle, 86, 84, bend: -1)
+            let (limb, size) = limb(hip, bones.joint, bones.end, body), g = lerp(1, look.girth, 0.6)
+            if look.garment == .jacket {
+                let width = Limb.width(47 * g * size, 37 * g * size, (look.shoe == .boot ? 29 : 25) * size, swell: 0.04)
+                mesh.limb(limb.cloth(to: look.shoe == .boot ? 1.7 : 1.92, cap: true, width: width), i == 0 ? look.legs : look.legs.darker, creased: true)
+            } else {
+                // Bare from the knee down, as far as the robe shows it.
+                let width = Limb.width(28 * g * size, 24 * g * size, 15 * size, swell: 0.16)
+                mesh.limb(limb.cloth(from: 0.7, width: width), i == 0 ? look.skin : look.shade, line: 0.8)
+            }
+            drawFoot(&mesh, foot, (limb, size), near: i == 0, body)
         }
     }
 
@@ -249,12 +264,12 @@ extension Villager {
     private static let tabi = Shape("M-10,-14C-12,0 -14,8 -13,19C4,22 26,22 40,19C42,12 36,7 27,5C17,1 11,-4 10,-14Z")
     private static let sole = Shape("M-16,17L42,17L42,22L-16,22Z")
 
-    private func drawFoot(_ mesh: inout Mesh, _ foot: (ankle: Point, toe: Double, line: Double), _ leg: [Point], near: Bool, _ body: (Point) -> Point) {
+    private func drawFoot(_ mesh: inout Mesh, _ foot: (ankle: Point, toe: Double, line: Double), _ leg: (limb: Limb, size: Double)?, near: Bool, _ body: (Point) -> Point) {
         func move(_ p: Point) -> Point { body(foot.ankle + turned(p, foot.toe * degrees)) }
         switch look.shoe {
         case .boot:
             let leather = near ? Ink.boot : .boot2
-            mesh.band(ribbon(Array(leg.suffix(6)), width: { lerp(35, 29, $0) }).map(body), leather, line: 0.9)
+            if let leg { mesh.limb(leg.limb.cloth(from: 1.52, width: { lerp(37, 29, ramp(1.52, 1.95, $0)) * leg.size }), leather, line: 0.9) }
             mesh.fill(Self.boot, leather, line: 0.9, by: move)
             mesh.stroke([Point(-15, 15), Point(45, 15)].map(move), .key, 0.5)
         case .tabi:
@@ -272,7 +287,7 @@ extension Villager {
     /// Wide pleated trousers.
     private func drawHakama(_ mesh: inout Mesh, _ pose: Pose, _ body: @escaping (Point) -> Point) {
         let feet = [foot(0, pose), foot(1, pose)]
-        for i in [1, 0] { drawFoot(&mesh, feet[i], [feet[i].ankle], near: i == 0, body) }
+        for i in [1, 0] { drawFoot(&mesh, feet[i], nil, near: i == 0, body) }
         for i in [1, 0] {
             let g = look.girth, ink = i == 0 ? look.legs : look.legs.darker
             let top = pose.hips + Point(i == 0 ? -7 : 9, -40), low = feet[i].ankle + Point(2 + cloth.value * 30, -10)
@@ -301,27 +316,31 @@ extension Villager {
 
     private func drawArm(_ mesh: inout Mesh, _ i: Int, _ pose: Pose, _ body: @escaping (Point) -> Point) {
         let arm = arm(i, pose), g = lerp(1, look.girth, 0.5)
-        let line = bend(arm.shoulder, arm.elbow, arm.end, fullness: 0.75, detail: 16)
+        let (limb, size) = limb(arm.shoulder, arm.elbow, arm.end, body)
         let skin = i == 0 ? look.skin : look.shade, ink = i == 0 ? look.cloth : look.cloth.darker
-        let start: Int, end: Int
-        switch look.sleeve { case .long: (start, end) = (11, 13); case .short: (start, end) = (8, 10); case .rolled: (start, end) = (6, 8) }
-        mesh.band(ribbon(Array(line[start...]), width: { lerp(look.sleeve == .long ? 15 : 18 * g, 11.5, $0) }).map(body), skin, line: 0.9)
+        // Where the sleeve ends, and how wide it is there. Rolled ones leave the elbow free.
+        let end: Double, wide: Double
+        switch look.sleeve { case .long: (end, wide) = (1.62, 33); case .short: (end, wide) = (1.3, 33); case .rolled: (end, wide) = (0.8, 31) }
+        mesh.limb(limb.cloth(from: look.sleeve == .rolled ? 0.6 : 1.1, width: Limb.width(22 * g * size, 18 * g * size, 11.5 * size)), skin, line: 0.9)
         drawHand(&mesh, i, pose, body)
 
-        let cloth = Array(line[...end])
         if look.sleeve == .long {
             // The bag of a kimono sleeve hangs from the forearm and swings a little late.
             let drop = 34.0, late = self.cloth.value * 26 + 1.5 * sin(time * 1.5 + Double(i))
-            let bag = [line[6], line[end], line[end] + Point(late - 1, drop), line[8] + Point(late - 3, drop + 5), line[6] + Point(late * 0.5 - 6, drop * 0.55)]
+            let from = lerp(arm.shoulder, arm.elbow, 0.8), middle = lerp(arm.elbow, arm.end, 0.1), to = lerp(arm.elbow, arm.end, end - 1)
+            let bag = [from, to, to + Point(late - 1, drop), middle + Point(late - 3, drop + 5), from + Point(late * 0.5 - 6, drop * 0.55)]
             mesh.round(smooth(bag + [bag[0]], detail: 3).dropLast().map(body), ink)
         }
-        let wide = look.sleeve == .long ? 32.0 : look.sleeve == .short ? 33 : 29
-        let edges = ribbon(cloth, width: { lerp(25 * g, wide * lerp(1, g, 0.6), $0) * (0.5 + 0.5 * clamp($0 / 0.16).squareRoot()) }).map(body)
-        let n = cloth.count, sleeve = Drape(left: Array(edges[..<n]), right: edges[n...].reversed())
-        sleeve.patch(-1...1, 0...1, ink, detail: n - 1, &mesh)
-        if look.sleeve != .rolled || !isWaves { sleeve.pattern(look.pattern, rows: 3, &mesh) }
-        mesh.stroke(edges, .key, 1, closed: true)
-        mesh.band(ribbon(Array(cloth.suffix(3)), width: { _ in (wide + 1) * lerp(1, g, 0.6) }).map(body), look.sleeve == .rolled ? ink : look.trim, line: 0.7)
+        let last = wide * lerp(1, g, 0.6) * size
+        let cloth = limb.cloth(to: end, cap: true) { lerp(30 * g * size, last, ramp(0, end, $0)) }
+        mesh.limb(cloth, ink, line: 0)
+        if look.sleeve != .rolled || !isWaves {
+            let detail = 14, down = (0...detail).map { Double($0) / Double(detail) }
+            Drape(left: down.map { cloth.at(-1, $0) }, right: down.map { cloth.at(1, $0) }).pattern(look.pattern, rows: 3, detail: detail, &mesh)
+        }
+        mesh.stroke(cloth.edges, .key, 1, closed: true)
+        mesh.creases(cloth)
+        mesh.limb(limb.cloth(from: end - 0.13, to: end + 0.02) { _ in last + size }, look.sleeve == .rolled ? ink : look.trim, line: 0.7)
     }
 
     private var isWaves: Bool { if case .waves = look.pattern { true } else { false } }

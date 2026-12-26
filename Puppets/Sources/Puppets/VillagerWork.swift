@@ -141,7 +141,7 @@ extension Repair {
             let over = ramp(0.10, 0.40, p) * (1 - ramp(0.60, 0.92, p))
             let high = sin(.pi * ramp(0.10, 0.44, p)) + sin(.pi * ramp(0.56, 0.92, p))
             task.tool = Placement(lerp(76, 48, over), -196 - 20 * high, 0)
-            hands.far = .at(Point(30, -178), .flat)
+            hands.far = .at(Point(62, -192), .flat)
             task.lean = 0.10; task.nod = 0.14; task.since = p > 0.44 ? p - 0.44 : 1
         case .assayOffice:
             task.tool = Placement(72, -284 + 2 * swing(t, 3.1), 3 * swing(t, 2.7))
@@ -199,7 +199,7 @@ extension Repair {
         case .pagoda:
             let blow = blowing(t, 3.8)
             task.tool = Placement(lerp(62, 46, blow.height), lerp(-198, -226, blow.height), lerp(10, -34, blow.height))
-            hands.far = .at(Point(36, -272), .flat)
+            hands.far = .at(Point(62, -266), .flat)
             task.nod = 0.10; task.since = blow.since
         case .festivalHall:
             let one = blowing(t, 1.2), two = blowing(t + 0.6, 1.2)
@@ -209,8 +209,8 @@ extension Repair {
             task.lean = 0.05 + 0.03 * swing(t, 1.2); task.since = min(one.since, two.since)
         case .shrine:
             let s = swing(t, 2.4)
-            task.tool = Placement(38 + 7 * s, -258, 68 - 9 * s)
-            hands = (.tool(Point(56, 0)), .tool(.zero))
+            task.tool = Placement(54 + 7 * s, -252, 68 - 9 * s)
+            hands = (.tool(Point(56, 0)), .tool(Point(12, 0)))
             task.lean = 0.08 - 0.03 * s; task.nod = 0.12
         }
         task.near = hands.near

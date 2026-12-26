@@ -154,6 +154,8 @@ enum TownLines {
         case .finn: [
             (.one(.kendamaBoy), "Can he come out and play? I'll let him have first go. Second go."),
             (.keeper(.windmill), "He's had two rice cakes already, and one in each pocket. I like that boy!"),
+            (.one(.shopkeeper), "He pointed at my jar and said 'obey'. I opened it at once. I didn't even think."),
+            (.keeper(.stampOffice), "He told a parcel to obey. It did, in the end. He had both feet against it."),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
         case .letter: [
