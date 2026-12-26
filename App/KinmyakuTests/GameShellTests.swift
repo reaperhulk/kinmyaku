@@ -445,6 +445,27 @@ struct SoundTableTests {
         #expect(session.screen == .play && session.game.isAtSurface && session.game.progress.pack == pack && session.game.progress.ropes == 0)
     }
 
+    /// What is switched on works at once, and is still on when the game is opened again.
+    @Test func assistIsSavedWithTheGame() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder)
+        try store.save(game())
+        let session = GameSession(store: store, sound: nil)
+        #expect(session.speed == 1)
+        session.pause()
+        session.open(.assist)
+        #expect(session.screen == .assist && session.isPaused)
+        var assist = Assist()
+        (assist.moreHearts, assist.pace) = (true, .slowest)
+        session.setAssist(assist)
+        #expect(session.status.maxHealth == 3 + Assist.extraHearts && session.status.health == session.status.maxHealth && session.speed == 0.7)
+        session.close()
+        #expect(session.screen == .pause)
+        #expect(GameSession(store: store, sound: nil).game.progress.assist == assist)
+    }
+
     /// Each saved game keeps what was learned in it, and erasing one forgets it.
     @Test func lessonsBelongToTheirGame() throws {
         let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))

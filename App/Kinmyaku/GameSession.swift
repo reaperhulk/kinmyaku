@@ -18,6 +18,7 @@ struct Status: Equatable {
     var liftDestinations: [LiftStop] = []
     /// Ropes to climb home on.
     var ropes = 0
+    var canClimbRope = false, hasFreeRopes = false
     /// Coins that the pack would sell for.
     var packWorth = 0
     var canSendPack = false
@@ -38,18 +39,20 @@ struct Status: Equatable {
         pack = game.progress.pack
         packWorth = pack.reduce(0) { $1.key == .gold ? $0 : $0 + game.progress.value(of: $1.key) * $1.value }
         ropes = game.progress.ropes
+        canClimbRope = game.canClimbRope
+        hasFreeRopes = game.progress.assist.freeRopes
         packCount = game.progress.packCount
         packCapacity = game.progress.packCapacity
         coins = game.progress.coins
         gold = game.progress.gold
-        depth = max(0, Int(game.player.position.y))
+        depth = game.depth
         isAtSurface = game.isAtSurface
         liftDestinations = game.liftDestinations
         canSendPack = game.canSendPack
         charms = game.progress.charms
         hasLine = game.progress.has(.grapple)
         pickaxe = game.progress.level(.pickaxe) + 1
-        if game.isUnderWater, !game.progress.has(.divingBell) { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
+        if game.isUnderWater, !game.breathesFreely { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
     }
 }
 
@@ -75,7 +78,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pack, pause, map, stamps, achievements, settings, help, slots, goTo
+        case pack, pause, map, stamps, achievements, settings, help, assist, slots, goTo
         /// A scene plays by itself.
         case story
         case message
@@ -85,6 +88,8 @@ final class GameSession {
     private static let liftBell = 1.03
     /// The screen goes dark for this long on the way to the Seam and back.
     private static let blink = 0.4
+    /// When the village can be heard in the sound of the rope home.
+    private static let ropeBell = 0.95
 
     private(set) var screen = Screen.play
     private(set) var status: Status
@@ -106,6 +111,9 @@ final class GameSession {
     var touch = TouchControls()
     var villageTab = VillageTab.shop
     var settings = ScreenSettings() { didSet { settingsChanged() } }
+    /// What she is played with. The buttons for the thumbs go away while a controller or a keyboard is used.
+    private(set) var hands = Pads.Kind.touch
+    private(set) var signs: ButtonSigns?
     /// What a villager says, or a note on the door of a broken building.
     private(set) var speech: Speech?
     /// Where the words of the moment belong, and where she stands, on the screen.
@@ -133,12 +141,21 @@ final class GameSession {
     @ObservationIgnored private var lessons: Lessons
     /// Each saved game remembers what has been learned in it. A game that is never saved remembers nothing.
     @ObservationIgnored private let lessonsKey: String?
+    @ObservationIgnored private let firstsKey: String?
+    @ObservationIgnored private var firsts: Firsts
+    /// Whether she was under the street at the last look, to hear the hatch.
+    @ObservationIgnored private var wasBelow = false
     @ObservationIgnored private var doors: [Scenery.Door] = []
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
     @ObservationIgnored private var spokeAt: Townsperson?
     /// The broken house whose note was read last.
     @ObservationIgnored private var readAt: Repair?
     @ObservationIgnored private var stoodStill = 0.0
+    /// What they still have to say.
+    @ObservationIgnored private var unsaid: [TownTalk.Words] = []
+    @ObservationIgnored private var reminds = false
+    /// The wall painting that she looks at, and the line that shows.
+    @ObservationIgnored private var painting: (place: Vec2, line: Int)?
     /// Chooses what people say. A fresh one belongs to each saved game.
     @ObservationIgnored private var talk = TownTalk()
     @ObservationIgnored private var newNeighbour: Repair?
@@ -148,6 +165,8 @@ final class GameSession {
     @ObservationIgnored private var achievementEnd = 0.0
     @ObservationIgnored private var noticeStart = 0.0
     @ObservationIgnored private var mapAge = 0.0
+    /// When to look for a hint again, and when to give one. Nil outside the rooms that have any.
+    @ObservationIgnored private var nextLook = 0.0, hintTime: Double?
     /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
     @ObservationIgnored private let defaults: UserDefaults?
@@ -172,7 +191,16 @@ final class GameSession {
     /// The row where the lift is about to stop.
     @ObservationIgnored private var liftGoal: Float?
     /// The row where she may suddenly be next, so that everything there can be loaded before.
-    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) ?? story?.nextRow }
+    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) ?? doorRow ?? story?.nextRow }
+    /// Behind the doorway that she stands at.
+    private var doorRow: Float? {
+        for offer in offers {
+            guard case .enter(let doorway) = offer.act else { continue }
+            if case .into(let place) = doorway { return Float(place.doorways[0].y) }
+            return 0
+        }
+        return nil
+    }
     /// One more knock and she wakes up in the village, so that is kept ready.
     var isNearlyOut: Bool { game.player.health <= 1 && !game.isAtSurface }
     private(set) var canSkipStory = false
@@ -193,6 +221,9 @@ final class GameSession {
         let game = saved ?? started ?? Game(world: World(seed: seed))
         lessonsKey = store == nil ? nil : Self.lessonsKey(slot: slot)
         lessons = lessonsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Lessons.self, from: $0) } ?? Lessons(for: game)
+        firstsKey = store == nil ? nil : Self.firstsKey(slot: slot)
+        // A game from before this was counted has had its first pieces already.
+        firsts = firstsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Firsts.self, from: $0) } ?? Firsts(ores: saved == nil ? [] : Set(Ore.allCases))
         hasGame = saved != nil
         self.defaults = defaults
         self.game = game
@@ -210,7 +241,7 @@ final class GameSession {
         #if DEBUG
         // To look at them at once: `-lesson climb` and `-page settings`.
         lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
-        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots, "goTo": .goTo]
+        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "assist": .assist, "slots": .slots, "goTo": .goTo]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page
             updateMap()
@@ -252,6 +283,22 @@ final class GameSession {
     }
 
     nonisolated static func lessonsKey(slot: Int) -> String { "lessons \(slot)" }
+    nonisolated static func firstsKey(slot: Int) -> String { "firsts \(slot)" }
+
+    /// What has a sound of its own only once in a saved game, or only when it beats what came before.
+    struct Firsts: Codable, Equatable {
+        var ores: Set<Ore> = []
+        var bestSale = 0
+
+        /// True for the first piece of an ore.
+        mutating func take(_ ore: Ore) -> Bool { ores.insert(ore).inserted }
+
+        /// True for more than any sale before, but not for the very first.
+        mutating func sell(for coins: Int) -> Bool {
+            defer { bestSale = max(bestSale, coins) }
+            return bestSale > 0 && coins > bestSale
+        }
+    }
 
     /// Set by the window. Puts away this game and opens another, which gets the same sound.
     @ObservationIgnored var changeSession: ((GameSession) -> Void)?
@@ -295,16 +342,22 @@ final class GameSession {
 
     /// True while the question about going home is open.
     var isAskingToGoHome = false
-    var isPaused: Bool { screen != .play || isAskingToGoHome }
+    /// True while the card that tells of the assist page is up.
+    private(set) var isOfferingAssist = false
+    /// A question lies over the game.
+    var isAsking: Bool { isAskingToGoHome || isOfferingAssist }
+    var isPaused: Bool { screen != .play || isAsking }
+    /// Seconds of the game that pass in one second.
+    var speed: Double { game.progress.assist.pace.speed }
     /// How often the world is drawn in a second. Behind a menu nothing moves fast, and behind a whole page it cannot be seen.
     /// The pages themselves have a pace of their own.
     var framesNeeded: Int {
         switch screen {
-        case .play: isAskingToGoHome ? 60 : 120
+        case .play: isAsking ? 60 : 120
         case .story, .riding, .message: 120
         case .pause, .settings, .help, .slots, .goTo, .lift: 60
         case .title: 30
-        case .village, .pack, .map, .stamps, .achievements: layout.arrangement == .full ? 30 : 60
+        case .village, .pack, .map, .stamps, .achievements, .assist: layout.arrangement == .full ? 30 : 60
         }
     }
 
@@ -338,7 +391,7 @@ final class GameSession {
     func frame(elapsed: Double) {
         clock += elapsed
         let player = game.player
-        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
+        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), repairs: game.progress.repairs, elapsed: Float(elapsed))
         // A scene keeps the sky that it began with, and it ends in the game's own.
         if clock > nextSky, !isStoryNear {
             nextSky = clock + 30
@@ -360,6 +413,8 @@ final class GameSession {
         }
         lookAtDoors()
         showAchievements()
+        giveHint()
+        offerAssist()
         if opensNursery, moment == nil, screen == .play {
             opensNursery = false
             tell(.nursery, cut: false)
@@ -385,6 +440,7 @@ final class GameSession {
         var new = lesson == .walk || lesson == .jump ? [] : here.flatMap { DoorOffer.all(at: $0, game) }
         // A house that is still far off keeps quiet beside something that can be done.
         if new.contains(where: { !$0.isWaiting }) { new.removeAll(where: \.isWaiting) }
+        if screen == .play, !isStoryNear, abs(player.velocity.x) <= Self.slowWalk, let doorway = game.doorway { new.append(.way(doorway, game)) }
         if new != offers { offers = new }
     }
     private static let slowWalk = 2.5
@@ -405,6 +461,28 @@ final class GameSession {
         }
     }
 
+    /// A line about the hidden room she is in, once she has had time to look round, and again now and then.
+    private func giveHint() {
+        guard clock > nextLook else { return }
+        nextLook = clock + 0.5
+        guard !isPaused, !isStoryNear else { return }
+        guard let hint = game.roomHint else { return hintTime = nil }
+        let time = hintTime ?? clock + Self.hintPatience
+        hintTime = time
+        guard clock > time, toast == nil, lesson == nil, finds.isEmpty else { return }
+        say(for: 7, hint)
+        hintTime = clock + Self.hintRest
+    }
+    private static let hintPatience = 8.0, hintRest = 45.0
+
+    /// Only at home, after everything else has been said, and never twice in a saved game.
+    private func offerAssist() {
+        guard game.shouldOfferAssist, !isPaused, !isStoryNear, toast == nil, finds.isEmpty, moment == nil else { return }
+        game.didOfferAssist()
+        sound?.play("menu_open")
+        isOfferingAssist = true
+    }
+
     private func updateMap() {
         mapAge = 0
         let new = MapState(world: game.world, progress: game.progress, player: game.player.position)
@@ -416,7 +494,7 @@ final class GameSession {
     /// - Parameter seen: the columns that are on the screen.
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
-        cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
+        cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
         talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -459,17 +537,29 @@ final class GameSession {
     /// Villagers speak to someone who stops beside them, and a broken building shows the note on its door.
     private func listen(at position: Vec2, _ elapsed: Double) {
         guard game.isAtSurface, screen == .play else {
-            if speech != nil { speech = nil }
+            lookAtPainting()
             return
         }
         stoodStill = abs(game.player.velocity.x) < 0.1 ? stoodStill + elapsed : 0
         let x = position.x
         if let speech, clock > speech.end || abs(Double(speech.place.x) - x) > 2.5 { self.speech = nil }
+        if let person = spokeAt, speech == nil, let line = unsaid.first {
+            // Whoever walks away in the middle hears the rest as soon as they come back.
+            guard let villager = cast.villagers.visible.first(where: { $0.person == person }), abs(villager.position.x - x) < 2.5 else { return }
+            unsaid.removeFirst()
+            say(line, by: villager)
+            return
+        }
         if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.person == .keeper(repair) }), villager.opacity == 1 {
             newNeighbour = nil
             say(talk.thanks(repair), by: villager)
         } else if let villager = cast.villagers.neighbour(of: position) {
             guard speech == nil, spokeAt != villager.person, stoodStill > 0.35 else { return }
+            // Promises come first, and reminders of them take turns with everything else.
+            if case .keeper(let repair) = villager.person {
+                reminds.toggle()
+                if let promise = game.talk(to: repair, isNews: !reminds) { return hear(promise, from: villager) }
+            }
             say(talk.words(from: villager.person, game), by: villager)
         } else if let door = scenery.building(at: Float(x), among: Repair.allCases.filter { !game.progress.repairs.contains($0) }) {
             guard speech == nil, readAt != door.repair, stoodStill > 0.35, lesson == nil, layout.playArea.height >= 500, offers.contains(where: { $0.act == .mend(door.repair) }) else { return }
@@ -478,6 +568,46 @@ final class GameSession {
         } else if speech == nil {
             (spokeAt, readAt) = (nil, nil)
         }
+    }
+
+    /// Somebody asks for something, reads a letter aloud or says thanks, one bubble after another.
+    private func hear(_ talk: Talk, from villager: Villager) {
+        let tone = switch talk.mood {
+        case .asks: "ask"
+        case .waits: "hum"
+        case .reads: "wonder"
+        case .thanks: "thanks"
+        }
+        unsaid = talk.lines.dropFirst().map { TownTalk.Words(text: $0, tone: tone) }
+        say(TownTalk.Words(text: talk.lines[0], tone: tone), by: villager)
+        switch talk.mood {
+        case .asks: sound?.play("promise_made")
+        case .waits: return
+        case .reads: sound?.play("letter_given")
+        case .thanks:
+            sound?.play("promise_kept")
+            cast.cheer()
+            say(for: 4, "\(talk.coins.formatted()) coins")
+        }
+        changedInVillage()
+    }
+
+    /// What an old wall painting tells, for as long as she stands before it.
+    private func lookAtPainting() {
+        unsaid = []
+        guard screen == .play, let (lines, place) = game.painting else {
+            if speech != nil { speech = nil }
+            painting = nil
+            return
+        }
+        if painting?.place != place {
+            painting = (place, 0)
+            sound?.play("painting_\(1 + (game.sidePlace?.paintings.firstIndex { Double($0.x) + 0.5 == place.x && Double($0.y + 1) == place.y } ?? 0))")
+        } else if speech != nil, clock > speech!.end, painting!.line + 1 < lines.count {
+            painting!.line += 1
+        }
+        let text = lines[painting!.line]
+        if speech?.text != text { speech = Speech(text: text, place: SIMD2(Float(place.x), Float(place.y) - 3.2), isNote: true, end: clock + 2 + Double(text.count) / 18) }
     }
 
     private func say(_ words: TownTalk.Words, by villager: Villager) {
@@ -532,7 +662,12 @@ final class GameSession {
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
         // While she digs, the rock is heard and not the air.
         if !(event == .swung && isDigging) {
-            for (cue, delay) in sounds.cues(for: event, ground: ground(of: event), in: game.world) {
+            var cues = sounds.cues(for: event, ground: ground(of: event), in: game.world)
+            if case .collected(let ore) = event, firsts.take(ore) {
+                cues = [(SoundTable.Cue(name: "first_\(ore)"), 0)]
+                saveFirsts()
+            }
+            for (cue, delay) in cues {
                 play(cue, after: delay, varied: Self.isVaried(event), volume: volume(of: event))
             }
         }
@@ -613,6 +748,13 @@ final class GameSession {
         }
     }
 
+    /// The fiddler in the street plays along with whatever the village plays, louder as she comes near.
+    private var fiddle: [String: Float] {
+        guard game.isAtSurface, screen != .village, let fiddler = cast.villagers.villagers.first(where: { $0.person == .neighbour(.fiddler) }) else { return [:] }
+        let near = 1 - abs(fiddler.speechPoint.x - Float(game.player.position.x)) / 9
+        return near > 0 ? ["music_town_fiddler": near * Float(fiddler.opacity)] : [:]
+    }
+
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
         if isAtTitle {
@@ -620,8 +762,12 @@ final class GameSession {
         } else if isStoryNear {
             sound.setMusic(storyMusic, fade: storyFade)
         } else {
-            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village), fade: 3)
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village).merging(fiddle) { $1 }, fade: 3)
         }
+        sounds.isFinePickaxe = game.progress.level(.pickaxe) >= 3
+        let isBelow = game.player.position.y > 0.5
+        if isBelow != wasBelow, screen == .play, abs(game.player.position.x - 12) < 1.5 { sound.play("hatch") }
+        wasBelow = isBelow
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -643,7 +789,7 @@ final class GameSession {
         let slide = !isPaused && !isAtTitle && !game.player.grounded && game.player.wall != 0 ? game.player.velocity.y / 3 : 0
         sound.setAmbience(.slide, Float(min(max(slide, 0), 1)))
         sound.setSpace(isPaused || isAtTitle || isStoryNear ? nil : SoundMix.space(for: game))
-        let isShort = game.isUnderWater && !game.progress.has(.divingBell) && game.player.breathShare < 0.3
+        let isShort = game.isUnderWater && !game.breathesFreely && game.player.breathShare < 0.3
         if isShort, !wasShort { sound.play("breath_low") }
         wasShort = isShort
         sound.update(elapsed: Float(elapsed))
@@ -666,13 +812,36 @@ final class GameSession {
 
     /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots, .goTo].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .assist, .slots, .goTo].contains(page) else { return }
         if page == .map { updateMap() }
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
         behind = screen
         sound?.play("menu_open")
         screen = page
+    }
+
+    // MARK: Assist
+
+    func setAssist(_ assist: Assist) {
+        game.setAssist(assist)
+        status = Status(game)
+        sound?.play("menu_tap")
+    }
+
+    /// From the card that tells of it. Closing the page leads back to the game.
+    func openAssist() {
+        isOfferingAssist = false
+        guard screen == .play else { return }
+        behind = .play
+        sound?.play("menu_open")
+        screen = .assist
+    }
+
+    func declineAssist() {
+        isOfferingAssist = false
+        sound?.play("menu_close")
+        save()
     }
 
     func askToGoHome() {
@@ -701,6 +870,10 @@ final class GameSession {
         saveLessons()
     }
 
+    private func saveFirsts() {
+        if let firstsKey, let data = try? JSONEncoder().encode(firsts) { defaults?.set(data, forKey: firstsKey) }
+    }
+
     private func saveLessons() {
         if let lessonsKey, let data = try? JSONEncoder().encode(lessons) { defaults?.set(data, forKey: lessonsKey) }
     }
@@ -708,6 +881,25 @@ final class GameSession {
     // MARK: Village
 
     /// What a button at a door does.
+    func use(_ kind: Pads.Kind) {
+        guard hands != kind else { return }
+        (hands, signs) = (kind, Pads.signs(for: kind))
+    }
+
+    /// Whether the keys move over a page instead of moving her.
+    var isOnPage: Bool { screen != .play || isAsking }
+
+    /// What the button for doors does: whatever can be done here.
+    func actHere() {
+        if let offer = offers.first(where: \.isOpen) { return act(offer.act) }
+        openLift()
+    }
+
+    /// One page back.
+    func back() {
+        if isAskingToGoHome { isAskingToGoHome = false } else if isOfferingAssist { declineAssist() } else if screen == .message { closeMessage() } else { close() }
+    }
+
     func act(_ act: DoorOffer.Act) {
         guard screen == .play, offers.contains(where: { $0.act == act && $0.isOpen }) else { return }
         switch act {
@@ -717,7 +909,15 @@ final class GameSession {
         case .message: readMessage()
         case .credits: showCredits()
         case .mend(let repair): make(repair)
+        case .enter(let doorway): go(through: doorway)
         }
+    }
+
+    private func go(through doorway: Doorway) {
+        var row: Float = 0
+        if case .into(let place) = doorway { row = Float(place.doorways[0].y) }
+        sound?.play(row > 0 ? "doorway_in" : "doorway_out")
+        goThroughDark(to: row) { $0.enter() }
     }
 
     func openPack() {
@@ -743,26 +943,41 @@ final class GameSession {
         switch screen {
         case .village, .lift, .pause, .pack: screen = .play
         case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
+        case .assist:
+            screen = behind
+            save()
         default: return
         }
         sound?.play("menu_close")
     }
 
     func rest() {
-        sound?.play(game.rest() > 0 ? "coins" : "menu_tap")
+        // The sale is heard while it is counted.
+        if game.rest() == 0 { sound?.play("menu_tap") }
         changedInVillage()
+    }
+
+    /// The counting on the sale's page.
+    func hear(_ step: Sale.Step) {
+        switch step {
+        case .piece(let ore): sound?.play("count_\(ore)_\(Int.random(in: 1...3))")
+        case .total(let coins):
+            sound?.play(firsts.sell(for: coins) ? "sale_total_big" : "sale_total")
+            saveFirsts()
+        }
     }
 
     func buy(_ tool: Tool) {
         guard game.buy(tool) else { return }
         cast.cheer()
-        sound?.play("tool_made")
+        sound?.play("made_\(tool)")
+        sound?.play("level_\(game.progress.level(tool) + 1)")
         changedInVillage()
     }
 
     func buyRope() {
         guard game.buyRope() else { return }
-        sound?.play("shop_buy")
+        sound?.play("made_rope")
         changedInVillage()
     }
 
@@ -774,29 +989,29 @@ final class GameSession {
 
     func sendPack() {
         guard screen == .play, game.sendPack() > 0 else { return }
-        sound?.play("coins")
+        sound?.play("pack_sent")
         say("The storehouse took your pack home")
     }
 
     func giveUp() {
         isAskingToGoHome = false
         guard screen == .play, !game.isAtSurface else { return }
-        sound?.play("menu_tap")
+        sound?.play("gave_up")
         goThroughDark { $0.giveUp() }
     }
 
     func climbRope() {
-        guard screen == .play, !game.isAtSurface, status.ropes > 0 else { return }
-        sound?.play("grapple_reel")
-        goThroughDark { $0.climbRope() }
+        guard screen == .play, game.canClimbRope else { return }
+        sound?.play("rope_home")
+        goThroughDark(after: Self.ropeBell) { $0.climbRope() }
     }
 
-    /// It grows dark, she is home, and it grows light again.
-    private func goThroughDark(_ change: @escaping (inout Game) -> Void) {
+    /// It grows dark, she is somewhere else, and it grows light again.
+    private func goThroughDark(to row: Float = 0, after wait: Double = GameSession.blink, _ change: @escaping (inout Game) -> Void) {
         screen = .riding
-        liftGoal = 0
+        liftGoal = row
         Task {
-            try? await Task.sleep(for: .seconds(Self.blink))
+            try? await Task.sleep(for: .seconds(wait))
             for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }
             liftGoal = nil
             change(&game)

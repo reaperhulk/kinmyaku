@@ -204,6 +204,13 @@ struct FixedStepLoopTests {
         #expect(loop.advance(to: 10.375) == 3)
     }
 
+    @Test func slowerPlayRunsFewerSteps() {
+        var loop = FixedStepLoop()
+        _ = loop.advance(to: 10)
+        let steps = (1...240).reduce(0) { $0 + loop.advance(to: 10 + Double($1) / 120, speed: 0.7) }
+        #expect(abs(steps - 168) <= 1)
+    }
+
     @Test func aLongStallIsDropped() {
         var loop = FixedStepLoop()
         _ = loop.advance(to: 10)

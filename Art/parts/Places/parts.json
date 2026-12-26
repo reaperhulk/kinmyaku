@@ -1,0 +1,373 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "place_doorway": {
+   "files": {
+    "fill": "place_doorway.png",
+    "line": "place_doorway_line.png",
+    "glow": "place_doorway_glow.png"
+   },
+   "size": [
+    2.2857,
+    2.1071
+   ],
+   "pivot": [
+    0.4996,
+    0.9136
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "place_stair": {
+   "files": {
+    "fill": "place_stair.png",
+    "line": "place_stair_line.png"
+   },
+   "size": [
+    2.2857,
+    2.1071
+   ],
+   "pivot": [
+    0.4996,
+    0.9136
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "place_rope": {
+   "files": {
+    "fill": "place_rope.png",
+    "line": "place_rope_line.png"
+   },
+   "size": [
+    1.5,
+    0.756
+   ],
+   "pivot": [
+    0.5001,
+    0.2387
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.2,
+     "period": 3.7
+    }
+   ],
+   "gust": true
+  },
+  "place_gate": {
+   "files": {
+    "fill": "place_gate.png",
+    "line": "place_gate_line.png"
+   },
+   "size": [
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "motion": [],
+   "gust": false,
+   "cell": true
+  },
+  "stone_light": {
+   "files": {
+    "fill": "stone_light.png",
+    "line": "stone_light_line.png"
+   },
+   "size": [
+    1.0714,
+    1.4702
+   ],
+   "pivot": [
+    0.5008,
+    0.8735
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "stone_light_flame": {
+   "files": {
+    "fill": "stone_light_flame.png",
+    "line": "stone_light_flame_line.png",
+    "glow": "stone_light_flame_glow.png"
+   },
+   "size": [
+    0.4345,
+    0.506
+   ],
+   "pivot": [
+    0.4973,
+    0.4975
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "letter": {
+   "files": {
+    "fill": "letter.png",
+    "line": "letter_line.png"
+   },
+   "size": [
+    0.8214,
+    0.6845
+   ],
+   "pivot": [
+    0.5231,
+    0.7214
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2.2,
+     "period": 3.1
+    }
+   ],
+   "gust": false
+  },
+  "path_painting_1": {
+   "files": {
+    "fill": "path_painting_1.png",
+    "line": "path_painting_1_line.png"
+   },
+   "size": [
+    3.8155,
+    2.8214
+   ],
+   "pivot": [
+    0.4952,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_painting_2": {
+   "files": {
+    "fill": "path_painting_2.png",
+    "line": "path_painting_2_line.png"
+   },
+   "size": [
+    3.8155,
+    2.8214
+   ],
+   "pivot": [
+    0.5046,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_painting_3": {
+   "files": {
+    "fill": "path_painting_3.png",
+    "line": "path_painting_3_line.png"
+   },
+   "size": [
+    3.744,
+    2.8214
+   ],
+   "pivot": [
+    0.5047,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_bowl": {
+   "files": {
+    "fill": "path_bowl.png",
+    "line": "path_bowl_line.png",
+    "glow": "path_bowl_glow.png"
+   },
+   "size": [
+    5.9881,
+    4.2083
+   ],
+   "pivot": [
+    0.4999,
+    0.9059
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_crowd": {
+   "files": {
+    "fill": "path_crowd.png",
+    "line": "path_crowd_line.png"
+   },
+   "size": [
+    4.7738,
+    2.0
+   ],
+   "pivot": [
+    0.5077,
+    0.8914
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_gold_1": {
+   "files": {
+    "fill": "path_gold_1.png",
+    "line": "path_gold_1_line.png",
+    "glow": "path_gold_1_glow.png"
+   },
+   "size": [
+    4.5952,
+    2.8571
+   ],
+   "pivot": [
+    0.0315,
+    0.9355
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_gold_2": {
+   "files": {
+    "fill": "path_gold_2.png",
+    "line": "path_gold_2_line.png",
+    "glow": "path_gold_2_glow.png"
+   },
+   "size": [
+    3.7083,
+    3.0
+   ],
+   "pivot": [
+    0.0391,
+    0.8198
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "path_wall": {
+   "files": {
+    "fill": "path_wall.png",
+    "line": "path_wall_line.png"
+   },
+   "size": [
+    7.0536,
+    4.244
+   ],
+   "pivot": [
+    0.5001,
+    0.9486
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {
+  "places": [
+   {
+    "part": "place_doorway",
+    "x": 3,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.0
+   },
+   {
+    "part": "place_stair",
+    "x": 8,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.618
+   },
+   {
+    "part": "place_rope",
+    "x": 13,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.236
+   },
+   {
+    "part": "place_gate",
+    "x": 18,
+    "y": 3,
+    "depth": 1.0,
+    "phase": 0.854
+   },
+   {
+    "part": "stone_light",
+    "x": 3,
+    "y": 7,
+    "depth": 1.0,
+    "phase": 0.472
+   },
+   {
+    "part": "stone_light_flame",
+    "x": 8,
+    "y": 7,
+    "depth": 1.0,
+    "phase": 0.09
+   },
+   {
+    "part": "letter",
+    "x": 13,
+    "y": 7,
+    "depth": 1.0,
+    "phase": 0.708
+   },
+   {
+    "part": "path_painting_1",
+    "x": 18,
+    "y": 7,
+    "depth": 1.0,
+    "phase": 0.326
+   },
+   {
+    "part": "path_painting_2",
+    "x": 3,
+    "y": 11,
+    "depth": 1.0,
+    "phase": 0.944
+   },
+   {
+    "part": "path_painting_3",
+    "x": 8,
+    "y": 11,
+    "depth": 1.0,
+    "phase": 0.562
+   },
+   {
+    "part": "path_bowl",
+    "x": 13,
+    "y": 11,
+    "depth": 1.0,
+    "phase": 0.18
+   },
+   {
+    "part": "path_crowd",
+    "x": 18,
+    "y": 11,
+    "depth": 1.0,
+    "phase": 0.798
+   },
+   {
+    "part": "path_gold_1",
+    "x": 3,
+    "y": 15,
+    "depth": 1.0,
+    "phase": 0.416
+   },
+   {
+    "part": "path_gold_2",
+    "x": 8,
+    "y": 15,
+    "depth": 1.0,
+    "phase": 0.034
+   },
+   {
+    "part": "path_wall",
+    "x": 13,
+    "y": 15,
+    "depth": 1.0,
+    "phase": 0.652
+   }
+  ]
+ }
+}

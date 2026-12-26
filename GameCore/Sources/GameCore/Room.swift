@@ -58,6 +58,9 @@ public struct Room: Codable, Sendable {
         "d": Tile(.air), "%": Tile(.clay),
         // The prize, a place where Elara may sleep, and a crack that blows steam.
         "*": Tile(.air), "e": Tile(.air), "^": Tile(.air),
+        // Only in the places beside the mountain: the doorway home, a stone lantern, a painting to look at, and a gate that opens when
+        // every lantern burns.
+        "D": Tile(.air), "L": Tile(.air), "P": Tile(.air), "B": Tile(.bedrock),
         "1": Tile(.clay, ore: .copper), "2": Tile(.clay, ore: .silver), "3": Tile(.clay, ore: .amethyst),
         "4": Tile(.clay, ore: .opal), "5": Tile(.clay, ore: .pearl), "g": Tile(.clay, ore: .gold), "G": Tile(.stone, ore: .gold),
     ]
@@ -89,7 +92,7 @@ public struct Room: Codable, Sendable {
         }
     }()
 
-    public static func named(_ name: String) -> Room? { all.first { $0.name == name } }
+    public static func named(_ name: String) -> Room? { all.first { $0.name == name } ?? SidePlace(rawValue: name)?.room }
 }
 
 /// A room in the mountain.

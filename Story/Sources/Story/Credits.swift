@@ -47,7 +47,7 @@ struct Credits: Act {
     static func way(through world: World) -> [Float] {
         let fresh = world.asNew, columns = 2..<(world.width - 2), far = 4
         var cost = [Float](repeating: 0, count: world.width), from: [[Int]] = []
-        for y in 0..<world.height {
+        for y in 0..<min(world.height, World.mountainHeight) {
             var next = cost, back = Array(0..<world.width)
             for x in columns {
                 var best = Float.infinity

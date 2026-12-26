@@ -21,8 +21,8 @@ enum TownLines {
     static func tone(_ news: TownTalk.News) -> String {
         switch news {
         case .fainted, .lampOut, .packFull, .tooHard: "ask"
-        case .mended, .bought: "laugh"
-        case .ore, .find, .reached: "wonder"
+        case .mended, .bought, .kept: "laugh"
+        case .ore, .find, .reached, .lantern, .gate: "wonder"
         }
     }
 
@@ -43,6 +43,12 @@ enum TownLines {
         case .mended(let repair): about(repair)
         case .reached(let stop): about(stop)
         case .bought(let tool): about(tool)
+        case .kept(let promise): about(promise)
+        case .lantern: [
+            (.keeper(.pagoda), "A stone lantern doesn't hurry. It has waited a hundred years, and it is not even cross."),
+            (.child, "There's light coming up through the cracks in the street! I put my nose on it!"),
+            (.anyone, "A light's burning under the street. I thought it was the moon, looking the wrong way up.")]
+        case .gate(let place): about(place)
         case .fainted: [
             (.one(.oldMiner), "You nodded off down there. Half the ore stays behind when that happens. The gold never does."),
             (.child, "You came home asleep! I've done that. Were you carried?"),
@@ -60,6 +66,39 @@ enum TownLines {
             (.one(.shopkeeper), "Rock that rings wants a better pickaxe. Wouldn't you know it, I sell those."),
             (.one(.oldMiner), "If it rings, go round it. Come back when you've a better pick, and it'll remember you."),
             (.keeper(.toolmaker), "Some rock laughs at a dull edge. It won't laugh at mine.")]
+        }
+    }
+
+    /// What somebody still thinks about after their letter has come.
+    static func memory(_ letter: Letter) -> String {
+        switch letter {
+        case .teahouse: "I've put his letter by the kettle, dear. When it rains I pour one cup more."
+        case .forge: "See the nail over the door? Nothing hangs on it. It's too good for that."
+        case .carpenter: "I say thank you to beams now, too. When nobody's in the room."
+        case .glassworks: "I've started another lamp for Nonna's window. A bigger one. For bigger boats!"
+        case .boathouse: "I marked the height of my tree on the wall. Then I had to go and get a ladder."
+        }
+    }
+
+    private static func about(_ promise: Promise) -> [(Speaker, String)] {
+        switch promise {
+        case .lanterns: [
+            (.one(.whittler), "So the old path is lit again. I carved my first bird down there, on the third step."),
+            (.child, "Hotaru says you did all five! I only believe three. All right, four."),
+            (.anyone, "Hotaru's told everybody about the lanterns. Twice. Every time, there's more jumping in it.")]
+        case .letters: [
+            (.one(.oldMiner), "Five letters, out of all that rock. I once lost a boot down there and never saw it again."),
+            (.keeper(.teahouse), "Fumi came in for tea and sat a whole hour, dear. That never happened while they were lost."),
+            (.anyone, "All the post has come at last. You can tell. Everybody's reading while they walk.")]
+        }
+    }
+
+    private static func about(_ place: SidePlace) -> [(Speaker, String)] {
+        switch place {
+        case .lanternPath: [
+            (.keeper(.pottery), "A hall, with the great bowl painted on its wall? I should like to go and be quiet there."),
+            (.one(.oldMiner), "Those boards slid open? I leaned on them for years. I thought they were a wall."),
+            (.anyone, "They say there's a painted hall under us. All this time we were walking on its roof.")]
         }
     }
 
@@ -117,6 +156,11 @@ enum TownLines {
             (.keeper(.windmill), "He's had two rice cakes already, and one in each pocket. I like that boy!"),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
+        case .letter: [
+            (.keeper(.stampOffice), "You found one! Don't give it to me. Give it to the name on the front."),
+            (.child, "Is that a real letter? With a real seal? Who's it for? Is it for me?"),
+            (.elder, "Old paper has a smell of its own. Somebody meant every word of that, I should think."),
+            (.anyone, "A lost letter? Somebody on this street is going to need a chair.")]
         case .ability(let ability):
             switch ability {
             case .springBoots: [

@@ -1,8 +1,10 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
 // Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME]
+// LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is.
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
+// PLAIN=1 leaves out all flourishes. FIREWORKS=8 shows those of the festival at that second.
 // Under the ground, a negative X looks for the most open place within ten rows of Y.
 import Foundation
 import GameCore
@@ -27,6 +29,8 @@ if let name = ProcessInfo.processInfo.environment["SKY"].flatMap(SkyName.init) {
 if let word = ProcessInfo.processInfo.environment["MOMENT"], let digit = word.firstIndex(where: \.isNumber) {
     scenery.showMoment(String(word[..<digit]), age: Float(word[digit...]) ?? 0, near: feet.x)
 }
+if ProcessInfo.processInfo.environment["PLAIN"] != nil { scenery.flourishes = [] }
+if let time = ProcessInfo.processInfo.environment["FIREWORKS"].flatMap(Float.init) { scenery.showFireworks(at: time) }
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     // The nearest place of this kind that can be stood in or beside.
@@ -65,6 +69,17 @@ if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFi
     player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(feet.x), Double(feet.y))))
     saved["player"] = player
     game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+}
+if let count = ProcessInfo.processInfo.environment["LIT"].flatMap(Int.init), let place = SidePlace.at(row: Int(feet.y) - 1) {
+    // Walk up to them one after another, without the way between.
+    for lantern in place.lanterns.prefix(count) {
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
+        var player = saved["player"] as! [String: Any]
+        player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(lantern.x) + 0.5, Double(lantern.y + 1))))
+        saved["player"] = player
+        game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+        _ = game.advance(Input())
+    }
 }
 if words.last == "stash" || words.last == "smash", let stash = game.world.stashes.first(where: { $0.cell.y >= Int(feet.y) }) {
     // Beside the next thing to break open, or a moment after it broke.

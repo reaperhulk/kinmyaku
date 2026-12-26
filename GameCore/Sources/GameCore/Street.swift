@@ -28,6 +28,16 @@ extension World {
         for (ore, cells) in Self.firstSteps { for (x, y) in cells { self[x, y] = Tile(.soil, ore: ore) } }
     }
 
+    /// The rock around and just below the first ore, above every hand-made room. It hides no cave, so that nobody falls into a longer climb than the first trip should have.
+    static let firstFloor = (columns: 8..<17, rows: 1..<9)
+
+    /// Also for the pocket of a find, which is two tiles high and stands on a third.
+    static func isFirstFloor(_ x: Int, _ y: Int) -> Bool { firstFloor.columns.contains(x) && y <= firstFloor.rows.upperBound }
+
+    mutating func closeFirstSteps() {
+        for y in Self.firstFloor.rows { for x in Self.firstFloor.columns where self[x, y].material == .air { self[x, y] = Tile(.soil) } }
+    }
+
     /// True where somebody stands at least partly on the hatch.
     func isHatch(under x: Double) -> Bool {
         hasStreet && x + Player.halfWidth > Double(Self.mouth.lowerBound) && x - Player.halfWidth < Double(Self.mouth.upperBound)
