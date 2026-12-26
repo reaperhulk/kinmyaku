@@ -97,7 +97,7 @@ private struct ShopPage: View {
         return MenuRow(title: "Gold leaf", detail: "One gold for the village, from the assay office") {
             slot("Icons/gold")
         } extra: {
-            Text("The village needs \(needed) more").font(.printed(14, .subheadline))
+            Text("\(needed) still needed").font(.printed(14, .subheadline))
         } trailing: {
             buyButton(price, canBuy: price <= state.coins, isOffered: true, name: "Gold leaf", action: buyLeaf)
         }
