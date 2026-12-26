@@ -6,6 +6,7 @@ struct FindCard: View {
     enum Picture: Equatable {
         case stamp(Place)
         case tool(Ability)
+        case treasure(Treasure)
         /// A round portrait: "elara" or "finn".
         case portrait(String)
         case letter
@@ -60,11 +61,49 @@ struct FindCard: View {
                 .pressed(by: ability == .grapple ? signs?.line : nil, at: .bottomTrailing, size: 30, over: CGSize(width: 8, height: 6))
         case .letter:
             Drawing("Tools/letter", 76).rotationEffect(.degrees(hasLanded ? -5 : 8)).scaleEffect(hasLanded ? 1 : 0.8)
+        case .treasure(let treasure): MendedPicture(treasure: treasure, size: 80)
         case .portrait(let name):
             Drawing("Portraits/\(name)", 86)
                 .rotationEffect(.degrees(hasLanded ? -4 : 0))
                 .scaleEffect(hasLanded ? 1 : 0.6)
         }
+    }
+}
+
+/// A broken treasure, made whole while one watches: gold runs through its cracks from the bottom left to the top right.
+struct MendedPicture: View {
+    let treasure: Treasure
+    let size: CGFloat
+    /// When the gold sets out, and how long it runs. The sound counts on both.
+    static let wait = 0.4, run = 1.2
+    @State private var isWhole = false
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    var body: some View {
+        GoldRun(treasure: treasure, size: size, share: isWhole || isStill ? 1 : 0)
+            .onAppear { withAnimation(isStill ? nil : .easeInOut(duration: Self.run).delay(Self.wait)) { isWhole = true } }
+    }
+}
+
+private struct GoldRun: View, Animatable {
+    let treasure: Treasure
+    let size: CGFloat
+    /// How far the gold has come, from 0 to 1.
+    var share: Double
+    var animatableData: Double { get { share } set { share = newValue } }
+
+    var body: some View {
+        let glow = sin(min(max(share, 0), 1) * .pi)
+        Drawing("Treasures/\(treasure.rawValue)_broken", size)
+            .overlay {
+                Drawing("Treasures/\(treasure.rawValue)", size).mask {
+                    // A soft edge, a fifth of the way wide.
+                    LinearGradient(stops: [.init(color: .black, location: share * 1.2 - 0.2), .init(color: .clear, location: share * 1.2)],
+                                   startPoint: .bottomLeading, endPoint: .topTrailing)
+                }
+            }
+            .shadow(color: ScreenArt.gold.opacity(0.9 * glow), radius: 9)
+            .scaleEffect(1 + 0.06 * glow)
     }
 }
 
@@ -75,6 +114,7 @@ private extension Ability {
         case .grapple: "grapple_line"
         case .mirrorLamp: "mirrorLamp"
         case .divingBell: "divingBell"
+        case .umbrella: "umbrella"
         }
     }
 }
@@ -89,6 +129,8 @@ extension FindCard {
         case .ability(let ability):
             let use = ability.use
             (picture, kind, title, detail) = (.tool(ability), "New tool", ability.title, use.prefix(1).uppercased() + use.dropFirst())
+        case .treasure(let treasure):
+            (picture, kind, title, detail) = (.treasure(treasure), "Treasure", treasure.name, treasure.perk)
         case .elara:
             (picture, kind, title) = (.portrait("elara"), "You found", "Elara")
             detail = switch catsLeft {

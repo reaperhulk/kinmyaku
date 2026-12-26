@@ -14,6 +14,8 @@ private struct Surveyor {
     private var edge: [Cell]
     /// Tiles met so far that need a better pickaxe, by the level they need.
     private var waiting: [Int: [Cell]] = [:]
+    /// Seals met before the mirror lamp was found.
+    private var sealed: [Cell] = []
     /// Coins from everything dug so far.
     var earned = 0
 
@@ -29,7 +31,9 @@ private struct Surveyor {
             guard (0..<world.width).contains(cell.x), (0..<world.height).contains(cell.y),
                   !seen[cell.y * world.width + cell.x] else { continue }
             let tile = world[cell.x, cell.y]
-            if tile.material != .air {
+            if tile.material == .seal {
+                guard progress.has(.mirrorLamp) else { sealed.append(cell); continue }
+            } else if tile.material != .air {
                 guard world.canBeDug(cell) else { continue }
                 let need = tile.material.requiredPickaxe
                 guard need <= progress.level(.pickaxe) else { waiting[need, default: []].append(cell); continue }
@@ -40,8 +44,12 @@ private struct Surveyor {
             for stop in LiftStop.allCases where cell.y >= stop.row { progress.reached.insert(stop) }
             edge += [Cell(cell.x + 1, cell.y), Cell(cell.x - 1, cell.y), Cell(cell.x, cell.y + 1), Cell(cell.x, cell.y - 1)]
         }
-        for hidden in world.hidden where seen[hidden.cell.y * world.width + hidden.cell.x] {
+        for hidden in world.hidden where hidden.cell.y < 0 ? progress.hasRocket : seen[hidden.cell.y * world.width + hidden.cell.x] {
             progress.finds.insert(hidden.find)
+        }
+        if progress.has(.mirrorLamp), !sealed.isEmpty {
+            (edge, sealed) = (sealed, [])
+            explore()
         }
     }
 
@@ -49,6 +57,7 @@ private struct Surveyor {
     mutating func spend() -> Bool {
         var changed = false
         for repair in Repair.allCases where progress.make(repair) { changed = true }
+        if progress.buyRocket() { changed = true }
         while progress.buy(.pickaxe) {
             changed = true
             edge += waiting.removeValue(forKey: progress.level(.pickaxe)) ?? []
@@ -78,8 +87,9 @@ private struct Surveyor {
         for place in Place.allCases { #expect(progress.finds.contains(.stamp(place))) }
         for layer in Layer.allCases { #expect(progress.finds.contains(.elara(layer))) }
         for ability in Ability.allCases { #expect(progress.has(ability)) }
-        // Every tool can be bought while leaving a quarter of the ore in the ground.
-        let everything = Tool.allCases.flatMap(\.prices).reduce(0, +)
+        for treasure in Treasure.allCases { #expect(progress.has(treasure), "\(treasure)") }
+        // Every tool and the rocket can be bought while leaving a quarter of the ore in the ground.
+        let everything = Tool.allCases.flatMap(\.prices).reduce(0, +) + Progress.rocketPrice
         #expect(survey.earned * 3 / 4 >= everything, "earned \(survey.earned) of \(everything)")
     }
 

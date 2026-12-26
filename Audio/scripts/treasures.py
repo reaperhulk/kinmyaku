@@ -9,6 +9,7 @@ from effects import _add, bubbles, burst, chips, crumbs, layers, put, thud, tune
 from ground import crack, sum_at, tear
 from neighbours import chime, creak, metal, swish, wood
 from props import flutter, once, shape, skin, steady
+from recorded import debris, take
 from synth import SR, band, seconds
 
 # Paper umbrella
@@ -54,7 +55,8 @@ def _(r):
     """Red paper crackers, then the rock lets go. A festival bang rather than a bomb."""
     v = r.uniform(.94, 1.06)
     pops = [(at, layers(.14, (burst(r, 700, 6500, .009), 1.3), (thud(r, 210 * v, .02), .9)), g) for at, g in ((0, .7), (.055, .8), (.10, .9))]
-    rock = layers(1.3, (thud(r, 74 * v, .12), 1.3), (thud(r, 185 * v, .06), 1.0), (burst(r, 200, 3200, .07), 1.7), (chips(r, .9, 55, 500, 3000, .07), .6), (crumbs(r, 1.0, 90, 500, 4200, .009), .8))
+    rock = layers(1.3, (take(r, "tnt_explode", 1.1 * v, 50, 3500, .16), 1.1), (thud(r, 74 * v, .12), .8), (take(r, "impactMining", .8 * v, 60, 4000, .16), 1.2), (take(r, "impactPlate_heavy", .8 * v, 120, 6000, .10), .9),
+                  (debris(r, 1.1, 44, "default_gravel_dug", .4, 1.1, .04, .03, 250, 6000), 1.1))
     paper = crumbs(r, 1.0, 60, 3000, 8000, .006, .5)
     return tune(1.7, pops + [(.16, rock, 1.0), (.35, paper, .25)], 1.2, .12)
 
@@ -97,18 +99,18 @@ def _(r): return tune(.7, [(0, wood(r, 700, .5), .5), (.06, s.glass(86, .5, 1.5)
 @once("pierce", -9, 3)
 def _(r):
     """The point goes on into the tile behind."""
-    return sum_at([(0, metal(r, 1850 * r.uniform(.97, 1.03), .10, dur=.14), .4), (.035, thud(r, 150, .035), .9), (.035, burst(r, 500, 3200, .02), .9), (.05, chips(r, .2, 12, 1000, 3400, .04), .5)], .4)
+    return sum_at([(0, take(r, "impactMetal_light", 1.1, 500, 7000, .04), .5), (.035, take(r, "impactPlate_medium", 1.05, 140, 6000, .06), 1.0), (.035, take(r, "impactMining", 1.5, 80, 3500, .06), .7), (.05, debris(r, .3, 12, "default_gravel_dug", .6, 1.2, .03, .02, 400, 6500), .5)], .45)
 
 
 @once("wide_blow", -6, 3)
 def _(r):
     """One blow that takes three tiles: a single, broad crash, so that three small ones need not be piled up."""
     v = r.uniform(.94, 1.06)
-    return sum_at([(0, metal(r, 1320 * v, .3), .3), (0, thud(r, 98 * v, .08), 1.2), (0, thud(r, 205 * v, .04), .8), (0, burst(r, 280, 3600, .045), 1.4), (.02, chips(r, .5, 40, 800, 3800, .06), .6), (.02, crumbs(r, .55, 60, 700, 5000, .007), .7)], .8)
+    return sum_at([(0, metal(r, 1320 * v, .3), .16), (0, thud(r, 98 * v, .08), .4), (0, take(r, "impactMining", 1.0 * v, 55, 4500, .13), .8), (0, take(r, "impactPlate_heavy", .95 * v, 120, 6500, .09), 1.0), (.03, take(r, "impactPlate_medium", .9 * v, 150, 6000, .07), .7), (.055, take(r, "impactPlate_medium", 1.1 * v, 150, 6000, .06), .5), (.02, debris(r, .75, 34, "default_gravel_dug", .5, 1.2, .04, .03, 300, 6500), .8)], .9)
 
 
 @once("wall_grip", -18, 2)
-def _(r): return sum_at([(0, metal(r, 2100, .04, dur=.08), .4), (0, burst(r, 900, 4200, .008), .8), (.02, crumbs(r, .16, 9, 900, 3600, .006), .6)], .3)
+def _(r): return sum_at([(0, take(r, "impactMetal_light", 1.3, 700, 7000, .025), .4), (0, take(r, "footstep_concrete", 1.0, 200, 5000, .04), .8), (.02, debris(r, .2, 7, "default_gravel_dug", .8, 1.5, .02, .02, 600, 6500), .5)], .3)
 
 
 @once("ground_dive", -15)
@@ -122,7 +124,7 @@ def _(r):
 
 @once("ground_smash", -4, 2)
 def _(r):
-    return tune(1.3, [(0, layers(1.1, (thud(r, 70, .13), 1.4), (thud(r, 180, .06), 1.1), (burst(r, 220, 2600, .06), 1.8), (chips(r, .7, 45, 600, 3000, .06), .6), (crumbs(r, .8, 80, 500, 4000, .009), .8)), 1.0), (0, skin(r), .5)], .9, .10)
+    return tune(1.3, [(0, layers(1.1, (thud(r, 70, .13), .6), (take(r, "impactPunch_heavy", .8, 50, 1500, .15), .7), (take(r, "impactPlate_medium", .8, 160, 6000, .10), 1.0), (take(r, "impactMining", .75, 50, 4000, .16), 1.3), (take(r, "impactPlate_heavy", .75, 100, 5000, .10), .9), (debris(r, .95, 38, "default_gravel_dug", .4, 1.0, .04, .03, 250, 5500), 1.0)), 1.0), (0, skin(r), .5)], .9, .10)
 
 
 @once("gold_glints", -19, 3)
@@ -200,7 +202,7 @@ for _k in TREASURES:
 def _(r):
     """In place of `fainted`: she goes down, the daruma rocks, and they are both up again."""
     rock = [(.42 + at, wood(r, f, v), .8 * v) for at, f, v in ((0, 330, .9), (.24, 350, .7), (.45, 340, .55), (.63, 360, .4))]
-    fall = [(0, thud(r, 120, .06), .9), (0, burst(r, 300, 1500, .03), .7), (0, s.koto(69, 2, .7), .4), (.14, s.koto(62, 2, .7), .4)]
+    fall = [(0, take(r, "impactPunch_heavy", 1.0, 60, 1800, .10), 1.0), (.03, take(r, "dropLeather", 1.0, 200, 4000, .1), .5), (0, s.koto(69, 2, .7), .4), (.14, s.koto(62, 2, .7), .4)]
     return tune(2.8, fall + rock + [(1.15 + .09 * k, s.koto(n, 3.5, .7 + .03 * k), .4) for k, n in enumerate([57, 62, 69, 74, 79])] + [(1.55, s.bowl(74, .8, 5), .36), (1.55, s.drum(66, .6, 1.2), .4)] + chime([86, 93], 1.65, .12, .6, .2), 1.8, .24)
 
 
@@ -216,7 +218,7 @@ def _(r): return tune(1.5, [(0, s.marimba(62, .6), .5), (.2, s.marimba(62, .5), 
 def _(r):
     """The rest of a vein shakes loose at once."""
     rain = [(float(at), s.glass(int(n), .5, 1.2), .20) for at, n in zip(np.sort(r.beta(1.4, 2.4, 9)) * .8, r.choice([79, 81, 86, 91, 93], 9))]
-    return tune(1.6, [(0, layers(.4, (thud(r, 150, .04), 1.0), (burst(r, 500, 3800, .02), 1.0)), .9), (.03, chips(r, .8, 50, 1200, 4600, .06, .5), .7), (.03, crumbs(r, .8, 40, 1200, 5500, .006), .5)] + rain, 1.0, .16)
+    return tune(1.6, [(0, take(r, "impactPlate_medium", .95, 130, 6000, .08), .9), (0, take(r, "impactMining", 1.2, 70, 3500, .08), .7), (.03, debris(r, .95, 44, "default_gravel_dug", .6, 1.4, .035, .03, 400, 7500, .55), .9), (.05, debris(r, .8, 14, "impactGlass_light", 1.2, 2.4, .05, .03, 900, 9000), .35)] + rain, 1.0, .16)
 
 
 @once("wick_glows", -12)

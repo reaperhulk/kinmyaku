@@ -341,6 +341,12 @@
 28
 ]
 },
+"Glyphs/whistle": {
+"size": [
+28,
+28
+]
+},
 "Icons/coin": {
 "size": [
 32,
@@ -803,6 +809,12 @@
 64
 ]
 },
+"Tools/cracker": {
+"size": [
+64,
+64
+]
+},
 "Tools/divingBell": {
 "size": [
 64,
@@ -929,6 +941,12 @@
 64
 ]
 },
+"Tools/rocket": {
+"size": [
+64,
+64
+]
+},
 "Tools/rope": {
 "size": [
 64,
@@ -936,6 +954,132 @@
 ]
 },
 "Tools/springBoots": {
+"size": [
+64,
+64
+]
+},
+"Tools/umbrella": {
+"size": [
+64,
+64
+]
+},
+"Treasures/baobabGourd": {
+"size": [
+64,
+64
+]
+},
+"Treasures/baobabGourd_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/caravanKnot": {
+"size": [
+64,
+64
+]
+},
+"Treasures/caravanKnot_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/daruma": {
+"size": [
+64,
+64
+]
+},
+"Treasures/daruma_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/everlastingWick": {
+"size": [
+64,
+64
+]
+},
+"Treasures/everlastingWick_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/foxMask": {
+"size": [
+64,
+64
+]
+},
+"Treasures/foxMask_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/hotSpringStone": {
+"size": [
+64,
+64
+]
+},
+"Treasures/hotSpringStone_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/masonsHammer": {
+"size": [
+64,
+64
+]
+},
+"Treasures/masonsHammer_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/mendedCup": {
+"size": [
+64,
+64
+]
+},
+"Treasures/mendedCup_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/stationWhistle": {
+"size": [
+64,
+64
+]
+},
+"Treasures/stationWhistle_broken": {
+"size": [
+64,
+64
+]
+},
+"Treasures/sunstone": {
+"size": [
+64,
+64
+]
+},
+"Treasures/sunstone_broken": {
 "size": [
 64,
 64
@@ -1060,6 +1204,18 @@
 "size": [
 88,
 88
+]
+},
+"light": {
+"size": [
+64,
+64
+]
+},
+"light_held": {
+"size": [
+64,
+64
 ]
 },
 "map_cedarRoots": {
@@ -1307,6 +1463,18 @@
 22,
 6,
 22
+]
+},
+"whistle": {
+"size": [
+64,
+64
+]
+},
+"whistle_held": {
+"size": [
+64,
+64
 ]
 }
 }

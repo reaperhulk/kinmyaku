@@ -134,6 +134,7 @@ g['dig'] = Art().fill('M14,17.6L6.6,9.8H11.4V1.8H16.6V9.8H21.4Z', 'ink', 0).fill
 g['climb'] = Art().fill('M20,1H27V27H20.4L21.4,20L19.6,14L21.2,8Z', 'ink', 0).stroke('M6,25C11,24.6 14.4,23 16.6,19.6C11,18.6 8.6,16.4 8.2,12.6C11.4,12.6 13.6,11 14.2,8.4', 'ink', 2.6).fill('M14.8,2L18.4,9.4L10.2,8.6Z', 'ink', 0)
 g['lamp'] = Art().stroke('M9.6,7C9.6,.6 18.4,.6 18.4,7', 'ink', 2).fill('M8,6.6H20V9H8Z', 'ink', 0).fill('M8,23.6H20V26.4H8Z', 'ink', 0).fill('M7.6,10.2H20.4C23,14 23,18.6 20.4,22.4H7.6C5,18.6 5,14 7.6,10.2ZM14,12C11.4,15 10.6,16.4 11.2,18.4C11.8,20.6 16.2,20.6 16.8,18.4C17.4,16.4 16.6,15 14,12Z', 'ink', 0)
 g['coin'] = Art().fill(pathof([(14 + 12 * math.cos(t), 14 + 12 * math.sin(t)) for t in np.linspace(0, 6.283, 60)]) + 'M10.4,10.4V17.6H17.6V10.4Z', 'ink', 0)
+g['whistle'] = Art().fill('M11,8.4H27V15.4H18.6A8.6,8.6 0 1,1 11,8.4ZM10.4,14.2A3,3 0 1,0 10.4,20.2A3,3 0 1,0 10.4,14.2Z', 'ink', 0).stroke('M4.6,7.4L1.6,4.4M9.4,5L8.2,1M2.4,11.4H-1', 'ink', 2)
 g['cross'] = Art().fill('M5.4,8L8.2,5.2L14.1,11.4L20.2,5L23,7.9L16.8,14L22.8,20.2L19.9,23L13.9,16.9L7.8,23.1L5,20.1L11.2,14.1Z', 'ink', 0); g['ring'] = Art().fill(ring(14, 14, 10.4, 10.4, 3.5), 'ink', 0)
 g['square'] = Art().fill('M4.6,4.8L23.3,4.5L23.5,23.4L4.4,23.2ZM8.2,8.2V19.8H19.9V8.1Z', 'ink', 0); g['triangle'] = Art().fill('M14,2.6L25.8,23.2H2.3ZM14,9.6L8.3,19.8H19.8Z', 'ink', 0)
 g['bars'] = Art().fill('M4.4,5.6L23.4,5.2V8.6L4.6,8.9ZM4.6,12.4L23.6,12.2V15.7L4.4,15.6ZM4.4,19.2L23.4,19.4V22.7L4.7,22.9Z', 'ink', 0); g['arrow'] = Art().fill('M14,3L24.4,14.2L20.8,16.6L16.2,12.4V25H11.8V12.4L7.2,16.6L3.6,14.2Z', 'ink', 0)
@@ -182,6 +183,29 @@ ro.fill('M23,20H41V44L32,50L23,44Z', 'seal', 1.1).fill('M32,24L39,31H36.6V40H27.
 mi = Art().add(tool_lamp(5), -7, 4, .92).fill('M42,6C60,10 62,38 50,54C46,38 45,22 42,6Z', 'ice2', 1.1).fill('M45,13C54,20 55,36 50,46C48,34 47,24 45,13Z', 'ice1', 0); art('mirrorLamp', mi, 64, 64, 1.7, folder='Tools')
 di = Art().fill('M14,34C14,8 50,8 50,34V46H14Z', 'brass', 1.1).fill('M20,30C20,16 32,13 38,14C30,18 26,26 26,40H20Z', 'brass1', 0).fill('M42,18C50,24 50,36 50,46H42C46,36 46,26 42,18Z', 'brass2', 0).fill('M9,44H55V54H9Z', 'brass2', 1).ell(32, 32, 10.6, 10.6, 'brass2', 1).ell(32, 32, 7.6, 7.6, 'glow_teal', .8).fill('M27,30C28,26 31,25 34,25.6C31,27 29,29 28.6,32Z', 'white', 0).stroke('M32,12V4M26,4H38', 'dark', 2.6); [di.ell(x, 49, 1.8, 1.8, 'brass1', .6) for x in (14, 23, 32, 41, 50)]; art('divingBell', di, 64, 64, 1.7, folder='Tools')
 # ---- small ornaments
+# ---- what is bought or found later on: the umbrella, crackers, the festival rocket and the treasures, as they lie in the mountain
+from extras import BARE, umbrella  # noqa: E402
+art('umbrella', umbrella(Art(), 31, 21, .47), 64, 64, 1.4, folder='Tools')
+art('cracker', Art().add(BARE['cracker'], 32, 53, .66), 64, 64, 1.4, folder='Tools')
+def firework():
+    a = Art().stroke('M37.4,18V61', 'dark', 4.6).stroke('M37.4,18V60', 'pine_w', 2.4).fill('M20,20H36V48H20Z', 'red').fill('M31,20H36V48H31Z', 'red2', 0)
+    a.fill('M17.4,20.6C22,15 26,9.4 28,3C30,9.4 34,15 38.6,20.6Z', 'gold').fill('M28,3C30,9.4 34,15 38.6,20.6H32C31.6,14 30,8 28,3Z', 'gold2', 0)
+    return a.fill('M19,25H37V30H19ZM19,40H37V45H19Z', 'cream', .8).fill('M22,48.6H34C34,53 30,56 28,61.6C26,56 22,53 22,48.6Z', 'glow_lava', .7).fill('M25,48.8H31C31,51.6 29,53.4 28,56C27,53.4 25,51.6 25,48.8Z', 'glow_core', 0)
+art('rocket', firework(), 64, 64, 1.4, folder='Tools')
+for n, a in BARE.items():
+    if n == 'cracker': continue
+    whole = Art().add(a, 32, 57, dict(hotSpringStone=.53, caravanKnot=.6, everlastingWick=.54).get(n, .63)); art(n, whole, 64, 64, 1.4, folder='Treasures')
+    # As it was found: the same cracks, open.
+    broken = Art(); broken.items = [tuple('dark' if part == 'glow_gold' else part for part in item) for item in whole.items]; art(n + '_broken', broken, 64, 64, 1.4, folder='Treasures')
+def bang(c):
+    """A round cracker with its fuse alight. Its middle is at 0,0."""
+    a = Art().fill('M-8.8,.4L-1.4,7.8L-9.6,16L-17,8.6ZM-7.4,-1L1,-9.4L8.4,-2L0,6.4Z', c, 0).stroke('M5.4,-6.4C6.4,-12 10,-13.6 12.6,-11.6', c, 2)
+    return a.stroke('M15,-15.6L17.4,-18M16.2,-11.6H20M12,-16.4V-20', c, 1.9)
+def whistle(c): return Art().fill('M-3,-10H17V-1.6H7.4A10.4,10.4 0 1,1 -3,-10ZM-3,-3.4A3.8,3.8 0 1,0 -3,4.2A3.8,3.8 0 1,0 -3,-3.4Z', c, 0).stroke('M-15,-12L-18,-15M-10,-15L-11.4,-19M-17,-7H-21', c, 1.9)
+for held in (0, 1):
+    f_, r_, g_ = (('ink', 'cream2', 'cream'), ('cream', 'ink', 'ink'))[held]; n = '_held' * held
+    for name, sign, seed in (('light', bang, 4), ('whistle', whistle, 5)): art(name + n, disc(32, f_, r_, seed).add(sign(g_), 31, 34, 1.05), 64, 64, 1.5)
+
 def burst():
     """Rays that stand behind something rare as it is picked up."""
     r = random.Random(12); a = Art()

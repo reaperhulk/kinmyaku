@@ -78,6 +78,17 @@ public struct Effects: Sendable {
             add(Particle(part: "splash_ring", place: player - SIMD2(0, 0.55), speed: .zero, angle: 0, spin: 0, scale: 0.6, swell: 1.6, life: 0.8))
         case .surfaced: spray(at: player - SIMD2(0, 0.55), power: 2.6, count: 5)
         case .swam: spray(at: player - SIMD2(0, 0.3), power: 1.2, count: 3)
+        case .exploded(let cell):
+            let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
+            for _ in 0..<9 { puff(at: middle, spread: 1.1, size: 0.8, rise: 0.7) }
+            sparks(at: middle, count: 26, speed: 9)
+        case .stomped(let cell):
+            for side: Float in [-1.4, -0.7, 0.7, 1.4] {
+                puff(at: SIMD2(Float(cell.x) + 0.5 + side, Float(cell.y)), spread: 0.2, size: 0.6, rise: 0.5, drift: side * 1.6)
+            }
+        case .launched: sparks(at: player - SIMD2(0, 0.2), count: 10, speed: 4)
+        case .rose: sparks(at: player - SIMD2(0, 0.5), count: 16, speed: 5)
+        case .healed: sparks(at: player - SIMD2(0, 0.6), count: 6, speed: 2)
         case .steamLift: puff(at: player, spread: 0.2, size: 0.45, rise: 1.5)
         case .collected(let ore):
             add(Particle(part: Self.piece(ore), place: player + SIMD2(any(-0.5...0.5), -0.9), speed: SIMD2(any(-1.5...1.5), -3),
@@ -87,6 +98,15 @@ public struct Effects: Sendable {
     }
 
     mutating func footfall(at place: SIMD2<Float>) { puff(at: place, spread: 0.04, size: 0.10, rise: 0.12) }
+
+    /// Bright bits that fly out to every side and fall.
+    private mutating func sparks(at middle: SIMD2<Float>, count: Int, speed: Float) {
+        for _ in 0..<count {
+            let way = any(0...(2 * .pi)), fast = speed * any(0.4...1)
+            add(Particle(part: "glint", place: middle, speed: SIMD2(cos(way), sin(way)) * fast, angle: any(-3...3), spin: any(-3...3),
+                         scale: any(0.3...0.75), gravity: 7, drag: 3, life: any(0.35...0.9)))
+        }
+    }
 
     /// Dust from the work, and gold that rises like sparks.
     mutating func mended(at middle: SIMD2<Float>, half: SIMD2<Float>) {

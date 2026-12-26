@@ -18,11 +18,12 @@ from pathlib import Path
 import numpy as np
 
 import ambience
-import creatures  # this, ground, moves, neighbours, props, story, treasures, weather and work add their sounds to effects.EFFECTS
+import creatures  # this, impacts, moves, neighbours, props, story, treasures, weather and work add their sounds to effects.EFFECTS
 import story
 import districts  # adds to ambience.PLACES and pieces.PIECES
 import effects
 import ground
+import impacts
 import moves
 import music
 import neighbours

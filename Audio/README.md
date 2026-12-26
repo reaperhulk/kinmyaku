@@ -1,6 +1,7 @@
 # Kinmyaku sound
 
-All music and effects are calculated by the scripts in `scripts/`. There are no samples or recordings, so there is nothing to license.
+All music is calculated by the scripts in `scripts/`. So are the effects, except that digging, feet, coins and other knocks are layered from real recordings in
+[`recordings/`](recordings/README.md). All of those are public domain (CC0).
 
     pip install -r scripts/requirements.txt    # ffmpeg must also be installed
     python scripts/build.py                    # everything, about 7 minutes on 4 cores
@@ -78,8 +79,8 @@ Load the effects (not the music or ambience) from the WAV files, not the AAC one
 
 | Event | Sound |
 | --- | --- |
-| `hit(_, material)` | `hit_<material>_1` to `_3` |
-| `broke(_, material)` | `broke_<material>_1` to `_3` |
+| `hit(_, material)` | `hit_<material>_1` to `_5` |
+| `broke(_, material)` | `broke_<material>_1` to `_5` |
 | `collected(ore)` | `collected_<ore>` |
 | `packFull` | `pack_full` |
 | `tooHard` | `too_hard_1` to `_3` |
@@ -103,13 +104,13 @@ Load the effects (not the music or ambience) from the WAV files, not the AAC one
 
 - Materials are in lower case in file names: `hardrock`, `denserock`, `ancientrock`. Sand is `sand`.
 - There is no `hit` for boulder, bedrock or air, because the rules never send one. `broke_boulder` is for a boulder shattering on the player.
-- Pick a variant at random, but not the same one twice running. A random playback rate from 0.96 to 1.04 adds more variety.
+- Pick a variant at random, but not the same one twice running. A random playback rate from 0.95 to 1.05 and a level from 0.82 to 1 add more variety.
 - `tooHard` repeats every 0.2 seconds while the player keeps pushing. Playing every second one is easier on the ears.
 - `broke` and `collected` arrive together and are meant to overlap. So do `hurt` and `fainted`.
 - `finale` (stereo) replaces `repair` when the shrine is mended. Fade all music out over about a second as it starts, because its last chord is G major and the loops are not. That chord lands at 12.3 seconds, a good moment for the message to appear. Bring the village back gently after it ends.
 - `grapple_reel` is a loop for while the line pulls.
 - `seal_lit` climbs for the 0.8 seconds that a seal takes to warm. If the beam slips off early, fade `seal_lit` out rather than cutting it.
-- `step_1` to `_4` are footsteps. They and `sand_pour` are very quiet because they repeat so often.
+- `step_1` to `_6` are footsteps. They and `sand_pour` are very quiet because they repeat so often.
 - Play `breath_low` when air is short. `underwater` is a loop for while the player's head is below the surface. Dropping the music by about 6 dB at the same time makes the change clearer.
 - Not tied to an event: `coins` (selling), `repair` (stereo), `lift_ride` (up or down), `menu_tap`, `steam` (start it when a vent starts blowing; it fills the 1.2 seconds), `steam_loop` (steady steam, for the bathhouse) and `cat_purr_loop` (Elara). Fade every one of these loops in and out over about 0.3 seconds.
 
@@ -140,9 +141,13 @@ Not every creature has all four acts. If a file is missing, stay silent.
 
 `grounds.json` has an entry for every picture in `Assets/World/Ground` that can be dug, such as `"ice": {"dig": "ice", "step": "ice"}`.
 
-- **Digging:** play `hit_<dig>_1` to `_3` and `broke_<dig>_1` to `_3` in place of the material's own. If `dig` is null, keep the material's: `hit_soil`, `hit_stone` and so on. For `denseRock` and `ancientRock`, always keep the material's own, because their weight tells the player how hard they are. The mosaic is the one exception, if you like the tiles better there.
-- **Walking:** play `step_<step>_1` to `_4`, and `landed_<step>` in place of `landed_soft`. If `step` is null, use `step_1` to `_4`. `landed_hard` stays the same everywhere, because it is a warning.
+- **Digging:** play `hit_<dig>_1` to `_5` and `broke_<dig>_1` to `_5` in place of the material's own. If `dig` is null, keep the material's: `hit_soil`, `hit_stone` and so on. For `denseRock` and `ancientRock`, always keep the material's own, because their weight tells the player how hard they are. The mosaic is the one exception, if you like the tiles better there.
+- **Walking:** play `step_<step>_1` to `_6`, and `landed_<step>` in place of `landed_soft`. If `step` is null, use `step_1` to `_6`. `landed_hard` stays the same everywhere, because it is a warning.
 - Dig sounds: ash, basalt, brick, ember, gold, gravel, ice, limestone, moss, opal, redearth, sandstone, snow, tile, wood. Step sounds: gravel, ice, leaves, moss, rock, sand, snow, tile, wet, wood.
+- **Ore:** play `clink_<ore>_1` to `_4` together with `collected_<ore>`. The clink is the stone itself. The notes stay in tune with the music, so don't vary their speed.
+- **Sliding down a wall:** `wall_slide_loop`, louder the faster she slides.
+- **Caves:** effects are dry. `Space` in `SoundTable.swift` says which room answers them and how much, from 7% among the roots to 18% in the hall of gold.
+- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. `nursery_opened` starts as his wall falls.
 - In the village: `step_wood` on porches, `step_wet` in rain, `step_snow` in snow and `step_leaves` in autumn.
 
 ### Village weather
@@ -320,51 +325,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_hot_spring | 74.000 | 3552000 | stereo | 48000 | 3504000 |
 | ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
 | ambient_tide_cave | 86.000 | 4128000 | stereo | 48000 | 4080000 |
-| hit_soil_1 | 0.200 | 9600 | mono |  |  |
-| hit_soil_2 | 0.200 | 9600 | mono |  |  |
-| hit_soil_3 | 0.200 | 9600 | mono |  |  |
-| hit_clay_1 | 0.200 | 9600 | mono |  |  |
-| hit_clay_2 | 0.200 | 9600 | mono |  |  |
-| hit_clay_3 | 0.200 | 9600 | mono |  |  |
-| hit_stone_1 | 0.220 | 10560 | mono |  |  |
-| hit_stone_2 | 0.220 | 10560 | mono |  |  |
-| hit_stone_3 | 0.220 | 10560 | mono |  |  |
-| hit_hardrock_1 | 0.260 | 12480 | mono |  |  |
-| hit_hardrock_2 | 0.260 | 12480 | mono |  |  |
-| hit_hardrock_3 | 0.260 | 12480 | mono |  |  |
-| hit_sand_1 | 0.200 | 9600 | mono |  |  |
-| hit_sand_2 | 0.200 | 9600 | mono |  |  |
-| hit_sand_3 | 0.200 | 9600 | mono |  |  |
-| hit_denserock_1 | 0.260 | 12480 | mono |  |  |
-| hit_denserock_2 | 0.260 | 12480 | mono |  |  |
-| hit_denserock_3 | 0.260 | 12480 | mono |  |  |
-| hit_ancientrock_1 | 0.300 | 14400 | mono |  |  |
-| hit_ancientrock_2 | 0.300 | 14400 | mono |  |  |
-| hit_ancientrock_3 | 0.300 | 14400 | mono |  |  |
-| broke_soil_1 | 0.500 | 24000 | mono |  |  |
-| broke_soil_2 | 0.500 | 24000 | mono |  |  |
-| broke_soil_3 | 0.500 | 24000 | mono |  |  |
-| broke_clay_1 | 0.500 | 24000 | mono |  |  |
-| broke_clay_2 | 0.500 | 24000 | mono |  |  |
-| broke_clay_3 | 0.500 | 24000 | mono |  |  |
-| broke_stone_1 | 0.620 | 29760 | mono |  |  |
-| broke_stone_2 | 0.620 | 29760 | mono |  |  |
-| broke_stone_3 | 0.620 | 29760 | mono |  |  |
-| broke_hardrock_1 | 0.720 | 34560 | mono |  |  |
-| broke_hardrock_2 | 0.720 | 34560 | mono |  |  |
-| broke_hardrock_3 | 0.720 | 34560 | mono |  |  |
-| broke_boulder_1 | 1.050 | 50400 | mono |  |  |
-| broke_boulder_2 | 1.050 | 50400 | mono |  |  |
-| broke_boulder_3 | 1.050 | 50400 | mono |  |  |
-| broke_sand_1 | 0.600 | 28800 | mono |  |  |
-| broke_sand_2 | 0.600 | 28800 | mono |  |  |
-| broke_sand_3 | 0.600 | 28800 | mono |  |  |
-| broke_denserock_1 | 0.800 | 38400 | mono |  |  |
-| broke_denserock_2 | 0.800 | 38400 | mono |  |  |
-| broke_denserock_3 | 0.800 | 38400 | mono |  |  |
-| broke_ancientrock_1 | 0.950 | 45600 | mono |  |  |
-| broke_ancientrock_2 | 0.950 | 45600 | mono |  |  |
-| broke_ancientrock_3 | 0.950 | 45600 | mono |  |  |
 | collected_copper | 0.700 | 33600 | mono |  |  |
 | collected_silver | 0.900 | 43200 | mono |  |  |
 | collected_amethyst | 1.300 | 62400 | mono |  |  |
@@ -372,31 +332,21 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | collected_pearl | 1.700 | 81600 | mono |  |  |
 | collected_gold | 2.200 | 105600 | mono |  |  |
 | pack_full | 0.550 | 26400 | mono |  |  |
-| too_hard_1 | 0.200 | 9600 | mono |  |  |
-| too_hard_2 | 0.200 | 9600 | mono |  |  |
-| too_hard_3 | 0.200 | 9600 | mono |  |  |
-| jumped_1 | 0.200 | 9600 | mono |  |  |
-| jumped_2 | 0.200 | 9600 | mono |  |  |
-| jumped_3 | 0.200 | 9600 | mono |  |  |
-| landed_soft | 0.200 | 9600 | mono |  |  |
-| landed_hard | 0.400 | 19200 | mono |  |  |
 | boulder_loosened | 0.750 | 36000 | mono |  |  |
-| boulder_landed | 0.950 | 45600 | mono |  |  |
 | found_elara | 2.800 | 134400 | mono |  |  |
 | found_stamp | 1.800 | 86400 | mono |  |  |
 | found_finn | 4.600 | 220799 | mono |  |  |
 | nursery_opened | 4.200 | 201600 | mono |  |  |
+| finn_calls | 0.450 | 21600 | mono |  |  |
 | steam_lift | 0.700 | 33600 | mono |  |  |
 | hurt | 0.600 | 28800 | mono |  |  |
 | fainted | 3.600 | 172800 | mono |  |  |
 | lamp_out | 1.800 | 86400 | mono |  |  |
-| coins | 1.000 | 48000 | mono |  |  |
 | repair | 4.500 | 216000 | stereo |  |  |
 | reached_layer | 2.400 | 115200 | mono |  |  |
 | reached_seam | 6.800 | 326400 | stereo |  |  |
-| lift_ride | 2.400 | 115200 | mono |  |  |
+| lift_ride | 1.780 | 85440 | mono |  |  |
 | finale | 18.600 | 892800 | stereo |  |  |
-| menu_tap | 0.120 | 5760 | mono |  |  |
 | steam | 1.700 | 81600 | mono |  |  |
 | grapple_hit | 0.450 | 21600 | mono |  |  |
 | grapple_miss | 0.420 | 20160 | mono |  |  |
@@ -412,10 +362,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | swim_2 | 0.550 | 26400 | mono |  |  |
 | swim_3 | 0.550 | 26400 | mono |  |  |
 | breath_low | 0.950 | 45600 | mono |  |  |
-| step_1 | 0.160 | 7680 | mono |  |  |
-| step_2 | 0.160 | 7680 | mono |  |  |
-| step_3 | 0.160 | 7680 | mono |  |  |
-| step_4 | 0.160 | 7680 | mono |  |  |
 | grapple_reel | 4.000 | 192000 | mono | 48000 | 144000 |
 | underwater | 12.000 | 576000 | mono | 48000 | 528000 |
 | steam_loop | 6.000 | 288000 | mono | 48000 | 240000 |
@@ -553,146 +499,6 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | firework_1 | 2.600 | 124800 | mono |  |  |
 | firework_2 | 2.600 | 124800 | mono |  |  |
 | firework_3 | 2.600 | 124800 | mono |  |  |
-| hit_snow_1 | 0.220 | 10560 | mono |  |  |
-| broke_snow_1 | 0.550 | 26400 | mono |  |  |
-| hit_snow_2 | 0.220 | 10560 | mono |  |  |
-| broke_snow_2 | 0.550 | 26400 | mono |  |  |
-| hit_snow_3 | 0.220 | 10560 | mono |  |  |
-| broke_snow_3 | 0.550 | 26400 | mono |  |  |
-| hit_ice_1 | 0.260 | 12480 | mono |  |  |
-| broke_ice_1 | 0.850 | 40800 | mono |  |  |
-| hit_ice_2 | 0.260 | 12480 | mono |  |  |
-| broke_ice_2 | 0.850 | 40800 | mono |  |  |
-| hit_ice_3 | 0.260 | 12480 | mono |  |  |
-| broke_ice_3 | 0.850 | 40800 | mono |  |  |
-| hit_basalt_1 | 0.220 | 10560 | mono |  |  |
-| broke_basalt_1 | 0.720 | 34560 | mono |  |  |
-| hit_basalt_2 | 0.220 | 10560 | mono |  |  |
-| broke_basalt_2 | 0.720 | 34560 | mono |  |  |
-| hit_basalt_3 | 0.220 | 10560 | mono |  |  |
-| broke_basalt_3 | 0.720 | 34560 | mono |  |  |
-| hit_ember_1 | 0.260 | 12480 | mono |  |  |
-| broke_ember_1 | 0.950 | 45600 | mono |  |  |
-| hit_ember_2 | 0.260 | 12480 | mono |  |  |
-| broke_ember_2 | 0.950 | 45600 | mono |  |  |
-| hit_ember_3 | 0.260 | 12480 | mono |  |  |
-| broke_ember_3 | 0.950 | 45600 | mono |  |  |
-| hit_sandstone_1 | 0.220 | 10560 | mono |  |  |
-| broke_sandstone_1 | 0.620 | 29760 | mono |  |  |
-| hit_sandstone_2 | 0.220 | 10560 | mono |  |  |
-| broke_sandstone_2 | 0.620 | 29760 | mono |  |  |
-| hit_sandstone_3 | 0.220 | 10560 | mono |  |  |
-| broke_sandstone_3 | 0.620 | 29760 | mono |  |  |
-| hit_tile_1 | 0.220 | 10560 | mono |  |  |
-| broke_tile_1 | 0.800 | 38400 | mono |  |  |
-| hit_tile_2 | 0.220 | 10560 | mono |  |  |
-| broke_tile_2 | 0.800 | 38400 | mono |  |  |
-| hit_tile_3 | 0.220 | 10560 | mono |  |  |
-| broke_tile_3 | 0.800 | 38400 | mono |  |  |
-| hit_redearth_1 | 0.220 | 10560 | mono |  |  |
-| broke_redearth_1 | 0.550 | 26400 | mono |  |  |
-| hit_redearth_2 | 0.220 | 10560 | mono |  |  |
-| broke_redearth_2 | 0.550 | 26400 | mono |  |  |
-| hit_redearth_3 | 0.220 | 10560 | mono |  |  |
-| broke_redearth_3 | 0.550 | 26400 | mono |  |  |
-| hit_opal_1 | 0.260 | 12480 | mono |  |  |
-| broke_opal_1 | 0.950 | 45600 | mono |  |  |
-| hit_opal_2 | 0.260 | 12480 | mono |  |  |
-| broke_opal_2 | 0.950 | 45600 | mono |  |  |
-| hit_opal_3 | 0.260 | 12480 | mono |  |  |
-| broke_opal_3 | 0.950 | 45600 | mono |  |  |
-| hit_limestone_1 | 0.220 | 10560 | mono |  |  |
-| broke_limestone_1 | 0.650 | 31200 | mono |  |  |
-| hit_limestone_2 | 0.220 | 10560 | mono |  |  |
-| broke_limestone_2 | 0.650 | 31200 | mono |  |  |
-| hit_limestone_3 | 0.220 | 10560 | mono |  |  |
-| broke_limestone_3 | 0.650 | 31200 | mono |  |  |
-| hit_moss_1 | 0.220 | 10560 | mono |  |  |
-| broke_moss_1 | 0.550 | 26400 | mono |  |  |
-| hit_moss_2 | 0.220 | 10560 | mono |  |  |
-| broke_moss_2 | 0.550 | 26400 | mono |  |  |
-| hit_moss_3 | 0.220 | 10560 | mono |  |  |
-| broke_moss_3 | 0.550 | 26400 | mono |  |  |
-| hit_ash_1 | 0.220 | 10560 | mono |  |  |
-| broke_ash_1 | 0.600 | 28800 | mono |  |  |
-| hit_ash_2 | 0.220 | 10560 | mono |  |  |
-| broke_ash_2 | 0.600 | 28800 | mono |  |  |
-| hit_ash_3 | 0.220 | 10560 | mono |  |  |
-| broke_ash_3 | 0.600 | 28800 | mono |  |  |
-| hit_gravel_1 | 0.220 | 10560 | mono |  |  |
-| broke_gravel_1 | 0.700 | 33600 | mono |  |  |
-| hit_gravel_2 | 0.220 | 10560 | mono |  |  |
-| broke_gravel_2 | 0.700 | 33600 | mono |  |  |
-| hit_gravel_3 | 0.220 | 10560 | mono |  |  |
-| broke_gravel_3 | 0.700 | 33600 | mono |  |  |
-| hit_brick_1 | 0.220 | 10560 | mono |  |  |
-| broke_brick_1 | 0.620 | 29760 | mono |  |  |
-| hit_brick_2 | 0.220 | 10560 | mono |  |  |
-| broke_brick_2 | 0.620 | 29760 | mono |  |  |
-| hit_brick_3 | 0.220 | 10560 | mono |  |  |
-| broke_brick_3 | 0.620 | 29760 | mono |  |  |
-| hit_wood_1 | 0.220 | 10560 | mono |  |  |
-| broke_wood_1 | 0.700 | 33600 | mono |  |  |
-| hit_wood_2 | 0.220 | 10560 | mono |  |  |
-| broke_wood_2 | 0.700 | 33600 | mono |  |  |
-| hit_wood_3 | 0.220 | 10560 | mono |  |  |
-| broke_wood_3 | 0.700 | 33600 | mono |  |  |
-| hit_gold_1 | 0.300 | 14400 | mono |  |  |
-| broke_gold_1 | 1.200 | 57600 | mono |  |  |
-| hit_gold_2 | 0.300 | 14400 | mono |  |  |
-| broke_gold_2 | 1.200 | 57600 | mono |  |  |
-| hit_gold_3 | 0.300 | 14400 | mono |  |  |
-| broke_gold_3 | 1.200 | 57600 | mono |  |  |
-| step_snow_1 | 0.200 | 9600 | mono |  |  |
-| step_snow_2 | 0.200 | 9600 | mono |  |  |
-| step_snow_3 | 0.200 | 9600 | mono |  |  |
-| step_snow_4 | 0.200 | 9600 | mono |  |  |
-| landed_snow | 0.420 | 20160 | mono |  |  |
-| step_ice_1 | 0.200 | 9600 | mono |  |  |
-| step_ice_2 | 0.200 | 9600 | mono |  |  |
-| step_ice_3 | 0.200 | 9600 | mono |  |  |
-| step_ice_4 | 0.200 | 9600 | mono |  |  |
-| landed_ice | 0.420 | 20160 | mono |  |  |
-| step_rock_1 | 0.200 | 9600 | mono |  |  |
-| step_rock_2 | 0.200 | 9600 | mono |  |  |
-| step_rock_3 | 0.200 | 9600 | mono |  |  |
-| step_rock_4 | 0.200 | 9600 | mono |  |  |
-| landed_rock | 0.420 | 20160 | mono |  |  |
-| step_sand_1 | 0.200 | 9600 | mono |  |  |
-| step_sand_2 | 0.200 | 9600 | mono |  |  |
-| step_sand_3 | 0.200 | 9600 | mono |  |  |
-| step_sand_4 | 0.200 | 9600 | mono |  |  |
-| landed_sand | 0.420 | 20160 | mono |  |  |
-| step_gravel_1 | 0.200 | 9600 | mono |  |  |
-| step_gravel_2 | 0.200 | 9600 | mono |  |  |
-| step_gravel_3 | 0.200 | 9600 | mono |  |  |
-| step_gravel_4 | 0.200 | 9600 | mono |  |  |
-| landed_gravel | 0.420 | 20160 | mono |  |  |
-| step_moss_1 | 0.200 | 9600 | mono |  |  |
-| step_moss_2 | 0.200 | 9600 | mono |  |  |
-| step_moss_3 | 0.200 | 9600 | mono |  |  |
-| step_moss_4 | 0.200 | 9600 | mono |  |  |
-| landed_moss | 0.420 | 20160 | mono |  |  |
-| step_tile_1 | 0.200 | 9600 | mono |  |  |
-| step_tile_2 | 0.200 | 9600 | mono |  |  |
-| step_tile_3 | 0.200 | 9600 | mono |  |  |
-| step_tile_4 | 0.200 | 9600 | mono |  |  |
-| landed_tile | 0.420 | 20160 | mono |  |  |
-| step_wood_1 | 0.200 | 9600 | mono |  |  |
-| step_wood_2 | 0.200 | 9600 | mono |  |  |
-| step_wood_3 | 0.200 | 9600 | mono |  |  |
-| step_wood_4 | 0.200 | 9600 | mono |  |  |
-| landed_wood | 0.420 | 20160 | mono |  |  |
-| step_wet_1 | 0.200 | 9600 | mono |  |  |
-| step_wet_2 | 0.200 | 9600 | mono |  |  |
-| step_wet_3 | 0.200 | 9600 | mono |  |  |
-| step_wet_4 | 0.200 | 9600 | mono |  |  |
-| landed_wet | 0.420 | 20160 | mono |  |  |
-| step_leaves_1 | 0.200 | 9600 | mono |  |  |
-| step_leaves_2 | 0.200 | 9600 | mono |  |  |
-| step_leaves_3 | 0.200 | 9600 | mono |  |  |
-| step_leaves_4 | 0.200 | 9600 | mono |  |  |
-| landed_leaves | 0.420 | 20160 | mono |  |  |
 | thunder_far_1 | 6.500 | 312000 | stereo |  |  |
 | wind_gust_1 | 2.600 | 124800 | mono |  |  |
 | thunder_far_2 | 6.500 | 312000 | stereo |  |  |
@@ -711,6 +517,343 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | rainbow | 4.600 | 220799 | stereo |  |  |
 | lamps_lit | 3.200 | 153600 | stereo |  |  |
 | temple_bell | 6.500 | 312000 | stereo |  |  |
+| hit_soil_1 | 0.290 | 13919 | mono |  |  |
+| broke_soil_1 | 0.620 | 29760 | mono |  |  |
+| hit_soil_2 | 0.290 | 13919 | mono |  |  |
+| broke_soil_2 | 0.620 | 29760 | mono |  |  |
+| hit_soil_3 | 0.290 | 13919 | mono |  |  |
+| broke_soil_3 | 0.620 | 29760 | mono |  |  |
+| hit_soil_4 | 0.290 | 13919 | mono |  |  |
+| broke_soil_4 | 0.620 | 29760 | mono |  |  |
+| hit_soil_5 | 0.290 | 13919 | mono |  |  |
+| broke_soil_5 | 0.620 | 29760 | mono |  |  |
+| hit_clay_1 | 0.220 | 10560 | mono |  |  |
+| broke_clay_1 | 0.550 | 26400 | mono |  |  |
+| hit_clay_2 | 0.220 | 10560 | mono |  |  |
+| broke_clay_2 | 0.550 | 26400 | mono |  |  |
+| hit_clay_3 | 0.220 | 10560 | mono |  |  |
+| broke_clay_3 | 0.550 | 26400 | mono |  |  |
+| hit_clay_4 | 0.220 | 10560 | mono |  |  |
+| broke_clay_4 | 0.550 | 26400 | mono |  |  |
+| hit_clay_5 | 0.220 | 10560 | mono |  |  |
+| broke_clay_5 | 0.550 | 26400 | mono |  |  |
+| hit_stone_1 | 0.290 | 13919 | mono |  |  |
+| broke_stone_1 | 0.780 | 37440 | mono |  |  |
+| hit_stone_2 | 0.290 | 13919 | mono |  |  |
+| broke_stone_2 | 0.780 | 37440 | mono |  |  |
+| hit_stone_3 | 0.290 | 13919 | mono |  |  |
+| broke_stone_3 | 0.780 | 37440 | mono |  |  |
+| hit_stone_4 | 0.290 | 13919 | mono |  |  |
+| broke_stone_4 | 0.780 | 37440 | mono |  |  |
+| hit_stone_5 | 0.290 | 13919 | mono |  |  |
+| broke_stone_5 | 0.780 | 37440 | mono |  |  |
+| hit_hardrock_1 | 0.290 | 13919 | mono |  |  |
+| broke_hardrock_1 | 0.850 | 40800 | mono |  |  |
+| hit_hardrock_2 | 0.290 | 13919 | mono |  |  |
+| broke_hardrock_2 | 0.850 | 40800 | mono |  |  |
+| hit_hardrock_3 | 0.290 | 13919 | mono |  |  |
+| broke_hardrock_3 | 0.850 | 40800 | mono |  |  |
+| hit_hardrock_4 | 0.290 | 13919 | mono |  |  |
+| broke_hardrock_4 | 0.850 | 40800 | mono |  |  |
+| hit_hardrock_5 | 0.290 | 13919 | mono |  |  |
+| broke_hardrock_5 | 0.850 | 40800 | mono |  |  |
+| hit_denserock_1 | 0.290 | 13919 | mono |  |  |
+| broke_denserock_1 | 0.980 | 47040 | mono |  |  |
+| hit_denserock_2 | 0.290 | 13919 | mono |  |  |
+| broke_denserock_2 | 0.980 | 47040 | mono |  |  |
+| hit_denserock_3 | 0.290 | 13919 | mono |  |  |
+| broke_denserock_3 | 0.980 | 47040 | mono |  |  |
+| hit_denserock_4 | 0.290 | 13919 | mono |  |  |
+| broke_denserock_4 | 0.980 | 47040 | mono |  |  |
+| hit_denserock_5 | 0.290 | 13919 | mono |  |  |
+| broke_denserock_5 | 0.980 | 47040 | mono |  |  |
+| hit_ancientrock_1 | 0.290 | 13919 | mono |  |  |
+| broke_ancientrock_1 | 1.100 | 52800 | mono |  |  |
+| hit_ancientrock_2 | 0.290 | 13919 | mono |  |  |
+| broke_ancientrock_2 | 1.100 | 52800 | mono |  |  |
+| hit_ancientrock_3 | 0.290 | 13919 | mono |  |  |
+| broke_ancientrock_3 | 1.100 | 52800 | mono |  |  |
+| hit_ancientrock_4 | 0.290 | 13919 | mono |  |  |
+| broke_ancientrock_4 | 1.100 | 52800 | mono |  |  |
+| hit_ancientrock_5 | 0.290 | 13919 | mono |  |  |
+| broke_ancientrock_5 | 1.100 | 52800 | mono |  |  |
+| hit_sand_1 | 0.240 | 11520 | mono |  |  |
+| broke_sand_1 | 0.680 | 32640 | mono |  |  |
+| hit_sand_2 | 0.240 | 11520 | mono |  |  |
+| broke_sand_2 | 0.680 | 32640 | mono |  |  |
+| hit_sand_3 | 0.240 | 11520 | mono |  |  |
+| broke_sand_3 | 0.680 | 32640 | mono |  |  |
+| hit_sand_4 | 0.240 | 11520 | mono |  |  |
+| broke_sand_4 | 0.680 | 32640 | mono |  |  |
+| hit_sand_5 | 0.240 | 11520 | mono |  |  |
+| broke_sand_5 | 0.680 | 32640 | mono |  |  |
+| hit_snow_1 | 0.260 | 12480 | mono |  |  |
+| broke_snow_1 | 0.620 | 29760 | mono |  |  |
+| hit_snow_2 | 0.260 | 12480 | mono |  |  |
+| broke_snow_2 | 0.620 | 29760 | mono |  |  |
+| hit_snow_3 | 0.260 | 12480 | mono |  |  |
+| broke_snow_3 | 0.620 | 29760 | mono |  |  |
+| hit_snow_4 | 0.260 | 12480 | mono |  |  |
+| broke_snow_4 | 0.620 | 29760 | mono |  |  |
+| hit_snow_5 | 0.260 | 12480 | mono |  |  |
+| broke_snow_5 | 0.620 | 29760 | mono |  |  |
+| hit_ice_1 | 0.290 | 13919 | mono |  |  |
+| broke_ice_1 | 0.950 | 45600 | mono |  |  |
+| hit_ice_2 | 0.290 | 13919 | mono |  |  |
+| broke_ice_2 | 0.950 | 45600 | mono |  |  |
+| hit_ice_3 | 0.290 | 13919 | mono |  |  |
+| broke_ice_3 | 0.950 | 45600 | mono |  |  |
+| hit_ice_4 | 0.290 | 13919 | mono |  |  |
+| broke_ice_4 | 0.950 | 45600 | mono |  |  |
+| hit_ice_5 | 0.290 | 13919 | mono |  |  |
+| broke_ice_5 | 0.950 | 45600 | mono |  |  |
+| hit_basalt_1 | 0.290 | 13919 | mono |  |  |
+| broke_basalt_1 | 0.880 | 42240 | mono |  |  |
+| hit_basalt_2 | 0.290 | 13919 | mono |  |  |
+| broke_basalt_2 | 0.880 | 42240 | mono |  |  |
+| hit_basalt_3 | 0.290 | 13919 | mono |  |  |
+| broke_basalt_3 | 0.880 | 42240 | mono |  |  |
+| hit_basalt_4 | 0.290 | 13919 | mono |  |  |
+| broke_basalt_4 | 0.880 | 42240 | mono |  |  |
+| hit_basalt_5 | 0.290 | 13919 | mono |  |  |
+| broke_basalt_5 | 0.880 | 42240 | mono |  |  |
+| hit_ember_1 | 0.290 | 13919 | mono |  |  |
+| broke_ember_1 | 1.000 | 48000 | mono |  |  |
+| hit_ember_2 | 0.290 | 13919 | mono |  |  |
+| broke_ember_2 | 1.000 | 48000 | mono |  |  |
+| hit_ember_3 | 0.290 | 13919 | mono |  |  |
+| broke_ember_3 | 1.000 | 48000 | mono |  |  |
+| hit_ember_4 | 0.290 | 13919 | mono |  |  |
+| broke_ember_4 | 1.000 | 48000 | mono |  |  |
+| hit_ember_5 | 0.290 | 13919 | mono |  |  |
+| broke_ember_5 | 1.000 | 48000 | mono |  |  |
+| hit_sandstone_1 | 0.290 | 13919 | mono |  |  |
+| broke_sandstone_1 | 0.800 | 38400 | mono |  |  |
+| hit_sandstone_2 | 0.290 | 13919 | mono |  |  |
+| broke_sandstone_2 | 0.800 | 38400 | mono |  |  |
+| hit_sandstone_3 | 0.290 | 13919 | mono |  |  |
+| broke_sandstone_3 | 0.800 | 38400 | mono |  |  |
+| hit_sandstone_4 | 0.290 | 13919 | mono |  |  |
+| broke_sandstone_4 | 0.800 | 38400 | mono |  |  |
+| hit_sandstone_5 | 0.290 | 13919 | mono |  |  |
+| broke_sandstone_5 | 0.800 | 38400 | mono |  |  |
+| hit_tile_1 | 0.290 | 13919 | mono |  |  |
+| broke_tile_1 | 0.900 | 43200 | mono |  |  |
+| hit_tile_2 | 0.290 | 13919 | mono |  |  |
+| broke_tile_2 | 0.900 | 43200 | mono |  |  |
+| hit_tile_3 | 0.290 | 13919 | mono |  |  |
+| broke_tile_3 | 0.900 | 43200 | mono |  |  |
+| hit_tile_4 | 0.290 | 13919 | mono |  |  |
+| broke_tile_4 | 0.900 | 43200 | mono |  |  |
+| hit_tile_5 | 0.290 | 13919 | mono |  |  |
+| broke_tile_5 | 0.900 | 43200 | mono |  |  |
+| hit_redearth_1 | 0.290 | 13919 | mono |  |  |
+| broke_redearth_1 | 0.650 | 31200 | mono |  |  |
+| hit_redearth_2 | 0.290 | 13919 | mono |  |  |
+| broke_redearth_2 | 0.650 | 31200 | mono |  |  |
+| hit_redearth_3 | 0.290 | 13919 | mono |  |  |
+| broke_redearth_3 | 0.650 | 31200 | mono |  |  |
+| hit_redearth_4 | 0.290 | 13919 | mono |  |  |
+| broke_redearth_4 | 0.650 | 31200 | mono |  |  |
+| hit_redearth_5 | 0.290 | 13919 | mono |  |  |
+| broke_redearth_5 | 0.650 | 31200 | mono |  |  |
+| hit_opal_1 | 0.290 | 13919 | mono |  |  |
+| broke_opal_1 | 1.050 | 50400 | mono |  |  |
+| hit_opal_2 | 0.290 | 13919 | mono |  |  |
+| broke_opal_2 | 1.050 | 50400 | mono |  |  |
+| hit_opal_3 | 0.290 | 13919 | mono |  |  |
+| broke_opal_3 | 1.050 | 50400 | mono |  |  |
+| hit_opal_4 | 0.290 | 13919 | mono |  |  |
+| broke_opal_4 | 1.050 | 50400 | mono |  |  |
+| hit_opal_5 | 0.290 | 13919 | mono |  |  |
+| broke_opal_5 | 1.050 | 50400 | mono |  |  |
+| hit_limestone_1 | 0.290 | 13919 | mono |  |  |
+| broke_limestone_1 | 0.800 | 38400 | mono |  |  |
+| hit_limestone_2 | 0.290 | 13919 | mono |  |  |
+| broke_limestone_2 | 0.800 | 38400 | mono |  |  |
+| hit_limestone_3 | 0.290 | 13919 | mono |  |  |
+| broke_limestone_3 | 0.800 | 38400 | mono |  |  |
+| hit_limestone_4 | 0.290 | 13919 | mono |  |  |
+| broke_limestone_4 | 0.800 | 38400 | mono |  |  |
+| hit_limestone_5 | 0.290 | 13919 | mono |  |  |
+| broke_limestone_5 | 0.800 | 38400 | mono |  |  |
+| hit_moss_1 | 0.220 | 10560 | mono |  |  |
+| broke_moss_1 | 0.680 | 32640 | mono |  |  |
+| hit_moss_2 | 0.220 | 10560 | mono |  |  |
+| broke_moss_2 | 0.680 | 32640 | mono |  |  |
+| hit_moss_3 | 0.220 | 10560 | mono |  |  |
+| broke_moss_3 | 0.680 | 32640 | mono |  |  |
+| hit_moss_4 | 0.220 | 10560 | mono |  |  |
+| broke_moss_4 | 0.680 | 32640 | mono |  |  |
+| hit_moss_5 | 0.220 | 10560 | mono |  |  |
+| broke_moss_5 | 0.680 | 32640 | mono |  |  |
+| hit_ash_1 | 0.240 | 11520 | mono |  |  |
+| broke_ash_1 | 0.660 | 31680 | mono |  |  |
+| hit_ash_2 | 0.240 | 11520 | mono |  |  |
+| broke_ash_2 | 0.660 | 31680 | mono |  |  |
+| hit_ash_3 | 0.240 | 11520 | mono |  |  |
+| broke_ash_3 | 0.660 | 31680 | mono |  |  |
+| hit_ash_4 | 0.240 | 11520 | mono |  |  |
+| broke_ash_4 | 0.660 | 31680 | mono |  |  |
+| hit_ash_5 | 0.240 | 11520 | mono |  |  |
+| broke_ash_5 | 0.660 | 31680 | mono |  |  |
+| hit_gravel_1 | 0.290 | 13919 | mono |  |  |
+| broke_gravel_1 | 0.820 | 39360 | mono |  |  |
+| hit_gravel_2 | 0.290 | 13919 | mono |  |  |
+| broke_gravel_2 | 0.820 | 39360 | mono |  |  |
+| hit_gravel_3 | 0.290 | 13919 | mono |  |  |
+| broke_gravel_3 | 0.820 | 39360 | mono |  |  |
+| hit_gravel_4 | 0.290 | 13919 | mono |  |  |
+| broke_gravel_4 | 0.820 | 39360 | mono |  |  |
+| hit_gravel_5 | 0.290 | 13919 | mono |  |  |
+| broke_gravel_5 | 0.820 | 39360 | mono |  |  |
+| hit_brick_1 | 0.290 | 13919 | mono |  |  |
+| broke_brick_1 | 0.800 | 38400 | mono |  |  |
+| hit_brick_2 | 0.290 | 13919 | mono |  |  |
+| broke_brick_2 | 0.800 | 38400 | mono |  |  |
+| hit_brick_3 | 0.290 | 13919 | mono |  |  |
+| broke_brick_3 | 0.800 | 38400 | mono |  |  |
+| hit_brick_4 | 0.290 | 13919 | mono |  |  |
+| broke_brick_4 | 0.800 | 38400 | mono |  |  |
+| hit_brick_5 | 0.290 | 13919 | mono |  |  |
+| broke_brick_5 | 0.800 | 38400 | mono |  |  |
+| hit_wood_1 | 0.290 | 13919 | mono |  |  |
+| broke_wood_1 | 0.800 | 38400 | mono |  |  |
+| hit_wood_2 | 0.290 | 13919 | mono |  |  |
+| broke_wood_2 | 0.800 | 38400 | mono |  |  |
+| hit_wood_3 | 0.290 | 13919 | mono |  |  |
+| broke_wood_3 | 0.800 | 38400 | mono |  |  |
+| hit_wood_4 | 0.290 | 13919 | mono |  |  |
+| broke_wood_4 | 0.800 | 38400 | mono |  |  |
+| hit_wood_5 | 0.290 | 13919 | mono |  |  |
+| broke_wood_5 | 0.800 | 38400 | mono |  |  |
+| hit_gold_1 | 0.290 | 13919 | mono |  |  |
+| broke_gold_1 | 1.250 | 60000 | mono |  |  |
+| hit_gold_2 | 0.290 | 13919 | mono |  |  |
+| broke_gold_2 | 1.250 | 60000 | mono |  |  |
+| hit_gold_3 | 0.290 | 13919 | mono |  |  |
+| broke_gold_3 | 1.250 | 60000 | mono |  |  |
+| hit_gold_4 | 0.290 | 13919 | mono |  |  |
+| broke_gold_4 | 1.250 | 60000 | mono |  |  |
+| hit_gold_5 | 0.290 | 13919 | mono |  |  |
+| broke_gold_5 | 1.250 | 60000 | mono |  |  |
+| broke_boulder_1 | 1.250 | 60000 | mono |  |  |
+| broke_boulder_2 | 1.250 | 60000 | mono |  |  |
+| broke_boulder_3 | 1.250 | 60000 | mono |  |  |
+| broke_boulder_4 | 1.250 | 60000 | mono |  |  |
+| broke_boulder_5 | 1.250 | 60000 | mono |  |  |
+| step_1 | 0.240 | 11520 | mono |  |  |
+| step_2 | 0.240 | 11520 | mono |  |  |
+| step_3 | 0.240 | 11520 | mono |  |  |
+| step_4 | 0.240 | 11520 | mono |  |  |
+| step_5 | 0.240 | 11520 | mono |  |  |
+| step_6 | 0.240 | 11520 | mono |  |  |
+| landed_soft | 0.360 | 17280 | mono |  |  |
+| step_snow_1 | 0.240 | 11520 | mono |  |  |
+| step_snow_2 | 0.240 | 11520 | mono |  |  |
+| step_snow_3 | 0.240 | 11520 | mono |  |  |
+| step_snow_4 | 0.240 | 11520 | mono |  |  |
+| step_snow_5 | 0.240 | 11520 | mono |  |  |
+| step_snow_6 | 0.240 | 11520 | mono |  |  |
+| landed_snow | 0.360 | 17280 | mono |  |  |
+| step_ice_1 | 0.240 | 11520 | mono |  |  |
+| step_ice_2 | 0.240 | 11520 | mono |  |  |
+| step_ice_3 | 0.240 | 11520 | mono |  |  |
+| step_ice_4 | 0.240 | 11520 | mono |  |  |
+| step_ice_5 | 0.240 | 11520 | mono |  |  |
+| step_ice_6 | 0.240 | 11520 | mono |  |  |
+| landed_ice | 0.360 | 17280 | mono |  |  |
+| step_rock_1 | 0.240 | 11520 | mono |  |  |
+| step_rock_2 | 0.240 | 11520 | mono |  |  |
+| step_rock_3 | 0.240 | 11520 | mono |  |  |
+| step_rock_4 | 0.240 | 11520 | mono |  |  |
+| step_rock_5 | 0.240 | 11520 | mono |  |  |
+| step_rock_6 | 0.240 | 11520 | mono |  |  |
+| landed_rock | 0.360 | 17280 | mono |  |  |
+| step_sand_1 | 0.240 | 11520 | mono |  |  |
+| step_sand_2 | 0.240 | 11520 | mono |  |  |
+| step_sand_3 | 0.240 | 11520 | mono |  |  |
+| step_sand_4 | 0.240 | 11520 | mono |  |  |
+| step_sand_5 | 0.240 | 11520 | mono |  |  |
+| step_sand_6 | 0.240 | 11520 | mono |  |  |
+| landed_sand | 0.360 | 17280 | mono |  |  |
+| step_gravel_1 | 0.240 | 11520 | mono |  |  |
+| step_gravel_2 | 0.240 | 11520 | mono |  |  |
+| step_gravel_3 | 0.240 | 11520 | mono |  |  |
+| step_gravel_4 | 0.240 | 11520 | mono |  |  |
+| step_gravel_5 | 0.240 | 11520 | mono |  |  |
+| step_gravel_6 | 0.240 | 11520 | mono |  |  |
+| landed_gravel | 0.360 | 17280 | mono |  |  |
+| step_moss_1 | 0.240 | 11520 | mono |  |  |
+| step_moss_2 | 0.240 | 11520 | mono |  |  |
+| step_moss_3 | 0.240 | 11520 | mono |  |  |
+| step_moss_4 | 0.240 | 11520 | mono |  |  |
+| step_moss_5 | 0.240 | 11520 | mono |  |  |
+| step_moss_6 | 0.240 | 11520 | mono |  |  |
+| landed_moss | 0.360 | 17280 | mono |  |  |
+| step_tile_1 | 0.240 | 11520 | mono |  |  |
+| step_tile_2 | 0.240 | 11520 | mono |  |  |
+| step_tile_3 | 0.240 | 11520 | mono |  |  |
+| step_tile_4 | 0.240 | 11520 | mono |  |  |
+| step_tile_5 | 0.240 | 11520 | mono |  |  |
+| step_tile_6 | 0.240 | 11520 | mono |  |  |
+| landed_tile | 0.360 | 17280 | mono |  |  |
+| step_wood_1 | 0.240 | 11520 | mono |  |  |
+| step_wood_2 | 0.240 | 11520 | mono |  |  |
+| step_wood_3 | 0.240 | 11520 | mono |  |  |
+| step_wood_4 | 0.240 | 11520 | mono |  |  |
+| step_wood_5 | 0.240 | 11520 | mono |  |  |
+| step_wood_6 | 0.240 | 11520 | mono |  |  |
+| landed_wood | 0.360 | 17280 | mono |  |  |
+| step_wet_1 | 0.240 | 11520 | mono |  |  |
+| step_wet_2 | 0.240 | 11520 | mono |  |  |
+| step_wet_3 | 0.240 | 11520 | mono |  |  |
+| step_wet_4 | 0.240 | 11520 | mono |  |  |
+| step_wet_5 | 0.240 | 11520 | mono |  |  |
+| step_wet_6 | 0.240 | 11520 | mono |  |  |
+| landed_wet | 0.360 | 17280 | mono |  |  |
+| step_leaves_1 | 0.240 | 11520 | mono |  |  |
+| step_leaves_2 | 0.240 | 11520 | mono |  |  |
+| step_leaves_3 | 0.240 | 11520 | mono |  |  |
+| step_leaves_4 | 0.240 | 11520 | mono |  |  |
+| step_leaves_5 | 0.240 | 11520 | mono |  |  |
+| step_leaves_6 | 0.240 | 11520 | mono |  |  |
+| landed_leaves | 0.360 | 17280 | mono |  |  |
+| landed_hard | 0.550 | 26400 | mono |  |  |
+| jumped_1 | 0.280 | 13440 | mono |  |  |
+| too_hard_1 | 0.240 | 11520 | mono |  |  |
+| jumped_2 | 0.280 | 13440 | mono |  |  |
+| too_hard_2 | 0.240 | 11520 | mono |  |  |
+| jumped_3 | 0.280 | 13440 | mono |  |  |
+| too_hard_3 | 0.240 | 11520 | mono |  |  |
+| boulder_landed | 1.300 | 62400 | mono |  |  |
+| clink_copper_1 | 0.220 | 10560 | mono |  |  |
+| clink_copper_2 | 0.220 | 10560 | mono |  |  |
+| clink_copper_3 | 0.220 | 10560 | mono |  |  |
+| clink_copper_4 | 0.220 | 10560 | mono |  |  |
+| clink_silver_1 | 0.350 | 16800 | mono |  |  |
+| clink_silver_2 | 0.350 | 16800 | mono |  |  |
+| clink_silver_3 | 0.350 | 16800 | mono |  |  |
+| clink_silver_4 | 0.350 | 16800 | mono |  |  |
+| clink_amethyst_1 | 0.550 | 26400 | mono |  |  |
+| clink_amethyst_2 | 0.550 | 26400 | mono |  |  |
+| clink_amethyst_3 | 0.550 | 26400 | mono |  |  |
+| clink_amethyst_4 | 0.550 | 26400 | mono |  |  |
+| clink_opal_1 | 0.800 | 38400 | mono |  |  |
+| clink_opal_2 | 0.800 | 38400 | mono |  |  |
+| clink_opal_3 | 0.800 | 38400 | mono |  |  |
+| clink_opal_4 | 0.800 | 38400 | mono |  |  |
+| clink_pearl_1 | 0.600 | 28800 | mono |  |  |
+| clink_pearl_2 | 0.600 | 28800 | mono |  |  |
+| clink_pearl_3 | 0.600 | 28800 | mono |  |  |
+| clink_pearl_4 | 0.600 | 28800 | mono |  |  |
+| clink_gold_1 | 1.100 | 52800 | mono |  |  |
+| clink_gold_2 | 1.100 | 52800 | mono |  |  |
+| clink_gold_3 | 1.100 | 52800 | mono |  |  |
+| clink_gold_4 | 1.100 | 52800 | mono |  |  |
+| wall_slide_loop | 5.000 | 240000 | mono | 48000 | 192000 |
+| coins | 1.000 | 48000 | mono |  |  |
+| menu_tap | 0.130 | 6240 | mono |  |  |
 | swing_1 | 0.240 | 11520 | mono |  |  |
 | swing_fine_1 | 0.240 | 11520 | mono |  |  |
 | strike_soft_1 | 0.260 | 12480 | mono |  |  |
@@ -934,12 +1077,12 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | rocket_loop | 4.000 | 192000 | mono | 48000 | 144000 |
 | rocket_spent | 1.400 | 67200 | mono |  |  |
 | rocket_ready | 0.700 | 33600 | mono |  |  |
-| pierce_1 | 0.400 | 19200 | mono |  |  |
-| pierce_2 | 0.400 | 19200 | mono |  |  |
-| pierce_3 | 0.400 | 19200 | mono |  |  |
-| wide_blow_1 | 0.800 | 38400 | mono |  |  |
-| wide_blow_2 | 0.800 | 38400 | mono |  |  |
-| wide_blow_3 | 0.800 | 38400 | mono |  |  |
+| pierce_1 | 0.450 | 21600 | mono |  |  |
+| pierce_2 | 0.450 | 21600 | mono |  |  |
+| pierce_3 | 0.450 | 21600 | mono |  |  |
+| wide_blow_1 | 0.900 | 43200 | mono |  |  |
+| wide_blow_2 | 0.900 | 43200 | mono |  |  |
+| wide_blow_3 | 0.900 | 43200 | mono |  |  |
 | wall_grip_1 | 0.300 | 14400 | mono |  |  |
 | wall_grip_2 | 0.300 | 14400 | mono |  |  |
 | ground_dive | 0.600 | 28800 | mono |  |  |
@@ -949,7 +1092,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | gold_glints_2 | 1.200 | 57600 | mono |  |  |
 | gold_glints_3 | 1.200 | 57600 | mono |  |  |
 | pack_swap | 0.800 | 38400 | mono |  |  |
-| treasure_daruma | 4.800 | 230400 | stereo |  |  |
+| treasure_daruma | 4.600 | 220799 | stereo |  |  |
 | treasure_foxmask | 4.600 | 220799 | stereo |  |  |
 | treasure_sunstone | 4.800 | 230400 | stereo |  |  |
 | treasure_hotspringstone | 4.600 | 220799 | stereo |  |  |
