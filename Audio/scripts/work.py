@@ -2,8 +2,9 @@
 import numpy as np
 
 import synth as s
-from effects import _add, bubbles, burst, chips, coins, crumbs, layers, thud
+from effects import _add, bubbles, burst, chips, crumbs, layers, thud
 from ground import sum_at, tear
+from impacts import coins
 from neighbours import creak, metal, pour, swish, voice, wood
 from props import flutter, skin
 from synth import seconds
