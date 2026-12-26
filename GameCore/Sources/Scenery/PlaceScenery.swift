@@ -171,7 +171,7 @@ extension Scenery {
         case .lanternPath: "place_stair"
         case .hotSpring: "door_spring"
         case .climbingKiln: "door_kiln"
-        case .tideCave: "place_stair"
+        case .tideCave: "door_tide"
         }
     }
 
