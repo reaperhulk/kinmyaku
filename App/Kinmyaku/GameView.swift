@@ -139,7 +139,7 @@ final class GameView: UIView {
         if screenLayout.jumpOnLeft != session.settings.jumpOnLeft { setNeedsLayout() }
         if session.touch != controls { session.touch = controls }
         let stick = controls.vector
-        var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
+        var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld, swing: controls.isPickaxeHeld)
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
@@ -191,7 +191,7 @@ final class GameView: UIView {
         var reach = size / tile / 2
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
-        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), feet.y - 0.44)
+        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), View.row(feet: feet.y, reach: reach.y))
         let place = Vec2(Double(feet.x), Double(feet.y))
         if let shot = session.moment?.camera(feet: place, size) {
             (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)
@@ -212,7 +212,7 @@ final class GameView: UIView {
                                brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows)
         if let lamp = session.moment?.lamp(feet: place) { lamps = [lamp] + lamps.prefix(Lamps.most - 1) }
 
-        session.moveSpeech { place in
+        session.moveWords { place in
             CGPoint(x: play.midX + CGFloat((place.x - camera.x) * tile), y: play.midY + CGFloat((place.y - camera.y) * tile))
         }
         lap("lamps")

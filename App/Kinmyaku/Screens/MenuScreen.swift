@@ -1,21 +1,19 @@
 import SwiftUI
 
-/// The four pages of the village menu.
+/// The pages of the shop.
 enum VillageTab: String, CaseIterable, Identifiable {
-    case shop, mend, charm, stamp
+    case shop, charm
 
     var id: Self { self }
     var title: String {
         switch self {
         case .shop: "Shop"
-        case .mend: "Mend"
         case .charm: "Charms"
-        case .stamp: "Stamps"
         }
     }
 }
 
-/// The village menu and the map share this frame: a curtain above, a sheet of paper below, and tabs between them.
+/// The shop and the map share this frame: a curtain above, a sheet of paper below, and tabs between them.
 /// On a wide screen the tabs stand on the left, so that the height is kept for the paper.
 struct MenuFrame<Content: View>: View {
     let title: String
