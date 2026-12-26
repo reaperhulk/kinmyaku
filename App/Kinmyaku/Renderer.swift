@@ -78,6 +78,8 @@ final class Renderer {
     private var orderBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private let figureInks: any MTLBuffer
     private var maps: [(any MTLTexture)?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    /// What each of them holds.
+    private var sentMaps: [[SIMD4<UInt8>]] = Array(repeating: [], count: Renderer.framesInFlight)
     private var frameIndex = 0
     private var targets: Targets?
 
@@ -406,15 +408,22 @@ final class Renderer {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Uint, width: width, height: height, mipmapped: false)
             descriptor.storageMode = .shared
             maps[frameIndex] = device.makeTexture(descriptor: descriptor)
+            sentMaps[frameIndex] = []
             let air = [SIMD4<UInt8>](repeating: .zero, count: width), rock = [SIMD4<UInt8>](repeating: SIMD4(255, 0, 0, 0), count: map.height)
             maps[frameIndex]?.replace(region: MTLRegionMake2D(0, 0, width, 1), mipmapLevel: 0, withBytes: air, bytesPerRow: width * 4)
             for x in [0, width - 1] { maps[frameIndex]?.replace(region: MTLRegionMake2D(x, 1, 1, map.height), mipmapLevel: 0, withBytes: rock, bytesPerRow: 4) }
         }
         guard let texture = maps[frameIndex] else { fatalError("Out of graphics memory") }
+        // Mostly it is the same as before, and to compare it is far quicker than to copy it into a texture.
+        let isSent = sentMaps[frameIndex].count == map.texels.count && map.texels.withUnsafeBytes { new in
+            sentMaps[frameIndex].withUnsafeBytes { memcmp(new.baseAddress!, $0.baseAddress!, new.count) == 0 }
+        }
+        guard !isSent else { return texture }
         map.texels.withUnsafeBytes {
             texture.replace(region: MTLRegionMake2D(1, 1, map.width, map.height), mipmapLevel: 0,
                             withBytes: $0.baseAddress!, bytesPerRow: map.width * 4)
         }
+        sentMaps[frameIndex] = map.texels
         return texture
     }
 
