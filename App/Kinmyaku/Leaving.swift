@@ -49,6 +49,7 @@ final class Leaving {
         if session.screen == .title, age == 0 {
             if moment == .back {
                 isDone = true
+                session.start()
                 Meters.say("back:  " + Self.state(session))
                 Meters.say("leaving finished")
                 exit(0)
@@ -59,8 +60,9 @@ final class Leaving {
         let player = session.game.player
         // What has to be so when it ends, and for how long.
         let (isSo, seconds): (Bool, Double) = switch moment {
-        case .dig, .spring, .kiln, .tide: (session.screen == .play && age > 9.3, 0)
-        case .fall: (session.screen == .play && age > 9.3 && !player.grounded && player.velocity.y > 3, 0)
+        case .dig: (session.screen == .play && age > 10.1 && player.grounded && session.game.digTarget(input(session)) != nil, 0)
+        case .spring, .kiln, .tide: (session.screen == .play && age > 9.3, 0)
+        case .fall: (session.screen == .play && age > 9.3 && !player.grounded && player.velocity.y > 8, 0)
         case .lift: (session.screen == .riding, 0.6)
         case .scene: (session.story != nil && age > 5, 3)
         case .page: (session.screen == .map, 3)
@@ -79,6 +81,8 @@ final class Leaving {
         }
     }
 
+    func phase(_ name: String, _ session: GameSession) { Meters.say("phase: \(name), " + Self.state(session)) }
+
     /// Everything that somebody would miss.
     private static func state(_ session: GameSession) -> String {
         let game = session.game, coder = JSONEncoder()
@@ -87,7 +91,7 @@ final class Leaving {
             SHA256.hash(data: (try? coder.encode(value)) ?? Data()).prefix(3).map { String(format: "%02x", $0) }.joined()
         }
         let pack = game.progress.pack.map { "\($0.key) \($0.value)" }.sorted().joined(separator: " ")
-        return String(format: "time %.2f, at %.2f %.2f, lamp %.1f, hearts \(game.player.health), coins \(game.progress.coins), gold \(game.progress.gold), pack [\(pack)], mountain \(short(game.world)), screen \(session.screen)",
+        return String(format: "time %.2f, at %.2f %.2f, lamp %.1f, hearts \(game.player.health), coins \(game.progress.coins), gold \(game.progress.gold), pack [\(pack)], mountain \(short(game.world)), screen \(session.screen) \(session.story.map { "\($0.scene)" } ?? "")",
                       game.time, game.player.position.x, game.player.position.y, game.player.lampLeft)
     }
 }

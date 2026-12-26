@@ -20,11 +20,11 @@ PAL.update(night='#101f42', nightsky='#1a2f5c', glow_fire1='#f6d27a', glow_fire2
 PAL.update({'glow_' + k: PAL[k] for k in ('paperw', 'silkb', 'silkb1', 'red', 'wood', 'gold', 'dark')})
 
 # ---- the village before the earthquake: the same drawings with every crack left out
-seam = House.seam
-House.seam = lambda self, pts, w=5.: self
+mending = House.seam, House.patched, House.sewn
+House.seam = House.patched = House.sewn = lambda self, *_: self
 for r in ('shrine', 'stampOffice', 'teahouse', 'bathhouse', 'lift', 'workshop', 'forge', 'assayOffice', 'storehouse', 'festivalHall', 'carpenter', 'lanterns'):
     n, draw = BUILD[r]; part(f'{n}_whole', draw(True), weight=2.7)
-House.seam = seam
+House.seam, House.patched, House.sewn = mending
 
 # ---- the crack
 def jag(r, y0, y1, w0, w1, step=26, lean=0.):
