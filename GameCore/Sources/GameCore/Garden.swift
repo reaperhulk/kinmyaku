@@ -64,7 +64,7 @@ extension SidePlace {
 
 /// What is over in a moment, so it is never saved: seconds that the light has rested on each seed, and when a mirror last turned and a seed grew.
 public struct Daylight: Codable, Sendable, Equatable {
-    var warmth: [Int: Double] = [:], turnedAt: [Int: Double] = [:], grewAt: [Int: Double] = [:]
+    var warmth: [Int: Double] = [:], turnedAt: [Int: Double] = [:], grewAt: [Int: Double] = [:], freedAt: [Int: Double] = [:]
 }
 
 extension KeyedDecodingContainer {

@@ -11,7 +11,10 @@ public enum GroundMaterial {
         "frostroot", "meltstone", "redsand", "tidemud", "goldreef",
         "gravel", "ash", "ochre", "quartz", "coralrock", "drystone",
         "cedarwall", "strata", "bluewall", "mudbrick", "glyphwall",
+        "openair",
     ]
+    /// What a tile shows where nothing at all is drawn, though nobody can go there.
+    static let none = UInt8.max
     private static let numbers = Dictionary(uniqueKeysWithValues: names.enumerated().map { ($1, UInt8($0)) })
     public static func number(_ name: String) -> UInt8 { numbers[name]! }
 }
@@ -81,7 +84,7 @@ public struct GroundMap: Sendable {
                                 } else {
                                     let ground = names[(Int(material.rawValue) * Numbers.height) * width + place], damage = tiles[place].damage
                                     grounds.insert(ground)
-                                    texels[place] = SIMD4(ground + 1, wall, damage > 0 ? Self.shown(damage, material) : 0, 0)
+                                    texels[place] = SIMD4(ground &+ 1, wall, damage > 0 ? Self.shown(damage, material) : 0, 0)
                                 }
                             }
                         }
@@ -95,7 +98,7 @@ public struct GroundMap: Sendable {
                 let tile = world[x, y], open = tile.material == .air || tile.material == .boulder
                 let water = open ? min(world.water(x, y), World.fullWater) * 255 / World.fullWater : 0
                 if water > 0 { hasWater = true }
-                let ground = open ? 0 : Self.numbers.ground(tile.material, x, y) + 1, wall = Self.numbers.wall(x, y)
+                let ground = open ? 0 : Self.numbers.ground(tile.material, x, y) &+ 1, wall = Self.numbers.wall(x, y)
                 if ground > 0 { grounds.insert(ground - 1) }
                 grounds.insert(wall)
                 texels[y * width + x] = SIMD4(ground, wall, open ? UInt8(water) : Self.shown(tile.damage, tile.material), 0)
@@ -169,13 +172,15 @@ public struct GroundMap: Sendable {
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if blends(material), let border = border(x, y) { return GroundMaterial.number(border) }
-        return inside(material, x, y)
+        let number = inside(material, x, y)
+        return number == GroundMaterial.none ? GroundMaterial.number("snow") : number
     }
 
     private static func blends(_ material: GameCore.Material) -> Bool { material != .seal && material != .bedrock && material != .sand }
 
     private static func inside(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if World.isSeam(row: y) { return GroundMaterial.number("seamrock") }
+        if let place = SidePlace.around(row: y), place.isInOpenAir { return peak(x, y - place.top) }
         let name = switch (Layer.at(depth: y), material) {
         case (_, .seal): "zellige"
         case (_, .sand): "sand"
@@ -208,6 +213,13 @@ public struct GroundMap: Sendable {
         return GroundMaterial.number(name)
     }
 
+    /// The mountain top, with snow above and moss below. The sides and the roof that keep her in are left out of the picture.
+    private static func peak(_ x: Int, _ row: Int) -> UInt8 {
+        if row < 1 || row < 30 && (x == 0 || x == 39) && (row < 9 || x == 39 && row < 10) { return GroundMaterial.none }
+        let edge = Double(row) + 3 * patch(x, row, size: 4)
+        return GroundMaterial.number(edge < 13 ? "snow" : edge < 21 ? "stone" : patch(x, row, size: 6) > 0.6 ? "gravel" : "mossbank")
+    }
+
     /// Where two layers meet, the ground has something of both for a few uneven rows.
     private static func border(_ x: Int, _ y: Int) -> String? {
         let below = (y + Layer.rows / 2) / Layer.rows
@@ -218,7 +230,7 @@ public struct GroundMap: Sendable {
 
     static func wall(_ x: Int, _ y: Int) -> UInt8 {
         let roll = patch(x, y, size: 9), second = roll > 0.5, third = patch(x + 400, y, size: 8) > 0.66
-        let name = if World.isSeam(row: y) { "seamwall" } else {
+        let name = if World.isSeam(row: y) { "seamwall" } else if SidePlace.around(row: y)?.isInOpenAir == true { "openair" } else {
             switch Layer.at(depth: y) {
             case .cedarRoots: third ? (second ? "strata" : "cedarwall") : y < Layer.rows / 2 ? "wall1" : "wall2"
             case .fireAndIce: isFire(x, y) ? "basaltwall" : third ? "bluewall" : "icewall"

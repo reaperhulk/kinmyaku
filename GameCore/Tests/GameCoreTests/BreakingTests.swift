@@ -259,6 +259,8 @@ struct Rascal {
             #expect(isIn && game.sidePlace == place)
             // Low water again, as when it was recorded.
             if let tide = place.tide { while (game.time / tide.period).truncatingRemainder(dividingBy: 1) > 0.0001 { game.player.lampLeft = 100; _ = game.advance(Input()) } }
+            // The same for the wind that breathes.
+            if place.winds.contains(where: \.breathes) { while game.time.truncatingRemainder(dividingBy: Wind.breath) > 0.01 { game.player.lampLeft = 100; _ = game.advance(Input()) } }
             let moves = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
             for (count, letter) in moves.enumerated() {
                 game.player.lampLeft = 100

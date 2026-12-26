@@ -9,9 +9,11 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
     /// Behind the last door in the Seam. See FinnsDoors.swift.
     case finnsDoors = "finns_doors"
     case bellHall = "bell_hall"
+    /// Under the open sky. See Winds.swift.
+    case windyPeak = "windy_peak"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
-    static let newestPlan = 7
+    static let newestPlan = 8
     /// Solid rows below the Seam and between two places, and the most rows that a place can have. Together they
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32
@@ -32,11 +34,14 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
     }
 
     /// The same for its rock as well, halfway to its neighbours.
-    static func around(row: Int) -> SidePlace? {
+    public static func around(row: Int) -> SidePlace? {
         let below = row - World.mountainHeight - gap / 2
         guard below >= 0 else { return nil }
         return all[min(below / (mostRows + gap), all.count - 1)]
     }
+
+    /// Daylight, wind and no walls.
+    public var isInOpenAir: Bool { self == .windyPeak }
 
     public var title: String {
         switch self {
@@ -47,6 +52,7 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
         case .walledGarden: "The Walled Garden"
         case .finnsDoors: "Finn's Door"
         case .bellHall: "The Bell Hall"
+        case .windyPeak: "The Windy Peak"
         }
     }
 
@@ -63,6 +69,7 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
         case .walledGarden: .herbGarden
         case .finnsDoors: .shrine
         case .bellHall: .pagoda
+        case .windyPeak: .windmill
         }
     }
 
@@ -81,6 +88,7 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
         case .walledGarden: 50.2
         case .finnsDoors: 37
         case .bellHall: 76.6
+        case .windyPeak: -33.45
         }
     }
 
@@ -96,7 +104,7 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
     public var corner: Cell { Cell((40 - room.width) / 2, top) }
     /// Every tile with the given characters, in the world.
     func cells(_ marks: Set<Character>) -> [Cell] { room.cells(marks).map { Cell(corner.x + $0.x, corner.y + $0.y) } }
-    /// Where she comes in, which is the lowest in the kiln, and then every other way out.
+    /// Where she comes in, which is the lowest where the way goes up, and then every other way out.
     public var doorways: [Cell] { Self.doorways[self]! }
     /// The stone lanterns, from the top row down.
     public var lanterns: [Cell] { Self.lanterns[self]! }
@@ -105,7 +113,7 @@ public enum SidePlace: String, Codable, Sendable, ByCase {
     public var gates: [Cell] { Self.gates[self]! }
 
     private static let gates = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["B"])) })
-    private static let doorways = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0 == .climbingKiln ? $0.cells(["D"]).reversed() : $0.cells(["D"])) })
+    private static let doorways = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0 == .climbingKiln || $0 == .windyPeak ? $0.cells(["D"]).reversed() : $0.cells(["D"])) })
     private static let lanterns = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["L"])) })
 }
 

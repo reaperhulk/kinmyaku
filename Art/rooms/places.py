@@ -7,7 +7,8 @@ bath that it fills. In the kiln `L` is a hearth, and `k` the clay in the doors b
 the daylight in, `/` and `\\` are mirrors, `6` to `9` the seeds in the order in which they wake, `=` stone lattice that light falls through,
 and `x` `y` `z` the hatches that the first three seeds push open. The first `D` from the top is where she comes in, and in the kiln the last. Behind Finn's door `X` `Y` `Z` are
 the doors that open when he says so, and `*` is what he has for her. In the bell hall `A` is the stone where
-a phrase is heard, `i` `j` `l` `m` `o` the bells from the lowest to the highest, and `u` `v` the floors that open. Lanterns and paintings count from the top down.
+a phrase is heard, `i` `j` `l` `m` `o` the bells from the lowest to the highest, and `u` `v` the floors that open. On the windy peak `L` is a tree
+with a kite in it, and `V` a vane. Lanterns and paintings count from the top down.
 """
 import rooms
 from rooms import HERE, room, write
@@ -236,6 +237,43 @@ song_painting_1 5.1 5.1; song_painting_2 11.6 13.6; song_painting_3 4.1 25.25
 icicles_1 3.4 1 .9; icicles_3 9 1 .8; icicles_2 14.4 1 .9; hang_ice_chimes_1 19.6 1 .8; snow_bank_1 8.6 6 .7; snow_lantern 21.9 6 .65; ice_shards_1 1.7 6 .6
 icicles_2 12.4 7 .9; hang_ice_curtain 22 7 .8; icicles_1 31.6 7 .9; hang_ice_chimes_2 28.6 7 .8; snow_lantern 14.9 14 .7; ice_shards_2 22.4 14 .7; snow_bank_2 33.4 14 .7; ice_flowers 35.4 14 .6
 icicles_1 5 15 1; hang_ice_curtain 10 15 .9; icicles_3 17.6 15 1; hang_ice_chimes_1 27 15 .9; icicles_2 33.6 15 1; frozen_fall 36 26 .9; ice_shards_3 2.2 26 .8; snow_lantern 10 26 .8; snow_lantern 29 26 .8; ice_flowers 18.6 26 .6; snow_bank_1 6 26 .8
+''')
+
+# Fuku's kites: a valley in the open air. What the wind does there is in Winds.swift, and `V` are the vanes that turn it.
+room('windy_peak', 0, 'quiet', '''
+########################################
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#..P..L.D..............................#
+##########...........................L.#
+##########..........................####
+#######..............................###
+####...................................#
+#......................................#
+#......................................#
+#..............................V.....L.#
+#....P........................##########
+##############................##########
+##############....................######
+#######...........................######
+#....................................###
+#...L................................###
+#########............V.................#
+#########.........#######..............#
+######............#######..............#
+#.................#######..............#
+#.................#######..............#
+#......................................#
+#..D....P.........................L....#
+########################################
+########################################
+''', '''
 ''')
 
 # Behind the last door in the hall of the great bowl, which opens only when Finn says so: three rooms, each smaller than the one before.

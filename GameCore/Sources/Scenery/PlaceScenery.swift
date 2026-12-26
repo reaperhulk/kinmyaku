@@ -21,7 +21,7 @@ extension Scenery {
                 list.append(instance)
             }
             for door in place.doorways { add("place_doorway", foot(door)) }
-            for lantern in lanterns where !place.isKiln && (place.tide == nil || sheets[.sideStories]?.parts["tide_shrine"] == nil) {
+            for lantern in lanterns where !place.isKiln && !place.isInOpenAir && (place.tide == nil || sheets[.sideStories]?.parts["tide_shrine"] == nil) {
                 add("stone_light", foot(lantern.cell))
                 guard lantern.isLit else { continue }
                 let flicker = 1 + 0.06 * sin(t * 9 + Float(lantern.cell.x)) + 0.04 * sin(t * 14.3 + Float(lantern.cell.y))
@@ -35,6 +35,10 @@ extension Scenery {
         if !place.finnsDoors.isEmpty { addFinnsDoors(place, game, view, t, to: &picture) }
         if !place.songs.isEmpty { addBells(place, game, view, t, to: &picture) }
         if place.isKiln { addKiln(place, lanterns, isOpen, view, t, to: &picture) }
+        if place.isInOpenAir {
+            addPeak(place, game, view, t, to: &picture)
+            return
+        }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
             if view.shows(light, within: 6) { picture.glows.append(Glow(place: light, radius: 5.2, strength: 0.86)) }
@@ -144,7 +148,7 @@ extension Scenery {
 
     /// What changes there as she goes and can be heard: burning lanterns, running water, and those who sit in it.
     func placeThings(_ place: SidePlace, _ game: Game) -> [SceneSounds.Thing] {
-        var things = game.lanterns(in: place).filter(\.isLit).map { SceneSounds.Thing(part: place.isKiln ? "kiln_fire" : "stone_light_flame", place: foot($0.cell) - SIMD2(0, 0.62)) }
+        var things = place.isInOpenAir ? [] : game.lanterns(in: place).filter(\.isLit).map { SceneSounds.Thing(part: place.isKiln ? "kiln_fire" : "stone_light_flame", place: foot($0.cell) - SIMD2(0, 0.62)) }
         if let source = place.source, let first = place.bath.first, let last = place.bath.last {
             if game.openPlugs(in: place) == place.plugs.count { things.append(.init(part: "spring_water", place: SIMD2(Float(source.x) - 0.5, Float(source.y) + 1))) }
             if game.isAwake(place) { things.append(.init(part: "monkey_1", place: SIMD2(Float(first.x + last.x + 1) / 2, Float(first.y)))) }
@@ -172,7 +176,7 @@ extension Scenery {
     /// Each has a way in that looks like what is behind it.
     private static func stair(of place: SidePlace) -> String {
         switch place {
-        case .lanternPath, .bellHall: "place_stair"
+        case .lanternPath, .bellHall, .windyPeak: "place_stair"
         case .hotSpring: "door_spring"
         case .climbingKiln: "door_kiln"
         case .tideCave: "door_tide"

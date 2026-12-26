@@ -126,6 +126,12 @@ public struct Game: Codable, Sendable {
     public internal(set) var finnsWord = FinnsWord()
     var finnsPockets = FinnsPockets()
     var singing = Singing()
+    /// How fast a wind is carrying her sideways. Worked out anew in every step.
+    var windPush: Double {
+        get { gust.push }
+        set { gust.push = newValue }
+    }
+    private var gust = Gust()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -229,12 +235,14 @@ public struct Game: Codable, Sendable {
         time += dt
         updateLamp(dt, &events)
         rideSteam(input, &events)
+        rideWind(input, dt)
         useLine(input, dt, &events)
         movePlayer(input, dt, &events)
         smashGround(input, &events)
         dig(input, dt, &events)
         turnMirror(input, &events)
         ringBells(input, &events)
+        turnVane(input, &events)
         swingPickaxe(input, dt, &events)
         burnFuses(dt, &events)
         updateBoulders(dt, &events)
@@ -270,7 +278,8 @@ public struct Game: Codable, Sendable {
     }
 
     private mutating func updateLamp(_ dt: Double, _ events: inout [Event]) {
-        guard !isAtSurface, player.lampLeft > 0 else { return }
+        // Nobody needs a lamp under the open sky.
+        guard !isAtSurface, player.lampLeft > 0, sidePlace?.winds.isEmpty != false else { return }
         if progress.assist.lamp == .endless { progress.assist.spared += dt; return }
         player.lampLeft -= dt
         if player.lampLeft <= 0 {
@@ -292,7 +301,7 @@ public struct Game: Codable, Sendable {
         if steerLock == 0 {
             let rate = (player.grounded ? Feel.groundGrip : player.line != nil ? Feel.lineGrip : Feel.airGrip) * dt
             let speed = progress.runSpeed * (player.isSwimming && !progress.has(.divingBell) ? Feel.waterSpeed : 1)
-            let change = (steerIntoHole(input) ?? stick * speed) - player.velocity.x
+            let change = (steerIntoHole(input) ?? stick * speed + windPush) - player.velocity.x
             player.velocity.x += min(max(change, -rate), rate)
         }
 

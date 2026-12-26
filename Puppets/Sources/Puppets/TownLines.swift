@@ -109,6 +109,10 @@ enum TownLines {
             (.one(.fiddler), "I heard the bells answer. I've been trying to play it since. It's all in the waiting."),
             (.child, "Did a mountain just go DONG? Did you do that? Can you do it again?"),
             (.anyone, "Jakuen smiled this morning. I know! I went and told everybody.")]
+        case .kites: [
+            (.one(.kendamaBoy), "Five kites! The red one looked at me. It did! Kites can look."),
+            (.child, "I want to be a kite. I'd only come down for noodles."),
+            (.anyone, "There are kites over the windmill again. I walked into a post, looking up.")]
         case .garden: [
             (.one(.oldMiner), "Sunlight, that far down? In my day we had to imagine it."),
             (.child, "Midori says a tree woke up. Do trees snore? I'm going to go and listen to one."),
@@ -138,6 +142,9 @@ enum TownLines {
             (.one(.fiddler), "Five notes, coming up through the street! I had to sit down and write them on my sleeve."),
             (.elder, "The ground hummed last night. My mother used to say that's the mountain, asleep and happy."),
             (.anyone, "All my cups were ringing on the shelf today. Very softly. In tune, I think.")]
+        case .windyPeak: [
+            (.keeper(.boathouse), "You let the wind carry you? Hm. That's sailing. You've gone sailing without a boat."),
+            (.anyone, "Somebody saw a miner fly past the peak this morning. I said, that'll be ours.")]
         // Nobody knows about it.
         case .finnsDoors: []
         }

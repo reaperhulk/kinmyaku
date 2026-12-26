@@ -153,6 +153,9 @@ static inline float beyondWall(float2 p, constant PrintUniforms &u, texture2d<ui
     return saturate(0.5 + 0.5 * (here - 0.5) / max(length(slope) * 4, 0.07));
 }
 
+/// The wall that is not there. Must match its place in `GroundMaterial.names`.
+constant int openAir = 47;
+
 /// Returns light on open space, light on rock, how violet it is, and how far beyond the wall the point is.
 static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant Lamp *lamps, texture2d<uint> map,
                                  texture2d<float> noise) {
@@ -172,6 +175,9 @@ static inline float4 lightLevels(float2 p, constant PrintUniforms &u, constant L
         open = max(open, lit);
         rock = max(rock, through);
     }
+    // On the peak there is no wall, only sky right up to the rock, and daylight falls on everything.
+    if (int(tileAt(map, u.mapSize, floor(clamp(p, float2(0, 0), u.mapSize - 1))).y) == openAir)
+        return float4(max(open, 0.8), max(rock, 0.62), 0, saturate(0.5 - 4 * (solidity(map, u.mapSize, handCut(noise, p)) - 0.5)));
     return float4(open, rock, saturate((violet - plain) * 60), beyondWall(p, u, map, noise));
 }
 

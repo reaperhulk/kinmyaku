@@ -721,5 +721,20 @@
   ],
   "glow": true,
   "tiles": 6
+ },
+ "openair": {
+  "inks": [
+   "24507c",
+   "5c8ca4",
+   "b4ccbc",
+   "f0dcac"
+  ],
+  "second": null,
+  "glow": false,
+  "tiles": 6,
+  "far": [
+   "3a7ca4",
+   "f6dca8"
+  ]
  }
 }

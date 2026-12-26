@@ -70,6 +70,8 @@ public struct Room: Codable, Sendable {
         // In the bell hall: the stone that listens, bells from the lowest to the highest, and the floors that open for a phrase.
         "A": Tile(.air), "i": Tile(.air), "j": Tile(.air), "l": Tile(.air), "m": Tile(.air), "o": Tile(.air),
         "u": Tile(.bedrock), "v": Tile(.bedrock),
+        // On the windy peak: a vane that turns the wind. There `L` is a tree with a kite in it.
+        "V": Tile(.air),
         // The doors that open when Finn says so.
         "X": Tile(.bedrock), "Y": Tile(.bedrock), "Z": Tile(.bedrock),
         "1": Tile(.clay, ore: .copper), "2": Tile(.clay, ore: .silver), "3": Tile(.clay, ore: .amethyst),

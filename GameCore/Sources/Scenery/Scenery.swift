@@ -276,7 +276,7 @@ public struct Scenery: Sendable {
         if let place = SidePlace.at(row: Int(row)) {
             // His own toys lie there.
             if !place.finnsDoors.isEmpty { sets.insert(.nursery) }
-            if place.source != nil || place.isKiln || place.tide != nil || !place.finnsDoors.isEmpty || !place.songs.isEmpty || !place.seeds.isEmpty { sets.insert(.sideStories) }
+            if place.source != nil || place.isKiln || place.tide != nil || !place.finnsDoors.isEmpty || !place.songs.isEmpty || !place.seeds.isEmpty || place.isInOpenAir { sets.insert(.sideStories) }
             return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
                 .union(flourishes.map(\.set).filter { $0 == .caveFlourishes })
         }
@@ -323,11 +323,12 @@ public struct Scenery: Sendable {
         let layers = Layer.allCases.filter { layer in rooms.contains { $0.layer == layer } }
         for layer in layers { addDistance(distances[layer], view, t, to: &picture) }
         let sidePlace = SidePlace.at(row: Int(view.camera.y))
-        if let sidePlace { addDistance(placeDistances[sidePlace], view, t, to: &picture) }
+        if let sidePlace, !sidePlace.isInOpenAir { addDistance(placeDistances[sidePlace], view, t, to: &picture) }
+        if let open = SidePlace.around(row: Int(view.camera.y)), open.isInOpenAir { addOpenSky(open, view, t, to: &picture) }
         // Together, so that the graphics chip changes its pictures only once.
         if flourishes.contains(.beams) {
             for layer in layers { addBeams(layer, distances[layer], view, t, to: &picture) }
-            if let sidePlace { addBeams(sidePlace.look, placeDistances[sidePlace], view, t, to: &picture) }
+            if let sidePlace, !sidePlace.isInOpenAir { addBeams(sidePlace.look, placeDistances[sidePlace], view, t, to: &picture) }
         }
         if hasSky {
             if let sheet = sheets[.weather] { moments.add(to: &picture, sheet, view) }

@@ -57,6 +57,8 @@ struct SoundTable {
         case .gateOpened(.walledGarden): Cue(name: "garden_blooms")
         // The last phrase has its own sound.
         case .gateOpened(.bellHall): nil
+        // All five kites fly, and the wind is glad of it.
+        case .gateOpened(.windyPeak): Cue(name: variant("wind_gust"), delay: 1.5)
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
         case .tideTurned(let isRising): Cue(name: isRising ? "tide_rises" : "tide_falls")
         case .turned: Cue(name: variant("mirror_turns"))
@@ -237,7 +239,8 @@ enum SoundMix {
     /// Nil in the open air and under water.
     static func space(for game: Game) -> Space? {
         if game.isAtSurface || game.isUnderWater { return nil }
-        // The side places are halls of stone, wherever their rows are.
+        if game.sidePlace?.isInOpenAir == true { return nil }
+        // The other side places are halls of stone, wherever their rows are.
         return game.sidePlace == nil ? space(at: Int(game.player.position.y)) : .tomb
     }
 
@@ -269,6 +272,8 @@ enum SoundMix {
         let depth = Int(game.player.position.y)
         // Each place beside the mountain has its own piece, which plays alone.
         if game.sidePlace == .finnsDoors { return ["ambient_finns_doors": 1, "music_finns_room": 1] }
+        // The wind above the clouds, and the village's tune from far below.
+        if game.sidePlace == .windyPeak { return ["ambient_high_sky": 1, "music_village_blossom": 0.8] }
         if let place = game.sidePlace { return ["ambient_\(place.rawValue)": 1, "music_\(place.rawValue)": game.isUnderWater ? 0.5 : 1] }
         let place = if game.isAtSurface { 0 }
             else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }

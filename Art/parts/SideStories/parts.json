@@ -1019,6 +1019,426 @@
    ],
    "motion": [],
    "gust": false
+  },
+  "peak_far": {
+   "files": {
+    "fill": "peak_far.png",
+    "line": "peak_far_line.png"
+   },
+   "size": [
+    7.0,
+    4.0655
+   ],
+   "pivot": [
+    0.0,
+    0.5786
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "peak_ridges": {
+   "files": {
+    "fill": "peak_ridges.png",
+    "line": "peak_ridges_line.png"
+   },
+   "size": [
+    7.0,
+    3.8155
+   ],
+   "pivot": [
+    0.0,
+    0.5512
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "peak_hills": {
+   "files": {
+    "fill": "peak_hills.png",
+    "line": "peak_hills_line.png"
+   },
+   "size": [
+    7.0,
+    2.9286
+   ],
+   "pivot": [
+    0.0,
+    0.4142
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "peak_sea": {
+   "files": {
+    "fill": "peak_sea.png",
+    "line": "peak_sea_line.png"
+   },
+   "size": [
+    7.0,
+    1.7143
+   ],
+   "pivot": [
+    0.0,
+    0.3338
+   ],
+   "motion": [],
+   "gust": false,
+   "repeats": true
+  },
+  "peak_cloud": {
+   "files": {
+    "fill": "peak_cloud.png",
+    "line": "peak_cloud_line.png"
+   },
+   "size": [
+    3.994,
+    0.5774
+   ],
+   "pivot": [
+    0.5177,
+    0.4976
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0.3,
+     "y": 0.05,
+     "period": 11,
+     "period_x": 17
+    }
+   ],
+   "gust": false
+  },
+  "peak_sun": {
+   "files": {
+    "fill": "peak_sun.png",
+    "line": "peak_sun_line.png"
+   },
+   "size": [
+    1.5,
+    1.506
+   ],
+   "pivot": [
+    0.5001,
+    0.4981
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_geese": {
+   "files": {
+    "fill": "peak_geese.png",
+    "line": "peak_geese_line.png"
+   },
+   "size": [
+    1.1786,
+    0.5774
+   ],
+   "pivot": [
+    0.4552,
+    0.5593
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0.6,
+     "y": 0.15,
+     "period": 9,
+     "period_x": 23
+    }
+   ],
+   "gust": false
+  },
+  "peak_kite_1": {
+   "files": {
+    "fill": "peak_kite_1.png",
+    "line": "peak_kite_1_line.png"
+   },
+   "size": [
+    0.9286,
+    1.5417
+   ],
+   "pivot": [
+    0.5011,
+    0.3942
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 3.1999999999999997
+    }
+   ],
+   "gust": false
+  },
+  "peak_kite_2": {
+   "files": {
+    "fill": "peak_kite_2.png",
+    "line": "peak_kite_2_line.png"
+   },
+   "size": [
+    0.9286,
+    1.7857
+   ],
+   "pivot": [
+    0.5011,
+    0.3403
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 3.5
+    }
+   ],
+   "gust": false
+  },
+  "peak_kite_3": {
+   "files": {
+    "fill": "peak_kite_3.png",
+    "line": "peak_kite_3_line.png"
+   },
+   "size": [
+    1.7143,
+    1.4702
+   ],
+   "pivot": [
+    0.4999,
+    0.3649
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 3.8
+    }
+   ],
+   "gust": false
+  },
+  "peak_kite_4": {
+   "files": {
+    "fill": "peak_kite_4.png",
+    "line": "peak_kite_4_line.png"
+   },
+   "size": [
+    1.0,
+    1.5774
+   ],
+   "pivot": [
+    0.5009,
+    0.3853
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 4.1
+    }
+   ],
+   "gust": false
+  },
+  "peak_kite_5": {
+   "files": {
+    "fill": "peak_kite_5.png",
+    "line": "peak_kite_5_line.png"
+   },
+   "size": [
+    1.5,
+    1.506
+   ],
+   "pivot": [
+    0.5001,
+    0.4036
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 7,
+     "period": 4.4
+    }
+   ],
+   "gust": false
+  },
+  "peak_pine": {
+   "files": {
+    "fill": "peak_pine.png",
+    "line": "peak_pine_line.png"
+   },
+   "size": [
+    2.1786,
+    2.9286
+   ],
+   "pivot": [
+    0.8673,
+    0.9249
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.06,
+     "period": 3.3,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": false
+  },
+  "peak_snag": {
+   "files": {
+    "fill": "peak_snag.png",
+    "line": "peak_snag_line.png"
+   },
+   "size": [
+    1.3214,
+    2.0357
+   ],
+   "pivot": [
+    0.8102,
+    0.8932
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 3.1,
+     "power": 1.6,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": false
+  },
+  "peak_board_1": {
+   "files": {
+    "fill": "peak_board_1.png",
+    "line": "peak_board_1_line.png"
+   },
+   "size": [
+    1.3571,
+    1.6131
+   ],
+   "pivot": [
+    0.5003,
+    0.8844
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_board_2": {
+   "files": {
+    "fill": "peak_board_2.png",
+    "line": "peak_board_2_line.png"
+   },
+   "size": [
+    1.3571,
+    1.6131
+   ],
+   "pivot": [
+    0.5003,
+    0.8844
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_board_3": {
+   "files": {
+    "fill": "peak_board_3.png",
+    "line": "peak_board_3_line.png"
+   },
+   "size": [
+    1.3571,
+    1.6131
+   ],
+   "pivot": [
+    0.5003,
+    0.8844
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_vane": {
+   "files": {
+    "fill": "peak_vane.png",
+    "line": "peak_vane_line.png"
+   },
+   "size": [
+    0.8929,
+    1.8214
+   ],
+   "pivot": [
+    0.5212,
+    0.881
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_arrow": {
+   "files": {
+    "fill": "peak_arrow.png",
+    "line": "peak_arrow_line.png"
+   },
+   "size": [
+    1.6429,
+    0.7202
+   ],
+   "pivot": [
+    0.5,
+    0.4978
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_streak": {
+   "files": {
+    "fill": "peak_streak.png",
+    "line": "peak_streak_line.png"
+   },
+   "size": [
+    1.4286,
+    0.256
+   ],
+   "pivot": [
+    0.5002,
+    0.4269
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_string": {
+   "files": {
+    "fill": "peak_string.png",
+    "line": "peak_string_line.png"
+   },
+   "size": [
+    0.2202,
+    1.1845
+   ],
+   "pivot": [
+    0.4961,
+    0.9339
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "peak_petal": {
+   "files": {
+    "fill": "peak_petal.png",
+    "line": "peak_petal_line.png"
+   },
+   "size": [
+    0.2917,
+    0.3631
+   ],
+   "pivot": [
+    0.4967,
+    0.497
+   ],
+   "motion": [],
+   "gust": false
   }
  },
  "scenes": {}

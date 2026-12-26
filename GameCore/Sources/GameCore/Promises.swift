@@ -2,7 +2,7 @@
 ///
 /// The raw values are in every save, so they stay as they are.
 public enum Promise: String, Codable, Sendable, ByCase {
-    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", kiln = "light_the_kiln", tide = "visit_the_tide_cave", garden = "wake_the_garden", bells = "answer_the_bells"
+    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", kiln = "light_the_kiln", tide = "visit_the_tide_cave", garden = "wake_the_garden", bells = "answer_the_bells", kites = "free_the_kites"
 
     /// Who asks, and who says thanks.
     public var giver: Repair {
@@ -14,6 +14,7 @@ public enum Promise: String, Codable, Sendable, ByCase {
         case .tide: .boathouse
         case .garden: .herbGarden
         case .bells: .pagoda
+        case .kites: .windmill
         }
     }
 
@@ -27,6 +28,7 @@ public enum Promise: String, Codable, Sendable, ByCase {
         case .tide: 320
         case .garden: 600
         case .bells: 1200
+        case .kites: 750
         }
     }
 }
@@ -100,6 +102,7 @@ extension Game {
         case .spring: springProgress(in: .hotSpring)
         case .tide: (promises.lit[.tideCave, default: []].count, SidePlace.tideCave.lanterns.count)
         case .kiln: (promises.lit[.climbingKiln, default: []].count, SidePlace.climbingKiln.lanterns.count)
+        case .kites: (promises.lit[.windyPeak, default: []].count, SidePlace.windyPeak.lanterns.count)
         case .bells: (sung(in: .bellHall), SidePlace.bellHall.songs.count)
         case .garden: (promises.grown[.walledGarden, default: []].count, SidePlace.walledGarden.seeds.count)
         }

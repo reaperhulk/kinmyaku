@@ -9,6 +9,8 @@ struct GroundMapTests {
         #expect(map.texels.count == world.width * (world.height + 1))
         for y in 0..<world.height { for x in 0..<world.width {
             let texel = map.texels[y * world.width + x], material = world[x, y].material
+            // The sides and the roof of the peak look like sky.
+            if material == .bedrock, SidePlace.around(row: y)?.isInOpenAir == true { continue }
             #expect((texel.x == 0) == (material == .air || material == .boulder))
             #expect(Int(texel.x) <= GroundMaterial.names.count && Int(texel.y) < GroundMaterial.names.count)
         } }
@@ -93,6 +95,7 @@ struct LampsTests {
             for x in 0..<world.width {
                 let material = world[x, y].material, texel = map.texels[y * map.width + x]
                 let isOpen = material == .air || material == .boulder
+                if material == .bedrock, SidePlace.around(row: y)?.isInOpenAir == true, texel.x == 0 { continue }
                 #expect(texel.x == (isOpen ? 0 : GroundMap.ground(material, x, y) + 1) && texel.y == GroundMap.wall(x, y))
             }
         }

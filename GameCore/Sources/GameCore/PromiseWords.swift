@@ -19,6 +19,7 @@ extension Promise {
         case .tide: "Where the sea breathes"
         case .garden: "Light for the garden"
         case .bells: "What the bells say"
+        case .kites: "Five kites"
         }
     }
 
@@ -31,6 +32,7 @@ extension Promise {
         case .tide: "Go through the Tide Cave and light the lamp at its shrine. The water comes and goes."
         case .garden: "Turn the old mirrors in the walled garden with your pickaxe, until daylight reaches all four seeds."
         case .bells: "Listen in the Bell Hall below the pagoda, and ring the bells in the order in which they sang."
+        case .kites: "Climb the Windy Peak and free all five kites. Jump into the wind. Your pickaxe turns its vanes."
         }
     }
 
@@ -47,6 +49,8 @@ extension Promise {
                        "I bring it news from the street. It drops a petal when it's heard enough."]
         case .bells: ["The hall below sings one more note now, very low. I think that one is you.",
                       "I went down and rang the wrong bell on purpose. It forgave me at once."]
+        case .kites: ["Look up! All five. The fish one's showing off, as usual. I bring it rice cakes. It never comes down.",
+                      "I can tell the weather by them now. If I can't see them, it's foggy. If I can, it's kite weather."]
         }
     }
 
@@ -104,6 +108,13 @@ extension Promise {
             waits: ["Do not count the bells. Watch which one shines, and be the echo.",
                     "A wrong note is only a note that came early. The hall will sing it for you again."],
             thanks: ["I heard it through the floor. They asked, and somebody answered. That is all a bell wants."])
+        case .kites: Words(
+            asks: ["Five kites I made, one for each wind. Then came a sixth wind, and off they went, up the peak!",
+                   "They're stuck in the trees up there. Would you? The wind helps. Jump, and it picks you right up."],
+            left: { $0 == 1 ? "One more kite! I've got its string all wound up and ready." : "\($0) kites still up there. I can see their tails from here, if I stand on a rice barrel." },
+            waits: ["There are two old vanes up there. Give one a good knock, and the wind goes the other way.",
+                    "Don't climb. Let yourself be carried! It's how I feel about soup, too."],
+            thanks: ["All five, right over my windmill! Oh, look at them dance. Here, and take a rice cake."])
         }
     }
 }
@@ -178,6 +189,11 @@ extension SidePlace {
             ["The hall sings, and you sing it back. That is the whole of the rule.", "If you lose the tune, stand still. It comes round again."],
             ["Five friends hung five bells here, so that each could hear when another was coming home."],
             ["The bells crack too, in the cold. We mend them with gold.", "Then they sound a little lower, and kinder."],
+        ]
+        case .windyPeak: [
+            ["From up here you can see the whole way you've come.", "It looks shorter than it was. It always does."],
+            ["Halfway. The last wind has to stop for breath, and so may you.", "Whoever sat here before you left a cushion."],
+            ["The wind up here lifts anybody who asks. Jump into it, and steer.", "Pull down, and it lets you go."],
         ]
         case .finnsDoors: [
             ["Somebody drew on the wall, very low down. A big one, a small one and a cat.", "All three of them are smiling."],

@@ -40,6 +40,7 @@ extension Game {
             if let mirror = step.mirror { return "The mirror to knock round is " + way(to: [mirror]) }
             return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) } ?? "The light is on its way to the seed. Give it a moment"
         }
+        if !place.winds.isEmpty { return windHint(in: place) }
         let dark = lanterns(in: place).filter { !$0.isLit }.map(\.cell), shut = place.plugs.filter { world.isSolid($0.x, $0.y) }
         if place.isKiln {
             // The lowest hearth comes first, and then the doors.
@@ -57,6 +58,16 @@ extension Game {
         if !dark.isEmpty { return "The nearest dark lantern is " + way(to: dark) }
         if !shut.isEmpty { return "The nearest plug of clay is " + way(to: shut) }
         return isAwake(place) ? nil : "The water is on its way down. Give it a moment"
+    }
+
+    /// Which wind to take to the nearest kite that is left, by the height that she is at.
+    private func windHint(in place: SidePlace) -> String? {
+        let left = lanterns(in: place).filter { !$0.isLit }.map(\.cell)
+        guard !left.isEmpty else { return nil }
+        let p = player.position, isRight = p.x > Double(place.corner.x + 24)
+        if let near = left.first(where: { abs(Double($0.y + 1) - p.y) < 2 && ($0.x > place.corner.x + 17) == isRight }) { return "There is a kite " + way(to: [near]) }
+        if let vane = nearVane { return "Knock the vane with your pickaxe. The wind blows " + (isTurned(vane, in: place) ? "across to the left" : "straight up") + " now" }
+        return "The nearest kite is " + way(to: left) + ". Jump into the wind, and steer with the stick"
     }
 
     private func way(to cells: [Cell]) -> String {

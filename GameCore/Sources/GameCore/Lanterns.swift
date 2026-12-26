@@ -37,6 +37,7 @@ extension Game {
 
     mutating func light(_ index: Int, in place: SidePlace, _ events: inout [Event]) {
         promises.lit[place, default: []].insert(index)
+        if !place.winds.isEmpty { daylight.freedAt[index] = time }
         events.append(.lit(place.lanterns[index], left: place.lanterns.count - promises.lit[place]!.count))
         guard isGateOpen(in: place) else { return }
         openGates()

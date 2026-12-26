@@ -265,10 +265,13 @@ MATERIALS.update(
  frostroot=(frostroot, I('1b3354', '3a5672', '92806a', 'c4b088'), I('24507c', '6498b0', 'c4dcd0', 'f4eed4')), meltstone=(meltstone, I('16243f', '323f5c', '6a7078', 'a89c88'), I('30385a', '6c6478', 'd4a870', 'f0d098')),
  redsand=(redsand, I('2a2448', '5c3850', 'b4583c', 'e2905c'), I('342e50', '744e68', 'd49070', 'f2cca0')), tidemud=(tidemud, I('24284a', '4e3c54', '985444', 'c88a64'), I('344868', '7090a0', 'd8d0b8', 'f6ecd0')),
  goldreef=(goldreef, I('142444', '30506e', '7c9498', 'c8c8b0'), I('c08a30', 'd8a640', 'eec468', 'f8e4a4')))
+# Behind the peak there is no wall at all, so nothing of this shows but its distance.
+def openair(): return np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N))
+MATERIALS['openair'] = (openair, I('24507c', '5c8ca4', 'b4ccbc', 'f0dcac'), None)
 GLOW = GLOW + ('goldreef',)
 # The distance behind the openings of each wall, at the top and at the bottom of the screen.
-FAR = dict(cedar=I('3f7488', 'c0ceb0'), ice=I('2b5a86', 'c8dec8'), rose=I('bc7c66', 'f8dfa8'), red=I('8a4a5c', 'f4be74'), sea=I('2c6684', 'cfe0bc'), seam=I('1a2150', '7a6c94'))
-WALLS = dict(wall1='cedar', wall2='cedar', cedarwall='cedar', icewall='ice', basaltwall='ice', bluewall='ice', rosewall='rose', tombwall='rose', glyphwall='rose', redwall='red', rootwall='red', seawall='sea', grottowall='sea', seamwall='seam')
+FAR = dict(cedar=I('3f7488', 'c0ceb0'), ice=I('2b5a86', 'c8dec8'), rose=I('bc7c66', 'f8dfa8'), red=I('8a4a5c', 'f4be74'), sea=I('2c6684', 'cfe0bc'), seam=I('1a2150', '7a6c94'), air=I('3a7ca4', 'f6dca8'))
+WALLS = dict(wall1='cedar', wall2='cedar', cedarwall='cedar', icewall='ice', basaltwall='ice', bluewall='ice', rosewall='rose', tombwall='rose', glyphwall='rose', redwall='red', rootwall='red', seawall='sea', grottowall='sea', seamwall='seam', openair='air')
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for k in sys.argv[2:] or MATERIALS: Image.fromarray((np.stack(MATERIALS[k][0](), -1) * 255 + .5).astype('u1')).save(f'{out}/{k}.png')

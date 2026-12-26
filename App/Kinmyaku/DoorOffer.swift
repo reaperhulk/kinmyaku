@@ -31,6 +31,9 @@ extension DoorOffer {
         case .into(let place) where !place.songs.isEmpty:
             let left = place.songs.count - game.sung(in: place)
             return DoorOffer(act: .enter(doorway), title: place.title, detail: left == 0 ? "Go down" : "\(left) \(left == 1 ? "song" : "songs") to answer")
+        case .into(let place) where !place.winds.isEmpty:
+            let left = game.lanterns(in: place).count { !$0.isLit }
+            return DoorOffer(act: .enter(doorway), title: place.title, detail: left == 0 ? "Go up" : "\(left) \(left == 1 ? "kite" : "kites") to free")
         case .into(let place):
             let dark = game.lanterns(in: place).count { !$0.isLit }
             let asleep = place.seeds.indices.count { !game.hasGrown($0, in: place) }

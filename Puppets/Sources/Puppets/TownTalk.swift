@@ -279,6 +279,8 @@ public struct TownTalk: Sendable {
                               "There's a cold kiln inside the hill, and Haru is looking for somebody who has a good lamp."])
             case .bells: pick(["Jakuen keeps an ear to the pagoda's floor. You could ask what there is to hear.",
                                "Jakuen has a favour to ask, and is in no hurry at all to ask it. You'd better go."])
+            case .kites: pick(["Fuku's been up on a rice barrel all morning, looking at the peak. You could ask what's up there.",
+                               "Fuku has five balls of string, and nothing on the end of any of them. There's a story there. Ask."])
             case .garden: pick(["Midori has been humming at a wall since morning. You could ask who's behind it.",
                                 "Midori wants a favour, and is watering the same pot for the third time to think how to ask."])
             }

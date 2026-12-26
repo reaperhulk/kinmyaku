@@ -33,10 +33,21 @@ Behind the last door
   finn_door_1..3       a door of one, two or three tiles' height that rolls up. It hangs from its pivot.
   finn_drawing         a big one, a small one and a cat, drawn low on the wall with chalk
   finn_pebble          a pebble on a folded cloth
+The windy peak
+  peak_far, peak_ridges, peak_hills, peak_sea       strips of mountains and clouds that repeat every 14 tiles, from far to near. They stand on their pivot.
+  peak_cloud           a long cloud with round ends, as in old prints
+  peak_sun, peak_geese
+  peak_kite_1..5       a carp, a diamond, a crane, a cat's face and a fan, each with its tail. The string is tied to the pivot.
+  peak_pine            a tree bent by the wind, 3 tiles tall. peak_snag is the short one with bare twigs that a kite hangs in.
+  peak_vane, peak_arrow       the post, and what turns on top of it, 1.42 tiles above the ground, pointing right
+  peak_streak          a line of wind, one and a quarter tiles long. peak_petal flies along with it.
+  peak_board_1..3      small painted boards to read, from the summit down
+  peak_string          one tile of kite string, upwards from the pivot
 In the street
   door_spring, door_kiln, door_tide, door_garden
 """
 from parts import *
+from backdrops import Strip, L as WIDE
 from cedar_roots import blob, path
 import places as fresco
 PARTS.clear(); PLACES.clear()
@@ -530,4 +541,75 @@ def finn_pebble():
     return a.poly(blob(503, 25, 18, .06, 30) + [0, -28], 'stone', .9).poly(blob(504, 13, 7, .1, 24) + [-7, -36], 'stone1' if 'stone1' in PAL else 'cream2', 0).stroke('M-18,-22C-4,-30 6,-18 22,-30', 'glow_gold', 3)
 part('finn_way', finn_way(), motion=()); part('finn_drawing', finn_drawing()); part('finn_pebble', finn_pebble())
 [part(f'finn_door_{k}', finn_door(k), (0, 0), motion=()) for k in (1, 2, 3)]
+
+# ---- the windy peak: open sky, five lost kites, and wind to ride on
+PAL.update((k, '#' + v) for k, v in (q.split(':') for q in 'pk1:a9c4bc pk2:7fa9b2 pk3:5889a0 pk4:356b8a pk5:234f73 pkl:e9e2c2 pkw:f7ecd0 pkp:f2c9a0 pks:ee9a62'.split()))
+def cloud_bank(y, seed, col, light, n=13, low=230):
+    """Round heads of cloud along a line, each with a curl drawn into it."""
+    r = random.Random(seed); s = Strip(); heads = [(WIDE * (i + r.uniform(.1, .9)) / n, r.uniform(34, 66)) for i in range(n)]
+    s.land(y + 6, ((6, 2, seed), (4, 5, 1)), col, 0, low)
+    for x, R in heads: s.put(Art().ell(0, 0, R, R * .72, col, .7).ell(-R * .1, -R * .16, R * .74, R * .46, light, 0).line(f'M{-R*.5:.0f},{R*.1:.0f}C{-R*.4:.0f},{-R*.4:.0f} {R*.3:.0f},{-R*.4:.0f} {R*.28:.0f},{-R*.02:.0f}C{R*.24:.0f},{R*.2:.0f} {-R*.1:.0f},{R*.16:.0f} {-R*.06:.0f},{-R*.06:.0f}', .6), x, y)
+    return s.land(y + 20, ((6, 2, seed), (4, 5, 1)), col, 0, low)
+def long_cloud(w, col, light):
+    a = Art()
+    for x, y, k in ((0, 0, 1.), (-w * .16, 17, .74), (w * .2, -16, .56)): h = 11; q = w * k / 2; a.fill(f'M{x-q+h},{y-h}H{x+q-h}A{h},{h} 0 0,1 {x+q-h},{y+h}H{x-q+h}A{h},{h} 0 0,1 {x-q+h},{y-h}Z', col, 0).fill(f'M{x-q+h},{y-h+3}H{x+q*.6}V{y-h+8}H{x-q+h}Z', light, 0)
+    return a
+def tail(a, x, y, n, cols, dx=5):
+    pts = [(x + dx * i + 9 * math.sin(i * 1.1), y + 20 * i) for i in range(n + 1)]; a.stroke('M' + 'L'.join(f'{u:.0f},{v:.0f}' for u, v in pts), 'dark', 2.4)
+    for i, (u, v) in enumerate(pts[1:]): a.fill(f'M{u-12:.0f},{v-7:.0f}L{u},{v}L{u-12:.0f},{v+7:.0f}ZM{u+12:.0f},{v-7:.0f}L{u},{v}L{u+12:.0f},{v+7:.0f}Z', cols[i % len(cols)], .6)
+    return a
+def peak_kite(k):
+    """Tied at the pivot, which is the middle of the kite."""
+    a = Art()
+    if k == 1:
+        tail(a, 0, 44, 3, ('red', 'cream')); a.fill('M0,-62C34,-52 40,-6 26,26L44,58L0,44L-44,58L-26,26C-40,-6 -34,-52 0,-62Z', 'cu1').fill('M0,-62C34,-52 38,-34 36,-22Q0,-6 -36,-22C-38,-34 -34,-52 0,-62Z', 'cream', .7)
+        for y, n in ((-2, 3), (14, 2), (28, 1)): [a.stroke(f'M{(i-(n-1)/2)*19-8:.0f},{y}q8,12 16,0', 'red', 3.4) for i in range(n)]
+        return a.ell(-14, -36, 9, 9, 'white', .7).ell(14, -36, 9, 9, 'white', .7).ell(-14, -36, 4.4, 4.4, 'dark', 0).ell(14, -36, 4.4, 4.4, 'dark', 0)
+    if k == 2: return tail(a, 0, 60, 4, ('red', 'gold')).fill('M0,-64L46,-6L0,64L-46,-6Z', 'cream').fill('M0,-64L46,-6H0ZM0,64L-46,-6H0Z', 'red', .7).line('M0,-64V64M-46,-6H46', .9)
+    if k == 3:
+        a.fill('M0,-14C-30,-44 -70,-46 -98,-20C-72,-22 -62,-8 -48,0C-30,10 -14,8 0,10C14,8 30,10 48,0C62,-8 72,-22 98,-20C70,-46 30,-44 0,-14Z', 'white').fill('M-98,-20C-86,-32 -72,-38 -60,-37L-54,-6C-66,-14 -74,-22 -98,-20ZM98,-20C86,-32 72,-38 60,-37L54,-6C66,-14 74,-22 98,-20Z', 'dark', .5)
+        a.fill('M-8,8L-14,54L0,46L14,54L8,8Z', 'white', .8).fill('M-14,54L0,46L14,54L0,66Z', 'dark', .5).fill('M-5,-10C-7,-34 -4,-50 4,-54L20,-50L5,-44C4,-34 6,-20 5,-10Z', 'white', .8).ell(4, -53, 7, 5, 'red', .5); return a.stroke('M-5,60C-12,84 2,92 -6,116M5,60C10,80 18,92 10,112', 'red', 4)
+    if k == 4:
+        tail(a, 0, 50, 3, ('teal', 'gold')); a.fill('M-46,-22L-44,-66L-18,-48H18L44,-66L46,-22C50,22 26,50 0,50C-26,50 -50,22 -46,-22Z', 'orange' if 'orange' in PAL else 'cu1').fill('M-38,-34L-38,-54L-24,-44ZM38,-34L38,-54L24,-44Z', 'blush', .5).fill('M-20,20C-20,4 20,4 20,20C20,42 -20,42 -20,20Z', 'cream', 0)
+        [a.stroke(d, 'red2', 5) for d in ('M0,-46V-24M-13,-45L-10,-28M13,-45L10,-28', 'M-44,0L-30,2M-42,14L-30,12M44,0L30,2M42,14L30,12')]; return a.stroke('M-28,-8q9,-11 18,0M10,-8q9,-11 18,0', 'dark', 4).ell(0, 10, 5, 3.6, 'nose', .5).stroke('M-10,20q5,7 10,0q5,7 10,0', 'dark', 3)
+    a = tail(tail(a, -26, 40, 3, ('gold', 'teal'), -4), 26, 40, 3, ('gold', 'teal'), 4); P = lambda t, R: (R * math.sin(t), 46 - R * math.cos(t)); T = np.linspace(-1.02, 1.02, 8)
+    for i in range(7): a.poly([P(T[i], 24), P(T[i], 104), P((T[i] + T[i + 1]) / 2, 110), P(T[i + 1], 104), P(T[i + 1], 24)], ('teal', 'pkw')[i % 2], .7)
+    return a.poly([P(t, 26) for t in np.linspace(-1.02, 1.02, 12)] + [P(t, 12) for t in np.linspace(1.02, -1.02, 12)], 'gold', .8).ell(0, -18, 15, 15, 'red', .6)
+def leaning(tall, seed, bare=False):
+    """The wind has always come from the right here."""
+    a = Art(); r = random.Random(seed); H = tall * UNIT; c = curve((0, 8), (10, -H * .4), (-26, -H * .62), (-H * .34, -H * .9)); a.fill(taper(c, np.linspace(.12 * H if bare else 36, 7, len(c))), 'bark')
+    for i in range(3, len(c) - 4, 5): x, y = c[i]; a.line(f'M{x-8:.0f},{y:.0f}q6,-9 12,-2', .55)
+    for k, w in ((.42, .30), (.6, .40), (.78, .36)):
+        x, y = c[int(k * (len(c) - 1))]; e = (x - w * H, y - w * H * .28); a.fill(taper(curve((x, y), (x - w * H * .3, y - 4), (x - w * H * .7, y - w * H * .3), e), np.linspace(12, 4, 24)), 'bark', .8)
+        if not bare: a.add(pad(seed + int(k * 100), w * H * 1.15), e[0] + w * H * .3, e[1] + 8)
+    if not bare: a.add(pad(seed + 7, .5 * H), -H * .36, -H * .88)
+    else: [a.stroke(d, 'bark', 4) for d in (f'M{-H*.34:.0f},{-H*.9:.0f}l-22,-20M{-H*.3:.0f},{-H*.8:.0f}l8,-34',)]
+    return a
+def pad(seed, w):
+    r = random.Random(seed); a = Art(); n = max(int(w / 17), 3)
+    for row, col in ((0, 'pine'), (1, 'pine2')):
+        for i in range(n): t = (i + .5) / n * 2 - 1; x = t * w * (.5 - .05 * row); h = (34 - 8 * row) * (1 - .6 * t * t) * r.uniform(.9, 1.15); a.fill(f'M{x-19:.0f},{4-9*row}C{x-21:.0f},{-h:.0f} {x+21:.0f},{-h:.0f} {x+19:.0f},{4-9*row}Z', col, .7)
+    return a
+def vane(): return Art().poly(blob(601, 40, 15, .1, 26) + [0, -4], 'stone2').poly(blob(602, 28, 10, .1, 22) + [-4, -12], 'stone', 0).fill('M-7,-8L-5,-200H5L7,-8Z', 'wood').fill('M-13,-150H13V-140H-13ZM-11,-206H11V-196H-11Z', 'gold', .8).stroke('M-10,-120C-34,-112 -30,-92 -46,-84M-10,-116C-28,-100 -20,-84 -32,-70', 'red', 5)
+def arrow(): return Art().fill('M-66,-5H50V5H-66Z', 'steel', .9).fill('M46,-24L92,0L46,24L56,0Z', 'red').fill('M-94,-30L-54,-24L-42,0L-54,24L-94,30L-80,0Z', 'red', .9).line('M-84,-18L-50,-14M-84,18L-50,14', .6).ell(0, 0, 14, 14, 'gold', .9).ell(0, 0, 5, 5, 'dark', 0)
+[part(n, q.a, period=WIDE, weight=1.) for n, q in (
+    ('peak_far', Strip().crags(-150, 190, 21, 'pk1', 'pkl', 6)),
+    ('peak_ridges', Strip().crags(-92, 190, 22, 'pk2', 'pk1', 7)),
+    ('peak_hills', Strip().crags(-34, 130, 24, 'pk3', 'pk2', 8)),
+    ('peak_sea', cloud_bank(-20, 25, 'pkw', 'white', low=150)))]
+part('peak_cloud', long_cloud(520, 'pkw', 'white'), weight=1., motion=[bob(.3, .05, 11, 17)])
+part('peak_sun', Art().ell(0, 0, 92, 92, 'pks', 0), weight=1.)
+part('peak_geese', Art().stroke('M-60,20q10,-14 20,0q10,-14 20,0M-20,-2q10,-14 20,0q10,-14 20,0M20,-22q10,-14 20,0q10,-14 20,0M34,8q10,-14 20,0q10,-14 20,0', 'pk5', 4), motion=[bob(.6, .15, 9, 23)])
+[part(f'peak_kite_{k}', peak_kite(k), motion=[sway(7, 2.9 + .3 * k)]) for k in range(1, 6)]
+part('peak_pine', leaning(2.7, 31), motion=[bend(.06, 3.3, 1.6)]); part('peak_snag', leaning(1.75, 33, True), motion=[bend(.03, 3.1, 1.6)])
+def board(k):
+    """A small painted board under a roof: the whole way, a cushion to rest on, somebody in the wind."""
+    a = Art().fill('M-52,4V-150H-42V4ZM42,4V-150H52V4Z', 'wood', .9).fill('M-62,-136H62V-52H-62Z', 'bark3' if 'bark3' in PAL else 'bark', .9).fill('M-55,-130H55V-58H-55Z', 'pkw', .6).fill('M-76,-142C-40,-150 -20,-172 0,-178C20,-172 40,-150 76,-142L70,-132H-70Z', 'teal', .9)
+    if k == 1: a.fill('M-55,-58V-74L-20,-112L0,-84L18,-100L55,-66V-58Z', 'pk3', .6).fill('M-20,-112L-29,-102L-20,-98L-12,-101Z', 'white', 0).ell(34, -114, 8, 8, 'red', .5).stroke('M-46,-62C-30,-74 -8,-66 0,-76C6,-84 14,-80 20,-92', 'gold', 3)
+    if k == 2: a.fill('M-30,-66C-36,-84 36,-84 30,-66Z', 'red', .8).line('M-22,-72q22,-8 44,0', .6).fill('M-8,-98H12V-88C12,-80 -8,-80 -8,-88Z', 'teal', .7).stroke('M-2,-104q5,-6 0,-12M6,-104q5,-6 0,-12', 'pk4', 2.4)
+    if k == 3: a.ell(0, -100, 7, 7, 'am2', .6).stroke('M0,-93V-80M0,-88L-13,-98M0,-88L13,-98M0,-80L-7,-68M0,-80L7,-68', 'dark', 4); [a.stroke(f'M{x},-62C{x-5},-78 {x+5},-92 {x},-112M{x-6},-104L{x},-114L{x+6},-104', 'pk4', 3) for x in (-34, 34)]
+    return a
+[part(f'peak_board_{k}', board(k)) for k in (1, 2, 3)]
+part('peak_vane', vane()); part('peak_arrow', arrow())
+part('peak_streak', Art().fill(taper(curve((-90, 6), (-30, -10), (30, 14), (90, -4)), 8 * np.sin(np.linspace(0, np.pi, 24)) + .4), 'white', 0)); part('peak_string', Art().fill('M-1.5,0L-1.5,-140.4L1.5,-140.4L1.5,0Z', 'dark', 0)); part('peak_petal', Art().fill('M0,-9C8,-5 8,5 0,9C-8,5 -8,-5 0,-9Z', 'pinkf', .4))
 if __name__ == '__main__': export(sys.argv[1] + '/SideStories', sys.argv[2:])
