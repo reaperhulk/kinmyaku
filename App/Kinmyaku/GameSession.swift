@@ -415,7 +415,7 @@ final class GameSession {
         let isDigging = game.digTarget(input) != nil
         sounds.hasWick = game.progress.has(.everlastingWick)
         for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
-        for name in gearSounds.cues(game, input, events) { sound?.play(name, varied: true) }
+        for name in gearSounds.cues(game, input, events) { sound?.play(name, varied: !GearSounds.hasTune(name)) }
         if game.isAtSurface, !wasAtSurface {
             keep()
             showFamily()

@@ -247,7 +247,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 
 ### Places and promises
 
-`lantern_path`, `hot_spring`, `climbing_kiln`, `tide_cave` and `walled_garden` each have `ambient_<place>` and `music_<place>` (64 beats, played alone).
+`lantern_path`, `hot_spring`, `climbing_kiln`, `tide_cave` and `walled_garden` each have `ambient_<place>` and `music_<place>` (64 beats, played alone). `bell_hall` has both too, very quiet, in the key of its bells. `finns_doors` has `ambient_finns_doors` and shares `music_finns_room`.
 
 | When | Sound |
 | --- | --- |
@@ -262,6 +262,9 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | The kiln | `kiln_hearth_1` to `_4` as the fire reaches each room, then `kiln_opened`. `kiln_fire_loop` beside each fire |
 | The cave by the sea | `tide_rises` and `tide_falls` each time the sea turns, and `tide_turns` when its lamp is lit |
 | The walled garden | `mirror_turns_1` to `_3` (it clicks home at 0.4 seconds), `seed_blooms_1` to `_3` (the slabs come to rest at 1.6), and `garden_blooms` for the almond tree (stereo, in flower at 1.9). `almond_bees_loop` in the open blossom |
+| Finn's doors | `door_listens_1`, `_2` when he speaks to one, then `door_obeys_1` to `_3` from the largest to the smallest, from the moment it begins to roll (it claps home at 0.5 seconds). `way_opens` (stereo) for the arch of light in the great hall, in full light at 0.5. All of them are played at one pitch, because they are in tune with his music |
+| Pebbles | `pebble_given` for the one behind his smallest door, `pebble_handed_1` to `_3` for those that he hands her on the way |
+| The bell hall | `song_bell_1` to `_5` from low to high (D, G, B flat, C, F), always at one pitch. `song_wrong`, and `song_done` about 0.8 seconds after the last bell |
 | Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
 | The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_opened`, `tide_turns` |
 
@@ -303,6 +306,7 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | music_climbing_kiln | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_tide_cave | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_walled_garden | 62.000 | 2976000 | stereo | 48000 | 2928000 |
+| music_bell_hall | 62.000 | 2976000 | stereo | 48000 | 2928000 |
 | music_village_night | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_snow | 122.000 | 5856000 | stereo | 48000 | 5808000 |
 | music_village_blossom | 122.000 | 5856000 | stereo | 48000 | 5808000 |
@@ -336,6 +340,8 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | ambient_climbing_kiln | 78.000 | 3744000 | stereo | 48000 | 3696000 |
 | ambient_tide_cave | 86.000 | 4128000 | stereo | 48000 | 4080000 |
 | ambient_walled_garden | 84.000 | 4032000 | stereo | 48000 | 3984000 |
+| ambient_finns_doors | 85.000 | 4080000 | stereo | 48000 | 4032000 |
+| ambient_bell_hall | 86.000 | 4128000 | stereo | 48000 | 4080000 |
 | collected_copper | 0.700 | 33600 | mono |  |  |
 | collected_silver | 0.900 | 43200 | mono |  |  |
 | collected_amethyst | 1.300 | 62400 | mono |  |  |
@@ -1118,6 +1124,23 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | seed_blooms_3 | 2.700 | 129600 | mono |  |  |
 | garden_blooms | 6.200 | 297600 | stereo |  |  |
 | almond_bees_loop | 11.000 | 528000 | mono | 48000 | 480000 |
+| door_listens_1 | 0.800 | 38400 | mono |  |  |
+| door_listens_2 | 0.800 | 38400 | mono |  |  |
+| door_obeys_1 | 2.370 | 113760 | mono |  |  |
+| door_obeys_2 | 2.540 | 121920 | mono |  |  |
+| door_obeys_3 | 2.880 | 138240 | mono |  |  |
+| way_opens | 5.600 | 268800 | stereo |  |  |
+| pebble_given | 5.400 | 259200 | mono |  |  |
+| pebble_handed_1 | 1.600 | 76800 | mono |  |  |
+| pebble_handed_2 | 1.600 | 76800 | mono |  |  |
+| pebble_handed_3 | 1.600 | 76800 | mono |  |  |
+| song_bell_1 | 4.200 | 201600 | mono |  |  |
+| song_bell_2 | 4.200 | 201600 | mono |  |  |
+| song_bell_3 | 4.200 | 201600 | mono |  |  |
+| song_bell_4 | 4.200 | 201600 | mono |  |  |
+| song_bell_5 | 4.200 | 201600 | mono |  |  |
+| song_wrong | 1.300 | 62400 | mono |  |  |
+| song_done | 3.600 | 172800 | mono |  |  |
 | umbrella_shut | 0.400 | 19200 | mono |  |  |
 | umbrella_glide_loop | 6.000 | 288000 | mono | 48000 | 240000 |
 | cracker_lit | 1.250 | 60000 | mono |  |  |
