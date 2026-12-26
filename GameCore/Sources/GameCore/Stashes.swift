@@ -2,6 +2,26 @@
 public struct Stash: Codable, Sendable, Equatable {
     public let cell: Cell
     public let ores: [Ore]
+    /// One that only Finn notices, with something in it for him.
+    public var isFinns = false
+
+    init(cell: Cell, ores: [Ore], isFinns: Bool = false) { (self.cell, self.ores, self.isFinns) = (cell, ores, isFinns) }
+
+    private enum Keys: String, CodingKey { case cell, ores, isFinns }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: Keys.self)
+        cell = try box.decode(Cell.self, forKey: .cell)
+        ores = try box.decode([Ore].self, forKey: .ores)
+        isFinns = try box.decodeIfPresent(Bool.self, forKey: .isFinns) ?? false
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var box = encoder.container(keyedBy: Keys.self)
+        try box.encode(cell, forKey: .cell)
+        try box.encode(ores, forKey: .ores)
+        if isFinns { try box.encode(true, forKey: .isFinns) }
+    }
 }
 
 extension World {
@@ -46,6 +66,7 @@ extension Game {
         let stash = world.stashes.remove(at: index)
         world.opened.append(stash.cell)
         events.append(.smashed(stash.cell))
+        if stash.isFinns { takeKeepsake(&events) }
         for ore in stash.ores { take(ore, from: stash.cell, &events) }
     }
 }

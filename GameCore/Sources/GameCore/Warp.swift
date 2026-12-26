@@ -3,7 +3,7 @@
 public enum Warp: Hashable, Sendable, Identifiable {
     case newVillage, halfMended, beforeTheShrine, afterTheEnding
     /// Within hearing of Finn, before he has called.
-    case beforeFinn
+    case beforeFinn, finnsJars
     case stop(LiftStop)
     /// By the name of its file.
     case room(String)
@@ -14,14 +14,14 @@ public enum Warp: Hashable, Sendable, Identifiable {
 
     public var id: Self { self }
 
-    public static let all: [Warp] = [.newVillage, .beforeFinn, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
+    public static let all: [Warp] = [.newVillage, .beforeFinn, .finnsJars, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
         + Room.all.sorted { ($0.layer, $0.name) < ($1.layer, $1.name) }.map { .room($0.name) }
         + SidePlace.allCases.map(Warp.place)
         + [.lastGate, .stop(.seam), .beforeTheShrine, .afterTheEnding]
 
     public var group: Group {
         switch self {
-        case .newVillage, .beforeFinn, .halfMended: .village
+        case .newVillage, .beforeFinn, .finnsJars, .halfMended: .village
         case .stop(.seam), .lastGate, .beforeTheShrine, .afterTheEnding: .end
         case .stop: .stops
         case .room: .rooms
@@ -33,6 +33,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         switch self {
         case .newVillage: return "A new mountain, without the opening"
         case .beforeFinn: return "Just before the first \"Obey!\""
+        case .finnsJars: return "Finn found, near the first of his jars"
         case .halfMended: return "Half of the village mended"
         case .beforeTheShrine: return "The shrine, ready to be mended"
         case .afterTheEnding: return "After the ending, with everything found"
@@ -61,7 +62,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
     private var depth: Int {
         switch self {
         case .newVillage, .beforeFinn: 0
-        case .halfMended: 2
+        case .halfMended, .finnsJars: 2
         case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
         case .room(let name): Room.named(name)?.layer ?? 0
         case .place(let place): place.opener.layer?.rawValue ?? 0
@@ -110,8 +111,12 @@ public enum Warp: Hashable, Sendable, Identifiable {
             game.progress.repairs = Set(Repair.allCases)
             game.world.openNursery()
             game.progress.finds = Set(world.hidden.map(\.find)).union([.finn])
+        case .finnsJars:
+            game.world.openNursery()
+            game.progress.finds.insert(.finn)
         default: break
         }
+        game.hideFinnsJars()
         game.world.hidden.removeAll { game.progress.finds.contains($0.find) }
 
         switch self {
@@ -133,6 +138,15 @@ public enum Warp: Hashable, Sendable, Identifiable {
             guard let (far, row) = (6...12).reversed().lazy.compactMap({ far in rows.first { isOpen($0, far) }.map { (far, $0) } }).first else { return nil }
             for away in [far, far + 1] { for y in [row - 1, row] { game.world[voice.x + side * away, y] = Tile(.air) } }
             game.player.position = Vec2(Double(voice.x + side * far) + 0.5, Double(row + 1))
+        case .finnsJars:
+            // A few steps away on its own ledge, which is made longer where it has to be.
+            guard let jar = game.world.stashes.first(where: \.isFinns)?.cell else { return nil }
+            let side = jar.x * 2 < world.width ? 1 : -1
+            for x in (1...4).map({ jar.x + side * $0 }) {
+                for y in [jar.y - 1, jar.y] { game.world[x, y] = Tile(.air) }
+                for y in [jar.y - 2, jar.y + 1] where !game.world.isSolid(x, y) || game.world[x, y].material == .sand { game.world[x, y] = Tile(.clay) }
+            }
+            game.player.position = Vec2(Double(jar.x + side * 3) + 0.5, Double(jar.y + 1))
         case .lastGate:
             guard let cave = world.seamCave else { return nil }
             // The end without the shaft is where one walks in.

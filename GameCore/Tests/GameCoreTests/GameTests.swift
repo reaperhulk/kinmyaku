@@ -190,7 +190,7 @@ private let down = Input(move: Vec2(0, 1))
             case .ability(let ability): #expect(ability.layer == layer)
             case .treasure(.mendedCup): #expect(item.cell.y < 0); continue
             case .treasure(let treasure): #expect(treasure.layer == layer)
-            case .finn, .letter: Issue.record("\(item.find) is hidden too early")
+            case .finn, .letter, .keepsake: Issue.record("\(item.find) is hidden too early")
             }
             #expect(!world.isSolid(item.cell.x, item.cell.y))
             #expect(world.isSolid(item.cell.x, item.cell.y + 1))

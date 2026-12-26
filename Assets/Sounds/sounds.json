@@ -3282,6 +3282,60 @@
   "peak": -17.7
  },
  {
+  "name": "kiln_hearth_1",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -21.9,
+  "peak": -6.9
+ },
+ {
+  "name": "kiln_hearth_2",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -21.2,
+  "peak": -7.0
+ },
+ {
+  "name": "kiln_hearth_3",
+  "channels": 1,
+  "frames": 129600,
+  "seconds": 2.7,
+  "loop": null,
+  "lufs": -22.0,
+  "peak": -6.9
+ },
+ {
+  "name": "kiln_hearth_4",
+  "channels": 1,
+  "frames": 163200,
+  "seconds": 3.4,
+  "loop": null,
+  "lufs": -20.6,
+  "peak": -7.0
+ },
+ {
+  "name": "tide_rises",
+  "channels": 2,
+  "frames": 211200,
+  "seconds": 4.4,
+  "loop": null,
+  "lufs": -32.8,
+  "peak": -16.8
+ },
+ {
+  "name": "tide_falls",
+  "channels": 2,
+  "frames": 220799,
+  "seconds": 4.6,
+  "loop": null,
+  "lufs": -33.0,
+  "peak": -17.2
+ },
+ {
   "name": "creature_piglet_notice",
   "channels": 1,
   "frames": 40800,
@@ -7621,15 +7675,6 @@
   "loop": null,
   "lufs": -21.3,
   "peak": -6.0
- },
- {
-  "name": "kiln_lit",
-  "channels": 2,
-  "frames": 211200,
-  "seconds": 4.4,
-  "loop": null,
-  "lufs": -17.5,
-  "peak": -5.9
  },
  {
   "name": "kiln_opened",

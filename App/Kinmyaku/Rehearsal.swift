@@ -15,7 +15,7 @@ final class Rehearsal {
     static func game(_ game: Game) -> Game {
         let asked = UserDefaults.standard
         if asked.bool(forKey: "trip") || asked.object(forKey: "hold") != nil { current = Rehearsal() }
-        let warps = ["finn": Warp.beforeFinn, "ended": .afterTheEnding]
+        let warps = ["finn": Warp.beforeFinn, "jars": .finnsJars, "ended": .afterTheEnding]
         let game = asked.string(forKey: "warp").flatMap { warps[$0]?.game(seed: game.world.seed) } ?? game
         func words(_ key: String) -> [String] { asked.string(forKey: key)?.split(separator: ",").map(String.init) ?? [] }
         let data = try! JSONEncoder().encode(game)
