@@ -89,7 +89,7 @@ Load the effects (not the music or ambience) from the WAV files, not the AAC one
 | `boulderLoosened` | `boulder_loosened`, as long as the 0.7 second shake |
 | `boulderLanded` | `boulder_landed` |
 | `found(.elara)`, `found(.stamp)`, `found(.finn)` | `found_elara`, `found_stamp`, `found_finn` |
-| `nurseryOpened` | `nursery_opened`; start it about 2 seconds after `found_elara`, which arrives in the same step |
+| `nurseryOpened` | None. The scene in `Story/Nursery.swift` plays `wall_cracks_1`, `wall_cracks_2`, `finn_calls`, `wall_falls` and `nursery_opened` in time with the stones |
 | `steamLift` | `steam_lift` |
 | `reached(.fireAndIce)`, `reached(.roseCity)` | `reached_layer` |
 | `reached(.seam)` | `reached_seam` (stereo) |
@@ -147,7 +147,8 @@ Not every creature has all four acts. If a file is missing, stay silent.
 - **Ore:** play `clink_<ore>_1` to `_4` together with `collected_<ore>`. The clink is the stone itself. The notes stay in tune with the music, so don't vary their speed.
 - **Sliding down a wall:** `wall_slide_loop`, louder the faster she slides.
 - **Caves:** effects are dry. `Space` in `SoundTable.swift` says which room answers them and how much, from 7% among the roots to 18% in the hall of gold.
-- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. `nursery_opened` starts as his wall falls.
+- **Finn:** `finn_calls` is his toy block, knocked twice on the wall, each time that his words appear. Vary its speed. He has no voice, here or anywhere.
+- **Finn on her back:** `finn_climbs` as he gets on, `finn_bounces_1` to `_3` as she lands, `finn_hides_1` under his cloth and `_2` out again, and `finn_dozes` as he falls asleep.
 - In the village: `step_wood` on porches, `step_wet` in rain, `step_snow` in snow and `step_leaves` in autumn.
 
 ### Village weather
@@ -191,7 +192,7 @@ Play these from where the thing stands, quieter with distance, and only when it 
 
 `lava_loop` and `fire_loop` mutter and crackle but never hiss, because hissing means a steam vent.
 
-Read these sounds when they are first needed. All the effects together would take about 180 MB of memory.
+Read these sounds when they are first needed. All the effects together would take about 250 MB of memory.
 
 ## The town, tools, treasures and places
 
@@ -255,6 +256,10 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | A wall painting is looked at | `painting_1` to `_4` |
 | In and out through a doorway | `doorway_in`, `doorway_out` |
 | Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
+| Beside a burning stone lantern | `stone_light_loop` |
+| The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
+| Beside the fire of the kiln | `kiln_fire_loop` |
+| Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
 | The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_lit` (a chamber every 0.42 seconds), `kiln_opened`, `tide_turns` |
 
 ## Files
