@@ -461,6 +461,9 @@ final class GameSession {
         updateStory(elapsed)
         keepSafe()
         let new = Status(game)
+        #if MEASURE
+        if new != status { Soak.current?.changed(from: status, to: new) }
+        #endif
         if new != status { status = new }
         mapAge += elapsed
         if layout.arrangement != .full, !isPaused, mapAge > 0.25 { updateMap() }

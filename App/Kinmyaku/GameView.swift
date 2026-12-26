@@ -170,7 +170,10 @@ final class GameView: UIView {
         var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld, swing: controls.isPickaxeHeld)
         readPads(at: link.targetTimestamp, &input)
         #if DEBUG || MEASURE
-        if let soak = Soak.current { input = soak.input(session, steps: steps) }
+        if let soak = Soak.current {
+            input = soak.input(session, steps: steps)
+            soak.isShowing(session)
+        }
         #endif
         if steps > 0, controls.hasNewCracker { session.lightCracker() }
         for _ in 0..<steps {
