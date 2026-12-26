@@ -274,7 +274,7 @@ def tide_post():
     return a
 part('tide_post', tide_post())
 def tide_net():
-    a = Art(); W, H = 158, 168; low = lambda t: H * (1 - abs(t) ** 2.2) + 26; P = lambda t, v: (W * t * (1 - .22 * v * (1 - abs(t))), v * low(t))
+    a = Art(); W, H = 158, 168; low = lambda t: (H + 24) * (1 - abs(t) ** 2.2) + 2; P = lambda t, v: (W * t * (1 - .22 * v * (1 - abs(t))), v * low(t))
     for k in range(-13, 14):                                                                                           # two sets of slanting threads make the diamonds
         for g in (-1, 1): c = [P(k / 9 + g * v * .62, v) for v in np.linspace(0, 1, 26) if abs(k / 9 + g * v * .62) <= 1]; len(c) > 2 and a.stroke(path(np.array(c)), 'twine2', 2.4)
     c = [P(t, 1) for t in np.linspace(-1, 1, 50)]; a.fill(taper(c, [6] * 50), 'twine', .7); swag(a, -W, 0, W, 0, 5, 9)
