@@ -104,14 +104,13 @@ struct SalePage: View {
         }
         RowColumns(width: size.width) {
             ForEach(goals) { goal in
-                // A tool is bought in the shop. A house is mended at its own door, so there is nothing to open for it here.
-                Button(action: openShop) {
-                    VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .allowsHitTesting(!goal.isForGold)
-                .accessibilityRemoveTraits(goal.isForGold ? .isButton : [])
+                let row = VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
+                // Houses are mended at their doors, so there is nothing to press for them here.
+                if goal.isForGold { row } else { Button(action: openShop) { row }.buttonStyle(.plain) }
             }
+        }
+        if goals.contains(where: \.isForGold) {
+            Text("To mend a house, go and stand at its door.").font(.printed(14, .subheadline)).padding(.top, 10)
         }
         if !isLow {
             Button("To the shop", action: openShop)

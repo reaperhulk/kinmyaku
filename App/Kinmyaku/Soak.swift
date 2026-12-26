@@ -20,7 +20,7 @@ final class Soak {
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(Measurement.game(World(seed: 7), at: Vec2(20.5, 0), hasTools: true))
+        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: true))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
 
@@ -106,11 +106,16 @@ final class Soak {
             // Along the whole street and back.
             return Input(move: Vec2(sin(legTime / 40 * 4 * .pi) < 0 ? -1 : 1, 0), jump: isJumping)
         }
-        // Stairs down through the rock, to the right and then to the left.
+        // The way down is under the red gate.
+        if session.game.isAtSurface {
+            let away = 12 - session.game.player.position.x
+            return abs(away) > 0.3 ? Input(move: Vec2(away < 0 ? -1 : 1, 0)) : Input(move: Vec2(0, 1))
+        }
+        // Now and then she swings the pickaxe. Stairs down through the rock, to the right and then to the left.
         let side = legTime.truncatingRemainder(dividingBy: 24) < 12 ? 1.0 : -1
         return switch legTime.truncatingRemainder(dividingBy: 4) {
         case ..<1.7: Input(move: Vec2(0, 1))
-        case ..<3.4: Input(move: Vec2(side, 0), jump: isJumping)
+        case ..<3.4: Input(move: Vec2(side, 0), jump: isJumping, swing: legTime.truncatingRemainder(dividingBy: 6) < 1)
         default: Input()
         }
     }

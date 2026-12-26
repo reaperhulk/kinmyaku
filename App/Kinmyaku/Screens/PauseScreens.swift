@@ -87,7 +87,10 @@ struct ScreenSettings: Equatable, Codable, Sendable {
 
 struct SettingsScreen: View {
     @Binding var settings: ScreenSettings
+    /// Starts the short prompts again.
+    var showTips: () -> Void = {}
     let close: () -> Void
+    @State private var hasShownTips = false
 
     var body: some View {
         GeometryReader { space in card(isLow: space.size.height < 470) }
@@ -111,6 +114,14 @@ struct SettingsScreen: View {
                 row("touch", "Vibration", $settings.vibration)
                 row("back", "Jump on the left", $settings.jumpOnLeft)
             }
+            Button { showTips(); hasShownTips = true } label: {
+                HStack(spacing: 9) {
+                    Sign(hasShownTips ? "tick" : "help", size: 20)
+                    Text(hasShownTips ? "The tips will come again" : "Show the tips again")
+                }
+            }
+            .buttonStyle(InkButtonStyle(kind: .paper, size: 15, height: 46, fills: true))
+            .disabled(hasShownTips)
             RowLine()
             Text("Screen").font(.carved(17)).frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
@@ -169,7 +180,8 @@ private struct InkSlider: View {
     }
 }
 
-/// The places the lift can go. The stop the player stands at is red and cannot be pressed.
+/// Every place where the lift stops, from the top down, so that it is clear how far the mountain goes. A stop opens once she has been there on foot.
+/// The one where she stands is red.
 struct LiftMenu: View {
     let here: LiftStop?
     let destinations: [LiftStop]
@@ -177,29 +189,37 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        let stops = LiftStop.allCases.filter { $0 == here || destinations.contains($0) }.sorted { $0.row < $1.row }
         MenuFrame(title: "Lift", close: close) { _ in
             Page {
-                VStack(spacing: 8) {
-                    ForEach(stops, id: \.self) { stop in
-                        Button { if stop != here { ride(stop) } } label: {
-                            HStack(spacing: 12) {
-                                Sign(stop == here ? "here" : stop == .village ? "village" : "lift", size: 24)
-                                Text(stop.title).frame(maxWidth: .infinity, alignment: .leading)
-                                if stop != .village {
-                                    Text("\(stop.row) m").font(.printed(15, .subheadline))
-                                }
-                            }
-                        }
-                        .buttonStyle(InkButtonStyle(kind: stop == here ? .red : .blue, size: 19, height: 62, fills: true))
-                        .allowsHitTesting(stop != here)
-                        .accessibilityHint(stop == here ? "You are here" : "")
+                VStack(spacing: 7) {
+                    HStack(spacing: 7) { stop(.village); stop(.cedarHalf) }
+                    ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
+                        HStack(spacing: 7) { stop(LiftStop(layer)); stop(LiftStop(halfway: layer)) }
                     }
+                    stop(.seam)
                 }
             }
         }
-        // As tall as its stops, so that all of them are seen at once where the screen allows it.
-        .frame(maxWidth: 432, maxHeight: 122 + 70 * CGFloat(stops.count))
+        .frame(maxWidth: 520, maxHeight: 510)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func stop(_ stop: LiftStop) -> some View {
+        let isHere = stop == here, isOpen = destinations.contains(stop)
+        return Button { ride(stop) } label: {
+            HStack(spacing: 8) {
+                Sign(isHere ? "here" : stop == .village ? "village" : isOpen ? "lift" : "lock", size: 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(stop.isHalfway ? "Halfway" : stop.title)
+                    Text(stop == .village ? "Home" : "\(stop.row) m").font(.printed(14, .subheadline)).opacity(0.9)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: 54, fills: true))
+        .disabled(!isOpen && !isHere)
+        .allowsHitTesting(!isHere)
+        .accessibilityLabel("\(stop.isHalfway ? "Halfway through " : "")\(stop.title)\(stop == .village ? "" : ", \(stop.row) metres down")")
+        .accessibilityHint(isHere ? "You are here" : isOpen ? "" : "Not reached yet")
     }
 }
