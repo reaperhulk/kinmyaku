@@ -11,6 +11,9 @@ final class GameView: UIView {
 
     private(set) var screenLayout = ScreenLayout(size: .zero)
     private(set) var controls = TouchControls()
+    private var pads = Pads()
+    /// Keys that the game has not seen yet, and keys that were pressed on a page and are still held.
+    private var unread: Pads.Keys = [], spent: Pads.Keys = []
     private var loop = FixedStepLoop()
     private let session: GameSession
     private var lastFrame: TimeInterval?
@@ -146,6 +149,7 @@ final class GameView: UIView {
         if session.touch != controls { session.touch = controls }
         let stick = controls.vector
         var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld, swing: controls.isPickaxeHeld)
+        readPads(at: link.targetTimestamp, &input)
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
@@ -155,7 +159,7 @@ final class GameView: UIView {
             #endif
             session.step(input)
         }
-        if steps > 0 { controls.wereRead() }
+        if steps > 0 { controls.wereRead(); unread = [] }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         lap("steps")
         session.frame(elapsed: elapsed)
@@ -182,6 +186,33 @@ final class GameView: UIView {
         #if DEBUG
         updateReadout(steps: steps, time: link.targetTimestamp)
         #endif
+    }
+
+    /// Adds what a controller or a keyboard says, or moves over the page that is open.
+    private func readPads(at time: TimeInterval, _ input: inout Input) {
+        let way = pads.read(at: time), held = pads.state.held, focus = MenuFocus.shared
+        if pads.state.isUsed { session.use(pads.state.kind) }
+        if session.isOnPage {
+            (unread, spent) = ([], held)
+            guard session.hands != .touch else { return }
+            focus.show()
+            if let way { focus.move(way) }
+            if pads.pressed.contains(.confirm) { focus.press() } else if pads.pressed.contains(.back) { session.back() }
+            return
+        }
+        focus.hide()
+        spent.formIntersection(held)
+        guard pads.state.isUsed || !unread.isEmpty else { return }
+        let new = pads.pressed
+        if new.contains(.pause) { return session.pause() }
+        if new.contains(.map) { session.pause(); return session.open(.map) }
+        if new.contains(.door) { session.actHere() }
+        unread.formUnion(new)
+        let keys = held.subtracting(spent).union(unread)
+        if pads.state.stick != .zero { input.move = Vec2(pads.state.stick.x, pads.state.stick.y) }
+        input.jump = input.jump || keys.contains(.jump)
+        input.swing = input.swing || keys.contains(.swing)
+        input.tool = input.tool || keys.contains(.line)
     }
 
     private func drawScene(_ input: Input, elapsed: Double) {
@@ -258,6 +289,7 @@ final class GameView: UIView {
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        session.use(.touch)
         for touch in touches {
             controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine)
         }

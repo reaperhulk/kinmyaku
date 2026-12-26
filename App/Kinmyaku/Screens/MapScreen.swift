@@ -131,6 +131,7 @@ private struct MountainOverview: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .focusTarget { show(band.id) }
                         .accessibilityLabel("\(MapBand.names[band.id]), from \(band.rows.lowerBound) metres\(band == here ? ". You are here" : "")")
                     }
                 }

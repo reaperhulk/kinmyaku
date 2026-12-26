@@ -204,7 +204,7 @@ private struct LastHeartBeat: ViewModifier {
     }
 }
 
-/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself.
+/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself. With a controller or a keyboard they are not there.
 struct TouchArt: View {
     struct Stick: Equatable {
         var base: CGPoint
@@ -222,6 +222,7 @@ struct TouchArt: View {
     /// Which of her pickaxes is drawn on it.
     let pickaxeLevel: Int
     let isPickaxeHeld: Bool
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         ZStack {
@@ -236,7 +237,8 @@ struct TouchArt: View {
                 .position(pickaxeCenter)
             if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
         }
-        .opacity(0.92)
+        .opacity(signs == nil ? 0.92 : 0)
+        .animation(.easeInOut(duration: 0.3), value: signs == nil)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

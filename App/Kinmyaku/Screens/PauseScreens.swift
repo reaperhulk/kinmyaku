@@ -9,7 +9,7 @@ struct PaperCard<Content: View>: View {
     var body: some View {
         ViewThatFits(in: .vertical) {
             sheet
-            ScrollView { sheet }.scrollIndicators(.hidden)
+            ScrollView { sheet }.scrollIndicators(.hidden).focusScroller()
         }
         .frame(maxWidth: width)
         .padding(.horizontal, 12)
@@ -42,6 +42,9 @@ struct PauseScreen: View {
     /// Only in the versions for trying things out.
     var openSlots: (() -> Void)?
     var openGoTo: (() -> Void)?
+    /// The ways home that also have buttons in play, for hands that hold a controller.
+    var climbRope: (() -> Void)?
+    var sendPack: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -60,6 +63,8 @@ struct PauseScreen: View {
                     choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
                     choice("help", "How to play", .blue, openHowToPlay)
+                    if let climbRope { choice("house", "Rope home", .paper, climbRope) }
+                    if let sendPack { choice("send", "Send pack", .paper, sendPack) }
                     if let goHome { choice("house", "Go home", .paper, goHome) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
                     if let openGoTo { choice("map", "Test: go to", .paper, openGoTo) }
@@ -224,6 +229,7 @@ private struct InkSlider: View {
             }
             .frame(height: 46)
         }
+        .focusTarget(adjust: { value = min(max(value + $0, 0), 1) }) {}
         .accessibilityElement(children: .ignore)
         .accessibilityRepresentation { Slider(value: $value, in: 0...1) { Text(title) } }
     }
