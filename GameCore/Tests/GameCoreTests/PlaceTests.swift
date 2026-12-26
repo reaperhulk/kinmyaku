@@ -169,6 +169,31 @@ import Testing
         #expect(copy.promises == game.promises && copy.isGateOpen(in: place) && !copy.world.isSolid(place.gates[0].x, place.gates[0].y))
     }
 
+    /// The fire waits at a shut door, takes the open ones by itself, and is not lit by hand higher up.
+    @Test func theFireClimbsThroughOpenDoors() throws {
+        let place = SidePlace.climbingKiln, hearths = place.lanterns
+        var game = visitor(in: place), events: [Event] = []
+        #expect(place.isKiln && hearths.count == 4 && place.plugs.count == 6 && game.progress(of: .kiln) == (0, 4))
+        func stand(at cell: Cell) { game.player.position = Vec2(Double(cell.x) + 0.5, Double(cell.y + 1)) }
+        func wait(_ seconds: Double) { for _ in 0..<Int(seconds * 120) { events += game.advance(Input()) } }
+        func open(_ door: Int) { for cell in place.plugs where Set(place.plugs.map(\.x)).sorted()[door] == cell.x { game.world[cell.x, cell.y] = Tile(.air) } }
+        stand(at: hearths[1])
+        wait(1)
+        #expect(game.progress(of: .kiln).done == 0)
+        // The second door is open before there is any fire, and the third is still shut.
+        open(1)
+        stand(at: hearths[3])
+        wait(10)
+        #expect(game.progress(of: .kiln).done == 1)
+        open(0)
+        wait(10)
+        #expect(game.progress(of: .kiln).done == 3 && !game.isAwake(place) && game.world.isSolid(place.gates[0].x, place.gates[0].y))
+        open(2)
+        wait(5)
+        #expect(game.isDone(.kiln) && game.isAwake(place) && !game.world.isSolid(place.gates[0].x, place.gates[0].y))
+        #expect(events.count { $0 == .gateOpened(place) } == 1)
+    }
+
     /// In whatever order the clay goes, the bath fills, never spills over, and is still full in a loaded game.
     @Test(arguments: [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) func theBathAlwaysFills(order: [Int]) throws {
         let place = SidePlace.hotSpring, brim = place.bath[0].y
