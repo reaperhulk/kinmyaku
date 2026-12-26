@@ -121,7 +121,7 @@ named = {"grappled": "grapple_hit", "grappleMissed": "grapple_miss", "poured": "
          "surfaced": "splash_out", "swam": "swim",
          "swung": "swing", "struck": "strike", "smashed": "broke_wood", "earned": "achievement", "lit": "lantern_lit", "gateOpened": "hall_opens",
          "rose": "daruma_rises", "healed": "heart_returns", "launched": "rocket_start", "stomped": "ground_smash", "exploded": "cracker_blast",
-         "putBack": "pack_swap", "springReturned": "spring_returns", "tideTurned": "tide_rises", "turned": "mirror_turns", "bloomed": "seed_blooms", "obeyed": "door_obeys"}
+         "putBack": "pack_swap", "springReturned": "spring_returns", "tideTurned": "tide_rises", "turned": "mirror_turns", "bloomed": "seed_blooms", "obeyed": "door_obeys", "handedPebble": "pebble_handed"}
 for c in cases:
     expect(any(n.startswith(named.get(c, snake(c))) for n in names), f"Event.{c} has a sound")
 

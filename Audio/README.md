@@ -263,7 +263,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | The cave by the sea | `tide_rises` and `tide_falls` each time the sea turns, and `tide_turns` when its lamp is lit |
 | The walled garden | `mirror_turns_1` to `_3` (it clicks home at 0.4 seconds), `seed_blooms_1` to `_3` (the slabs come to rest at 1.6), and `garden_blooms` for the almond tree (stereo, in flower at 1.9). `almond_bees_loop` in the open blossom |
 | Finn's doors | `door_listens_1`, `_2` when he speaks to one, then `door_obeys_1` to `_3` from the largest to the smallest, from the moment it begins to roll (it claps home at 0.5 seconds). `way_opens` (stereo) for the arch of light in the great hall, in full light at 0.5. All of them are played at one pitch, because they are in tune with his music |
-| The pebble | `pebble_given` |
+| Pebbles | `pebble_given` for the one behind his smallest door, `pebble_handed_1` to `_3` for those that he hands her on the way |
 | The bell hall | `song_bell_1` to `_5` from low to high (D, G, B flat, C, F), always at one pitch. `song_wrong`, and `song_done` about 0.8 seconds after the last bell |
 | Flying up to the high clouds | `ambient_high_sky`, louder with height, while the street below fades |
 | The other places | `spring_returns` (the water comes at 1.2 seconds), `kiln_opened`, `tide_turns` |
@@ -1131,6 +1131,9 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | door_obeys_3 | 2.880 | 138240 | mono |  |  |
 | way_opens | 5.600 | 268800 | stereo |  |  |
 | pebble_given | 5.400 | 259200 | mono |  |  |
+| pebble_handed_1 | 1.600 | 76800 | mono |  |  |
+| pebble_handed_2 | 1.600 | 76800 | mono |  |  |
+| pebble_handed_3 | 1.600 | 76800 | mono |  |  |
 | song_bell_1 | 4.200 | 201600 | mono |  |  |
 | song_bell_2 | 4.200 | 201600 | mono |  |  |
 | song_bell_3 | 4.200 | 201600 | mono |  |  |

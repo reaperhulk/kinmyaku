@@ -80,3 +80,11 @@ def finns_doors():
 
 
 ambience.PLACES["ambient_finns_doors"] = lambda: (lambda p, space: (p, s.room(*space)))(*finns_doors())
+
+
+@once("pebble_handed", -12, 3)
+def _(r):
+    """Every few minutes there is another one: his beads, a small stone in her palm, and one note of his music box."""
+    f = r.uniform(950, 1500)
+    return tune(1.6, [(0, beads(r, 3, .12), .4), (.10, ring(r, f, [1, 1.7, 2.9], [.035, .02, .012], .1), .8), (.16, ring(r, f * 1.05, [1, 1.7, 2.9], [.025, .015, .01], .08), .3), (.20, cloth(r, 1.3, .05), .3),
+                      (.42, s.glass(int(r.choice([79, 86, 91])), .5, seed="box"), .35)], 1.2, .2)
