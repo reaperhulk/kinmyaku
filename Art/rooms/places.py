@@ -122,6 +122,44 @@ red_stalactite_2 13.4 12 .7; hang_gourds 12.8 12 .8; red_stalactite_1 20.4 8 .7;
 red_stalactite_1 32 3 .8; red_stalactite_2 36.6 3 .8; hang_gourds 34.6 3 .9; woven_baskets 32 11 .8
 ''')
 
+# Tovo's cave: the sea breathes in and out of it. At low water she can walk through at the bottom, and at high water it lifts her up to the shrine.
+# How high the water stands is in Tide.swift.
+room('tide_cave', 4, 'quiet', '''
+########################################
+########################################
+########################################
+########################################
+#................##############........#
+#................#######...............#
+#................#######...............#
+#................#######...............#
+#.D..P...........#######...............#
+#########........#######........P.L..D.#
+############.....#######.......#########
+#########........#######.......#########
+#########........#######.......#########
+#########........#######.......#########
+#########........#######.......#########
+#########........#######.......cg#######
+#########........#######.......#########
+#######5c........#######.......#########
+#########.....##########.......#########
+#########........#######.......#########
+#########........#######.....###########
+#########........###.###.......#########
+###########......###.###.......#########
+#########......................#########
+#########......................#########
+#########......................#########
+########################################
+########################################
+''', '''
+wall_porthole 6.8 6.4 .8; driftwood 7 9 .7; sea_stalactite_1 3.8 4 .7; hang_buoy_bell 11.6 4 .9; sea_stalactite_2 14.6 4 .9; wall_starfish 16.2 9 .7; wall_mussels 9.6 17.4 .8; lobster_pot 10 10 .6; shells 10.8 10.02 .6
+kelp_1 13.4 26 1; kelp_2 15.4 26 1; coral_1 11.8 26 .8; sea_fan 16.3 26 .7; anemone 14.4 26 .7; barnacle_barrel 9.8 22 .6; pool_rocks 18.6 26 .7; crab 21.6 26 .7; shells 22.6 26.02 .7
+kelp_3 25 26 1; coral_2 28.8 26 .9; kelp_1 27.4 26 .8; sponge 30.2 26 .7; amphora_fallen 26.2 26 .7; wall_starfish 24.8 14 .8; wall_mussels 30.2 13 .8; sea_stalactite_1 26 5 .9; sea_stalactite_2 29.4 5 .7; wall_porthole 25.2 8 .7
+hang_bunting_shells 34.4 4 1; glass_floats 32.4 10 .7; ship_lantern 38 7 .8; cat_mosaic 31.4 8 .6
+''')
+
 # Midori's garden: daylight falls in at the top, and mirrors carry it down through four courts. Each seed that wakes pushes open the way to the next.
 room('walled_garden', 2, 'quiet', r'''
 ######################################
@@ -156,10 +194,10 @@ room('walled_garden', 2, 'quiet', r'''
 #.........../..........9......P..D...#
 ######################################
 ''', '''
-tile_arch 2.6 6 .8; olive_trunk 14.6 6 .8; hang_star_string 11 1 .9; hang_mint 16.8 1 .8; hang_dyed_wool 28.6 1 .8; tomb_jar_1 17.4 6 .7; cactus 24.6 6 .7; prickly_pear 29.2 6 .7; column_broken 33.4 6 .7
-column 1.9 14 .8; tomb_jar_2 7.2 14 .6; date_basket 9.6 14 .7; hang_mint 3.4 8 .8; hang_star_string 18 8 .9; hang_dyed_wool 27.4 8 .8; cactus 16.6 14 .7; rug 27.6 14 .8; column_drum 30.6 14 .8; tomb_jar_3 25.2 14 .7
+tile_arch 2.6 6 .8; stele 5.5 6 .9; olive_trunk 14.6 6 .8; hang_star_string 11 1 .9; hang_mint 16.8 1 .8; hang_dyed_wool 28.6 1 .8; tomb_jar_1 17.4 6 .7; cactus 24.6 6 .7; prickly_pear 29.2 6 .7; column_broken 33.4 6 .7
+column 2.6 14 .8; stele 5.5 14 .9; tomb_jar_2 7.2 14 .6; date_basket 9.6 14 .7; hang_mint 3.4 8 .8; hang_star_string 18 8 .9; hang_dyed_wool 27.4 8 .8; cactus 16.6 14 .7; rug 27.6 14 .8; column_drum 30.6 14 .8; tomb_jar_3 25.2 14 .7
 column 5 21 .8; prickly_pear 8.6 21 .8; hang_star_string 8 16 .9; hang_mint 25 16 .8; tomb_jar_1 19.4 21 .7; column_broken 14.4 21 .7; date_basket 24.8 21 .7; cactus 31.6 21 .6
-column 3.4 30 1; column 16.8 30 1; tile_arch 33.5 30 .9; cactus 7 30 .9; prickly_pear 14.6 30 .9; column_broken 28 30 .8; hang_star_string 6 23 1; hang_dyed_wool 14.6 23 1; hang_star_string 31 23 1; hang_mint 27.6 23 .9; tomb_jar_2 1.6 30 .7
+stele 30.5 30 .9; column 3.4 30 1; column 16.8 30 1; tile_arch 33.5 30 .9; cactus 7 30 .9; prickly_pear 14.6 30 .9; column_broken 27.6 30 .8; hang_star_string 6 23 1; hang_dyed_wool 14.6 23 1; hang_star_string 31 23 1; hang_mint 27.6 23 .9; tomb_jar_2 1.6 30 .7
 ''')
 
 if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

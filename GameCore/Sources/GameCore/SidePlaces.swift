@@ -5,7 +5,7 @@ import Foundation
 /// They lie in the same grid of tiles, far below the Seam and with solid rock around them, so that everything that works in the
 /// mountain works there too. The raw values are the names of the files. They are in every save, so they stay as they are.
 public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
-    case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", walledGarden = "walled_garden"
+    case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", tideCave = "tide_cave", walledGarden = "walled_garden"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
     static let newestPlan = 5
@@ -36,6 +36,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .lanternPath: "The Lantern Path"
         case .hotSpring: "The Old Spring"
         case .climbingKiln: "The Climbing Kiln"
+        case .tideCave: "The Tide Cave"
         case .walledGarden: "The Walled Garden"
         }
     }
@@ -49,6 +50,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .lanternPath: .lanterns
         case .hotSpring: .bathhouse
         case .climbingKiln: .pottery
+        case .tideCave: .boathouse
         case .walledGarden: .herbGarden
         }
     }
@@ -59,6 +61,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .lanternPath: 20.4
         case .hotSpring: 47.75
         case .climbingKiln: 41.2
+        case .tideCave: -37.4
         case .walledGarden: 50.2
         }
     }

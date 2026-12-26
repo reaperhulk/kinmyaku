@@ -36,6 +36,12 @@ extension Game {
             if lowest == place.lanterns.last { return "The lowest hearth is " + way(to: [lowest]) }
             return shut.isEmpty ? "Every door is open. Now the fire finds its own way" : "The nearest shut door is " + way(to: shut)
         }
+        if let tide = place.tide {
+            guard let lamp = dark.first else { return nil }
+            // The wall between the two halves of the cave.
+            if player.position.x > Double(place.corner.x + 23) { return player.position.y < Double(lamp.y + 2) ? "The lamp is " + way(to: dark) : "Swim up as the water rises. It carries you to the shrine" }
+            return tide.isRising(at: time) ? "Wait for the water to go out. Then there is a way through at the bottom" : "The water is going out. Climb down, and go through at the bottom to the right"
+        }
         if !dark.isEmpty { return "The nearest dark lantern is " + way(to: dark) }
         return shut.isEmpty ? nil : "The nearest plug of clay is " + way(to: shut)
     }
