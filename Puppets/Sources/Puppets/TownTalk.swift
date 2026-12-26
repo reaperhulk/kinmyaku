@@ -7,6 +7,8 @@ public struct TownTalk: Sendable {
         public let text: String
         /// Which sound of their voice goes with it: hello, hum, wonder, ask, thanks or laugh.
         public let tone: String
+
+        public init(text: String, tone: String) { (self.text, self.tone) = (text, tone) }
     }
 
     /// Something worth talking about.
