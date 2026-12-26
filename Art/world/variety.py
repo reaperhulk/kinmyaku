@@ -161,9 +161,16 @@ def fountain():
     a = Art().fill('M-104,6V-34H104V6Z', 'cream').fill('M50,6V-34H104V6Z', 'cream2', 0); [a.add(Art().poly([(0, -13), (4, -4), (13, 0), (4, 4), (0, 13), (-4, 4), (-13, 0), (-4, -4)], ('teal', 'teal2')[i % 2], .6), -88 + i * 25, -14) for i in range(8)]
     return a.fill('M-114,-34H114V-44H-114Z', 'sand1').fill('M-10,-44L-6,-96H6L10,-44Z', 'cream').fill('M-54,-100C-48,-80 -20,-76 0,-76C20,-76 48,-80 54,-100Z', 'sand1').ell(0, -100, 54, 7, 'teal', .8).fill('M-6,-100C-8,-116 -10,-122 0,-134C10,-122 8,-116 6,-100Z', 'cream')
 part('tile_fountain', fountain()); part('fountain_water', Art().stroke('M-2,-4C-16,-30 -44,-26 -52,34M2,-4C16,-30 44,-26 52,34M-1,-6C-8,-24 -22,-20 -26,28M1,-6C8,-24 22,-20 26,28', 'sea3', 5).stroke('M-2,-6C-14,-26 -40,-20 -48,34M2,-6C14,-26 40,-20 48,34', 'foam', 2).ell(0, -10, 7, 9, 'foam', .5), motion=[squash(.7, x=(.97, 1.03), y=(.94, 1.05))]); rider('tile_fountain', 'fountain_water', 0, -128)
-a = Art()
-for x, c, d in ((-58, 'dry1', 'glow_sun'), (0, 'dry', 'red'), (58, 'dry1', 'cu2')): a.fill(f'M{x-30},6C{x-36},-20 {x-34},-44 {x-26},-56H{x+26}C{x+34},-44 {x+36},-20 {x+30},6Z', c).fill(f'M{x+10},6C{x+18},-20 {x+18},-40 {x+12},-56H{x+26}C{x+34},-44 {x+36},-20 {x+30},6Z', 'dry2', 0).fill(f'M{x-28},-56C{x-16},-92 {x+16},-92 {x+28},-56Z', d if not d.startswith('glow') else 'gold').ell(x, -56, 29, 6, c, .8)
-part('spice_sacks', a)
+def sacks():
+    """Three market sacks with their tops rolled down, and spice heaped above the rim."""
+    r = random.Random(3); a = Art()
+    for x, c, d, e in ((-58, 'dry1', 'gold', 'gold1'), (58, 'dry1', 'cu2', 'cu1'), (0, 'dry', 'red', 'orange')):
+        a.fill(f'M{x-27},-56C{x-18},-72 {x-8},-88 {x+1},-93C{x+10},-86 {x+19},-72 {x+27},-56Z', d).fill(f'M{x-20},-58C{x-12},-72 {x-6},-84 {x},-89C{x+2},-78 {x-2},-68 {x-6},-58Z', e, 0); [a.ell(x + r.uniform(-14, 16), r.uniform(-74, -60), 1.5, 1.5, e, 0) for _ in range(9)]
+        a.fill(f'M{x-29},6C{x-39},-12 {x-36},-40 {x-27},-52H{x+27}C{x+36},-40 {x+39},-12 {x+29},6C{x+10},9 {x-10},9 {x-29},6Z', c).fill(f'M{x+12},7C{x+22},-14 {x+20},-36 {x+13},-52H{x+27}C{x+36},-40 {x+39},-12 {x+29},6Z', 'dry2', 0)
+        a.line(f'M{x-22},-44C{x-28},-28 {x-26},-14 {x-22},-4M{x-9},-45C{x-13},-34 {x-10},-24 {x-14},-12M{x+6},-45C{x+3},-30 {x+8},-18 {x+4},-2M{x-30},-10q8,8 16,8M{x+30},-14q-7,10 -14,10', .5); [a.line(f'M{x-19+k*7},-22l4,4M{x-15+k*7},-22l-4,4', .4) for k in range(3)]
+        a.fill(f'M{x-31},-54C{x-36},-63 {x-26},-65 {x-20},-62C{x-8},-58 {x+8},-58 {x+20},-62C{x+26},-65 {x+36},-63 {x+31},-54C{x+16},-46 {x-16},-46 {x-31},-54Z', c, .9).line(f'M{x-16},-57l-2,7M{x-3},-55v6M{x+12},-56l2,6', .45)
+    return a.fill(taper([(12, -80), (32, -108)], [5, 6]), 'wood', .7).fill('M-4,-74C-2,-86 10,-90 17,-84C14,-74 6,-68 -4,-74Z', 'cu3', .7)
+part('spice_sacks', sacks())
 part('rolled_rugs', Art()); [PARTS['rolled_rugs']['art'].fill(f'M{x-14},6V{-h}H{x+14}V6Z', c).ell(x, -h, 14, 5, 'cream', .8).ell(x, -h, 7, 2.4, c, .5).fill(f'M{x-14},{-h*.3}H{x+14}v-9H{x-14}ZM{x-14},{-h*.7}H{x+14}v-9H{x-14}Z', d, .5) for x, h, c, d in ((-46, 120, 'red', 'gold'), (-16, 150, 'teal2', 'cream'), (14, 104, 'orange', 'teal'), (43, 134, 'sash', 'gold1'))]
 part('incense_burner', Art().fill('M-30,6L-20,-14H20L30,6Z', 'brass').fill('M-30,-22C-34,-50 34,-50 30,-22C20,-8 -20,-8 -30,-22Z', 'brass').fill('M8,-43C36,-40 34,-10 4,-12C18,-20 18,-36 8,-43Z', 'brass2', 0).fill('M-26,-42C-20,-72 20,-72 26,-42Z', 'brass1').line('M-14,-48l6,-12M0,-46v-16M14,-48l-6,-12', .8).ell(0, -68, 5, 6, 'brass', .7).ell(0, -44, 26, 4, 'glow_lava', .5)); smoke_('incense_smoke', 'cream', 160); rider('incense_burner', 'incense_smoke', 0, -70)
 def cactus():
@@ -175,8 +182,18 @@ part('prickly_pear', Art()); [PARTS['prickly_pear']['art'].add(Art().ell(0, -28,
 def olive():
     a = Art().fill(limb(((-10, 8), (-30, -40), (20, -60), (-14, -120)), 38, 16), 'bark').fill(limb(((8, 8), (30, -30), (-6, -70), (34, -124)), 26, 10), 'bark', .9).line('M-14,0C-26,-40 10,-60 -10,-104M12,0C22,-30 0,-66 24,-108', .6); return a
 part('olive_trunk', olive())
-for i in (0, 1): 
-    r = random.Random(i); a = Art(); [a.ell(r.gauss(0, 34), r.gauss(-16, 14), 30, 21, ('palm3', 'palm', 'palm2')[k // 5], .6) for k in range(13)]; [leaf(a, (x, y), (x + 9, y - 9), (x + 20, y - 8), 7, 'weed3' if k % 2 else 'cloud2', .4) for k in range(12) for x, y in [(r.uniform(-60, 46), r.uniform(-44, 8))]]; [a.ell(r.uniform(-54, 54), r.uniform(-34, 8), 4.6, 6, 'am3', .5) for _ in range(6)]; part(f'olive_crown_{i+1}', a, motion=[sway(2.2, 4.1 + i), bob(.03, .015, 3.3 + i)], gust=True)
+def olive_crown(seed, w):
+    """Heaps of narrow leaves on short twigs, dark behind and silver where the wind turns them over."""
+    r = random.Random(seed); a = Art(); heaps = [(x * w, y, q) for x, y, q in ((-.62, 0, 30), (.60, -4, 31), (-.30, -24, 33), (.26, -30, 34), (0, 0, 40))]
+    for o in (1, 0): [a.poly(blob(seed * 9 + i, q * 1.12, q * .78, .12) + [x, y], 'palm3', o) for i, (x, y, q) in enumerate(heaps)]
+    for x, y, q in heaps:
+        for g in (.5, 2.64, 1.1, 2.04, -.4, -2.7, -.86, -2.24, -1.32, -1.78):
+            u, v = math.cos(g), math.sin(g); tip = np.array([x + u * q * 1.14, y + v * q * (.84 if v < 0 else .56)]); foot = np.array([x + u * q * .2, y + q * (.34 if v < 0 else .1)])
+            for k in range(5):
+                p = foot + (tip - foot) * (.25 + .18 * k); d = g + (.75 if k % 2 else -.75) * (1 - k * .13); e = p + np.array([math.cos(d), math.sin(d)]) * r.uniform(13, 18); leaf(a, p, (p + e) / 2 + [0, -2], e, 6.5, ('palm', 'palm2', 'palm', 'weed3', 'cloud2')[r.randrange(5)] if k else 'palm', .4)
+    for _ in range(8): x, y, q = r.choice(heaps); x += r.uniform(-q, q) * .7; y += r.uniform(-.1, .5) * q; a.ell(x, y, 4.4, 5.8, 'am3', .5).ell(x - 1.4, y - 2, 1.2, 1.6, 'cloud2', 0)
+    return a
+for i, w in enumerate((70, 62)): part(f'olive_crown_{i+1}', olive_crown(i + 2, w), motion=[sway(2.2, 4.1 + i), bob(.03, .015, 3.3 + i)], gust=True)
 [rider('olive_trunk', n, x, y, scale=k) for n, x, y, k in (('olive_crown_1', -22, -128, 1), ('olive_crown_2', 42, -132, .95), ('olive_crown_2', 6, -160, 1.05))]
 part('mint_tea_table', Art().fill('M-40,6L-30,-38H-22L-28,6ZM40,6L30,-38H22L28,6Z', 'wood', .8).fill('M-64,-46H64L56,-36H-56Z', 'brass').ell(0, -46, 64, 7, 'brass1').add(Art().fill('M-22,0C-34,-20 -22,-40 -8,-46H8C22,-40 34,-20 22,0Z', 'steel').fill('M4,-46H8C22,-40 34,-20 22,0H8C20,-16 14,-36 4,-46Z', 'ag3', 0).fill('M-10,-46C-6,-60 6,-60 10,-46Z', 'steel', .8).ell(0, -60, 4, 5, 'gold', .6).fill('M24,-16C40,-20 40,-40 52,-46L56,-40C46,-34 46,-12 26,-6Z', 'steel', .8).stroke('M-24,-34C-46,-40 -44,-6 -24,-8', 'ag3', 5), -14, -44, .92)); [PARTS['mint_tea_table']['art'].fill(f'M{x-8},-66H{x+8}L{x+6},-44H{x-6}Z', 'glass1' if x < 45 else 'glass3', .8).fill(f'M{x-6},-64H{x+6}l-1,6h-10Z', 'leaf2', 0) for x in (34, 51)]
 part('wise_bust', Art().fill('M-30,6V-12H30V6Z', 'marb3').fill('M-18,-12V-26H18V-12Z', 'marb2').fill('M-44,-26C-46,-52 -24,-60 -14,-64V-78H14V-64C24,-60 46,-52 44,-26Z', 'marb1').fill('M10,-64C24,-60 46,-52 44,-26H20C26,-44 20,-56 10,-64Z', 'marb2', 0).fill('M-26,-104C-28,-136 28,-140 28,-106C28,-94 22,-74 2,-68C-16,-72 -24,-86 -26,-104Z', 'marb1').fill('M-26,-88C-18,-80 -8,-86 0,-84C8,-86 18,-82 25,-92C26,-70 14,-54 0,-50C-16,-54 -26,-70 -26,-88Z', 'marb2', .8).line('M-14,-78v14M-4,-76v20M6,-76v18M15,-80v14', .6).fill('M-29,-108C-34,-140 -10,-146 0,-146C18,-146 34,-136 29,-108C22,-122 10,-126 0,-124C-12,-126 -22,-122 -29,-108Z', 'marb2', .8).line('M-18,-132q4,8 -2,14M-4,-136v11M10,-136q-2,8 4,14', .6).stroke('M-15,-106Q-9,-110 -4,-106M6,-106Q12,-110 17,-106', 'dark', 2.6).fill('M0,-106L-5,-92H5Z', 'marb2', .6))
@@ -214,8 +231,15 @@ part('pool_lilies', billabong())
 def spinifex(): r = random.Random(4); a = Art(); [a.fill(taper(curve((x * .2, 4), (x * .5, -h * .6), (x * .9, -h * .9), (x * 1.25, -h * .8)), np.linspace(6, 1, 24)), c, .6) for x, h, c in sorted(((r.uniform(-60, 60), r.uniform(40, 76), r.choice(('dry', 'dry1', 'weed3'))) for _ in range(26)), key=lambda q: -q[1])]; return a
 part('spinifex', spinifex(), motion=[bend(.03, 2.6, 1.6)], gust=True)
 def rocks(seed):
-    r = random.Random(seed); a = Art()
-    for x, h, w in sorted(((r.uniform(-96, 96), r.uniform(80, 210), r.uniform(20, 34)) for _ in range(11)), key=lambda q: -q[1]): g = r.uniform(-8, 8); a.poly([(x - w, 8), (x - w * .5 + g, -h * .55), (x + g * 1.4, -h), (x + w * .6 + g, -h * .5), (x + w, 8)], 'ele').poly([(x - w, 8), (x - w * .5 + g, -h * .55), (x + g * 1.4, -h), (x + g * .5, -h * .4), (x - 4, 8)], 'ele1', 0).line(f'M{x+w*.3},{-h*.3}L{x+w*.4},0M{x+w*.1+g},{-h*.6}L{x+w*.2},{-h*.2}', .5)
+    """Limestone that rain has cut into blades: fluted from top to bottom, with smaller blades up their sides."""
+    r = random.Random(seed); a = Art(); n = 40; t = np.linspace(0, 1, n)
+    for x, h, w in ((-62, 176, 24), (0, 214, 28), (60, 188, 25), (-92, 104, 19), (-30, 134, 23), (31, 126, 22), (92, 112, 20), (-60, 72, 20), (4, 82, 24), (66, 66, 22)):
+        lean = r.uniform(-9, 9); mid = x + lean * t ** 1.5; y = 8 - (h + 8) * t; q = [w * (1 - t) ** .72 for _ in range(2)]
+        for e in q:
+            for k in (r.uniform(.22, .40), r.uniform(.48, .68)): e += w * .34 * np.where((t < k) & (t > k - .16), (t - k + .16) / .16, 0) * (1 - k * .5)
+        L = np.stack([mid - q[0], y], 1); R = np.stack([mid + q[1], y], 1); at = lambda k: np.stack([mid + np.where(np.full(n, k) < 0, q[0], q[1]) * k, y], 1)
+        a.poly(np.concatenate([L, R[::-1]]), 'ele').poly(np.concatenate([at(-.90)[1:-3], at(-.52 + .1 * r.random())[1:-3][::-1]]), 'ele1', 0).poly(np.concatenate([at(-.18)[2:-6], at(.10)[2:-6][::-1]]), 'ele1', 0).poly(np.concatenate([at(.46)[1:-3], at(.94)[1:-3][::-1]]), 'ele2', 0)
+        for k in (-.36, .14, .5): i, j = r.randrange(1, 9), r.randrange(20, 32); a.line(path(at(k)[i:j:3]), .5)
     return a
 part('stone_forest', rocks(6))
 def jeep():
@@ -276,7 +300,11 @@ part('barnacle_barrel', barrel(Art(), 0, 4, 84, 100, 'weed2', 'pine', 'rust').fi
 part('sponge', Art()); [PARTS['sponge']['art'].fill(f'M{x-w},6C{x-w*1.3},{-h*.4} {x-w*1.2},{-h*.8} {x-w},{-h}H{x+w}C{x+w*1.2},{-h*.8} {x+w*1.3},{-h*.4} {x+w},6Z', c).fill(f'M{x+w*.3},6C{x+w*.6},{-h*.4} {x+w*.5},{-h*.8} {x+w*.3},{-h}H{x+w}C{x+w*1.2},{-h*.8} {x+w*1.3},{-h*.4} {x+w},6Z', d, 0).ell(x, -h, w, w * .34, d, .8).ell(x, -h, w * .6, w * .2, 'dark', 0) for x, w, h, c, d in ((-38, 15, 70, 'glass3', 'gold2'), (38, 14, 56, 'orange', 'cu3'), (0, 17, 104, 'glass3', 'gold2'), (18, 11, 38, 'orange', 'cu3'))]; PARTS['sponge'].update(motion=[squash(5.1, x=(1.03, .98), y=(.98, 1.02))])
 part('hang_buoy_bell', rope(20, 'dry1').fill('M-26,96C-30,60 -20,28 0,22C20,28 30,60 26,96Z', 'red').fill('M-28,72C-26,60 26,60 28,72L27,86H-27Z', 'cream', .6).fill('M8,26C22,40 28,66 26,96H12C16,70 16,44 8,26Z', 'red2', 0).ell(0, 98, 26, 7, 'red2').ell(0, 20, 6, 6, 'steel', .7).stroke('M0,104V122', 'dark', 3).ell(0, 126, 7, 7, 'gold', .7), motion=[sway(5, 3.3)], gust=True)
 part('hang_bunting_shells', Art().stroke('M-120,0Q0,44 120,0', 'dry1', 3)); [PARTS['hang_bunting_shells']['art'].add(Art().fill('M0,-4C-20,0 -20,30 0,34C20,30 20,0 0,-4Z', c, .8).line('M0,-2V32M0,-2L-9,28M0,-2L9,28', .5), x, 22 * (1 - (x / 120) ** 2) + 2, .9, False, x * .1) for x, c in ((-92, 'pinkf'), (-56, 'pearl1'), (-19, 'shell1'), (19, 'pinkf'), (56, 'pearl1'), (92, 'shell1'))]; PARTS['hang_bunting_shells'].update(motion=[sway(1.6, 3.8)], gust=True)
-part('wall_starfish', Art()); [PARTS['wall_starfish']['art'].poly([(R * math.cos(t + g) + x, R * math.sin(t + g) + y) for t, R in zip(np.linspace(0, 6.283, 11)[:-1], (q, q * .42) * 5)], c) for x, y, q, g, c in ((-34, 6, 34, .2, 'orange'), (30, -20, 27, .7, 'coral'), (26, 32, 20, .1, 'am2'))]
+def starfish(a, x, y, R, g, c, dot):
+    t = np.linspace(0, 2 * np.pi, 80, endpoint=False); q = R * (.40 + .60 * ((1 + np.cos(5 * t)) / 2) ** 1.7); p = np.stack([q * np.cos(t + g), q * np.sin(t + g)], 1); a.poly(p + [x, y], c)
+    for k in range(5): u = np.array([math.cos(g + k * 1.2566), math.sin(g + k * 1.2566)]); [a.ell(*(u * R * d + [x, y]), R * s, R * s, dot, 0) for d, s in ((.26, .07), (.44, .06), (.60, .05), (.75, .036))]
+    return a.ell(x, y, R * .09, R * .09, dot, 0)
+part('wall_starfish', starfish(starfish(starfish(Art(), -34, 6, 38, .2, 'orange', 'cream'), 30, -20, 31, .7, 'coral', 'sand1'), 26, 32, 23, .1, 'am2', 'cloud2'))
 part('wall_mussels', Art()); r = random.Random(2); [PARTS['wall_mussels']['art'].add(Art().fill('M0,-20C14,-16 16,10 0,22C-14,12 -14,-14 0,-20Z', 'deep' if i % 3 else 'am3', .8).stroke('M-4,-10C-8,0 -6,8 -3,12', 'glass4', 2), r.uniform(-66, 66), r.uniform(-34, 34), r.uniform(.7, 1.05), False, r.uniform(-60, 60)) for i in range(20)]
 part('wall_porthole', Art().ell(0, 0, 52, 52, 'brass').ell(0, 0, 38, 38, 'deep2', .9).fill('M-37,8C-20,0 -6,14 8,6C20,0 30,6 37,4C34,26 16,38 0,38C-20,38 -34,24 -37,8Z', 'deep', .6).fill('M-22,-26C-10,-36 6,-34 12,-32L-30,2C-32,-10 -30,-18 -22,-26Z', 'seap1', 0)); [PARTS['wall_porthole']['art'].ell(45 * math.cos(t), 45 * math.sin(t), 4, 4, 'brass2', .5) for t in np.linspace(0, 6.283, 9)[:-1]]
 part('driftwood', Art().fill(limb(((-110, 0), (-50, -14), (30, -4), (112, -36)), 30, 12), 'cloud2').fill(limb(((10, -10), (20, -40), (30, -60), (56, -72)), 14, 5), 'cloud2').line('M-100,-4C-40,-18 30,-10 90,-30M-90,4C-40,-8 20,0 60,-14', .7).ell(-60, -8, 7, 5, 'stone2', .6).ell(-111, 0, 7, 14, 'cream2', .7))

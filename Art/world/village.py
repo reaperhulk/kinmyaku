@@ -160,7 +160,7 @@ def carp(L, a1, a2):
     return a.stroke(f'M2,{-h*.8}V{h*.8}', 'dark', 4)
 part('streamer_pole', Art().fill('M-5,0L-3,-560H3L5,0Z', 'wood').ell(0, -566, 9, 9, 'gold'))
 for n, L, c in (('carp_father', 210, ('sea1', 'sea2')), ('carp_mother', 176, ('red', 'red2')), ('carp_finn', 118, ('teal', 'sea3'))): part(n, carp(L, *c), motion=[bend(.24 * L / 200, 2.6 - (210 - L) / 150, 1.1, .8, 'x'), sway(7, 5.1)], gust=True)
-for i, (w, h) in enumerate(((150, 74), (110, 60))): part(f'bush_{i+1}', bush(i + 1, w, h), motion=[bend(.03, 3.9 + i, 1.5)], gust=True)
+for i, (w, h) in enumerate(((150, 74), (110, 60))): part(f'bush_{i+1}', shrub(i + 3, w * .5, h, ('palm2', 'leaf2', 'leaf', 'pine')), motion=[bend(.03, 3.9 + i, 1.5)], gust=True)
 def tuft(seed, n=9):
     r = random.Random(seed); a = Art()
     for i in range(n): x = (i - n / 2) * 7 + r.uniform(-3, 3); h = r.uniform(14, 40) * (1 - .5 * abs(i / n - .5)); b = r.uniform(-16, 16); a.fill(f'M{x-3.4:.1f},4Q{x+b*.2:.1f},{-h*.6:.1f} {x+b:.1f},{-h:.1f}Q{x+b*.2+5:.1f},{-h*.5:.1f} {x+4.4:.1f},4Z', r.choice(['leaf', 'leaf2', 'pine2']), .6)

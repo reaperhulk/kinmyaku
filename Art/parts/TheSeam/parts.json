@@ -630,12 +630,12 @@
     "glow": "gold_splash_glow.png"
    },
    "size": [
-    1.2857,
-    0.6488
+    1.3571,
+    0.8631
    ],
    "pivot": [
-    0.5004,
-    0.6623
+    0.5003,
+    0.7454
    ],
    "motion": [
     {
@@ -751,12 +751,12 @@
     "glow": "gold_stalactite_1_glow.png"
    },
    "size": [
-    1.0357,
-    1.506
+    1.1071,
+    1.5774
    ],
    "pivot": [
-    0.518,
-    0.1435
+    0.5168,
+    0.137
    ],
    "motion": [],
    "gust": false
@@ -768,12 +768,12 @@
     "glow": "gold_stalactite_2_glow.png"
    },
    "size": [
-    1.5714,
-    1.4702
+    1.6429,
+    1.6131
    ],
    "pivot": [
     0.5,
-    0.147
+    0.134
    ],
    "motion": [],
    "gust": false
@@ -785,12 +785,12 @@
     "glow": "gold_stalagmite_glow.png"
    },
    "size": [
-    1.0714,
-    1.5774
+    1.1786,
+    1.6131
    ],
    "pivot": [
-    0.5008,
-    0.8593
+    0.4855,
+    0.8624
    ],
    "motion": [],
    "gust": false

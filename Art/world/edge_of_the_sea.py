@@ -166,8 +166,15 @@ def octopus():
     a = Art(); [a.fill(taper(curve((x * .3, -20), (x * .9, -8), (x * 1.3, -34 if i % 2 else 10), (x * 1.7, -14 if i % 2 else 2)), np.linspace(18, 5, 24)), c) for i, (x, c) in enumerate(((-62, 'octo2'), (62, 'octo2'), (-44, 'octo'), (44, 'octo'), (-20, 'octo'), (20, 'octo')))]
     return a.fill('M-38,-20C-60,-64 -44,-122 0,-122C44,-122 60,-64 38,-20C20,-8 -20,-8 -38,-20Z', 'octo').fill('M-34,-80C-34,-106 -18,-114 -4,-114C-18,-104 -24,-90 -24,-74Z', 'coral', 0).ell(-14, -46, 10, 11, 'white', .7).ell(14, -46, 10, 11, 'white', .7).ell(-12, -45, 4.6, 6, 'dark', 0).ell(16, -45, 4.6, 6, 'dark', 0).stroke('M-6,-28q6,5 12,0', 'dark', 2.6).ell(20, -88, 6, 5, 'octo2', 0).ell(6, -98, 4, 3.4, 'octo2', 0).ell(28, -72, 4, 3.4, 'octo2', 0)
 part('octopus', octopus(), motion=[squash(2.9, x=(1.02, .98), y=(.96, 1.04))])
-part('crab', Art().stroke('M-30,-12L-48,-2L-52,6M-26,-6L-38,4M30,-12L48,-2L52,6M26,-6L38,4', 'red2', 5).fill('M-34,-18C-34,-42 34,-42 34,-18C30,0 -30,0 -34,-18Z', 'red').line('M-16,-24q16,-8 32,0', .5).stroke('M-10,-34V-46M10,-34V-46', 'red2', 3.4).ell(-10, -48, 5, 5, 'white', .6).ell(10, -48, 5, 5, 'white', .6).ell(-9, -48, 2.2, 2.2, 'dark', 0).ell(11, -48, 2.2, 2.2, 'dark', 0), (0, 4), motion=[bob(.35, .012, .5, 7.3), sway(3, .5)])
-part('crab_claw', Art().stroke('M0,0L12,-14', 'red2', 6).fill('M8,-12C2,-30 14,-40 24,-38L20,-26L30,-32C36,-22 26,-8 8,-12Z', 'red', .9), motion=[sway(12, 1.1)])
+def crab():
+    a = Art()
+    for s in (-1, 1):
+        for x, k, y, u, v in ((26, 44, -20, 54, 5), (22, 38, -12, 45, 7), (16, 29, -6, 33, 8)): a.fill(taper([(s * x, -14), (s * k, y)], [7, 5.5]), 'red2', .8).fill(taper([(s * k, y), (s * (u + k) / 2 + s * 3, (y + v) / 2), (s * u, v)], [5.5, 4, 1.4]), 'red2', .8)
+        a.fill(taper([(s * 9, -34), (s * 11, -47)], [4, 3.4]), 'red2', .7).ell(s * 11, -50, 5.4, 5.4, 'white', .7).ell(s * 11 + 1, -50, 2.4, 2.8, 'dark', 0)
+    a.fill('M-37,-22C-34,-36 -18,-41 0,-41C18,-41 34,-36 37,-22L32,-17L30,-9C18,-1 -18,-1 -30,-9L-32,-17Z', 'red').fill('M-26,-9C-14,-4 14,-4 26,-9C18,-1 -18,-1 -26,-9Z', 'red2', 0).fill('M-27,-28C-20,-36 -8,-38 2,-37C-6,-33 -18,-31 -25,-24Z', 'orange', 0)
+    return a.line('M-13,-15q13,7 26,0', .7)
+part('crab', crab(), (0, 4), motion=[bob(.35, .012, .5, 7.3), sway(3, .5)])
+part('crab_claw', Art().fill(taper([(0, 0), (9, -5), (13, -15)], [7, 6, 6]), 'red2', .8).fill('M8,-12C0,-26 8,-42 26,-42L21,-31L22,-26L31,-34C38,-22 26,-7 8,-12Z', 'red', .9).fill('M9,-17C5,-28 11,-37 20,-39C14,-32 13,-25 14,-18Z', 'orange', 0), motion=[sway(12, 1.1)])
 part('seahorse', animals.seahorse(), (6, -40), motion=[bob(.03, .10, 2.6, 5.7), sway(5, 3.3)])
 part('sea_turtle', animals.turtle(), motion=[drift(.12, 15), bob(0, .14, 5.1), sway(4, 5.1)]); part('turtle_flipper', Art().fill('M-8,-4C6,-10 14,4 6,26C-2,46 -18,58 -32,58C-24,40 -18,14 -8,-4Z', 'cham').line('M0,4C-2,22 -12,38 -22,48', .5), motion=[sway(24, 2.55)])
 part('bubble', Art().ell(0, 0, 15, 15, 'ice2').ell(-5, -5, 5, 4, 'white', 0)); part('bubbles', Art().ell(-10, 4, 10, 10, 'ice2').ell(8, -10, 7, 7, 'ice2').ell(2, 16, 5, 5, 'ice2').ell(-13, 1, 3, 3, 'white', 0).ell(6, -12, 2, 2, 'white', 0), motion=[bob(.05, .16, 2.9, 1.7)])

@@ -11,6 +11,7 @@ Placements that change carry `repair` ('bowl' or 'pillar') and `mended`, as in t
 """
 from parts import *
 from cedar_roots import blob, path, rill, arc, taper
+from animals import foam
 import village_repairs as R
 PARTS.clear(); PLACES.clear(); S = 'the_seam'
 def goldline(a, pts, w, core=True):
@@ -94,7 +95,7 @@ part('pillar_flame', Art().fill('M-34,10C-60,-30 -26,-60 -14,-104C6,-84 6,-66 16
 
 # ---- gold that runs, hangs and drifts
 part('gold_fall', Art().fill('M-30,-10C-26,80 -40,180 -34,300C-30,400 -44,470 -40,564H40C44,470 30,400 34,300C40,180 26,80 30,-10Z', 'glow_seam'), motion=[dict(type='flow', bands=5, speed=0, wobble=.4, waves=1.8, run=.5, rough=.45, colors=['a8742c', 'e8b040', 'fce8b0'])], extra=rill)
-part('gold_splash', Art().fill('M-70,8C-76,-20 -50,-34 -34,-22C-26,-48 8,-50 16,-26C34,-44 70,-30 68,8Z', 'glow_seam', .8).ell(-24, -8, 16, 8, 'glow_seam1', 0).ell(28, -8, 14, 7, 'glow_seam1', 0), motion=[squash(1.7, x=(.95, 1.05), y=(.9, 1.1))])
+part('gold_splash', foam(((-46, -13, 26, 19), (46, -13, 26, 19), (-24, -27, 24, 20), (25, -26, 24, 19), (0, -35, 27, 21), (0, -11, 44, 18)), ((-60, -43, 4), (-34, -59, 5), (6, -69, 4), (38, -57, 5), (64, -39, 4)), 'glow_seam', 'glow_seam1'), motion=[squash(1.7, x=(.95, 1.05), y=(.9, 1.1))])
 def pool():
     a = Art(); L = 6 * UNIT; xs = np.linspace(-20, L + 20, 200); u = xs / L * 6.2832; a.poly([*zip(xs, 3.5 * np.sin(u * 4)), (xs[-1], 90), (xs[0], 90)], 'gold2')
     [a.fill(taper([(x, 12 + 19 * j + 5 * math.sin(4 * x / L * 6.2832 + j * 1.6)) for x in xs], 7 + 4 * np.sin(u * 5 + j * 2)), c, .4) for j, c in enumerate(('glow_seam1', 'glow_seam', 'gold', 'glow_seam'))]; return a
@@ -102,11 +103,15 @@ part('gold_pool', pool(), period=6 * UNIT, motion=[drift(.05, 6), bob(0, .012, 3
 def dust(seed):
     r = random.Random(seed); a = Art(); [a.fill(f'M{x},{y-s}L{x+s*.35},{y-s*.35}L{x+s},{y}L{x+s*.35},{y+s*.35}L{x},{y+s}L{x-s*.35},{y+s*.35}L{x-s},{y}L{x-s*.35},{y-s*.35}Z', r.choice(['glow_seam', 'glow_seam1']), 0) for x, y, s in ((r.uniform(-150, 150), r.uniform(-120, 120), r.uniform(2.5, 9)) for _ in range(24))]; return a
 for i in (1, 2): part(f'gold_dust_{i}', dust(i), motion=[bob(.18, .30, 9.5 + i, 13 + i), sway(6, 11 + i)])
-def drops(seed, n, up=False):
-    r = random.Random(seed); a = Art(); s = -1 if up else 1
-    for i in sorted(range(n), key=lambda i: r.random()): x = (i - (n - 1) / 2) * 34; L = r.uniform(60, 170); w = r.uniform(30, 44); a.fill(f'M{x-w/2},{-10*s}C{x-w*.3},{s*L*.4} {x-5},{s*L*.6} {x-4},{s*L}Q{x},{s*(L+9)} {x+4},{s*L}C{x+5},{s*L*.6} {x+w*.3},{s*L*.4} {x+w/2},{-10*s}Z', 'vault').fill(f'M{x-w*.4},{-8*s}C{x-w*.22},{s*L*.4} {x-4},{s*L*.6} {x-2},{s*L*.94}L{x-w*.1},{-8*s}Z', 'vault1', 0); goldline(a, [(x + w * .2, -6 * s), (x + 2, s * L * .3), (x + w * .05, s * L * .55), (x, s * L)], 6)
+VAULT = ('vault', 'vault1', 'vault2')
+def veined(seed, stones, up=False):
+    """Dripstone with a thin seam of gold down each of the larger stones."""
+    a = dripstone(seed, stones, VAULT, up); s = -1 if up else 1
+    for x, L, w in stones:
+        if L > 70: goldline(a, [(x + w * .16, -6 * s), (x - w * .02, s * L * .2), (x + w * .12, s * L * .42), (x - w * .04, s * L * .6), (x + w * .03, s * L * .84)], 5.5)
     return a
-part('gold_stalactite_1', drops(3, 3)); part('gold_stalactite_2', drops(8, 5)); part('gold_stalagmite', drops(5, 3, True))
+part('gold_stalactite_1', veined(3, ((-37, 108, 40), (0, 168, 52), (37, 78, 36)))); part('gold_stalactite_2', veined(8, ((-74, 124, 44), (-38, 62, 34), (0, 172, 54), (38, 92, 38), (74, 130, 42))))
+part('gold_stalagmite', veined(5, ((-36, 104, 46), (6, 174, 56), (44, 74, 40)), True))
 def thread(seed, n):
     """A vein of gold creeping over the rock from its pivot."""
     r = random.Random(seed); a = Art()
