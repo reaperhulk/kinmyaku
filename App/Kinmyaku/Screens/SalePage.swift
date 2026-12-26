@@ -10,6 +10,9 @@ struct SalePage: View {
     @Binding var share: Double
     let size: CGSize
     let openShop: () -> Void
+    var hear: (Sale.Step) -> Void = { _ in }
+    /// Up to where the pieces have been heard, and when the last one was.
+    @State private var heard = (share: 0.0, at: ContinuousClock.now)
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
@@ -44,6 +47,19 @@ struct SalePage: View {
         .focusTarget(isMinor: true) { share = 1 }
         .animation(isStill ? nil : .easeOut(duration: 0.3), value: isDone)
         .task { await count() }
+        .onChange(of: share) { listen() }
+    }
+
+    /// A full pack would be nothing but noise, so there is some air between the pieces. Whoever skips the counting hears only its end.
+    private func listen() {
+        if isDone, heard.share < 1 {
+            heard.share = 1
+            return hear(.total(sale.total))
+        }
+        let now = ContinuousClock.now
+        guard !isDone, now - heard.at >= .milliseconds(60), let ore = sale.piece(from: heard.share, to: share) else { return }
+        heard = (share, now)
+        hear(.piece(ore))
     }
 
     private func count() async {

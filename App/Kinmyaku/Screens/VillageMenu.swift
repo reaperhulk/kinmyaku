@@ -9,6 +9,7 @@ struct VillageMenu: View {
     var buy: (Tool) -> Void = { _ in }
     var buyRope: () -> Void = {}
     var toggleCharm: (Place) -> Void = { _ in }
+    var hear: (Sale.Step) -> Void = { _ in }
     let close: () -> Void
     /// The pack that was sold on the way in, until the player goes on to the shop.
     @State private var sale: Sale?
@@ -22,7 +23,7 @@ struct VillageMenu: View {
             case .shop:
                 if let sale {
                     Page {
-                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil })
+                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, hear: hear)
                     }
                 } else {
                     Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }
