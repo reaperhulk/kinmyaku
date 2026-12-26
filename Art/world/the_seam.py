@@ -11,7 +11,6 @@ Placements that change carry `repair` ('bowl' or 'pillar') and `mended`, as in t
 """
 from parts import *
 from cedar_roots import blob, path, rill, arc, taper
-from sea import claw
 import village_repairs as R
 PARTS.clear(); PLACES.clear(); S = 'the_seam'
 def goldline(a, pts, w, core=True):
@@ -28,14 +27,22 @@ def crackline(ang, seed):
     return np.array(p)
 ANG = [-2.62, -1.88, -1.12, -.42, .62, 1.72, 2.72]; CR = [crackline(g, 40 + i) for i, g in enumerate(ANG)]
 def bowl_art():
-    """Blue glaze with the Great Wave and Fuji on it, over bare clay at the foot, and a dark inside seen over the rim."""
+    """Blue glaze with Fuji over a calm bay on it, a gold sun, mist and two cranes, over bare clay at the foot, and a dark inside seen over the rim."""
     a = Art(); rim = curve((-392, -520), (-260, -576), (260, -576), (392, -520), n=30); a.poly([*rim, *curve((392, -520), (260, -462), (-260, -462), (-392, -520), n=30)], 'glaze2').poly([*rim[4:-4], *curve((330, -532), (200, -500), (-200, -500), (-330, -532), n=30)], 'gold2', 0); a.fill(BODY, 'glaze')
     a.fill('M392,-520C396,-270 270,-78 136,-44L60,-44C200,-90 320,-280 330,-494Z', 'glaze2', 0).fill('M-374,-500C-372,-300 -270,-120 -170,-78C-260,-160 -330,-300 -336,-488Z', 'glaze1', 0)
-    a.ell(190, -400, 46, 46, 'gold', .8).fill('M-30,-236L70,-352L92,-362L112,-350L236,-236Z', 'fuji', .8).fill('M34,-310L70,-352L92,-362L112,-350L152,-314L130,-322L118,-306L98,-324L78,-304L62,-320Z', 'snow', .4)
-    xs = np.linspace(-420, 420, 80)
-    for j, (y, c) in enumerate(((-236, 'sea3'), (-204, 'sea2'), (-170, 'foam2'), (-140, 'sea1'))): a.poly([*zip(xs, y + 11 * np.sin(xs / 46 + j * 1.9)), (420, -50), (-420, -50)], c, .6)
-    a.fill('M-420,-150C-340,-160 -300,-240 -270,-320C-240,-400 -150,-430 -84,-384C-120,-384 -150,-360 -150,-326C-150,-270 -110,-200 -20,-172C-120,-150 -300,-130 -420,-120Z', 'sea1', .9).fill('M-400,-160C-320,-190 -280,-270 -252,-330C-226,-384 -170,-404 -120,-396C-170,-372 -190,-330 -180,-280C-170,-230 -140,-196 -80,-172C-180,-190 -230,-240 -236,-290C-262,-230 -310,-176 -400,-160Z', 'sea3', .5)
-    [a.add(claw(60 - 5 * i, 50 + i, 4, 1), x, y, 1, False, g) for i, (x, y, g) in enumerate(((-92, -386, 60), (-140, -402, 20), (-196, -396, -16), (-128, -352, 96), (-238, -362, -40)))]
+    a.ell(222, -384, 46, 46, 'gold', .8); t = np.linspace(-1, 1, 90); up = lambda u: 236 * (np.exp(-3.2 * np.maximum(np.abs(u) - .05, 0)) - .048) / .952
+    a.poly([*zip(-90 + 330 * t, -196 - up(t)), (240, -170), (-420, -170)], 'fuji', .8).poly([*[(-90 + 330 * u, -196 - up(u)) for u in np.linspace(.03, 1, 40)], (240, -170), (40, -170), (10, -230), (-10, -250), (-22, -300), (-40, -320), (-46, -372), (-66, -396)], 'glaze2', 0)
+    e = .24; low = [(-90 + 330 * u, -196 - up(u) + d * (1 - abs(u) / e) ** .6 + 3) for u, d in zip(np.linspace(-e, e, 15), (0, 20, 12, 58, 24, 84, 34, 62, 30, 96, 26, 54, 16, 22, 0))]; a.poly([*[(-90 + 330 * u, -196 - up(u)) for u in np.linspace(-e, e, 50)], *low[::-1]], 'snow', .5)
+    for x, y, w in ((-236, -250, 150), (-190, -226, 190), (150, -262, 130), (196, -238, 170)): a.fill(f'M{x-w/2},{y-11}H{x+w/2}a11,11 0 0,1 0,22H{x-w/2}a11,11 0 0,1 0,-22Z', 'foam', .5)
+    xs = np.linspace(-420, 420, 120)
+    for j, (y, c) in enumerate(((-204, 'sea3'), (-178, 'sea2'), (-146, 'sea1'))): a.poly([*zip(xs, y + 2.5 * np.sin(xs / 40 + j * 1.9)), (420, -50), (-420, -50)], c, .6)
+    r = random.Random(8)
+    for j in range(5):
+        for i in range(5 - j // 2): x, y, w = -300 + 150 * i + r.uniform(-40, 40), -192 + 15 * j, r.uniform(26, 58); a.fill(taper([(x + w * k, y + 2 * math.sin(k * 5)) for k in np.linspace(-1, 1, 16)], (3 + .7 * j) * (1 - np.linspace(-1, 1, 16) ** 2) ** .7 + .2), 'foam', 0)
+    a.fill('M88,-190C110,-182 140,-182 164,-194C160,-178 152,-172 142,-170H108C98,-174 90,-180 88,-190Z', 'wood', .7).fill('M104,-250C120,-254 140,-254 152,-250C158,-230 158,-216 151,-200C138,-196 118,-196 104,-200C110,-216 110,-234 104,-250Z', 'white', .7)
+    for x, y, k in ((66, -398, .8), (128, -344, .56)):
+        c = Art().fill('M4,-2C-4,-26 -26,-50 -62,-62C-54,-54 -52,-50 -58,-46C-46,-44 -44,-38 -48,-34C-34,-32 -20,-14 -14,2Z', 'cream2', .6).fill('M-46,6C-26,-6 -4,-8 14,-6C32,-8 44,-18 66,-20L78,-16L66,-14C50,-8 36,4 16,8C-6,12 -28,12 -46,6Z', 'white', .7).stroke('M-40,5L-78,14', 'dark', 2.6)
+        a.add(c.fill('M16,-4C24,-32 18,-62 -4,-92C-4,-80 -8,-76 -14,-76C-10,-66 -14,-60 -20,-60C-12,-42 -16,-16 -14,4Z', 'white', .8).fill('M-4,-92C-4,-80 -8,-76 -14,-76C-10,-66 -14,-60 -20,-60C-18,-54 -16,-48 -16,-42C-8,-52 2,-60 9,-66C6,-75 2,-84 -4,-92Z', 'dark', 0).ell(64, -18, 4.4, 3.4, 'red', 0), x, y, k)
     a.fill('M-420,60V-120C-300,-132 -260,-98 -190,-104C-120,-112 -90,-78 -30,-88C40,-98 70,-70 140,-84C200,-96 240,-124 420,-120V60Z', 'clay', .9).fill('M60,-86C100,-76 120,-80 140,-84C200,-96 240,-124 420,-120V60H80Z', 'clay2', 0).line('M-240,-70H260M-136,-44H136', .7)
     return a.fill(path([*curve((-392, -520), (-260, -462), (260, -462), (392, -520), n=30), *curve((398, -506), (262, -446), (-262, -446), (-398, -506), n=30)]) + 'Z', 'brass1', .6)
 SIL = np.concatenate([OUT[:50], curve((392, -520), (260, -576), (-260, -576), (-392, -520), n=30)[1:-1]]); WHOLE = path(SIL) + 'Z'

@@ -301,7 +301,7 @@ def put(repair, x, y=0., s=1., movers=(), idle=()):
         for q, dx, dy, *k in L: k = k[0] if k else dict(scale=.6 / s) if q == 'sparrow' else {}; P(q, x + dx * u, y + dy * u, repair, m, scale=s * k.get('scale', 1), flip=k.get('flip', False), parent=repair if m else f'{repair}_old')
 MID = 20.6
 for q in BACK:
-    if q['depth'] == 1 and not q['part'].startswith('wave'): continue
+    if q['depth'] == 1: continue
     q = dict(q); 'speed' in q or q.update(x=round(q['x'] + (MID - HOME) * q['depth'], 4)); PLACES.setdefault(S, []).append(q)
 for x in (0, 6, 12, 22, 28, 34): P('terrace', x, UP, phase=0)
 def put_pine(x, y, s=1., flip=False, tag='pine'):

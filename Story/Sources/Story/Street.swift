@@ -56,6 +56,16 @@ struct Street: Sendable {
 
     private static func group(_ repair: Repair, _ kind: Kind) -> Int { Repair.allCases.firstIndex(of: repair)! * 5 + kind.rawValue }
 
+    private func addDark(to picture: inout Scenery.Picture, _ view: View, _ strength: Float) {
+        guard strength > 0, let sheet = story.parts["night"] else { return }
+        picture.batch(.story) { list in
+            var instance = PartInstance(sheet, story, at: SIMD2(view.camera.x, -20), scale: 60)
+            instance.opacity = strength
+            instance.flags |= PartInstance.sky
+            list.append(instance)
+        }
+    }
+
     /// - Parameter night: how dark the sky behind the village is, from 0 to 1.
     func add(to picture: inout Scenery.Picture, _ view: View, _ time: Float, night: Float = 0, behind: (inout Scenery.Picture) -> Void = { _ in },
              state: (Repair) -> State) {
@@ -67,15 +77,11 @@ struct Street: Sendable {
             case .whole: shown.formUnion([Self.group(repair, hasWhole.contains(repair) ? .whole : .mended), Self.group(repair, .mover)])
             }
         }
+        // Part of the dark lies behind the far things and part in front, so that the moon and the snow on the mountain still stand out.
+        let front = 0.5 * night
+        addDark(to: &picture, view, 1 - (1 - night) / (1 - front))
         picture.batch(.village) { sky.add(to: &$0, view, time: time, breeze: nil) }
-        if night > 0, let sheet = story.parts["night"] {
-            picture.batch(.story) { list in
-                var instance = PartInstance(sheet, story, at: SIMD2(view.camera.x, -20), scale: 60)
-                instance.opacity = night
-                instance.flags |= PartInstance.sky
-                list.append(instance)
-            }
-        }
+        addDark(to: &picture, view, front)
         behind(&picture)
         for run in runs { picture.batch(run.set) { run.stage.add(to: &$0, view, time: time, breeze: nil, where: shown.contains) } }
         picture.batch(.village, inFront: true) { grass.add(to: &$0, view, time: time, breeze: nil) }
