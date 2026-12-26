@@ -1,0 +1,454 @@
+{
+ "pixels_per_tile": 168,
+ "home": 9.6,
+ "parts": {
+  "monkey_1": {
+   "files": {
+    "fill": "monkey_1.png",
+    "line": "monkey_1_line.png"
+   },
+   "size": [
+    1.3571,
+    1.2917
+   ],
+   "pivot": [
+    0.5003,
+    0.8564
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.014,
+     "period": 3.4,
+     "period_x": 3.4
+    },
+    {
+     "type": "squash",
+     "period": 4.2,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      0.985,
+      1.015
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "monkey_2": {
+   "files": {
+    "fill": "monkey_2.png",
+    "line": "monkey_2_line.png"
+   },
+   "size": [
+    1.3571,
+    1.256
+   ],
+   "pivot": [
+    0.5003,
+    0.8524
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.014,
+     "period": 4.4,
+     "period_x": 4.4
+    },
+    {
+     "type": "squash",
+     "period": 5.2,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      0.985,
+      1.015
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "monkey_small": {
+   "files": {
+    "fill": "monkey_small.png",
+    "line": "monkey_small_line.png"
+   },
+   "size": [
+    0.8214,
+    1.1131
+   ],
+   "pivot": [
+    0.4798,
+    0.7059
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.3,
+     "period": 2.9
+    },
+    {
+     "type": "squash",
+     "period": 3.1,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      0.98,
+      1.02
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "bath_rocks_1": {
+   "files": {
+    "fill": "bath_rocks_1.png",
+    "line": "bath_rocks_1_line.png"
+   },
+   "size": [
+    2.0357,
+    0.9345
+   ],
+   "pivot": [
+    0.5259,
+    0.8408
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bath_rocks_2": {
+   "files": {
+    "fill": "bath_rocks_2.png",
+    "line": "bath_rocks_2_line.png"
+   },
+   "size": [
+    2.0,
+    0.9702
+   ],
+   "pivot": [
+    0.4641,
+    0.8466
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bath_screen": {
+   "files": {
+    "fill": "bath_screen.png",
+    "line": "bath_screen_line.png"
+   },
+   "size": [
+    2.7083,
+    2.0714
+   ],
+   "pivot": [
+    0.5005,
+    0.9122
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bath_sign": {
+   "files": {
+    "fill": "bath_sign.png",
+    "line": "bath_sign_line.png"
+   },
+   "size": [
+    1.0,
+    1.7143
+   ],
+   "pivot": [
+    0.5009,
+    0.8945
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "bath_buckets": {
+   "files": {
+    "fill": "bath_buckets.png",
+    "line": "bath_buckets_line.png"
+   },
+   "size": [
+    1.5357,
+    1.006
+   ],
+   "pivot": [
+    0.4653,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "spring_mouth": {
+   "files": {
+    "fill": "spring_mouth.png",
+    "line": "spring_mouth_line.png"
+   },
+   "size": [
+    2.3571,
+    1.9643
+   ],
+   "pivot": [
+    0.8016,
+    0.8895
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "spring_water": {
+   "files": {
+    "fill": "spring_water.png",
+    "line": "spring_water_line.png",
+    "flow": "spring_water_flow.png"
+   },
+   "size": [
+    0.7143,
+    1.3274
+   ],
+   "pivot": [
+    0.7013,
+    0.1896
+   ],
+   "motion": [
+    {
+     "type": "flow",
+     "bands": 3,
+     "speed": 0,
+     "wobble": 0.4,
+     "waves": 1.4,
+     "run": 1.0,
+     "rough": 0.4
+    }
+   ],
+   "gust": false
+  },
+  "kiln_chamber": {
+   "files": {
+    "fill": "kiln_chamber.png",
+    "line": "kiln_chamber_line.png"
+   },
+   "size": [
+    4.2798,
+    2.8214
+   ],
+   "pivot": [
+    0.4997,
+    0.9221
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "kiln_glow": {
+   "files": {
+    "fill": "kiln_glow.png",
+    "line": "kiln_glow_line.png",
+    "glow": "kiln_glow_glow.png"
+   },
+   "size": [
+    1.1429,
+    1.1488
+   ],
+   "pivot": [
+    0.5006,
+    0.9939
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 1.7,
+     "x": [
+      1,
+      1
+     ],
+     "y": [
+      0.985,
+      1.015
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "kiln_fire": {
+   "files": {
+    "fill": "kiln_fire.png",
+    "line": "kiln_fire_line.png",
+    "glow": "kiln_fire_glow.png"
+   },
+   "size": [
+    1.0714,
+    1.1488
+   ],
+   "pivot": [
+    0.5008,
+    0.901
+   ],
+   "motion": [
+    {
+     "type": "squash",
+     "period": 0.62,
+     "x": [
+      0.96,
+      1.05
+     ],
+     "y": [
+      0.9,
+      1.08
+     ]
+    },
+    {
+     "type": "bend",
+     "amount": 0.03,
+     "period": 0.9,
+     "power": 1.7,
+     "ripple": 0.0,
+     "axis": "y"
+    }
+   ],
+   "gust": false
+  },
+  "kiln_smoke": {
+   "files": {
+    "fill": "kiln_smoke.png",
+    "line": "kiln_smoke_line.png"
+   },
+   "size": [
+    1.1429,
+    1.8214
+   ],
+   "pivot": [
+    0.4383,
+    0.8615
+   ],
+   "motion": [
+    {
+     "type": "bend",
+     "amount": 0.16,
+     "period": 5.2,
+     "power": 1.5,
+     "ripple": 0.4,
+     "axis": "y"
+    },
+    {
+     "type": "squash",
+     "period": 3.7,
+     "x": [
+      0.95,
+      1.05
+     ],
+     "y": [
+      0.97,
+      1.04
+     ]
+    }
+   ],
+   "gust": false
+  },
+  "kiln_stack": {
+   "files": {
+    "fill": "kiln_stack.png",
+    "line": "kiln_stack_line.png"
+   },
+   "size": [
+    1.5714,
+    3.0357
+   ],
+   "pivot": [
+    0.5,
+    0.9274
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "kiln_shelf_raw": {
+   "files": {
+    "fill": "kiln_shelf_raw.png",
+    "line": "kiln_shelf_raw_line.png"
+   },
+   "size": [
+    2.7083,
+    2.1429
+   ],
+   "pivot": [
+    0.5005,
+    0.8818
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "kiln_shelf_fired": {
+   "files": {
+    "fill": "kiln_shelf_fired.png",
+    "line": "kiln_shelf_fired_line.png"
+   },
+   "size": [
+    2.7083,
+    2.1429
+   ],
+   "pivot": [
+    0.5005,
+    0.8818
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "kiln_wood": {
+   "files": {
+    "fill": "kiln_wood.png",
+    "line": "kiln_wood_line.png"
+   },
+   "size": [
+    1.9643,
+    1.3988
+   ],
+   "pivot": [
+    0.4907,
+    0.8672
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "door_spring": {
+   "files": {
+    "fill": "door_spring.png",
+    "line": "door_spring_line.png"
+   },
+   "size": [
+    1.9286,
+    2.1786
+   ],
+   "pivot": [
+    0.4998,
+    0.9
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "door_kiln": {
+   "files": {
+    "fill": "door_kiln.png",
+    "line": "door_kiln_line.png",
+    "glow": "door_kiln_glow.png"
+   },
+   "size": [
+    2.1429,
+    2.25
+   ],
+   "pivot": [
+    0.4996,
+    0.9031
+   ],
+   "motion": [],
+   "gust": false
+  }
+ },
+ "scenes": {}
+}
