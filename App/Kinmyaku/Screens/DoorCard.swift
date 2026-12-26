@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What can be done at a door of the street, or what is missing for it.
 struct DoorOffer: Equatable, Identifiable {
-    enum Act: Hashable { case shop, lift, footBath, message, credits, mend(Repair) }
+    enum Act: Hashable { case shop, lift, footBath, message, credits, mend(Repair), enter(Doorway) }
 
     let act: Act
     let title: String
@@ -97,6 +97,8 @@ private struct DoorCard: View {
         case .footBath: "paw"
         case .message: "stamp"
         case .credits: "play"
+        case .enter(.into): "lamp"
+        case .enter(.home): "village"
         case .mend: "mend"
         }
     }

@@ -55,6 +55,17 @@ extension Promise {
 }
 
 extension Letter {
+    /// The house that it is for, as on the card.
+    public var address: String {
+        switch self {
+        case .teahouse: "the teahouse"
+        case .forge: "the forge"
+        case .carpenter: "the carpenter"
+        case .glassworks: "the glassworks"
+        case .boathouse: "the boathouse"
+        }
+    }
+
     /// What it says on the paper.
     public var text: String {
         switch self {

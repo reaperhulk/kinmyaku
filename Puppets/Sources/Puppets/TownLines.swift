@@ -117,6 +117,10 @@ enum TownLines {
             (.keeper(.windmill), "He's had two rice cakes already, and one in each pocket. I like that boy!"),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
+        case .letter: [
+            (.child, "Is that a real letter? With a real seal? Who's it for? Is it for me?"),
+            (.elder, "Old paper has a smell of its own. Somebody meant every word of that, I should think."),
+            (.anyone, "A lost letter? Somebody on this street is going to need a chair.")]
         case .ability(let ability):
             switch ability {
             case .springBoots: [

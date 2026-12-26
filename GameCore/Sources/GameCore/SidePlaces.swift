@@ -95,7 +95,7 @@ extension World {
 }
 
 /// A way between the street and a place.
-public enum Doorway: Equatable, Sendable {
+public enum Doorway: Hashable, Sendable {
     case into(SidePlace), home(from: SidePlace)
 }
 
