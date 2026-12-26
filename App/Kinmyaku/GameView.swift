@@ -119,6 +119,7 @@ final class GameView: UIView {
         guard screenLayout.size != .zero else { return }
         #if DEBUG || MEASURE
         let start = CACurrentMediaTime()
+        Meters.beginLaps()
         defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: window?.screen.maximumFramesPerSecond ?? 120) }
         #endif
         let steps = loop.advance(to: link.targetTimestamp)
@@ -133,7 +134,9 @@ final class GameView: UIView {
         for _ in 0..<steps { session.step(input) }
         if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
+        lap("steps")
         session.frame(elapsed: elapsed)
+        lap("session")
         lastFrame = link.targetTimestamp
         #if DEBUG || MEASURE
         let staysOn = session.needsLight || Soak.minutes > 0 || Measurement.isAsked
@@ -161,15 +164,18 @@ final class GameView: UIView {
             FrameUniforms(play: SIMD4(play), size: SIMD2(Float(bounds.width), Float(bounds.height)), camera: camera,
                           scale: Float(metalLayer.contentsScale), tile: tile)
         }
+        defer { lap("drawing") }
         if let story = session.storyFrame(size) {
+            lap("story")
             load(near: story.view.camera.y)
+            lap("loading")
             renderer.draw(Frame(uniforms: uniforms(story.view.camera, story.tile), map: story.map, lamps: story.lamps, scenery: story.scenery,
                                 figures: story.figures, time: story.time), to: metalLayer)
             return
         }
 
         let feet = session.playerPosition(blend: Double(loop.blend))
-        var tile = Float(ScreenLayout.tileSize)
+        var tile = Float(screenLayout.tile)
         var reach = size / tile / 2
         // Stop at the sides of the mountain, unless the screen is wider than all of it.
         let width = Float(session.game.world.width)
@@ -183,9 +189,12 @@ final class GameView: UIView {
         session.pose(at: feet, input: input, elapsed: elapsed, reach: reach, seen: left...right)
         let rows = Int((camera.y - reach.y).rounded(.down)) ... Int((camera.y + reach.y).rounded(.down))
 
+        lap("pose")
         load(near: camera.y)
+        lap("loading")
         let view = View(camera: camera, reach: reach)
         var scenery = session.scenery.picture(session.game, view, time: session.clock, blend: session.isPaused ? 1 : Double(loop.blend))
+        lap("scenery")
         session.moment?.add(to: &scenery, view, tile: tile, sheets: session.sheets)
         var lamps = Lamps.list(for: session.game, feet: feet, lantern: SIMD2<Float>(session.cast.miner.lamp),
                                brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows)
@@ -194,8 +203,15 @@ final class GameView: UIView {
         session.moveSpeech { place in
             CGPoint(x: play.midX + CGFloat((place.x - camera.x) * tile), y: play.midY + CGFloat((place.y - camera.y) * tile))
         }
+        lap("lamps")
         renderer.draw(Frame(uniforms: uniforms(camera, tile), map: GroundMap(session.game.world, cuts: session.cuts, at: session.clock, rows: rows),
                             lamps: lamps, scenery: scenery, figures: session.cast.figures, time: session.clock), to: metalLayer)
+    }
+
+    private func lap(_ name: String) {
+        #if DEBUG || MEASURE
+        Meters.lap(name)
+        #endif
     }
 
     private func load(near row: Float) {

@@ -1,7 +1,7 @@
 import CoreGraphics
 import simd
 
-/// A floating stick, a jump button and the button of the grapple line. Each follows its own touch, so all work at once.
+/// A floating stick, and buttons for jumping, the pickaxe and the grapple line. Each follows its own touch, so all work at once.
 struct TouchControls: Equatable {
     typealias TouchID = ObjectIdentifier
 
@@ -20,8 +20,11 @@ struct TouchControls: Equatable {
     private var hasNewJump = false
     private var toolTouch: TouchID?
     private var hasNewTool = false
+    private var pickaxeTouch: TouchID?
+    private var hasNewSwing = false
 
     var isToolHeld: Bool { toolTouch != nil || hasNewTool }
+    var isPickaxeHeld: Bool { pickaxeTouch != nil || hasNewSwing }
     var isJumpHeld: Bool { jumpTouch != nil || hasNewJump }
 
     /// Length 0 to 1. x is positive to the right, y is positive downwards.
@@ -35,12 +38,13 @@ struct TouchControls: Equatable {
     }
 
     mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout, hasTool: Bool = false) {
-        if jumpTouch == nil, layout.jumpContains(point) {
-            jumpTouch = id
-            hasNewJump = true
-        } else if hasTool, toolTouch == nil, layout.toolContains(point) {
-            toolTouch = id
-            hasNewTool = true
+        let button = layout.button(at: point, hasTool: hasTool)
+        if button == .jump, jumpTouch == nil {
+            (jumpTouch, hasNewJump) = (id, true)
+        } else if button == .tool, toolTouch == nil {
+            (toolTouch, hasNewTool) = (id, true)
+        } else if button == .pickaxe, pickaxeTouch == nil {
+            (pickaxeTouch, hasNewSwing) = (id, true)
         } else if stick == nil, layout.stickZone.contains(point) {
             stick = Stick(id: id, base: point, knob: point)
         }
@@ -57,15 +61,17 @@ struct TouchControls: Equatable {
         if stick?.id == id { stick = nil }
         if jumpTouch == id { jumpTouch = nil }
         if toolTouch == id { toolTouch = nil }
+        if pickaxeTouch == id { pickaxeTouch = nil }
     }
 
     /// Call after the game has run with these controls.
-    mutating func wereRead() { (hasNewJump, hasNewTool) = (false, false) }
+    mutating func wereRead() { (hasNewJump, hasNewTool, hasNewSwing) = (false, false, false) }
 
     mutating func releaseAll() {
         stick = nil
         jumpTouch = nil
         toolTouch = nil
-        (hasNewJump, hasNewTool) = (false, false)
+        pickaxeTouch = nil
+        wereRead()
     }
 }

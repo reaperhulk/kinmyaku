@@ -2,12 +2,15 @@ import SwiftUI
 
 @main
 struct KinmyakuApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var session = GameSession.standard()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             GameWindow(session: session)
+                .id(ObjectIdentifier(session))
+                .onAppear { listen(to: session) }
                 .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
                 .defersSystemGestures(on: [])
@@ -18,10 +21,21 @@ struct KinmyakuApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .active: session.becameActive()
+            case .active:
+                session.becameActive()
+                session.settings.turn.apply()
             case .background: session.save()
             default: break
             }
+        }
+    }
+}
+
+private extension KinmyakuApp {
+    func listen(to session: GameSession) {
+        session.changeSession = { new in
+            listen(to: new)
+            self.session = new
         }
     }
 }
