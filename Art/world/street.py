@@ -77,7 +77,7 @@ put_pine(71.3, HILL + .12, .7, True, 'pine4'); put('pagoda', 74.4, HILL, .86, [(
 [P('little_torii', x, y, scale=z) for x, y, z in ((70.3, UP + .02, .62), (71.2, UP + .02, .62), (72.1, UP + .02, .62))]
 
 # ---- the harbour
-P('sea_light', -38.6, 0, scale=1.05); home('boathouse', 'net_rack', -36.6)
+P('sea_light', -38.6, 0, scale=1.05); home('windmill', 'net_rack', -36.6)
 put('windmill', -34.7, 0, .95, [('windmill_sails', 0, -352)], [('sparrow', 60, -418)])
 put('boathouse', -32., 0, .95, [('hung_boat', -44, -178), ('lantern_small', 184, -214)], [('sparrow', 150, -72)])
 P('bollard', -30.1, .02); home('boathouse', 'fisher_hut', -28.8, idle=[BIRD(-40, -196)]); home('boathouse', 'net_loft', -26.9); P('crates', -25.55, .02, scale=.85); home('fishMarket', 'crane', -24.6)

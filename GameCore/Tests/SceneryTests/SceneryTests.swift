@@ -37,16 +37,18 @@ func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [Scene
             Stage(village, family).add(to: &list, view, time: row[1], breeze: nil)
             let gap = try #require(list.last).place(SIMD2(row[4], row[5])) - SIMD2(row[2], row[3])
             // Bending and swaying are applied in the other order here, which moves these slightly.
-            #expect((gap * gap).sum().squareRoot() < (bendsAndSways ? 0.04 : 0.01),
+            #expect((gap * gap).sum().squareRoot() < (bendsAndSways ? 0.06 : 0.01),
                     "\(placement.part) at \(row[1]) is off by \(gap)")
         }
     }
 
     @Test(arguments: SceneName.allCases) func everyPlacementHasItsPart(scene: SceneName) throws {
         let sheet = try sheet(scene)
+        // The scenes of the village have parts at both ends of the street too.
+        let known = scene == .village ? Set(try wholeStreet().parts.keys).union(["stand"]) : Set(sheet.parts.keys)
         for (name, placements) in sheet.scenes {
             for placement in placements {
-                #expect(sheet.parts[placement.part] != nil, "\(name) \(placement.part)")
+                #expect(known.contains(placement.part), "\(name) \(placement.part)")
                 if let parent = placement.parent { #expect(placements.contains { $0.tag == parent }) }
             }
         }

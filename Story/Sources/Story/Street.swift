@@ -33,12 +33,12 @@ struct Street: Sendable {
             runs[runs.count - 1].places.append(place)
             runs[runs.count - 1].groups.append(group)
         }
-        // What lies on the ground, and in group 1 what was built over the crack.
+        // What lies on the ground.
         var grass: [Placement] = []
         for place in places[afar...] {
             if place.isInFront { grass.append(place); continue }
             guard let repair = place.repair else {
-                add(.village, place, place.stage.map(Self.shop) ?? 0)
+                add(.village, place, place.stage.map(Self.shop) ?? Self.group(place))
                 continue
             }
             let isBuilding = place.isBuilding
@@ -55,11 +55,15 @@ struct Street: Sendable {
             }
         }
         self.runs = runs.map { ($0.set, Stage($0.set == .story ? story : village, $0.places, groups: $0.groups)) }
-        self.grass = Stage(village, grass, groups: grass.map { $0.part.hasPrefix("mine_") ? 1 : 0 })
+        self.grass = Stage(village, grass, groups: grass.map(Self.group))
         self.buildings = buildings
     }
 
     private static func group(_ repair: Repair, _ kind: Kind) -> Int { Repair.allCases.firstIndex(of: repair)! * 5 + kind.rawValue }
+
+    /// What was built over the crack.
+    private static let mine = -3
+    private static func group(_ always: Placement) -> Int { always.part.hasPrefix("mine_") ? mine : 0 }
 
     /// The shop has two looks and no repair, so it goes along with the workshop.
     private static func shop(_ stage: Int) -> Int { -1 - stage }
@@ -78,6 +82,7 @@ struct Street: Sendable {
     func add(to picture: inout Scenery.Picture, _ view: View, _ time: Float, night: Float = 0, hasMine: Bool = true, behind: (inout Scenery.Picture) -> Void = { _ in },
              state: (Repair) -> State) {
         var shown: Set<Int> = [0, Self.shop(state(.workshop) == .broken ? 0 : 1)]
+        if hasMine { shown.insert(Self.mine) }
         for repair in Repair.allCases {
             switch state(repair) {
             case .broken: shown.insert(Self.group(repair, .broken))
@@ -92,7 +97,7 @@ struct Street: Sendable {
         addDark(to: &picture, view, front)
         behind(&picture)
         for run in runs { run.stage.add(to: &picture, run.set, view, time: time, breeze: nil) { shown.contains($0) ? 1 : 0 } }
-        grass.add(to: &picture, .village, inFront: true, view, time: time, breeze: nil) { $0 == 0 || hasMine ? 1 : 0 }
+        grass.add(to: &picture, .village, inFront: true, view, time: time, breeze: nil) { shown.contains($0) ? 1 : 0 }
     }
 }
 

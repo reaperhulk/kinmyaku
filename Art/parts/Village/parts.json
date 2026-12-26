@@ -4580,7 +4580,7 @@
     "phase": 0.308,
     "scale": 0.92,
     "tag": "net_rack_1_old",
-    "repair": "boathouse",
+    "repair": "windmill",
     "mended": false
    },
    {
@@ -4591,7 +4591,7 @@
     "phase": 0.926,
     "scale": 0.92,
     "tag": "net_rack_1",
-    "repair": "boathouse",
+    "repair": "windmill",
     "mended": true
    },
    {

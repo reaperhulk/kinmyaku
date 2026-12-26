@@ -3041,7 +3041,7 @@
     "depth": 1.0,
     "phase": 0.308,
     "scale": 0.92,
-    "repair": "boathouse",
+    "repair": "windmill",
     "mended": false,
     "over": 206
    },
@@ -3052,7 +3052,7 @@
     "depth": 1.0,
     "phase": 0.926,
     "scale": 0.92,
-    "repair": "boathouse",
+    "repair": "windmill",
     "mended": true,
     "over": 207
    },
