@@ -97,6 +97,28 @@ struct Walker {
         #expect(isHome && game.isAtSurface && abs(game.player.position.x - place.door) < 0.1)
     }
 
+    /// A phone can put the game away at any moment. So the whole way through is played again, and every two seconds only what was saved goes on.
+    @Test(arguments: SidePlace.allCases) func canBePutAwayAtAnyMoment(place: SidePlace) throws {
+        let folder = try #require(Bundle.module.url(forResource: "Proofs", withExtension: nil))
+        let moves = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
+        let spot = FileManager.default.temporaryDirectory.appending(path: "away-\(UUID())")
+        try FileManager.default.createDirectory(at: spot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: spot) }
+        let store = SaveStore(directory: spot)
+        var game = visitor(in: place)
+        for (count, letter) in moves.enumerated() {
+            for _ in 0..<Move.ticks { _ = game.advance(Move(letter: letter).input) }
+            guard count % 24 == 23 else { continue }
+            try store.save(game)
+            let loaded = try #require(store.load())
+            #expect(loaded.player.position == game.player.position && loaded.promises == game.promises && loaded.time == game.time, "after \(count) moves")
+            #expect((place.plugs + place.gates).allSatisfy { loaded.world.isSolid($0.x, $0.y) == game.world.isSolid($0.x, $0.y) })
+            game = loaded
+        }
+        for _ in 0..<(90 * 120) where !game.isAwake(place) { _ = game.advance(Input()) }
+        #expect(game.isAwake(place) && game.doorway == .home(from: place))
+    }
+
     @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath]) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
         for goal in place.lanterns + place.paintings {
