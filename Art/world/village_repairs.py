@@ -270,17 +270,35 @@ def smoke(seed, h):
     for i in range(3, n - 1, 2): x, y, q = P[i]; a.stroke(f'M{x-q*.5:.1f},{y+q*.2:.1f}C{x-q*.5:.1f},{y-q*.5:.1f} {x+q*.4:.1f},{y-q*.5:.1f} {x+q*.35:.1f},{y:.1f}C{x+q*.3:.1f},{y+q*.3:.1f} {x-q*.1:.1f},{y+q*.3:.1f} {x-q*.08:.1f},{y:.1f}', 'foam2', 3)
     return a
 for i in range(3): part(f'smoke_{i+1}', smoke(i + 2, 170 + 24 * i), motion=[bend(.30, 4.6 + .8 * i, 1.2, .8), squash(5.8 + i, y=(.9, 1.1))])
+PAL.update(dict(ter='#7c7a70', ter1='#a9a58e', ter2='#b8ab88', ter3='#98a094', ter4='#a39a90', ter5='#8f9b84', terl='#c8bf9e', terd='#7d7e7a'))
 def terrace(seed):
-    """A dry stone wall with grass along its top, six tiles long, for the houses that stand higher up the hill."""
-    r = random.Random(seed); a = Art(); L = 6 * UNIT; a.fill(f'M-6,-8H{L+6}V232H-6Z', 'stone2', .8); y = -2
+    """A dry stone wall in evening light with grass along its top, six tiles long, for the houses that stand higher up the hill.
+    Every stone has a lit upper edge and some strokes of shade, so that the wall is lively without standing out from the houses."""
+    r = random.Random(seed); a = Art(); L = 6 * UNIT; a.fill(f'M-6,-8H{L+6}V232H-6Z', 'ter', .8); y = -2; moss = []
     for row in range(7):
         x = -r.uniform(0, 40); h = r.uniform(28, 36); W = []
-        while x < L - 20: w = r.uniform(40, 74); W.append((x, w)); x += w
+        while x < L - 20: w = r.uniform(40, 78); W.append((x, w)); x += w
         W = [(u, (L + W[0][0] - u) if i == len(W) - 1 else w) for i, (u, w) in enumerate(W)]
-        for u, w in W: c = r.choice(['stone', 'stonew', 'stone', 'stone2w']); q = r.uniform(-2, 2); [a.fill(f'M{u+o+4},{y+3}Q{u+o+w/2},{y+q} {u+o+w-3},{y+3}Q{u+o+w},{y+h/2} {u+o+w-4},{y+h-2}Q{u+o+w/2},{y+h+q} {u+o+4},{y+h-3}Q{u+o},{y+h/2} {u+o+4},{y+3}Z', c, .7) for o in (0, L, -L) if -90 < u + o < L + 10]
+        for u, w in W:
+            c = r.choice(('ter1', 'ter1', 'ter2', 'ter3', 'ter4', 'ter5')); q = r.uniform(-2, 2); lines = r.random(); g = r.uniform(.15, .55)
+            for o in (0, L, -L):
+                if not -90 < u + o < L + 10: continue
+                x0, x1, k = u + o + 3, u + o + w - 3, y + h
+                a.fill(f'M{x0+1},{y+4}Q{x0+w*.1},{y+1} {x0+w/2},{y+1+q}Q{x1-w*.1},{y+1} {x1},{y+5}Q{x1+2},{y+h/2} {x1-1},{k-3}Q{x0+w/2},{k+q} {x0+2},{k-3}Q{x0-2},{y+h/2} {x0+1},{y+4}Z', c, .5)
+                a.fill(f'M{x0+3},{y+8}Q{x0+w*.12},{y+3.4} {x0+w/2},{y+3.4+q}Q{x1-w*.2},{y+3.4} {x1-w*.12},{y+5}Q{x0+w*.5},{y+7+q} {x0+6},{y+13}Z', 'terl', 0)
+                a.fill(f'M{x1-1.5},{y+h*.4}Q{x1},{y+h*.7} {x1-2.5},{k-4}Q{x0+w/2},{k-1.5+q} {x0+w*.2},{k-4}Q{x0+w*.7},{k-6} {x1-1.5},{y+h*.4}Z', 'terd', 0)
+                if lines < .45: a.line(''.join(f'M{x0+w*g+d*5:.0f},{k-7-d%2*2}l5,{-7-d%3}' for d in range(4)), .32)
+                elif lines < .6: a.line(f'M{x0+w*g:.0f},{y+7}l-4,8l5,6l-3,6', .4)
+            if r.random() < .16: moss.append((u + r.uniform(0, w), y + r.choice((2, h - 2)), r.uniform(9, 17), r.choice(('leaf2', 'leaf2', 'weed3'))))
         y += h
+    for x, v, q, c in moss:
+        for o in (0, L, -L): -30 < x + o < L + 30 and a.fill(f'M{x+o-q:.0f},{v:.0f}Q{x+o-q*.6:.0f},{v-q*.45:.0f} {x+o-q*.2:.0f},{v-q*.3:.0f}Q{x+o+q*.3:.0f},{v-q*.6:.0f} {x+o+q:.0f},{v:.0f}Q{x+o+q*.5:.0f},{v+q*.5:.0f} {x+o+q*.1:.0f},{v+q*.3:.0f}Q{x+o-q*.5:.0f},{v+q*.6:.0f} {x+o-q:.0f},{v:.0f}Z', c, .45)
+    for k, (x, v) in enumerate(((95, 62), (330, 128), (520, 30), (760, 94))):              # small ferns and daisies that found a joint to grow in
+        for g in (-1.1, -.5, .1, .6, 1.2): a.fill(taper([(x, v), (x + 9 * g, v - 9 + 3 * abs(g)), (x + 17 * g, v - 9 + 9 * abs(g))], [3.4, 3, .8]), ('leaf', 'leaf2')[k % 2], .35)
+        if k % 2: [a.ell(x + u, v - 12 - w, 3.4, 3.2, 'cream', .35).ell(x + u, v - 12 - w, 1.2, 1.2, 'gold', 0) for u, w in ((-6, 0), (5, 3))]
     n = 48
     for i in range(-1, n + 1): x = (i + .5) * L / n; a.ell(x, -8, 13, 9, ('leaf', 'leaf2', 'pine2', 'leaf')[i % 4], .6)
+    for i in range(-1, n + 1): x = (i + .5) * L / n; i % 4 != 2 and a.ell(x - 3, -11, 7, 3.4, ('leaf2', 'weed3', 'leaf', 'leaf2')[i % 4], 0)
     return a
 part('terrace', terrace(3), period=6 * UNIT)
 part('stone_steps', Art().add(Art().fill('M-70,6V-22H70V6ZM-62,-22V-50H62V-22ZM-54,-50V-78H54V-50ZM-46,-78V-106H46V-78ZM-38,-106V-134H38V-106ZM-30,-134V-160H30V-134Z', 'stone')).line('M-20,-22V6M34,-50V-22M-10,-78V-50M20,-106V-78M-16,-134V-106', .5))

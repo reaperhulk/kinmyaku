@@ -55,8 +55,12 @@ def boot(x, q=1.):
     a = Art().line('M-14,-2L16,-8L-14,-14L16,-20L-14,-26', 1.).stroke('M-14,-1L16,-7L-14,-13L16,-19L-14,-25', 'steel', 5).fill('M-20,-38C-20,-46 -18,-60 -18,-72H12C12,-60 14,-52 24,-48C36,-44 38,-34 36,-28H-20Z', 'boot').fill('M-20,-28H36V-22H-20Z', 'boot2').fill('M-21,-78H15V-66H-21Z', 'coat').line('M-6,-58L12,-54M-6,-50L14,-47', .6).ell(2, -72, 3, 3, 'gold1', .3)
     return Art().add(a, x, 0, q)
 tool('boots', Art().add(boot(-14, .92)).add(boot(20)))
-a = Art(); [a.stroke(f'M{-34+k},{-10-9*k}C{-34+k},{-22-9*k} {34-k},{-22-9*k} {34-k},{-10-9*k}C{34-k},{2-9*k} {-34+k},{2-9*k} {-34+k},{-10-9*k}Z', 'straw', 8) for k in range(3)]
-a.stroke('M0,-30V-66', 'iron2', 7).stroke('M0,-40C-22,-42 -32,-56 -28,-72M0,-40C22,-42 32,-56 28,-72', 'iron2', 7).fill('M-28,-84L-37,-66L-19,-68Z', 'iron1').fill('M28,-84L37,-66L19,-68Z', 'iron1').fill('M0,-88L-9,-66H9Z', 'iron1').ell(0, -32, 8, 8, 'gold')
+a = Art()
+for k, (w, c) in enumerate(((36, 'straw'), (34, 'pine_w1'), (31, 'straw'))):                # three turns of rope, with the twist drawn in
+    y = -10 - 9 * k; t = np.linspace(0, math.tau, 41); a.fill(taper([(w * math.cos(u), y - 6 + 8 * math.sin(u)) for u in t], [9.5] * 41), c, .9)
+    a.line(''.join(f'M{w*math.cos(u)-2.5:.1f},{y-6+8*math.sin(u)+3:.1f}l4,-6' for u in np.linspace(.25, math.pi - .25, 9)), .4)
+hook = lambda s: curve((0, -38), (s * 20, -40), (s * 32, -54), (s * 28, -72))
+[a.fill(taper(hook(s), np.linspace(8, 6, 24)), 'iron2', .9) for s in (-1, 1)]; a.fill('M-4,-28L-3.4,-68H3.4L4,-28Z', 'iron2', .9).fill('M-28,-86L-37,-66L-19,-68Z', 'iron1').fill('M28,-86L37,-66L19,-68Z', 'iron1').fill('M0,-90L-9,-66H9Z', 'iron1').ell(0, -32, 8, 8, 'gold')
 tool('line', a)
 a = Art().fill('M-22,0C-20,-8 -8,-10 -6,-22H6C8,-10 20,-8 22,0Z', 'cu2').ell(0, -54, 37, 37, 'au3').ell(0, -54, 30, 30, 'glow_paper', .7).fill('M-30,-54A30,30 0 0,1 0,-84C-6,-68 -14,-58 -30,-54Z', 'glow_core', 0).fill('M8,-26C20,-32 28,-42 29,-52C20,-46 12,-38 8,-26Z', 'glow_lava', 0)
 [a.ell(33.5 * math.cos(k * .785), -54 + 33.5 * math.sin(k * .785), 3, 3, 'au1', .3) for k in range(8)]; tool('mirror', a)
