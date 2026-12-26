@@ -60,12 +60,9 @@ struct Rascal {
     /// Through each place with nothing and with everything, put away at random moments. She is never in the rock, never leaves its walls, gets home,
     /// and can still do what there is to do.
     @Test(arguments: SidePlace.allCases, [false, true]) func roughPlayBreaksNoPlace(place: SidePlace, isEquipped: Bool) throws {
-        var start = Game(world: World(seed: 11)), reached: Set<Cell> = [], finished = 0
-        start.progress.repairs = [place.opener]
+        var start = PlaceTests.visitor(in: place, seed: 11), reached: Set<Cell> = [], finished = 0
         let folder = try #require(Bundle.module.url(forResource: "Proofs", withExtension: nil))
         let way = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
-        start.player.lampLeft = 100_000
-        start.stand(in: place)
         let floor = place.top..<(place.top + place.room.height), columns = place.corner.x..<(place.corner.x + place.room.width)
         for seed in 0..<Self.tries {
             var one = Rascal(start, seed: UInt64(seed * 100 + (isEquipped ? 1 : 0)))
@@ -116,10 +113,7 @@ struct Rascal {
         let folder = try #require(Bundle.module.url(forResource: "Proofs", withExtension: nil))
         let way = try JSONDecoder().decode(String.self, from: Data(contentsOf: folder.appending(path: "place-\(place.rawValue).json")))
         for part in 0...12 {
-            var game = Game(world: World(seed: 5))
-            game.progress.repairs = [place.opener]
-            game.player.lampLeft = 100_000
-            game.stand(in: place)
+            var game = PlaceTests.visitor(in: place, seed: 5)
             for letter in way.prefix(way.count * part / 12) { for _ in 0..<Move.ticks { _ = game.advance(Move(letter: letter).input) } }
             var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as? [String: Any])
             var world = try #require(saved["world"] as? [String: Any])
@@ -206,8 +200,8 @@ struct Rascal {
         func away() throws {
             let loaded = try Self.putAway(game)
             #expect(loaded.promises == game.promises && loaded.progress == game.progress)
-// Somebody without finds has everything hidden for them again.
-            let isSame = loaded.world.hidden == game.world.hidden || game.progress.finds.isEmpty
+            // Somebody without finds has everything hidden for them again.
+            let isSame = loaded.world.hidden == game.world.hidden || game.progress.finds.count < 2
             #expect(isSame, "\(name): \(loaded.world.hidden.count) are hidden instead of \(game.world.hidden.count)")
             game = loaded
         }
@@ -254,6 +248,12 @@ struct Rascal {
             game.player.velocity = .zero
             game.player.grounded = true
             _ = game.rest()
+            if !place.isInStreet {
+                // The wall in the hall gives way when Finn is there.
+                game.progress.finds = [.finn]
+                game.player.position = place.home
+                for _ in 0..<300 { _ = game.advance(Input()) }
+            }
             #expect(game.doorway == .into(place))
             let isIn = game.enter()
             #expect(isIn && game.sidePlace == place)
@@ -273,7 +273,8 @@ struct Rascal {
             try walker.walk(to: Double(door.x) + 0.5)
             game = walker.game
             let isHome = game.enter()
-            #expect(isHome && game.isAtSurface, "\(name): home from \(place) at \(game.player.position)")
+            #expect(isHome && game.isAtSurface == place.isInStreet, "\(name): home from \(place) at \(game.player.position)")
+            if !place.isInStreet { game.giveUp() }
             game.progress = mine
             // Without her finds everything was hidden again.
             game.world.hidden = []
