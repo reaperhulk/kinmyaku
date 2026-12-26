@@ -92,6 +92,8 @@ final class GameSession {
     private static let liftBell = 1.03
     /// The screen goes dark for this long on the way to the Seam and back.
     private static let blink = 0.4
+    /// When the village can be heard in the sound of the rope home.
+    private static let ropeBell = 0.95
 
     private(set) var screen = Screen.play
     private(set) var status: Status
@@ -143,6 +145,10 @@ final class GameSession {
     @ObservationIgnored private var lessons: Lessons
     /// Each saved game remembers what has been learned in it. A game that is never saved remembers nothing.
     @ObservationIgnored private let lessonsKey: String?
+    @ObservationIgnored private let firstsKey: String?
+    @ObservationIgnored private var firsts: Firsts
+    /// Whether she was under the street at the last look, to hear the hatch.
+    @ObservationIgnored private var wasBelow = false
     @ObservationIgnored private var doors: [Scenery.Door] = []
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
     @ObservationIgnored private var spokeAt: Townsperson?
@@ -219,6 +225,9 @@ final class GameSession {
         let game = saved ?? started ?? Game(world: World(seed: seed))
         lessonsKey = store == nil ? nil : Self.lessonsKey(slot: slot)
         lessons = lessonsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Lessons.self, from: $0) } ?? Lessons(for: game)
+        firstsKey = store == nil ? nil : Self.firstsKey(slot: slot)
+        // A game from before this was counted has had its first pieces already.
+        firsts = firstsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Firsts.self, from: $0) } ?? Firsts(ores: saved == nil ? [] : Set(Ore.allCases))
         hasGame = saved != nil
         self.defaults = defaults
         self.game = game
@@ -278,6 +287,22 @@ final class GameSession {
     }
 
     nonisolated static func lessonsKey(slot: Int) -> String { "lessons \(slot)" }
+    nonisolated static func firstsKey(slot: Int) -> String { "firsts \(slot)" }
+
+    /// What has a sound of its own only once in a saved game, or only when it beats what came before.
+    struct Firsts: Codable, Equatable {
+        var ores: Set<Ore> = []
+        var bestSale = 0
+
+        /// True for the first piece of an ore.
+        mutating func take(_ ore: Ore) -> Bool { ores.insert(ore).inserted }
+
+        /// True for more than any sale before, but not for the very first.
+        mutating func sell(for coins: Int) -> Bool {
+            defer { bestSale = max(bestSale, coins) }
+            return bestSale > 0 && coins > bestSale
+        }
+    }
 
     /// Set by the window. Puts away this game and opens another, which gets the same sound.
     @ObservationIgnored var changeSession: ((GameSession) -> Void)?
@@ -352,7 +377,6 @@ final class GameSession {
         lessons.update(Game.step, game, input, events)
         show(lessons.current)
         let isDigging = game.digTarget(input) != nil
-        sounds.isFinePickaxe = game.progress.level(.pickaxe) >= 3
         sounds.hasWick = game.progress.has(.everlastingWick)
         for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
         for name in gearSounds.cues(game, input, events) { sound?.play(name, varied: true) }
@@ -647,7 +671,12 @@ final class GameSession {
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
         // While she digs, the rock is heard and not the air.
         if !isSilent, !(event == .swung && isDigging) {
-            for (cue, delay) in sounds.cues(for: event, ground: ground(of: event), in: game.world) {
+            var cues = sounds.cues(for: event, ground: ground(of: event), in: game.world)
+            if case .collected(let ore) = event, firsts.take(ore) {
+                cues = [(SoundTable.Cue(name: "first_\(ore)"), 0)]
+                saveFirsts()
+            }
+            for (cue, delay) in cues {
                 play(cue, after: delay, varied: Self.isVaried(event), volume: volume(of: event))
             }
         }
@@ -735,6 +764,13 @@ final class GameSession {
         }
     }
 
+    /// The fiddler in the street plays along with whatever the village plays, louder as she comes near.
+    private var fiddle: [String: Float] {
+        guard game.isAtSurface, screen != .village, let fiddler = cast.villagers.villagers.first(where: { $0.person == .neighbour(.fiddler) }) else { return [:] }
+        let near = 1 - abs(fiddler.speechPoint.x - Float(game.player.position.x)) / 9
+        return near > 0 ? ["music_town_fiddler": near * Float(fiddler.opacity)] : [:]
+    }
+
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
         if isAtTitle {
@@ -742,8 +778,12 @@ final class GameSession {
         } else if isStoryNear {
             sound.setMusic(storyMusic, fade: storyFade)
         } else {
-            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village), fade: 3)
+            sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village).merging(fiddle) { $1 }, fade: 3)
         }
+        sounds.isFinePickaxe = game.progress.level(.pickaxe) >= 3
+        let isBelow = game.player.position.y > 0.5
+        if isBelow != wasBelow, screen == .play, abs(game.player.position.x - 12) < 1.5 { sound.play("hatch") }
+        wasBelow = isBelow
 
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
@@ -845,6 +885,10 @@ final class GameSession {
         saveLessons()
     }
 
+    private func saveFirsts() {
+        if let firstsKey, let data = try? JSONEncoder().encode(firsts) { defaults?.set(data, forKey: firstsKey) }
+    }
+
     private func saveLessons() {
         if let lessonsKey, let data = try? JSONEncoder().encode(lessons) { defaults?.set(data, forKey: lessonsKey) }
     }
@@ -923,20 +967,32 @@ final class GameSession {
     }
 
     func rest() {
-        sound?.play(game.rest() > 0 ? "coins" : "menu_tap")
+        // The sale is heard while it is counted.
+        if game.rest() == 0 { sound?.play("menu_tap") }
         changedInVillage()
+    }
+
+    /// The counting on the sale's page.
+    func hear(_ step: Sale.Step) {
+        switch step {
+        case .piece(let ore): sound?.play("count_\(ore)_\(Int.random(in: 1...3))")
+        case .total(let coins):
+            sound?.play(firsts.sell(for: coins) ? "sale_total_big" : "sale_total")
+            saveFirsts()
+        }
     }
 
     func buy(_ tool: Tool) {
         guard game.buy(tool) else { return }
         cast.cheer()
-        sound?.play("tool_made")
+        sound?.play("made_\(tool)")
+        sound?.play("level_\(game.progress.level(tool) + 1)")
         changedInVillage()
     }
 
     func buyRope() {
         guard game.buyRope() else { return }
-        sound?.play("shop_buy")
+        sound?.play("made_rope")
         changedInVillage()
     }
 
@@ -975,29 +1031,29 @@ final class GameSession {
 
     func sendPack() {
         guard screen == .play, game.sendPack() > 0 else { return }
-        sound?.play("coins")
+        sound?.play("pack_sent")
         say("The storehouse took your pack home")
     }
 
     func giveUp() {
         isAskingToGoHome = false
         guard screen == .play, !game.isAtSurface else { return }
-        sound?.play("menu_tap")
+        sound?.play("gave_up")
         goThroughDark { $0.giveUp() }
     }
 
     func climbRope() {
         guard screen == .play, game.canClimbRope else { return }
-        sound?.play("grapple_reel")
-        goThroughDark { $0.climbRope() }
+        sound?.play("rope_home")
+        goThroughDark(after: Self.ropeBell) { $0.climbRope() }
     }
 
     /// It grows dark, she is somewhere else, and it grows light again.
-    private func goThroughDark(to row: Float = 0, _ change: @escaping (inout Game) -> Void) {
+    private func goThroughDark(to row: Float = 0, after wait: Double = GameSession.blink, _ change: @escaping (inout Game) -> Void) {
         screen = .riding
         liftGoal = row
         Task {
-            try? await Task.sleep(for: .seconds(Self.blink))
+            try? await Task.sleep(for: .seconds(wait))
             for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }
             liftGoal = nil
             change(&game)

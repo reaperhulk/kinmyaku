@@ -10,9 +10,10 @@ struct TownTalkTests {
 
     /// Everything that can happen, as news.
     private var allNews: [TownTalk.News] {
-        var all: [TownTalk.News] = [.fainted, .lampOut, .packFull, .tooHard, .find(.finn)]
+        var all: [TownTalk.News] = [.fainted, .lampOut, .packFull, .tooHard, .find(.finn), .lantern]
         all += Ore.allCases.map { .ore($0) } + Tool.allCases.map { .bought($0) } + Repair.allCases.map { .mended($0) }
         all += LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + Place.allCases.map { .find(.stamp($0)) }
+        all += Promise.allCases.map { .kept($0) } + SidePlace.allCases.map { .gate($0) } + Letter.allCases.map { .find(.letter($0)) } + Treasure.allCases.map { .find(.treasure($0)) }
         return all + Ability.allCases.map { .find(.ability($0)) } + Layer.allCases.map { .find(.elara($0)) }
     }
 
@@ -95,6 +96,28 @@ struct TownTalkTests {
         talk.notice([.collected(.silver)], game.progress)
         talk.notice([.collected(.silver)], game.progress)
         #expect(talk.news == [.ore(.silver)])
+    }
+
+    @Test func theStreetKnowsAboutPromises() {
+        var talk = TownTalk(), game = newGame()
+        game.progress.repairs = [.lanterns, .stampOffice, .teahouse]
+        talk.notice([], game.progress)
+        func hears(_ person: Townsperson, _ words: String) -> Bool { (0..<14).contains { _ in talk.words(from: person, game).text.contains(words) } }
+        #expect(hears(shopkeeper, "Hotaru"))
+        // Whoever has a letter to be collected is named, also while the house is still empty.
+        game.progress.finds = [.letter(.teahouse), .letter(.forge)]
+        #expect(hears(shopkeeper, "the teahouse") && hears(whittler, "the forge"))
+        #expect(!hears(.keeper(.teahouse), "by the kettle"))
+        game.promises.made = [.lanterns, .letters]
+        game.promises.delivered = [.teahouse]
+        #expect(hears(.keeper(.teahouse), "by the kettle"))
+        talk.notice([.lit(Cell(0, 0), left: 0), .gateOpened(.lanternPath)], game.progress)
+        #expect(hears(oldMiner, "leaned on them for years"))
+        #expect(!hears(whittler, "path is lit"))
+        game.promises.kept = [.lanterns]
+        #expect(hears(whittler, "path is lit") && hears(.keeper(.lanterns), "say good night to them"))
+        for letter in Letter.allCases { #expect(TownLines.memory(letter).count <= 100) }
+        for text in Promise.allCases.flatMap(\.after) { #expect(text.count <= 100) }
     }
 
     /// Plays through the whole village and listens to everybody after each step.
