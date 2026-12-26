@@ -159,7 +159,7 @@ extension Companion {
         func head(_ p: Point) -> Point { body(Art.neck + turned(p, nod)) }
 
         // Finn sits up behind the head with a leg on each side of the neck, a little late to every step.
-        let seat = body(Point(-37, -424)) + Point(0, 14 * finn.bounce.value)
+        let seat = body(Point(-37, -398)) + Point(0, 14 * finn.bounce.value)
         let nearAnkle = body(Point(5, -322)), farAnkle = body(Point(43, -314))
         let finnLean = bent + side * 0.05 + 0.05 * sin(time * 1.3)
 

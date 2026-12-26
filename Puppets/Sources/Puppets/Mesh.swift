@@ -11,7 +11,7 @@ public enum Ink: UInt32, CaseIterable, Sendable {
     case indigo, plum, rose, teal, mustard, olive, olive2, umber, umber2
     case slate
     /// Finn's clothes.
-    case caramel = 80, caramel2, sage, sage2, fox, navy
+    case caramel, caramel2, sage, sage2
     case glowPaper = 64, glowCore, glowEye, glowLava
 
     public var givesLight: Bool { rawValue >= 64 }
@@ -86,8 +86,6 @@ public enum Ink: UInt32, CaseIterable, Sendable {
         case .caramel2: 0x8a5529
         case .sage: 0xb3bb92
         case .sage2: 0x8b9870
-        case .fox: 0xd97a45
-        case .navy: 0x35507e
         }
     }
 }
