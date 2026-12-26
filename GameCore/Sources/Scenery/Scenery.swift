@@ -50,6 +50,7 @@ public struct Scenery: Sendable {
     private let groundItems: [(look: Look, columns: ClosedRange<Int>)]
     private let skies: Skies
     private(set) var sky = SkyShow()
+    var moments = SkyMoments()
     private let buildings: [Repair: [Building]]
     /// Seconds since each repair that was made a moment ago.
     private var mending: [Repair: Float] = [:]
@@ -134,7 +135,23 @@ public struct Scenery: Sendable {
     public var skyName: SkyName { sky.state.name }
 
     /// Changes the sky slowly, or at once when nobody can see it change.
-    public mutating func show(_ state: SkyState, atOnce: Bool = false) { sky.change(to: state, atOnce: atOnce) }
+    public mutating func show(_ state: SkyState, atOnce: Bool = false) {
+        if !atOnce, state != sky.state { moments.change(from: sky.state, to: state) }
+        sky.change(to: state, atOnce: atOnce)
+    }
+
+    /// What lightning, falling stars and rainbows sound like since the last call.
+    public mutating func takeSkyCues() -> [SceneSounds.Cue] {
+        defer { moments.cues = [] }
+        return moments.cues
+    }
+
+    /// Starts one of the moments of the sky at a certain age, for previews: bolt, farBolt, star or rainbow.
+    public mutating func showMoment(_ name: String, age: Float) {
+        guard let kind = SkyMoments.Kind.allCases.first(where: { "\($0)" == name }) else { return }
+        moments.start(kind)
+        moments.update(sky.state, isSettled: false, isSeen: true, elapsed: age)
+    }
 
     /// The building whose door is at this place in the street, and the top of it.
     public func building(at x: Float, among repairs: [Repair]) -> (repair: Repair, top: SIMD2<Float>)? {
@@ -171,6 +188,7 @@ public struct Scenery: Sendable {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
         sky.update(elapsed)
+        moments.update(sky.state, isSettled: sky.isSettled, isSeen: player.y < 2 && finale == nil, elapsed: elapsed)
         openNursery(world)
         if let age = finale {
             finale = age + elapsed
@@ -190,7 +208,10 @@ public struct Scenery: Sendable {
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
-        if row < 24 { sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs))) }
+        if row < 24 {
+            sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs)))
+            if moments.needsWeather { sets.insert(.weather) }
+        }
         sets.formUnion(madeRooms.sets(near: row))
         if dressing.gates.isNear(row, within: 28) { sets.insert(.thresholds) }
         for edge in [row - 24, row + 24] {
@@ -215,9 +236,11 @@ public struct Scenery: Sendable {
 
         let strengths = hasSky ? conditions.map { $0.strength(game.progress.repairs, sky.strength) } : []
         picture.sky = sky.inks(skies)
+        if moments.flash > 0 { picture.sky = picture.sky.lit(moments.flash) }
 
         for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(layer, view, t, to: &picture) }
         if hasSky {
+            if let sheet = sheets[.weather] { moments.add(to: &picture, sheet, view) }
             villageBack.add(to: &picture, .village, view, time: t, breeze: breeze) { strengths[$0] }
             addGroundSnow(game.world, view, sky.strength(.snow), to: &picture)
             villageGround.add(to: &picture, .village, view, time: t, breeze: breeze) { index in

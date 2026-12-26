@@ -263,6 +263,7 @@ final class GameSession {
     private func hearScene(at feet: SIMD2<Float>, _ elapsed: Double) {
         guard let sound else { return }
         guard screen == .play, !isPaused, !isStoryNear else {
+            _ = scenery.takeSkyCues()
             sound.setScene([:])
             return
         }
@@ -284,7 +285,7 @@ final class GameSession {
         // Under water everything else is far away.
         let share: Float = game.isUnderWater ? 0.5 : 1
         sound.setScene(scene.volumes.mapValues { $0 * share })
-        for cue in cues { sound.play(cue.name, varied: true, volume: cue.volume * share, side: cue.side) }
+        for cue in cues + scenery.takeSkyCues() { sound.play(cue.name, varied: true, volume: cue.volume * share, side: cue.side) }
     }
 
     /// Villagers speak to someone who stops beside them, and a broken building shows the note on its door.

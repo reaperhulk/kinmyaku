@@ -30,6 +30,16 @@ public struct SkyInks: Sendable, Equatable {
         return SIMD4(Float(value >> 16 & 255) / 255, Float(value >> 8 & 255) / 255, Float(value & 255) / 255, last)
     }
 
+    /// The same sky while lightning brightens it. Only the sky itself, not the light on the street.
+    func lit(_ share: Float) -> SkyInks {
+        var inks = self
+        for index in 0..<8 {
+            let ink = values[index]
+            inks.values[index] = SIMD4(ink.x + (0.96 - ink.x) * share, ink.y + (0.94 - ink.y) * share, ink.z + (0.86 - ink.z) * share, ink.w)
+        }
+        return inks
+    }
+
     func mixed(with other: SkyInks, _ share: Float) -> SkyInks {
         var inks = self
         for index in values.indices { inks.values[index] += (other.values[index] - values[index]) * share }
@@ -188,6 +198,9 @@ struct SkyShow: Sendable {
     }
 
     mutating func update(_ elapsed: Float) { share = min(1, share + elapsed / Self.changingTime) }
+
+    /// True once the sky is most of the way to its new state.
+    var isSettled: Bool { share > 0.7 }
 
     private var eased: Float { share * share * (3 - 2 * share) }
 

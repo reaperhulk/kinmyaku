@@ -55,6 +55,7 @@ When a test fails, fix the cause; do not loosen a limit without saying so when y
 - `Audio/README.md` lists every file, its event and its loop points. `SoundTable.swift` joins events to names. A missing file is silent.
 - `SceneSounds.swift` in `Scenery` says what each part of the scenery sounds like, by the part's name. To give a new part a sound, add it
   to `voices` there. Loops grow louder as she comes near. Single sounds come now and then, and `light` ones also when she brushes past.
+- `SkyMoments.swift` in `Scenery` shows lightning, falling stars and the rainbow after the rain, and brings their sounds.
 - `Repair.stroke` in `VillagerWork.swift` says when each trade makes its sound.
 
 ## Screens

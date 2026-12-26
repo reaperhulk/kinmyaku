@@ -71,7 +71,7 @@ public struct SceneSounds: Sendable {
 
     /// Every file that can be asked for, for tests.
     public static var files: Set<String> {
-        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)", "thunder_far_\($0)"] } + ["room_entered", "lamps_lit"])
+        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)"] } + ["room_entered", "lamps_lit"]).union(SkyMoments.files)
     }
     public static let loops = Set(voices.values.compactMap { if case .loop(let name, _) = $0 { name } else { nil } })
 
@@ -148,7 +148,7 @@ public struct SceneSounds: Sendable {
         return cues
     }
 
-    /// Wind now and then, thunder far away while it rains, and the lamps when night falls.
+    /// Wind now and then, and the lamps when night falls.
     private mutating func update(_ sky: SkyState, _ elapsed: Float) -> [Cue] {
         var cues: [Cue] = []
         let isDark = sky.hour == .dusk || sky.hour == .night
@@ -157,8 +157,7 @@ public struct SceneSounds: Sendable {
         weather -= elapsed
         if weather <= 0 {
             weather = .random(in: 25...60)
-            let name = sky.weather == .rain && Bool.random() ? "thunder_far" : "wind_gust"
-            cues.append(Cue(name: "\(name)_\(Int.random(in: 1...3))", volume: 0.8, side: .random(in: -0.6...0.6)))
+            cues.append(Cue(name: "wind_gust_\(Int.random(in: 1...3))", volume: 0.8, side: .random(in: -0.6...0.6)))
         }
         return cues
     }

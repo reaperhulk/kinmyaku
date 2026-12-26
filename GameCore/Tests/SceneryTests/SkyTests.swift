@@ -98,4 +98,71 @@ import Testing
         } } }
         #expect(seen == Set(SkyName.allCases))
     }
+
+    /// Lets the sky live for some seconds, and returns the kinds of moments, their sounds and the brightest flash.
+    private func live(_ scenery: inout Scenery, _ world: World, seconds: Float, y: Float = 0) -> (kinds: [SkyMoments.Kind], sounds: [String], flash: Float) {
+        var kinds: [SkyMoments.Kind] = [], sounds: [String] = [], flash: Float = 0, last: SkyMoments.Kind?
+        for _ in 0..<Int(seconds * 20) {
+            scenery.update(world, player: SIMD2(20, y), speed: 0, elapsed: 0.05)
+            let now = scenery.moments.now?.kind
+            if let now, now != last { kinds.append(now) }
+            last = now
+            sounds += scenery.takeSkyCues().map(\.name)
+            flash = max(flash, scenery.moments.flash)
+        }
+        return (kinds, sounds, flash)
+    }
+
+    @Test func lightningAndFallingStarsKeepToTheirSkies() throws {
+        let game = Game(world: World(seed: 7))
+        var scenery = try scenery(game)
+        for name in SkyName.allCases {
+            scenery.show(SkyState(name), atOnce: true)
+            let (kinds, sounds, flash) = live(&scenery, game.world, seconds: 600)
+            switch name {
+            case .rain:
+                #expect((12...45).contains(kinds.count) && Set(kinds) == [.bolt, .farBolt], "\(kinds.count)")
+                // The last thunder may still be on its way.
+                #expect(sounds.allSatisfy { $0.hasPrefix("thunder") } && abs(sounds.count - kinds.count) <= 1)
+                #expect(flash > 0 && flash < 0.25)
+            case .night: #expect((7...25).contains(kinds.count) && Set(kinds) == [.star] && Set(sounds) == ["falling_star"] && flash == 0, "\(kinds.count)")
+            default: #expect(kinds.isEmpty && sounds.isEmpty, "\(name)")
+            }
+        }
+        // Nobody sees the sky from below.
+        scenery.show(SkyState(.rain), atOnce: true)
+        _ = live(&scenery, game.world, seconds: 5, y: 40)
+        #expect(live(&scenery, game.world, seconds: 300, y: 40).kinds.isEmpty)
+    }
+
+    @Test func aRainbowWaitsForHerAfterTheRain() throws {
+        let game = Game(world: World(seed: 7))
+        var scenery = try scenery(game)
+        scenery.show(SkyState(.rain), atOnce: true)
+        scenery.show(SkyState())
+        #expect(live(&scenery, game.world, seconds: 200, y: 40).kinds.isEmpty)
+        #expect(scenery.sets(near: 0).contains(.weather))
+        let after = live(&scenery, game.world, seconds: 200)
+        #expect(after.kinds == [.rainbow] && after.sounds == ["rainbow"])
+        #expect(!scenery.sets(near: 0).contains(.weather))
+        // Not at night, and not when a game starts.
+        for (next, atOnce) in [(SkyName.night, false), (.snow, false), (.day, true)] {
+            scenery.show(SkyState(.rain), atOnce: true)
+            scenery.show(SkyState(next), atOnce: atOnce)
+            #expect(!live(&scenery, game.world, seconds: 60).kinds.contains(.rainbow))
+        }
+    }
+
+    @Test func momentsAreDrawnAndCostOnePart() throws {
+        let game = Game(world: World(seed: 7))
+        for (kind, sky, age) in [("bolt", SkyName.rain, Float(0.1)), ("farBolt", .rain, 0.1), ("star", .night, 0.5), ("rainbow", .day, 20)] {
+            var scenery = try scenery(game)
+            scenery.show(SkyState(sky), atOnce: true)
+            let before = scenery.picture(game, view, time: 5, blend: 1)
+            scenery.showMoment(kind, age: age)
+            let after = scenery.picture(game, view, time: 5, blend: 1)
+            #expect(after.instances.count == before.instances.count + 1 && after.batches.count <= before.batches.count + 1)
+            #expect(scenery.moments.needsWeather && (after.sky != before.sky) == (sky == .rain))
+        }
+    }
 }
