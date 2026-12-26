@@ -120,11 +120,25 @@ struct ScreenLayout: Equatable, Sendable {
 
     /// The button under a thumb, which may be a little beside it. Between two of them it is the one whose edge is nearer.
     func button(at point: CGPoint, hasTool: Bool, hasCracker: Bool = false) -> Button? {
-        let buttons: [(Button, CGPoint, CGFloat, CGFloat)] = [(.jump, jumpCenter, Self.jumpRadius, 20), (.pickaxe, pickaxeCenter, Self.toolRadius, 14)]
+        buttons(hasTool: hasTool, hasCracker: hasCracker).map { ($0.0, hypot(point.x - $0.1.x, point.y - $0.1.y) - $0.2, $0.3) }
+            .filter { $0.1 <= $0.2 }.min { $0.1 < $1.1 }?.0
+    }
+
+    /// Each with its middle, its radius, and how far beside it a thumb may land.
+    private func buttons(hasTool: Bool, hasCracker: Bool) -> [(Button, CGPoint, CGFloat, CGFloat)] {
+        [(.jump, jumpCenter, Self.jumpRadius, 20), (.pickaxe, pickaxeCenter, Self.toolRadius, 14)]
             + (hasTool ? [(.tool, toolCenter, Self.toolRadius, 16)] : [])
             + (hasCracker ? [(.cracker, crackerCenter, Self.toolRadius, 8)] : [])
-        return buttons.map { ($0.0, hypot(point.x - $0.1.x, point.y - $0.1.y) - $0.2, $0.3) }
-            .filter { $0.1 <= $0.2 }.min { $0.1 < $1.1 }?.0
+    }
+
+    /// The nearest place straight above, for the middle of something so large, where no button lies on it.
+    func clearOfButtons(_ place: CGPoint, _ size: CGSize, hasTool: Bool, hasCracker: Bool) -> CGPoint {
+        var place = place
+        for (_, middle, radius, _) in buttons(hasTool: hasTool, hasCracker: hasCracker).sorted(by: { $0.1.y > $1.1.y })
+        where abs(place.x - middle.x) < radius + size.width / 2 && abs(place.y - middle.y) < radius + size.height / 2 {
+            place.y = middle.y - radius - size.height / 2
+        }
+        return place
     }
 
     /// True when things moved, as opposed to the hinge only changing angle.

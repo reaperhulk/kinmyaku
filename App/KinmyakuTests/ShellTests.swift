@@ -148,6 +148,17 @@ struct TouchControlsTests {
             }
         }
         #expect(layout.button(at: CGPoint(x: size.width / 2, y: size.height / 2), hasTool: true, hasCracker: true) == nil)
+        // A word at the edge of the picture gives way to all of them, and stays on the screen.
+        let word = CGSize(width: 96, height: 44)
+        for x in [58, size.width - 58] { for y in stride(from: 32, to: size.height - 32, by: 9) {
+            let place = layout.clearOfButtons(CGPoint(x: x, y: y), word, hasTool: true, hasCracker: true)
+            let box = CGRect(x: place.x - 48, y: place.y - 22, width: word.width, height: word.height)
+            #expect(screen.contains(box) && place.y <= y)
+            for (center, radius) in [(layout.jumpCenter, ScreenLayout.jumpRadius), (layout.toolCenter, ScreenLayout.toolRadius), (layout.pickaxeCenter, ScreenLayout.toolRadius), (layout.crackerCenter, ScreenLayout.toolRadius)] {
+                let away = CGPoint(x: max(abs(place.x - center.x) - 48, 0), y: max(abs(place.y - center.y) - 22, 0))
+                #expect(hypot(away.x, away.y) >= radius - 0.01, "\(size) \(place)")
+            }
+        } }
     }
 
     @Test func thePickaxeSwingsWhileSheWalksAndJumps() {
