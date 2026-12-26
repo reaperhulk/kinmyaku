@@ -57,7 +57,7 @@ extension Scenery {
                 list.append(beam)
             }
             for along in stride(from: Float(0.8), through: length, by: 2.6) where view.shows(start + way * along, within: 4) {
-                picture.glows.append(Glow(place: start + way * along, radius: 3.1, strength: 0.7))
+                picture.glows.append(Glow(place: start + way * along, radius: 2.7, strength: 0.55))
             }
         }
     }

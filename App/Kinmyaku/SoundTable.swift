@@ -50,7 +50,11 @@ struct SoundTable {
         case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
         // The tune finishes first.
         case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
+        case .gateOpened(.walledGarden): Cue(name: "garden_blooms")
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
+        case .turned: Cue(name: "mirror_turns")
+        // The last one has a sound of its own, for the whole garden.
+        case .bloomed(_, let left): left == 0 ? nil : Cue(name: "seed_blooms")
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.
         case .nurseryOpened: nil
