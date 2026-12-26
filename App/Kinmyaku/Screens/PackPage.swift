@@ -32,14 +32,14 @@ struct PackPage: View {
     }
 
     private var fullness: some View {
-        let isFull = state.packCount >= state.packCapacity
+        let load = state.packLoad ?? state.packCount, isFull = load >= state.packCapacity
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("\(state.packCount) of \(state.packCapacity) pieces").font(.carved(18))
+                Text("\(load) of \(state.packCapacity) pieces").font(.carved(18))
                 Spacer()
                 if isFull { Text("Full").font(.carved(18)).foregroundStyle(ScreenArt.seal) }
             }
-            ShareBar(share: Double(state.packCount) / Double(max(state.packCapacity, 1)), color: isFull ? ScreenArt.seal : ScreenArt.indigo)
+            ShareBar(share: Double(load) / Double(max(state.packCapacity, 1)), color: isFull ? ScreenArt.seal : ScreenArt.indigo)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

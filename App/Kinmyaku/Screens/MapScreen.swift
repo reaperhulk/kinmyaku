@@ -85,8 +85,8 @@ struct MapScreen: View {
                 }
                 .scrollIndicators(.hidden)
                 // Once more when its size is settled, or it stays at the top.
-                .onAppear { show(reader) }
-                .task(id: size) { show(reader) }
+                .onAppear { show(reader, tile: tile, window: size.height - 22) }
+                .task(id: size) { show(reader, tile: tile, window: size.height - 22) }
                 MountainOverview(state: state) { band in withAnimation { reader.scrollTo(band, anchor: .top) } }
                     .frame(width: overview)
               }
@@ -98,16 +98,21 @@ struct MapScreen: View {
 }
 
 private extension MapScreen {
-    /// Scrolls to where she is.
-    func show(_ reader: ScrollViewProxy) {
+    /// Scrolls until she is in the middle, with the end of the layer above her in view when she has just left it.
+    func show(_ reader: ScrollViewProxy, tile: CGFloat, window: CGFloat) {
         let band = min(max(state.player.y, 0) / Layer.rows, MapBand.names.count - 1)
         let rows = MapBand.rows(of: band, height: state.height)
-        reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: Double(state.player.y - rows.lowerBound) / Double(max(rows.count, 1))))
+        let sky = band == 0 ? MapVillage.height : 0, height = sky + CGFloat(rows.count) * tile
+        let place = sky + (CGFloat(state.player.y - rows.lowerBound) + 0.5) * tile
+        // An anchor lays the same share of the layer and of the window on each other.
+        reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: height > window + 1 ? (place - window / 2) / (height - window) : 0.5))
     }
 }
 
 /// The village over the first layer. Its air leaves room for the pin of a player at the surface.
 private struct MapVillage: View {
+    static let height: CGFloat = 92
+
     var body: some View {
         ZStack(alignment: .bottom) {
             MapBand.sky
@@ -115,7 +120,7 @@ private struct MapVillage: View {
             Drawing("Title/title_village", 240, 67)
             ScreenArt.ink.frame(height: 3)
         }
-        .frame(height: 92)
+        .frame(height: Self.height)
         .clipped()
         .accessibilityElement()
         .accessibilityLabel("The village")

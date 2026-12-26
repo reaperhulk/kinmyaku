@@ -15,6 +15,7 @@ struct KinmyakuApp: App {
                 .persistentSystemOverlays(.hidden)
                 .defersSystemGestures(on: [])
                 .preferredColorScheme(.dark)
+                .task { await ScreenArt.prepareForPlay() }
                 #if DEBUG || MEASURE
                 .task { await Measurement.runIfAsked() }
                 #endif

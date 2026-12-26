@@ -14,15 +14,17 @@ final class Soak {
     private(set) static var current: Soak?
     /// With `-bare 1` nothing lies over the world, to see what the display costs.
     static let isBare = UserDefaults.standard.bool(forKey: "bare")
+    /// `-hide labels` leaves out a part of the display, to see what it costs: labels, buttons, voices or page.
+    static let hidden = Set((UserDefaults.standard.string(forKey: "hide") ?? "").split(separator: ",").map(String.init))
 
-    /// Everything mended and every tool the best, as at the end of the game, when the most is on screen.
+    /// Everything mended and every tool the best, as at the end of the game, when the most is on screen. `-tools 0` begins with the first ones.
     static func session() -> GameSession {
         current = Soak()
         let folder = URL.temporaryDirectory.appending(path: "soak")
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: true))
+        try! store.save(Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
 

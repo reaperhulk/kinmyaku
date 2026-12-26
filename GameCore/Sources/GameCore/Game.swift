@@ -224,6 +224,7 @@ public struct Game: Codable, Sendable {
         collectFinds(&events)
         lightLanterns(&events)
         runSpring(&events)
+        climbKiln(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

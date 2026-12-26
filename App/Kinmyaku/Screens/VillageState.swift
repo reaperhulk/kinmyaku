@@ -33,6 +33,8 @@ struct VillageState: Equatable {
     var gold = 0
     var pack: [Ore: Int] = [:]
     var packCapacity = 12
+    /// The pieces that take up room, or nil when all of them do.
+    var packLoad: Int?
     /// Coins paid for one of each ore today.
     var worth: [Ore: Int] = [:]
     var tools: [ToolOffer] = []
@@ -68,6 +70,7 @@ extension VillageState {
         gold = progress.gold
         pack = progress.pack
         packCapacity = progress.packCapacity
+        packLoad = progress.packLoad
         for ore in Ore.allCases where ore != .gold { worth[ore] = progress.value(of: ore) }
         tools = Tool.allCases.map { tool in
             let price = progress.price(tool)
