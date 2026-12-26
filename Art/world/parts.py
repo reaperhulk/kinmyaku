@@ -120,3 +120,16 @@ def shrub(seed, w, h, inks, size=17, blooms=()):
         p = np.array([u, min(v, 1)]); a.fill(taper(curve(p - e * L * .5, p - e * L * .1 + [0, -1.5], p + e * L * .3 + [0, -1.5], p + e * L * .6), np.sin(np.linspace(.35, 3.0, 24)) * L * .52), c, .5)
     for bloom, u, v in blooms: a.add(bloom, u * w, -v * h)
     return a
+
+def leaf_pad(a, x, y, w, h, seed, inks=('leaf2', 'leaf', 'pine2'), size=13):
+    """A flat pad of small leaves, as at the end of a savanna tree's branch: level below, rounded and light on top."""
+    r = random.Random(seed); light, mid, dark = inks; spots = []; t = np.linspace(0, 2 * np.pi, 40, endpoint=False); v = np.sin(t); edge = np.stack([x + w * .90 * np.cos(t), y + np.where(v < 0, h * .62 * v, h * .22 * v)], 1)
+    a.poly(edge, dark)
+    for k in (1, .66, .3):
+        n = int((w * 2.6 * k + 14) / (size * .62))
+        for i in range(n):
+            g = 6.283 * (i + r.uniform(-.25, .25)) / n; s = math.sin(g); spots.append((x + math.cos(g) * w * .9 * k, y + (h * .62 if s < 0 else h * .22) * s * k, g))
+    for u, v, g in sorted(spots, key=lambda q: q[1]):
+        d = math.atan2(math.sin(g) * .8 - .55, math.cos(g)) + r.uniform(-.35, .35); e = np.array([math.cos(d), math.sin(d)]) * size * r.uniform(.8, 1.15); p = np.array([u, v]); up = (y - v) / (h * .62) - .25 * (u - x) / w + r.uniform(-.2, .2)
+        a.fill(taper(curve(p - e * .4, p - e * .1, p + e * .3, p + e * .7), np.sin(np.linspace(.35, 3.0, 24)) * size * .46), light if up > .42 else mid if up > -.12 else dark, .45)
+    return a
