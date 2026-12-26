@@ -62,7 +62,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     /// All but one have their doorway in the street. The last is in the hall of the great bowl.
     public var isInStreet: Bool { self != .finnsDoors }
     /// Where she comes out.
-    var home: Vec2 { isInStreet ? Vec2(door, 0) : Vec2(door, Double(LiftStop.seam.floor)) }
+    public var home: Vec2 { isInStreet ? Vec2(door, 0) : Vec2(door, Double(LiftStop.seam.floor)) }
 
     /// Where its doorway stands in the street, or in the hall.
     public var door: Double {
