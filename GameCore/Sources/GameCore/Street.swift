@@ -5,7 +5,7 @@ extension World {
     /// Where the shop stands, which is open from the start.
     public static let shop = 7.5
     /// Where the lift comes up.
-    public static let liftHouse = 23.35
+    public static let liftHouse = 15.1
 
     /// Only a real mountain has a village on it.
     public var hasStreet: Bool { seed != 0 }

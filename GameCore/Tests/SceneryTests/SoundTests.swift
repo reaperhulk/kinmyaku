@@ -81,9 +81,9 @@ import Testing
         var game = Game(world: World(seed: 7))
         let scenery = Scenery(game.world, sheets: sheets)
         func parts(_ x: Float, _ y: Float) -> Set<String> { Set(scenery.things(game, View(camera: SIMD2(x, y), reach: SIMD2(9, 9))).map(\.part)) }
-        #expect(!parts(20, 0).contains("wind_chime"))
+        #expect(!parts(11, 0).contains("wind_chime"))
         game.progress.repairs = Set(Repair.allCases)
-        #expect(parts(20, 0).isSuperset(of: ["wind_chime", "tea_curtain"]) && parts(4, 0).contains("windmill_sails"))
+        #expect(parts(11, 0).isSuperset(of: ["wind_chime", "tea_curtain"]) && parts(-32, 0).contains("windmill_sails"))
         for layer in Layer.allCases {
             var all: Set<String> = []
             for y in stride(from: 6, to: Layer.rows, by: 9) { for x in [8, 20, 32] { all.formUnion(parts(Float(x), Float(layer.rawValue * Layer.rows + y))) } }

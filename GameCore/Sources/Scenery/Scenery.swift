@@ -67,7 +67,11 @@ public struct Scenery: Sendable {
     /// Seconds since the ending began, while it is shown.
     public private(set) var finale: Float?
 
-    private struct Building: Sendable { let middle, half: SIMD2<Float> }
+    private struct Building: Sendable {
+        let middle, half: SIMD2<Float>
+        /// One of the homes that come back along with a repair. Nobody asks for the repair at its door.
+        let isNeighbour: Bool
+    }
     private static let mendingTime: Float = 2.4, smashingTime: Float = 1.1
 
     /// With a seed, everything that is thrown about flies the same way each time.
@@ -81,9 +85,9 @@ public struct Scenery: Sendable {
         debris = GroundMaterial.names.map { digging[$0] ?? .plain }
         self.extras = extras
         self.skies = skies
-        let whole = village.joined(with: [SceneName.weather, .villageSnow, .shrine, .festival].map { ($0, sheets[$0]) })
+        let whole = village.joined(with: [SceneName.townWest, .townEast, .weather, .villageSnow, .shrine, .festival].map { ($0, sheets[$0]) })
         let street = VillageStreet.dressed(places, sheets)
-        let (back, front) = (street.filter { !$0.placement.isInFront }, street.filter(\.placement.isInFront))
+        let (back, front) = (VillageStreet.gathered(street.filter { !$0.placement.isInFront }, whole), street.filter(\.placement.isInFront))
         let conditions = Array(Set(street.map(\.condition))), numbers = Dictionary(uniqueKeysWithValues: zip(conditions, conditions.indices))
         self.conditions = conditions
         villageBack = Stage(whole, back.map(\.placement), groups: back.map { numbers[$0.condition]! })
@@ -95,10 +99,10 @@ public struct Scenery: Sendable {
             return (item.condition.look, Int((item.placement.x - half).rounded(.down)) ... Int((item.placement.x + half).rounded(.down)))
         }
         var buildings: [Repair: [Building]] = [:]
-        for place in places where place.mended && place.part.hasSuffix("_mended") {
-            guard let repair = place.repair, let part = village.parts[place.part] else { continue }
+        for place in places where place.mended && place.isBuilding {
+            guard let repair = place.repair, let part = whole.parts[place.part] else { continue }
             let half = part.size * place.scale / 2
-            buildings[repair, default: []].append(Building(middle: SIMD2(place.x, place.y - half.y), half: half))
+            buildings[repair, default: []].append(Building(middle: SIMD2(place.x, place.y - half.y), half: half, isNeighbour: place.part.hasSuffix("_home")))
         }
         self.buildings = buildings
         dressing = Dressing(world, sheets)
@@ -159,8 +163,8 @@ public struct Scenery: Sendable {
     /// Which of some places in the sky, measured from the middle of the screen, has the least in front of it.
     /// Clouds don't count, because lightning may well come out of one. Buildings count as they are once mended, which is when they are tallest.
     func openSky(near x: Float, _ choices: [(place: SIMD2<Float>, points: [SIMD2<Float>])]) -> SIMD2<Float> {
-        // The camera stops before the ends of the street, which is 40 tiles long.
-        let middle = min(max(x, 4), 36)
+        // The camera stops before the ends of the street, which goes from -40 to 80.
+        let middle = min(max(x, -36), 76)
         var things: [PartInstance] = []
         villageBack.add(to: &things, View(camera: SIMD2(middle, -3), reach: SIMD2(6, 6)), time: 0, breeze: nil) { group in
             let condition = conditions[group]
@@ -181,7 +185,7 @@ public struct Scenery: Sendable {
     /// The building whose door is at this place in the street, and the top of it.
     public func building(at x: Float, among repairs: [Repair]) -> (repair: Repair, top: SIMD2<Float>)? {
         for repair in repairs {
-            for building in buildings[repair] ?? [] where abs(building.middle.x - x) < min(building.half.x, 0.7) {
+            for building in buildings[repair] ?? [] where !building.isNeighbour && abs(building.middle.x - x) < min(building.half.x, 0.7) {
                 return (repair, building.middle - SIMD2(0, building.half.y))
             }
         }
@@ -194,7 +198,7 @@ public struct Scenery: Sendable {
         if abs(Float(World.shop) - x) < 1 { found.append((.shop, abs(Float(World.shop) - x) - 0.5)) }
         for (repair, places) in buildings {
             // Lamps stand everywhere, so the house beside one comes first.
-            guard let gap = places.filter({ abs($0.middle.x - x) < min($0.half.x, 0.8) }).map({ abs($0.middle.x - x) }).min() else { continue }
+            guard let gap = places.filter({ !$0.isNeighbour && abs($0.middle.x - x) < min($0.half.x, 0.8) }).map({ abs($0.middle.x - x) }).min() else { continue }
             found.append((.house(repair), gap + (repair == .lanterns ? 0.5 : 0)))
         }
         return found.sorted { ($0.gap, $0.door.order) < ($1.gap, $1.door.order) }.prefix(2).map(\.door)
@@ -239,8 +243,8 @@ public struct Scenery: Sendable {
 
     /// The sets that have to be loaded for a view, with a margin so that they are ready in time.
     /// `isEndingNear` gets the Seam and what is seen around it ready while the player is still in the village.
-    /// The shrine and the festival depend on what has been mended.
-    public func sets(near row: Float, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
+    /// The shrine and the festival depend on what has been mended, and the ends of the street on the `column` that she is in.
+    public func sets(near row: Float, column: Float? = nil, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if landings.areNeeded(near: row) { sets.insert(.landings) }
@@ -248,7 +252,7 @@ public struct Scenery: Sendable {
         if finale != nil { sets.insert(.village) }
         if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
         if row < 24 {
-            sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs)))
+            sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs, near: column)))
             if moments.needsWeather { sets.insert(.weather) }
         }
         sets.formUnion(madeRooms.sets(near: row))

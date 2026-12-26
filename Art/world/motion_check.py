@@ -1,11 +1,12 @@
 """Writes places of points on moving parts, worked out by play.py, for the app's motion test.
 
-Usage: motion_check.py Art/parts/SCENE SCENE GameCore/Tests/SceneryTests/motion.json
+Usage: motion_check.py street GameCore/Tests/SceneryTests/motion.json Art/parts/Village Art/parts/TownWest Art/parts/TownEast
+The scene is in the first folder, and its parts are in all of them.
 """
 import json, random, sys
 from play import Stage
 
-folder, scene, out = sys.argv[1:]; stage = Stage(folder, scene); random.seed(4); rows = []
+scene, out, folder, *more = sys.argv[1:]; stage = Stage(folder, scene); [stage.parts.update(json.load(open(f"{f}/parts.json"))["parts"]) for f in more]; random.seed(4); rows = []
 for i, q in enumerate(stage.list):
     if q.get("repeat"): continue
     w, h = stage.parts[q["part"]]["size"]
