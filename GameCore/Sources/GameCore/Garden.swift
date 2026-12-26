@@ -21,7 +21,7 @@ extension SidePlace {
     private static let hatches = Dictionary(uniqueKeysWithValues: allCases.map { place in (place, "xyz_".map { place.cells([$0]) }) })
 
     /// True for a mirror that leans like a backslash as long as nobody has turned it.
-    fileprivate func leansBack(_ mirror: Int) -> Bool {
+    func leansBack(_ mirror: Int) -> Bool {
         let cell = mirrors[mirror]
         return room.mark(at: Cell(cell.x - corner.x, cell.y - corner.y)) == "\\"
     }

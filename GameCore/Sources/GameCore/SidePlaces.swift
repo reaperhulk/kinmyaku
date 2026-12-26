@@ -8,7 +8,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", walledGarden = "walled_garden"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
-    static let newestPlan = 3
+    static let newestPlan = 5
     /// Solid rows below the Seam and between two places, and the most rows that a place can have. Together they
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32

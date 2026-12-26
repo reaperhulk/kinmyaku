@@ -110,48 +110,47 @@ import Testing
         #expect(game.player.lampLeft > game.progress.lampSeconds - 1)
     }
 
-    // The long searches need `ROOMS=1`, as for the rooms.
-
-    @Test(.enabled(if: RoomTests.isSearching)) func findsAWay() throws {
-        let exits = Set(place.doorways)
-        var player = RoomPlayer(visitor())
-        func go(to goal: Cell) throws {
-            var game = player.game
-            game.world.hidden = [HiddenFind(find: .finn, cell: goal)]
-            player = RoomPlayer(game, after: player.moves)
-            let isFound = player.reach(.prize, exits: exits, limit: 400_000)
-            try #require(isFound, "no way to \(goal)")
-            for _ in 0..<6 { player.wait() }
-        }
-        func press() {
-            player.moves.append(Move(swing: true))
-            for _ in 0..<Move.ticks { _ = player.game.advance(Move(swing: true).input) }
-            for _ in 0..<6 { player.wait() }
-        }
-        try go(to: place.paintings[0])
-        for grown in 0..<4 {
-            var open = player.game
-            digAll(&open)
-            let near = mirrors(within: grown), now = player.game.promises.turned[place, default: []]
-            // The answer with the fewest knocks.
-            let answers = (0..<(1 << near.count)).map { bits in Set(near.indices.filter { bits >> $0 & 1 == 1 }.map { near[$0] }) }.filter { isLit(grown, $0, open) }
-            let answer = try #require(answers.min { $0.symmetricDifference(now).count < $1.symmetricDifference(now).count })
-            print("seed \(grown): knocks at", answer.symmetricDifference(now).sorted().map { place.mirrors[$0] })
-            for mirror in answer.symmetricDifference(now).sorted(by: >) { try go(to: place.mirrors[mirror]); press() }
-            // Clay in the way of the light is dug on the way to the seed.
-            if !player.game.hasGrown(grown, in: place) {
-                let seed = place.seeds[grown], floor = (seed.y...).first { player.game.world.isSolid(seed.x, $0) }! - 1
-                try go(to: Cell(seed.x, floor))
+    /// Somebody who knows the garden walks it from court to court, with as few knocks as it takes, and looks at every painting.
+    @Test func canBeWalkedThrough() throws {
+        var walker = Walker(game: visitor()), knocks = 0
+        func middle(_ cell: Cell) -> Double { Double(cell.x) + 0.5 }
+        func court(_ cell: Cell) -> Int { (0..<3).first { cell.y < place.hatch(of: $0)[0].y } ?? 3 }
+        func look(in here: Int) throws { for painting in place.paintings where court(painting) == here { try walker.walk(to: middle(painting)) } }
+        for next in 0..<4 {
+            let turned = walker.game.promises.turned[place, default: []]
+            let answer = try #require(place.answers[next].min { $0.symmetricDifference(turned).count < $1.symmetricDifference(turned).count })
+            let changes = answer.symmetricDifference(turned)
+            func knock(in here: Int) throws {
+                while let mirror = changes.filter({ court(place.mirrors[$0]) == here && walker.game.leansBack($0, in: place) != (place.leansBack($0) != answer.contains($0)) })
+                    .min(by: { abs(middle(place.mirrors[$0]) - walker.game.player.position.x) < abs(middle(place.mirrors[$1]) - walker.game.player.position.x) }) {
+                    try walker.walk(to: middle(place.mirrors[mirror]))
+                    #expect(walker.game.nearMirror == mirror)
+                    walker.go(Move(swing: true))
+                    for _ in 0..<6 { walker.go(Move()) }
+                    knocks += 1
+                }
             }
-            for _ in 0..<20 where !player.game.hasGrown(grown, in: place) { player.wait() }
-            try #require(player.game.hasGrown(grown, in: place), "seed \(grown)")
-            for painting in place.paintings.dropFirst() where (grown < 3 ? painting.y < place.hatch(of: min(grown + 1, 2))[0].y || grown == 2 : true) && painting.y > (grown < 3 ? place.hatch(of: grown)[0].y : .max) { try go(to: painting) }
+            #expect(changes.allSatisfy { court(place.mirrors[$0]) >= next - 1 }, "no climbing back for \(next)")
+            if next > 0 {
+                try knock(in: next - 1)
+                try walker.walk(to: Double(place.hatch(of: next - 1)[1].x))
+                for _ in 0..<12 { walker.go(Move()) }
+                #expect(court(Cell(0, Int(walker.game.player.position.y - 0.5))) == next)
+            }
+            try knock(in: next)
+            // Clay that is still in the way of the light.
+            while let clay = walker.game.gardenStep?.clay { try walker.walk(to: middle(clay)) }
+            for _ in 0..<20 where !walker.game.hasGrown(next, in: place) { walker.go(Move()) }
+            try #require(walker.game.hasGrown(next, in: place), "seed \(next)")
+            try look(in: next)
         }
-        try go(to: place.doorways.last!)
-        if let folder = RoomTests.environment["WRITE_PROOFS"] {
-            try JSONEncoder().encode(String(player.moves.map(\.letter))).write(to: URL(filePath: folder).appending(path: "place-\(place.rawValue).json"))
-        }
+        try walker.walk(to: middle(place.doorways[1]))
+        #expect(walker.game.doorway == .home(from: place) && walker.seen == Set(place.tales.joined()))
+        print("\(knocks) knocks, \(walker.moves.count / 12) seconds")
+        try walker.record(place)
     }
+
+    // The long search needs `ROOMS=1`, as for the rooms.
 
     /// Wherever somebody can get to in one of the courts, there is a way back up into the one above, and from the first and the last to a doorway.
     /// Each is searched on its own, without the clay, which only ever hides more ways.
