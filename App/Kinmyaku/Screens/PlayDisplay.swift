@@ -188,18 +188,10 @@ private struct HealthPlate: View, @MainActor Equatable {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            VStack(alignment: .leading, spacing: 1) {
-                ForEach(heartRows, id: \.lowerBound) { row in
-                    HStack(spacing: 1) {
-                        ForEach(row, id: \.self) { index in
-                            Drawing(index < health ? "Icons/heart" : "Icons/heart_empty", 21)
-                        }
-                    }
-                }
-            }
-            .modifier(LastHeartBeat(isBeating: health == 1))
-            .accessibilityElement()
-            .accessibilityLabel("Health \(health) of \(maxHealth)")
+            Hearts(health: health, most: maxHealth)
+                .frame(width: Hearts.space(maxHealth).width, height: Hearts.space(maxHealth).height)
+                .accessibilityElement()
+                .accessibilityLabel("Health \(health) of \(maxHealth)")
             HStack(spacing: 5) {
                 Drawing("Icons/lamp", 20)
                 LampGauge(share: lamp)
@@ -226,12 +218,6 @@ private struct HealthPlate: View, @MainActor Equatable {
         .padding(.vertical, 8)
         .plaque()
         .allowsHitTesting(false)
-    }
-
-    /// In two rows when there are too many for one.
-    private var heartRows: [Range<Int>] {
-        let count = max(maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
-        return stride(from: 0, to: count, by: length).map { $0..<min($0 + length, count) }
     }
 
     private func airColor(_ bubbles: Int) -> Color {
@@ -278,37 +264,11 @@ private struct LampGauge: View {
 
     var body: some View {
         let isLow = share < 0.2
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isLow || isStill)) { time in
-            let pulse = isLow && !isStill ? 0.75 + 0.25 * cos(time.date.timeIntervalSinceReferenceDate * 4) : 1
-            Capsule().fill(ScreenArt.deepInk)
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(LinearGradient(colors: isLow ? [Color(red: 0.94, green: 0.57, blue: 0.24), Color(red: 0.72, green: 0.28, blue: 0.18)]
-                                                 : [Color(red: 0.97, green: 0.87, blue: 0.61), Color(red: 0.89, green: 0.64, blue: 0.30)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .frame(width: 112 * min(max(share, 0), 1))
-                        .opacity(pulse)
-                }
-                .clipShape(.capsule)
-                .overlay { Capsule().stroke(ScreenArt.paper.opacity(0.8), lineWidth: 1.2) }
-        }
+        GaugeBar(share: share, colors: isLow ? [Color(red: 0.94, green: 0.57, blue: 0.24), Color(red: 0.72, green: 0.28, blue: 0.18)]
+                                             : [Color(red: 0.97, green: 0.87, blue: 0.61), Color(red: 0.89, green: 0.64, blue: 0.30)], pulses: isLow && !isStill)
         .frame(width: 112, height: 10)
         .accessibilityElement()
         .accessibilityLabel("Lamp \(Int((share * 100).rounded(.up))) percent")
-    }
-}
-
-/// The last heart beats, twice in quick succession and then a rest.
-private struct LastHeartBeat: ViewModifier {
-    let isBeating: Bool
-    @Environment(\.accessibilityReduceMotion) private var isStill
-
-    func body(content: Content) -> some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isBeating || isStill)) { time in
-            let phase = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2)
-            let beat = exp(-pow((phase - 0.10) / 0.05, 2)) + 0.6 * exp(-pow((phase - 0.32) / 0.05, 2))
-            content.scaleEffect(isBeating && !isStill ? 1 + 0.12 * beat : 1, anchor: UnitPoint(x: 0.1, y: 0.5))
-        }
     }
 }
 
