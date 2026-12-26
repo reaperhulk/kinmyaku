@@ -23,7 +23,7 @@ var data = Data()
     put(Int32(mesh.vertices.count))
     put(Int32(mesh.indices.count))
     for v in mesh.vertices { put(v.position); put(v.offset); put(v.ink) }
-    mesh.indices.withUnsafeBytes { data.append(contentsOf: $0) }
+    mesh.forTools.order.withUnsafeBytes { data.append(contentsOf: $0) }
 }
 
 for kind in CreatureKind.allCases where wanted.isEmpty || wanted.contains("\(kind)") {

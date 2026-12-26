@@ -54,8 +54,8 @@ import Scenery
         for figure in cast.figures {
             put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
             put([figure.opacity])
-            put(figure.mesh.vertices)
-            put(figure.mesh.indices)
+            put(figure.mesh.forTools.corners)
+            put(figure.mesh.forTools.order)
         }
         try data.write(to: URL(filePath: words[1]).appending(path: String(format: "\(kind)-%04d.bin", frame)))
     }

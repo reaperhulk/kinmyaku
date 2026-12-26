@@ -366,8 +366,8 @@ final class Renderer {
                         encoder.setVertexBytes(&isRim, length: 1, index: 2)
                         encoder.setFragmentBytes(&isRim, length: 1, index: 3)
                         encoder.drawIndexedPrimitives(
-                            type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint32, indexBuffer: order,
-                            indexBufferOffset: firstIndex * MemoryLayout<UInt32>.stride, instanceCount: 1,
+                            type: .triangle, indexCount: figure.mesh.indices.count, indexType: .uint16, indexBuffer: order,
+                            indexBufferOffset: firstIndex * MemoryLayout<UInt16>.stride, instanceCount: 1,
                             baseVertex: firstCorner, baseInstance: 0)
                     }
                     firstCorner += figure.mesh.vertices.count

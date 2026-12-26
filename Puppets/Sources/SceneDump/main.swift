@@ -248,8 +248,8 @@ put([Int32(cast.figures.count)])
 for figure in cast.figures {
     put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
     put([figure.opacity])
-    put(figure.mesh.vertices)
-    put(figure.mesh.indices)
+    put(figure.mesh.forTools.corners)
+    put(figure.mesh.forTools.order)
 }
 put(picture.sky.values)
 try data.write(to: URL(filePath: words[2]))

@@ -158,9 +158,9 @@ static inline float4 printedPart(float2 corner, float2 uv, float2 across, float2
 // Must match `Vertex` in the Puppets package.
 struct FigureVertex {
     float2 position;
-    float2 offset;
-    uint ink;
-    uint spare;
+    half2 offset;
+    ushort ink;
+    ushort spare;
 };
 
 /// Inks from this number up give off light.
@@ -172,7 +172,7 @@ constant float figureLine = 0.0115;
 constant float rimLine = 0.036;
 
 static inline float2 figurePlace(constant FigureVertex &corner, bool isRim) {
-    return corner.position + corner.offset * (isRim ? rimLine : figureLine);
+    return corner.position + float2(corner.offset) * (isRim ? rimLine : figureLine);
 }
 
 /// People keep more of their own colour in the dark than scenery does, so that they never get lost.

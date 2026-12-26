@@ -123,8 +123,8 @@ while next <= to + 1e-6 {
     for figure in frame.figures {
         put([Int32(figure.mesh.vertices.count), Int32(figure.mesh.indices.count)])
         put([figure.opacity])
-        put(figure.mesh.vertices)
-        put(figure.mesh.indices)
+        put(figure.mesh.forTools.corners)
+        put(figure.mesh.forTools.order)
     }
     try file.write(contentsOf: data)
     data.removeAll(keepingCapacity: true)

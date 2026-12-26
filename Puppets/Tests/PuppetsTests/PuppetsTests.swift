@@ -425,3 +425,19 @@ let acts: [Event] = [.hurt, .fainted, .steamLift, .packFull(Cell(0, 0)), .found(
         #expect(jump(first, later) > 0.002)
     }
 }
+
+/// The renderer copies them as they are, so they have to be what FigureVertex in Parts.h says.
+@Test func cornersKeepTheLayoutOfTheShader() {
+    #expect(MemoryLayout<Vertex>.stride == 16)
+    var stage = Stage()
+    stage.play(0.1)
+    let mesh = stage.mesh
+    // Indices have 16 bits.
+    #expect(mesh.vertices.count < 30_000)
+    let corner = mesh.vertices.first { $0.offset != .zero }!
+    withUnsafeBytes(of: corner) { bytes in
+        #expect(bytes.loadUnaligned(fromByteOffset: 0, as: SIMD2<Float>.self) == corner.position)
+        #expect(SIMD2<Float>(bytes.loadUnaligned(fromByteOffset: 8, as: SIMD2<Float16>.self)) == corner.offset)
+        #expect(UInt32(bytes.loadUnaligned(fromByteOffset: 12, as: UInt16.self)) == corner.ink)
+    }
+}

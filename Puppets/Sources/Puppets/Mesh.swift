@@ -90,20 +90,32 @@ public enum Ink: UInt32, CaseIterable, Sendable {
     }
 }
 
+/// A corner of a figure, in 16 bytes, because tens of thousands of them are copied for each picture. Must match `FigureVertex` in Parts.h.
 public struct Vertex: Sendable, Equatable, BitwiseCopyable {
     /// In tiles, in the same space as `Player.position`.
     public var position: SIMD2<Float>
-    /// Add this times the line thickness, in tiles, to the position. Zero for fills.
-    public var offset: SIMD2<Float>
+    private var way: SIMD2<Float16>
+    private var number: UInt16
+    private var spare: UInt16 = 0
+
+    init(position: SIMD2<Float>, offset: SIMD2<Float>, ink: UInt32) {
+        (self.position, way, number) = (position, SIMD2<Float16>(offset), UInt16(truncatingIfNeeded: ink))
+    }
+
+    /// Add this times the line thickness, in tiles, to the position. Zero for fills. Half a `Float` is exact to a thousandth of a line.
+    public var offset: SIMD2<Float> {
+        get { SIMD2<Float>(way) }
+        set { way = SIMD2<Float16>(newValue) }
+    }
     /// `Ink.rawValue`.
-    public var ink: UInt32
+    public var ink: UInt32 { UInt32(number) }
 }
 
 /// Triangles for one character, back to front, so they need no depth test inside the character.
-/// Keep one and pass it to `draw(into:)` each frame, so that its storage is reused.
+/// Keep one and pass it to `draw(into:)` each frame, so that its storage is reused. None has nearly as many as 65,536 corners.
 public struct Mesh: Sendable {
     public internal(set) var vertices: [Vertex] = []
-    public internal(set) var indices: [UInt32] = []
+    public internal(set) var indices: [UInt16] = []
 
     public init() {}
 
@@ -116,6 +128,11 @@ public struct Mesh: Sendable {
     mutating func clear() {
         vertices.removeAll(keepingCapacity: true)
         indices.removeAll(keepingCapacity: true)
+    }
+
+    /// Six numbers of 32 bits for each corner, and one for each index, as the tools in Art read them.
+    public var forTools: (corners: [UInt32], order: [UInt32]) {
+        (vertices.flatMap { [$0.position.x.bitPattern, $0.position.y.bitPattern, $0.offset.x.bitPattern, $0.offset.y.bitPattern, $0.ink, 0] }, indices.map(UInt32.init))
     }
 
     private mutating func add(_ points: [Point], _ ink: Ink) -> UInt32 {
@@ -137,7 +154,7 @@ public struct Mesh: Sendable {
         let points = shape.points.map(move)
         let base = add(points, ink)
         indices.add(shape.triangles.count) { order in
-            for i in shape.triangles.indices { order.initializeElement(at: i, to: base + UInt32(shape.triangles[i])) }
+            for i in shape.triangles.indices { order.initializeElement(at: i, to: UInt16(truncatingIfNeeded: base + UInt32(shape.triangles[i]))) }
         }
         if line > 0 { stroke(points, .key, line, closed: true) }
     }
@@ -217,11 +234,11 @@ public struct Mesh: Sendable {
     }
 }
 
-private extension UnsafeMutableBufferPointer<UInt32> {
+private extension UnsafeMutableBufferPointer<UInt16> {
     func put(_ place: Int, _ a: UInt32, _ b: UInt32, _ c: UInt32) {
-        initializeElement(at: place, to: a)
-        initializeElement(at: place + 1, to: b)
-        initializeElement(at: place + 2, to: c)
+        initializeElement(at: place, to: UInt16(truncatingIfNeeded: a))
+        initializeElement(at: place + 1, to: UInt16(truncatingIfNeeded: b))
+        initializeElement(at: place + 2, to: UInt16(truncatingIfNeeded: c))
     }
 }
 
