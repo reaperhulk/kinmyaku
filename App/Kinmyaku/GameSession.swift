@@ -128,16 +128,17 @@ final class GameSession {
     @ObservationIgnored private var sounds = SoundTable()
     @ObservationIgnored private var scene = SceneSounds()
     @ObservationIgnored private var sceneAge = 0.0
-    @ObservationIgnored private var heardStrokes: [Repair: Int] = [:]
+    @ObservationIgnored private var heardStrokes: [Townsperson: Int] = [:]
     @ObservationIgnored private var toastEnd = 0.0
     @ObservationIgnored private var lessons: Lessons
     /// Each saved game remembers what has been learned in it. A game that is never saved remembers nothing.
     @ObservationIgnored private let lessonsKey: String?
     @ObservationIgnored private var doors: [Scenery.Door] = []
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
-    @ObservationIgnored private var spokeAt: Repair?
+    @ObservationIgnored private var spokeAt: Townsperson?
     @ObservationIgnored private var stoodStill = 0.0
-    @ObservationIgnored private var visits: [Repair: Int] = [:]
+    /// Chooses what people say. A fresh one belongs to each saved game.
+    @ObservationIgnored private var talk = TownTalk()
     @ObservationIgnored private var newNeighbour: Repair?
     @ObservationIgnored private var findEnd = 0.0
     /// Earned, and not told yet.
@@ -397,6 +398,7 @@ final class GameSession {
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
         cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
+        talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
         hearScene(at: feet, elapsed)
@@ -416,11 +418,11 @@ final class GameSession {
         }
         for villager in cast.villagers.visible {
             let strokes = villager.strokes
-            defer { heardStrokes[villager.repair] = strokes }
-            guard let heard = heardStrokes[villager.repair], strokes > heard else { continue }
+            defer { heardStrokes[villager.person] = strokes }
+            guard let heard = heardStrokes[villager.person], strokes > heard else { continue }
             let away = Float(villager.position.x) - feet.x, volume = 1 - hypot(away, feet.y) / 6
             guard volume > 0 else { continue }
-            sound.play("work_\(villager.repair)_\(1 + strokes % 2)".lowercased(), varied: true, volume: volume, side: away / 9)
+            sound.play("work_\(villager.person.id)_\(1 + strokes % 2)".lowercased(), varied: true, volume: volume, side: away / 9)
         }
         sceneAge += elapsed
         guard sceneAge > 0.2 else { return }
@@ -444,26 +446,23 @@ final class GameSession {
         stoodStill = abs(game.player.velocity.x) < 0.1 ? stoodStill + elapsed : 0
         let x = position.x
         if let speech, clock > speech.end || abs(Double(speech.place.x) - x) > 2.5 { self.speech = nil }
-        if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.repair == repair }), villager.opacity == 1 {
+        if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.person == .keeper(repair) }), villager.opacity == 1 {
             newNeighbour = nil
-            say(repair.lines.thanks, by: repair, "thanks", at: villager.speechPoint)
+            say(talk.thanks(repair), by: villager)
         } else if let villager = cast.villagers.neighbour(of: position) {
-            guard speech == nil, spokeAt != villager.repair, stoodStill > 0.35 else { return }
-            let visit = visits[villager.repair, default: 0]
-            visits[villager.repair] = visit + 1
-            say(villager.repair.lines.chat(visit: visit, isFinished: game.progress.isFinished), by: villager.repair,
-                ["hello", "hum", "wonder"][visit % 3], at: villager.speechPoint)
+            guard speech == nil, spokeAt != villager.person, stoodStill > 0.35 else { return }
+            say(talk.words(from: villager.person, game), by: villager)
         } else if speech == nil {
             spokeAt = nil
         }
     }
 
-    private func say(_ text: String, by repair: Repair, _ tone: String, at place: SIMD2<Double>) {
-        let length = 2 + Double(text.count) / 18
-        spokeAt = repair
-        speech = Speech(text: text, place: SIMD2<Float>(place), isNote: false, end: clock + length)
-        cast.speak(repair, for: min(length - 1, 3.5))
-        sound?.play("villager_\(repair.voice)_\(tone)", varied: true, volume: 0.8)
+    private func say(_ words: TownTalk.Words, by villager: Villager) {
+        let length = 2 + Double(words.text.count) / 18
+        spokeAt = villager.person
+        speech = Speech(text: words.text, place: SIMD2<Float>(villager.speechPoint), isNote: false, end: clock + length)
+        cast.speak(villager.person, for: min(length - 1, 3.5))
+        sound?.play("villager_\(villager.person.voice)_\(words.tone)", varied: true, volume: 0.8)
     }
 
     /// Where the words belong on the screen, in points. The game view sets it, because it knows the camera.
