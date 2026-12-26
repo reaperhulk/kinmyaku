@@ -257,12 +257,28 @@ final class GameSession {
     /// True while the question about going home is open.
     var isAskingToGoHome = false
     var isPaused: Bool { screen != .play || isAskingToGoHome }
+    /// How often the world is drawn in a second. Behind a menu nothing moves fast, and behind a whole page it cannot be seen.
+    /// The pages themselves have a pace of their own.
+    var framesNeeded: Int {
+        switch screen {
+        case .play: isAskingToGoHome ? 60 : 120
+        case .story, .riding, .message: 120
+        case .pause, .settings, .help, .slots, .lift: 60
+        case .title: 30
+        case .village, .map, .stamps: layout.arrangement == .full ? 30 : 60
+        }
+    }
 
     func step(_ input: Input) {
         guard !isPaused else { return }
         let wasAtSurface = game.isAtSurface
         previous = game.player
-        for event in game.advance(input) { handle(event) }
+        let events = game.advance(input)
+        #if DEBUG || MEASURE
+        Meters.lap("rules")
+        defer { if !events.isEmpty { Meters.lap("events") } }
+        #endif
+        for event in events { handle(event) }
         if game.isAtSurface, !wasAtSurface {
             save()
             showFamily()

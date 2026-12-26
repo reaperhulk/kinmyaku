@@ -107,9 +107,20 @@ final class GameView: UIView {
         displayLink = nil
         guard window != nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        framesWanted = 0
         link.add(to: .main, forMode: .common)
         displayLink = link
+    }
+
+    /// Pictures a second. Set again when it changes.
+    private var framesWanted = 0
+
+    private func pace(_ link: CADisplayLink) {
+        let frames = session.framesNeeded
+        guard frames != framesWanted else { return }
+        framesWanted = frames
+        let most = Float(frames)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(most, 60), maximum: most, preferred: most)
     }
 
     /// The phone does not lock by itself.
@@ -117,10 +128,11 @@ final class GameView: UIView {
 
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
+        pace(link)
         #if DEBUG || MEASURE
         let start = CACurrentMediaTime()
         Meters.beginLaps()
-        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: window?.screen.maximumFramesPerSecond ?? 120) }
+        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: min(framesWanted, window?.screen.maximumFramesPerSecond ?? 120)) }
         #endif
         let steps = loop.advance(to: link.targetTimestamp)
         if session.isPaused { controls.releaseAll() }
