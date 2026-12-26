@@ -9,17 +9,17 @@ extension Miner {
         mesh.clear()
         finn?.drawBear(&mesh)
         drawSmear(&mesh)
-        // She puts the pickaxe aside to sit down.
-        if pickOut < 0.5, weights.sit < 0.5 {
+        // She puts the pickaxe aside to sit down, and keeps it off her back when Finn is there.
+        if pickOut < 0.5, weights.sit < 0.5, loadSize > 0 {
             let onBack = lerp(Point(-52, -236), Point(-30, -270), pickOut * 2)
-            drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004)
+            drawPickaxe(&mesh, at: placeBody(onBack), angle: -98 * degrees + joints.chestAngle + basket.value * 0.0004, size: loadSize)
         }
         drawHair(&mesh, MinerArt.locksBehind)
         drawLine(&mesh)
         drawLantern(&mesh)
         let gripping = joints.twoHanded >= 0.3 && pickOut >= 0.5
         if !gripping { drawArm(&mesh, joints.farArm, farHand, holds: farHold, 1, sleeve: .coat2, skin: .skin2) }
-        drawBasket(&mesh)
+        if loadSize > 0 { drawBasket(&mesh) }
         drawLeg(&mesh, joints.farLeg, joints.farFoot, .trousers2, .boot2)
         drawLeg(&mesh, joints.nearLeg, joints.nearFoot, .trousers, .boot)
         drawCoat(&mesh)
@@ -32,11 +32,13 @@ extension Miner {
         drawCrown(&mesh)
         drawHelmet(&mesh)
         drawRider(&mesh)
+        drawPassenger(&mesh)
         finn?.draw(.body, &mesh)
         if gripping { drawArm(&mesh, joints.farArm, farHand, holds: farHold, 1, sleeve: .coat2, skin: .skin2) }
         if pickOut >= 0.5 { drawPickaxe(&mesh, at: place(joints.nearArm.end), angle: joints.pickAngle) }
         drawStamp(&mesh)
         if !raised { drawArm(&mesh, joints.nearArm, nearHand, holds: pickWay, fitted, sleeve: .coat, skin: .skin) }
+        if let passenger, duck < 0.45 { passenger.drawPointingArm(&mesh, seat: backSeat, lean: backLean) }
         finn?.draw(.head, &mesh)
         drawBubbles(&mesh)
     }
@@ -59,8 +61,8 @@ extension Miner {
         mesh.band(ribbon(line, width: { 36 * pow($0, 1.5) * (1 - pow($0, 9)) * strength }), .smear, line: 0)
     }
 
-    private func drawPickaxe(_ mesh: inout Mesh, at grip: Point, angle: Double) {
-        func move(_ p: Point) -> Point { held(p, at: grip, angle: angle) }
+    private func drawPickaxe(_ mesh: inout Mesh, at grip: Point, angle: Double, size: Double = 1) {
+        func move(_ p: Point) -> Point { held(p * size, at: grip, angle: angle) }
         mesh.fill(MinerArt.handle, .wood, line: 0.9, by: move)
         mesh.fill(MinerArt.pickHead, .steel, by: move)
         mesh.fill(MinerArt.pickCollar, .wood2, line: 0.7, by: move)
@@ -129,9 +131,12 @@ extension Miner {
         mesh.stroke([move(Point(0, 78)), tassel], .sash, 1.6)
     }
 
+    /// The basket and the pickaxe make room when Finn climbs on.
+    private var loadSize: Double { passenger == nil ? 1 : 1 - ramp(-0.55, -0.15, lift) }
+
     private func drawBasket(_ mesh: inout Mesh) {
         let bounce = Point(0, clamp(basket.value * 0.05, -6, 6))
-        func move(_ p: Point) -> Point { placeBody(p) + bounce }
+        func move(_ p: Point) -> Point { placeBody(lerp(Point(-46, -250), p, loadSize)) + bounce }
         for (spot, ore) in zip(MinerArt.load, load).reversed() where !carriesElara {
             let ink: Ink = switch ore { case .copper: .copper; case .silver: .silver; case .amethyst: .amethyst; case .gold: .gold; case .opal: .opal; case .pearl: .pearl }
             mesh.round([Point(-9, 3), Point(-6, -6), Point(2, -9), Point(9, -3), Point(6, 7), Point(-4, 8)].map { move(spot + $0) }, ink, line: 0.8)
@@ -140,10 +145,27 @@ extension Miner {
         for line in MinerArt.weave { mesh.stroke(line.map(move), .key, 0.6) }
     }
 
+    /// Finn on her back, with the cloth tied over her shoulder and round her waist.
+    private func drawPassenger(_ mesh: inout Mesh) {
+        guard let passenger else { return }
+        let tied = ramp(0.8, 1, lift), seat = backSeat
+        if tied > 0.05 {
+            for (line, width) in [(MinerArt.waistTie, 13.0), (MinerArt.shoulderTie, 14)] {
+                mesh.band(ribbon(line.map(placeBody), width: { _ in width * tied }), .teal, line: 0.8 * tied)
+            }
+        }
+        passenger.drawOnBack(&mesh, seat: seat, lean: backLean, duck: duck, cloth: tied)
+        // Under water he has a bubble of his own.
+        guard weights.wet > 0.05 else { return }
+        let middle = seat + Point(6 * side, -84), size = 86 * ramp(0, 0.8, weights.wet) + 1.2 * sin(time * 3)
+        mesh.stroke(ellipse(middle, size, size, detail: 32), .white, 1.1, closed: true)
+        mesh.stroke((0...6).map { i in let a = 3.5 + Double(i) * 0.12; return middle + Point(cos(a), sin(a)) * (size * 0.86) }, .white, 1.6)
+    }
+
     /// Elara looks out over the rim, in front of the hair so that she can be seen.
     private func drawRider(_ mesh: inout Mesh) {
         guard carriesElara else { return }
-        let seat = placeBody(Self.riderSeat) + Point(0, clamp(basket.value * 0.05, -6, 6))
+        let seat = placeBody(riderSeat) + Point(0, clamp(basket.value * 0.05, -6, 6))
         rider.drawRiding(&mesh, at: seat, facing: side)
         // Under water Elara has a bubble of her own.
         guard weights.wet > 0.05 else { return }

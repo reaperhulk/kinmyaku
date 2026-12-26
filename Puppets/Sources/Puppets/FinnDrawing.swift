@@ -65,7 +65,7 @@ private struct Fabric {
 
 extension Finn {
     /// Bigger than the shapes above, on a body this small.
-    private static let headSize = 1.05
+    static let headSize = 1.05
     /// In tiles: a step with each foot.
     static let strideLength = 0.24
     private static let hips = Point(0, -56)
@@ -150,6 +150,69 @@ extension Finn {
         drawHead(&mesh, chest(Point(5 * side, -164)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
     }
 
+    /// On somebody's back, tied on with a cloth. `seat` is where his hips are.
+    /// - Parameters:
+    ///   - duck: 1 when he has pulled his head in under the cloth.
+    ///   - cloth: 0 while he is being lifted, 1 when he is tied on.
+    func drawOnBack(_ mesh: inout Mesh, seat: Point, lean: Double, duck: Double, cloth: Double) {
+        let side = turn < 0 ? -1.0 : 1, chest = riding(seat, lean), hides = duck > 0.45
+        let nap = sleep * (1 - duck), breath = sin(time * lerp(2.1, 1.3, sleep))
+        func leg(_ far: Double) {
+            // Round her waist, with the foot hanging down.
+            let hip = chest(Point(side * 8, -54)), swing = 0.10 * sin(time * 2.3 + far)
+            let ankle = hip + turned(Point(side * lerp(12, 33, cloth), lerp(48, 30, cloth)), swing + 0.4 * bounce.value * side)
+            let limb = reach(from: hip, to: ankle, 26, 26, bend: -side), line = Limb(root: hip, joint: limb.joint, end: limb.end)
+            drawFoot(&mesh, line.end, angle: side * 0.35 + swing, flip: turn)
+            drawLeg(&mesh, line)
+        }
+        func head() {
+            // Asleep, his cheek lies on her shoulder.
+            let place = chest(Point(side * (5 + 10 * nap), -164 + 12 * nap + 74 * duck + 0.8 * breath)) + Point(0, 10 * bounce.value)
+            drawHead(&mesh, place, lean * 0.4 + side * 0.30 * nap + 0.05 * sin(time * 0.9) * (1 - sleep), size: Self.headSize * (1 - 0.22 * duck))
+        }
+        if cloth < 0.5 { leg(1.7) }
+        drawSeat(&mesh, side, chest)
+        drawShirt(&mesh, side, chest)
+        if !hides, !isPointing || gazeTurn * side > 0 { drawArm(&mesh, -side, chest) }
+        if hides { head() }
+        if cloth > 0.05 { drawCarrier(&mesh, side, chest, duck, cloth) }
+        leg(0)
+        if !hides {
+            // He holds on over her shoulder, and what he points at lies past his face.
+            let front = gazeTurn < 0 ? -1.0 : 1
+            if front != side || !isPointing { drawArm(&mesh, side, chest) }
+            head()
+        }
+    }
+
+    private var isPointing: Bool { arms[.point, default: 0] > 0.3 }
+
+    /// The arm that points goes over everything, so that it can be seen.
+    func drawPointingArm(_ mesh: inout Mesh, seat: Point, lean: Double) {
+        if isPointing { drawArm(&mesh, gazeTurn < 0 ? -1 : 1, riding(seat, lean)) }
+    }
+
+    /// The cloth round his back and under his seat, as babies are carried in the village.
+    private func drawCarrier(_ mesh: inout Mesh, _ side: Double, _ chest: @escaping (Point) -> Point, _ duck: Double, _ size: Double) {
+        let top = lerp(-60, lerp(-104, -128, duck), size)
+        let cloth = Fabric { u, v in
+            let round = sin(.pi * (0.16 + 0.70 * v)), half = 24 + (11 + 12 * duck) * round
+            return chest(Point(-3 * side + u * half, lerp(top, -40, v) + 9 * (1 - u * u) * (v - (1 - v) * (0.3 + 1.4 * duck))))
+        }
+        cloth.patch(-1...1, 0...1, down: true, .teal, &mesh)
+        for (u, v) in [(-0.5, 0.36), (0.1, 0.30), (0.62, 0.42), (-0.2, 0.62), (0.4, 0.68), (-0.62, 0.72)] {
+            mesh.round(ellipse(cloth.at(u, v), 3, 3, detail: 8), .trim, line: 0)
+        }
+        cloth.patch(-1...1, 0...0.13, down: false, .trim, &mesh)
+        cloth.edges(&mesh)
+        mesh.stroke((0...4).map { cloth.at(Double($0) / 2 - 1, 0) }, .key, 1)
+    }
+
+    /// Where his words come from, on somebody's back.
+    func mouthOnBack(seat: Point, lean: Double) -> Point {
+        riding(seat, lean)(Point((turn < 0 ? -5 : 5) + gazeTurn * 24, -138))
+    }
+
     private func riding(_ seat: Point, _ lean: Double) -> (Point) -> Point {
         { p in seat + turned(p - Self.hips, lean) }
     }
@@ -206,7 +269,7 @@ extension Finn {
         func put(_ points: [Point], _ ink: Ink, flip: Double = 1) {
             mesh.round(points.map { place + turned(Point($0.x * flip, $0.y), angle) }, ink, line: 0)
         }
-        put(FinnArt.fox, .fox)
+        put(FinnArt.fox, .ginger2)
         for flip in [-1.0, 1] {
             put(FinnArt.foxCheek, .cream, flip: flip)
             put(FinnArt.foxEar, .dark, flip: flip)
@@ -219,7 +282,7 @@ extension Finn {
     private func drawFoot(_ mesh: inout Mesh, _ ankle: Point, angle: Double, flip: Double) {
         let across = (flip < 0 ? -1.0 : 1) * max(0.4, abs(flip))
         func move(_ p: Point) -> Point { ankle + turned(Point(p.x * across, p.y), angle) }
-        mesh.fill(FinnArt.foot, .navy, by: move)
+        mesh.fill(FinnArt.foot, .coat, by: move)
         mesh.fill(FinnArt.toe, .mustard, line: 0, by: move)
         mesh.fill(FinnArt.heel, .mustard, line: 0, by: move)
         for dot in FinnArt.dots { mesh.round(ellipse(dot, 1.5, 1.5, detail: 6).map(move), .opal, line: 0) }
@@ -241,6 +304,9 @@ extension Finn {
             // On somebody's shoulders, with both hands on their hair.
             case .hold: Point(turn * (32 + 11 * front), -108 + 2 * sin(time * 2 + which))
             case .floor: Point(which * 20 + turn * 46, -78)
+            // One arm straight out with a finger at the end. The other hand holds on.
+            case .point:
+                lerp(Point(turn * 36, -108), Point(which * 18, -113) + pointWay * (44 + 3 * sin(time * 7)), (1 + which * gazeTurn) / 2)
             case .pat: which < 0 ? Point(-64, -96 + 8 * sin(time * 8)) : Point(26, -78)
             }
         }
@@ -261,6 +327,7 @@ extension Finn {
             case .balance, .up: Point(which, 0)
             case .wave: Point(lerp(-which, which, (1 + which * turn) / 2), 0)
             case .reach, .hug, .hold, .floor: Point(turn, 0)
+            case .point: Point(gazeTurn, 0)
             }
         }.x
     }
@@ -268,7 +335,7 @@ extension Finn {
     private func handShape(_ which: Double) -> Hand {
         var shape = Hand.relaxed, total = arms[.rest, default: 0]
         let shapes: [(Arms, Hand)] = [
-            (.balance, .open), (.reach, .open), (.up, .open), (.wave, .open), (.clap, .flat), (.hug, .flat), (.floor, .flat), (.pat, .flat), (.hold, .grip)]
+            (.balance, .open), (.reach, .open), (.up, .open), (.wave, .open), (.clap, .flat), (.hug, .flat), (.floor, .flat), (.pat, .flat), (.hold, .grip), (.point, which * gazeTurn > 0 ? .point : .grip)]
         for (arm, hand) in shapes {
             let weight = arms[arm, default: 0]
             total += weight
@@ -295,10 +362,10 @@ extension Finn {
         mesh.limb(arm.cloth(from: 0.58, to: 0.74, width: { _ in 28 }), .caramel2, line: 0.7)
     }
 
-    private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double) {
+    private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double, size: Double = Finn.headSize) {
         // A quick turn of the head keeps some width, so it never looks like a card.
-        let across = (turn < 0 ? -1.0 : 1) * max(0.56, abs(turn))
-        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * Self.headSize }
+        let across = (gazeTurn < 0 ? -1.0 : 1) * max(0.56, abs(gazeTurn))
+        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * size }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 
         // Outlines first, so that the locks of each bunch join. They bounce a moment after the head.
@@ -354,6 +421,12 @@ extension Finn {
         for line in FinnArt.dark { mesh.stroke(line.map(move), .rib, 0.6) }
         mesh.round(ellipse(Point(-27, 13), 8.5, 11.5, detail: 16).map(move), .fair, line: 0.8)
         mesh.stroke([Point(-24, 7), Point(-29, 8), Point(-30, 14), Point(-26, 18)].map(move), .skin2, 0.7)
+    }
+
+    /// The bear stays in the nursery when Finn comes along.
+    func drawBear(alone mesh: inout Mesh) {
+        mesh.clear()
+        drawBear(&mesh)
     }
 
     /// A brown bear nearly half his height, always sitting where he left it.
