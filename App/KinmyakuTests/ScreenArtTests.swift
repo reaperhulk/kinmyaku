@@ -28,7 +28,7 @@ struct ScreenArtTests {
         for achievement in Achievement.allCases { expectPicture(achievement.picture) }
         for lesson in HowTo.allCases { expectPicture("Lessons/\(lesson.rawValue)") }
         for sign in LessonSign.allCases { expectPicture("Glyphs/\(sign.picture)") }
-        for name in ["swing", "swing_held", "burst", "Glyphs/help"] { expectPicture(name) }
+        for name in ["swing", "swing_held", "burst", "Glyphs/help", "Glyphs/heart", "Glyphs/house"] { expectPicture(name) }
     }
 
     @Test func theStickIsUnderTheOtherThumbWhenJumpIsOnTheLeft() {

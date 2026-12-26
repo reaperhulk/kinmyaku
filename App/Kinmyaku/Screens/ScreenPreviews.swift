@@ -110,7 +110,7 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, mendedCount: 21, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, openAssist: {}, mendedCount: 21, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
 #Preview("Achievements") {
     AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
@@ -128,6 +128,8 @@ private struct SettingsPreview: View {
                go: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
 #Preview("Settings") { SettingsPreview() }
+#Preview("Assist") { AssistScreen(assist: Assist(), change: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
+#Preview("Assist offer") { AssistOffer(open: {}) {}.background(.black.opacity(0.6)) }
 #Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .cedarHalf, .iceHalf, .roseCity], ride: { _ in }) {} }
 #Preview("Play") {
     ZStack(alignment: .top) {

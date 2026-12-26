@@ -106,7 +106,8 @@ extension Game {
         case .stashes: world.opened.count
         // Resting empties the pack and fills the lamp, so these are true only for someone who has just walked in.
         case .fullPack: has(isAtSurface && progress.isPackFull)
-        case .darkHome: has(isAtSurface && player.lampLeft <= 0)
+        // An endless lamp counts as out once it would have been.
+        case .darkHome: has(isAtSurface && player.lampLeft - progress.assist.spared <= 0)
         case .steam: deeds.steamRides
         case .vault: deeds.vaultsOpened
         case .animals: deeds.animalsMet.count

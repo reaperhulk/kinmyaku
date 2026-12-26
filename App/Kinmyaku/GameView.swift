@@ -138,7 +138,7 @@ final class GameView: UIView {
         Meters.beginLaps()
         defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: min(framesWanted, window?.screen.maximumFramesPerSecond ?? 120)) }
         #endif
-        let steps = loop.advance(to: link.targetTimestamp)
+        let steps = loop.advance(to: link.targetTimestamp, speed: session.speed)
         if session.isPaused { controls.releaseAll() }
         if screenLayout.jumpOnLeft != session.settings.jumpOnLeft { setNeedsLayout() }
         if session.touch != controls { session.touch = controls }

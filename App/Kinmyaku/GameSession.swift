@@ -18,6 +18,7 @@ struct Status: Equatable {
     var liftDestinations: [LiftStop] = []
     /// Ropes to climb home on.
     var ropes = 0
+    var canClimbRope = false, hasFreeRopes = false
     /// Coins that the pack would sell for.
     var packWorth = 0
     var canSendPack = false
@@ -38,6 +39,8 @@ struct Status: Equatable {
         pack = game.progress.pack
         packWorth = pack.reduce(0) { $1.key == .gold ? $0 : $0 + game.progress.value(of: $1.key) * $1.value }
         ropes = game.progress.ropes
+        canClimbRope = game.canClimbRope
+        hasFreeRopes = game.progress.assist.freeRopes
         packCount = game.progress.packCount
         packCapacity = game.progress.packCapacity
         coins = game.progress.coins
@@ -49,7 +52,7 @@ struct Status: Equatable {
         charms = game.progress.charms
         hasLine = game.progress.has(.grapple)
         pickaxe = game.progress.level(.pickaxe) + 1
-        if game.isUnderWater, !game.progress.has(.divingBell) { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
+        if game.isUnderWater, !game.breathesFreely { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
     }
 }
 
@@ -75,7 +78,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pack, pause, map, stamps, achievements, settings, help, slots, goTo
+        case pack, pause, map, stamps, achievements, settings, help, assist, slots, goTo
         /// A scene plays by itself.
         case story
         case message
@@ -146,6 +149,8 @@ final class GameSession {
     @ObservationIgnored private var achievementEnd = 0.0
     @ObservationIgnored private var noticeStart = 0.0
     @ObservationIgnored private var mapAge = 0.0
+    /// When to look for a hint again, and when to give one. Nil outside the rooms that have any.
+    @ObservationIgnored private var nextLook = 0.0, hintTime: Double?
     /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
     @ObservationIgnored private let defaults: UserDefaults?
@@ -207,7 +212,7 @@ final class GameSession {
         #if DEBUG
         // To look at them at once: `-lesson climb` and `-page settings`.
         lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
-        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots, "goTo": .goTo]
+        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "assist": .assist, "slots": .slots, "goTo": .goTo]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page
             updateMap()
@@ -292,16 +297,22 @@ final class GameSession {
 
     /// True while the question about going home is open.
     var isAskingToGoHome = false
-    var isPaused: Bool { screen != .play || isAskingToGoHome }
+    /// True while the card that tells of the assist page is up.
+    private(set) var isOfferingAssist = false
+    /// A question lies over the game.
+    var isAsking: Bool { isAskingToGoHome || isOfferingAssist }
+    var isPaused: Bool { screen != .play || isAsking }
+    /// Seconds of the game that pass in one second.
+    var speed: Double { game.progress.assist.pace.speed }
     /// How often the world is drawn in a second. Behind a menu nothing moves fast, and behind a whole page it cannot be seen.
     /// The pages themselves have a pace of their own.
     var framesNeeded: Int {
         switch screen {
-        case .play: isAskingToGoHome ? 60 : 120
+        case .play: isAsking ? 60 : 120
         case .story, .riding, .message: 120
         case .pause, .settings, .help, .slots, .goTo, .lift: 60
         case .title: 30
-        case .village, .pack, .map, .stamps, .achievements: layout.arrangement == .full ? 30 : 60
+        case .village, .pack, .map, .stamps, .achievements, .assist: layout.arrangement == .full ? 30 : 60
         }
     }
 
@@ -357,6 +368,8 @@ final class GameSession {
         }
         lookAtDoors()
         showAchievements()
+        giveHint()
+        offerAssist()
         if opensNursery, moment == nil, screen == .play {
             opensNursery = false
             tell(.nursery, cut: false)
@@ -398,6 +411,28 @@ final class GameSession {
         }
     }
 
+    /// A line about the hidden room she is in, once she has had time to look round, and again now and then.
+    private func giveHint() {
+        guard clock > nextLook else { return }
+        nextLook = clock + 0.5
+        guard !isPaused, !isStoryNear else { return }
+        guard let hint = game.roomHint else { return hintTime = nil }
+        let time = hintTime ?? clock + Self.hintPatience
+        hintTime = time
+        guard clock > time, toast == nil, lesson == nil, finds.isEmpty else { return }
+        say(for: 7, hint)
+        hintTime = clock + Self.hintRest
+    }
+    private static let hintPatience = 8.0, hintRest = 45.0
+
+    /// Only at home, after everything else has been said, and never twice in a saved game.
+    private func offerAssist() {
+        guard game.shouldOfferAssist, !isPaused, !isStoryNear, toast == nil, finds.isEmpty, moment == nil else { return }
+        game.didOfferAssist()
+        sound?.play("menu_open")
+        isOfferingAssist = true
+    }
+
     private func updateMap() {
         mapAge = 0
         let new = MapState(world: game.world, progress: game.progress, player: game.player.position)
@@ -409,7 +444,7 @@ final class GameSession {
     /// - Parameter seen: the columns that are on the screen.
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
-        cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
+        cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
         talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -629,7 +664,7 @@ final class GameSession {
         sound.setAmbience(.steam, bathhouse ? 0.5 : 0)
         sound.setAmbience(.water, game.isUnderWater && !isPaused ? 0.8 : 0)
         sound.setAmbience(.reel, game.player.line != nil && !isPaused && game.player.velocity.y < -1 ? 0.6 : 0)
-        let isShort = game.isUnderWater && !game.progress.has(.divingBell) && game.player.breathShare < 0.3
+        let isShort = game.isUnderWater && !game.breathesFreely && game.player.breathShare < 0.3
         if isShort, !wasShort { sound.play("breath_low") }
         wasShort = isShort
         sound.update(elapsed: Float(elapsed))
@@ -652,13 +687,36 @@ final class GameSession {
 
     /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots, .goTo].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .assist, .slots, .goTo].contains(page) else { return }
         if page == .map { updateMap() }
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
         behind = screen
         sound?.play("menu_open")
         screen = page
+    }
+
+    // MARK: Assist
+
+    func setAssist(_ assist: Assist) {
+        game.setAssist(assist)
+        status = Status(game)
+        sound?.play("menu_tap")
+    }
+
+    /// From the card that tells of it. Closing the page leads back to the game.
+    func openAssist() {
+        isOfferingAssist = false
+        guard screen == .play else { return }
+        behind = .play
+        sound?.play("menu_open")
+        screen = .assist
+    }
+
+    func declineAssist() {
+        isOfferingAssist = false
+        sound?.play("menu_close")
+        save()
     }
 
     func askToGoHome() {
@@ -729,6 +787,9 @@ final class GameSession {
         switch screen {
         case .village, .lift, .pause, .pack: screen = .play
         case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
+        case .assist:
+            screen = behind
+            save()
         default: return
         }
         sound?.play("menu_close")
@@ -772,7 +833,7 @@ final class GameSession {
     }
 
     func climbRope() {
-        guard screen == .play, !game.isAtSurface, status.ropes > 0 else { return }
+        guard screen == .play, game.canClimbRope else { return }
         sound?.play("grapple_reel")
         goThroughDark { $0.climbRope() }
     }

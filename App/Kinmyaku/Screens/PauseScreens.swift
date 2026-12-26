@@ -32,6 +32,7 @@ struct PauseScreen: View {
     let openAchievements: () -> Void
     let openSettings: () -> Void
     let openHowToPlay: () -> Void
+    let openAssist: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
     /// Only in the versions for trying things out.
@@ -44,7 +45,7 @@ struct PauseScreen: View {
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 560 && space.size.width > 420
+            let isLow = space.size.height < 720 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
@@ -59,6 +60,7 @@ struct PauseScreen: View {
                     choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
                     choice("help", "How to play", .blue, openHowToPlay)
+                    choice("heart", "Assist", .blue, openAssist)
                     if let goHome { choice("house", "Go home", .paper, goHome) }
                     if let openSlots { choice("back", "Saved games", .paper, openSlots) }
                     if let openGoTo { choice("map", "Test: go to", .paper, openGoTo) }
