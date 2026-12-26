@@ -152,7 +152,7 @@ struct SoundTable {
         // The notes for a piece of ore are always in tune. The piece itself knocks a little differently each time.
         let clink: Cue? = if case .collected(let ore) = event { Cue(name: variant("clink_\(ore)", of: 4)) } else { nil }
         // Clay that holds back a spring lets the water go.
-        let water: Cue? = if case .broke(let cell, _) = event, SidePlace.at(row: cell.y)?.plugs.contains(cell) == true { Cue(name: variant("basin_opens", of: 2)) } else { nil }
+        let water: Cue? = if case .broke(let cell, _) = event, let place = SidePlace.at(row: cell.y), place.source != nil, place.plugs.contains(cell) { Cue(name: variant("basin_opens", of: 2)) } else { nil }
         let own = [cue(for: event, ground: ground), clink, water, Self.echo(of: event, hasWick: hasWick)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
         return isPrize ? [(Self.solved, 0)] + own : own
     }
