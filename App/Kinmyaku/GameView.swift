@@ -73,7 +73,11 @@ final class GameView: UIView {
         if #available(iOS 27.1, *) {
             fold = reservedRegions(kind: .division).first { $0.isActive }?.frame
         }
-        let safe = safeAreaInsets
+        var safe = safeAreaInsets
+        // The buttons of a window on an iPad lie over its top left corner, outside the safe area. The hearts go under them.
+        if traitCollection.userInterfaceIdiom == .pad {
+            safe.top += max(0, edgeInsets(for: .margins(cornerAdaptation: .vertical)).top - layoutMargins.top)
+        }
         let new = ScreenLayout(
             size: bounds.size,
             insets: .init(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),

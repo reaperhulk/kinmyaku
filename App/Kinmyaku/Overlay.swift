@@ -167,7 +167,7 @@ private struct PlayPage: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack, isLow: session.layout.playArea.height < 500)
+            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack)
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
