@@ -89,7 +89,7 @@ final class GameView: UIView {
             hingeOpenness: hingeOpenness,
             jumpOnLeft: session.settings.jumpOnLeft)
 
-        let scale = traitCollection.displayScale
+        let scale = graphics.scale(most: traitCollection.displayScale)
         metalLayer.contentsScale = scale
         metalLayer.drawableSize = CGSize(width: bounds.width * scale, height: bounds.height * scale)
 
@@ -126,11 +126,29 @@ final class GameView: UIView {
     private var framesWanted = 0
 
     private func pace(_ link: CADisplayLink) {
-        let frames = session.framesNeeded
+        judgeGraphics(at: link.timestamp)
+        let frames = min(session.framesNeeded, graphics.frames)
         guard frames != framesWanted else { return }
         framesWanted = frames
         let most = Float(frames)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: min(most, 60), maximum: most, preferred: most)
+    }
+
+    private var judge: GraphicsJudge?, nextJudgement = 0.0, graphics = GraphicsLevel.high
+
+    /// Follows the choice in the settings, or the device: every few seconds, as neither changes quickly.
+    private func judgeGraphics(at time: Double) {
+        guard time > nextJudgement || session.settings.graphics.level.map({ $0 != graphics }) == true else { return }
+        nextJudgement = time + 3
+        var judge = judge ?? GraphicsJudge(isFast: (window?.screen.maximumFramesPerSecond ?? 60) > 60)
+        judge.update(at: time, heat: ProcessInfo.processInfo.thermalState, savesPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        self.judge = judge
+        let level = session.settings.graphics.level ?? judge.level
+        session.draw(level)
+        guard level != graphics else { return }
+        log.info("graphics \(level.rawValue)")
+        graphics = level
+        setNeedsLayout()
     }
 
     /// The phone does not lock by itself.

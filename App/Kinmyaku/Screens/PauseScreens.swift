@@ -139,6 +139,16 @@ struct ScreenSettings: Equatable, Codable, Sendable {
 enum GraphicsChoice: String, Codable, CaseIterable, Sendable {
     case automatic, low, medium, high
 
+    /// Nil leaves it to the device.
+    var level: GraphicsLevel? {
+        switch self {
+        case .automatic: nil
+        case .low: .low
+        case .medium: .medium
+        case .high: .high
+        }
+    }
+
     var use: String {
         switch self {
         case .automatic: "Chosen for this device, and lower when it gets hot"
