@@ -93,9 +93,11 @@ extension World {
         let taken = Set(hidden.map(\.cell) + vents.map(\.cell) + stashes.map(\.cell))
         let free = ledges(in: layer).filter { !taken.contains($0) && water($0.x, $0.y) == 0 && !Self.landing.contains($0.x) }
         let near = free.filter { abs($0.y - row) <= 7 }
-        // In a nook if there is one, out of the way of the animals that walk about.
-        let nooks = near.filter { isSolid($0.x - 1, $0.y) || isSolid($0.x + 1, $0.y) }
-        return (nooks.isEmpty ? near : nooks).randomElement(using: &random) ?? free.min { abs($0.y - row) < abs($1.y - row) } ?? digPocket(near: row, &random)
+        // In a quiet corner, because animals that hurt keep away from hidden things and need room of their own.
+        func isRoomy(_ x: Int, _ y: Int) -> Bool { (-1...1).allSatisfy { !isSolid(x + $0, y) } && !isSolid(x, y - 1) && isSolid(x, y + 1) }
+        let room = near.map { cell in (-1...1).reduce(0) { sum, dy in sum + (-3...3).count { isRoomy(cell.x + $0, cell.y + dy) } } }
+        let quiet = zip(near, room).filter { $0.1 <= (room.min() ?? 0) + 1 }.map(\.0)
+        return quiet.randomElement(using: &random) ?? free.min { abs($0.y - row) < abs($1.y - row) } ?? digPocket(near: row, &random)
     }
 
     private func prizePlace(in name: String) -> Cell? {
@@ -114,6 +116,19 @@ extension World {
         guard let cell = shelves.randomElement(using: &random) else { return nil }
         self[cell.x, cell.y] = Tile(.air)
         return cell
+    }
+
+    /// A third more opals and pearls in the last layer than the rocket costs. Random numbers of their own leave everything else where it was.
+    mutating func enrichTheSea() {
+        var random = SplitMix64(seed: seed ^ 0x0CEA_9EA1), worth = 0
+        let top = Layer.edgeOfTheSea.rawValue * Layer.rows + 4, bottom = Layer.rows * Layer.allCases.count
+        while worth < Progress.rocketPrice * 4 / 3 {
+            let cell = Cell(Int.random(in: 0..<width, using: &random), Int.random(in: top..<bottom, using: &random)), tile = self[cell.x, cell.y]
+            guard tile.material.toughness != nil, tile.material != .sand, tile.ore == nil, !isInRoom(cell.x, cell.y) else { continue }
+            let ore: Ore = random.unit() < 0.4 ? .pearl : .opal
+            self[cell.x, cell.y].ore = ore
+            worth += ore.value
+        }
     }
 
     /// Whether somebody with these things can get to a hidden thing at all.

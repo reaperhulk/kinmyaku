@@ -593,17 +593,17 @@ public struct Creatures: Codable, Sendable {
         func isDry(_ x: Int, _ y: Int) -> Bool { isOpen(x, y) && world.water(x, y) == 0 }
         func isFloor(_ x: Int, _ y: Int) -> Bool { isDry(x, y) && world[x, y + 1].material.toughness != nil && world[x, y + 1].material != .sand }
         // Whatever can hurt keeps away from hidden things and steam, so that nobody has to pass it to reach them.
-        // Treasures that wait for a later move are won by then.
-        let start = Progress()
-        let kept = world.hidden.filter { item in
-            if case .treasure = item.find { world.isWithinReach(item, of: start) } else { true }
-        }.map(\.cell) + world.vents.map(\.cell)
+        func isTreasure(_ item: HiddenFind) -> Bool { if case .treasure = item.find { true } else { false } }
+        let kept = world.hidden.filter { !isTreasure($0) }.map(\.cell) + world.vents.map(\.cell)
+        // By the time she looks for treasures she can knock an animal back, so they may live closer to those.
+        let treasures = world.hidden.filter(isTreasure).map(\.cell)
         let space = kind.canHurt ? 4 : 1
         var spots: [Vec2] = []
         for y in top..<bottom { for x in 2..<(world.width - 2) where isOpen(x, y) {
             // The last gate is a quiet place.
             guard world.seamCave?.contains(x, y) != true else { continue }
-            guard kept.allSatisfy({ abs($0.x - x) >= space || abs($0.y - y) >= 2 }) else { continue }
+            guard kept.allSatisfy({ abs($0.x - x) >= space || abs($0.y - y) >= 2 }),
+                  treasures.allSatisfy({ abs($0.x - x) >= min(space, 3) || abs($0.y - y) >= 2 }) else { continue }
             let suits = switch kind.home {
             // Room to walk, and room for the player to jump over whatever walks there.
             case .floor: isFloor(x, y) && isOpen(x, y - 1) && [-1, 1].contains { isFloor(x + $0, y) && isOpen(x + $0, y - 1) }

@@ -164,14 +164,17 @@ public struct World: Codable, Sendable {
         // Last, so that a seed still gives the same mountain below.
         layStreet()
         if plan >= 4 { layFirstSteps() }
-        if plan >= 5 { hideTreasures() }
+        if plan >= 5 {
+            enrichTheSea()
+            hideTreasures()
+        }
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
     static let minimumGold = [45, 62, 75, 90, 100]
 
-    /// Coins of ore each layer holds at the least: all together a third more than every tool and the rocket cost.
-    static let minimumWorth = [1300, 2900, 5000, 11000, 32000]
+    /// Coins of ore each layer holds at the least: all together a third more than every tool costs.
+    static let minimumWorth = [1300, 2900, 5000, 11000, 24000]
 
     private mutating func topUpOre(_ random: inout SplitMix64) {
         for layer in Layer.allCases {
@@ -182,7 +185,7 @@ public struct World: Codable, Sendable {
                 if ore == .gold { gold += 1 }
                 worth += ore.value
             } }
-            while gold < Self.minimumGold[layer.rawValue] || worth < (plan < 5 ? min(24000, Self.minimumWorth[layer.rawValue]) : Self.minimumWorth[layer.rawValue]) {
+            while gold < Self.minimumGold[layer.rawValue] || worth < Self.minimumWorth[layer.rawValue] {
                 let x = Int(random.unit() * Double(width))
                 let y = rows.lowerBound + Int(random.unit() * Double(rows.count))
                 guard self[x, y].material.toughness != nil, self[x, y].material != .sand, self[x, y].ore == nil, !isInRoom(x, y) else { continue }
