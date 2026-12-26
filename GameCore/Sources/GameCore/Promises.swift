@@ -2,7 +2,7 @@
 ///
 /// The raw values are in every save, so they stay as they are.
 public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
-    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", kiln = "light_the_kiln"
+    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", kiln = "light_the_kiln", tide = "visit_the_tide_cave"
 
     /// Who asks, and who says thanks.
     public var giver: Repair {
@@ -11,6 +11,7 @@ public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
         case .letters: .stampOffice
         case .spring: .bathhouse
         case .kiln: .pottery
+        case .tide: .boathouse
         }
     }
 
@@ -21,6 +22,7 @@ public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
         case .letters: 900
         case .spring: 300
         case .kiln: 260
+        case .tide: 320
         }
     }
 }
@@ -84,6 +86,7 @@ extension Game {
         case .lanterns: (promises.lit[.lanternPath, default: []].count, SidePlace.lanternPath.lanterns.count)
         case .letters: (promises.delivered.count, Letter.allCases.count)
         case .spring: springProgress(in: .hotSpring)
+        case .tide: (promises.lit[.tideCave, default: []].count, SidePlace.tideCave.lanterns.count)
         case .kiln: (promises.lit[.climbingKiln, default: []].count, SidePlace.climbingKiln.lanterns.count)
         }
     }

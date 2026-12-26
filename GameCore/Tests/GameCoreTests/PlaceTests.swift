@@ -191,6 +191,52 @@ struct Walker {
         if start == -1, isGoingUp { try walker.record(place) }
     }
 
+    /// In at low water, up at high water, and home from the hall. And back again to where she came in, at low water once more.
+    @Test(arguments: [0.0, 13, 26, 39], [false, true]) func theTideLetsHerThrough(late: Double, isGoingBack: Bool) throws {
+        let place = SidePlace.tideCave, tide = try #require(place.tide), left = Double(place.corner.x), top = Double(place.top)
+        var walker = Walker(game: visitor(in: place))
+        func wait(until isRight: (Double) -> Bool) { for _ in 0..<(45 * 12) where !isRight(tide.fullness(at: walker.game.time)) { walker.go(Move()) } }
+        /// Waits on the ground until the water comes, and then stays at the surface with strokes of the arms until she can climb out on one side.
+        func rise(to row: Double, toward x: Int) {
+            for count in 0..<(45 * 12) where walker.game.player.position.y > top + row + 0.01 || !walker.game.player.grounded {
+                let player = walker.game.player, isHigh = player.position.y < top + row + 1.5
+                walker.go(Move(x: isHigh ? x : 0, jump: player.isSwimming && count % 2 == 0))
+            }
+        }
+        for _ in 0..<Int(late * 12) { walker.go(Move()) }
+        try walker.walk(to: left + 5.5)
+        wait { $0 == 0 }
+        // Between the two ledges, and down.
+        try walker.walk(to: left + 13)
+        for _ in 0..<18 { walker.go(Move()) }
+        try walker.walk(to: left + 26.5)
+        #expect(walker.game.player.position.y > top + 24)
+        rise(to: 10, toward: 1)
+        try walker.walk(to: Double(place.lanterns[0].x) + 0.5)
+        #expect(walker.game.isAwake(place) && walker.game.isDone(.tide))
+        if isGoingBack {
+            wait { $0 == 0 }
+            try walker.walk(to: left + 13)
+            rise(to: 10, toward: -1)
+            try walker.walk(to: Double(place.doorways[0].x) + 0.5)
+        } else { try walker.walk(to: Double(place.doorways[1].x) + 0.5) }
+        #expect(walker.game.doorway == .home(from: place) && walker.seen == Set(place.tales.joined()))
+        if late == 0, !isGoingBack { try walker.record(place) }
+    }
+
+    @Test func theTideTurnsAndNeverReachesTheShrine() throws {
+        let place = SidePlace.tideCave, tide = try #require(place.tide)
+        var game = visitor(in: place), turns: [Bool] = []
+        for _ in 0..<(80 * 120) {
+            for case .tideTurned(let isRising) in game.advance(Input()) { turns.append(isRising) }
+            #expect((place.doorways + place.lanterns + place.paintings).allSatisfy { game.world.water($0.x, $0.y) == 0 })
+        }
+        #expect(turns == [false, true, false, true] || turns == [false, true, false])
+        // It stands still long enough for the way along the bottom.
+        let still = stride(from: 0, to: tide.period, by: 0.1).count { tide.fullness(at: $0) == 0 }
+        #expect(still >= 90)
+    }
+
     @Test func lanternsBurnForGoodAndFillTheLamp() throws {
         let place = SidePlace.lanternPath
         var game = visitor(in: place), events: [Event] = []
