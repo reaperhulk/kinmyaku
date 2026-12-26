@@ -71,6 +71,9 @@ What was tried for speed or for looks, what it was expected to cost, and what it
 | Sky behind the openings of the caves, still or moving | nothing that matters | at most 0.02 ms | yes, that is the point | on for every phone |
 | Clean lines along the openings | under 0.05 ms | 0.01 to 0.04 ms | yes, and the line does not shimmer | on for every phone |
 | Labels of finds appear at once, and only gold lands with its rays | half of the late frames deep down | 46 late frames at the Edge of the Sea became 12 | a little | on for every phone |
+| The map of the ground goes to the graphics chip only when it changed | 4 % of the main thread | – | no | – |
+| Sound levels are worked out 30 times a second and not 120 | 1 to 3 % of the main thread | – | cannot be heard | – |
+| Labels of finds move again, as plain layers that the system moves | no more late frames than without movement | – | yes, as before the change above | – |
 | Finds and achievements fade in without a spring | no late frames from them | 37 late frames a minute became 14 | hardly | on for every phone |
 
 ## Less work for the graphics chip, 25 December 2026
