@@ -10,7 +10,7 @@ Each room is a file in `Sources/GameCore/Rooms/`. `Art/rooms/rooms.py` writes th
 | `layer` | 0 to 4, as in `Layer` |
 | `needs` | Abilities that the prize asks for. At most one that is not found in an earlier layer |
 | `pickaxe` | Lowest pickaxe level that opens the way. Left out, it is 0, 1, 1, 2, 3 from the first layer to the last |
-| `stamp`, `tool` | What lies at the `*`. Without either, `*` marks a treasure and nothing lies there |
+| `stamp`, `tool` | What lies at the `*`. Without either, `*` marks a place for ore, and nothing lies there. In `rope_well`, `sun_gallery` and `drowned_burrow` one of the ten treasures does (`Treasures.swift`) |
 | `rows` | One character for each tile |
 | `scenery` | Parts from `Art/parts/<set>`, back to front, in the words of `parts.json` scenes. `x` and `y` are tiles from the room's top left corner |
 
@@ -36,6 +36,7 @@ Each room is a file in `Sources/GameCore/Rooms/`. `Art/rooms/rooms.py` writes th
   can get to there is a way out or something left to dig, with 0, 25, 50, 75 and 100% of the loose ground dug away. Large
   rooms have more states than the search looks at, and then it says that it stopped early. Running out of air ends in the village, so
   it never counts as a trap.
+- The umbrella is known to the search too: it is left out of the recordings, and no gap may be crossed with it where the line is asked for.
 - A room that asks for the grapple line may also be solved with spring boots and a run of well-timed wall jumps.
 
 After changing a room, run the long search for it and commit the new recording:

@@ -19,6 +19,7 @@ struct Scene {
     var rows: [String]
     var seconds: Double
     var abilities: [Ability] = []
+    var hasRocket = false
     /// Row of her feet at the start, for scenes with a roof.
     var floor = 0
     /// Everybody sits on the edge of a bath.
@@ -62,6 +63,7 @@ func makeGame(_ scene: Scene) throws -> Game {
     var world = saved["world"] as! [String: Any], progress = saved["progress"] as! [String: Any]
     world["water"] = Data(scene.rows.joined().map { $0 == "~" ? UInt8(World.fullWater) : 0 }).base64EncodedString()
     progress["finds"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(scene.abilities.map(Find.ability)))
+    progress["hasRocket"] = scene.hasRocket
     var player = saved["player"] as! [String: Any]
     player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(scene.rows[0].count) / 2, Double(scene.floor))))
     (saved["world"], saved["progress"], saved["player"]) = (world, progress, player)
@@ -74,6 +76,7 @@ let pit = ["#..................#", "#..................#", "#..................#
 let hard = ["#..................#", "#..................#", "#..........hhh.....#", "#..........hhh.....#", "#cccccccccccccccccc#", "####################"]
 let cave = ["#cccccccccccccccccc#"] + Array(repeating: "#..................#", count: 5) + ["#cccccccccccccccccc#", "####################"]
 let pool = Array(repeating: "#..................#", count: 3) + Array(repeating: "#~~~~~~~~~~~~~~~~~~#", count: 6) + ["#cccccccccccccccccc#", "####################"]
+let tall = Array(repeating: "#..................#", count: 13) + ["#cccccccccccccccccc#", "####################"]
 let vault = ["#..................#", "#..................#", "#............vvvv..#", "#............vccv..#", "#cccccccccccccccccc#", "####################"]
 let right = Vec2(1, 0), left = Vec2(-1, 0), down = Vec2(0, 1), up = Vec2(0, -1)
 let swim: [Moment] = [.init(time: 0), .init(time: 2.4, jump: true), .init(time: 2.5), .init(time: 3.2, move: right, jump: true), .init(time: 3.3, move: right),
@@ -131,6 +134,10 @@ let scenes = [
         .init(time: 0), .init(time: 1.5, move: up, tool: true), .init(time: 1.65, tool: true), .init(time: 3.6),
         .init(time: 4.6, move: Vec2(0.62, -0.78), tool: true), .init(time: 5.2, tool: true), .init(time: 6.4, move: left, tool: true), .init(time: 6.8, move: left, jump: true, tool: true), .init(time: 7, move: left), .init(time: 7.3)]),
     Scene(name: "miss", rows: hall, seconds: 3, abilities: [.grapple], script: [.init(time: 0), .init(time: 1, tool: true), .init(time: 1.8)]),
+    Scene(name: "umbrella", rows: tall, seconds: 5, abilities: [.umbrella], floor: 2, script: [
+        .init(time: 0), .init(time: 0.6, move: right, jump: true), .init(time: 2.4, move: left, jump: true), .init(time: 3.4)]),
+    Scene(name: "rocket", rows: tall, seconds: 5, hasRocket: true, floor: 13, script: [
+        .init(time: 0), .init(time: 0.6, jump: true), .init(time: 0.75), .init(time: 0.8, jump: true), .init(time: 1.6, move: right, jump: true), .init(time: 3)]),
     Scene(name: "swim", rows: pool, seconds: 11.5, script: swim),
     Scene(name: "dive", rows: pool, seconds: 11.5, abilities: [.divingBell], script: swim),
     Scene(name: "mirror", rows: vault, seconds: 4.5, abilities: [.mirrorLamp], script: [.init(time: 0), .init(time: 0.5, move: left), .init(time: 0.65), .init(time: 1.2, move: Vec2(0.22, 0)), .init(time: 1.3)]),
@@ -177,7 +184,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         let start = ContinuousClock.now
         miner.finnPointsAt = scene.points?(now)
         miner.update(1 / rate, position: player.position, player: player, input: input, pack: [.copper: min(frame / 20, 7), .gold: 2], digging: game.digTarget(input), friend: finn?.position ?? scene.elara,
-                     water: game.world.waterLine(at: Vec2(player.position.x, player.position.y - 0.78)), hasBell: scene.abilities.contains(.divingBell), mirrorHeat: game.mirrorHeat, events: events)
+                     water: game.world.waterLine(at: Vec2(player.position.x, player.position.y - 0.78)), hasBell: scene.abilities.contains(.divingBell), mirrorHeat: game.mirrorHeat, gear: game.gear, events: events)
         elaraMesh = Mesh()
         if elara != nil {
             elara!.update(1 / rate, miner: player.position, basket: miner.basketRim)

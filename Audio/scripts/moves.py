@@ -9,6 +9,7 @@ import synth as s
 from creatures import feet, flaps, hiss, pop, row, snort
 from effects import _add, bubbles, burst, chips, crumbs, layers, put, thud, tune, wide
 from ground import sum_at, tear
+from recorded import debris, take
 from neighbours import chime, creak, metal, swish, voice, wood
 from synth import SR, band, seconds
 
@@ -28,10 +29,10 @@ def swing(r, fine):
 
 
 STRIKES = {  # a bonk rather than a blow: nobody is hurt, only surprised
-    "soft": lambda r, v: [(0, thud(r, 175 * v, .030), 1.0), (0, burst(r, 300, 1700, .018), .9), (.01, swish(r, .10, 900, 3600, .2), .35), (0, s.marimba(57, .5, .2), .35)],
-    "shell": lambda r, v: [(0, wood(r, 760 * v), .9), (.002, s.modal([1, 1.58, 2.7], [1, .5, .3], [.07, .05, .03], 1480 * v, .16, r, .02), .5), (0, thud(r, 190, .018), .6)],
-    "wet": lambda r, v: [(0, thud(r, 165 * v, .030), .9), (0, burst(r, 400, 2600, .022), .9), (.012, bubbles(r, .16, 6, 700, 1900), .6)],
-    "spines": lambda r, v: [(0, thud(r, 185 * v, .024), .9), (0, burst(r, 700, 3600, .012), .8), (.004, chips(r, .12, 14, 1900, 5200, .012, .5), .8)],
+    "soft": lambda r, v: [(0, take(r, "impactPunch_medium", 1.15 * v, 90, 2600, .07), 1.0), (0, take(r, "footstep_carpet", .9 * v, 150, 3000, .04), .5), (.01, swish(r, .10, 900, 3600, .2), .35), (0, s.marimba(57, .5, .2), .35)],
+    "shell": lambda r, v: [(0, take(r, "impactWood_light", 1.2 * v, 150, 5000, .06), .9), (0, take(r, "impactPlate_light", 1.5 * v, 400, 6000, .04), .5), (.002, s.modal([1, 1.58, 2.7], [1, .5, .3], [.05, .04, .02], 1480 * v, .16, r, .02), .2)],
+    "wet": lambda r, v: [(0, take(r, "impactPunch_medium", 1.0 * v, 80, 2000, .06), .9), (0, take(r, "footstep_snow", 1.5 * v, 300, 4000, .05), .6), (.012, bubbles(r, .16, 6, 700, 1900), .6)],
+    "spines": lambda r, v: [(0, take(r, "impactPunch_medium", 1.2 * v, 90, 2200, .05), .9), (.004, debris(r, .16, 12, "impactWood_light", 2.0, 3.6, .02, 0, 800, 8000), .7)],
 }
 
 
@@ -127,16 +128,16 @@ def counted(ore, r):
     """One coin laid on the pile. Dearer ore gives a brighter, purer coin."""
     f = s.hz(COUNTS[ore] + 24) * r.uniform(.985, 1.015)
     ringing = .10 + .03 * list(COUNTS).index(ore)
-    return layers(.22, (metal(r, min(f, 5600), ringing, dur=.2), .5), (burst(r, 1500, 5500, .003), .6), (s.marimba(COUNTS[ore], .6, .2), .5))
+    return layers(.22, (take(r, "chip-lay", .8 + .1 * list(COUNTS).index(ore), 700, 9500, .04), .8), (metal(r, min(f, 5600), ringing, dur=.2), .16), (s.marimba(COUNTS[ore], .6, .2), .4))
 
 
 def gold_counted(r):
-    return tune(.5, [(0, s.koto(74, 1.5, .7), .5), (0, s.glass(86, .6), .3), (0, wood(r, 420, .5), .4)], .8, .14)
+    return tune(.5, [(0, s.koto(74, 1.5, .7), .5), (0, s.glass(86, .6), .3), (0, take(r, "chips-stack", .8, 500, 9000), .4)], .8, .14)
 
 
 def total(r, big):
     """The sum at the end. After a great haul the whole purse is shaken out."""
-    parts = [(0, wood(r, 300), .5)] + [(.035 * k, metal(r, r.uniform(3000, 5200), .22), .16) for k in range(16 if big else 6)]
+    parts = [(0, wood(r, 300), .4), (0, take(r, "handleCoins2" if not big else "handleCoins", 1.0, 700, 9500, spread=.01), .45)] + ([(.25, take(r, "handleCoins", 1.08, 800, 9500, spread=.01), .35)] if big else [])
     start = .5 if big else .12
     parts += [(start + .06 * k, s.koto(n, 3, .7), .36) for k, n in enumerate([62, 67, 74, 79] if big else [67, 74, 79])]
     parts += [(start + .24, s.glass(86, .7), .3)]

@@ -122,7 +122,7 @@ struct RowColumns<Content: View>: View {
 
     var body: some View {
         let column = GridItem(.flexible(), spacing: 22, alignment: .top)
-        LazyVGrid(columns: width >= 760 ? [column, column] : [column], spacing: 0) { content }
+        LazyVGrid(columns: width >= 700 ? [column, column] : [column], spacing: 0) { content }
     }
 }
 

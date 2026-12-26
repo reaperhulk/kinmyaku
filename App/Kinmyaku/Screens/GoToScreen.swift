@@ -17,7 +17,7 @@ struct GoToScreen: View {
             Page {
                 ForEach(groups, id: \.self) { group in
                     Text(group).font(.carved(18)).accessibilityAddTraits(.isHeader).padding(.top, 12).padding(.bottom, 7)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: max(1, Int(size.width / 190))), spacing: 8) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: max(1, Int(size.width / 240))), spacing: 8) {
                         ForEach(places.indices.filter { places[$0].group == group }, id: \.self) { index in
                             Button(places[index].title) { go(index) }
                                 .buttonStyle(InkButtonStyle(kind: .blue, size: 15, height: 46, fills: true))

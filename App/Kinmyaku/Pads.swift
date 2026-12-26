@@ -9,6 +9,7 @@ struct Pads {
         let rawValue: Int
         static let jump = Keys(rawValue: 1), swing = Keys(rawValue: 2), line = Keys(rawValue: 4), door = Keys(rawValue: 8)
         static let pause = Keys(rawValue: 16), map = Keys(rawValue: 32), confirm = Keys(rawValue: 64), back = Keys(rawValue: 128)
+        static let cracker = Keys(rawValue: 256)
     }
 
     enum Kind: Equatable { case touch, controller, keyboard }
@@ -38,7 +39,8 @@ struct Pads {
         }
         let usual = ButtonSigns.xbox
         return .controller(jump: sign(pad.buttonA, or: usual.jump), swing: sign(pad.buttonX, or: usual.swing), door: sign(pad.buttonY, or: usual.door),
-                           back: sign(pad.buttonB, or: usual.back), line: sign(pad.rightShoulder, or: usual.line), pause: sign(pad.buttonMenu, or: usual.pause))
+                           back: sign(pad.buttonB, or: usual.back), line: sign(pad.rightShoulder, or: usual.line), pause: sign(pad.buttonMenu, or: usual.pause),
+                           cracker: sign(pad.leftTrigger, or: usual.cracker))
     }
 
     /// - Parameter time: for repeating a step while the stick is held over.
@@ -82,6 +84,7 @@ struct Pads {
         add(.line, pad.rightShoulder)
         add(.line, pad.rightTrigger)
         add(.swing, pad.leftShoulder)
+        add(.cracker, pad.leftTrigger)
         add(.pause, pad.buttonMenu)
         add(.map, pad.buttonOptions)
         return state.isUsed ? state : nil
@@ -99,6 +102,7 @@ struct Pads {
         if isDown(.keyE) { state.held.insert(.door) }
         if isDown(.returnOrEnter) { state.held.formUnion([.door, .confirm]) }
         if isDown(.escape) { state.held.formUnion([.pause, .back]) }
+        if isDown(.keyV) { state.held.insert(.cracker) }
         if isDown(.keyM) { state.held.insert(.map) }
         return state.isUsed ? state : nil
     }

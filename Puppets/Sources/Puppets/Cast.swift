@@ -88,7 +88,7 @@ public struct Cast: Sendable {
         miner.update(dt, position: position, player: game.player, input: input, pack: game.progress.pack,
                      capacity: game.progress.packCapacity, digging: game.digTarget(input), rhythm: game.progress.digInterval, friend: friend,
                      water: game.world.waterLine(at: Vec2(position.x, position.y - 0.78)), hasBell: game.progress.has(.divingBell),
-                     mirrorHeat: game.mirrorHeat, events: events)
+                     mirrorHeat: game.mirrorHeat, gear: game.gear, events: events)
         footfalls = miner.footfalls + (hasFinn ? finn!.footfalls : [])
 
         villagers.update(dt, game, position: position, reach: reach)

@@ -22,7 +22,7 @@ struct VillageState: Equatable {
         var id: Repair { repair }
     }
 
-    /// A rope, which takes her home with everything she carries.
+    /// A rope, which takes her home with everything she carries, or another small thing that is used up.
     struct RopeOffer: Equatable {
         var price: Int
         var held: Int
@@ -39,6 +39,11 @@ struct VillageState: Equatable {
     var mendings: [Mending] = []
     /// Nil leaves ropes out of the shop.
     var ropes: RopeOffer?
+    var crackers: RopeOffer?
+    /// Nil until the festival hall stands, where it is made.
+    var rocketPrice: Int?
+    var hasRocket = false
+    var treasures: Set<Treasure> = []
     var stamps: Set<Place> = []
     var worn: [Place] = []
     var charmSlots = 1
@@ -75,9 +80,14 @@ extension VillageState {
         mendings = open.map { Mending(repair: $0, isDone: false, canAfford: progress.gold >= $0.gold) }
             + done.map { Mending(repair: $0, isDone: true, canAfford: false) }
         stamps = Set(Place.allCases.filter { progress.finds.contains(.stamp($0)) })
+        crackers = RopeOffer(price: GameCore.Progress.crackerPrice, held: progress.crackers, most: GameCore.Progress.crackerLimit)
+        rocketPrice = progress.isRocketForSale || progress.hasRocket ? GameCore.Progress.rocketPrice : nil
+        hasRocket = progress.hasRocket
+        treasures = Set(Treasure.allCases.filter(progress.has))
         worn = progress.charms
         charmSlots = progress.charmSlots
         isFinished = progress.isFinished
+        ropes = RopeOffer(price: GameCore.Progress.ropePrice, held: progress.ropes, most: GameCore.Progress.ropeLimit)
     }
 }
 
@@ -110,16 +120,21 @@ struct ToolChange: Equatable {
                 changes.append(ToolChange(name: "Can dig \(name.lowercased())"))
             }
             if next.strikesThrough, !now.strikesThrough { changes.append(ToolChange(name: "Digs two blocks deep")) }
+            if next.digsWide, !now.digsWide { changes.append(ToolChange(name: "Digs three blocks wide")) }
             return changes
         case .lamp:
             return [ToolChange(name: "Burns", now: time(now.lampSeconds), next: time(next.lampSeconds)),
                     ToolChange(name: "Shines", now: short(now.lampRadius), next: short(next.lampRadius), unit: "blocks")]
                 + (next.seesGold && !now.seesGold ? [ToolChange(name: "Shows gold inside the rock")] : [])
+                + (next.seesOre && !now.seesOre ? [ToolChange(name: "Shows all ore inside the rock")] : [])
         case .pack:
             return [ToolChange(name: "Holds", now: "\(now.packCapacity)", next: "\(next.packCapacity)", unit: "pieces")]
+                + (next.swapsOre && !now.swapsOre ? [ToolChange(name: "Swaps cheap ore for better when full")] : [])
         case .boots:
             return [ToolChange(name: "Jumps", now: short(now.jumpHeight), next: short(next.jumpHeight), unit: "blocks"),
                     ToolChange(name: "Runs", now: short(now.runSpeed), next: short(next.runSpeed))]
+                + (next.holdsWalls && !now.holdsWalls ? [ToolChange(name: "Hold on to walls without sliding")] : [])
+                + (next.smashesGround && !now.smashesGround ? [ToolChange(name: "Long falls break the ground")] : [])
         }
     }
 }
