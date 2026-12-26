@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 HERE, SIZE, BIG = Path(__file__).parent, 258, 4
 INK, LIGHT, PALE = (0x14, 0x28, 0x4a), (0xee, 0xc8, 0x78), (0xf3, 0xdd, 0xa6)
 # Where the circle sits on each still: middle and radius.
-CIRCLES = dict(finn=(248, 236, 234), elara=(175, 158, 172))
+CIRCLES = dict(finn=(254, 258, 222), elara=(175, 158, 172))
 
 
 def cut(still):
