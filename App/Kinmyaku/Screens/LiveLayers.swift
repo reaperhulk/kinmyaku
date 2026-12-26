@@ -73,6 +73,8 @@ struct GaugeBar: UIViewRepresentable {
             (pulse.fromValue, pulse.toValue, pulse.duration) = (1, 0.5, .pi / 4)
             (pulse.autoreverses, pulse.repeatCount) = (true, .infinity)
             pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            // Or the system would drop it for good when the app leaves the screen.
+            pulse.isRemovedOnCompletion = false
             fill.add(pulse, forKey: "pulse")
         }
     }
@@ -139,6 +141,8 @@ struct Hearts: UIViewRepresentable {
             beat.values = [1, 1.16, 1, 1.1, 1, 1]
             beat.keyTimes = [0, 0.08, 0.18, 0.27, 0.37, 1]
             (beat.duration, beat.repeatCount) = (1.2, .infinity)
+            // Or the system would drop it for good when the app leaves the screen.
+            beat.isRemovedOnCompletion = false
             heart.add(beat, forKey: "beat")
         }
     }
