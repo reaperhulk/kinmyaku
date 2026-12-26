@@ -36,7 +36,7 @@ enum ScreenArt {
             .resizable(capInsets: EdgeInsets(top: top * scale, leading: leading * scale, bottom: bottom * scale, trailing: trailing * scale))
     }
 
-    /// Paper and wave cloth, which repeat every 256 points.
+    /// Paper, cloth and the rock of the map, which repeat every 256 points.
     static func texture(_ name: String) -> some View {
         let picture = picture(name + ".jpg")
         return Image(uiImage: UIImage(cgImage: picture.cgImage ?? UIImage().blank, scale: 2, orientation: .up)).resizable(resizingMode: .tile)
