@@ -42,7 +42,7 @@ public struct TownTalk: Sendable {
             case .found(let find): add(.find(find))
             case .reached(let stop): add(.reached(stop))
             case .lit: add(.lantern)
-            case .gateOpened(let place): add(.gate(place))
+            case .gateOpened(let place), .springReturned(let place): add(.gate(place))
             case .fainted: add(.fainted)
             case .lampOut: add(.lampOut)
             case .packFull: add(.packFull)
@@ -224,6 +224,8 @@ public struct TownTalk: Sendable {
                                   "Hotaru wants to ask you something, and is hopping from one foot to the other."])
             case .letters: pick(["Fumi has lost something, and won't say what. Stop by the stamp office, will you?",
                                  "Fumi's counted the letters four times today. I think there's something to ask you."])
+            case .spring: pick(["Tamaki keeps listening at the drains. You could ask what for.",
+                                "Tamaki says the bath used to fill by itself. Ask, before there's another bucket to carry."])
             }
             if let text = mention("asks \(promise)", text) { return text }
         }

@@ -7,7 +7,9 @@ landmarks, `@jordan x y [scale]`, stand behind everything else, with all their m
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/../../GameCore/Sources/GameCore/Rooms/'
+STORIES = set(json.load(open(HERE + '/../parts/SideStories/parts.json'))['parts'])
 SETS = ['CedarRoots', 'FireAndIce', 'RoseCity', 'RedEarth', 'EdgeOfTheSea']; U = 168
+MORE = [set(json.load(open(f'{HERE}/../parts/More{s}/parts.json'))['parts']) - set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS]
 ROOMS = []
 MARKS = ['Marks' + s for s in SETS]
 
@@ -68,7 +70,7 @@ def furnish(layer, text):
         family = bodies(name)
         for i, (part, dx, dy, *rest) in enumerate(family or [(name, 0, 0)]):
             q, f = (rest + [1, False])[:2] if len(rest) < 2 else rest
-            p = dict(set='Extras' if part.startswith('grow_') else 'Places' if part.startswith('path_') else SETS[layer], part=part, x=round(x + dx * scale / U * (-1 if flip else 1), 3), y=round(y + dy * scale / U, 3))
+            p = dict(set='Extras' if part.startswith('grow_') else 'Places' if part.startswith('path_') else 'SideStories' if part in STORIES else ('More' if part in MORE[layer] else '') + SETS[layer], part=part, x=round(x + dx * scale / U * (-1 if flip else 1), 3), y=round(y + dy * scale / U, 3))
             if scale * q != 1: p['scale'] = round(scale * q, 3)
             if flip != f: p['flip'] = True
             if family: p.update(dict(tag=f't{number}') if i == 0 else dict(parent=f't{number}'))
@@ -89,7 +91,7 @@ def write(rooms, folder):
     """One file for each room."""
     os.makedirs(folder, exist_ok=True); names = {r['name'] + '.json' for r in rooms}
     assert len(names) == len(rooms)
-    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + MARKS + ['Extras', 'Places']}
+    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + MARKS + ['Extras', 'Places', 'SideStories'] + ['More' + s for s in SETS]}
     for r in rooms:
         for p in r['scenery']: assert p['part'] in parts[p['set']], (r['name'], p['part'])
         head = {k: v for k, v in r.items() if k not in ('rows', 'scenery')}

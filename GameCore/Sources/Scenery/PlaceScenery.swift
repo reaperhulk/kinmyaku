@@ -12,7 +12,7 @@ extension Scenery {
             picture.batch(room.style.set) { addBoulders(game, view, blend, of: place.look, room.sheet, to: &$0) }
         }
 
-        let lanterns = game.lanterns(in: place), isOpen = game.isGateOpen(in: place)
+        let lanterns = game.lanterns(in: place), isOpen = game.isAwake(place)
         picture.batch(.places) { list in
             func add(_ name: String, _ at: SIMD2<Float>, scale: Float = 1, opacity: Float = 1) {
                 guard let part = sheet.parts[name], view.shows(at, within: 6), opacity > 0 else { return }
@@ -29,6 +29,7 @@ extension Scenery {
             }
             if !isOpen { for cell in place.gates { add("place_gate", SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)) } }
         }
+        if place.source != nil { addSpring(place, game, view, t, to: &picture) }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
             if view.shows(light, within: 6) { picture.glows.append(Glow(place: light, radius: 5.2, strength: 0.86)) }
@@ -44,19 +45,59 @@ extension Scenery {
         }
     }
 
+    /// The carp's head that the water comes out of, and the bath, where nobody sits until it is full again.
+    private func addSpring(_ place: SidePlace, _ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
+        guard let sheet = sheets[.sideStories], let source = place.source, let first = place.bath.first, let last = place.bath.last else { return }
+        let head = SIMD2(Float(source.x) + 1.1, Float(source.y) + 1.1), runs = game.openPlugs(in: place) == place.plugs.count, isFull = game.isAwake(place)
+        let (left, right, line) = (Float(first.x), Float(last.x + 1), Float(first.y) + 0.06)
+        picture.batch(.sideStories) { list in
+            func add(_ name: String, _ x: Float, _ y: Float, scale: Float = 1) {
+                guard let part = sheet.parts[name], view.shows(SIMD2(x, y), within: 4) else { return }
+                list.append(PartInstance(part, sheet, at: SIMD2(x, y), scale: scale))
+            }
+            if runs { add("spring_water", head.x - 1.62, head.y - 0.62) }
+            add("spring_mouth", head.x, head.y)
+            guard isFull else { return }
+            // They were only waiting for the water.
+            let bob = 0.03 * sin(t * 1.1)
+            add("monkey_1", left + 2.6, line + bob)
+            add("monkey_2", left + 6.3, line - bob)
+            add("monkey_small", right + 0.2, Float(first.y))
+        }
+        guard isFull else { return }
+        if let hot = sheets[.moreFireAndIce], let steam = hot.parts["spring_steam"] {
+            picture.batch(.moreFireAndIce, inFront: true) { list in
+                for x in stride(from: left + 1.2, to: right, by: 2.3) where view.shows(SIMD2(x, line), within: 4) {
+                    list.append(PartInstance(steam, hot, at: SIMD2(x + 0.2 * sin(t * 0.4 + x), line), scale: 2.1 + 0.3 * sin(x * 2.3)))
+                }
+            }
+        }
+        for x in stride(from: left + 1.5, to: right, by: 3.4) where view.shows(SIMD2(x, line), within: 6) {
+            picture.glows.append(Glow(place: SIMD2(x, line - 1.2), radius: 4.2, strength: 0.78))
+        }
+    }
+
     /// The little stairs in the street that lead to the places. A rope hangs across one that nobody can go down yet.
     func addPlaceDoors(_ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
-        guard let stair = extras.parts["place_stair"], let rope = extras.parts["place_rope"] else { return }
+        guard let rope = extras.parts["place_rope"] else { return }
         for place in SidePlace.allCases {
             let foot = SIMD2(Float(place.door), 0.03)
-            guard view.shows(foot, within: 3) else { continue }
-            let isOpen = game.isOpen(place), isBright = isOpen && !place.lanterns.isEmpty && game.isGateOpen(in: place)
+            guard view.shows(foot, within: 3), let stair = extras.parts[Self.stair(of: place)] else { continue }
+            let isOpen = game.isOpen(place), isBright = isOpen && game.isAwake(place)
             picture.batch(.extras) { list in
                 list.append(PartInstance(stair, extras, at: foot, scale: 1))
                 if !isOpen { list.append(PartInstance(rope, extras, at: foot - SIMD2(0, 1.17), scale: 1, angle: 0.03 * sin(t * 1.4))) }
             }
-            // Once its lanterns burn, the light reaches up to the street.
+            // Once she has been of help there, the light reaches up to the street.
             if isBright { picture.glows.append(Glow(place: foot - SIMD2(0, 0.7), radius: 2.2, strength: 0.7)) }
+        }
+    }
+
+    /// Each has a way in that looks like what is behind it.
+    private static func stair(of place: SidePlace) -> String {
+        switch place {
+        case .lanternPath: "place_stair"
+        case .hotSpring: "door_spring"
         }
     }
 
