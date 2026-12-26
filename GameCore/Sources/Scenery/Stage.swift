@@ -70,7 +70,7 @@ public struct Stage: Sendable {
     }
 
     /// The same for a sheet that was joined from several. `strength` says how solid each group is, from 0 to 1.
-    func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
+    public func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
              strength: (Int) -> Float) {
         for item in items where strength(item.group) > 0 {
             picture.batch(item.part.set ?? set, inFront: inFront) { add(item, to: &$0, view, time, breeze, strength) }
@@ -86,8 +86,8 @@ public struct Stage: Sendable {
         let slide = far ? offset.x + (middle - sheet.home) * (1 - placement.depth) : 0
         let lift = far ? offset.y : 0
 
-        if !far, item.parent == nil, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
-           !view.shows(SIMD2(placement.x, placement.y), within: item.radius) { return }
+        if item.parent == nil, !placement.repeat, !placement.isHeavenly, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
+           !view.shows(SIMD2(placement.x + slide, placement.y + lift), within: item.radius) { return }
         let opacity = strength(item.group)
         guard opacity > 0 else { return }
 

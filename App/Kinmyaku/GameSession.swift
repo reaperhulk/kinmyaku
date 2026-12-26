@@ -361,7 +361,7 @@ final class GameSession {
         if isStoryNear, screen != .play {
             return storySets.union(scenery.sets(near: row, repairs: repairs)).union(scenery.sets(near: Float(game.player.position.y), repairs: repairs))
         }
-        var sets = scenery.sets(near: row, isEndingNear: isEndingNear, repairs: repairs)
+        var sets = scenery.sets(near: row, column: Float(game.player.position.x), isEndingNear: isEndingNear, repairs: repairs)
         // The seal of a layer is pressed on when it is reached for the first time.
         let next = LiftStop.allCases.contains { $0 != .village && !game.progress.reached.contains($0) && abs(Float($0.rawValue * Layer.rows) - row) < 24 }
         if next || moment != nil || (screen == .title && !hasGame) { sets.insert(.story) }

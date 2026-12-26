@@ -16,10 +16,13 @@ extension PartSheet {
     }
 }
 
+/// The village with the parts of both ends of the street.
+func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [SceneName.townWest, .townEast].map { ($0, try sheet($0)) }) }
+
 @Suite struct SceneryTests {
     /// Compares with places worked out by Art/world/play.py, which the artwork was judged with.
     @Test func partsMoveTheWayTheyWereDrawn() throws {
-        let village = try sheet(.village), placements = village.scenes["street"]!
+        let village = try wholeStreet(), placements = village.scenes["street"]!
         let url = try #require(Bundle.module.url(forResource: "motion", withExtension: "json"))
         let samples = try JSONDecoder().decode([[Float]].self, from: Data(contentsOf: url))
         let view = View(camera: SIMD2(village.home, 0), reach: SIMD2(1000, 1000))
@@ -86,8 +89,8 @@ extension PartSheet {
             for mended in [false, true] { #expect(street.contains { $0.repair == repair && $0.mended == mended }, "\(repair) \(mended)") }
         }
         var game = Game(world: World(seed: 7)), scenery = Scenery(game.world, sheets: all)
-        let view = View(camera: SIMD2(20, -2), reach: SIMD2(22, 8))
-        func count(_ game: Game) -> Int { scenery.picture(game, view, time: 5, blend: 1).batches.filter { $0.set == .village }.map(\.range.count).reduce(0, +) }
+        let view = View(camera: SIMD2(20, -2), reach: SIMD2(64, 8)), sets: [SceneName] = [.village, .townWest, .townEast]
+        func count(_ game: Game) -> Int { scenery.picture(game, view, time: 5, blend: 1).batches.filter { sets.contains($0.set) }.map(\.range.count).reduce(0, +) }
         let broken = count(game), always = street.filter { $0.repair == nil }.count
         #expect(broken > always / 2)
         for repair in Repair.allCases {
@@ -105,6 +108,43 @@ extension PartSheet {
         #expect(!scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && !scenery.effects.particles.isEmpty)
         for _ in 0..<300 { scenery.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 0.01) }
         #expect(scenery.picture(game, view, time: 5, blend: 1).glows.isEmpty && scenery.effects.particles.isEmpty)
+    }
+
+    /// Each home belongs to a repair and stands in the same place before and after it.
+    @Test func everyHomeComesBackWithARepair() throws {
+        let street = try wholeStreet().scenes["street"]!
+        let ruins = street.filter { $0.part.hasSuffix("_ruin") }, homes = street.filter { $0.part.hasSuffix("_home") }
+        #expect(ruins.count == homes.count && homes.count > 60)
+        for home in homes {
+            #expect(home.repair != nil && home.mended)
+            #expect(ruins.contains { $0.part.dropLast(4) == home.part.dropLast(4) && $0.x == home.x && $0.y == home.y && $0.repair == home.repair && !$0.mended }, "\(home.part) at \(home.x)")
+        }
+        // Every repair brings back more than its own building.
+        for repair in Repair.allCases where repair != .shrine { #expect(homes.contains { $0.repair == repair }, "\(repair)") }
+    }
+
+    /// Only one end of the street has to be loaded, and never too late.
+    @Test func whatIsNearOnTheStreetIsLoaded() throws {
+        var game = Game(world: World(seed: 7))
+        let scenery = Scenery(game.world, sheets: try sheets())
+        for repairs in [[], Set(Repair.allCases)] {
+            game.progress.repairs = repairs
+            for x in stride(from: Float(-39), through: 79, by: 2) {
+                let sets = scenery.sets(near: 0, column: x, repairs: repairs)
+                let picture = scenery.picture(game, View(camera: SIMD2(min(max(x, -31), 71), -2), reach: SIMD2(9, 8)), time: 5, blend: 1)
+                #expect(Set(picture.batches.map(\.set)).isSubset(of: sets), "at \(x)")
+                #expect(!sets.isSuperset(of: [.townWest, .townEast]))
+            }
+        }
+        #expect(scenery.sets(near: 0).isSuperset(of: [.townWest, .townEast]) && scenery.sets(near: 0, column: 10).isDisjoint(with: [.townWest, .townEast]))
+    }
+
+    /// People, water and the mine keep their places.
+    @Test func theStreetLeavesRoomToStand() throws {
+        let stands = try #require(try sheet(.village).scenes["stands"]), tags = Set(stands.compactMap(\.tag))
+        #expect(tags.isSuperset(of: ["mine", "door_shop"]) && tags.count { $0.hasPrefix("gap_") } >= 20)
+        for repair in Repair.allCases where repair != .lanterns { #expect(tags.contains("door_\(repair.rawValue)"), "\(repair)") }
+        #expect(stands.allSatisfy { $0.tag == "mine" || abs($0.x - 12) > 1 })
     }
 
     @Test func everyLayerHasRocksOfItsOwn() throws {
