@@ -34,8 +34,8 @@ struct Street: Sendable {
         }
         var grass: [Placement] = []
         for place in places[afar...] {
-            if place.part.hasPrefix("grass") { grass.append(place); continue }
-            guard let repair = place.repair else { add(.village, place, 0); continue }
+            if place.isInFront { grass.append(place); continue }
+            guard let repair = place.repair else { add(.village, place, place.stage.map(Self.shop) ?? 0); continue }
             let isBuilding = place.part.hasSuffix("_mended")
             add(.village, place, Self.group(repair, !place.mended ? .broken : isBuilding ? .mended : .mover))
             guard isBuilding, let part = village.parts[place.part] else { continue }
@@ -56,6 +56,9 @@ struct Street: Sendable {
 
     private static func group(_ repair: Repair, _ kind: Kind) -> Int { Repair.allCases.firstIndex(of: repair)! * 5 + kind.rawValue }
 
+    /// The shop has two looks and no repair, so it goes along with the workshop.
+    private static func shop(_ stage: Int) -> Int { -1 - stage }
+
     private func addDark(to picture: inout Scenery.Picture, _ view: View, _ strength: Float) {
         guard strength > 0, let sheet = story.parts["night"] else { return }
         picture.batch(.story) { list in
@@ -69,7 +72,7 @@ struct Street: Sendable {
     /// - Parameter night: how dark the sky behind the village is, from 0 to 1.
     func add(to picture: inout Scenery.Picture, _ view: View, _ time: Float, night: Float = 0, behind: (inout Scenery.Picture) -> Void = { _ in },
              state: (Repair) -> State) {
-        var shown: Set<Int> = [0]
+        var shown: Set<Int> = [0, Self.shop(state(.workshop) == .broken ? 0 : 1)]
         for repair in Repair.allCases {
             switch state(repair) {
             case .broken: shown.insert(Self.group(repair, .broken))

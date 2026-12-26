@@ -80,11 +80,10 @@ public struct Scenery: Sendable {
         self.common = common
         debris = GroundMaterial.names.map { digging[$0] ?? .plain }
         self.extras = extras
-        func isNear(_ placement: Placement) -> Bool { placement.part.hasPrefix("grass") }
         self.skies = skies
         let whole = village.joined(with: [SceneName.weather, .villageSnow, .shrine, .festival].map { ($0, sheets[$0]) })
         let street = VillageStreet.dressed(places, sheets)
-        let (back, front) = (street.filter { !isNear($0.placement) }, street.filter { isNear($0.placement) })
+        let (back, front) = (street.filter { !$0.placement.isInFront }, street.filter(\.placement.isInFront))
         let conditions = Array(Set(street.map(\.condition))), numbers = Dictionary(uniqueKeysWithValues: zip(conditions, conditions.indices))
         self.conditions = conditions
         villageBack = Stage(whole, back.map(\.placement), groups: back.map { numbers[$0.condition]! })
