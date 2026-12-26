@@ -76,8 +76,7 @@ struct MapScreen: View {
                     LazyVStack(spacing: 0) {
                         ForEach(MapBand.all(height: state.height)) { band in
                             VStack(spacing: 0) {
-                                // Air above the ground, so the pin of a player at the surface is seen whole.
-                                if band.id == 0 { MapBand.sky.frame(height: 46) }
+                                if band.id == 0 { MapVillage() }
                                 MapBandView(state: state, band: band, width: width, tile: tile)
                             }
                             .id(band.id)
@@ -104,6 +103,22 @@ private extension MapScreen {
         let band = min(max(state.player.y, 0) / Layer.rows, MapBand.names.count - 1)
         let rows = MapBand.rows(of: band, height: state.height)
         reader.scrollTo(band, anchor: UnitPoint(x: 0.5, y: Double(state.player.y - rows.lowerBound) / Double(max(rows.count, 1))))
+    }
+}
+
+/// The village over the first layer. Its air leaves room for the pin of a player at the surface.
+private struct MapVillage: View {
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            MapBand.sky
+            Drawing("Title/title_fuji", 340, 89).opacity(0.55).offset(x: 96)
+            Drawing("Title/title_village", 240, 67)
+            ScreenArt.ink.frame(height: 3)
+        }
+        .frame(height: 92)
+        .clipped()
+        .accessibilityElement()
+        .accessibilityLabel("The village")
     }
 }
 
@@ -191,7 +206,10 @@ private struct MapBandView: View {
         ZStack(alignment: .topLeading) {
             ScreenArt.texture(band.print).frame(width: width, height: CGFloat(band.rows.count) * tile).clipped()
             Canvas { context, size in
+                drawShade(context, size, left)
+                drawDepths(context, size)
                 drawSeam(context, size)
+                drawLift(context, left)
                 drawGround(context, left)
             }
             Text(isSmall ? MapBand.names[band.id] : "\(MapBand.names[band.id]) · \(band.rows.lowerBound) m")
@@ -271,27 +289,92 @@ private struct MapBandView: View {
         context.stroke(crack, with: .color(ScreenArt.gold), style: StrokeStyle(lineWidth: isSmall ? 1.2 : 2, lineJoin: .round))
     }
 
-    /// Opened ground is bare paper with an ink line round it. Runs of tiles are joined, so no seams show.
+    private func top(of row: Int) -> CGFloat { CGFloat(row - band.rows.lowerBound) * tile }
+
+    /// A faint line every 20 metres, with its depth at the right.
+    private func drawDepths(_ context: GraphicsContext, _ size: CGSize) {
+        guard !isSmall else { return }
+        for row in stride(from: band.rows.lowerBound + 20, to: band.rows.upperBound, by: 20) {
+            let y = top(of: row)
+            context.fill(Path(CGRect(x: 0, y: y, width: size.width - 58, height: 1)), with: .color(ScreenArt.paper.opacity(0.3)))
+            context.draw(Text("\(row) m").font(.printed(13, .caption)).foregroundStyle(ScreenArt.paper.opacity(0.85)),
+                         at: CGPoint(x: size.width - 10, y: y), anchor: .trailing)
+        }
+    }
+
+    /// The rock darkens in steps, like a print, the further it is from what she has seen.
+    private func drawShade(_ context: GraphicsContext, _ size: CGSize, _ left: CGFloat) {
+        let reach = 7
+        var seen = openRuns(in: (band.rows.lowerBound - reach)...(band.rows.upperBound + reach), left)
+        // The street is always known.
+        if band.rows.lowerBound < reach { seen.append(CGRect(x: 0, y: top(of: -1), width: size.width, height: tile)) }
+        context.drawLayer { layer in
+            layer.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ScreenArt.deepInk.opacity(0.5)))
+            layer.blendMode = .destinationOut
+            for (grow, share) in [(CGFloat(reach), 0.35), (4.5, 0.5), (2.2, 1)] {
+                layer.fill(joined(seen, grow: grow * tile), with: .color(.black.opacity(share)))
+            }
+        }
+    }
+
+    /// The way of the lift, from the village down through all its stops. It is dashed below the deepest one she has reached.
+    private func drawLift(_ context: GraphicsContext, _ left: CGFloat) {
+        var open = 0, last = 0, column = 0
+        for marker in state.markers {
+            guard case .lift(_, let isOpen) = marker.kind else { continue }
+            column = marker.cell.x
+            last = max(last, marker.cell.y)
+            if isOpen { open = max(open, marker.cell.y) }
+        }
+        func line(_ rows: Range<Int>) -> Path? {
+            let part = rows.clamped(to: band.rows)
+            guard !part.isEmpty else { return nil }
+            let x = left + (CGFloat(column) + 0.5) * tile
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: top(of: part.lowerBound)))
+            path.addLine(to: CGPoint(x: x, y: top(of: part.upperBound)))
+            return path
+        }
+        if let known = line(0..<open) {
+            context.stroke(known, with: .color(ScreenArt.ink), lineWidth: isSmall ? 4 : 6)
+            context.stroke(known, with: .color(ScreenArt.paper), lineWidth: isSmall ? 1.5 : 2.5)
+        }
+        if let ahead = line(open..<last) {
+            context.stroke(ahead, with: .color(ScreenArt.paper.opacity(0.55)), style: StrokeStyle(lineWidth: isSmall ? 1.2 : 2, dash: [5, 6]))
+        }
+    }
+
+    /// Opened ground is bare paper with an ink line round it.
     private func drawGround(_ context: GraphicsContext, _ left: CGFloat) {
-        var runs: [CGRect] = []
         // One row more on each side carries the outline over to the next layer.
-        for y in (band.rows.lowerBound - 1)...band.rows.upperBound {
+        let runs = openRuns(in: (band.rows.lowerBound - 1)...band.rows.upperBound, left)
+        for (grow, color) in [(2.6, ScreenArt.ink), (0.5, ScreenArt.paper)] {
+            context.fill(joined(runs, grow: grow), with: .color(color))
+        }
+    }
+
+    private func joined(_ runs: [CGRect], grow: CGFloat) -> Path {
+        var path = Path()
+        for run in runs {
+            path.addRoundedRect(in: run.insetBy(dx: -grow, dy: -grow), cornerSize: CGSize(width: grow, height: grow))
+        }
+        return path
+    }
+
+    /// The opened ground of these rows. Tiles side by side are one piece, so no seams show.
+    private func openRuns(in rows: ClosedRange<Int>, _ left: CGFloat) -> [CGRect] {
+        var runs: [CGRect] = []
+        for y in rows {
             var x = 0
             while x < state.width {
                 guard state.isOpen(x, y) else { x += 1; continue }
                 let start = x
                 while state.isOpen(x, y) { x += 1 }
-                runs.append(CGRect(x: left + CGFloat(start) * tile, y: CGFloat(y - band.rows.lowerBound) * tile,
+                runs.append(CGRect(x: left + CGFloat(start) * tile, y: top(of: y),
                                    width: CGFloat(x - start) * tile, height: tile))
             }
         }
-        for (grow, color) in [(2.6, ScreenArt.ink), (0.5, ScreenArt.paper)] {
-            var path = Path()
-            for run in runs {
-                path.addRoundedRect(in: run.insetBy(dx: -grow, dy: -grow), cornerSize: CGSize(width: grow, height: grow))
-            }
-            context.fill(path, with: .color(color))
-        }
+        return runs
     }
 }
 
