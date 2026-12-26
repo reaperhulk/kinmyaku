@@ -45,7 +45,7 @@ struct PauseScreen: View {
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 720 && space.size.width > 420
+            let isLow = space.size.height < 560 && space.size.width > 420
             PaperCard(width: isLow ? 540 : 360) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
