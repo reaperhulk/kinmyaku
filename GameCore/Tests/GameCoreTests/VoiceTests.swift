@@ -60,6 +60,24 @@ struct VoiceTests {
         #expect(dig(&game, Vec2(1, 0)).contains(.nurseryOpened))
     }
 
+    @Test func pointsAtWhatIsShutAndDoesNotNag() throws {
+        var game = Game(world: World(seed: 3))
+        let stash = try #require(game.world.stashes.first).cell
+        game.player.position = Vec2(Double(stash.x) + 1.5, Double(stash.y + 1))
+        func watch(_ pointing: inout Pointing, canSpeak: Bool = true) -> Int { (0..<(60 * 60)).count { _ in pointing.update(1.0 / 60, game, canSpeak: canSpeak) } }
+        var pointing = Pointing()
+        // Nobody points before he has been found.
+        #expect(watch(&pointing) == 0 && pointing.target == nil)
+        game.progress.finds = [.finn]
+        #expect(!pointing.update(0.1, game, canSpeak: false) && pointing.target != nil)
+        let times = watch(&pointing)
+        #expect(times > 0 && times % 3 == 0 && pointing.target == nil)
+        // Nor in the village.
+        game.player.position = Vec2(10, 0)
+        pointing = Pointing()
+        #expect(watch(&pointing) == 0)
+    }
+
     @Test func callsMoreOftenFromCloseBy() throws {
         var game = Game(world: World(seed: 3))
         let place = try #require(game.world.voice)

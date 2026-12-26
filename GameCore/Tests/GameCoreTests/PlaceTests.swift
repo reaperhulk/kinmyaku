@@ -60,7 +60,8 @@ import Testing
 
     @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
-        for goal in place.lanterns + place.paintings {
+        // Clay on the way is a goal of its own, because nobody stands there before it is gone.
+        for goal in place.lanterns + place.plugs + place.paintings {
             if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
             player = RoomPlayer(setting(goal, player.game), after: player.moves)
             let isFound = player.reach(.prize, exits: porch(place), limit: 400_000)
@@ -77,7 +78,7 @@ import Testing
     }
 
     /// Wherever somebody can get to, there is a way back to a doorway with the gate shut and open.
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
         var game = visitor(in: place)
         if isLit {
             game.promises.lit[place] = Set(place.lanterns.indices)
@@ -94,6 +95,22 @@ import Testing
             #expect(isOut, "shut in at \(RoomSearch.cell(search.game(stray)))")
             if places.count > 12 { break }
         }
+    }
+
+    /// Running water makes every moment a new one, so the spring is tried from its worst places: on both sides of all its clay, at the bottom.
+    @Test(.enabled(if: RoomTests.isSearching), arguments: 0..<3, [-1, 1]) func theSpringTrapsNobody(plug: Int, side: Int) {
+        let place = SidePlace.hotSpring, cell = place.plugs[plug]
+        var game = visitor(in: place)
+        game.player.position = Vec2(Double(cell.x + side) + 0.5, Double(cell.y + 1))
+        var player = RoomPlayer(game)
+        // The way on leads through the clay that is left, and each is a short way from the last.
+        for next in place.plugs where next.y > cell.y || (next.y == cell.y) {
+            player = RoomPlayer(setting(next, player.game), after: player.moves)
+            let isFound = player.reach(.prize, exits: porch(place), limit: 60_000)
+            #expect(isFound, "no way to \(next)")
+        }
+        let isOut = player.reach(.out, exits: porch(place), limit: 60_000)
+        #expect(isOut)
     }
 
     @Test func lanternsBurnForGoodAndFillTheLamp() throws {

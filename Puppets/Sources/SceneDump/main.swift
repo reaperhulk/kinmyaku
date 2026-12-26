@@ -1,6 +1,6 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
 // Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker]
-// LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is.
+// LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is, or opens that much of its spring.
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
@@ -72,13 +72,25 @@ if let word = words.last, let count = word.hasPrefix("mended") ? Int(word.dropFi
 }
 if let count = ProcessInfo.processInfo.environment["LIT"].flatMap(Int.init), let place = SidePlace.at(row: Int(feet.y) - 1) {
     // Walk up to them one after another, without the way between.
-    for lantern in place.lanterns.prefix(count) {
+    func stand(_ x: Int, _ floor: Int) throws {
         var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as! [String: Any]
         var player = saved["player"] as! [String: Any]
-        player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(lantern.x) + 0.5, Double(lantern.y + 1))))
+        player["position"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Vec2(Double(x) + 0.5, Double(floor))))
         saved["player"] = player
         game = try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved))
+    }
+    for lantern in place.lanterns.prefix(count) {
+        try stand(lantern.x, lantern.y + 1)
         _ = game.advance(Input())
+    }
+    // The same for the clay that holds back a spring, and then the water takes a minute.
+    for plug in place.plugs.prefix(count) {
+        try stand(plug.x - 1, plug.y + 1)
+        for _ in 0..<(5 * 120) where game.world.isSolid(plug.x, plug.y) { _ = game.advance(Input(move: Vec2(1, 0))) }
+    }
+    if !place.plugs.isEmpty {
+        try stand(place.doorways[0].x, place.doorways[0].y + 1)
+        for _ in 0..<(70 * 120) { _ = game.advance(Input()) }
     }
 }
 if words.last == "stash" || words.last == "smash", let stash = game.world.stashes.first(where: { $0.cell.y >= Int(feet.y) }) {
