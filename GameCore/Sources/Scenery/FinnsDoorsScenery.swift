@@ -37,7 +37,7 @@ extension Scenery {
                 // It rolls up like a blind.
                 let open = Float(game.opening(of: door.last!))
                 let pose = Pose(down: SIMD2(0, 1 - 0.94 * open * open * (3 - 2 * open)), origin: SIMD2(Float(door[0].x) + 0.5, Float(door[0].y)))
-                if view.shows(pose.origin, within: 6) { list.append(PartInstance(part, sheet, pose)) }
+                if view.shows(pose.origin, within: 6) { list.append(PartInstance(part, pose)) }
             }
         }
         for x: Float in [7, 18.4, 27.4, 34] where view.shows(SIMD2(left + x, floor), within: 8) {

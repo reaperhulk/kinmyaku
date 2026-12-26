@@ -48,7 +48,7 @@ struct Tube {
     }
 
     /// The outline, down the upper side of a line that runs to the right and back along the lower side.
-    var edges: [Point] { left + right.reversed() }
+    var edges: [Point] { joined(left, right) }
 
     /// A patch between two places along the shape and two places across it. 0 is the upper side.
     func patch(_ from: Double, _ to: Double, across top: Double = 0, _ bottom: Double = 1) -> [Point] {

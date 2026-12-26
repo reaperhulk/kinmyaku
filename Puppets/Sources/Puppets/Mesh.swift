@@ -160,27 +160,43 @@ public struct Mesh: Sendable {
     mutating func stroke(_ points: [Point], _ ink: Ink, _ weight: Double, closed: Bool = false) {
         let n = points.count
         guard n > 1 else { return }
-        let base = UInt32(vertices.count)
+        let base = UInt32(vertices.count), last = n - 1
+        vertices.reserveMore(2 * n)
+        indices.reserveMore(6 * n)
+        // Which way the piece before a point runs. That is the way of the piece after the one before, so each is worked out once.
+        var a = Point.zero
+        if closed {
+            let before = points[0] - points[last]
+            a = before / (length(before) + 1e-9)
+        }
         for i in 0..<n {
-            let before = points[i] - points[closed ? (i + n - 1) % n : max(i - 1, 0)]
-            let after = points[closed ? (i + 1) % n : min(i + 1, n - 1)] - points[i]
-            let a = before / (length(before) + 1e-9), b = after / (length(after) + 1e-9)
+            let after = (i < last ? points[i + 1] : closed ? points[0] : points[i]) - points[i], far = length(after)
+            let b = after / (far + 1e-9)
+            defer { a = b }
             var along = a + b
-            along = length(along) < 1e-3 ? Point(-b.y, b.x) : along / length(along)
+            let sum = length(along)
+            along = sum < 1e-3 ? Point(-b.y, b.x) : along / sum
             // Lengthen the corner so both sides keep their thickness, but never into a long spike.
-            let used = length(after) > 1e-6 ? b : a
+            let used = far > 1e-6 ? b : a
             let miter = 1 / max(abs(along.x * used.x + along.y * used.y), 0.6)
             let side = Point(-along.y, along.x) * (miter * weight / 2)
-            let cap = closed || (i > 0 && i < n - 1) ? Point.zero : along * (weight / 2 * (i == 0 ? -1 : 1))
+            let cap = closed || (i > 0 && i < last) ? Point.zero : along * (weight / 2 * (i == 0 ? -1 : 1))
             let position = SIMD2<Float>(points[i] / Puppet.unitsPerTile)
             vertices.append(Vertex(position: position, offset: SIMD2<Float>(cap + side), ink: ink.rawValue))
             vertices.append(Vertex(position: position, offset: SIMD2<Float>(cap - side), ink: ink.rawValue))
         }
         for i in 0..<UInt32(closed ? n : n - 1) {
-            let a = base + i * 2, b = base + (i + 1) % UInt32(n) * 2
+            let a = base + i * 2, b = i < UInt32(last) ? a + 2 : base
             triangle(a, a + 1, b)
             triangle(b, a + 1, b + 1)
         }
+    }
+}
+
+private extension Array {
+    /// Makes room at once, but at least doubles it, so that many small shapes in a row do not each move the whole list.
+    mutating func reserveMore(_ more: Int) {
+        if count + more > capacity { reserveCapacity(Swift.max(count + more, capacity * 2)) }
     }
 }
 

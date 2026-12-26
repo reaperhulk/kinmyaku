@@ -83,24 +83,27 @@ extension Miner {
         }
     }
 
+    /// How a lock swells and ends, and how a strand on it does.
+    private static let belly = Profile { (0.66 + 0.44 * sin(.pi * pow($0, 0.8))) * (1 - pow($0, 4)) }
+    private static let point = Profile { pow(sin(.pi * ($0 * 0.94 + 0.04)), 0.7) }
+
     private func drawHair(_ mesh: inout Mesh, _ range: Range<Int>) {
         // All the outlines come first, so the locks join into one head of hair with loose ends.
         let lines = range.map(waved)
         let edges = zip(range, lines).map { (i: Int, line: [Point]) -> [Point] in
             let full = MinerArt.locks[i].width
-            return ribbon(line, width: { (t: Double) -> Double in
-                let belly = 0.66 + 0.44 * sin(.pi * pow(t, 0.8))
-                return full * belly * (1 - pow(t, 4)) + 1.2
-            })
+            let belly = Self.belly.widths(line)
+            return ribbon(line, width: { full * belly($0) + 1.2 })
         }
         for edge in edges { mesh.stroke(edge, .key, 1.7, closed: true) }
         for (i, (line, edge)) in zip(range, zip(lines, edges)) {
             let lock = MinerArt.locks[i]
             func strand(_ from: Double, _ to: Double, _ width: Double, _ shift: Double, _ ink: Ink) {
                 let full = width * lock.width, across = shift * lock.width * side
+                let point = Self.point.widths(line, from: from, to: to)
                 let band = ribbon(
                     line, from: from, to: to,
-                    width: { full * pow(sin(.pi * ($0 * 0.94 + 0.04)), 0.7) },
+                    width: { full * point($0) },
                     shift: { across * (1 - $0 * $0 * 0.8) })
                 mesh.band(band, ink, line: 0)
             }

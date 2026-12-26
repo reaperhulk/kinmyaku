@@ -763,7 +763,7 @@ public struct Scenery: Sendable {
         for y in rows { for x in columns {
             guard let growth = dressing.growth(at: x, y, world, time), !isInNursery(growth.x, growth.y), let part = extras.parts[growth.part] else { continue }
             let wind = growth.wind(part, t, breeze)
-            var instance = PartInstance(part, extras, growth.pose(part, t, wind: wind))
+            var instance = PartInstance(part, growth.pose(part, t, wind: wind))
             instance.setBend(growth, part, t, wind: wind)
             list.append(instance)
         } }
@@ -812,7 +812,7 @@ public struct Scenery: Sendable {
     /// Drops that gather on stalactites and icicles, fall, and splash on whatever is below.
     private func addDrips(_ room: Dressing.Room, _ world: World, _ view: View, _ t: Float, to list: inout [PartInstance]) {
         guard let drop = common.parts["spray_1"] else { return }
-        for decor in room.decor where decor.placement.part.contains("stalactite") || decor.placement.part.hasPrefix("icicles") {
+        for decor in room.decor where decor.drips {
             let placement = decor.placement
             let tip = SIMD2(placement.x, placement.y + decor.part.size.y * (1 - decor.part.pivot.y) * placement.scale - 0.05)
             guard view.shows(tip, within: 6), Dressing.isStanding(decor, in: world) else { continue }

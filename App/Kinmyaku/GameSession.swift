@@ -203,6 +203,7 @@ final class GameSession {
     @ObservationIgnored private var haptics = Haptics()
     @ObservationIgnored private var blowing: Set<Cell> = []
     @ObservationIgnored private var wasShort = false
+    @ObservationIgnored private var soundWait = 0.0
     @ObservationIgnored let sheets: [SceneName: PartSheet]
     @ObservationIgnored private(set) var story: StoryPlayer?
     /// A short move of the eye while play goes on.
@@ -855,6 +856,19 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
+        let isBelow = game.player.position.y > 0.5
+        if isBelow != wasBelow, screen == .play, abs(game.player.position.x - 12) < 1.5 { sound.play("hatch") }
+        wasBelow = isBelow
+        // What everything around her should sound like is worked out 30 times a second. The volumes move there in every frame.
+        soundWait -= elapsed
+        if soundWait <= 0 {
+            soundWait = 1 / 30
+            listen(sound)
+        }
+        sound.update(elapsed: Float(elapsed))
+    }
+
+    private func listen(_ sound: SoundPlayer) {
         if isAtTitle {
             sound.setMusic(["music_title": 1], fade: 2)
         } else if isStoryNear {
@@ -863,10 +877,6 @@ final class GameSession {
             sound.setMusic(SoundMix.volumes(for: game, round: sound.musicRound, sky: scenery.skyName, isInShop: screen == .village).merging(fiddle) { $1 }, fade: 3)
         }
         sounds.isFinePickaxe = game.progress.level(.pickaxe) >= 3
-        let isBelow = game.player.position.y > 0.5
-        if isBelow != wasBelow, screen == .play, abs(game.player.position.x - 12) < 1.5 { sound.play("hatch") }
-        wasBelow = isBelow
-
         let feet = game.player.position
         func distance(_ cell: Cell) -> Double {
             let (dx, dy) = (Double(cell.x) + 0.5 - feet.x, Double(cell.y) + 1 - feet.y)
@@ -892,7 +902,6 @@ final class GameSession {
         let isShort = game.isUnderWater && !game.breathesFreely && game.player.breathShare < 0.3
         if isShort, !wasShort { sound.play("breath_low") }
         wasShort = isShort
-        sound.update(elapsed: Float(elapsed))
     }
 
     // MARK: Title, pause and settings
