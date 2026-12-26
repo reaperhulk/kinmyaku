@@ -111,6 +111,11 @@ public struct Effects: Sendable {
         case .rose: sparks(at: player - SIMD2(0, 0.5), count: 16, speed: 5)
         case .healed: sparks(at: player - SIMD2(0, 0.6), count: 6, speed: 2)
         case .turned(let cell): sparks(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5), count: 5, speed: 2.4)
+        case .rang(let cell, _, let isHers): if isHers { sparks(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.9), count: 7, speed: 2.6) }
+        case .sungBack(let cell, _):
+            mended(at: SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5), half: SIMD2(0.9, 0.8))
+            guard let song = SidePlace.at(row: cell.y)?.songs.first(where: { $0.stone == cell }) else { break }
+            for board in song.floor { puff(at: SIMD2(Float(board.x) + 0.5, Float(board.y) + 0.5), spread: 0.35, size: 0.6, rise: 0.4) }
         case .bloomed(let cell, let left):
             let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
             mended(at: middle - SIMD2(0, left == 0 ? 2.2 : 0), half: left == 0 ? SIMD2(3, 2.4) : SIMD2(1.1, 0.7))

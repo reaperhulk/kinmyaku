@@ -105,6 +105,10 @@ enum TownLines {
             (.keeper(.forge), "Four rooms from one fire. I went down to look, and stayed until my tea was cold."),
             (.child, "Haru let me put a cup in the big kiln! It has ears. It's a rabbit cup."),
             (.anyone, "Haru whispers good morning to that kiln. Yesterday I heard it crackle back.")]
+        case .bells: [
+            (.one(.fiddler), "I heard the bells answer. I've been trying to play it since. It's all in the waiting."),
+            (.child, "Did a mountain just go DONG? Did you do that? Can you do it again?"),
+            (.anyone, "Jakuen smiled this morning. I know! I went and told everybody.")]
         case .garden: [
             (.one(.oldMiner), "Sunlight, that far down? In my day we had to imagine it."),
             (.child, "Midori says a tree woke up. Do trees snore? I'm going to go and listen to one."),
@@ -130,6 +134,10 @@ enum TownLines {
         case .walledGarden: [
             (.keeper(.observatory), "Mirrors, handing the light along? That's a telescope that somebody planted. I must see it."),
             (.anyone, "There are petals coming out of the drain by the herb garden. White ones. I kept one.")]
+        case .bellHall: [
+            (.one(.fiddler), "Five notes, coming up through the street! I had to sit down and write them on my sleeve."),
+            (.elder, "The ground hummed last night. My mother used to say that's the mountain, asleep and happy."),
+            (.anyone, "All my cups were ringing on the shelf today. Very softly. In tune, I think.")]
         // Nobody knows about it.
         case .finnsDoors: []
         }

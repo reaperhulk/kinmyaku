@@ -22,6 +22,10 @@ The herb gardener's walled garden
   garden_grate         a carved lattice that fills one tile. Light falls through the holes. Its pivot is its middle.
   garden_pot, garden_bed, garden_tree       dry and bare. Those with _bloom at the end take their place. A pot hangs from its pivot.
   garden_roots         two tiles of old slabs, held shut by roots. The pivot is the middle.
+The bell hall below the pagoda
+  song_bell            a temple bell of bronze, mended with gold. It hangs from its pivot, and one drawing does for all five sizes.
+  song_chain           one tile of the chain that it hangs from
+  song_stone           a round stone with a spiral cut into it, like an ear. song_stone_lit is only the light in the spiral, on the same pivot.
 Behind the last door
   finn_way             that door in the hall of the great bowl, open, with warm light in it. Its frame is mended with gold.
   finn_door_1..3       a door of one, two or three tiles' height that rolls up. It hangs from its pivot.
@@ -33,7 +37,7 @@ In the street
 from parts import *
 from cedar_roots import blob, path
 PARTS.clear(); PLACES.clear()
-PAL.update(dict(stw='#5c6488', stw2='#454c74', fur='#b9aa8c', fur1='#dccfae', fur2='#8a7c70', face='#c8705c', face1='#e09a80', face2='#984c48', towel='#ecdfbc', towel2='#3a6488', tub='#c4935a', tub1='#dcb47c', tub2='#8e6242', bamboo='#b8a860', bamboo1='#d8c888', bamboo2='#86803f',
+PAL.update(dict(bz='#7c8a5c', bz1='#b4b47c', bz2='#4a5c4c', stw='#5c6488', stw2='#454c74', fur='#b9aa8c', fur1='#dccfae', fur2='#8a7c70', face='#c8705c', face1='#e09a80', face2='#984c48', towel='#ecdfbc', towel2='#3a6488', tub='#c4935a', tub1='#dcb47c', tub2='#8e6242', bamboo='#b8a860', bamboo1='#d8c888', bamboo2='#86803f',
                 clayp='#dccdb0', clayp2='#b4a48c', soot='#3c3444', brk='#b06a48', brk1='#cc8a60', brk2='#7c4640', brk3='#94563f', mortar='#6c4446', bark3='#6e5248', endw='#e0bc84', celadon='#8cb49c', celadon2='#5c8c80', tenmoku='#4c3034', tenmoku1='#8a5034', cobalt='#2c5488', oribe='#4c7c54', shino='#ecd4b4'))
 def see(name, hex_, alpha): PAL[name] = f'rgba({int(hex_[:2], 16)},{int(hex_[2:4], 16)},{int(hex_[4:], 16)},{alpha})'; return name
 def flame_sign(a, x, y, s, c, w=5):
@@ -442,6 +446,22 @@ def door_garden():
 part('garden_mirror', garden_mirror(), (0, 0)); part('garden_stand', garden_stand()); part('garden_grate', garden_grate(), (0, 0)); part('garden_roots', garden_roots(), (0, 0)); part('door_garden', door_garden(), motion=())
 for k, bloom in enumerate(('', '_bloom')):
     part('garden_pot' + bloom, garden_pot(k), (0, 0), motion=[sway(1.4 + .5 * k, 5.1)], gust=True); part('garden_bed' + bloom, garden_bed(k)); part('garden_tree' + bloom, garden_tree(k))
+# ---- the bell hall
+def song_bell():
+    a = Art().stroke('M-13,2C-13,-22 13,-22 13,2', 'brass2', 9).fill('M-20,6C-20,-6 20,-6 20,6L26,16H-26Z', 'bz2', .8)
+    a.fill('M-58,150C-52,120 -52,74 -48,48C-44,24 -26,12 0,12C26,12 44,24 48,48C52,74 52,120 58,150C30,160 -30,160 -58,150Z', 'bz')
+    a.fill('M22,14C40,20 46,32 48,48C52,74 52,120 58,150C48,154 38,156 28,157C36,110 34,50 22,14Z', 'bz2', 0).fill('M-40,46C-36,30 -26,22 -14,20C-26,34 -30,60 -32,96C-34,90 -42,70 -40,46Z', 'bz1', 0)
+    a.fill('M-54,128C-20,138 20,138 54,128L56,139C20,149 -20,149 -56,139Z', 'bz1', .7).line('M-49,58C-20,66 20,66 49,58M-50,68C-20,76 20,76 50,68M-52,116C-20,125 20,125 52,116', .5)
+    for x in (-30, -18, -6, 6, 18, 30): [a.ell(x * (1 - .02 * j), 32 + j * 12 - abs(x) * .06, 2.9, 2.9, 'bz1', .3) for j in range(2)]
+    a.ell(0, 97, 13, 13, 'bz1', .7).ell(0, 97, 6, 6, 'bz2', 0); return a.stroke('M40,40L28,62L38,78L26,98L31,112', 'gold', 4).stroke('M28,62L12,70', 'gold', 3)
+def song_chain():
+    a = Art(); [a.ell(0, 11.7 + 23.4 * k, 7 if k % 2 else 4, 13, 'bz2', .9).ell(0, 11.7 + 23.4 * k, 3 if k % 2 else .6, 8, 'dark', 0) for k in range(6)]; return a
+SPIRAL = 'M' + 'L'.join(f'{(5 + 5.4 * t) * math.cos(t):.1f},{-62 + (5 + 5.4 * t) * math.sin(t) * .96:.1f}' for t in np.linspace(0, 6.9, 60))
+def song_stone(lit):
+    if lit: return Art().ell(0, -62, 58, 56, see('halo3', 'f6d68c', .16), 0).stroke(SPIRAL, 'glow_core', 9)
+    a = Art().poly(blob(601, 62, 60, .06, 40) + [0, -58], 'stone', 1.).poly(blob(602, 46, 40, .07, 36) + [-8, -68], 'ice1' if 'ice1' in PAL else 'cream2', 0).fill('M-74,10C-60,-12 -30,-10 0,-12C30,-10 62,-12 76,10Z', 'stone2', .9)
+    return a.stroke(SPIRAL, 'stone2', 11).stroke('M34,-104L22,-92L30,-78', 'gold', 4)
+part('song_bell', song_bell(), (0, 0), motion=()); part('song_chain', song_chain(), (0, 0), motion=()); part('song_stone', song_stone(False)); part('song_stone_lit', song_stone(True))
 # ---- Finn's doors
 def finn_way():
     """As low as a door for somebody small, with a gold seam all the way round."""

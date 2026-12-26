@@ -18,6 +18,7 @@ extension Promise {
         case .kiln: "Fire on the hill"
         case .tide: "Where the sea breathes"
         case .garden: "Light for the garden"
+        case .bells: "What the bells say"
         }
     }
 
@@ -29,6 +30,7 @@ extension Promise {
         case .kiln: "Light the lowest hearth of the climbing kiln, and open every door above it for the fire."
         case .tide: "Go through the Tide Cave and light the lamp at its shrine. The water comes and goes."
         case .garden: "Turn the old mirrors in the walled garden with your pickaxe, until daylight reaches all four seeds."
+        case .bells: "Listen in the Bell Hall below the pagoda, and ring the bells in the order in which they sang."
         }
     }
 
@@ -43,6 +45,8 @@ extension Promise {
         case .tide: ["I dreamed I was in that cave last night. I fitted through the door. Very good dream."]
         case .garden: ["The almond's in flower, down there where nobody can see it. Isn't that lovely of it?",
                        "I bring it news from the street. It drops a petal when it's heard enough."]
+        case .bells: ["The hall below sings one more note now, very low. I think that one is you.",
+                      "I went down and rang the wrong bell on purpose. It forgave me at once."]
         }
     }
 
@@ -92,6 +96,14 @@ extension Promise {
             waits: ["Light's like water, only in more of a hurry. See where it stops, and ask it to turn.",
                     "A bit of clay in the way? Dig it out. Light won't squeeze past, it's too polite."],
             thanks: ["Can you smell that? Almond blossom, under a mountain! Oh, you patient, patient thing. Both of you."])
+        case .bells: Words(
+            asks: ["There is a hall under this pagoda where the bells sing. They ask, and nobody answers.",
+                   "I am too slow on the steps. Go and listen for me. Then ring what you heard."],
+            left: { $0 == 1 ? "One song is still waiting for its answer. It is the longest. Good things are."
+                            : "\($0) songs are waiting for an answer. They have time. So have we." },
+            waits: ["Do not count the bells. Watch which one shines, and be the echo.",
+                    "A wrong note is only a note that came early. The hall will sing it for you again."],
+            thanks: ["I heard it through the floor. They asked, and somebody answered. That is all a bell wants."])
         }
     }
 }
@@ -161,6 +173,11 @@ extension SidePlace {
             ["The gardener's note: knock on a mirror, and it turns.", "Light goes straight on until it is asked not to."],
             ["Who planted this? Everybody brought one seed home from a journey, and forgot where they'd put it."],
             ["The almond came last, in somebody's coat pocket.", "It was planted on a birthday, and nobody remembers whose. It does."],
+        ]
+        case .bellHall: [
+            ["The hall sings, and you sing it back. That is the whole of the rule.", "If you lose the tune, stand still. It comes round again."],
+            ["Five friends hung five bells here, so that each could hear when another was coming home."],
+            ["The bells crack too, in the cold. We mend them with gold.", "Then they sound a little lower, and kinder."],
         ]
         case .finnsDoors: [
             ["Somebody drew on the wall, very low down. A big one, a small one and a cat.", "All three of them are smiling."],

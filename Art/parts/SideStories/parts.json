@@ -775,6 +775,71 @@
    "motion": [],
    "gust": false
   },
+  "song_bell": {
+   "files": {
+    "fill": "song_bell.png",
+    "line": "song_bell_line.png"
+   },
+   "size": [
+    1.1429,
+    1.5417
+   ],
+   "pivot": [
+    0.5006,
+    0.1633
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_chain": {
+   "files": {
+    "fill": "song_chain.png",
+    "line": "song_chain_line.png"
+   },
+   "size": [
+    0.4345,
+    1.2917
+   ],
+   "pivot": [
+    0.4973,
+    0.1122
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_stone": {
+   "files": {
+    "fill": "song_stone.png",
+    "line": "song_stone_line.png"
+   },
+   "size": [
+    1.3571,
+    1.1845
+   ],
+   "pivot": [
+    0.5003,
+    0.8137
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_stone_lit": {
+   "files": {
+    "fill": "song_stone_lit.png",
+    "line": "song_stone_lit_line.png",
+    "glow": "song_stone_lit_glow.png"
+   },
+   "size": [
+    1.0,
+    0.9702
+   ],
+   "pivot": [
+    0.5009,
+    0.9567
+   ],
+   "motion": [],
+   "gust": false
+  },
   "finn_way": {
    "files": {
     "fill": "finn_way.png",

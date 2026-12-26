@@ -6,7 +6,8 @@ slide away when every lantern burns. At the hot spring there are also `k` clay t
 bath that it fills. In the kiln `L` is a hearth, and `k` the clay in the doors between its rooms. In the walled garden `U` is the crack that lets
 the daylight in, `/` and `\\` are mirrors, `6` to `9` the seeds in the order in which they wake, `=` stone lattice that light falls through,
 and `x` `y` `z` the hatches that the first three seeds push open. The first `D` from the top is where she comes in, and in the kiln the last. Behind Finn's door `X` `Y` `Z` are
-the doors that open when he says so, and `*` is what he has for her. Lanterns and paintings count from the top down.
+the doors that open when he says so, and `*` is what he has for her. In the bell hall `A` is the stone where
+a phrase is heard, `i` `j` `l` `m` `o` the bells from the lowest to the highest, and `u` `v` the floors that open. Lanterns and paintings count from the top down.
 """
 import rooms
 from rooms import HERE, room, write
@@ -199,6 +200,41 @@ tile_arch 2.6 6 .8; stele 5.5 6 .9; olive_trunk 14.6 6 .8; hang_star_string 11 1
 column 2.6 14 .8; stele 5.5 14 .9; tomb_jar_2 7.2 14 .6; date_basket 9.6 14 .7; hang_mint 3.4 8 .8; hang_star_string 18 8 .9; hang_dyed_wool 27.4 8 .8; cactus 16.6 14 .7; rug 27.6 14 .8; column_drum 30.6 14 .8; tomb_jar_3 25.2 14 .7
 column 5 21 .8; prickly_pear 8.6 21 .8; hang_star_string 8 16 .9; hang_mint 25 16 .8; tomb_jar_1 19.4 21 .7; column_broken 14.4 21 .7; date_basket 24.8 21 .7; cactus 31.6 21 .6
 stele 30.5 30 .9; column 3.4 30 1; column 16.8 30 1; tile_arch 33.5 30 .9; cactus 7 30 .9; prickly_pear 14.6 30 .9; column_broken 27.6 30 .8; hang_star_string 6 23 1; hang_dyed_wool 14.6 23 1; hang_star_string 31 23 1; hang_mint 27.6 23 .9; tomb_jar_2 1.6 30 .7
+''')
+
+# Below the pagoda: three halls that sing. Whoever rings the bells of a hall in the same order opens the floor to the next.
+room('bell_hall', 1, 'quiet', '''
+######################################
+#.....................################
+#.....................################
+#......i....j....l....################
+#.....................################
+#.D..P............A...################
+###################uu#################
+#########............................#
+#########............................#
+#########................l...........#
+#########............................#
+#########......j...i............m....#
+#########...............#####........#
+#########.P.......A....#######.......#
+############vv########################
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#............l.........o.............#
+#....................................#
+#....................................#
+#.....j......##...i...###......m.....#
+#...........####.....#####...........#
+#...P...A..######...#######........D.#
+######################################
+''', '''
+icicles_1 3.4 1 .9; icicles_3 9 1 .8; icicles_2 14.4 1 .9; hang_ice_chimes_1 19.6 1 .8; snow_bank_1 8.6 6 .7; snow_lantern 15.4 6 .7; ice_shards_1 1.7 6 .6
+icicles_2 12.4 7 .9; hang_ice_curtain 22 7 .8; icicles_1 31.6 7 .9; hang_ice_chimes_2 28.6 7 .8; snow_lantern 13.6 14 .7; ice_shards_2 22.4 14 .7; snow_bank_2 33.4 14 .7; ice_flowers 35.4 14 .6
+icicles_1 5 15 1; hang_ice_curtain 10 15 .9; icicles_3 17.6 15 1; hang_ice_chimes_1 27 15 .9; icicles_2 33.6 15 1; frozen_fall 36 26 .9; ice_shards_3 2.2 26 .8; snow_lantern 10 26 .8; snow_lantern 29 26 .8; ice_flowers 18.6 26 .6; snow_bank_1 6 26 .8
 ''')
 
 # Behind the last door in the hall of the great bowl, which opens only when Finn says so: three rooms, each smaller than the one before.

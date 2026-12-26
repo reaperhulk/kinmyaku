@@ -8,9 +8,10 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", tideCave = "tide_cave", walledGarden = "walled_garden"
     /// Behind the last door in the Seam. See FinnsDoors.swift.
     case finnsDoors = "finns_doors"
+    case bellHall = "bell_hall"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
-    static let newestPlan = 6
+    static let newestPlan = 7
     /// Solid rows below the Seam and between two places, and the most rows that a place can have. Together they
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32
@@ -41,6 +42,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .tideCave: "The Tide Cave"
         case .walledGarden: "The Walled Garden"
         case .finnsDoors: "Finn's Door"
+        case .bellHall: "The Bell Hall"
         }
     }
 
@@ -56,10 +58,11 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .tideCave: .boathouse
         case .walledGarden: .herbGarden
         case .finnsDoors: .shrine
+        case .bellHall: .pagoda
         }
     }
 
-    /// All but one have their doorway in the street. The last is in the hall of the great bowl.
+    /// All but one have their doorway in the street. Finn's is in the hall of the great bowl.
     public var isInStreet: Bool { self != .finnsDoors }
     /// Where she comes out.
     var home: Vec2 { isInStreet ? Vec2(door, 0) : Vec2(door, Double(LiftStop.seam.floor)) }
@@ -73,6 +76,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .tideCave: -37.4
         case .walledGarden: 50.2
         case .finnsDoors: 37
+        case .bellHall: 76.6
         }
     }
 
@@ -162,6 +166,7 @@ extension Game {
         settleSprings()
         hideFinnsJars()
         openHatches()
+        openFloors()
         let p = player.position, isBelow = p.y > Double(World.mountainHeight), column = Int(p.x.rounded(.down))
         // Whoever stood where there is rock now is back at the entrance.
         guard isBelow, sidePlace == nil || world.isSolid(column, Int(p.y - 0.1)) || world.isSolid(column, Int(p.y - Player.height + 0.1)) else { return }

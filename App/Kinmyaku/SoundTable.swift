@@ -54,12 +54,17 @@ struct SoundTable {
         case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
         case .gateOpened(.tideCave): Cue(name: "tide_turns", delay: 1.5)
         case .gateOpened(.walledGarden): Cue(name: "garden_blooms")
+        // The last phrase has its own sound.
+        case .gateOpened(.bellHall): nil
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
         case .tideTurned(let isRising): Cue(name: isRising ? "tide_rises" : "tide_falls")
         case .turned: Cue(name: variant("mirror_turns"))
         // The last one has a sound of its own, for the whole garden.
         case .bloomed(_, let left): left == 0 ? nil : Cue(name: variant("seed_blooms"))
         case .handedPebble: Cue(name: "keepsake_acorn")
+        case .rang(_, let note, _): Cue(name: "song_bell_\(note + 1)")
+        case .misheard: Cue(name: "song_wrong", delay: 0.8)
+        case .sungBack: Cue(name: "song_done", delay: 0.8)
         case .obeyed: Cue(name: "hall_opens")
         case .springReturned: Cue(name: "spring_returns")
         // The scene of the falling wall has its own sounds, in time with the stones.
