@@ -6,7 +6,7 @@ A mining game for iPhone, built for iPhone Duo's folding screen. Dig down under 
 | --- | --- |
 | `GameCore/` | The rules, with no graphics. `swift test` runs on Mac and Linux, and on GitHub with 1,000 random mountains after every push. |
 | `Puppets/` | The characters and how they move, as triangles for any renderer. |
-| `App/` | The iPhone app: Metal renderer, touch controls, folding, sound. |
+| `App/` | The iPhone app: Metal renderer, touch controls, folding, sound. `App/mac.sh` plays it on a Mac with the keyboard. |
 | `Assets/` | Finished files that the app loads, made by the scripts below. |
 | `Art/` | Scripts that draw the art. The look is described in `Art/styles/STYLE.md`. |
 | `Audio/` | Scripts that make the music and effects. |

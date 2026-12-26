@@ -15,11 +15,18 @@ struct KinmyakuApp: App {
                 .persistentSystemOverlays(.hidden)
                 .defersSystemGestures(on: [])
                 .preferredColorScheme(.dark)
+                #if targetEnvironment(macCatalyst)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in session.save() }
+                #endif
                 .task { await ScreenArt.prepareForPlay() }
                 #if DEBUG || MEASURE
                 .task { await Measurement.runIfAsked() }
                 #endif
         }
+        #if targetEnvironment(macCatalyst)
+        // A second window would play the same game twice as fast.
+        .commands { CommandGroup(replacing: .newItem) {} }
+        #endif
         .onChange(of: scenePhase) { _, phase in
             #if MEASURE
             Leaving.current?.phase("\(phase)", session)

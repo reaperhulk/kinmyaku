@@ -9,6 +9,24 @@ opens a page at once (village, pack, lift, pause, map, stamps, achievements, set
 There are three saved games to choose from, on the title and in the pause. The last line of `Signing.xcconfig` turns them on.
 Without it the game plays the first one and never mentions the others.
 
+## Playing on a Mac
+
+`App/mac.sh` builds the same app for a Mac with Apple silicon and opens it. It needs no signing. `App/mac.sh -seed 7` starts a
+fresh mountain that is never saved. In Xcode, choose "My Mac (Mac Catalyst)".
+
+| Key | Does |
+| --- | --- |
+| Arrows or WASD | Move, climb, choose where to dig, and move over a page |
+| Space | Jump, and press what is chosen on a page |
+| X or J | Swing the pickaxe |
+| C or K | Throw the line |
+| E or Return | Use a door or the lift |
+| V | Light a cracker |
+| M | Map |
+| Escape | Pause, and go back |
+
+A mouse works on the pages. The Mac has saved games of its own. Touch, folding, vibration and speed still have to be tried on a phone.
+
 ## Measuring on a phone
 
 Plug in an iPhone that has been used with Xcode before, unlock it, and run:

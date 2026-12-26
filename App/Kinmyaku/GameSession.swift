@@ -130,8 +130,8 @@ final class GameSession {
     var villageTab = VillageTab.shop
     var settings = ScreenSettings() { didSet { settingsChanged(); hearSettings(oldValue) } }
     /// What she is played with. The buttons for the thumbs go away while a controller or a keyboard is used.
-    private(set) var hands = Pads.Kind.touch
-    private(set) var signs: ButtonSigns?
+    private(set) var hands = Pads.usual
+    private(set) var signs = Pads.signs(for: Pads.usual)
     /// What a villager says, or a note on the door of a broken building.
     private(set) var speech: Speech?
     /// What was last called by somebody who cannot be seen, until it has faded.
@@ -311,7 +311,8 @@ final class GameSession {
         return session(slot: slots.current, sound: SoundPlayer())
     }
 
-    static let slots = SaveSlots(folder: .applicationSupportDirectory, defaults: .standard)
+    /// On a Mac all apps share the folder, so the game has one of its own in it.
+    static let slots = SaveSlots(folder: Pads.isMac ? .applicationSupportDirectory.appending(path: "Kinmyaku", directoryHint: .isDirectory) : .applicationSupportDirectory, defaults: .standard)
 
     /// The game in one of the slots, at the title.
     static func session(slot: Int, sound: SoundPlayer?, in slots: SaveSlots = slots) -> GameSession {

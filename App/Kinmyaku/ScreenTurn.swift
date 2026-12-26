@@ -17,11 +17,13 @@ enum ScreenTurn: String, Codable, CaseIterable, Sendable {
 
     @MainActor func apply() {
         Self.current = self
+        #if !targetEnvironment(macCatalyst)
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             for window in scene.windows { window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
             // An open Duo may keep the way it is held, and then the game simply stays as it is.
             if self != .automatic { scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) }
         }
+        #endif
     }
 }
 
