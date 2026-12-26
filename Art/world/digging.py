@@ -77,13 +77,13 @@ def star(p, thin, c, core=True): a = Art().fill('M' + 'L'.join(f'{(R if i % 2 ==
 for i, a in enumerate((star(4, .16, 'glow_core'), star(8, .3, 'glow_hot'), Art().ell(0, 0, 7, 7, 'glow_core', 0).fill(ring(0, 0, 17, 14.4), 'glow_hot', 0), Art().fill(taper([(0, -30), (0, 0), (0, 30)], [1, 6, 1]), 'glow_core', 0))): part(f'sparkle_{i+1}', a)
 # ---- water
 def crown(h, w, fingers, body, seed, drops):
-    """A crown of water with hooked fingers like the crest of the wave."""
+    """A crown of water: round tongues that lean outward, each with a drop at its tip."""
     r = random.Random(seed); a = Art()
     for back in (True, False):
         for i in range(fingers):
             s = (i + (.5 if back else 0)) / max(fingers - 1, 1) * 2 - 1
             if abs(s) > 1: continue
-            x = s * w * .8; H = h * (1 - .3 * abs(s)) * r.uniform(.8, 1.1) * (.86 if back else 1); lean = s * w * .55 + r.uniform(-4, 4); c = curve((x * .8, 4), (x, -H * .5), (x + lean * .5, -H * 1.1), (x + lean, -H * .74), n=18); a.fill(taper(c, np.interp(np.linspace(0, 1, 18), [0, .5, .84, 1], [22, 13, 8, 2]) * body), 'sea3' if back else 'foam', .8)
+            x = s * w * .8; H = h * (1 - .3 * abs(s)) * r.uniform(.8, 1.1) * (.86 if back else 1); lean = s * w * .55 + r.uniform(-4, 4); c = curve((x * .8, 4), (x, -H * .4), (x + lean * .4, -H * .7), (x + lean, -H), n=22); a.fill(taper(c, np.interp(np.linspace(0, 1, 22), [0, .5, 1], [22, 11, 6]) * body), 'sea3' if back else 'foam', .8).ell(x + lean, -H, 7 * body ** .5, 8 * body ** .5, 'sea3' if back else 'foam', .8).ell(x + lean * .97, -H + 4, 3 * body, 6 * body, 'sea3' if back else 'foam', 0)
         if back: a.ell(0, 1, w * .84, 9 * body + 2, 'sea2', .8)
     a.fill(f'M{-w*.9:.0f},2C{-w*.5:.0f},{-14*body:.0f} {w*.5:.0f},{-14*body:.0f} {w*.9:.0f},2C{w*.5:.0f},{13*body:.0f} {-w*.5:.0f},{13*body:.0f} {-w*.9:.0f},2Z', 'foam', .8)
     [a.ell(r.uniform(-1, 1) * w * 1.1, -h * r.uniform(.9, 1.35), q, q * 1.1, 'foam', .6) for q in [r.uniform(3, 6) for _ in range(drops)]]; return a

@@ -1,21 +1,15 @@
 """Layer 4, Red Earth: Australia, Madagascar, Botswana and Tanzania. Usage: red_earth.py OUTDIR [PART ...]"""
 from parts import *
+import animals
 from cedar_roots import blob, path, old_root, arc
 PARTS.clear(); PLACES.clear(); S = 'red_earth'
 def limb(p, w0, w1): return taper(curve(*p), np.linspace(w0, w1, 24))
 
 # ---- Australia
-def kangaroo():
-    """Standing upright, with a joey's pouch. The head, tail and joey are separate parts."""
-    a = Art(); a.fill('M-20,-24C-34,-10 -36,2 -30,6H42C50,4 48,-6 38,-8L8,-14Z', 'roo2')
-    a.fill('M-6,-176C20,-178 34,-160 34,-136C36,-110 30,-86 26,-66C40,-50 38,-26 20,-12C-6,-2 -46,-8 -58,-34C-66,-60 -50,-92 -36,-116C-28,-136 -26,-170 -6,-176Z', 'roo').fill('M20,-168C34,-160 36,-130 32,-106C28,-84 28,-72 24,-60C10,-70 8,-96 12,-120C14,-140 12,-156 20,-168Z', 'roo1', 0)
-    a.fill('M-34,-64C-56,-50 -58,-20 -38,-10C-14,-4 10,-14 14,-34C14,-56 -10,-74 -34,-64Z', 'roo').fill('M-30,-14C-40,-8 -44,2 -38,6H36C44,4 42,-6 32,-8L-2,-14Z', 'roo2', .9).line('M-28,-52C-12,-56 2,-48 6,-34M-40,-30q10,16 30,14', .6)
-    a.fill('M2,-66C6,-54 26,-54 30,-66C34,-44 26,-34 14,-34C4,-36 0,-50 2,-66Z', 'roo1', .8)
-    return a.fill(limb(((14, -136), (34, -124), (44, -112), (52, -92)), 17, 8), 'roo', .9).fill('M46,-96L62,-88L58,-78L48,-84Z', 'roo2', .7)
-part('kangaroo', kangaroo(), motion=[squash(2.9, y=(.99, 1.012))])
+part('kangaroo', animals.kangaroo(), motion=[squash(2.9, y=(.99, 1.012))])
 part('kangaroo_tail', Art().fill(limb(((0, 0), (-44, 26), (-86, 34), (-146, 24)), 34, 9), 'roo').fill(limb(((0, -6), (-44, 18), (-86, 27), (-140, 21)), 9, 3), 'roo1', 0), motion=[bend(.035, 3.7, 1.8, axis='x')], gust=True)
 part('kangaroo_head', Art().fill('M-10,-34C-26,-54 -26,-84 -14,-96C0,-84 6,-58 2,-34ZM6,-36C2,-58 12,-84 26,-90C32,-72 26,-48 16,-32Z', 'roo').fill('M-10,-42C-18,-58 -18,-76 -13,-84C-4,-72 -2,-56 -4,-42Z', 'blush', 0).fill('M-18,22C-20,-8 -18,-32 2,-38C24,-40 34,-24 52,-12C62,-4 58,8 46,8C32,10 22,10 18,22L24,56H-30Z', 'roo').fill('M58,-2C58,8 50,9 46,8C32,10 20,8 14,14C18,0 36,2 58,-2Z', 'roo1', 0).ell(16, -20, 4, 5, 'dark', 0).ell(55, -9, 5, 4.4, 'dark', 0), (-4, 22), motion=[sway(4.5, 3.3)])
-part('joey', Art().fill('M-14,20C-16,0 -8,-10 2,-10C14,-10 18,4 16,20Z', 'roo').fill('M-10,-8C-20,-20 -20,-34 -14,-40C-6,-34 -4,-20 -4,-10ZM2,-10C2,-24 8,-34 14,-36C18,-26 14,-14 8,-8Z', 'roo', .8).fill('M-12,2C-14,-12 10,-16 16,-6C24,0 28,6 22,10C10,14 -10,14 -12,2Z', 'roo', .8).ell(8, -2, 3, 3.6, 'dark', 0).ell(23, 5, 2.8, 2.6, 'dark', 0), (0, 20), motion=[bob(0, .05, 5.2), sway(5, 2.3)])
+part('joey', animals.joey(), (0, 20), motion=[bob(0, .05, 5.2), sway(5, 2.3)])
 def kookaburra():
     a = Art(); a.fill('M-32,-6L-74,16L-66,26L-22,10Z', 'seal').line('M-62,12l8,10M-50,6l8,10', .8); a.fill('M-34,2C-40,-24 -22,-50 6,-52C30,-50 34,-24 22,-4C10,14 -22,16 -34,2Z', 'cream').fill('M-38,4C-40,-22 -26,-44 -4,-44C-2,-24 -8,-6 -30,14Z', 'seal', .8).stroke('M-30,-14l12,-6M-30,-4l16,-8', 'teal', 5); a.fill('M-12,-52C-18,-86 12,-98 32,-84C44,-74 42,-52 24,-46C10,-42 -8,-42 -12,-52Z', 'cream').fill('M-12,-60C-14,-88 14,-98 32,-84C20,-84 6,-80 -4,-62ZM10,-68C20,-74 32,-74 40,-66C30,-62 18,-60 8,-62Z', 'seal', 0).fill('M38,-74L84,-62L38,-52Z', 'dark', .9).fill('M40,-61L82,-61L38,-52Z', 'cream2', 0).ell(26, -72, 3.6, 3.6, 'dark', 0)
     return a.stroke('M-6,10V20M8,8V20', 'dry2', 5)
@@ -99,11 +93,8 @@ def broot(pts, w0, w1, seed):
 part('baobab_root_1', broot([(0, -14), (16, 60), (-50, 120), (-20, 200), (0, 250), (-40, 300), (-20, 360)], 64, 7, 3), motion=[bend(.025, 6.6, 2)], gust=True)
 part('baobab_root_2', broot([(0, -14), (-20, 50), (40, 90), (26, 160), (18, 200), (50, 226), (44, 280)], 44, 5, 6), motion=[bend(.03, 5.7, 2)], gust=True)
 part('baobab_root_arch', broot([(-170, 12), (-190, -120), (-70, -170), (10, -130), (90, -96), (150, -90), (180, 14)], 56, 34, 8))
-def lemur():
-    a = Art(); a.fill('M-24,4C-36,-30 -30,-66 -4,-78C22,-72 32,-38 26,4Z', 'lem').fill('M-4,-74C12,-66 16,-30 8,2H-10C-14,-30 -12,-60 -4,-74Z', 'cream', 0); a.fill(limb(((-14, -56), (-40, -40), (-46, -22), (-30, -12)), 15, 10), 'lem', .8).fill(limb(((16, -56), (40, -44), (44, -24), (28, -12)), 15, 10), 'lem2', .8)
-    return a.fill('M-34,4C-46,-20 -26,-34 -12,-18L-8,4ZM34,4C46,-20 26,-34 12,-18L8,4Z', 'lem', .8).fill('M-40,8C-40,-2 -14,-2 -12,8ZM40,8C40,-2 14,-2 12,8Z', 'lem2', .7)
-part('lemur', lemur(), motion=[squash(2.6, y=(.985, 1.018))])
-part('lemur_head', Art().fill('M-22,-24C-34,-40 -30,-54 -20,-54C-12,-50 -8,-40 -8,-30ZM22,-24C34,-40 30,-54 20,-54C12,-50 8,-40 8,-30Z', 'cream').fill('M-26,-12C-26,-40 26,-40 26,-12C24,4 10,16 0,18C-10,16 -24,4 -26,-12Z', 'lem').fill('M-22,-10C-20,-28 -6,-26 0,-16C6,-26 20,-28 22,-10C18,4 8,14 0,16C-8,14 -18,4 -22,-10Z', 'cream', 0).fill('M-20,-12C-18,-24 -4,-22 -4,-10C-6,0 -18,0 -20,-12ZM20,-12C18,-24 4,-22 4,-10C6,0 18,0 20,-12Z', 'dark', 0).ell(-11, -11, 5.4, 5.8, 'glow_sun', 0).ell(11, -11, 5.4, 5.8, 'glow_sun', 0).ell(-11, -11, 2.4, 2.8, 'dark', 0).ell(11, -11, 2.4, 2.8, 'dark', 0).fill('M-7,6C-6,0 6,0 7,6C4,14 -4,14 -7,6Z', 'dark', 0), (0, 14), motion=[sway(6, 3.7)])
+part('lemur', Art().add(animals.lemur_body(), 0, 0, 1.45), motion=[squash(2.6, y=(.985, 1.018))])
+part('lemur_head', Art().add(animals.lemur_face(), -1, 82, 1.32), (0, 14), motion=[sway(6, 3.7)])
 def ringtail():
     a = Art(); c = curve((0, 0), (52, 10), (70, -90), (30, -150), n=46); w = np.interp(np.linspace(0, 1, 46), [0, .5, .9, 1], [14, 24, 22, 6]); a.fill(taper(c, w), 'cream')
     for i in range(3, 44, 6): a.fill(taper(c[i:i + 4], w[i:i + 4]), 'hair', .4)
@@ -117,21 +108,12 @@ def chameleon():
 part('chameleon', chameleon(), (0, 16), motion=[sway(2.6, 2.2), bob(.03, 0, 2.2)]); part('chameleon_eye', Art().ell(0, 0, 13, 12, 'cham1').ell(4, 1, 4.4, 4.4, 'dark', 0).ell(5, 0, 1.4, 1.4, 'white', 0), motion=[bob(.012, .02, 2.3, 3.7)])
 
 # ---- Botswana
-def meerkat(look):
-    a = Art(); a.fill(limb(((-10, -4), (-36, 4), (-52, 0), (-70, 6)), 9, 4), 'roo2', .8).fill('M-20,6C-28,-20 -20,-70 -10,-104H12C24,-70 26,-20 20,6Z', 'dry1').fill('M-6,-96C-10,-60 -10,-20 -6,2H10C14,-24 14,-64 8,-96Z', 'cream', 0).fill('M-24,8C-22,-2 -2,-2 0,8ZM4,8C6,-2 24,-2 26,8Z', 'dry2', .8).fill(limb(((-12, -86), (-20, -66), (-14, -52), (-2, -50)), 9, 6), 'dry', .7).fill(limb(((14, -86), (22, -66), (16, -50), (4, -48)), 9, 6), 'dry', .7)
-    return a.line('M-18,-40q6,4 10,2M-20,-24q6,4 12,2', .5)
-part('meerkat', meerkat(1), motion=[squash(1.7, y=(.985, 1.015))])
+part('meerkat', animals.meerkat(), motion=[squash(1.7, y=(.985, 1.015))])
 part('meerkat_head', Art().ell(-15, -20, 7, 7, 'roo2', .8).fill('M-18,2C-22,-22 -8,-34 4,-32C18,-30 22,-20 38,-12C42,-6 36,-2 28,0C16,6 -8,14 -18,2Z', 'dry1').fill('M4,-22C10,-28 20,-24 20,-16C14,-10 4,-12 4,-22Z', 'seal', 0).ell(13, -18, 3, 3.4, 'dark', 0).ell(14, -19, 1, 1, 'white', 0).ell(38, -10, 4, 3.6, 'dark', 0), (0, 4), motion=[sway(9, 4.1), bob(0, .012, 1.7)])
-def elephant():
-    a = Art(); [a.fill(f'M{x-24},-110C{x-24},-60 {x-22},-30 {x-22},4H{x+20}C{x+20},-30 {x+24},-60 {x+26},-110Z', 'ele2') for x in (-62, 52)]
-    a.fill('M-128,-120C-134,-190 -80,-222 -10,-218C60,-224 108,-190 110,-130C112,-90 104,-50 106,6H60C60,-24 58,-50 50,-66C10,-56 -40,-56 -66,-68C-72,-44 -70,-20 -70,6H-116C-116,-30 -128,-80 -128,-120Z', 'ele')
-    a.fill('M50,-66C10,-56 -40,-56 -66,-68C-72,-44 -70,-20 -70,6H-86C-86,-30 -92,-66 -80,-84C-40,-72 30,-74 62,-92C86,-100 78,-40 80,6H60C60,-24 58,-50 50,-66Z', 'ele2', 0).fill('M-116,-150C-104,-196 -60,-210 -10,-208C30,-210 60,-202 78,-186C40,-198 -10,-198 -50,-188C-84,-180 -100,-166 -116,-150Z', 'ele1', 0)
-    [a.line(f'M{x-22},2q7,-9 14,0q7,-9 14,0q7,-9 14,0', .6) for x in (-92, 84)]; a.fill(limb(((-124, -150), (-144, -130), (-142, -100), (-140, -70)), 7, 4), 'ele2', .8).fill('M-144,-72L-136,-72L-134,-50L-146,-50Z', 'dark', .5); return a.line('M-108,-124q8,16 26,20M-102,-54q10,5 22,1M66,-48q10,5 22,1M-104,-40q8,4 16,1M70,-34q8,4 16,1', .55)
-part('elephant', elephant(), motion=[squash(4.2, y=(.994, 1.008))])
-def ehead(): a = Art(); a.fill('M-30,-40C-20,-74 40,-82 62,-46C72,-20 70,6 56,24L10,40C-20,30 -36,-10 -30,-40Z', 'ele').fill('M34,26C44,34 62,46 88,40C86,50 60,56 30,40Z', 'cream', .8).ell(38, -22, 4, 5, 'dark', 0); return a.line('M28,-34q10,-6 20,-1M52,-2q8,2 14,-2', .6)
-part('elephant_head', ehead(), (-20, 0), motion=[sway(2.2, 4.2)])
-c = curve((0, -10), (22, 40), (20, 84), (34, 122), n=30); q = Art().fill(taper(c, np.linspace(40, 15, 30)), 'ele'); [q.line(f'M{c[i][0]-14+i*.3:.0f},{c[i][1]:.0f}q12,6 {27-i*.6:.0f},0', .5) for i in range(3, 28, 3)]; part('elephant_trunk', q, motion=[bend(.14, 3.4, 1.5, .15)], gust=True)
-part('elephant_ear', Art().fill('M6,-52C-30,-74 -78,-60 -80,-20C-82,20 -62,56 -40,64C-24,50 0,30 8,4Z', 'ele1').fill('M-2,-40C-30,-52 -62,-44 -64,-16C-66,10 -52,38 -40,46C-26,34 -6,18 0,-4Z', 'blush', 0).line('M-12,-30C-34,-30 -48,-16 -50,8M-14,-14C-30,-10 -36,4 -38,20', .5), motion=[sway(6, 3.0), squash(3.0, x=(.90, 1.04))], gust=True)
+part('elephant', animals.elephant(), motion=[squash(4.2, y=(.994, 1.008))])
+part('elephant_head', animals.elephant_head(), (-20, 0), motion=[sway(2.2, 4.2)])
+part('elephant_trunk', animals.elephant_trunk(), motion=[bend(.14, 3.4, 1.5, .15)], gust=True)
+part('elephant_ear', animals.elephant_ear(), motion=[sway(6, 3.0), squash(3.0, x=(.90, 1.04))], gust=True)
 def put_elephant(x, y, s, tag, flip=False):
     u = s / UNIT; f_ = -1 if flip else 1; place(S, 'elephant', x, y, scale=s, tag=tag, flip=flip); place(S, 'elephant_trunk', x + f_ * 152 * u, y - 140 * u, scale=s, parent=tag, flip=flip); place(S, 'elephant_head', x + f_ * 86 * u, y - 164 * u, scale=s, parent=tag, flip=flip); place(S, 'elephant_ear', x + f_ * 106 * u, y - 168 * u, scale=s, parent=tag, flip=flip)
 def papyrus(seed, n):
@@ -156,15 +138,8 @@ def canopy(seed, w):
     return a
 part('acacia_canopy_1', canopy(3, 130), motion=[bob(.02, .012, 4.7, 6.3), sway(.8, 5.1)], gust=True); part('acacia_canopy_2', canopy(8, 96), motion=[bob(.025, .012, 4.1, 5.7), sway(1, 4.6)], gust=True)
 def put_acacia(x, y, s, tag, **k): u = s / UNIT; place(S, 'acacia', x, y, scale=s, tag=tag, **k); [place(S, f'acacia_canopy_{n}', x + dx * u, y + dy * u, scale=s, parent=tag, **k) for n, dx, dy in ((2, -84, -272), (2, 96, -276), (1, 4, -300))]
-def spots(a, pts, s, seed): r = random.Random(seed); [a.poly(blob(seed + i, s * r.uniform(.8, 1.15), s * r.uniform(.75, 1), .2, 7) + [x, y], 'rust', 0) for i, (x, y) in enumerate(pts)]; return a
-def giraffe():
-    a = Art(); [a.fill(f'M{x-11},-150L{x-6},-70L{x-9},4H{x+9}L{x+6},-70L{x+12},-150Z', 'dry2') for x in (-50, 44)]; a.fill('M-80,-176C-76,-206 -20,-222 30,-236C60,-240 74,-214 70,-180C66,-150 30,-136 -10,-134C-50,-134 -82,-146 -80,-176Z', 'dry1'); [a.fill(f'M{x-13},-166L{x-7},-74L{x-10},6H{x+10}L{x+7},-74L{x+14},-166Z', 'dry1') for x in (-64, 56)]; a.fill('M-77,-176C-74,-203 -20,-219 30,-233C56,-237 71,-213 67,-180C66,-164 60,-152 40,-143C20,-138 -30,-137 -50,-142C-68,-148 -79,-160 -77,-176Z', 'dry1', 0)
-    [a.fill(f'M{x-10},6H{x+10}V-6H{x-10}Z', 'seal', .7) for x in (-64, 56)]; spots(a, [(-58, -178), (-34, -192), (-10, -204), (16, -214), (42, -214), (-42, -158), (-16, -174), (10, -186), (36, -188), (56, -192), (-14, -148), (14, -158), (42, -160)], 12, 3); spots(a, [(-65, -128), (57, -130), (-65, -104), (57, -106)], 6, 5); return a.stroke('M-79,-182C-96,-160 -90,-130 -94,-110', 'dry2', 5).fill('M-99,-112H-89L-88,-88H-101Z', 'seal', .5)
-part('giraffe', giraffe(), motion=[squash(4.6, y=(.995, 1.007))])
-def gneck():
-    a = Art(); c = curve((-10, 20), (20, -60), (44, -140), (60, -236), n=30); a.fill(taper(c + [-14, 0], np.linspace(30, 12, 30)), 'rust', .8).fill(taper(c, np.linspace(58, 26, 30)), 'dry1'); spots(a, [tuple(c[i] + [(-9, 8)[i // 4 % 2] * (1 - i / 60), 0]) for i in range(3, 28, 4)], 10, 9)
-    a.fill('M46,-262L42,-284M66,-264V-286', 'dark', 0).stroke('M50,-262L46,-282M64,-264L66,-284', 'dry2', 5).ell(46, -284, 5, 5, 'seal', .6).ell(66, -286, 5, 5, 'seal', .6).fill('M44,-250L18,-262L42,-240Z', 'dry1', .8).fill('M42,-232C38,-256 52,-268 68,-264C88,-256 110,-242 124,-228C130,-216 118,-210 106,-214C90,-216 76,-214 66,-218Z', 'dry1').fill('M124,-228C130,-216 118,-210 106,-214C98,-215 92,-215 88,-215C96,-226 110,-232 124,-228Z', 'cream', 0).ell(74, -248, 4.4, 5, 'dark', 0).stroke('M68,-255L82,-254', 'dark', 2.4).line('M124,-219q-14,2 -24,-1', .7); return a
-part('giraffe_neck', gneck(), (-10, 16), motion=[sway(3, 5.4)])
+part('giraffe', animals.giraffe(), motion=[squash(4.6, y=(.995, 1.007))])
+part('giraffe_neck', animals.giraffe_neck(), (-10, 16), motion=[sway(3, 5.4)])
 def nest(): a = Art().stroke('M0,-10V20', 'dry2', 4).fill('M-6,14C-34,24 -36,62 -22,76L-18,104H6L8,78C32,66 28,26 6,14Z', 'dry').ell(-7, 104, 11, 5, 'dark', .8); [a.line(f'M{-24+i*2},{34+i*13}q24,{8 if i%2 else -8} {46-i*4},2', .5) for i in range(4)]; return a.line('M-16,28q12,22 4,48M10,26q-8,24 0,44', .4)
 part('weaver_nest', nest(), motion=[sway(4, 2.9)], gust=True); part('weaver_bird', Art().fill('M-20,2L-44,8L-24,-8Z', 'dry2', .8).fill('M-24,-2C-22,-22 0,-28 14,-24C24,-24 28,-14 24,-6C16,10 -14,12 -24,-2Z', 'glow_sun').fill('M10,-24C24,-28 32,-16 26,-8C18,-6 10,-12 10,-24Z', 'dark', 0).fill('M27,-16L40,-12L27,-8Z', 'dark', .7).ell(19, -17, 2.2, 2.2, 'red', 0), motion=[bob(.3, .06, 1.9, 4.6), sway(7, 1.9)])
 def drum(): a = Art().fill('M-42,-92C-40,-50 -30,-30 -20,-24L-26,6H26L20,-24C30,-30 40,-50 42,-92Z', 'cu2').fill('M14,-92H42C40,-50 30,-30 20,-24L26,6H8L6,-24C14,-40 16,-70 14,-92Z', 'cu3', 0).ell(0, -92, 43, 12, 'cream'); a.stroke('M-41,-82L-30,-44L-18,-80L-6,-40L6,-80L18,-42L30,-80L34,-50', 'dry1', 3); return a.fill('M-26,-30C-10,-24 10,-24 26,-30L22,-20C8,-16 -8,-16 -22,-20Z', 'red', .7)
