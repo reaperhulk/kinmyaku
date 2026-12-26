@@ -57,13 +57,19 @@ def disc(R, fill, ring, seed, n=90, rough=.7):
     r = random.Random(seed); q = lambda k, z: [(R + (k + r.uniform(-1, 1) * z) * math.cos(t), R + (k + r.uniform(-1, 1) * z) * math.sin(t)) for t in np.linspace(0, 6.2832, n, endpoint=False)]
     return Art().poly(q(R - 2.2, rough * .5), fill, 1.).fill(pathof(q(R - 6, .2)) + pathof(q(R - 7.2, .2)[::-1]), ring, 0)
 def up(cx, cy, s, c): return Art().fill(f'M{cx},{cy-15*s}C{cx+6*s},{cy-7*s} {cx+13*s},{cy-2*s} {cx+19*s},{cy+1*s}C{cx+14*s},{cy+4*s} {cx+9*s},{cy+3*s} {cx+6*s},{cy+1*s}C{cx+6*s},{cy+7*s} {cx+8*s},{cy+13*s} {cx+11*s},{cy+17*s}C{cx+4*s},{cy+14*s} {cx-4*s},{cy+14*s} {cx-11*s},{cy+17*s}C{cx-8*s},{cy+13*s} {cx-6*s},{cy+7*s} {cx-6*s},{cy+1*s}C{cx-9*s},{cy+3*s} {cx-14*s},{cy+4*s} {cx-19*s},{cy+1*s}C{cx-13*s},{cy-2*s} {cx-6*s},{cy-7*s} {cx},{cy-15*s}Z', c, 0)
-def hook(cx, cy, s, c): return Art().stroke(f'M{cx-15*s},{cy+17*s}C{cx-6*s},{cy+10*s} {cx-8*s},{cy+4*s} {cx},{cy-2*s}', c, 3.2 * s).fill(f'M{cx-3*s},{cy+1*s}L{cx+4*s},{cy-6*s}C{cx-2*s},{cy-15*s} {cx-8*s},{cy-14*s} {cx-12*s},{cy-8*s}C{cx-12*s},{cy-19*s} {cx+3*s},{cy-21*s} {cx+9*s},{cy-11*s}C{cx+19*s},{cy-6*s} {cx+19*s},{cy+9*s} {cx+8*s},{cy+10*s}C{cx+14*s},{cy+5*s} {cx+13*s},{cy},{cx+7*s},{cy-2*s}L{cx},{cy+5*s}Z'.replace(f'{cy},{cx+7*s}', f'{cy} {cx+7*s}'), c, 0)
+def ring(cx, cy, rx, ry, w): return pathof([(cx + rx * math.cos(t), cy + ry * math.sin(t)) for t in np.linspace(0, 6.283, 48)]) + pathof([(cx + (rx - w) * math.cos(t), cy + (ry - w) * math.sin(t)) for t in np.linspace(6.283, 0, 48)])
+def hook(c):
+    """A claw that opens upward over a coil of line. An arched head on a stick would look like a pickaxe. Its middle is at 0,0."""
+    a = Art().fill(taper([(0, 6), (0, -8)], [3.4, 3.8]), c, 0).fill('M-4.2,-8.6H4.2L0,-19.4Z', c, 0)
+    for k in (-1, 1): a.fill(f'M0,1.6C{8*k},1.4 {12.4*k},-3.4 {12.6*k},-9.4L{9*k},-7.4L{12.8*k},-18L{19.4*k},-9L{16*k},-9.6C{15.8*k},-1 {10*k},6.2 0,6.4Z', c, 0)
+    for y in (9.2, 13.8, 18.4): a.fill(ring(0, y, 11.6, 3.9, 2.3), c, 0)
+    return a.stroke('M11,18.4C14.4,19.4 16.6,18.4 18.4,15.8', c, 2.3)
 def strike(c):
     """The pickaxe at the end of a swing, with the sweep of it behind: the sign for swinging it. Its middle is at 0,0."""
     return Art().fill(taper([(-11, 11), (5.6, -5.6)], [3.6, 3]), c, 0).fill('M-3.4,-9.6C5,-11.4 11.4,-5 9.6,3.4C8.6,-1.4 6.6,-4 5,-5C4,-6.6 1.4,-8.6 -3.4,-9.6Z', c, 0).stroke('M-12.6,-2.4C-12,-8.6 -8.6,-12 -2.4,-12.6M12.6,8.4C12,10.4 10.6,12 8.4,12.6', c, 1.8)
 for held in (0, 1):
     f_, r_, g_ = (('ink', 'cream2', 'cream'), ('cream', 'ink', 'ink'))[held]; n = '_held' * held
-    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('swing' + n, disc(32, f_, r_, 3).add(strike(g_), 32, 32, 1.18), 64, 64, 1.5); art('grapple' + n, disc(32, f_, r_, 2).add(hook(32, 32, .92, g_)), 64, 64, 1.5)
+    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('swing' + n, disc(32, f_, r_, 3).add(strike(g_), 32, 32, 1.18), 64, 64, 1.5); art('grapple' + n, disc(32, f_, r_, 2).add(hook(g_), 32, 32, .98), 64, 64, 1.5)
 sb = Art().fill(pathof([(60 + 57 * math.cos(t), 60 + 57 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]), 'ink', 0); base = Art()
 base.fill(pathof([(60 + 58 * math.cos(t), 60 + 58 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]) + pathof([(60 + 55.5 * math.cos(t), 60 + 55.5 * math.sin(t)) for t in np.linspace(6.283, 0, 120)]), 'cream', .6)
 for k in range(4):
@@ -121,10 +127,28 @@ def tool_boots(i): return Art().add(boot(25, 9, i), 0, 0, 1).add(boot(8, 16, i),
 for i in range(6):
     for n, fn in (('pickaxe', tool_pick), ('lamp', tool_lamp), ('pack', tool_pack), ('boots', tool_boots)): art(f'{n}_{i + 1}', fn(i), 64, 64, 1.7, folder='Tools')
 sp = Art().add(boot(14, 4, 5)); sp.stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'dark', 4.2).stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'steel', 2.2); art('springBoots', sp, 64, 64, 1.7, folder='Tools')
-gr = Art().stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'dark', 5).stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'straw', 3); gr.add(Art().fill('M-2,10L-1.6,-6C-10,-7 -15,-2 -14,8C-24,-6 -12,-20 0,-17C12,-20 24,-6 14,8C15,-2 10,-7 1.6,-6L2,10Z', 'steel', 1.1).ell(0, 11, 4, 4, 'gold', .9), 39, 21, 1.02, False, 42); art('grapple_line', gr, 64, 64, 1.7, folder='Tools')
+def coil(cx, y, rx, ry, n, step, w):
+    """Turns of straw rope lying on each other, seen a little from above."""
+    a = Art()
+    for i in range(n):
+        q = y - i * step; a.fill(ring(cx, q, rx, ry, w), 'straw', 1.1)
+        a.line(''.join(f'M{cx + (rx - .6) * math.cos(t):.1f},{q + (ry - .6) * math.sin(t):.1f}L{cx + (rx - w + .6) * math.cos(t + .16):.1f},{q + (ry - w + .6) * math.sin(t + .16):.1f}' for t in np.linspace(.2, 2.94, 11)), .6)
+    return a
+gr = Art().add(coil(32, 53, 21, 7.4, 3, 5.4, 4.2)).fill('M29.8,45V24H34.2V45Z', 'steel', 1).fill('M27,22H37L32,4Z', 'steel', 1.1)
+for k in (-1, 1): gr.fill(f'M32,33C{32+12*k},33 {32+17*k},27 {32+17*k},19.6L{32+12*k},22L{32+18*k},6L{32+27*k},19L{32+22*k},19C{32+22*k},31 {32+15*k},40 32,40Z', 'steel', 1.1)
+gr.ell(32, 37, 4.4, 4.4, 'gold', .9); art('grapple_line', gr, 64, 64, 1.7, folder='Tools')
+ro = Art().add(coil(32, 48, 25, 9.6, 5, 6, 5.6)).stroke('M55,46C61,48 60,55 53,58', 'dark', 5.6).stroke('M55,46C61,48 60,55 53,58', 'straw', 3.6)
+ro.fill('M23,20H41V44L32,50L23,44Z', 'seal', 1.1).fill('M32,24L39,31H36.6V40H27.4V31H25Z', 'cream', 0); art('rope', ro, 64, 64, 1.7, folder='Tools')
 mi = Art().add(tool_lamp(5), -7, 4, .92).fill('M42,6C60,10 62,38 50,54C46,38 45,22 42,6Z', 'ice2', 1.1).fill('M45,13C54,20 55,36 50,46C48,34 47,24 45,13Z', 'ice1', 0); art('mirrorLamp', mi, 64, 64, 1.7, folder='Tools')
 di = Art().fill('M14,34C14,8 50,8 50,34V46H14Z', 'brass', 1.1).fill('M20,30C20,16 32,13 38,14C30,18 26,26 26,40H20Z', 'brass1', 0).fill('M42,18C50,24 50,36 50,46H42C46,36 46,26 42,18Z', 'brass2', 0).fill('M9,44H55V54H9Z', 'brass2', 1).ell(32, 32, 10.6, 10.6, 'brass2', 1).ell(32, 32, 7.6, 7.6, 'glow_teal', .8).fill('M27,30C28,26 31,25 34,25.6C31,27 29,29 28.6,32Z', 'white', 0).stroke('M32,12V4M26,4H38', 'dark', 2.6); [di.ell(x, 49, 1.8, 1.8, 'brass1', .6) for x in (14, 23, 32, 41, 50)]; art('divingBell', di, 64, 64, 1.7, folder='Tools')
 # ---- small ornaments
+def burst():
+    """Rays that stand behind something rare as it is picked up."""
+    r = random.Random(12); a = Art()
+    for k in range(16):
+        t = math.radians(k * 22.5); n, m = 27 + r.uniform(-2, 2), (46 if k % 2 else 38) + r.uniform(-3, 3); a.fill(taper([(48 + n * math.cos(t), 48 + n * math.sin(t)), (48 + m * math.cos(t), 48 + m * math.sin(t))], [1.4, 4.4 if k % 2 else 3.2]), 'gold' if k % 2 else 'gold1', .7)
+    return a
+art('burst', burst(), 96, 96, 1)
 def crackline(w, seed, y=8):
     r = random.Random(seed); xs = np.linspace(2, w - 2, 26); p = [(x, y + r.uniform(-3.4, 3.4) * math.sin(math.pi * i / 25) ** .5) for i, x in enumerate(xs)]; v = [2.8 * r.uniform(.6, 1.2) * math.sin(math.pi * (i + .6) / 26.2) ** .6 + .3 for i in range(26)]; a = Art()
     for i in range(3, 24, 4): q = p[i]; s = r.choice([-1, 1]); a.fill(taper([q, (q[0] + 6, q[1] + 3 * s), (q[0] + 10, q[1] + 6.4 * s)], [1.6, 1.1, .2]), 'gold', 0)

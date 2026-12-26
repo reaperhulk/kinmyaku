@@ -5,17 +5,22 @@ import SwiftUI
 /// Every screen with made-up numbers, for Xcode's canvas. Resize the canvas to see the Duo's shapes.
 @MainActor
 private enum Sample {
+    static let worth: [Ore: Int] = [.copper: 5, .silver: 14, .amethyst: 40, .opal: 100, .pearl: 220]
+
     static let village = VillageState(
         coins: 1_240, gold: 9,
-        pack: [.copper: 6, .silver: 4, .amethyst: 2, .gold: 2], packWorth: 86,
+        pack: [.copper: 6, .silver: 4, .amethyst: 2, .gold: 2], packCapacity: 18, worth: worth,
         tools: [
-            .init(tool: .pickaxe, level: 2, price: 800, canBuy: true, needsRepair: false),
-            .init(tool: .lamp, level: 1, price: 180, canBuy: true, needsRepair: false),
-            .init(tool: .pack, level: 2, price: 700, canBuy: false, needsRepair: true),
+            .init(tool: .pickaxe, level: 2, price: 800, canBuy: true, needsRepair: false,
+                  changes: [.init(name: "Hard rock", now: "5", next: "3", unit: "blows"), .init(name: "Can dig dense rock"), .init(name: "Digs two blocks deep")]),
+            .init(tool: .lamp, level: 1, price: 180, canBuy: true, needsRepair: false,
+                  changes: [.init(name: "Burns", now: "2:20", next: "3:10"), .init(name: "Shines", now: "5", next: "5.6", unit: "blocks")]),
+            .init(tool: .pack, level: 2, price: 700, canBuy: false, needsRepair: true, changes: [.init(name: "Holds", now: "26", next: "36", unit: "pieces")]),
             .init(tool: .boots, level: 5, price: nil, canBuy: false, needsRepair: false),
         ],
         mendings: [.bathhouse, .forge, .stampOffice, .assayOffice].map { .init(repair: $0, isDone: false, canAfford: $0 != .assayOffice) }
             + [.lanterns, .workshop, .lift, .teahouse].map { .init(repair: $0, isDone: true, canAfford: false) },
+        ropes: .init(price: 25, held: 1, most: 3),
         stamps: [.japan, .iceland, .antarctica, .jordan, .egypt, .morocco], worn: [.iceland, .antarctica], charmSlots: 2)
 
     static var map: MapState {
@@ -31,7 +36,7 @@ private enum Sample {
         return state
     }
 
-    static let display = PlayDisplayState(health: 3, maxHealth: 5, lamp: 0.62, packCount: 14, packCapacity: 24, coins: 1_240, gold: 9, bubbles: 5)
+    static let display = PlayDisplayState(health: 3, maxHealth: 5, lamp: 0.62, packCount: 14, packCapacity: 24, packWorth: 166, packGold: 2, coins: 1_240, gold: 9, bubbles: 5)
 }
 
 private struct VillagePreview: View {
@@ -40,6 +45,27 @@ private struct VillagePreview: View {
     var body: some View {
         VillageMenu(state: Sample.village, tab: $tab) {}
             .background { ScreenArt.texture("waves").ignoresSafeArea() }
+    }
+}
+
+/// Tap to pick up the next ore. Quick taps show several at once.
+private struct PickupPreview: View {
+    @State private var log = PickupLog()
+    @State private var taps = 0
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 20)) { time in
+            GeometryReader { space in
+                PickupStack(pickups: log.pickups, point: CGPoint(x: space.size.width / 2, y: space.size.height / 2), area: CGRect(origin: .zero, size: space.size))
+            }
+            .onChange(of: time.date) { log.expire(at: time.date.timeIntervalSinceReferenceDate) }
+        }
+        .background(Color(red: 0.2, green: 0.33, blue: 0.42))
+        .onTapGesture {
+            let ore = [Ore.copper, .copper, .silver, .gold, .amethyst, .opal, .pearl][taps % 7]
+            log.add(ore, worth: Sample.worth[ore] ?? 0, at: Date.now.timeIntervalSinceReferenceDate)
+            taps += 1
+        }
     }
 }
 
@@ -58,6 +84,10 @@ private struct SettingsPreview: View {
     }
 }
 #Preview("Shop") { VillagePreview(tab: .shop) }
+#Preview("Pack") { PackPage(state: Sample.village) {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
+#Preview("Pickups") {
+    PickupPreview()
+}
 #Preview("Mend") { VillagePreview(tab: .mend) }
 #Preview("Charms") { VillagePreview(tab: .charm) }
 #Preview("Stamps") { VillagePreview(tab: .stamp) }

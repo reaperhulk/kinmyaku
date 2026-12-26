@@ -761,10 +761,22 @@
 64
 ]
 },
+"Tools/rope": {
+"size": [
+64,
+64
+]
+},
 "Tools/springBoots": {
 "size": [
 64,
 64
+]
+},
+"burst": {
+"size": [
+96,
+96
 ]
 },
 "button_blue": {
