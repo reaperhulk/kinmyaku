@@ -236,6 +236,17 @@ private func shaft() -> Game {
         }
     }
 
+    /// Digging straight down for the first ore must not end in a cave with a long climb out of it.
+    @Test(arguments: 1...(ProcessInfo.processInfo.environment["SEEDS"].flatMap(Int.init) ?? 60)) func noCaveLiesUnderTheFirstOre(seed: Int) {
+        let world = World(seed: UInt64(seed))
+        let holes = (1..<10).flatMap { y in (8..<17).filter { !world.isSolid($0, y) }.map { Cell($0, y) } }
+        let floating = world.stashes.filter { !world.canStand($0) }.map(\.cell)
+        let finds = world.hidden.map(\.cell), buried = finds.filter { world.isSolid($0.x, $0.y) && $0.y < 12 }
+        #expect(holes == [])
+        #expect(floating == [])
+        #expect(buried == [])
+    }
+
     /// Every better pickaxe is quicker than the one before, and the last is about twice as quick as the first.
     @Test func betterPickaxesAreQuicker() {
         var progress = Progress(), intervals = [progress.digInterval]
