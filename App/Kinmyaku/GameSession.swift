@@ -1253,6 +1253,9 @@ final class GameSession {
     /// Plays a scene now, for measuring.
     func perform(_ scene: StoryScene) { tell(scene) }
     func changeSky() { scenery.show(Self.skyNow) }
+
+    /// Only the label, for `-flood`.
+    func pretendFind(_ ore: Ore) { pickups.add(ore, worth: ore == .gold ? 0 : ore.value, at: clock) }
     #endif
 
     /// Nobody touches the screen during a scene, so the phone must not lock by itself. While the message waits to be closed it may,

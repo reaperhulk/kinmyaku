@@ -23,6 +23,7 @@ final class GameView: UIView {
     private var lastRow: Float = 0
     private lazy var renderer = Renderer(layer: metalLayer)
     private var displayLink: CADisplayLink?
+    private var queue = PictureQueue(), undrawn = 0.0
     private var hingeOpenness = 1.0
     private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "layout")
 
@@ -119,6 +120,7 @@ final class GameView: UIView {
         #if targetEnvironment(macCatalyst)
         window.windowScene?.titlebar?.titleVisibility = .hidden
         #endif
+        // A CAMetalDisplayLink was tried in its place. It never waits, but leaves the graphics chip less time: 57 pictures a minute came late.
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
         framesWanted = 0
         link.add(to: .main, forMode: .common)
@@ -167,7 +169,7 @@ final class GameView: UIView {
         #if DEBUG || MEASURE
         let start = CACurrentMediaTime()
         Meters.beginLaps()
-        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: min(framesWanted, window?.screen.maximumFramesPerSecond ?? 120)) }
+        defer { Soak.current?.frameEnded(link, began: start, rate: min(framesWanted, window?.screen.maximumFramesPerSecond ?? 120)) }
         #endif
         let steps = loop.advance(to: link.targetTimestamp, speed: session.speed)
         if session.isPaused { controls.releaseAll() }
@@ -211,7 +213,18 @@ final class GameView: UIView {
             UIApplication.shared.isIdleTimerDisabled = staysOn
         }
         // The title covers everything. One frame is drawn behind it, to have the pictures ready.
-        if session.screen != .title || !hasDrawn { drawScene(input, elapsed: elapsed) }
+        if session.screen != .title || !hasDrawn {
+            undrawn += elapsed
+            if queue.skips(at: link.targetTimestamp) {
+                #if DEBUG || MEASURE
+                Meters.skips += 1
+                #endif
+            } else {
+                drawScene(input, elapsed: undrawn)
+                undrawn = 0
+                queue.waited(renderer.pictureWait)
+            }
+        }
         #if DEBUG || MEASURE
         if !hasDrawn { Meters.titleAge = Meters.age }
         #endif
@@ -392,5 +405,23 @@ final class GameView: UIView {
 private extension SIMD4<Float> {
     init(_ rect: CGRect) {
         self.init(Float(rect.minX), Float(rect.minY), Float(rect.width), Float(rect.height))
+    }
+}
+
+/// Finds out when one picture too many waits for the display. That happens after a frame that came late, and stays: from then on every frame
+/// has to wait about 6 ms until the layer gives back a picture, and now and then half of the frames come late for a while.
+/// Leaving out one picture ends it.
+struct PictureQueue {
+    /// Frames in a row that had to wait, and until when no other picture is left out.
+    private var waits = 0, rest = -Double.infinity
+
+    /// How long the last frame waited for a picture to draw into.
+    mutating func waited(_ seconds: Double) { waits = seconds > 0.003 ? waits + 1 : 0 }
+
+    /// Whether to leave this picture out. Not more than twice a second, in case that the wait has another reason.
+    mutating func skips(at time: Double) -> Bool {
+        guard waits >= 4, time >= rest else { return false }
+        (waits, rest) = (0, time + 0.5)
+        return true
     }
 }

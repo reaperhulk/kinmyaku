@@ -17,6 +17,31 @@ final class Soak {
     /// `-hide labels` leaves out a part of the display, to see what it costs: labels, buttons, voices, page, or of the page plates, actions or cards.
     static let hidden = Set((UserDefaults.standard.string(forKey: "hide") ?? "").split(separator: ",").map(String.init))
 
+    /// `-flood 0.7` has her find something every so many seconds, one ore after the other, so that new labels come all the time.
+    private static let flood = UserDefaults.standard.double(forKey: "flood")
+    private var nextFind = 0.0, foundCount = 0
+    /// `-spot "The last gate"` stays in one of the places of the page "Go to", by how its title begins.
+    static let spot = UserDefaults.standard.string(forKey: "spot").flatMap { title in Warp.all.first { $0.title.hasPrefix(title) } }
+
+    /// `-hiccup 5` holds the app up for 20 ms every five seconds, to see how soon the display is smooth again.
+    private static let hiccups = UserDefaults.standard.double(forKey: "hiccup")
+    private var nextHiccup = 0.0
+
+    private func hiccup() {
+        let now = CACurrentMediaTime()
+        guard Self.hiccups > 0, now > nextHiccup else { return }
+        nextHiccup = now + Self.hiccups
+        Thread.sleep(forTimeInterval: 0.02)
+    }
+
+    private func find(_ session: GameSession) {
+        let now = CACurrentMediaTime()
+        guard Self.flood > 0, now > nextFind else { return }
+        nextFind = now + Self.flood
+        session.pretendFind(Ore.allCases[foundCount % Ore.allCases.count])
+        foundCount += 1
+    }
+
     /// Everything mended and every tool the best, as at the end of the game, when the most is on screen. `-tools 0` begins with the first ones.
     static func session() -> GameSession {
         current = Soak()
@@ -24,7 +49,7 @@ final class Soak {
         try? FileManager.default.removeItem(at: folder)
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
-        try! store.save(side.flatMap { Warp.place($0).game() } ?? Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
+        try! store.save((spot ?? side.map(Warp.place)).flatMap { $0.game() } ?? Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: UserDefaults.standard.object(forKey: "tools") == nil, isParty: isParty))
         return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
 
@@ -65,8 +90,9 @@ final class Soak {
     /// `-leg 5` begins at the Edge of the Sea.
     private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count + UserDefaults.standard.integer(forKey: "leg"), legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
-    private var place: String { Self.side.map { $0.songs.isEmpty ? $0.title : "\($0.title), \(hall) done" } ?? scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
-    private(set) var sky: SkyName? = .snow
+    private var place: String { Self.spot.map { $0.title + (sky.map { ", \($0)" } ?? "") } ?? Self.side.map { $0.songs.isEmpty ? $0.title : "\($0.title), \(hall) done" } ?? scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
+    /// `-sky rain` begins with another one.
+    private(set) var sky: SkyName? = UserDefaults.standard.string(forKey: "sky").flatMap(SkyName.init) ?? .snow
 
     private func goOn(_ session: GameSession) {
         (index, legTime, isThere, isTold) = (index + 1, 0, leg.story != nil, false)
@@ -84,6 +110,12 @@ final class Soak {
         scene = session.story?.scene
         if session.isStoryWaiting { session.closeStory() }
         guard session.screen == .play, !session.isAskingToGoHome else { return Input() }
+        find(session)
+        hiccup()
+        if Self.spot != nil {
+            legTime += Double(steps) / 120
+            return Input(move: Vec2(legTime.truncatingRemainder(dividingBy: 2) < 1 ? 1 : -1, 0), jump: legTime.truncatingRemainder(dividingBy: 2.5) < 0.35)
+        }
         if let side = Self.side {
             legTime += Double(steps) / 120
             if side == .finnsDoors { return (0..<steps).map { _ in tour.input(session) }.last ?? Input() }
@@ -216,7 +248,8 @@ final class Soak {
     private var slow: [(seconds: Double, at: Double, place: String, story: String)] = []
 
     /// Hears about every frame when it is done. `time` is when the display showed the last one, and `began` when work on this one started.
-    func frameEnded(at time: Double, began start: Double, rate: Int) {
+    func frameEnded(_ link: CADisplayLink, began start: Double, rate: Int) {
+        let time = link.timestamp
         let (waited, graphics) = (Meters.takeWaits(), Meters.takeGraphics()), end = CACurrentMediaTime()
         let outside = max(start - lastEnd - Meters.takeIdle(), 0)
         lastEnd = end
@@ -237,7 +270,9 @@ final class Soak {
         new.outside = [outside]
         new.graphics = graphics
         new.missed = max(Int(((time - last) * Double(rate)).rounded()) - 1, 0)
-        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, outside %.1f, ", new.work[0] * 1000, waited * 1000, outside * 1000) + Meters.story + " | " + changes.filter { CACurrentMediaTime() - $0.value < 0.1 }.map(\.key).sorted().joined(separator: ", "))) }
+        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, outside %.1f, ", new.work[0] * 1000, waited * 1000, outside * 1000)
+            + String(format: "link %.1f, heat \(ProcessInfo.processInfo.thermalState.rawValue), ", link.duration * 1000)
+            + Meters.story + " | " + changes.filter { CACurrentMediaTime() - $0.value < 0.1 }.map(\.key).sorted().joined(separator: ", "))) }
         if new.work[0] > 0.005 { slow.append((new.work[0], time - began, place, Meters.story)) }
         last = time
         let now = CACurrentMediaTime(), recent = changes.filter { now - $0.value < 0.1 }.map(\.key)
@@ -249,7 +284,7 @@ final class Soak {
         if places[place] == nil { order.append(place) }
         places[place, default: Numbers()].add(new)
 
-        guard time - began >= Double(minute + 1) * 60 else { return }
+        guard time - began >= min(Double(minute + 1), Self.minutes) * 60 else { return }
         minute += 1
         report()
         if Double(minute) >= Self.minutes { finish() }
@@ -282,6 +317,14 @@ final class Soak {
         }
         // In order of time, to see what they gather around.
         Meters.say("all: " + hitches.map { String(format: "%.2f:%.0f", $0.at, $0.seconds * 1000) }.joined(separator: " "))
+        // Several late ones in a row, which is when somebody sees it.
+        var bursts: [[Double]] = []
+        for one in hitches where one.seconds < 0.03 {
+            if let last = bursts.last?.last, one.at - last < 0.06 { bursts[bursts.count - 1].append(one.at) } else { bursts.append([one.at]) }
+        }
+        Meters.say("pictures left out: \(Meters.skips)")
+        Meters.say(Meters.screenReport(rate: 120))
+        Meters.say("bursts: " + bursts.filter { $0.count >= 5 }.map { String(format: "%.2f:\($0.count)", $0[0]) }.joined(separator: " "))
         Meters.say("cards: " + comings.joined(separator: " "))
         for (name, count) in shown.sorted(by: { $0.key < $1.key }) { Meters.say("\(name): \(count.missed) late of \(count.frames)") }
         Meters.say("soak finished")
