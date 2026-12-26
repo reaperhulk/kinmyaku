@@ -176,3 +176,41 @@ def _(r):
 def _(r):
     """The sea lets go of the cave with a long breath, and rolls the shells after it."""
     return wide(4.6, [(0, ambience.surf(r, 3.8, 130, 2500, .2), .8), (.4, bubbles(r, 2.6, 46, 380, 1500, 0, .6), .4)] + shells(r, .7, 2.6, 26), 2.4, .24)
+
+
+# What he finds in his ten jars. Each thing makes its own small noise, and his music box says thank you
+
+BOX = [(0, 79), (.14, 83), (.28, 86)]
+
+
+def knocks(r, f, times, make=wood, gain=.7):
+    return [(at, make(r, f * r.uniform(.96, 1.04)), gain * v) for at, v in times]
+
+
+def jingles(r, f, at):
+    """A small round bell with its clapper gone: the shell only ticks."""
+    return [(at + .11 * k, ring(r, f, [1, 1.7, 2.6], [.025, .018, .01], .08), .5) for k in range(5)]
+
+
+KEEPSAKES = {
+    "sock": lambda r: [(0, cloth(r, 1.1), .9), (.2, cloth(r, 1.35, .06), .5)],
+    "spoon": lambda r: [(0, take(r, "impactMining", 1.5, 200, 6000, .03), .5)] + knocks(r, 820, ((0, .8), (.17, 1))) + [(.34, thud(r, 180, .03), .8), (.34, wood(r, 700), .5), (.55, wood(r, 1040), .9)],
+    "lid": lambda r: [(.30 * (1 - .8 ** k), ring(r, 1250 + 14 * k, [1, 2.32, 4.25], [.09, .05, .03], .16), .7 * .86 ** k) for k in range(12)],
+    "acorn": lambda r: knocks(r, 1350, ((0, .9), (.13, .6), (.21, .4), (.26, .25))) + [(.42, cloth(r, 1.3, .05), .6), (.62, cloth(r, 1.2, .05), .5)],
+    "bell": lambda r: jingles(r, 1700, 0) + jingles(r, 1760, .62),
+    "smaller_jar": lambda r: [(0, ring(r, 980, [1, 2.32, 4.25], [.14, .08, .04], .3), .7), (.22, take(r, "impactWood_light", 1.35, 200, 7000, .06), .7)],
+    "button": lambda r: [(0, ring(r, 2300, [1, 2.4, 4.1], [.02, .014, .01], .06), .8), (.09, ring(r, 2380, [1, 2.4, 4.1], [.02, .014, .01], .06), .5), (.15, ring(r, 2420, [1, 2.4, 4.1], [.02, .014, .01], .06), .3), (.32, cloth(r, 1.3, .06), .5)],
+    "feather": lambda r: [(0, swish(r, .30, 700, 3200, .25), .5), (.32, swish(r, .45, 1600, 5200, .5), .3), (.80, beads(r, 3, .1), .5)],
+    "other_sock": lambda r: [(0, cloth(r, 1.1), .9), (.24, cloth(r, 1.1), .9), (.42, cloth(r, 1.35, .06), .5)],
+    "empty_jar": lambda r: [(0, ring(r, 560, [1, 2.32, 4.25], [.16, .09, .05], .35), .5), (.12, cloth(r, .9, .14), .7), (.42, ring(r, 520, [1, 2.32, 4.25], [.12, .07, .04], .3), .4), (.55, thud(r, 170, .04), .6), (.62, beads(r, 4, .3), .4)],
+}
+
+
+def keepsake(r, name):
+    noise = [(at, x / np.abs(x).max(), gain) for at, x, gain in KEEPSAKES[name](r)]
+    after = max(at for at, _, _ in noise) + (.9 if name == "empty_jar" else .24)  # he waits to be found
+    return tune(after + 1.9, noise + [(after + at, s.glass(n, .7, seed="box"), .75) for at, n in BOX] + [(after + .28, s.harp(67, 2, .5), .45)], 1.3, .2)
+
+
+for _name in KEEPSAKES:
+    once(f"keepsake_{_name}", -11)(lambda r, name=_name: keepsake(r, name))

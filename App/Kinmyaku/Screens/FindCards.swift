@@ -34,7 +34,7 @@ struct FindCard: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .frame(maxWidth: 344, minHeight: 112)
-        .paperSheet(mended: true)
+        .paperCard(mended: true)
         .background { RoundedRectangle(cornerRadius: 14).fill(ScreenArt.deepInk.opacity(0.4)).offset(y: 5) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .combine)

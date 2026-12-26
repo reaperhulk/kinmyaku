@@ -3336,6 +3336,96 @@
   "peak": -17.2
  },
  {
+  "name": "keepsake_sock",
+  "channels": 1,
+  "frames": 112320,
+  "seconds": 2.34,
+  "loop": null,
+  "lufs": -23.9,
+  "peak": -10.5
+ },
+ {
+  "name": "keepsake_spoon",
+  "channels": 1,
+  "frames": 129120,
+  "seconds": 2.69,
+  "loop": null,
+  "lufs": -26.5,
+  "peak": -11.2
+ },
+ {
+  "name": "keepsake_lid",
+  "channels": 1,
+  "frames": 115883,
+  "seconds": 2.414,
+  "loop": null,
+  "lufs": -23.8,
+  "peak": -10.9
+ },
+ {
+  "name": "keepsake_acorn",
+  "channels": 1,
+  "frames": 132480,
+  "seconds": 2.76,
+  "loop": null,
+  "lufs": -23.7,
+  "peak": -11.0
+ },
+ {
+  "name": "keepsake_bell",
+  "channels": 1,
+  "frames": 153600,
+  "seconds": 3.2,
+  "loop": null,
+  "lufs": -23.7,
+  "peak": -11.0
+ },
+ {
+  "name": "keepsake_smaller_jar",
+  "channels": 1,
+  "frames": 113280,
+  "seconds": 2.36,
+  "loop": null,
+  "lufs": -23.6,
+  "peak": -11.0
+ },
+ {
+  "name": "keepsake_button",
+  "channels": 1,
+  "frames": 118080,
+  "seconds": 2.46,
+  "loop": null,
+  "lufs": -23.6,
+  "peak": -10.9
+ },
+ {
+  "name": "keepsake_feather",
+  "channels": 1,
+  "frames": 141120,
+  "seconds": 2.94,
+  "loop": null,
+  "lufs": -25.0,
+  "peak": -11.0
+ },
+ {
+  "name": "keepsake_other_sock",
+  "channels": 1,
+  "frames": 122879,
+  "seconds": 2.56,
+  "loop": null,
+  "lufs": -24.3,
+  "peak": -10.9
+ },
+ {
+  "name": "keepsake_empty_jar",
+  "channels": 1,
+  "frames": 164160,
+  "seconds": 3.42,
+  "loop": null,
+  "lufs": -24.9,
+  "peak": -10.9
+ },
+ {
   "name": "creature_piglet_notice",
   "channels": 1,
   "frames": 40800,

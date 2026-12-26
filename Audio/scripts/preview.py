@@ -349,18 +349,30 @@ def company():
     return out * 0.85 / np.abs(out).max()
 
 
-def garden():
-    """The walled garden: three mirrors and their seeds, then the almond tree, and its bees."""
-    n = 44 * SR
-    out = loop("ambient_walled_garden", 5, n) + loop("music_walled_garden", 0, n) * .8
-    bees = loop("almond_bees_loop", 0, n)
-    bees[:, :30 * SR] = 0
-    out += bees
-    cues = [(at + d, name) for k, at in enumerate((4, 11, 18), 1) for d, name in ((0, f"mirror_turns_{k}"), (.9, f"seed_blooms_{k}"))]
-    for at, name in cues + [(25, "mirror_turns_1"), (26, "garden_blooms")]:
-        x = load(name)
+def side_quests():
+    """The walled garden to 0:36, the kiln to 0:52, the cave by the sea to 1:10, then the things in Finn's jars."""
+    out = np.zeros((2, 98 * SR))
+
+    def bed(name, start, end, gain=1.0):
+        x = loop(name, 0, int((end - start) * SR)) * gain
+        edge = np.minimum(np.arange(x.shape[1]), np.arange(x.shape[1])[::-1]) / (1.5 * SR)
+        out[:, int(start * SR):int(start * SR) + x.shape[1]] += x * np.minimum(1, edge)
+
+    for place, start, end in (("walled_garden", 0, 37), ("climbing_kiln", 36, 53), ("tide_cave", 52, 71)):
+        bed(f"ambient_{place}", start, end)
+        bed(f"music_{place}", start, end, .7)
+    bed("almond_bees_loop", 28, 37)
+    bed("kiln_fire_loop", 39, 53, .7)
+    bed("music_finns_room", 70, 98, .35)
+    cues = [(3, "mirror_turns_1"), (3.6, "seed_blooms_1"), (9, "mirror_turns_2"), (9.6, "seed_blooms_2"), (15, "mirror_turns_3"), (15.6, "seed_blooms_3"), (22, "mirror_turns_1"), (22.6, "garden_blooms")]
+    cues += [(38.5 + 2.5 * k, f"kiln_hearth_{k + 1}") for k in range(4)] + [(47.5, "kiln_opened"), (54, "tide_falls"), (59, "tide_rises"), (64, "tide_turns")]
+    at = 71
+    for name in [n for n in effects.EFFECTS if n.startswith("keepsake_")]:
+        cues.append((at, name))
+        at += load(name).shape[1] / SR - .3
+    for at, name in cues:
+        x = load(name)[:, :out.shape[1] - int(at * SR)]
         out[:, int(at * SR):int(at * SR) + x.shape[1]] += x
-    out[:, -3 * SR:] *= np.linspace(1, 0, 3 * SR)
     return out * 0.85 / np.abs(out).max()
 
 
@@ -387,7 +399,7 @@ if __name__ == "__main__":
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
         save(title, x)
     save("preview_company", company())
-    save("preview_garden", garden())
+    save("preview_side_quests", side_quests())
     save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))
