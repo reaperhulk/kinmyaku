@@ -33,7 +33,7 @@ extension MapState {
 
         var next = [player] + (0..<width).map { Cell($0, 0) }
         for stop in LiftStop.allCases where stop != .village && progress.reached.contains(stop) {
-            let cell = Cell(2, min(stop.rawValue * Layer.rows + 1, height - 1))
+            let cell = Cell(2, min(stop.row + 1, height - 1))
             next.append(cell)
             markers.append(Marker(kind: .lift, cell: cell))
         }

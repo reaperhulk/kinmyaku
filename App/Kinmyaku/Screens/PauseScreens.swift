@@ -177,7 +177,7 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        let stops = LiftStop.allCases.filter { $0 == here || destinations.contains($0) }
+        let stops = LiftStop.allCases.filter { $0 == here || destinations.contains($0) }.sorted { $0.row < $1.row }
         MenuFrame(title: "Lift", close: close) { _ in
             Page {
                 VStack(spacing: 8) {
@@ -187,7 +187,7 @@ struct LiftMenu: View {
                                 Sign(stop == here ? "here" : stop == .village ? "village" : "lift", size: 24)
                                 Text(stop.title).frame(maxWidth: .infinity, alignment: .leading)
                                 if stop != .village {
-                                    Text("\(stop.rawValue * Layer.rows) m").font(.printed(15, .subheadline))
+                                    Text("\(stop.row) m").font(.printed(15, .subheadline))
                                 }
                             }
                         }
