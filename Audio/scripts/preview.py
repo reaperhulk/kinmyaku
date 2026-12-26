@@ -5,6 +5,8 @@ out/preview_tools.m4a is a run of the tools, sand and water, without music.
 out/preview_music.m4a, preview_village.m4a and preview_creatures.m4a play the newer music and sounds one after another.
 out/preview_weather.m4a is the village's air at each hour and in each weather, much louder than in the game.
 out/preview_seasons.m4a is the music for the village at night, in snow and in spring, and for the shop, rooms and credits.
+out/preview_town.m4a walks down the whole street, and preview_places.m4a is the music behind its doorways.
+out/preview_moments.m4a has swings, selling, buying, tools and treasures, and preview_quests.m4a lanterns, letters and promises.
 out/preview_ground.m4a digs and walks on every kind of ground, and preview_scenery.m4a plays the things that move.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
@@ -14,10 +16,8 @@ import numpy as np
 
 import ambience
 import effects
+
 import ground
-import props
-import weather
-import work
 from build import MARGIN, OUT, decode, write_wav
 from synth import SR, rng
 
@@ -33,15 +33,12 @@ SCENES = [
     ("seam", 54, None, ["reached_seam", "collected_gold", "collected_gold"]),
 ]
 
-
 def load(name):
     return decode(OUT / "wav" / f"{name}.wav")
-
 
 def loop(name, start, n):
     x = load(name)
     return np.take(x[:, MARGIN:-MARGIN], np.arange(start * SR, start * SR + n), axis=1, mode="wrap")
-
 
 def tour(pieces, stage, overlap=3):
     """Plays stereo pieces one after another, each fading into the next."""
@@ -53,7 +50,6 @@ def tour(pieces, stage, overlap=3):
         x[:, -fade:] *= ramp[::-1]
         out[:, i * stage * SR:][:, :x.shape[1]] += x
     return out * min(1, 0.85 / np.abs(out).max())
-
 
 def scene(place, start, material, extras):
     r = rng(f"preview{place}")
@@ -69,7 +65,6 @@ def scene(place, start, material, extras):
         at += 5.5
     return out
 
-
 def save(name, x):
     wav = OUT / f"{name}.wav"
     write_wav(wav, x)
@@ -77,12 +72,44 @@ def save(name, x):
                     "-movflags", "+faststart", OUT / f"{name}.m4a"], check=True)
     wav.unlink()
 
-
 def seasons():
     """The village by night, in snow and in spring, then the shop, a hand-made room, Finn's room and the credits."""
     return [("music_village_night", 60, 28), ("music_village_snow", 0, 26), ("music_village_blossom", 44, 30), ("music_shop", 14, 24),
             ("music_rooms", 14, 24), ("music_finns_room", 0, 28), ("music_credits", 14, 74)], 2
 
+def town():
+    """A walk down the whole street, with everything mended: the festival piece goes on, and the players around her change."""
+    parts = ["harbour", "market", None, "crafts", "temple"]
+    stage, over = 24, 5
+    n = (len(parts) * stage + over) * SR
+    out = loop("music_village_lively", 0, n) + loop("ambient_village_day", 0, n)
+    for k, part in enumerate(parts):
+        print(stamp(k * stage), part or "centre, with the fiddler")
+        a, b = k * stage * SR, min(n, (k * stage + stage + over) * SR)
+        ramp = np.clip(np.minimum(np.arange(b - a), np.arange(b - a)[::-1]) / (over * SR), 0, 1)
+        for name, gain in [(f"music_town_{part}", 1), (f"ambient_town_{part}", 1.6)] if part else [("music_town_fiddler", 1)]:
+            out[:, a:b] += loop(name, 0, n)[:, a:b] * ramp * gain
+    out[:, -3 * SR:] *= np.linspace(1, 0, 3 * SR)
+    return out * min(1, 0.85 / np.abs(out).max())
+
+def places():
+    return [("music_lantern_path", 0, 34), ("music_hot_spring", 15, 28), ("music_climbing_kiln", 15, 28), ("music_tide_cave", 0, 30)], 2
+
+def moments():
+    """Tonight's single sounds, in the order in which a trip would bring them."""
+    pick = lambda start: [n for n in effects.EFFECTS if n.startswith(start)]
+    names = [(f"swing_{k}", .1) for k in (1, 2, 3)] + [(f"swing_fine_{k}", .1) for k in (1, 2, 3)]
+    for hide, kind in (("soft", "piglet"), ("soft", "penguin"), ("shell", "scorpion"), ("spines", "echidna"), ("wet", "puffer")):
+        names += [(f"strike_{hide}_1", -.2), (f"creature_{kind}_knocked", .2)]
+    names += [("collected_copper", -.4)] + [(f"collected_copper_{k}", -.4) for k in (2, 3, 4)] + [("collected_copper_5", .3)] + pick("first_") + ["rope_home"]
+    names += [(f"count_{ore}_{k}", -.14) for ore in ("copper", "silver", "amethyst", "opal", "pearl") for k in (1, 2, 3)] + ["sale_total_big"]
+    names += [("made_pickaxe", 0), "level_2", ("made_boots", 0), "level_4", ("made_lamp", 0), "level_6", "made_rocket", "achievement", "achievement_secret"]
+    names += ["umbrella_opens", ("cracker_lit", -.1), "cracker_blast_1", ("rocket_start", -.2), "rocket_spent", ("ground_dive", -.15), "ground_smash_1", "daruma_rises", "station_whistle"]
+    return names + [n for n in pick("treasure_") if n != "treasure_shelved"]
+
+def quests():
+    pick = lambda start: [n for n in effects.EFFECTS if n.startswith(start)]
+    return ["promise_made", "doorway_in"] + pick("painting_") + pick("lantern_lit_") + ["hall_opens", "letter_found", "letter_given", "promise_kept", "spring_returns", "kiln_lit", "kiln_opened", "tide_turns"]
 
 def album():
     """The newer music, a stretch of each piece. The village plays the same bars at every stage of its mending."""
@@ -91,7 +118,6 @@ def album():
              ("music_layer3_rose_city_2", 22, 24), ("music_layer4_red_earth_2", 45, 24), ("music_layer5_edge_of_the_sea_2", 52, 24),
              ("music_low_lamp", 0, 12), ("music_danger", 0, 14), ("music_opening", None, 26), ("music_family", 38, 44)]
     return stops, 2
-
 
 def sequence(gap, names):
     """Sounds one after another. A name may bring its own gap."""
@@ -108,10 +134,8 @@ def sequence(gap, names):
         total[:, i:i + x.shape[1]] += x
     return total * 0.85 / np.abs(total).max(), marks
 
-
 def stamp(at):
     return f"{int(at // 60)}:{int(at % 60):02d}"
-
 
 def play_album(album):
     stops, overlap = album()
@@ -129,13 +153,11 @@ def play_album(album):
         at += length
     return out * min(1, 0.85 / np.abs(out).max())
 
-
 def neighbourhood():
     names = [n for n in effects.EFFECTS]
     pick = lambda start: [n for n in names if n.startswith(start)]
     return pick("repair_") + pick("charm_") + ["found_ability"] + pick("found_elara_") + pick("elara_") + pick("finn_") \
         + pick("villager_") + pick("book_") + pick("page_") + pick("shop_") + ["tool_made", "message", "game_start"] + pick("menu_")
-
 
 def digging():
     """Three steps, three blows and the break, for every kind of ground."""
@@ -153,7 +175,6 @@ def digging():
             out[:, i:i + x.shape[1]] += x
     return out * 0.85 / np.abs(out).max()
 
-
 def scenery():
     """Everything in props.py and work.py, and the moments in weather.py. Loops are heard for three seconds."""
     parts = []
@@ -169,7 +190,6 @@ def scenery():
         print(stamp(at), name)
         at += max(0.5, x.shape[1] / SR * 0.8)
     return out[:, :int((at + 1.5) * SR)] * 4
-
 
 def tools():
     """(second, sound), and for a loop how long to play it."""
@@ -191,13 +211,11 @@ def tools():
         out[:, i:i + x.shape[1]] += x
     return out * 0.85 / np.abs(out).max()
 
-
 def skies():
     names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
     for k, name in enumerate(names):
         print(stamp(k * 13), name)
     return tour([loop(name, 12, 16 * SR) * 5 for name in names], 13)
-
 
 if __name__ == "__main__":
     save("preview_weather", skies())
@@ -205,7 +223,9 @@ if __name__ == "__main__":
     save("preview_scenery", scenery())
     save("preview_music", play_album(album))
     save("preview_seasons", play_album(seasons))
-    for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")])):
+    save("preview_town", town())
+    save("preview_places", play_album(places))
+    for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")]), ("preview_moments", moments()), ("preview_quests", quests())):
         x, marks = sequence(0.3, names)
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
         save(title, x)
