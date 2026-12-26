@@ -95,11 +95,11 @@ public enum Neighbour: String, Sendable, Hashable, CaseIterable {
         case .mother: -9.3
         case .noodleCook: -3.6
         case .teaSeller: 0.3
-        case .kendamaBoy: 4.75
+        case .whittler: 4.75
         case .shopkeeper: 7.1
         case .oldMiner: 13.45
         case .oilGirl: 16.0
-        case .whittler: 20.6
+        case .kendamaBoy: 27.2
         case .umbrellaMaker: 38.3
         case .bubbleGirl: 59.2
         }

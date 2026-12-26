@@ -106,9 +106,11 @@ struct VillagerTests {
         let stands = try #require((sheet["scenes"] as? [String: Any])?["stands"] as? [[String: Any]])
         for repair in Repair.allCases where repair != .lanterns {
             let door = try #require(stands.first { $0["tag"] as? String == "door_\(repair.rawValue)" }?["x"] as? Double, "\(repair)")
-            #expect((0.5...1.3).contains(door - repair.workplace.x), "\(repair) at \(repair.workplace.x), door at \(door)")
+            #expect((0.5...1.3).contains(abs(door - repair.workplace.x)), "\(repair) at \(repair.workplace.x), door at \(door)")
         }
         for person in Townsperson.allCases { for stream in [-17.35, 22.1, 52.4] { #expect(abs(person.workplace.x - stream) > 1.4) } }
+        // The ways into the side stories.
+        for person in Townsperson.allCases { for way in [-37.4, 20.4, 41.2, 47.75] { #expect(abs(person.workplace.x - way) > 1.2) } }
     }
 
     // MARK: Together

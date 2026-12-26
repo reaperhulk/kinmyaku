@@ -68,7 +68,7 @@ extension Repair {
         }
     }
 
-    /// Where they work on the street, in tiles, and which way they face: a step to the left of the door that they look after.
+    /// Where they work on the street, in tiles, and which way they face: a step beside the door that they look after.
     /// The doors are in the scene `stands` of the village's parts.json. The lanterns have none, so Hotaru stays near the shop.
     var workplace: (x: Double, facing: Double) {
         switch self {
@@ -86,9 +86,9 @@ extension Repair {
         case .forge: (24.4, 1)
         case .carpenter: (29.4, 1)
         case .toolmaker: (33.9, 1)
-        case .pottery: (42.4, 1)
+        case .pottery: (42.5, 1)
         case .glassworks: (45.2, 1)
-        case .herbGarden: (48.0, 1)
+        case .herbGarden: (49.95, 1)
         case .bathhouse: (54.55, 1)
         case .observatory: (63.4, 1)
         case .festivalHall: (66.75, 1)
