@@ -416,7 +416,7 @@ final class GameSession {
         let isDigging = game.digTarget(input) != nil
         sounds.hasWick = game.progress.has(.everlastingWick)
         for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
-        for name in gearSounds.cues(game, input, events) { sound?.play(name, varied: true) }
+        for name in gearSounds.cues(game, input, events) { sound?.play(name, varied: !GearSounds.hasTune(name)) }
         if game.isAtSurface, !wasAtSurface {
             keep()
             showFamily()
@@ -809,6 +809,8 @@ final class GameSession {
 
     private func volume(of event: Event) -> Float {
         if event == .swung { return 0.6 }
+        // The hall sings softly, and her own knocks are clear.
+        if case .rang(_, _, isHers: false) = event { return 0.6 }
         guard case .creature(_, _, let place) = event else { return 1 }
         let away = hypot(place.x - game.player.position.x, place.y - game.player.position.y)
         return Float(max(0, 1 - away / 12)) * 0.8

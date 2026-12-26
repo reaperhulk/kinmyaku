@@ -4,6 +4,8 @@ import GameCore
 struct GearSounds {
     private var wasDrifting = false, wasFlying = false, hasFlown = false, wasDiving = false, wasOnWall = false
     private var hasPointed = false
+    /// The door that Finn talks to, and whether it has begun to open.
+    private var door: Cell?, isOpening = false
     /// Gold that has glinted already, and the steps until the next may.
     private var glinted: Set<Cell> = []
     private var glintRest = 0
@@ -29,10 +31,13 @@ struct GearSounds {
         let isOnWall = game.progress.holdsWalls && game.player.wall != 0 && game.player.velocity.y >= 0
         if isOnWall, !wasOnWall { cues.append("wall_grip_\(Int.random(in: 1...2))") }
         wasOnWall = isOnWall
-        cues += pointing(game) + glints(game)
+        cues += pointing(game) + glints(game) + doors(game)
         if let many = Self.many(game, events) { cues.append("\(many)_\(Int.random(in: 1...3))") }
         return cues
     }
+
+    /// The answers of Finn's doors are in tune with his music, so they are always played at the same pitch.
+    static func hasTune(_ name: String) -> Bool { name.hasPrefix("door_obeys") || name == "way_opens" }
 
     /// The sunstone says once on each trip that it has found a way to point.
     private mutating func pointing(_ game: Game) -> [String] {
@@ -40,6 +45,19 @@ struct GearSounds {
         guard !game.isAtSurface, !hasPointed, game.player.grounded, game.sunstoneTarget != nil else { return [] }
         hasPointed = true
         return ["sunstone_points"]
+    }
+
+    /// A door that Finn talks to thinks about it, and then does as it is told. The smaller it is, the higher it sounds.
+    private mutating func doors(_ game: Game) -> [String] {
+        let told = game.finnsWord.door
+        if told != door {
+            (door, isOpening) = (told, false)
+            return told == nil ? [] : ["door_listens_\(Int.random(in: 1...2))"]
+        }
+        guard let told, !isOpening, game.opening(of: told) > 0 else { return [] }
+        isOpening = true
+        guard let number = game.sidePlace?.finnsDoors.firstIndex(where: { $0.last == told }) else { return ["way_opens"] }
+        return ["door_obeys_\(number + 1)"]
     }
 
     /// Gold that a bright lamp shows inside the rock rings softly when she first comes near.

@@ -33,6 +33,7 @@ extension Scenery {
         if place.source != nil { addSpring(place, game, view, t, to: &picture) }
         if place.tide != nil { addTide(place, lanterns, game, view, t, to: &picture) }
         if !place.finnsDoors.isEmpty { addFinnsDoors(place, game, view, t, to: &picture) }
+        if !place.songs.isEmpty { addBells(place, game, view, t, to: &picture) }
         if place.isKiln { addKiln(place, lanterns, isOpen, view, t, to: &picture) }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
@@ -171,7 +172,7 @@ extension Scenery {
     /// Each has a way in that looks like what is behind it.
     private static func stair(of place: SidePlace) -> String {
         switch place {
-        case .lanternPath: "place_stair"
+        case .lanternPath, .bellHall: "place_stair"
         case .hotSpring: "door_spring"
         case .climbingKiln: "door_kiln"
         case .tideCave: "door_tide"

@@ -376,6 +376,49 @@ def side_quests():
     return out * 0.85 / np.abs(out).max()
 
 
+def finns_doors():
+    """The arch in the great hall, then his three doors from 0:09 and the pebble at 0:27."""
+    out = np.zeros((2, 36 * SR))
+    for name, gain in (("ambient_finns_doors", 1), ("music_finns_room", .8)):
+        x = loop(name, 0, 28 * SR) * gain
+        edge = np.minimum(np.arange(x.shape[1]), np.arange(x.shape[1])[::-1]) / (1.5 * SR)
+        out[:, 8 * SR:] += x * np.minimum(1, edge)
+    cues = [(.6, "door_listens_1"), (1.5, "way_opens")]
+    for k in range(3):
+        cues += [(10 + 5.5 * k, f"door_listens_{1 + k % 2}"), (10.9 + 5.5 * k, f"door_obeys_{k + 1}")]
+    for at, name in cues + [(27.5, "pebble_given")]:
+        x = load(name)[:, :out.shape[1] - int(at * SR)]
+        out[:, int(at * SR):int(at * SR) + x.shape[1]] += x
+    return out * 0.85 / np.abs(out).max()
+
+
+def bell_hall():
+    """The three phrases: the hall sings, she answers. The first time she gets the second one wrong."""
+    out = np.zeros((2, 46 * SR))
+    for name in ("ambient_bell_hall", "music_bell_hall"):
+        x = loop(name, 0, 46 * SR)
+        edge = np.minimum(np.arange(x.shape[1]), np.arange(x.shape[1])[::-1]) / (1.5 * SR)
+        out += x * np.minimum(1, edge)
+    cues, at = [], 2.0
+
+    def phrase(bells, gap):
+        nonlocal at
+        for k in bells:
+            cues.append((at, f"song_bell_{k}"))
+            at += gap
+
+    for bells, answer in (((1, 3, 2), (1, 3, 2)), ((2, 1, 4, 3), (2, 1, 3)), ((2, 1, 4, 3), (2, 1, 4, 3)), ((5, 3, 4, 1, 2), (5, 3, 4, 1, 2))):
+        phrase(bells, .7)
+        at += 1.2
+        phrase(answer, .8)
+        cues.append((at, "song_done" if bells == answer else "song_wrong"))
+        at += 3.6 if bells == answer else 1.6
+    for at, name in cues:
+        x = load(name)[:, :out.shape[1] - int(at * SR)]
+        out[:, int(at * SR):int(at * SR) + x.shape[1]] += x
+    return out * 0.85 / np.abs(out).max()
+
+
 def skies():
     names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
     for k, name in enumerate(names):
@@ -400,6 +443,8 @@ if __name__ == "__main__":
         save(title, x)
     save("preview_company", company())
     save("preview_side_quests", side_quests())
+    save("preview_finns_doors", finns_doors())
+    save("preview_bell_hall", bell_hall())
     save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))

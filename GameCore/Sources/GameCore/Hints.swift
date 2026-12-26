@@ -32,6 +32,10 @@ extension Game {
     /// Which way to go for what is left to do in a place beside the mountain: a dark lantern, a mirror, or clay in the way of the water, the fire or the light.
     private func placeHint(in place: SidePlace) -> String? {
         if place == .finnsDoors { return isAwake(place) ? nil : "Go right up to the door, and leave the talking to Finn" }
+        if let song = nextSong(in: place) {
+            guard isWithEarshot(of: song) else { return "The next song is " + way(to: [song.stone]) }
+            return "The next bell to ring is " + way(to: [song.bells[song.phrase[songNote(in: place)]]])
+        }
         if let step = gardenStep {
             if let mirror = step.mirror { return "The mirror to knock round is " + way(to: [mirror]) }
             return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) } ?? "The light is on its way to the seed. Give it a moment"
