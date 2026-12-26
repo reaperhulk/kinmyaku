@@ -2,6 +2,8 @@
 extension World {
     /// Columns of the hatch, under the red gate. She walks over it, drops through it and jumps up through it.
     public static let mouth = 11..<13
+    /// How far she can walk. The street is longer than the mountain is wide, and past its ends the houses go on without her.
+    public static let street = -39.0...79.0
     /// Where the shop stands, which is open from the start.
     public static let shop = 7.5
     /// Where the lift comes up.

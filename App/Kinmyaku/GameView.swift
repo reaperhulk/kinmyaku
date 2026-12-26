@@ -189,9 +189,7 @@ final class GameView: UIView {
         let feet = session.playerPosition(blend: Double(loop.blend))
         var tile = Float(screenLayout.tile)
         var reach = size / tile / 2
-        // Stop at the sides of the mountain, unless the screen is wider than all of it.
-        let width = Float(session.game.world.width)
-        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), View.row(feet: feet.y, reach: reach.y))
+        var camera = SIMD2(View.column(feet: feet, reach: reach.x), View.row(feet: feet.y, reach: reach.y))
         let place = Vec2(Double(feet.x), Double(feet.y))
         if let shot = session.moment?.camera(feet: place, size) {
             (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)
