@@ -378,16 +378,20 @@ final class Renderer {
 
     // MARK: Uploads. One copy for each frame in flight.
 
+    /// The map with a border, so that the shaders never have to ask whether a tile is on it: open air above, and rock at each side.
     private func upload(_ map: GroundMap) -> any MTLTexture {
-        if maps[frameIndex]?.width != map.width || maps[frameIndex]?.height != map.height {
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-                pixelFormat: .rgba8Uint, width: map.width, height: map.height, mipmapped: false)
+        let width = map.width + 2, height = map.height + 1
+        if maps[frameIndex]?.width != width || maps[frameIndex]?.height != height {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Uint, width: width, height: height, mipmapped: false)
             descriptor.storageMode = .shared
             maps[frameIndex] = device.makeTexture(descriptor: descriptor)
+            let air = [SIMD4<UInt8>](repeating: .zero, count: width), rock = [SIMD4<UInt8>](repeating: SIMD4(255, 0, 0, 0), count: map.height)
+            maps[frameIndex]?.replace(region: MTLRegionMake2D(0, 0, width, 1), mipmapLevel: 0, withBytes: air, bytesPerRow: width * 4)
+            for x in [0, width - 1] { maps[frameIndex]?.replace(region: MTLRegionMake2D(x, 1, 1, map.height), mipmapLevel: 0, withBytes: rock, bytesPerRow: 4) }
         }
         guard let texture = maps[frameIndex] else { fatalError("Out of graphics memory") }
         map.texels.withUnsafeBytes {
-            texture.replace(region: MTLRegionMake2D(0, 0, map.width, map.height), mipmapLevel: 0,
+            texture.replace(region: MTLRegionMake2D(1, 1, map.width, map.height), mipmapLevel: 0,
                             withBytes: $0.baseAddress!, bytesPerRow: map.width * 4)
         }
         return texture
