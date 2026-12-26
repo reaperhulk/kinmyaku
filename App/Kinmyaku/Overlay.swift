@@ -234,10 +234,10 @@ private struct Cards: View {
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
-        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
+        .animation(.easeOut(duration: 0.3), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)
         .animation(.easeInOut(duration: 0.4), value: session.lesson)
-        .animation(.spring(duration: 0.35, bounce: 0.15), value: session.achievement)
+        .animation(.easeOut(duration: 0.3), value: session.achievement)
     }
 }
 
