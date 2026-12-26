@@ -21,6 +21,16 @@ extension DoorOffer {
         }
     }
 
+    /// The way into a place beside the mountain, or home from it.
+    static func way(_ doorway: Doorway, _ game: Game) -> DoorOffer {
+        switch doorway {
+        case .into(let place):
+            let dark = game.lanterns(in: place).count { !$0.isLit }
+            return DoorOffer(act: .enter(doorway), title: place.title, detail: dark == 0 ? "Go down" : "\(dark) dark \(dark == 1 ? "lantern" : "lanterns")")
+        case .home: return DoorOffer(act: .enter(doorway), title: "The village", detail: "Go home")
+        }
+    }
+
     private static func mending(_ repair: Repair, _ progress: GameCore.Progress) -> DoorOffer {
         var offer = DoorOffer(act: .mend(repair), title: "Mend the \(repair.title.lowercased())", note: repair.lines.note, isOpen: false)
         if progress.isAvailable(repair) {

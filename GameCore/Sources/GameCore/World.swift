@@ -66,14 +66,20 @@ public enum Layer: Int, Codable, Sendable, CaseIterable {
 
     public static let rows = 60
 
+    /// The layer that a row is in, or the one that a place beside the mountain looks like.
     public static func at(depth y: Int) -> Layer {
+        if let place = SidePlace.around(row: y) { return place.look }
+        return inMountain(depth: y)
+    }
+
+    static func inMountain(depth y: Int) -> Layer {
         Layer(rawValue: min(max(y, 0) / rows, allCases.count - 1))!
     }
 }
 
 public struct World: Codable, Sendable {
     public let width: Int
-    public let height: Int
+    public private(set) var height: Int
     public let seed: UInt64
     /// Which way of laying out a mountain this one was made with, so that `asNew` can make the same one again.
     /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
@@ -135,7 +141,7 @@ public struct World: Codable, Sendable {
         self.seed = seed
         self.plan = plan
         let depth = Layer.rows * Layer.allCases.count
-        height = depth + Self.seamHeight
+        height = Self.fullHeight
         tiles = []
         waterLevels = Array(repeating: 0, count: width * height)
         tiles.reserveCapacity(width * height)
@@ -149,6 +155,7 @@ public struct World: Codable, Sendable {
             }
         }
         tiles += Array(repeating: Tile(.air), count: width * Self.seamHeight)
+        tiles += Array(repeating: Tile(.bedrock), count: width * (height - Self.mountainHeight))
         carveCaves(above: depth, &random)
         placeVeins(above: depth, &random)
         placeSand(&random)
@@ -165,6 +172,7 @@ public struct World: Codable, Sendable {
         // Last, so that a seed still gives the same mountain below.
         layStreet()
         if plan >= 4 { layFirstSteps() }
+        layPlaces()
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -318,7 +326,7 @@ extension World {
         }
     }
 
-    private mutating func digPocket(near row: Int, _ random: inout SplitMix64) -> Cell {
+    mutating func digPocket(near row: Int, _ random: inout SplitMix64) -> Cell {
         // Never in or under the shell of a vault, where it could not be reached without the mirror lamp, nor in a room.
         // The nearest row from here down that has a place.
         var cell = Cell(width / 2, row)
@@ -366,7 +374,7 @@ extension World {
 
 /// Tiles are saved as one byte each, which keeps a whole mountain to a few kilobytes.
 extension World {
-    private enum Keys: String, CodingKey { case width, height, seed, plan, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
+    private enum Keys: String, CodingKey { case width, height, seed, plan, places, tiles, damage, hidden, vents, nursery, rooms, water, restless, stashes, opened }
 
     public func encode(to encoder: any Encoder) throws {
         var box = encoder.container(keyedBy: Keys.self)
@@ -374,6 +382,7 @@ extension World {
         try box.encode(height, forKey: .height)
         try box.encode(seed, forKey: .seed)
         try box.encode(plan, forKey: .plan)
+        try box.encode(SidePlace.newestPlan, forKey: .places)
         let bytes = tiles.map { $0.material.rawValue | ($0.ore.map { $0.rawValue + 1 } ?? 0) << 4 }
         try box.encode(Data(bytes), forKey: .tiles)
         let damaged = tiles.indices.filter { tiles[$0].damage > 0 }
@@ -415,5 +424,21 @@ extension World {
         for (index, amount) in damage where tiles.indices.contains(index) { tiles[index].damage = amount }
         opened = try box.decodeIfPresent([Cell].self, forKey: .opened) ?? []
         stashes = try box.decodeIfPresent([Stash].self, forKey: .stashes) ?? newStashes()
+        if seed != 0, try box.decodeIfPresent(Int.self, forKey: .places) != SidePlace.newestPlan { layPlacesAgain() }
+    }
+
+    /// For a save that has none of the places beside the mountain, or older ones. The mountain itself stays as it is.
+    private mutating func layPlacesAgain() {
+        let end = Self.mountainHeight
+        guard height >= end else { return }
+        let count = width * (Self.fullHeight - end)
+        tiles = tiles.prefix(width * end) + Array(repeating: Tile(.bedrock), count: count)
+        waterLevels = waterLevels.prefix(width * end) + Array(repeating: 0, count: count)
+        height = Self.fullHeight
+        rooms.removeAll { $0.corner.y >= end }
+        hidden.removeAll { $0.cell.y >= end }
+        vents.removeAll { $0.cell.y >= end }
+        restless = restless.filter { $0.y < end }
+        layPlaces()
     }
 }

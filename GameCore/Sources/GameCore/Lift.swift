@@ -66,7 +66,7 @@ extension Game {
 
     mutating func noticeArrival(_ events: inout [Event]) {
         for stop in LiftStop.allCases
-        where player.position.y > Double(stop.row) + 0.5 && !progress.reached.contains(stop) && world.hasLanding(stop) {
+        where sidePlace == nil && player.position.y > Double(stop.row) + 0.5 && !progress.reached.contains(stop) && world.hasLanding(stop) {
             progress.reached.insert(stop)
             events.append(.reached(stop))
         }

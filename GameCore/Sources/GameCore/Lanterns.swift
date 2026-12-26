@@ -1,0 +1,39 @@
+/// Stone lanterns that she lights by walking up to them. Once lit they burn for good, and fill her own lamp again.
+extension Game {
+    public struct StoneLantern: Equatable, Sendable {
+        public let cell: Cell
+        public let isLit: Bool
+    }
+
+    public func lanterns(in place: SidePlace) -> [StoneLantern] {
+        place.lanterns.map { StoneLantern(cell: $0, isLit: isLit($0, in: place)) }
+    }
+
+    func isLit(_ cell: Cell, in place: SidePlace) -> Bool { promises.lit[place]?.contains(place.lanterns.firstIndex(of: cell)!) ?? false }
+
+    /// The tiles that shut the way on until every lantern is lit.
+    public func isGateOpen(in place: SidePlace) -> Bool { promises.lit[place, default: []].count == place.lanterns.count }
+
+    mutating func lightLanterns(_ events: inout [Event]) {
+        guard let place = sidePlace, !place.lanterns.isEmpty else { return }
+        let p = player.position
+        guard let index = place.lanterns.firstIndex(where: { abs(p.x - Double($0.x) - 0.5) < 0.9 && abs(p.y - Double($0.y) - 1) < 0.9 }) else { return }
+        if !promises.lit[place, default: []].contains(index) {
+            promises.lit[place, default: []].insert(index)
+            events.append(.lit(place.lanterns[index], left: place.lanterns.count - promises.lit[place]!.count))
+            if isGateOpen(in: place) {
+                openGates()
+                events.append(.gateOpened(place))
+            }
+        }
+        // Whoever stops beside a flame leaves with a full lamp.
+        player.lampLeft = max(player.lampLeft, progress.lampSeconds)
+    }
+
+    /// Takes away the gates of every place where all the lanterns burn.
+    mutating func openGates() {
+        for place in SidePlace.allCases where !place.lanterns.isEmpty && isGateOpen(in: place) {
+            for cell in place.gates { world[cell.x, cell.y] = Tile(.air) }
+        }
+    }
+}

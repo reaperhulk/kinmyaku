@@ -4,7 +4,7 @@ import SwiftUI
 /// What the map shows: the ground that has been opened, and nothing that is still buried.
 struct MapState: Equatable, Sendable {
     struct Marker: Equatable, Sendable, Identifiable {
-        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool }
+        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, letter }
         var kind: Kind
         var cell: Cell
         var id: Cell { cell }
@@ -26,9 +26,11 @@ extension MapState {
     /// Walks out from the surface, the player and the lift landings, so a cave stays off the map until it is broken into.
     init(world: World, progress: GameCore.Progress, player position: Vec2) {
         width = world.width
-        height = world.height
+        height = min(world.height, World.mountainHeight)
         open = Array(repeating: false, count: width * height)
         // The feet rest on the line below the tile the player is in.
+        // In a place beside the mountain, the map shows her at its doorway in the street.
+        let position = SidePlace.at(row: Int(position.y)).map { Vec2($0.door, 0) } ?? position
         player = Cell(min(max(Int(position.x), 0), width - 1), min(max(Int((position.y - 0.5).rounded(.down)), 0), height - 1))
 
         var next = [player] + (0..<width).map { Cell($0, 0) }
@@ -49,6 +51,7 @@ extension MapState {
             let kind: Marker.Kind = switch hidden.find {
             case .stamp: .stamp
             case .ability: .tool
+            case .letter: .letter
             case .elara, .finn: .cat
             }
             markers.append(Marker(kind: kind, cell: hidden.cell))
@@ -229,6 +232,7 @@ private struct MapBandView: View {
         case .stamp: ("stamp", "round_red", "Travel stamp")
         case .cat: ("paw", "round_paper", "Cat")
         case .tool: ("shop", "round_red", "Tool")
+        case .letter: ("send", "round_red", "Letter")
         }
         return Sign(sign, size: 16)
             .foregroundStyle(kind == .cat ? ScreenArt.ink : ScreenArt.paper)

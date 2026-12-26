@@ -379,7 +379,7 @@ func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [Scene
         #expect(parts() == broken)
         for repair in Repair.allCases { game.progress.repairs.insert(repair) }
         #expect(game.progress.isFinished && parts() == mended)
-        #expect(Finale.watcher.y == Float(game.world.height))
+        #expect(Finale.watcher.y == Float(World.mountainHeight))
     }
 
     @Test func finnsRoomIsDrawnWhereItOpens() throws {

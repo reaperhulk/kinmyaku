@@ -25,7 +25,7 @@ private let down = Input(move: Vec2(0, 1))
         let world = World(seed: UInt64(seed))
         var coins = 0
         var gold = Layer.allCases.map { _ in 0 }
-        for y in 0..<world.height { for x in 0..<world.width {
+        for y in 0..<World.mountainHeight { for x in 0..<world.width {
             guard let ore = world[x, y].ore else { continue }
             if y < Layer.rows { coins += ore.value }
             if ore == .gold { gold[y / Layer.rows] += 1 }
@@ -188,7 +188,7 @@ private let down = Input(move: Vec2(0, 1))
             case .elara(let home): #expect(home == layer)
             case .stamp(let place): #expect(place.layer == layer)
             case .ability(let ability): #expect(ability.layer == layer)
-            case .finn: Issue.record("Finn is hidden too early")
+            case .finn, .letter: Issue.record("\(item.find) is hidden too early")
             }
             #expect(!world.isSolid(item.cell.x, item.cell.y))
             #expect(world.isSolid(item.cell.x, item.cell.y + 1))

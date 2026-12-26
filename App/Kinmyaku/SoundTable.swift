@@ -37,6 +37,11 @@ struct SoundTable {
         case .found(.stamp): Cue(name: "found_stamp")
         case .found(.ability): Cue(name: "found_ability")
         case .found(.finn): Cue(name: "found_finn")
+        case .found(.letter): Cue(name: "letter_found")
+        // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
+        case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
+        // The tune finishes first.
+        case .gateOpened: Cue(name: "hall_opens", delay: 3)
         case .nurseryOpened: Cue(name: "nursery_opened", delay: 2)
         case .steamLift: Cue(name: "steam_lift")
         case .reached(.seam): Cue(name: "reached_seam")
@@ -164,6 +169,8 @@ enum SoundMix {
     /// `round` goes up as the music repeats, and layers take turns between their two pieces.
     static func volumes(for game: Game, round: Int = 0, sky: SkyName = .evening, isInShop: Bool = false) -> [String: Float] {
         let depth = Int(game.player.position.y)
+        // Each place beside the mountain has its own piece, which plays alone.
+        if let place = game.sidePlace { return ["ambient_\(place.rawValue)": 1, "music_\(place.rawValue)": game.isUnderWater ? 0.5 : 1] }
         let place = if game.isAtSurface { 0 }
             else if depth >= Layer.rows * Layer.allCases.count { places.count - 1 }
             else { Layer.at(depth: depth).rawValue + 1 }

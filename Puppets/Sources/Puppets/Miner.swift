@@ -198,7 +198,7 @@ public struct Miner: Sendable {
             begin(.kneel)
         case .found(.finn):
             begin(.hug)
-        case .found(.ability):
+        case .found(.ability), .found(.letter), .gateOpened:
             begin(.cheer)
         case .swung:
             sinceSwing = 0
@@ -231,7 +231,7 @@ public struct Miner: Sendable {
         case .surfaced:
             // Water flies out of her hair.
             curl.velocity += 1.6
-        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature, .earned:
+        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature, .earned, .lit:
             break
         }
     }
