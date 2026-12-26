@@ -36,6 +36,17 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 
 The prints on that page are stills of the real miner. To draw them again, run `PuppetPreview MINER 30 walk run dig wall stand` and `CreaturePreview ANIMALS 15 piglet`, then `Art/screens/lessons.py MINER ANIMALS Assets/Screens`.
 
+### Controllers and keyboards
+
+Put `.environment(\.buttonSigns, signs)` around the screens while the last thing used was a controller or a keyboard, and nil after a touch. The prompts, How to play, the door cards, the find card of the grapple line, Pause and Close then print the button to press, and `TouchArt` goes away. `LessonCard(lesson, signs:)` also takes the words that fit.
+
+- `ButtonSigns.controller(jump:swing:door:back:line:pause:)` takes a `ButtonSign(symbol:name:)` for each button. Give it the `sfSymbolsName` and `localizedName` of the element, so that every make of controller, and a player who has swapped buttons in the system's settings, sees the right print. A button without a print shows the system's symbol.
+- `ButtonSigns.keys` is a guess at the keys. Change it to the ones the game reads.
+- `ButtonPlate(sign:size:)` draws one anywhere, and `.pressed(by:at:size:over:)` hangs one on a corner.
+- `FocusRing(isRound:)` goes around what the controller has chosen. It lies in an overlay and reaches 8 points beyond the button.
+
+In the browser, add `playstation`, `xbox` or `keys` to the address: `max/prompts/xbox`.
+
 ## Motion
 
 - Buttons sink 2 points and darken by 6 percent in 0.08 s. Touch controls shrink to 94 percent in 0.07 s.

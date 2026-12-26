@@ -5,6 +5,24 @@ import Testing
 /// What the screens say things are worth has to be what the player gets.
 @MainActor
 struct WorthTests {
+    @Test func everyPieceOfASaleCanBeHeard() {
+        var progress = Progress()
+        progress.pack = [.copper: 3, .silver: 2, .gold: 1]
+        let sale = Sale(VillageState(progress)), shares = (0...600).map { Double($0) / 600 }
+        let heard = zip(shares, shares.dropFirst()).compactMap { sale.piece(from: $0, to: $1) }
+        #expect(heard.count { $0 == .copper } == 3 && heard.count { $0 == .silver } == 2 && heard.count { $0 == .gold } == 1)
+        #expect(sale.piece(from: 0.4, to: 0.4) == nil)
+    }
+
+    @Test func firstPiecesAndRecordsComeOnce() {
+        var firsts = GameSession.Firsts()
+        let first = firsts.take(.opal), again = firsts.take(.opal)
+        #expect(first && !again)
+        // The first sale has nothing to beat.
+        let sales = [10, 8, 11, 11].map { firsts.sell(for: $0) }
+        #expect(sales == [false, false, true, false])
+    }
+
     @Test func aSaleCountsUpToWhatTheVillagePays() {
         var progress = GameCore.Progress()
         progress.pack = [.copper: 7, .silver: 3, .pearl: 1, .gold: 2]

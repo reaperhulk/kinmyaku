@@ -103,9 +103,13 @@ struct PlayDisplay: View {
 
     private var health: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 1) {
-                ForEach(0..<max(state.maxHealth, 1), id: \.self) { index in
-                    Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(heartRows, id: \.lowerBound) { row in
+                    HStack(spacing: 1) {
+                        ForEach(row, id: \.self) { index in
+                            Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+                        }
+                    }
                 }
             }
             .modifier(LastHeartBeat(isBeating: state.health == 1))
@@ -138,6 +142,12 @@ struct PlayDisplay: View {
         .plaque()
         .takesRoom()
         .allowsHitTesting(false)
+    }
+
+    /// In two rows when there are too many for one.
+    private var heartRows: [Range<Int>] {
+        let count = max(state.maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
+        return stride(from: 0, to: count, by: length).map { $0..<min($0 + length, count) }
     }
 
     private func airColor(_ bubbles: Int) -> Color {
@@ -204,7 +214,7 @@ private struct LastHeartBeat: ViewModifier {
     }
 }
 
-/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself.
+/// The stick, jump and the hook of the grapple line. Drawn only: the game view reads the touches itself. With a controller or a keyboard they are not there.
 struct TouchArt: View {
     struct Stick: Equatable {
         var base: CGPoint
@@ -222,6 +232,7 @@ struct TouchArt: View {
     /// Which of her pickaxes is drawn on it.
     let pickaxeLevel: Int
     let isPickaxeHeld: Bool
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         ZStack {
@@ -236,7 +247,8 @@ struct TouchArt: View {
                 .position(pickaxeCenter)
             if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
         }
-        .opacity(0.92)
+        .opacity(signs == nil ? 0.92 : 0)
+        .animation(.easeInOut(duration: 0.3), value: signs == nil)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

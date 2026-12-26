@@ -1,0 +1,56 @@
+"""The places beside the mountain, each behind a doorway in the street, drawn like the rooms.
+
+Usage: places.py          writes GameCore/Sources/GameCore/Places/*.json, one file for each place
+The characters are those of the rooms, and four more: `D` a doorway, `L` a stone lantern, `P` a painting to look at, and `B` boards that
+slide away when every lantern burns. The first `D` from the top is where she comes in. Lanterns and paintings count from the top down.
+"""
+import rooms
+from rooms import HERE, room, write
+START = len(rooms.ROOMS); PLACES = HERE + '/../../GameCore/Sources/GameCore/Places/'
+
+# An old stair in three flights, dark until its five lanterns burn. The last painting is behind the boards at the bottom.
+room('lantern_path', 0, 'quiet', '''
+######################################
+#..............#######################
+#.....................################
+#.................L.....cc...#########
+#.D...L..........###....cs...........#
+#########..P............ss...........#
+###############.........ss...........#
+#....#################..s1...........#
+#...L########################........#
+#..##############################....#
+#....############################....#
+#....#######.........................#
+#.............................L......#
+#.............................#......#
+#.............................#....P.#
+#............................#########
+#................P...##cgcc###########
+#...........###########..L.###########
+#######BBB############################
+#######............................###
+#######............................###
+#######............................###
+#######............................###
+###................................###
+###................................###
+###................................###
+###.................P...........D..###
+######################################
+''', '''
+path_painting_1 11.6 5.25; path_painting_2 35 14.25 .95; path_painting_3 17.6 16.2
+path_wall 14.6 26.95 1.85 flip; path_wall 26.6 26.95 1.85
+path_gold_1 23.2 23 1.15; path_gold_1 17.8 23 1.15 flip; path_gold_2 22.6 24.6 .95; path_gold_2 18.4 24.6 .95 flip
+path_crowd 11.6 26.92; path_crowd 28.2 26.92 1 flip; path_bowl 20.5 26.4 1.12
+old_root_1 1.6 1 .9; old_root_2 21 3 .9; old_root_1 28.4 4 .8; root_hair_2 8 1 .8; root_hair_3 14.2 2 .8; root_hair_1 32.6 5 .9; root_hair_2 35.6 5 .8
+moss_hanging 4.4 1 .8; moss_hanging 26.4 4 .8; lantern_hung 15.8 3 .8; lantern_lost_hung 30.6 5 .9
+fern_1 1.6 5 .7; pot_broken 8 5 .7; mushroom_glow 14.4 6 .7; fern_2 16.4 7 .7; moss_1 20.6 7.03 .7; pot_jar 22.6 8 .7; mushroom_2 28.3 8 .7; fox_statue 31 9 .9; fern_1 33 9 .7; mushroom_shelf 36.6 8.4 .7
+root_hair_1 34 9 .7; mushroom_shelf 33.2 11 .6; fern_2 32.2 15 .8; stalactite_1 22.4 11 .8; root_hair_3 25.4 11 .9; stalactite_2 13.4 11 .8; root_hair_2 9 11 .9; old_root_2 6 11 1; lantern_lost_hung 19.6 11 .9
+moss_2 27.4 16.03 .7; pot_tall 22.2 16 .7; mushroom_1 14.4 17 .7; fern_1 11 18 .8; pot_mended 5.2 18 .8; little_shrine 2.4 18 .9; mushroom_glow 6.2 18 .6; moss_1 2 12.03 .7
+old_root_1 10.6 19 1.1; old_root_2 31.6 19 1.1; root_hair_3 14.4 19 1; root_hair_3 27 19 1; moss_hanging 24 19 .9; fern_1 4 27 .8; fern_2 34.2 27 .7; mushroom_glow 5.4 27 .7
+firefly 4 3; firefly 13 3.4; firefly 20 5; firefly 31 7; firefly 32 12.4; firefly 24 13; firefly 9 14; firefly 3 15; firefly 9 22; firefly 30 21; firefly 16 21
+moth 6 3.4 .7; moth 29 12 .7
+''')
+
+if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

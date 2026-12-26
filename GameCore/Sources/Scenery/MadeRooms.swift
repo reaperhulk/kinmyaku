@@ -43,6 +43,9 @@ struct MadeRooms: Sendable {
         Set(rooms.filter { abs($0.middle.y - row) < $0.radius + 20 }.flatMap { $0.stages.map(\.set) })
     }
 
+    /// The sets that one of them needs.
+    func sets(of name: String) -> Set<SceneName> { Set(rooms.filter { $0.place.name == name }.flatMap { $0.stages.map(\.set) }) }
+
     func stages(in view: View) -> [Stage] { rooms.filter { view.shows($0.middle, within: $0.radius) }.flatMap { $0.stages.map(\.stage) } }
 
     /// The large lamps in a view.

@@ -94,7 +94,7 @@ public struct GroundMap: Sendable {
 
     /// Every answer of `ground` and `wall` for the mountain, worked out once, because the map is made anew for each frame.
     private struct Numbers {
-        private static let width = 40, height = seamTop + World.seamHeight + 1
+        private static let width = 40, height = World.fullHeight + 1
         private var grounds: [UInt8] = [], walls: [UInt8] = []
 
         init() {
@@ -119,7 +119,7 @@ public struct GroundMap: Sendable {
 
     static func ground(_ material: GameCore.Material, _ x: Int, _ y: Int) -> UInt8 {
         if material != .seal, material != .bedrock, material != .sand, let border = border(x, y) { return GroundMaterial.number(border) }
-        if y >= seamTop { return GroundMaterial.number("seamrock") }
+        if World.isSeam(row: y) { return GroundMaterial.number("seamrock") }
         let name = switch (Layer.at(depth: y), material) {
         case (_, .seal): "zellige"
         case (_, .sand): "sand"
@@ -162,7 +162,7 @@ public struct GroundMap: Sendable {
 
     static func wall(_ x: Int, _ y: Int) -> UInt8 {
         let roll = patch(x, y, size: 9), second = roll > 0.5, third = patch(x + 400, y, size: 8) > 0.66
-        let name = if y >= seamTop { "seamwall" } else {
+        let name = if World.isSeam(row: y) { "seamwall" } else {
             switch Layer.at(depth: y) {
             case .cedarRoots: third ? (second ? "strata" : "cedarwall") : y < Layer.rows / 2 ? "wall1" : "wall2"
             case .fireAndIce: isFire(x, y) ? "basaltwall" : third ? "bluewall" : "icewall"

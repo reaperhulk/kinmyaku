@@ -68,7 +68,7 @@ def furnish(layer, text):
         family = bodies(name)
         for i, (part, dx, dy, *rest) in enumerate(family or [(name, 0, 0)]):
             q, f = (rest + [1, False])[:2] if len(rest) < 2 else rest
-            p = dict(set='Extras' if part.startswith('grow_') else SETS[layer], part=part, x=round(x + dx * scale / U * (-1 if flip else 1), 3), y=round(y + dy * scale / U, 3))
+            p = dict(set='Extras' if part.startswith('grow_') else 'Places' if part.startswith('path_') else SETS[layer], part=part, x=round(x + dx * scale / U * (-1 if flip else 1), 3), y=round(y + dy * scale / U, 3))
             if scale * q != 1: p['scale'] = round(scale * q, 3)
             if flip != f: p['flip'] = True
             if family: p.update(dict(tag=f't{number}') if i == 0 else dict(parent=f't{number}'))
@@ -85,14 +85,17 @@ def room(name, layer, kind, rows, scenery='', needs=(), stamp=None, tool=None, p
 sys.modules.setdefault('rooms', sys.modules[__name__])
 import cedar_roots, fire_and_ice, rose_city, red_earth, edge_of_the_sea  # noqa: E402  each file calls room()
 
-if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); names = {r['name'] + '.json' for r in ROOMS}
-    assert len(names) == len(ROOMS)
-    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + MARKS + ['Extras']}
-    for r in ROOMS:
+def write(rooms, folder):
+    """One file for each room."""
+    os.makedirs(folder, exist_ok=True); names = {r['name'] + '.json' for r in rooms}
+    assert len(names) == len(rooms)
+    parts = {s: set(json.load(open(f'{HERE}/../parts/{s}/parts.json'))['parts']) for s in SETS + MARKS + ['Extras', 'Places']}
+    for r in rooms:
         for p in r['scenery']: assert p['part'] in parts[p['set']], (r['name'], p['part'])
         head = {k: v for k, v in r.items() if k not in ('rows', 'scenery')}
         text = json.dumps(head, indent=2)[:-2] + ',\n  "rows": [\n' + ',\n'.join('    ' + json.dumps(q) for q in r['rows']) + '\n  ],\n  "scenery": [\n' + ',\n'.join('    ' + json.dumps(p) for p in r['scenery']) + '\n  ]\n}\n'
-        open(OUT + r['name'] + '.json', 'w').write(text)
-    for old in set(os.listdir(OUT)) - names: print('no longer drawn here:', old)
-    print(len(ROOMS), 'rooms')
+        open(folder + r['name'] + '.json', 'w').write(text)
+    for old in set(os.listdir(folder)) - names: print('no longer drawn here:', old)
+    print(len(rooms), 'rooms')
+
+if __name__ == '__main__': write(ROOMS, OUT)

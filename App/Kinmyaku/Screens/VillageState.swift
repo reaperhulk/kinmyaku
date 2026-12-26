@@ -167,6 +167,9 @@ extension VillageState {
 
 /// A pack being sold, one ore after the other.
 struct Sale: Equatable {
+    /// What can be heard while it is counted.
+    enum Step: Equatable { case piece(Ore), total(Int) }
+
     struct Line: Equatable, Identifiable {
         let ore: Ore
         let count: Int
@@ -203,4 +206,10 @@ struct Sale: Equatable {
     }
 
     func gold(at share: Double) -> Int { counted(lines.count, of: gold, at: share) }
+
+    /// The ore that another piece was counted of since `before`, the later one if there are two.
+    func piece(from before: Double, to share: Double) -> Ore? {
+        if gold(at: share) > gold(at: before) { return .gold }
+        return lines.enumerated().last { counted($0.offset, of: $0.element.count, at: share) > counted($0.offset, of: $0.element.count, at: before) }?.element.ore
+    }
 }

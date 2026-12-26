@@ -98,6 +98,11 @@ import Testing
                 let place = Int(row) < Layer.allCases.count * Layer.rows ? "\(Layer.at(depth: Int(row)))" : "theSeam"
                 for column in stride(from: Float(6), through: 34, by: 7) { look(place, scenery, game, SIMD2(column, row), Double(row)) }
             }
+            for place in SidePlace.allCases {
+                for row in stride(from: Float(place.top), to: Float(place.top + place.room.height), by: 4) {
+                    for column in stride(from: Float(6), through: 34, by: 7) { look(place.rawValue, scenery, game, SIMD2(column, row), Double(row)) }
+                }
+            }
             for isMended in [false, true] {
                 game.progress.repairs = isMended ? Set(Repair.allCases) : []
                 for sky in SkyName.allCases {
