@@ -48,6 +48,10 @@ public struct Miner: Sendable {
     var turn = 1.0
     var stride = 0.0
     var sinceHit = 9.0
+    /// Seconds from one hit to the next, which a better pickaxe makes shorter.
+    var rhythm = 0.2
+    /// Seconds since the pickaxe button was pressed.
+    private var sinceSwing = 9.0
     var hits = 0
     var bounced = false
     var pickOut = 0.0
@@ -131,18 +135,20 @@ public struct Miner: Sendable {
     ///   - position: where to draw the feet, interpolated between the last two game steps.
     ///   - pack: `game.progress.pack`, and its capacity, to fill the basket.
     ///   - digging: `game.digTarget(input)`.
+    ///   - rhythm: `game.progress.digInterval`.
     ///   - friend: where Elara or Finn is, so that she turns to them when she kneels.
     ///   - water: the row of the water's surface when her head is under it, from `World.waterLine`.
     ///   - hasBell: whether she owns the diving bell, and so wears a helmet in water.
     ///   - mirrorHeat: `game.mirrorHeat`.
     ///   - events: everything that happened since the last drawn frame.
     public mutating func update(
-        _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, friend: Vec2? = nil,
+        _ dt: Double, position: Vec2, player: Player, input: Input, pack: [Ore: Int] = [:], capacity: Int = 12, digging: Cell?, rhythm: Double = 0.2, friend: Vec2? = nil,
         water: Double? = nil, hasBell: Bool = false, mirrorHeat: Double = 0, events: [Event]
     ) {
         footfalls.removeAll(keepingCapacity: true)
         surface = sits ? nil : water.map { $0 * Puppet.unitsPerTile }
-        for event in events { react(to: event, input) }
+        self.rhythm = rhythm
+        for event in events { react(to: event, input, isDigging: digging != nil) }
         if mirrorHeat > 0 { beamGoal = Self.beam(input) }
         beamHeat = mirrorHeat
         if player.position.y <= 0.01 { carriesElara = false }
@@ -151,9 +157,8 @@ public struct Miner: Sendable {
         let start = last ?? Point(position.x, position.y), end = Point(position.x, position.y)
         last = end
         toFriend = friend.map { $0.x - position.x }
-        let direction: Direction? = digging.map { _ in
-            abs(input.move.x) >= abs(input.move.y) ? .side : input.move.y > 0 ? .down : .up
-        }
+        let direction: Direction? = digging != nil || sinceSwing < 0.2
+            ? (max(abs(input.move.x), abs(input.move.y)) <= 0.35 || abs(input.move.x) >= abs(input.move.y) ? .side : input.move.y > 0 ? .down : .up) : nil
         // Small inner steps of nearly equal length keep the hair the same at every refresh rate.
         let count = max(1, Int((min(dt, 0.1) * 240).rounded()))
         for i in 1...count {
@@ -167,7 +172,7 @@ public struct Miner: Sendable {
         fade = player.invulnerable > 0 ? 0.72 + 0.28 * cos(player.invulnerable * 2 * .pi * 5) : 1
     }
 
-    private mutating func react(to event: Event, _ input: Input) {
+    private mutating func react(to event: Event, _ input: Input, isDigging: Bool) {
         switch event {
         case .hit, .broke, .smashed:
             strike(bounced: false)
@@ -195,6 +200,12 @@ public struct Miner: Sendable {
             begin(.hug)
         case .found(.ability):
             begin(.cheer)
+        case .swung:
+            sinceSwing = 0
+            // Into rock the hits set the time. In the air it comes down at once.
+            if !isDigging { sinceHit = rhythm - 0.075 }
+        case .struck:
+            strike(bounced: true)
         case .hurt:
             begin(.hurt)
             tilt.velocity -= 6
@@ -253,6 +264,7 @@ public struct Miner: Sendable {
     private mutating func step(_ dt: Double, _ player: Player, _ input: Input, _ direction: Direction?, _ hasBell: Bool) {
         time += dt
         sinceHit += dt
+        sinceSwing += dt
         speed = Point(player.velocity.x, player.velocity.y)
         let kneels = act.map { $0.kind == .kneel || $0.kind == .hug && $0.time > 0 } ?? false
         facing = if kneels, let toFriend { toFriend < 0 ? -1 : 1 } else { player.facing }
@@ -352,7 +364,7 @@ public struct Miner: Sendable {
         for i in sashEnds.indices {
             sashEnds[i].step(root: placeBody(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, water: wet, time: time, dt)
         }
-        let swinging = weights.dig > 0.5 && pickOut > 0.9 && (0.13...0.205).contains(sinceHit)
+        let swinging = weights.dig > 0.5 && pickOut > 0.9 && ((rhythm - 0.07)...(rhythm + 0.005)).contains(sinceHit)
         for i in smear.indices { smear[i].age += dt }
         smear.removeAll { $0.age > 0.05 }
         if swinging { smear.append((place(joints.pickTip), 0)) }

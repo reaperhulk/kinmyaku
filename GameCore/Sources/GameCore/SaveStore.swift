@@ -3,7 +3,7 @@ import Foundation
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
     private struct Envelope: Codable { var version: Int; var game: Game }
-    public static let version = 5
+    public static let version = 6
 
     /// Turns the game in a save of each older version into the next version, as plain JSON.
     /// Once a version has been on her phone it needs a step here and a file in Tests/GameCoreTests/Saves.
@@ -33,6 +33,14 @@ public struct SaveStore: Sendable {
             var world = game["world"] as? [String: Any] ?? [:]
             world["plan"] = (world["rooms"] as? [Any] ?? []).isEmpty ? 1 : 2
             game["world"] = world
+        },
+        // Ropes, and lift stops halfway down each layer. The stops above the deepest one she knows are open.
+        5: { game in
+            var progress = game["progress"] as? [String: Any] ?? [:]
+            progress["ropes"] = 0
+            let reached = Set((progress["reached"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue })
+            progress["reached"] = (reached.union(reached.filter { (1...5).contains($0) }.map { $0 + 5 })).sorted()
+            game["progress"] = progress
         },
     ]
 
@@ -85,6 +93,8 @@ public struct SaveStore: Sendable {
         }
         var game = try JSONDecoder().decode(Envelope.self, from: data).game
         game.world.hideNewAbilities(notIn: game.progress.finds)
+        game.world.addHalfwayLandings()
+        game.mendStreet()
         return game
     }
 }

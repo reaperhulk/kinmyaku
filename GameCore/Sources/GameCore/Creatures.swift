@@ -91,6 +91,11 @@ public struct Creature: Sendable, Equatable {
     /// True when the ground has closed over it. It is not drawn.
     public internal(set) var isGone = false
 
+    /// Seconds until it has got over a knock from the pickaxe. First it sits there and sees stars, then it runs off.
+    public internal(set) var dizzy = 0.0
+    public var seesStars: Bool { dizzy > Self.flight }
+    static let flight = 1.6, daze = 3.2
+
     /// Until this runs out it takes no notice of the player.
     var rest = 0.0
     /// What it does next while calm, and for how long.
@@ -137,6 +142,7 @@ public struct Creature: Sendable, Equatable {
         rest = max(0, rest - dt)
         let before = mood
         let gap = Vec2(player.position.x - position.x, player.position.y - 0.44 - middle.y)
+        if dizzy > 0 { recover(dt, world, gap); return [] }
         // In the dark it has to come closer to be noticed.
         let sight = lampIsLit ? 1 : 0.6
         let start = self
@@ -164,6 +170,29 @@ public struct Creature: Sendable, Equatable {
         return switch mood { case .calm: []; case .notice: [.notice]; case .act: [.act]; case .settle: [.settle] }
     }
 
+    /// Nobody is hurt for good: it tumbles back, sees stars, and makes off.
+    mutating func knock(_ side: Double) {
+        dizzy = Self.daze
+        enter(.settle)
+        facing = -side
+        velocity = kind.home == .floor ? Vec2(side * 4.5, -4.5) : Vec2(side * 4, 0)
+        grounded = false
+    }
+
+    private mutating func recover(_ dt: Double, _ world: World, _ gap: Vec2) {
+        dizzy = max(0, dizzy - dt)
+        let isFleeing = !seesStars
+        if isFleeing, dizzy + dt > Self.flight { facing = gap.x < 0 ? 1 : -1 }
+        if kind.home == .floor {
+            let speed = isFleeing ? 2.8 * facing : grounded ? velocity.x * exp(-8 * dt) : velocity.x
+            if !walk(dt, world, speed: speed, leaps: true), isFleeing { facing = -facing }
+        } else {
+            let away = isFleeing ? Vec2(position.x + facing * 2, position.y) : position
+            glide(dt, world, toward: away, speed: isFleeing ? 2 : 0, grip: 3)
+        }
+        if dizzy == 0 { rest = 4; enter(.calm) }
+    }
+
     private mutating func enter(_ next: Mood) {
         mood = next
         moodTime = 0
@@ -172,7 +201,7 @@ public struct Creature: Sendable, Equatable {
     private mutating func face(_ gap: Vec2) { if abs(gap.x) > 0.05 { facing = gap.x < 0 ? -1 : 1 } }
 
     /// No rock between it and the player.
-    private func isClear(_ world: World, to player: Player) -> Bool {
+    fileprivate func isClear(_ world: World, to player: Player) -> Bool {
         let from = middle, to = Vec2(player.position.x, player.position.y - 0.44), steps = 8
         return (1..<steps).allSatisfy { i in
             let t = Double(i) / Double(steps)
@@ -611,6 +640,22 @@ extension Game {
             }
             touch(index, &events)
         }
+    }
+
+    /// Knocks back the nearest animal that means trouble in front of her. The others have done nothing to deserve it.
+    mutating func strikeAnimal(_ input: Input, _ events: inout [Event]) -> Bool {
+        let from = Vec2(player.position.x, player.position.y - Player.height / 2)
+        func distance(_ creature: Creature) -> Double? {
+            guard creature.kind.canHurt || creature.kind == .penguin, creature.dizzy == 0, !creature.isGone else { return nil }
+            let ahead = (creature.middle.x - from.x) * player.facing, across = abs(creature.middle.y - from.y)
+            guard ahead > -0.3, ahead < Swing.reach + creature.kind.size.x, across < 0.95, creature.isClear(world, to: player) else { return nil }
+            return abs(ahead)
+        }
+        let near = creatures.all.indices.compactMap { index in distance(creatures.all[index]).map { (index, $0) } }
+        guard let index = near.min(by: { $0.1 < $1.1 })?.0 else { return false }
+        events.append(.struck(creatures.all[index].kind, at: creatures.all[index].middle))
+        creatures.all[index].knock(player.facing)
+        return true
     }
 
     private mutating func touch(_ index: Int, _ events: inout [Event]) {

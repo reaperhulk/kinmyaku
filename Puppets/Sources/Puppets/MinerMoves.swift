@@ -219,14 +219,14 @@ extension Miner {
         return out
     }
 
-    /// 0 with the pickaxe raised and 1 as it lands. The game hits every fifth of a second, starting
+    /// 0 with the pickaxe raised and 1 as it lands. The game hits in an even rhythm, starting
     /// the moment the player pushes, so the swing is timed backward from the next hit.
     var swing: Double {
         let t = sinceHit
         if t < 0.125 { return 1 - ramp(bounced ? 0 : 0.015, bounced ? 0.09 : 0.115, t) }
-        if t < 0.20 { return pow(ramp(0.125, 0.20, t), 2.2) }
-        if t < 0.22 { return 1 }
-        return 0.16 * (1 - ramp(0.22, 0.5, t))
+        if t < rhythm { return pow(ramp(rhythm - 0.075, rhythm, t), 2.2) }
+        if t < rhythm + 0.02 { return 1 }
+        return 0.16 * (1 - ramp(rhythm + 0.02, rhythm + 0.3, t))
     }
 
     private func digging(over pose: Pose, _ k: Double) -> Pose {

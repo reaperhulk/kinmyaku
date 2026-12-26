@@ -108,10 +108,16 @@ extension PartSheet {
     }
 
     @Test func everyLayerHasRocksOfItsOwn() throws {
-        let game = Game(world: World(seed: 7)), all = try sheets(), scenery = Scenery(game.world, sheets: all)
-        for layer in Layer.allCases {
+        let all = try sheets()
+        // Not every mountain has a loose rock below the first rows of every layer.
+        func rock(_ layer: Layer, _ world: World) -> Cell? {
             let rows = layer.rawValue * Layer.rows + 8 ..< (layer.rawValue + 1) * Layer.rows
-            let cell = rows.lazy.flatMap { y in (0..<game.world.width).map { Cell($0, y) } }.first { game.world[$0.x, $0.y].material == .boulder }!
+            return rows.lazy.flatMap { y in (0..<world.width).map { Cell($0, y) } }.first { world[$0.x, $0.y].material == .boulder }
+        }
+        let world = try #require((7...40).lazy.map { World(seed: $0) }.first { world in Layer.allCases.allSatisfy { rock($0, world) != nil } })
+        let game = Game(world: world), scenery = Scenery(game.world, sheets: all)
+        for layer in Layer.allCases {
+            let cell = rock(layer, world)!
             let view = View(camera: SIMD2(Float(cell.x), Float(cell.y)), reach: SIMD2(4, 6)), set = layer == .cedarRoots ? SceneName.common : SceneName(more: layer)
             let kinds = (1...2).map { all[set]!.parts[layer == .cedarRoots ? "boulder_\($0)" : "rock_\(layer.shortName)_\($0)"]! }
             let picture = scenery.picture(game, view, time: 5, blend: 1), middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)
@@ -190,7 +196,7 @@ extension PartSheet {
             game.player.position.x = 8
             #expect(leaves().allSatisfy { abs($0.axes.x) > 0.8 })
         }
-        #expect(!scenery.sets(near: 20).contains(.landings))
+        #expect(!scenery.sets(near: 3).contains(.landings))
     }
 
     @Test func theShrineGrowsAndTheFestivalComes() throws {

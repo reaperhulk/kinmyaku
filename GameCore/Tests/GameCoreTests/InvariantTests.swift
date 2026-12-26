@@ -20,7 +20,8 @@ private struct Surveyor {
     init(_ world: World) {
         self.world = world
         seen = Array(repeating: false, count: world.width * world.height)
-        edge = (0..<world.width).map { Cell($0, 0) }
+        // The hatch is the only way in, because nobody digs in the street.
+        edge = World.mouth.map { Cell($0, 0) }
     }
 
     mutating func explore() {
@@ -29,7 +30,7 @@ private struct Surveyor {
                   !seen[cell.y * world.width + cell.x] else { continue }
             let tile = world[cell.x, cell.y]
             if tile.material != .air {
-                guard tile.material.toughness != nil else { continue }
+                guard world.canBeDug(cell) else { continue }
                 let need = tile.material.requiredPickaxe
                 guard need <= progress.level(.pickaxe) else { waiting[need, default: []].append(cell); continue }
             }
@@ -116,7 +117,8 @@ private struct Surveyor {
         for step in 0..<(40 * 120) {
             if step % 24 == 0 {
                 let ways = [Vec2(1, 0), Vec2(-1, 0), Vec2(0, 1), Vec2(0, 1), Vec2(0, -1), Vec2(0, 0)]
-                input = Input(move: ways.randomElement(using: &random)!, jump: Bool.random(using: &random), tool: Bool.random(using: &random))
+                input = Input(move: ways.randomElement(using: &random)!, jump: Bool.random(using: &random), tool: Bool.random(using: &random),
+                              swing: Int.random(in: 0..<4, using: &random) == 0)
             }
             let gold = game.progress.gold + game.progress.pack[.gold, default: 0]
             _ = game.advance(input)
@@ -131,7 +133,7 @@ private struct Surveyor {
             #expect(home.isAtSurface)
             for _ in 0..<120 { _ = home.advance(Input()) }
             #expect(home.isAtSurface && home.player.grounded, "fell from the village")
-            #expect(home.progress.gold == gold)
+            #expect(home.progress.gold == game.progress.gold + game.progress.pack[.gold, default: 0])
         }
     }
 

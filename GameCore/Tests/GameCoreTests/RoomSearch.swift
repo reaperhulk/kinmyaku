@@ -43,20 +43,22 @@ struct RoomStage {
 /// One thing that a thumb can do for a twelfth of a second.
 struct Move: Hashable {
     var x = 0, y = 0
-    var jump = false, tool = false
+    var jump = false, tool = false, swing = false
     static let ticks = 10
 
     /// Letters for a recording: a to z and on, one for each way of holding the controls.
-    var letter: Character { Character(UnicodeScalar(UInt8(48 + (x + 1) + 3 * (y + 1) + (jump ? 9 : 0) + (tool ? 18 : 0)))) }
-    init(x: Int = 0, y: Int = 0, jump: Bool = false, tool: Bool = false) { (self.x, self.y, self.jump, self.tool) = (x, y, jump, tool) }
+    var letter: Character { Character(UnicodeScalar(UInt8(48 + (x + 1) + 3 * (y + 1) + (jump ? 9 : 0) + (tool ? 18 : 0) + (swing ? 36 : 0)))) }
+    init(x: Int = 0, y: Int = 0, jump: Bool = false, tool: Bool = false, swing: Bool = false) {
+        (self.x, self.y, self.jump, self.tool, self.swing) = (x, y, jump, tool, swing)
+    }
     init(letter: Character) {
         let number = Int(letter.asciiValue!) - 48
-        self.init(x: number % 3 - 1, y: number / 3 % 3 - 1, jump: number / 9 % 2 == 1, tool: number / 18 == 1)
+        self.init(x: number % 3 - 1, y: number / 3 % 3 - 1, jump: number / 9 % 2 == 1, tool: number / 18 % 2 == 1, swing: number / 36 == 1)
     }
 
     var input: Input {
         let size = x != 0 && y != 0 ? 0.7071 : 1
-        return Input(move: Vec2(Double(x) * size, Double(y) * size), jump: jump, tool: tool)
+        return Input(move: Vec2(Double(x) * size, Double(y) * size), jump: jump, tool: tool, swing: swing)
     }
 }
 
@@ -236,7 +238,9 @@ struct RoomSearch {
     private mutating func noteDigs(_ node: Node, _ index: Int) {
         let game = node.game
         guard game.player.grounded || game.player.wall != 0 else { return }
-        for move in [Move(x: 1), Move(x: -1), Move(y: 1), Move(y: -1)] {
+        // From a wall it takes the pickaxe button.
+        let hangs = !game.player.grounded && !game.player.isSwimming
+        for move in [Move(x: 1, swing: hangs), Move(x: -1, swing: hangs), Move(y: 1), Move(y: -1)] {
             guard let cell = game.digTarget(move.input), !digCells.contains(cell),
                   game.world[cell.x, cell.y].material.requiredPickaxe <= game.progress.level(.pickaxe),
                   game.player.grounded || move.x != 0 else { continue }
