@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The sea above, the mountain cut open below, and the name in gold along the crack between them.
+/// Fuji with a seam of gold above, the ground cut open below, and the name in gold where the seam comes down through the rock.
 ///
 /// Every layer comes from Assets/Screens/Title, placed by title.json on a sheet 960 points wide with the
-/// waterline at 480. `Miner` is the figure in the lit cave. It is given a frame 62 points high at a scale of 1,
-/// standing on the bottom edge. Half open, one picture still fills both halves: only sea and rock cross the fold.
+/// ground at 480. `Miner` is the figure in the lit cave. It is given a frame 62 points high at a scale of 1,
+/// standing on the bottom edge. Half open, one picture still fills both halves: only sky, hills and rock cross the fold.
 struct TitleScreen<Miner: View>: View {
     let layout: ScreenLayout
     let hasGame: Bool
@@ -27,8 +27,6 @@ struct TitleScreen<Miner: View>: View {
         .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
         .ignoresSafeArea()
     }
-
-    private static var rockInk: Color { Color(red: 0.094, green: 0.188, blue: 0.36) }
 
     private func picture(_ place: TitlePlace, _ now: Double) -> some View {
         ZStack(alignment: .topLeading) {
@@ -69,13 +67,13 @@ struct TitleScreen<Miner: View>: View {
             image.scaledToFill()
                 .frame(width: place.size.width, height: frame.maxY, alignment: .bottom)
                 .clipped()
-        case "title_swell_far", "title_swell_near":
-            // One wave, repeated. It moves on by less than its own width and then starts again unseen.
+        case _ where layer.repeats == true:
+            // A strip that joins copies of itself. It moves on by less than its own width and then starts again unseen.
             let drift = ((layer.drift?[0] ?? 0) * now * scale + frame.minX).truncatingRemainder(dividingBy: frame.width)
             let start = drift > 0 ? drift - frame.width : drift
             ForEach(0..<Int((place.size.width / frame.width).rounded(.up)) + 2, id: \.self) { index in
                 image.frame(width: frame.width + 0.5, height: frame.height)
-                    .offset(x: start + CGFloat(index) * frame.width, y: frame.minY + bob.height)
+                    .offset(x: start + CGFloat(index) * frame.width, y: frame.minY)
             }
         case "title_rock":
             // A wide or a folded screen shows more than the sheet holds. Mirrored copies meet it without a seam.
@@ -87,12 +85,7 @@ struct TitleScreen<Miner: View>: View {
             ForEach(-1..<2, id: \.self) { index in
                 image.frame(width: frame.width + 0.5, height: frame.height)
                     .scaleEffect(x: index == 0 ? 1 : -1)
-                    // The top of the rock is higher than the near waves that cover it. It starts behind them, as plain ink.
-                    .overlay(alignment: .top) {
-                        LinearGradient(stops: [.init(color: Self.rockInk, location: 0.72), .init(color: Self.rockInk.opacity(0), location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 72 * scale)
-                    }
+                    // The top edge of the rock is uneven. The hill in front hides the cut.
                     .mask { Rectangle().padding(.top, 30 * scale) }
                     .offset(x: frame.minX + CGFloat(index) * frame.width, y: frame.minY)
             }
@@ -109,7 +102,7 @@ struct TitleScreen<Miner: View>: View {
             image.frame(width: frame.width, height: frame.height)
                 .overlay { gleam(now, layer.gleam ?? [1.4, 7]).mask { image } }
                 .offset(x: frame.minX, y: frame.minY)
-        case "title_glow":
+        case "title_glow", "title_windows":
             let pulse = layer.pulse ?? [0.5, 0.5, 1]
             image.frame(width: frame.width, height: frame.height)
                 .opacity(pulse[0] + (pulse[1] - pulse[0]) * (0.5 + 0.5 * wave(now, pulse[2])))
@@ -206,9 +199,8 @@ private struct TitlePlace {
     private let wordX: CGFloat
     /// The middle of the cave, which is `caveMiddle` on the sheet.
     private let cave: CGPoint
-    /// How far the wave and Fuji move aside to leave the fold between them, on the sheet.
-    private let waveShift: CGFloat
-    private let fujiShift: CGFloat
+    /// The middle of the sun, across the screen.
+    private let sunX: CGFloat
 
     private static let caveMiddle = CGPoint(x: 480, y: 830)
 
@@ -218,7 +210,7 @@ private struct TitlePlace {
         let play = layout.playArea, control = layout.controlArea
         switch layout.arrangement {
         case .stacked:
-            // The sea and the name end above the fold. The rock goes on below it, down to the cave.
+            // The mountain and the name end above the fold. The rock goes on below it, down to the cave.
             isLow = false
             line = play.height * 0.4
             scale = min(max(size.width / 440, 1), play.height / 530)
@@ -228,10 +220,9 @@ private struct TitlePlace {
             showsCave = true
             caveScale = min(1.15, (control.height - 80) / 250)
             cave = CGPoint(x: control.midX, y: control.minY + (control.height - 80) / 2)
-            waveShift = 0
-            fujiShift = 0
+            sunX = min(wordX + 176 * scale, size.width - 61 * scale)
         case .sideBySide:
-            // The wave and the name on one side of the fold, Fuji and the cave on the other.
+            // Fuji and the name on one side of the fold, the sun and the cave on the other.
             isLow = false
             line = size.height * 0.36
             scale = min(1, play.width / 440)
@@ -241,8 +232,7 @@ private struct TitlePlace {
             showsCave = true
             caveScale = scale
             cave = CGPoint(x: control.midX, y: line + 176 * scale)
-            waveShift = (play.midX - centre) / scale + 111
-            fujiShift = (control.midX - centre) / scale - 56
+            sunX = control.midX
         case .full:
             let isTurned = size.width > size.height
             isLow = size.height < 500
@@ -261,8 +251,8 @@ private struct TitlePlace {
             caveScale = scale
             wordX = isCaveApart ? centre - aside : centre
             cave = CGPoint(x: isCaveApart ? centre + aside : centre, y: line + (isCaveApart ? 150 : 350) * scale)
-            waveShift = 0
-            fujiShift = 0
+            // Next to the name's mountain, or over the cave when that stands on its own.
+            sunX = isCaveApart ? cave.x : min(wordX + 176 * scale, size.width - 61 * scale)
         }
     }
 
@@ -281,18 +271,11 @@ private struct TitlePlace {
     func frame(_ layer: TitleSheet.Layer) -> CGRect {
         let x = layer.frame[0], y = layer.frame[1]
         let scale = layer.name == "title_cave" ? caveScale : scale
-        var origin = switch layer.name {
-        case "title_word", "title_glow", "title_vein": wordPoint(x, y)
+        let origin = switch layer.name {
+        case "title_word", "title_glow", "title_vein", "title_fuji", "title_village", "title_windows", "title_birds": wordPoint(x, y)
         case "title_cave": cavePoint(x, y)
-        case "title_wave": point(x + waveShift, y)
-        case "title_fuji": point(x + fujiShift, y)
+        case "title_sun": CGPoint(x: sunX + (x - 656) * scale, y: point(x, y).y)
         default: point(x, y)
-        }
-        if layer.name == "title_moon" {
-            // A low sky would hide the moon above the screen. Held down in view, it moves clear of Fuji's peak.
-            let width = layer.frame[2] * scale
-            if origin.y < 26 { origin.x = max(origin.x, min(point(790 + fujiShift, 0).x, size.width - width - 18)) }
-            origin.y = max(origin.y, 26)
         }
         return CGRect(origin: origin, size: CGSize(width: layer.frame[2] * scale, height: layer.frame[3] * scale))
     }
@@ -307,13 +290,14 @@ private struct TitleSheet {
         let frame: [Double]
         let bob: [Double]?
         let drift: [Double]?
+        let repeats: Bool?
         let sway: [Double]?
         let anchor: [Double]?
         let pulse: [Double]?
         let gleam: [Double]?
         var id: String { name }
 
-        private enum CodingKeys: String, CodingKey { case file, frame, bob, drift, sway, anchor, pulse, gleam }
+        private enum CodingKeys: String, CodingKey { case file, frame, bob, drift, repeats, sway, anchor, pulse, gleam }
     }
 
     private struct File: Decodable {

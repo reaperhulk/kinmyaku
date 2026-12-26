@@ -69,19 +69,19 @@ const toast=(a,y,t)=>`<div class="abs row" style="left:${a.x}px;width:${a.w}px;t
 const arrival=(a,y,j,t)=>`<div class="abs cream" style="left:${a.x}px;width:${a.w}px;top:${y}px;text-align:center"><div style="background:linear-gradient(90deg,#0b183000,#0b1830d9 25% 75%,#0b183000);padding:12px 0 8px"><h1 style="font-size:36px;line-height:1.1">${t}</h1><img src="${A}gold_line.png" style="width:220px;height:15px"><div style="font-size:15px">${j}</div></div></div>`;
 /* ---- title */
 /* the same sums as TitlePlace in TitleScreen.swift */
-function title(S,T){const w=S.w,h=S.h,ins=S.ins,F=[455.5,495.5];let low=false,k,line,c=w/2,wx=w/2,apart=true,cave=true,ck,cx,cy,ws=0,fs=0;
+function title(S,T){const w=S.w,h=S.h,ins=S.ins,F=[455.5,495.5];let low=false,k,line,c=w/2,wx=w/2,apart=true,cave=true,ck,cx,cy,sx=null;
  if(S.fold=='h'){const ch=h-F[1]-ins.b;line=F[0]*.4;k=Math.min(Math.max(w/440,1),F[0]/530);ck=Math.min(1.15,(ch-80)/250);cx=w/2;cy=F[1]+(ch-80)/2}
- else if(S.fold=='v'){line=h*.36;k=Math.min(1,F[0]/440);wx=F[0]/2;ck=k;cx=(F[1]+w)/2;cy=line+176*k;ws=(wx-c)/k+111;fs=(cx-c)/k-56}
- else{const turned=w>h,bottom=h-(ins.b||0)-80;low=h<500;c=wx=((ins.l||0)+w-(ins.r||0))/2;line=h*(low?.34:.36);k=Math.min(Math.max(w/440,1),turned?1:1.25,low?.74:9,h/600+.2);const fit=(bottom-line)/448;if(fit>=.9)k=Math.min(k,fit);const below=line+425*k<=bottom;apart=!below&&turned&&w>=2*368*k;cave=below||apart;ck=k;cx=c+(apart?188*k:0);cy=line+(apart?150:350)*k;if(apart)wx=c-188*k}
- const Y=y=>line+(y-480)*k,X=(n,x)=>/word|glow|vein/.test(n)?wx+(x-480)*k:c+(x-480+(n=='title_wave'?ws:n=='title_fuji'?fs:0))*k;let o='';
+ else if(S.fold=='v'){line=h*.36;k=Math.min(1,F[0]/440);wx=F[0]/2;ck=k;cx=(F[1]+w)/2;cy=line+176*k;sx=cx}
+ else{const turned=w>h,bottom=h-(ins.b||0)-80;low=h<500;c=wx=((ins.l||0)+w-(ins.r||0))/2;line=h*(low?.34:.36);k=Math.min(Math.max(w/440,1),turned?1:1.25,low?.74:9,h/600+.2);const fit=(bottom-line)/448;if(fit>=.9)k=Math.min(k,fit);const below=line+425*k<=bottom;apart=!below&&turned&&w>=2*368*k;cave=below||apart;ck=k;cx=c+(apart?188*k:0);cy=line+(apart?150:350)*k;if(apart){wx=c-188*k;sx=cx}}
+ if(sx==null)sx=Math.min(wx+176*k,w-61*k);
+ const Y=y=>line+(y-480)*k,X=(n,x)=>/sun/.test(n)?sx+(x-656)*k:/word|glow|vein|fuji|village|windows|birds/.test(n)?wx+(x-480)*k:c+(x-480)*k;let o='';
  const order=apart?[...T.order.filter(n=>n!='title_cave'),'title_cave']:T.order;
  for(const n of order){if(n=='title_cave'&&!cave)continue;const L=T.layers[n],[sx,sy,sw,sh]=L.frame,q=n=='title_cave'?ck:k,W=sw*q,H=sh*q;let x=n=='title_cave'?cx+(sx-480)*ck:X(n,sx),y=n=='title_cave'?cy+(sy-830)*ck:Y(sy);
-  if(n=='title_moon'&&y<26){x=Math.max(x,Math.min(X(n,790)+fs*k,w-W-18));y=26}
   const src=`src="${A}Title/${L.file}"`;
   if(n=='title_sky')o+=`<img class=abs ${src} style="left:0;top:0;width:${w}px;height:${Y(540)}px;object-fit:cover;object-position:50% 100%">`;
   else if(L.repeats)o+=`<div class=abs style="left:0;width:${w}px;top:${y}px;height:${H}px;background:url(${A}Title/${L.file}) ${x%W}px 0/${W}px ${H}px repeat-x"></div>`;
-  else if(n=='title_rock')o+=`<div class=abs style="left:0;width:${w}px;top:${y}px;bottom:0;background:#132548;overflow:hidden">${S.fold=='h'?`<img class=abs ${src} style="left:${x}px;top:${H-.5}px;width:${W}px;height:${H}px;transform:scaleY(-1)">`:''}${[-1,0,1].map(i=>`<img class=abs ${src} style="left:${x+i*W}px;top:0;width:${W+.5}px;height:${H}px;transform:scaleX(${i?-1:1})">`).join('')}</div>`;
-  else o+=`<img class=abs ${src} style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;${n=='title_vein'?'-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);':''}${L.blend?'mix-blend-mode:plus-lighter;opacity:.5':''}">`}
+  else if(n=='title_rock')o+=`<div class=abs style="left:0;width:${w}px;top:${y}px;bottom:0;background:#132548;overflow:hidden;clip-path:inset(${30*k}px 0 0 0)">${S.fold=='h'?`<img class=abs ${src} style="left:${x}px;top:${H-.5}px;width:${W}px;height:${H}px;transform:scaleY(-1)">`:''}${[-1,0,1].map(i=>`<img class=abs ${src} style="left:${x+i*W}px;top:0;width:${W+.5}px;height:${H}px;transform:scaleX(${i?-1:1})">`).join('')}</div>`;
+  else o+=`<img class=abs ${src} style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;${n=='title_vein'?'-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);':''}${L.blend?'mix-blend-mode:plus-lighter;opacity:'+(n=='title_windows'?.15:.5):''}">`}
  if(cave){const R=46*ck;o+=`<div class=abs style="left:${cx+21*ck-R}px;top:${cy+43*ck-R}px;width:${2*R}px;height:${2*R}px;background:radial-gradient(closest-side,rgb(255 184 77/.5),transparent);mix-blend-mode:plus-lighter"></div>`;for(let i=0;i<14;i++){const a=(i*.618)%1,r=1.1*ck;o+=`<div class=abs style="left:${cx+(i*73%260-130)*ck-r}px;top:${cy+(68-105*a)*ck-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:#d8a640;opacity:${Math.sin(a*Math.PI)}"></div>`}}
  if(cave)o+=`<img class=abs src="miner.png" style="left:${cx-10*ck}px;top:${cy+5*ck}px;height:${72*ck}px">`;
  o+=`<div class="abs h cream" style="left:${wx-200}px;width:400px;top:${Y(low?720:726)}px;text-align:center;font-size:${low?24:30*Math.min(k,1.15)}px;letter-spacing:.14em;text-indent:.14em;text-shadow:0 0 6px #14284a,0 0 14px #14284a">Kinmyaku</div>`;
