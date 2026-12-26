@@ -15,12 +15,13 @@ final class SoundPlayer {
 
     private var music: [String: Float] = [:], scene: [String: Float] = [:], ambience: [Ambience: Float] = [:]
     private var musicFade: Float = 3
+    private var space: Space?
     private var waiting: Float = 0
     /// From the settings, 0 to 1.
     var musicLevel: Float = 1
     var soundLevel: Float = 1
 
-    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel", umbrella = "umbrella_glide_loop", rocket = "rocket_loop" }
+    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel", slide = "wall_slide_loop", umbrella = "umbrella_glide_loop", rocket = "rocket_loop" }
 
     init() {
         let points = Mixer.loopPoints()
@@ -55,11 +56,14 @@ final class SoundPlayer {
     func setScene(_ volumes: [String: Float]) { scene = volumes }
     func setAmbience(_ kind: Ambience, _ volume: Float) { ambience[kind] = volume }
 
+    /// The cave around her, or nil in the open air.
+    func setSpace(_ space: Space?) { self.space = space }
+
     /// Moves every volume a little towards its target. Call once a frame.
     func update(elapsed: Float) {
         waiting += elapsed
         guard waiting > 0.015 else { return }
-        let targets = Mixer.Targets(music: music, scene: scene, ambience: ambience, musicFade: musicFade, musicLevel: musicLevel, soundLevel: soundLevel)
+        let targets = Mixer.Targets(music: music, scene: scene, ambience: ambience, space: space, musicFade: musicFade, musicLevel: musicLevel, soundLevel: soundLevel)
         queue.async { [mixer, waiting] in mixer.update(targets, elapsed: waiting) }
         waiting = 0
     }
@@ -73,6 +77,7 @@ private final class Mixer: @unchecked Sendable {
     struct Targets: Sendable {
         let music, scene: [String: Float]
         let ambience: [Ambience: Float]
+        let space: Space?
         let musicFade, musicLevel, soundLevel: Float
     }
 
@@ -116,6 +121,12 @@ private final class Mixer: @unchecked Sendable {
     private let beginning: Double
     private var ambience: [Ambience: AVAudioPlayerNode] = [:]
 
+    /// The effects meet here on their way through the cave.
+    private let effects = AVAudioMixerNode()
+    private let cave = AVAudioUnitReverb()
+    private var space: Space?
+    private var caveShare: Float = 0
+
     var hushing: Float?
 
     init(_ queue: DispatchQueue, loops: [String: Range<AVAudioFramePosition>], beginning: Double) {
@@ -146,7 +157,7 @@ private final class Mixer: @unchecked Sendable {
     }
 
     /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 180 MB.
-    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "too_hard_", "menu_", "swing_", "strike_", "count_"] + Ambience.allCases.map(\.rawValue)
+    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "clink_", "too_hard_", "menu_", "swing_", "strike_", "count_"] + Ambience.allCases.map(\.rawValue)
 
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
@@ -165,6 +176,7 @@ private final class Mixer: @unchecked Sendable {
                 case .purr: 48_000..<336_000
                 case .water: 48_000..<528_000
                 case .reel: 48_000..<144_000
+                case .slide: 48_000..<192_000
                 case .umbrella, .rocket, nil: 0..<file.length
                 }
                 let count = AVAudioFrameCount(range.count)
@@ -180,11 +192,17 @@ private final class Mixer: @unchecked Sendable {
 
     private func connect() throws {
         let mixer = engine.mainMixerNode
+        engine.attach(effects)
+        engine.attach(cave)
+        try engine.connectNode(effects, to: cave, format: stereo)
+        try engine.connectNode(cave, to: mixer, format: stereo)
+        cave.wetDryMix = 0
+        cave.bypass = true
         for voice in monoVoices {
             engine.attach(voice.node)
             engine.attach(voice.speed)
             try engine.connectNode(voice.node, to: voice.speed, format: mono)
-            try engine.connectNode(voice.speed, to: mixer, format: mono)
+            try engine.connectNode(voice.speed, to: effects, format: mono)
         }
         for voice in stereoVoices {
             engine.attach(voice.node)
@@ -302,7 +320,8 @@ private final class Mixer: @unchecked Sendable {
             // A voice that still plays the oldest one keeps it until it is done.
             if recent.count > Self.mostRecent { buffers[recent.removeFirst()] = nil }
         }
-        let rate: Float = varied ? .random(in: 0.96...1.04) : 1
+        let rate: Float = varied ? .random(in: 0.95...1.05) : 1
+        let volume = varied ? volume * .random(in: 0.82...1) : volume
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate / Double(rate)
         if buffer.format.channelCount == 1 {
             Self.play(buffer, rate, volume, side, seconds, on: &monoVoices)
@@ -325,7 +344,32 @@ private final class Mixer: @unchecked Sendable {
         if !voices[index].node.isPlaying { try? voices[index].node.playAudio() }
     }
 
+    private static func preset(_ space: Space) -> AVAudioUnitReverbPreset {
+        switch space {
+        case .burrow: .smallRoom
+        case .iceHall: .largeRoom2
+        case .tomb: .largeChamber
+        case .redCave: .mediumChamber
+        case .seaCave: .mediumHall
+        case .hallOfGold: .cathedral
+        }
+    }
+
+    /// One cave falls silent before the next one answers, because a change of room can be heard as a click.
+    private func updateCave(_ wanted: Space?, elapsed: Float) {
+        if space != wanted, caveShare == 0 {
+            space = wanted
+            if let wanted { cave.loadFactoryPreset(Self.preset(wanted)) }
+        }
+        let share = Self.approach(caveShare, space == wanted ? wanted?.share ?? 0 : 0, elapsed * 0.3)
+        guard share != caveShare else { return }
+        caveShare = share
+        cave.wetDryMix = share * 100
+        cave.bypass = share == 0
+    }
+
     func update(_ targets: Targets, elapsed: Float) {
+        updateCave(targets.space, elapsed: elapsed)
         for name in Set(targets.music.keys).union(targets.scene.keys).union(tracks.keys) {
             guard let track = track(name) else { continue }
             let isScene = SceneSounds.loops.contains(name)

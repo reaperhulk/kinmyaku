@@ -269,19 +269,21 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Lift", close: close) { _ in
-            Page {
-                VStack(spacing: 7) {
-                    HStack(spacing: 7) { stop(.village); stop(.cedarHalf) }
-                    ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
-                        HStack(spacing: 7) { stop(LiftStop(layer)); stop(LiftStop(halfway: layer)) }
+        GeometryReader { space in
+            // On a low, wide screen four stand beside each other, so that nothing has to be scrolled to.
+            let isLow = space.size.height < 470 && space.size.width >= 700
+            let stops = LiftStop.allCases.sorted { $0.row < $1.row }
+            MenuFrame(title: "Lift", close: close) { _ in
+                Page {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: isLow ? 4 : 2), spacing: 7) {
+                        ForEach(isLow ? stops : Array(stops.dropLast()), id: \.self) { stop($0) }
                     }
-                    stop(.seam)
+                    if !isLow, let last = stops.last { stop(last).padding(.top, 7) }
                 }
             }
+            .frame(maxWidth: isLow ? 880 : 520, maxHeight: isLow ? 310 : 510)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: 520, maxHeight: 510)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func stop(_ stop: LiftStop) -> some View {

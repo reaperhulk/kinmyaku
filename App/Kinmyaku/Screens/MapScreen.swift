@@ -121,7 +121,7 @@ private struct MountainOverview: View {
                     ForEach(bands) { band in
                         Button { show(band.id) } label: {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(MapBand.names[band.id]).font(.carved(space.size.width < 120 ? 12 : 15, .caption)).fixedSize(horizontal: false, vertical: true)
+                                Text(MapBand.names[band.id]).font(.carved(space.size.width < 120 || tall < 64 ? 12 : 15, .caption)).fixedSize(horizontal: false, vertical: true)
                                 Text("\(band.rows.lowerBound) m").font(.printed(12, .caption)).opacity(0.9)
                             }
                             .multilineTextAlignment(.leading)
