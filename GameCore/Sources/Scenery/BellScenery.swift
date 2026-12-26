@@ -25,6 +25,14 @@ extension Scenery {
                 }
                 add("song_stone", stone)
                 add("song_stone_lit", stone, opacity: share)
+                // The phrase as a row of small bells over the stone, higher for a higher note, because a narrow screen does not show the
+                // whole hall. Each lights up when its bell sounds, and stays lit once she has rung it.
+                for (step, note) in song.phrase.enumerated() {
+                    let at = stone + SIMD2(0.5 * (Float(step) - Float(song.phrase.count - 1) / 2), -1.45 - 0.2 * Float(note)), size = 0.42 - 0.05 * Float(note)
+                    let isRung = index < done || index == done && step < game.songNote(in: place), light = Float(game.ringing(of: song.bells[note]))
+                    add("song_bell", at, scale: size)
+                    add("song_bell_lit", at, scale: size, opacity: isRung ? 0.8 : min(1, light * light * 1.25))
+                }
                 for (note, bell) in song.bells.enumerated() {
                     // The top of the bell, up to which the chain comes down from the roof.
                     let top = SIMD2(Float(bell.x) + 0.5, Float(bell.y) - 0.1)
