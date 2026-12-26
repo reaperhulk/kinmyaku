@@ -177,22 +177,29 @@ public struct Mesh: Sendable {
         let base = UInt32(vertices.count), last = n - 1
         vertices.add(2 * n) { corners in
             // Which way the piece before a point runs. That is the way of the piece after the one before, so each is worked out once.
-            var a = Point.zero
+            var a = Point.zero, aRuns = false
             if closed {
-                let before = points[0] - points[last]
-                a = before / (length(before) + 1e-9)
+                let before = points[0] - points[last], far = length(before)
+                (a, aRuns) = (before / (far + 1e-9), far > 1e-6)
             }
             for i in 0..<n {
                 let after = (i < last ? points[i + 1] : closed ? points[0] : points[i]) - points[i], far = length(after)
-                let b = after / (far + 1e-9)
-                defer { a = b }
+                let b = after / (far + 1e-9), bRuns = far > 1e-6
+                defer { (a, aRuns) = (b, bRuns) }
                 var along = a + b
-                let sum = length(along)
-                along = sum < 1e-3 ? Point(-b.y, b.x) : along / sum
+                let side: Point
+                let square = along.x * along.x + along.y * along.y
                 // Lengthen the corner so both sides keep their thickness, but never into a long spike.
-                let used = far > 1e-6 ? b : a
-                let miter = 1 / max(abs(along.x * used.x + along.y * used.y), 0.6)
-                let side = Point(-along.y, along.x) * (miter * weight / 2)
+                if aRuns, bRuns, square > 1.44 {
+                    // The usual gentle corner. Half of the sum of two ways is as long as the cosine of the angle that each makes with it,
+                    // so its square gives the length without any roots.
+                    side = Point(-along.y, along.x) * (weight / square)
+                } else {
+                    let sum = square.squareRoot()
+                    along = sum < 1e-3 ? Point(-b.y, b.x) : along / sum
+                    let used = bRuns ? b : a
+                    side = Point(-along.y, along.x) * (weight / 2 / max(abs(along.x * used.x + along.y * used.y), 0.6))
+                }
                 let cap = closed || (i > 0 && i < last) ? Point.zero : along * (weight / 2 * (i == 0 ? -1 : 1))
                 let position = SIMD2<Float>(points[i] / Puppet.unitsPerTile)
                 corners.initializeElement(at: 2 * i, to: Vertex(position: position, offset: SIMD2<Float>(cap + side), ink: ink.rawValue))
