@@ -177,9 +177,9 @@ private struct OverHead: View {
 
     var body: some View {
         let layout = session.layout
-        if !session.pickups.pickups.isEmpty {
-            PickupStack(pickups: session.pickups.pickups, point: session.headPlace, area: layout.wordArea)
-        }
+        // Always there, so that the last label can float away.
+        let pickups = session.pickups.pickups
+        PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea).allowsHitTesting(false)
         ZStack(alignment: .topLeading) {
             if !session.offers.isEmpty {
                 // In a low window the rows of the display reach down to her head.
