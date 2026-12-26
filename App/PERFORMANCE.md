@@ -40,6 +40,11 @@ a build that was not measured there.
 | Finds and achievements rise and fade, without a spring | 7, 15, 14 |
 | The same with the first tools | 6, 7, 6, 20, 19 |
 | Finn on her back and a cracker every five seconds | 9, 14, 22, 23, 49 |
+| Fourteen minutes: two of story, then play through every layer twice | 10, 7, 4, 8, 17, 12, 36, 54, 5, 14, 13, 16, 31, 15 |
+| Edge of the Sea and the Seam, labels of finds move | 49, 9 |
+| The same, the labels only appear | 20 |
+| The same, and only gold lands with a flourish | 17, 11 |
+| The same through every layer | **6, 9, 8, 7, 9, 7** |
 | Bell Hall | minutes 2 and 3: 8, 11 |
 | Tide Cave, walking beside its moving water | 0, 0 |
 | Finn's Door, the hall and his room | 14 |
@@ -48,8 +53,9 @@ a build that was not measured there.
   frame came after 12.5 ms and not after 8.3, though neither the processor nor the graphics chip was busy. So an animation belongs to
   the one thing that moves, and nothing during play springs.
 - Drawing the bars and cards in another way did not help. Both stayed, because they look the same.
-- With the crackers it is the place and not the time: 51 of the late frames came at the Edge of the Sea and at most 20 anywhere else.
-  Many are where labels of what she picks up move, and two where new ground is read.
+- The Edge of the Sea had most of the late frames, because there is something to pick up all the time and the labels over her head moved. Now
+  they only appear and go, except for gold. Moving them by themselves and not with `withAnimation` did not help.
+- Fourteen minutes did not warm the phone, and all memory stayed under 720 MB.
 - Any change of the display can cost one frame of 16.8 ms, such as a percent less in the lamp. That is one every few seconds.
 
 Pictures of the scenery, in megabytes by the calculation of `BudgetTests`, which allows 100: hot spring and Bell Hall 58, climbing
@@ -64,6 +70,7 @@ What was tried for speed or for looks, what it was expected to cost, and what it
 |---|---|---|---|---|
 | Sky behind the openings of the caves, still or moving | nothing that matters | at most 0.02 ms | yes, that is the point | on for every phone |
 | Clean lines along the openings | under 0.05 ms | 0.01 to 0.04 ms | yes, and the line does not shimmer | on for every phone |
+| Labels of finds appear at once, and only gold lands with its rays | half of the late frames deep down | 46 late frames at the Edge of the Sea became 12 | a little | on for every phone |
 | Finds and achievements fade in without a spring | no late frames from them | 37 late frames a minute became 14 | hardly | on for every phone |
 
 ## Less work for the graphics chip, 25 December 2026

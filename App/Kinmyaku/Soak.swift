@@ -62,7 +62,8 @@ final class Soak {
         .map { Leg(name: $0.0, stop: $0.1, seconds: 45) }
 
     /// `-scenes 0` goes straight to the play.
-    private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count, legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
+    /// `-leg 5` begins at the Edge of the Sea.
+    private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count + UserDefaults.standard.integer(forKey: "leg"), legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
     private var place: String { Self.side.map { $0.songs.isEmpty ? $0.title : "\($0.title), \(hall) done" } ?? scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
     private(set) var sky: SkyName? = .snow
