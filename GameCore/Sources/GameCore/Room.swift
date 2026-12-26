@@ -61,6 +61,8 @@ public struct Room: Codable, Sendable {
         // Only in the places beside the mountain: the doorway home, a stone lantern, a painting to look at, and a gate that opens when
         // every lantern burns.
         "D": Tile(.air), "L": Tile(.air), "P": Tile(.air), "B": Tile(.bedrock),
+        // At the hot spring: clay that holds the water back, the spring itself, and the bath that it fills.
+        "k": Tile(.clay), "W": Tile(.air), "T": Tile(.air),
         "1": Tile(.clay, ore: .copper), "2": Tile(.clay, ore: .silver), "3": Tile(.clay, ore: .amethyst),
         "4": Tile(.clay, ore: .opal), "5": Tile(.clay, ore: .pearl), "g": Tile(.clay, ore: .gold), "G": Tile(.stone, ore: .gold),
     ]

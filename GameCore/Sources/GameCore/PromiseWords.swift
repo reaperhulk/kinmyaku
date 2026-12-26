@@ -14,6 +14,7 @@ extension Promise {
         switch self {
         case .lanterns: "Light on the old path"
         case .letters: "The lost post"
+        case .spring: "Water for the bath"
         }
     }
 
@@ -21,6 +22,7 @@ extension Promise {
         switch self {
         case .lanterns: "Light the five stone lanterns on the Lantern Path. The little stair is by the stream."
         case .letters: "Find the five lost letters, one in each part of the mountain, and bring each to its door."
+        case .spring: "Let the old spring run down to the bath. Three plugs of clay hold it back."
         }
     }
 
@@ -30,6 +32,7 @@ extension Promise {
         case .lanterns: ["I go down every evening now, just to say good night to them. Five times.",
                          "Everybody in the pictures brought a handful of clay. Even the small ones. I looked."]
         case .letters: ["Late isn't the same as lost. I've put that up over the counter."]
+        case .spring: ["Old water, new steam. I've had eleven visitors today, and one of them was a cat."]
         }
     }
 
@@ -50,6 +53,13 @@ extension Promise {
             waits: ["Found one? Take it straight to the door. A letter shouldn't have to wait twice.",
                     "If nobody's home yet, keep it dry. They'll come. They always come for a letter."],
             thanks: ["All five delivered, some of them years late. Nobody complained. They only read them twice."])
+        case .spring: Words(
+            asks: ["The tub is warm, but the old spring in the rock has gone quiet. Could you let it run again?",
+                   "My grandmother stopped it up with clay one winter, and then nobody remembered where."],
+            left: { $0 == 1 ? "I can hear it trickling. One more, and it's here." : "Not a drop yet. There's still clay in the way, in \($0) places." },
+            waits: ["Water's lazy. Give it a way down, and it'll do the rest by itself.",
+                    "The stairs are between the glassworks and the herb garden. Follow the old channels down."],
+            thanks: ["Hear that? That's a spring laughing. In you go, before Bunta puts noodles in it."])
         }
     }
 }
@@ -103,6 +113,9 @@ extension SidePlace {
             ["They made one great bowl out of all of it, and carried it down together."],
             ["When it cracked, they mended it with gold, where all could see.",
              "And they left room for the next crack."],
+        ]
+        case .hotSpring: [
+            ["Rules of the bath. Wash first. No running. No noodles.", "Monkeys may stay as long as they like."],
         ]
         }
     }
