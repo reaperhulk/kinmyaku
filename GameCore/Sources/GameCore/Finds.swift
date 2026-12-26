@@ -9,6 +9,8 @@ public enum Find: Codable, Sendable, Hashable {
     case stamp(Place)
     case finn
     case ability(Ability)
+    /// Only once somebody has asked for them. See Promises.swift.
+    case letter(Letter)
 }
 
 public struct HiddenFind: Codable, Sendable, Equatable {

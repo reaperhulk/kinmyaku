@@ -45,7 +45,7 @@ struct Status: Equatable {
         packCapacity = game.progress.packCapacity
         coins = game.progress.coins
         gold = game.progress.gold
-        depth = max(0, Int(game.player.position.y))
+        depth = game.depth
         isAtSurface = game.isAtSurface
         liftDestinations = game.liftDestinations
         canSendPack = game.canSendPack
@@ -145,6 +145,11 @@ final class GameSession {
     /// The broken house whose note was read last.
     @ObservationIgnored private var readAt: Repair?
     @ObservationIgnored private var stoodStill = 0.0
+    /// What they still have to say.
+    @ObservationIgnored private var unsaid: [TownTalk.Words] = []
+    @ObservationIgnored private var reminds = false
+    /// The wall painting that she looks at, and the line that shows.
+    @ObservationIgnored private var painting: (place: Vec2, line: Int)?
     /// Chooses what people say. A fresh one belongs to each saved game.
     @ObservationIgnored private var talk = TownTalk()
     @ObservationIgnored private var newNeighbour: Repair?
@@ -180,7 +185,16 @@ final class GameSession {
     /// The row where the lift is about to stop.
     @ObservationIgnored private var liftGoal: Float?
     /// The row where she may suddenly be next, so that everything there can be loaded before.
-    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) ?? story?.nextRow }
+    var nextRow: Float? { liftGoal ?? (isAskingToGoHome ? 0 : nil) ?? doorRow ?? story?.nextRow }
+    /// Behind the doorway that she stands at.
+    private var doorRow: Float? {
+        for offer in offers {
+            guard case .enter(let doorway) = offer.act else { continue }
+            if case .into(let place) = doorway { return Float(place.doorways[0].y) }
+            return 0
+        }
+        return nil
+    }
     /// One more knock and she wakes up in the village, so that is kept ready.
     var isNearlyOut: Bool { game.player.health <= 1 && !game.isAtSurface }
     private(set) var canSkipStory = false
@@ -401,6 +415,7 @@ final class GameSession {
         var new = lesson == .walk || lesson == .jump ? [] : here.flatMap { DoorOffer.all(at: $0, game) }
         // A house that is still far off keeps quiet beside something that can be done.
         if new.contains(where: { !$0.isWaiting }) { new.removeAll(where: \.isWaiting) }
+        if screen == .play, !isStoryNear, abs(player.velocity.x) <= Self.slowWalk, let doorway = game.doorway { new.append(.way(doorway, game)) }
         if new != offers { offers = new }
     }
     private static let slowWalk = 2.5
@@ -497,17 +512,29 @@ final class GameSession {
     /// Villagers speak to someone who stops beside them, and a broken building shows the note on its door.
     private func listen(at position: Vec2, _ elapsed: Double) {
         guard game.isAtSurface, screen == .play else {
-            if speech != nil { speech = nil }
+            lookAtPainting()
             return
         }
         stoodStill = abs(game.player.velocity.x) < 0.1 ? stoodStill + elapsed : 0
         let x = position.x
         if let speech, clock > speech.end || abs(Double(speech.place.x) - x) > 2.5 { self.speech = nil }
+        if let person = spokeAt, speech == nil, let line = unsaid.first {
+            // Whoever walks away in the middle hears the rest as soon as they come back.
+            guard let villager = cast.villagers.visible.first(where: { $0.person == person }), abs(villager.position.x - x) < 2.5 else { return }
+            unsaid.removeFirst()
+            say(line, by: villager)
+            return
+        }
         if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.person == .keeper(repair) }), villager.opacity == 1 {
             newNeighbour = nil
             say(talk.thanks(repair), by: villager)
         } else if let villager = cast.villagers.neighbour(of: position) {
             guard speech == nil, spokeAt != villager.person, stoodStill > 0.35 else { return }
+            // Promises come first, and reminders of them take turns with everything else.
+            if case .keeper(let repair) = villager.person {
+                reminds.toggle()
+                if let promise = game.talk(to: repair, isNews: !reminds) { return hear(promise, from: villager) }
+            }
             say(talk.words(from: villager.person, game), by: villager)
         } else if let door = scenery.building(at: Float(x), among: Repair.allCases.filter { !game.progress.repairs.contains($0) }) {
             guard speech == nil, readAt != door.repair, stoodStill > 0.35, lesson == nil, layout.playArea.height >= 500, offers.contains(where: { $0.act == .mend(door.repair) }) else { return }
@@ -516,6 +543,46 @@ final class GameSession {
         } else if speech == nil {
             (spokeAt, readAt) = (nil, nil)
         }
+    }
+
+    /// Somebody asks for something, reads a letter aloud or says thanks, one bubble after another.
+    private func hear(_ talk: Talk, from villager: Villager) {
+        let tone = switch talk.mood {
+        case .asks: "ask"
+        case .waits: "hum"
+        case .reads: "wonder"
+        case .thanks: "thanks"
+        }
+        unsaid = talk.lines.dropFirst().map { TownTalk.Words(text: $0, tone: tone) }
+        say(TownTalk.Words(text: talk.lines[0], tone: tone), by: villager)
+        switch talk.mood {
+        case .asks: sound?.play("promise_made")
+        case .waits: return
+        case .reads: sound?.play("letter_given")
+        case .thanks:
+            sound?.play("promise_kept")
+            cast.cheer()
+            say(for: 4, "\(talk.coins.formatted()) coins")
+        }
+        changedInVillage()
+    }
+
+    /// What an old wall painting tells, for as long as she stands before it.
+    private func lookAtPainting() {
+        unsaid = []
+        guard screen == .play, let (lines, place) = game.painting else {
+            if speech != nil { speech = nil }
+            painting = nil
+            return
+        }
+        if painting?.place != place {
+            painting = (place, 0)
+            sound?.play("painting_\(1 + (game.sidePlace?.paintings.firstIndex { Double($0.x) + 0.5 == place.x && Double($0.y + 1) == place.y } ?? 0))")
+        } else if speech != nil, clock > speech!.end, painting!.line + 1 < lines.count {
+            painting!.line += 1
+        }
+        let text = lines[painting!.line]
+        if speech?.text != text { speech = Speech(text: text, place: SIMD2(Float(place.x), Float(place.y) - 3.2), isNote: true, end: clock + 2 + Double(text.count) / 18) }
     }
 
     private func say(_ words: TownTalk.Words, by villager: Villager) {
@@ -794,7 +861,15 @@ final class GameSession {
         case .message: readMessage()
         case .credits: showCredits()
         case .mend(let repair): make(repair)
+        case .enter(let doorway): go(through: doorway)
         }
+    }
+
+    private func go(through doorway: Doorway) {
+        var row: Float = 0
+        if case .into(let place) = doorway { row = Float(place.doorways[0].y) }
+        sound?.play(row > 0 ? "doorway_in" : "doorway_out")
+        goThroughDark(to: row) { $0.enter() }
     }
 
     func openPack() {
@@ -871,10 +946,10 @@ final class GameSession {
         goThroughDark { $0.climbRope() }
     }
 
-    /// It grows dark, she is home, and it grows light again.
-    private func goThroughDark(_ change: @escaping (inout Game) -> Void) {
+    /// It grows dark, she is somewhere else, and it grows light again.
+    private func goThroughDark(to row: Float = 0, _ change: @escaping (inout Game) -> Void) {
         screen = .riding
-        liftGoal = 0
+        liftGoal = row
         Task {
             try? await Task.sleep(for: .seconds(Self.blink))
             for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }

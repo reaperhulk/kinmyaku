@@ -22,7 +22,7 @@ struct ScreenArtTests {
         for tool in Tool.allCases {
             for level in 0...tool.prices.count { expectPicture("Tools/\(tool.rawValue)_\(level + 1)") }
         }
-        for name in ["springBoots", "rope", "grapple_line", "mirrorLamp", "divingBell"] { expectPicture("Tools/\(name)") }
+        for name in ["springBoots", "rope", "letter", "grapple_line", "mirrorLamp", "divingBell"] { expectPicture("Tools/\(name)") }
         for name in ["elara", "finn"] { expectPicture("Portraits/\(name)") }
         for ore in Ore.allCases { expectPicture("Icons/ore_\(ore)") }
         for achievement in Achievement.allCases { expectPicture(achievement.picture) }

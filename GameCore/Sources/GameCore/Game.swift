@@ -41,6 +41,10 @@ public enum Event: Equatable, Sendable {
     /// Loose sand slid out of a tile.
     case poured(Cell)
     case splashed(speed: Double), surfaced, swam
+    /// A stone lantern has been lit, and this many are still dark.
+    case lit(Cell, left: Int)
+    /// All of them burn, and the way on is open.
+    case gateOpened(SidePlace)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -81,6 +85,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var progress = Progress()
     /// See Achievements.swift.
     public internal(set) var deeds = Deeds()
+    /// See Promises.swift.
+    public internal(set) var promises = Promises()
     public private(set) var falling: [Boulder] = []
     /// Never saved. See Creatures.swift.
     public internal(set) var creatures = Creatures()
@@ -193,6 +199,7 @@ public struct Game: Codable, Sendable {
         breathe(dt, &events)
         shineMirror(input, dt, &events)
         collectFinds(&events)
+        lightLanterns(&events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)
@@ -586,7 +593,9 @@ public struct Game: Codable, Sendable {
     }
 
     /// Dropped ore settles into the nearest rock, so the mountain never runs short and nothing is lost for good.
-    private mutating func returnToMountain(_ ore: Ore, near cell: Cell) {
+    private mutating func returnToMountain(_ ore: Ore, near place: Cell) {
+        // What is lost in a place beside the mountain turns up under its doorway, near the top.
+        let cell = SidePlace.at(row: place.y).map { Cell(min(max(Int($0.door), 4), world.width - 5), 8) } ?? place
         for reach in 2..<max(world.width, world.height) {
             for dy in -reach...reach {
                 let edge = abs(dy) == reach

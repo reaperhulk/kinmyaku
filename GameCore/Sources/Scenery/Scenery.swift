@@ -38,8 +38,9 @@ public struct Scenery: Sendable {
     }
 
     public private(set) var effects: Effects
-    private let sheets: [SceneName: PartSheet]
-    private let common, extras: PartSheet
+    let sheets: [SceneName: PartSheet]
+    let extras: PartSheet
+    private let common: PartSheet
     /// What each ground breaks into, by its number in the ground map.
     private let debris: [Debris]
     /// The street from back to front: the sky with the mountain, everything up to the houses, and what lies on the ground.
@@ -62,11 +63,11 @@ public struct Scenery: Sendable {
     /// Seconds since each stash was broken a moment ago.
     private var smashing: [Cell: Float] = [:]
     private(set) var dressing: Dressing
-    private var breeze = Breeze()
+    private(set) var breeze = Breeze()
     let hall: SeamHall?
     let madeRooms: MadeRooms
     private let landings: Landings
-    private let distances: [Layer?: [Band]]
+    private let distances: [Layer?: [Band]], placeDistances: [SidePlace: [Band]]
     /// Finn's room, once it is open.
     private(set) var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
     /// Seconds since the ending began, while it is shown.
@@ -120,6 +121,7 @@ public struct Scenery: Sendable {
         landings = Landings(world, sheets[.landings])
         hall = SeamHall(sheets[.theSeam])
         distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
+        placeDistances = Dictionary(uniqueKeysWithValues: SidePlace.allCases.map { ($0, Self.bands($0.look, in: $0.rows, sheets)) })
         openNursery(world)
     }
 
@@ -266,6 +268,9 @@ public struct Scenery: Sendable {
     /// The shrine and the festival depend on what has been mended, and the ends of the street on the `column` that she is in.
     public func sets(near row: Float, column: Float? = nil, isEndingNear: Bool = false, repairs: Set<Repair> = []) -> Set<SceneName> {
         var sets: Set<SceneName> = [.common, .extras]
+        if let place = SidePlace.at(row: Int(row)) {
+            return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
+        }
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if landings.areNeeded(near: row) { sets.insert(.landings) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
@@ -280,7 +285,7 @@ public struct Scenery: Sendable {
         sets.formUnion(madeRooms.sets(near: row))
         if dressing.gates.isNear(row, within: 28) { sets.insert(.thresholds) }
         for edge in [row - 24, row + 24] {
-            let layer = Layer.at(depth: Int(max(edge, 0)))
+            let layer = Layer.at(depth: min(Int(max(edge, 0)), World.mountainHeight - 1))
             sets.formUnion([SceneName(layer), SceneName(more: layer), SceneName(behind: layer)])
         }
         return sets
@@ -306,7 +311,9 @@ public struct Scenery: Sendable {
         if flash > 0 { picture.sky = picture.sky.lit(flash) }
 
         let layers = Layer.allCases.filter { layer in rooms.contains { $0.layer == layer } }
-        for layer in layers { addDistance(layer, view, t, to: &picture) }
+        for layer in layers { addDistance(distances[layer], view, t, to: &picture) }
+        let sidePlace = SidePlace.at(row: Int(view.camera.y))
+        if let sidePlace { addDistance(placeDistances[sidePlace], view, t, to: &picture) }
         // Together, so that the graphics chip changes its pictures only once.
         if flourishes.contains(.beams) { for layer in layers { addBeams(layer, view, t, to: &picture) } }
         if hasSky {
@@ -319,6 +326,7 @@ public struct Scenery: Sendable {
                 let item = groundItems[index]
                 return item.columns.allSatisfy { game.world.isSolid($0, 0) } ? sky.strength(item.look) : 0
             }
+            if game.world.hasStreet { addPlaceDoors(game, view, t, to: &picture) }
             for (repair, age) in mending {
                 let strength = 1.6 * min(1, age * 8) * (1 - age / Self.mendingTime)
                 for building in buildings[repair] ?? [] {
@@ -349,15 +357,16 @@ public struct Scenery: Sendable {
         }
         dressing.gates.add(to: &picture, game.world, view, time: t, breeze: breeze)
         madeRooms.add(to: &picture, view, time: t, breeze: breeze)
+        if let sidePlace { addPlace(sidePlace, game, view, blend, t, to: &picture) }
         if let nursery, view.shows((nursery.box.low + nursery.box.high) / 2, within: 5) {
             picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }
             picture.glows.append(Glow(place: nursery.box.low + SIMD2(5.7, 1.1), radius: 4.6, strength: 0.9))
         }
-        let showsHall = view.camera.y + view.reach.y > SeamHall.top - 1
+        let showsHall = view.camera.y + view.reach.y > SeamHall.top - 1 && view.camera.y < SeamHall.bottom + 8
         // Mended for good once the story is over.
         let age = finale ?? (game.progress.isFinished ? .infinity : 0)
         if showsHall, let hall {
-            addDistance(nil, view, t, to: &picture)
+            addDistance(distances[nil], view, t, to: &picture)
             hall.addBehind(to: &picture, view, time: t, breeze: breeze, age: age)
         }
         landings.add(to: &picture, game, view, time: t, breeze: breeze)
@@ -446,10 +455,9 @@ public struct Scenery: Sendable {
     static let bandHeight = 12
 
     /// Distant views behind the openings in the wall, sliding more slowly than the wall does.
-    private func addDistance(_ layer: Layer?, _ view: View, _ t: Float, to picture: inout Picture) {
-        guard let bands = distances[layer] else { return }
-        for band in bands where abs(band.middle - view.camera.y) < view.reach.y + band.half {
-            picture.batch(SceneName(behind: layer)) { list in
+    private func addDistance(_ bands: [Band]?, _ view: View, _ t: Float, to picture: inout Picture) {
+        for band in bands ?? [] where abs(band.middle - view.camera.y) < view.reach.y + band.half {
+            picture.batch(band.set) { list in
                 let start = list.count
                 band.stage.add(to: &list, view, time: t, breeze: nil)
                 for index in start..<list.count {
@@ -469,17 +477,22 @@ public struct Scenery: Sendable {
         }
     }
 
-    private struct Band: Sendable { let stage: Stage, middle, half: Float }
+    private struct Band: Sendable { let set: SceneName, stage: Stage, middle, half: Float }
 
     private static func bands(_ layer: Layer?, _ sheets: [SceneName: PartSheet]) -> [Band] {
         guard let sheet = sheets[SceneName(behind: layer)], let scene = sheet.scenes.values.first else { return [] }
         guard let layer else {
-            return [Band(stage: Stage(sheet, scene, offset: SeamHall.offset), middle: SeamHall.top + 4, half: 5)]
+            return [Band(set: SceneName(behind: layer), stage: Stage(sheet, scene, offset: SeamHall.offset), middle: SeamHall.top + 4, half: 5)]
         }
-        return (0..<(Layer.rows / bandHeight)).map { index in
-            let top = Float(layer.rawValue * Layer.rows + index * bandHeight)
+        return bands(layer, in: layer.rawValue * Layer.rows..<(layer.rawValue + 1) * Layer.rows, sheets)
+    }
+
+    private static func bands(_ layer: Layer, in rows: Range<Int>, _ sheets: [SceneName: PartSheet]) -> [Band] {
+        guard let sheet = sheets[SceneName(behind: layer)], let scene = sheet.scenes.values.first else { return [] }
+        return stride(from: rows.lowerBound, to: rows.upperBound, by: bandHeight).enumerated().map { index, row in
+            let top = Float(row)
             // Each starts a little to one side, so that no two look alike.
-            return Band(stage: Stage(sheet, scene, offset: SIMD2(Float(index * 5 % 14) - 5, top)), middle: top + 6, half: 5.8)
+            return Band(set: SceneName(behind: layer), stage: Stage(sheet, scene, offset: SIMD2(Float(index * 5 % 14) - 5, top)), middle: top + 6, half: 5.8)
         }
     }
 
@@ -496,6 +509,7 @@ public struct Scenery: Sendable {
             case .ability(let ability):
                 name = "tool_\(ability.partName)"
                 picture.glows.append(Glow(place: floor - SIMD2(0, 0.7), radius: 2.4, strength: 0.7 + 0.1 * sin(t * 1.7)))
+            case .letter: name = "letter"
             case .elara, .finn: continue
             }
             guard let part = extras.parts[name] else { continue }
@@ -611,7 +625,7 @@ public struct Scenery: Sendable {
     }
 
     /// Those of the first layer are common parts. The others are in the second set of their layer.
-    private func addBoulders(_ game: Game, _ view: View, _ blend: Double, of layer: Layer, _ sheet: PartSheet, to list: inout [PartInstance]) {
+    func addBoulders(_ game: Game, _ view: View, _ blend: Double, of layer: Layer, _ sheet: PartSheet, to list: inout [PartInstance]) {
         let name = layer == .cedarRoots ? "boulder" : "rock_\(layer.shortName)"
         func add(_ x: Int, _ y: Float, shake: Float = 0, turn: Float = 0) {
             guard Layer.at(depth: Int(y)) == layer, let part = sheet.parts["\(name)_\(scatter(x, 0, 2) < 0.5 ? 1 : 2)"] else { return }
@@ -652,7 +666,7 @@ public struct Scenery: Sendable {
 
     // MARK: Steam
 
-    private func addVents(_ room: Dressing.Room, _ game: Game, _ view: View, to picture: inout Picture) {
+    func addVents(_ room: Dressing.Room, _ game: Game, _ view: View, to picture: inout Picture) {
         let vents = game.world.vents.filter { vent in
             view.shows(SIMD2(Float(vent.cell.x), Float(vent.cell.y)), within: 5) && game.world.isSolid(vent.cell.x, vent.cell.y + 1)
         }
