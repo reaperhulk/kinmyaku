@@ -25,6 +25,7 @@ The herb gardener's walled garden
 The bell hall below the pagoda
   song_bell            a temple bell of bronze, mended with gold. It hangs from its pivot, and one drawing does for all five sizes.
   song_chain           one tile of the chain that it hangs from
+  song_painting_1..3   paintings on plaster like those of the old stair, 2.9 tiles wide and 2 high: the rule, the five friends, and the gold
   song_stone           a round stone with a spiral cut into it, like an ear. song_stone_lit is only the light in the spiral, on the same pivot.
 Behind the last door
   finn_way             that door in the hall of the great bowl, open, with warm light in it. Its frame is mended with gold.
@@ -36,6 +37,7 @@ In the street
 """
 from parts import *
 from cedar_roots import blob, path
+import places as fresco
 PARTS.clear(); PLACES.clear()
 PAL.update(dict(bz='#7c8a5c', bz1='#b4b47c', bz2='#4a5c4c', stw='#5c6488', stw2='#454c74', fur='#b9aa8c', fur1='#dccfae', fur2='#8a7c70', face='#c8705c', face1='#e09a80', face2='#984c48', towel='#ecdfbc', towel2='#3a6488', tub='#c4935a', tub1='#dcb47c', tub2='#8e6242', bamboo='#b8a860', bamboo1='#d8c888', bamboo2='#86803f',
                 clayp='#dccdb0', clayp2='#b4a48c', soot='#3c3444', brk='#b06a48', brk1='#cc8a60', brk2='#7c4640', brk3='#94563f', mortar='#6c4446', bark3='#6e5248', endw='#e0bc84', celadon='#8cb49c', celadon2='#5c8c80', tenmoku='#4c3034', tenmoku1='#8a5034', cobalt='#2c5488', oribe='#4c7c54', shino='#ecd4b4'))
@@ -462,6 +464,30 @@ def song_stone(lit):
     a = Art().poly(blob(601, 62, 60, .06, 40) + [0, -58], 'stone', 1.).poly(blob(602, 46, 40, .07, 36) + [-8, -68], 'ice1' if 'ice1' in PAL else 'cream2', 0).fill('M-74,10C-60,-12 -30,-10 0,-12C30,-10 62,-12 76,10Z', 'stone2', .9)
     return a.stroke(SPIRAL, 'stone2', 11).stroke('M34,-104L22,-92L30,-78', 'gold', 4)
 part('song_bell', song_bell(), (0, 0), motion=()); part('song_chain', song_chain(), (0, 0), motion=()); part('song_stone', song_stone(False)); part('song_stone_lit', song_stone(True))
+def painted_bell(a, x, y, s, rot=0, c='pig4', gold=False):
+    """A bell as they painted it, hanging from its loop at x, y."""
+    b = Art().stroke('M-9,4C-9,-14 9,-14 9,4', 'pig31', 6).fill('M-42,104C-38,84 -38,52 -34,34C-30,16 -16,8 0,8C16,8 30,16 34,34C38,52 38,84 42,104C20,111 -20,111 -42,104Z', c, .8).fill('M16,10C28,14 32,24 34,34C38,52 38,84 42,104C34,107 28,108 20,108.6C27,76 26,34 16,10Z', fresco.DEEP[c], 0)
+    b.fill('M-39,86C-14,93 14,93 39,86L40.6,95C14,102 -14,102 -40.6,95Z', 'leafgold', .5).line('M-34,38C-14,44 14,44 34,38M-35,46C-14,52 14,52 35,46', .5).ell(0, 70, 9, 9, 'leafgold', .6)
+    if gold: b.stroke('M27,18L14,34L24,48L10,62L16,82L4,108', 'leafgold1', 6).stroke('M14,34L-6,28M10,62L-12,58L-22,68', 'leafgold1', 4)
+    return a.add(b, x, y, s, False, rot)
+def song_painting(k):
+    # On the old stair the colours are the same, so it is all one hand.
+    w, h = 204, 282; a, r = fresco.plaster(w, h, 20 + k, (('mt1', 'fresco', 'fresco3'), ('dusk1', 'fresco', 'fresco3'), ('mt2', 'fresco', 'fresco3'))[k - 1])
+    snow = lambda n: [a.ell(r.uniform(-168, 168), r.uniform(-246, -70), 3.2, 3.2, 'robe', 0) for _ in range(n)]
+    if k == 1:                                                                          # a bell sounds, and somebody with a mallet answers on the other
+        fresco.clouds(a, -118, -238, 46, ((0, .8), (.3, .8))); a.fill('M-178,-250H178V-240H-178Z', 'pig6', .7); painted_bell(a, -112, -236, 1.12, 5); painted_bell(a, 92, -236, .92, -7, 'pig1')
+        for j, q in enumerate((40, 58, 76)): a.stroke(f'M{-84+q*.62:.0f},{-172-q*.55:.0f}C{-76+q:.0f},{-176-q*.2:.0f} {-76+q:.0f},{-160+q*.2:.0f} {-84+q*.62:.0f},{-164+q*.55:.0f}', 'pig2', 5 - j)
+        a.fill('M-182,-34C-80,-44 80,-44 182,-34V-24H-182Z', 'pig31', .4); fresco.person(a, 8, -32, 112, 'pig2', 'pole', 'cloth', 1); a.fill(fresco.taper([(30, -124), (66, -152)], [5, 5]), 'pig6', .6).ell(68, -154, 11, 9, 'pig3', .7)
+        fresco.person(a, -52, -32, 62, 'pig5', 'up', None, -1)
+    if k == 2:                                                                          # five friends below their five bells
+        a.fill('M-178,-96C-120,-120 -96,-176 -62,-196C-30,-176 10,-122 40,-112C70,-140 90,-150 108,-156C130,-146 156,-116 178,-104V-60H-178Z', 'mt2', .5).fill('M-88,-172C-78,-184 -70,-192 -62,-196C-52,-190 -42,-180 -32,-168L-46,-160L-58,-172L-70,-158Z', 'robe', .4)
+        a.fill('M-182,-252C-60,-262 60,-262 182,-252L180,-243C60,-252 -60,-252 -180,-243Z', 'pig6', .7); a.fill('M-182,-34C-80,-42 80,-42 182,-34V-24H-182Z', 'fresco1', .4)
+        for i, (c, hat, v) in enumerate((('pig2', 'cloth', 104), ('pig4', 'straw', 98), ('pig5', 'knot', 92), ('pig3', None, 88), ('pig1', 'cloth', 80))): painted_bell(a, -142 + 71 * i, -246, .82 - .075 * i, (-5, 4, -3, 5, -4)[i], ('pig4', 'pig1', 'pig4', 'pig1', 'pig4')[i]); fresco.person(a, -142 + 71 * i, -30, v, c, 'up', hat, 1 if i < 3 else -1)
+    if k == 3:                                                                          # they fill the crack with gold, in the snow
+        snow(26); a.ell(0, -160, 108, 100, 'fresco1', 0); a.fill('M-104,-250H104V-239H-104ZM-104,-250H-93V-30H-104ZM93,-250H104V-30H93Z', 'pig2', .7); painted_bell(a, 0, -234, 1.55, 0, 'pig4', True)
+        a.fill('M-182,-36C-120,-52 -60,-34 0,-40C60,-48 120,-34 182,-42V-24H-182Z', 'robe', .5); fresco.person(a, 112, -32, 100, 'pig5', 'carry', 'knot', -1, 'clay'); a.ell(75, -92, 12, 5, 'leafgold1', .4); fresco.person(a, -126, -32, 108, 'pig1', 'pole', 'straw', 1); fresco.person(a, -74, -30, 58, 'pig3', 'up', None, 1)
+    return fresco.wear(fresco.frame(a, r, w, h), r, w - 8, h - 10)
+[part(f'song_painting_{k}', song_painting(k)) for k in (1, 2, 3)]
 # ---- Finn's doors
 def finn_way():
     """As low as a door for somebody small, with a gold seam all the way round."""

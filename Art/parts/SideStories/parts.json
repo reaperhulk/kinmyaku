@@ -840,6 +840,54 @@
    "motion": [],
    "gust": false
   },
+  "song_painting_1": {
+   "files": {
+    "fill": "song_painting_1.png",
+    "line": "song_painting_1_line.png"
+   },
+   "size": [
+    3.3512,
+    2.5
+   ],
+   "pivot": [
+    0.5001,
+    0.8983
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_painting_2": {
+   "files": {
+    "fill": "song_painting_2.png",
+    "line": "song_painting_2_line.png"
+   },
+   "size": [
+    3.3155,
+    2.5
+   ],
+   "pivot": [
+    0.4947,
+    0.8983
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_painting_3": {
+   "files": {
+    "fill": "song_painting_3.png",
+    "line": "song_painting_3_line.png"
+   },
+   "size": [
+    3.3155,
+    2.5
+   ],
+   "pivot": [
+    0.5055,
+    0.8983
+   ],
+   "motion": [],
+   "gust": false
+  },
   "finn_way": {
    "files": {
     "fill": "finn_way.png",

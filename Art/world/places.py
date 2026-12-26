@@ -65,7 +65,7 @@ def plaster(w, h, seed, sky=('fresco1', 'fresco', 'fresco3'), half=False):
     for c, y0, y1 in ((sky[0], -h * 1.1, -h * .60), (sky[2], -h * .20, 20)):                                     # brushed on in long strokes, so the tones meet in fingers
         T = [q for q in I if y0 <= q[1] <= y1]; lim = y1 if y0 < -h else y0; g = np.linspace(w * .97, -w * (1 if half else .97), 40) if y0 < -h else np.linspace(-w * (1 if half else .97), w * .97, 40)
         T = sorted((q for q in T), key=lambda q: math.atan2(q[1] - lim, q[0])); a.poly(T + [(x, lim + 7 * math.sin(x * .021 + seed) + 5 * math.sin(x * .063) * (1 + math.sin(x * .017))) for x in g], c, 0) if len(T) > 4 else None
-    for k in range(int(w / 22)): x, y, q = r.uniform(-w * .85, w * .75), r.uniform(-h * .92, -h * .08), r.uniform(30, 90); a.fill(taper([(x + q * t, y + 2.5 * math.sin(3 * t + k)) for t in np.linspace(0, 1, 12)], 2.6 * np.sin(np.linspace(.1, 3.04, 12))), 'haze' if k % 2 else sky[2], 0)
+    for k in range(int(w / 22)): x, y, q = r.uniform(-w * .85, w * .75), r.uniform(-h * .92, -h * .08), r.uniform(30, 90); q = min(q, w * .93 - x); a.fill(taper([(x + q * t, y + 2.5 * math.sin(3 * t + k)) for t in np.linspace(0, 1, 12)], 2.6 * np.sin(np.linspace(.1, 3.04, 12))), 'haze' if k % 2 else sky[2], 0)
     return a, r
 def frame(a, r, w, h, c='pig2', half=False):
     """Two painted lines around the picture, worn away in places."""

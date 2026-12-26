@@ -232,8 +232,9 @@ room('bell_hall', 1, 'quiet', '''
 #...P...A..######...#######........D.#
 ######################################
 ''', '''
+song_painting_1 5.1 5.1; song_painting_2 11.6 13.6; song_painting_3 4.1 25.25
 icicles_1 3.4 1 .9; icicles_3 9 1 .8; icicles_2 14.4 1 .9; hang_ice_chimes_1 19.6 1 .8; snow_bank_1 8.6 6 .7; snow_lantern 15.4 6 .7; ice_shards_1 1.7 6 .6
-icicles_2 12.4 7 .9; hang_ice_curtain 22 7 .8; icicles_1 31.6 7 .9; hang_ice_chimes_2 28.6 7 .8; snow_lantern 13.6 14 .7; ice_shards_2 22.4 14 .7; snow_bank_2 33.4 14 .7; ice_flowers 35.4 14 .6
+icicles_2 12.4 7 .9; hang_ice_curtain 22 7 .8; icicles_1 31.6 7 .9; hang_ice_chimes_2 28.6 7 .8; snow_lantern 16.8 14 .7; ice_shards_2 22.4 14 .7; snow_bank_2 33.4 14 .7; ice_flowers 35.4 14 .6
 icicles_1 5 15 1; hang_ice_curtain 10 15 .9; icicles_3 17.6 15 1; hang_ice_chimes_1 27 15 .9; icicles_2 33.6 15 1; frozen_fall 36 26 .9; ice_shards_3 2.2 26 .8; snow_lantern 10 26 .8; snow_lantern 29 26 .8; ice_flowers 18.6 26 .6; snow_bank_1 6 26 .8
 ''')
 
