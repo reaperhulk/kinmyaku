@@ -68,7 +68,7 @@ struct SeamHall: Sendable {
                     let way = Finale.piece(index, age)
                     let pose = Pose(across: from.across + (to.across - from.across) * way, down: from.down + (to.down - from.down) * way,
                                     origin: from.origin + (to.origin - from.origin) * way)
-                    list.append(PartInstance(piece.part, sheet, pose))
+                    list.append(PartInstance(piece.part, pose))
                 }
                 for (index, shard) in shards.enumerated() {
                     // The smallest pieces fly into the bowl and are gone.
@@ -77,7 +77,7 @@ struct SeamHall: Sendable {
                     var pose = shard.0.pose(shard.1, time, wind: 0)
                     pose.origin += (Self.bowl - pose.origin) * way
                     pose = Pose(across: pose.across * (1 - way), down: pose.down * (1 - way), origin: pose.origin)
-                    list.append(PartInstance(shard.1, sheet, pose))
+                    list.append(PartInstance(shard.1, pose))
                 }
             } else {
                 add(whole, to: &list, time)
@@ -114,7 +114,7 @@ struct SeamHall: Sendable {
     private func still(_ part: Part) -> Part { part.withoutMotion }
 
     private func add(_ item: (Placement, Part), to list: inout [PartInstance], _ time: Float, opacity: Float = 1, shines: Bool = false) {
-        var instance = PartInstance(item.1, sheet, item.0.pose(item.1, time, wind: 0))
+        var instance = PartInstance(item.1, item.0.pose(item.1, time, wind: 0))
         instance.opacity = opacity
         if shines { instance.flags |= PartInstance.shines }
         list.append(instance)

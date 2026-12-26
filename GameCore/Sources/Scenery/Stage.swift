@@ -42,9 +42,15 @@ public struct Stage: Sendable {
         let parent: Int?
         let radius: Float
         let group: Int
+        /// It stands where it was put, so it need not be worked out while that is off the screen.
+        let stays: Bool
+        /// Drawn like the sky wherever it is.
+        let isBlessing: Bool
     }
 
     public let sheet: PartSheet
+    /// Of the sheet. A sheet is large, and must not be copied for each thing on it.
+    private let home: Float
     private var items: [Item] = []
     /// World place of the scene's own zero.
     private let offset: SIMD2<Float>
@@ -54,6 +60,7 @@ public struct Stage: Sendable {
     /// `groups` gives each placement a number that `add` can leave out, such as everything on one tile.
     public init(_ sheet: PartSheet, _ placements: [Placement], groups: [Int] = [], offset: SIMD2<Float> = .zero, flags: UInt32 = 0) {
         self.sheet = sheet
+        home = sheet.home
         self.offset = offset
         self.flags = flags
         // A tail is behind the animal it belongs to, so a parent may come later in the list.
@@ -66,13 +73,16 @@ public struct Stage: Sendable {
             if placement.depth == 1 { placement.x += offset.x; placement.y += offset.y }
             let size = (part.size * part.size).sum().squareRoot()
             items.append(Item(placement: placement, part: part, parent: placement.parent.flatMap { tags[$0] },
-                              radius: size * placement.scale * 1.15 + 0.35, group: groups.isEmpty ? 0 : groups[index]))
+                              radius: size * placement.scale * 1.15 + 0.35, group: groups.isEmpty ? 0 : groups[index],
+                              stays: placement.parent.flatMap { tags[$0] } == nil && !placement.repeat && !placement.isHeavenly
+                                  && !part.motion.contains { if case .drift = $0 { true } else { false } },
+                              isBlessing: placement.part.hasPrefix("blessing")))
         }
     }
 
     public func add(to list: inout [PartInstance], _ view: View, time: Float, breeze: Breeze?,
                     where isShown: (Int) -> Bool = { _ in true }) {
-        for item in items { add(item, to: &list, view, time, breeze) { isShown($0) ? 1 : 0 } }
+        for index in items.indices where canBeSeen(index, view) { add(items[index], to: &list, view, time, breeze) { isShown($0) ? 1 : 0 } }
     }
 
     /// The name and the place at rest of everything in a view that stands in the world rather than far behind it.
@@ -86,22 +96,28 @@ public struct Stage: Sendable {
     /// The same for a sheet that was joined from several. `strength` says how solid each group is, from 0 to 1.
     public func add(to picture: inout Scenery.Picture, _ set: SceneName, inFront: Bool = false, _ view: View, time: Float, breeze: Breeze?,
              strength: (Int) -> Float) {
-        for item in items where strength(item.group) > 0 {
+        for index in items.indices where canBeSeen(index, view) && strength(items[index].group) > 0 {
+            let item = items[index]
             picture.batch(item.part.set ?? set, inFront: inFront) { add(item, to: &$0, view, time, breeze, strength) }
         }
+    }
+
+    /// How much things far behind the village slide against it: at depth 0 they follow the camera all the way.
+    private func slide(_ depth: Float, _ view: View) -> SIMD2<Float> {
+        depth < 1 ? SIMD2(offset.x + (view.camera.x - offset.x - home) * (1 - depth), offset.y) : .zero
+    }
+
+    /// Asked first of everything, without a copy of it. Most of a stage is off the screen.
+    private func canBeSeen(_ index: Int, _ view: View) -> Bool {
+        guard items[index].stays else { return true }
+        let place = SIMD2(items[index].placement.x, items[index].placement.y) + slide(items[index].placement.depth, view)
+        return view.shows(place, within: items[index].radius)
     }
 
     private func add(_ item: Item, to list: inout [PartInstance], _ view: View, _ time: Float,
                      _ breeze: Breeze?, _ strength: (Int) -> Float) {
         let (placement, part) = (item.placement, item.part)
-        // Things behind the village slide against it: at depth 0 they follow the camera all the way.
         let far = placement.depth < 1
-        let middle = view.camera.x - offset.x
-        let slide = far ? offset.x + (middle - sheet.home) * (1 - placement.depth) : 0
-        let lift = far ? offset.y : 0
-
-        if item.parent == nil, !placement.repeat, !placement.isHeavenly, !part.motion.contains(where: { if case .drift = $0 { true } else { false } }),
-           !view.shows(SIMD2(placement.x + slide, placement.y + lift), within: item.radius) { return }
         let opacity = strength(item.group)
         guard opacity > 0 else { return }
 
@@ -111,7 +127,7 @@ public struct Stage: Sendable {
             let (base, basePart) = (items[index].placement, items[index].part)
             let baseWind = base.wind(basePart, time, breeze)
             let whole = base.pose(basePart, time, wind: baseWind)
-            var carrier = PartInstance(basePart, sheet, whole)
+            var carrier = PartInstance(basePart, whole)
             carrier.setBend(base, basePart, time, wind: baseWind)
             // Placed in the world, so first find it on the parent as it stands at rest.
             let flip: Float = base.flip ? -1 : 1
@@ -122,9 +138,9 @@ public struct Stage: Sendable {
             pose = pose.then(whole)
             pose.origin = spot
         }
-        pose.origin += SIMD2(slide, lift)
+        pose.origin += slide(placement.depth, view)
 
-        var instance = PartInstance(part, sheet, pose)
+        var instance = PartInstance(part, pose)
         instance.setBend(placement, part, time, wind: wind)
         instance.flags |= flags
         instance.opacity = opacity
@@ -133,7 +149,7 @@ public struct Stage: Sendable {
             instance.flags |= UInt32((1 - placement.depth) * 127) << PartInstance.distance
         }
         if placement.isHeavenly { instance.flags |= PartInstance.heavenly }
-        if placement.part.hasPrefix("blessing") { instance.flags |= PartInstance.sky }
+        if item.isBlessing { instance.flags |= PartInstance.sky }
         guard placement.repeat else {
             if view.shows(pose.origin, within: item.radius) { list.append(instance) }
             return

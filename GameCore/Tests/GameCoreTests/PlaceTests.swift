@@ -479,4 +479,12 @@ struct Walker {
         saved["promises"] = nil
         #expect(try JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: saved)).promises == Promises())
     }
+
+    @Test func everyRowKnowsItsPlace() {
+        for row in -5..<World.fullHeight + 40 {
+            #expect(SidePlace.at(row: row) == SidePlace.allCases.first { $0.rows.contains(row) })
+            let nearest = SidePlace.allCases.first { row < $0.rows.upperBound + SidePlace.gap / 2 } ?? SidePlace.allCases.last
+            #expect(SidePlace.around(row: row) == (row < World.mountainHeight + SidePlace.gap / 2 ? nil : nearest))
+        }
+    }
 }
