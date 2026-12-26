@@ -65,6 +65,30 @@ extension Measurement {
                     + String(format: " | at 120 a second %.2f | ", paced.sorted()[paced.count / 2] * 1000) + passes)
             }
         }
+        // What each flourish costs, where it shows.
+        for flourish in Flourish.allCases {
+            let texture = target(screens[0].pixels, device)
+            var best = (name: "", cost: 0.0, whole: 0.0)
+            for (index, one) in places().enumerated() {
+                let sky: [SkyName] = index == 0 ? [.night, .dusk, .dawn] : [.day]
+                for name in sky {
+                    let place = index == 0 ? Place(name: "village \(name)", game: one.game, sky: SkyState(name)) : one
+                    let points = SIMD2(Float(screens[0].pixels.x), Float(screens[0].pixels.y)) / 3
+                    var times: [Double] = []
+                    for isOn in [true, false] {
+                        var show = Show(place, points, sheets)
+                        if !isOn { show.scenery.flourishes.remove(flourish) }
+                        var frame = show.frame { _ in }
+                        for _ in 0..<40 { frame = show.frame { _ in } }
+                        await load(show.scenery.sets(near: show.row, repairs: place.game.progress.repairs), renderer)
+                        let count = Int(0.12 / renderer.repeated(frame, into: texture, count: 20)) + 1
+                        times.append((0..<4).map { _ in renderer.repeated(frame, into: texture, count: count) }.min()! * 1000)
+                    }
+                    if times[0] - times[1] > best.cost { best = (place.name, times[0] - times[1], times[0]) }
+                }
+            }
+            Meters.say(String(format: "flourish | \(flourish) | \(best.name) | %.2f of %.2f", best.cost, best.whole))
+        }
         Meters.say("heat \(ProcessInfo.processInfo.thermalState.rawValue)")
     }
 

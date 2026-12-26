@@ -161,6 +161,47 @@ struct TouchControlsTests {
         } }
     }
 
+    @Test func graphicsGoDownAtOnceAndComeBackSlowly() {
+        var judge = GraphicsJudge(isFast: true)
+        #expect(judge.level == .high)
+        judge.update(at: 0, heat: .fair, savesPower: false)
+        #expect(judge.level == .high)
+        judge.update(at: 3, heat: .serious, savesPower: false)
+        #expect(judge.level == .medium)
+        judge.update(at: 6, heat: .critical, savesPower: false)
+        #expect(judge.level == .low)
+        // Heat that comes and goes changes nothing until it has stayed away.
+        for time in stride(from: 9.0, to: 600, by: 3) { judge.update(at: time, heat: Int(time / 30) % 3 == 1 ? .critical : .fair, savesPower: false) }
+        #expect(judge.level == .low)
+        for time in stride(from: 600.0, to: 600 + GraphicsJudge.patience, by: 3) { judge.update(at: time, heat: .fair, savesPower: false) }
+        #expect(judge.level == .low)
+        judge.update(at: 603 + GraphicsJudge.patience, heat: .fair, savesPower: false)
+        #expect(judge.level == .high)
+        judge.update(at: 1000, heat: .nominal, savesPower: true)
+        #expect(judge.level == .low)
+        // Without a fast screen it never goes higher than medium by itself.
+        var slow = GraphicsJudge(isFast: false)
+        for time in stride(from: 0.0, to: 900, by: 3) { slow.update(at: time, heat: .nominal, savesPower: false) }
+        #expect(slow.level == .medium)
+    }
+
+    /// Whatever she carries and however large the letters are.
+    @Test(arguments: [256, 296, 351, 416, 520, 700, 832, 1008] as [CGFloat], 0...5)
+    func thePartsOfTheDisplayKeepApart(width: CGFloat, count: Int) {
+        for plate in [90, 130, 190, 230] as [CGFloat] {
+            let sizes = PlayArrangement.Sizes(health: CGSize(width: 136, height: 55), stores: CGSize(width: plate, height: 48), pause: CGSize(width: 44, height: 44),
+                                              buttons: (0..<count).map { CGSize(width: 96 + CGFloat($0) * 14, height: 44) })
+            let places = PlayArrangement.places(sizes, width: width)
+            let boxes = zip([places.health, places.stores, places.pause] + places.buttons, [sizes.health, sizes.stores, sizes.pause] + sizes.buttons).map { CGRect(origin: $0, size: $1) }
+            #expect(boxes.count == 3 + count)
+            for (index, box) in boxes.enumerated() {
+                #expect(box.minX >= -0.01 && box.maxX <= width + 0.01 || box.width * 2 + 8 > width, "\(width) \(count) \(plate) \(index)")
+                #expect(box.minY >= 0 && box.maxY <= places.height)
+                for other in boxes[..<index] { #expect(!box.insetBy(dx: 2, dy: 2).intersects(other), "\(width) \(count) \(plate) \(index)") }
+            }
+        }
+    }
+
     @Test func thePickaxeSwingsWhileSheWalksAndJumps() {
         let left = Token(), jump = Token(), swing = Token()
         var controls = TouchControls()

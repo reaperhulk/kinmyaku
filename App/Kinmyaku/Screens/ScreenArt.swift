@@ -25,6 +25,17 @@ enum ScreenArt {
         return picture
     }
 
+    /// Reads what play needs while the title is on the screen, away from the main thread, or the first find would hold up a frame.
+    static func prepareForPlay() async {
+        guard let folder else { return }
+        let icons = ["coin", "gold", "heart", "heart_empty", "lamp", "pack"] + ["copper", "silver", "amethyst", "opal", "pearl", "gold"].map { "ore_" + $0 }
+        for name in ["plaque", "button_red", "button_gold", "button_paper", "button_blue", "burst", "round_ink", "panel_frame"] + icons.map({ "Icons/" + $0 }) where pictures[name] == nil {
+            let file = folder.appending(path: name + ".png")
+            let ready = await Task.detached(priority: .utility) { (try? Data(contentsOf: file)).flatMap { UIImage(data: $0, scale: 3) }?.preparingForDisplay() }.value
+            if pictures[name] == nil, let ready { pictures[name] = ready }
+        }
+    }
+
     static func image(_ name: String) -> Image { Image(uiImage: picture(name)) }
 
     /// A picture whose edges keep their shape while its middle stretches.
