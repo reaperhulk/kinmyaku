@@ -146,7 +146,12 @@ final class GameSession {
     /// What happened since the last drawn frame, for the cast.
     @ObservationIgnored private var recent: [Event] = []
     @ObservationIgnored private var previous: Player
-    @ObservationIgnored private let store: SaveStore?
+    @ObservationIgnored private let keeper: SaveKeeper?
+    /// When to save next while she plays.
+    @ObservationIgnored private var nextSave = 0.0
+    @ObservationIgnored private var hasToldOfFailure = false
+    /// Which scene is being told, for whoever leaves in the middle of it.
+    @ObservationIgnored private let sceneKey: String?
     @ObservationIgnored private let sound: SoundPlayer?
     @ObservationIgnored private var sounds = SoundTable()
     @ObservationIgnored private var scene = SceneSounds()
@@ -242,7 +247,8 @@ final class GameSession {
         hasGame = saved != nil
         self.defaults = defaults
         self.game = game
-        self.store = store
+        keeper = store.map(SaveKeeper.init)
+        sceneKey = store == nil ? nil : Self.sceneKey(slot: slot)
         self.sound = sound
         previous = game.player
         status = Status(game)
@@ -299,6 +305,7 @@ final class GameSession {
 
     nonisolated static func lessonsKey(slot: Int) -> String { "lessons \(slot)" }
     nonisolated static func firstsKey(slot: Int) -> String { "firsts \(slot)" }
+    nonisolated static func sceneKey(slot: Int) -> String { "scene \(slot)" }
 
     /// What has a sound of its own only once in a saved game, or only when it beats what came before.
     struct Firsts: Codable, Equatable {
@@ -333,6 +340,8 @@ final class GameSession {
     }
 
     func erase(slot: Int, plays: Bool) {
+        // Nothing that is still being written may land after it.
+        finishSaving()
         Self.slots.erase(slot)
         // What was in it must not come back when this game is saved.
         if plays || slot == Self.slots.current { change(to: slot, plays: plays) }
@@ -390,7 +399,7 @@ final class GameSession {
         let isDigging = game.digTarget(input) != nil
         for event in events { handle(event, isDigging: isDigging) }
         if game.isAtSurface, !wasAtSurface {
-            save()
+            keep()
             showFamily()
         }
     }
@@ -435,6 +444,7 @@ final class GameSession {
             tell(.nursery, cut: false)
         }
         updateStory(elapsed)
+        keepSafe()
         let new = Status(game)
         if new != status { status = new }
         mapAge += elapsed
@@ -712,7 +722,9 @@ final class GameSession {
         case .reached(let stop): moment = StoryMoment(.arrival(stop.layer))
         case .collected(let ore): pickups.add(ore, worth: ore == .gold ? 0 : game.progress.value(of: ore), at: clock)
         case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
-        case .nurseryOpened: opensNursery = true
+        case .nurseryOpened:
+            opensNursery = true
+            remember(.nursery)
         case .earned(let achievement): untold.append(achievement)
         default: break
         }
@@ -827,7 +839,7 @@ final class GameSession {
         guard screen == .title else { return }
         sound?.play("menu_select")
         if settings.vibration { haptics.prepare() }
-        if hasGame { screen = .play } else { tell(.opening) }
+        if let scene = unfinishedScene { tell(scene) } else if hasGame { screen = .play } else { tell(.opening) }
     }
 
     func pause() {
@@ -867,7 +879,7 @@ final class GameSession {
     func declineAssist() {
         isOfferingAssist = false
         sound?.play("menu_close")
-        save()
+        keep()
     }
 
     func askToGoHome() {
@@ -971,7 +983,7 @@ final class GameSession {
         case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
         case .assist:
             screen = behind
-            save()
+            keep()
         default: return
         }
         sound?.play("menu_close")
@@ -1062,7 +1074,7 @@ final class GameSession {
 
     private func changedInVillage() {
         status = Status(game)
-        save()
+        keep()
     }
 
     func ride(to stop: LiftStop) {
@@ -1078,7 +1090,7 @@ final class GameSession {
             game.rideLift(to: stop)
             previous = game.player
             screen = .play
-            save()
+            keep()
         }
     }
 
@@ -1087,6 +1099,9 @@ final class GameSession {
     /// Plays a scene that tells itself. `cut` goes through the dark, for scenes that start somewhere else.
     private func tell(_ scene: StoryScene, cut: Bool = true) {
         isStoryNear = true
+        remember(scene)
+        // The mountain that the opening belongs to is the one she comes back to.
+        keep()
         speech = nil
         (storyMusic, storyFade) = ([:], 1)
         screen = cut ? .riding : .story
@@ -1133,6 +1148,7 @@ final class GameSession {
 
     private func endStory() {
         let scene = story?.scene
+        remember(nil)
         if scene == .opening { return endOpening() }
         leaving = story
         defer { if !isStoryNear { leaving = nil } }
@@ -1217,13 +1233,50 @@ final class GameSession {
 
     // MARK: Saving
 
+    /// Returns once it is on the disk, for when the game is about to be left. In play it would cost a frame: see `keep`.
     func save() {
+        keep()
+        finishSaving()
+        if let error = keeper?.error { log.error("Could not save: \(error)") }
+    }
+
+    func finishSaving() { keeper?.finish() }
+
+    /// Saves beside the game, which goes on without waiting.
+    func keep() {
         saveLessons()
-        do {
-            try store?.save(game)
-        } catch {
-            log.error("Could not save: \(error)")
+        keeper?.keep(game)
+        nextSave = clock + Self.saveEvery
+    }
+
+    /// Whatever happens to the phone, she loses no more than a moment. A save takes one or two thousandths of a second of
+    /// some other core, and writes 50 kB.
+    private static let saveEvery = 2.0
+
+    /// Runs once a frame. Behind a page nothing changes that is not saved at once.
+    private func keepSafe() {
+        guard let keeper, clock > nextSave, !isPaused else { return }
+        if let error = keeper.error {
+            if !hasToldOfFailure {
+                log.error("Could not save: \(error)")
+                say(for: 8, "The game can't be saved. Is the phone's storage full?")
+            }
+            hasToldOfFailure = true
+        } else {
+            hasToldOfFailure = false
         }
+        keep()
+    }
+
+    /// A scene that was left in the middle begins again the next time.
+    private func remember(_ scene: StoryScene?) {
+        guard let sceneKey else { return }
+        if let scene { defaults?.set("\(scene)", forKey: sceneKey) } else { defaults?.removeObject(forKey: sceneKey) }
+    }
+
+    private var unfinishedScene: StoryScene? {
+        guard let name = sceneKey.flatMap({ defaults?.string(forKey: $0) }) else { return nil }
+        return StoryScene.allCases.first { "\($0)" == name }
     }
 
     func becameActive() { sound?.resume() }

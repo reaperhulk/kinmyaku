@@ -18,7 +18,7 @@ struct Overlay: View {
         ZStack(alignment: .topLeading) {
             Color.clear
             if layout.arrangement != .full {
-                waves(layout.controlHalf)
+                cloth(layout.controlHalf)
                 if session.screen == .play { pocketMap }
             }
             if session.screen == .play {
@@ -149,7 +149,7 @@ struct Overlay: View {
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
-        case .village, .pack, .map, .stamps, .achievements, .help, .assist, .goTo: waves(session.layout.controlHalf)
+        case .village, .pack, .map, .stamps, .achievements, .help, .assist, .goTo: cloth(session.layout.controlHalf)
         case .pause, .settings, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
         case .play where session.isAsking: Color.black.opacity(0.58)
@@ -157,8 +157,8 @@ struct Overlay: View {
         }
     }
 
-    private func waves(_ area: CGRect) -> some View {
-        ScreenArt.texture("waves")
+    private func cloth(_ area: CGRect) -> some View {
+        ScreenArt.texture("cloth")
             .frame(width: area.width, height: area.height)
             .clipped()
             .offset(x: area.minX, y: area.minY)
