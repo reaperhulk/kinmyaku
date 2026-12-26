@@ -3,6 +3,8 @@
 #   App/phone.sh            the heaviest scenes, the story and fourteen minutes in all of play, and then leaves the game ready to play
 #   App/phone.sh measure    only the heaviest scenes, about two minutes
 #   App/phone.sh soak 5     only the story and the play, for so many minutes
+#   App/phone.sh lab        what each layer costs with the graphics chip at full speed, about four minutes. The game then stays
+#                           open and awake, so that the next version can be measured without unlocking the phone again
 #   App/phone.sh play       only puts the game on the phone and opens it
 # Everything is built and copied first. Then the phone has to be unlocked once, and the game keeps it awake.
 # Saved games stay, and a copy of them is kept in .build/phone/saves.
@@ -10,7 +12,7 @@ set -e -u -o pipefail
 self=${0:A}
 cd ${self:h}
 app=com.reaperhulk.kinmyaku what=${1:-all} minutes=${2:-14} out=${self:h:h}/.build/phone
-[[ $what == (all|measure|soak|play) && $minutes == <1-> ]] || { sed -n '2,8s/^# *//p' $self; exit 2 }
+[[ $what == (all|measure|soak|lab|play) && $minutes == <1-> ]] || { sed -n '2,10s/^# *//p' $self; exit 2 }
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 mkdir -p $out/results
 
@@ -74,6 +76,21 @@ run() {
   echo "Kept in $file"
 }
 
+# The console would end the game when it lets go, so this one is asked for its results.
+lab() {
+  local file=$out/results/$(date +%Y-%m-%d-%H%M%S)-lab.txt
+  unlocked
+  echo "Running. Leave the game in front."
+  xcrun devicectl device process launch --terminate-existing --device $phone -- $app -lab 1 -stay 1 > /dev/null
+  for _ in {1..120}; do
+    sleep 5
+    xcrun devicectl device copy from --device $phone --domain-type appDataContainer --domain-identifier $app \
+      --source Library/Caches/results.txt --destination $file > /dev/null 2>&1 || continue
+    if grep -q "lab finished" $file; then cat $file; echo "Kept in $file"; return; fi
+  done
+  echo "It did not get to the end. The phone has to stay unlocked with the game in front."; exit 1
+}
+
 echo "For real numbers, turn off Low Power Mode and take the phone out of its case."
 [[ $what == play ]] || build measure
 [[ $what == (all|play) ]] && build play
@@ -83,6 +100,7 @@ if [[ $what != play ]]; then
   case $what in
     measure) last="measurement finished" run measure -measure 1 ;;
     soak) last="soak finished" run soak -soak $minutes ;;
+    lab) lab ;;
     all) last="soak finished" run all -measure 1 -soak $minutes ;;
   esac
 fi

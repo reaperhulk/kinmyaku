@@ -7,6 +7,36 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Room to spare on a phone, 25 December 2026
+
+`App/phone.sh lab` draws each scene again and again without a rest, so that the graphics chip runs at full speed. This is what a frame
+really takes there, in milliseconds, on an iPhone 18 Pro Max, and what it takes less when one layer is left out. At 120 frames a second
+there are 8.3. The longer times in the baseline below are the same work on a chip that takes its time. The last three rows were
+measured when it had begun to slow down a little.
+
+| Scene | Frame | Lamplight | Rock | Parts | Figures | Water | Wear |
+|---|---|---|---|---|---|---|---|
+| Pro Max, festival in the snow | 2.51 | 0.15 | 0.84 | 0.73 | 0.35 | 0.01 | 0.51 |
+| Pro Max, honeycomb | 3.88 | 0.75 | 1.52 | 0.68 | 0.13 | 0.32 | 0.48 |
+| Pro Max, cave in cedarRoots | 2.91 | 0.37 | 1.40 | 0.50 | 0.10 | -0.00 | 0.49 |
+| Pro Max, cave in fireAndIce | 2.85 | 0.38 | 1.22 | 0.59 | 0.13 | -0.00 | 0.50 |
+| Pro Max, cave in roseCity | 2.98 | 0.43 | 1.32 | 0.59 | 0.10 | -0.01 | 0.48 |
+| Pro Max, cave in redEarth | 3.37 | 0.46 | 1.46 | 0.47 | 0.06 | 0.30 | 0.48 |
+| Pro Max, cave in edgeOfTheSea | 3.31 | 0.32 | 1.47 | 0.62 | 0.12 | 0.33 | 0.49 |
+| Pro Max, the Seam | 3.16 | 0.52 | 1.36 | 0.67 | 0.09 | -0.00 | 0.49 |
+| Pro Max, ending 14.0 | 1.89 | 0.05 | 0.50 | 0.82 | -0.00 | -0.00 | 0.49 |
+| Pro Max, credits 30.0 | 3.02 | 0.55 | 1.43 | 0.48 | 0.01 | -0.01 | 0.49 |
+| Duo open, festival in the snow | 3.76 | 0.17 | 1.28 | 1.02 | 0.53 | -0.00 | 0.75 |
+| Duo open, honeycomb | 5.65 | 0.91 | 2.39 | 0.99 | 0.09 | 0.50 | 0.72 |
+| Duo open, cave in cedarRoots | 4.39 | 0.48 | 2.21 | 0.84 | 0.07 | -0.01 | 0.74 |
+| Duo open, cave in fireAndIce | 4.26 | 0.52 | 1.92 | 0.92 | 0.16 | -0.00 | 0.75 |
+| Duo open, cave in roseCity | 4.38 | 0.54 | 2.06 | 0.93 | 0.09 | -0.00 | 0.75 |
+| Duo open, cave in redEarth | 4.99 | 0.55 | 2.29 | 0.80 | 0.10 | 0.49 | 0.74 |
+| Duo open, cave in edgeOfTheSea | 4.99 | 0.44 | 2.27 | 0.99 | 0.14 | 0.50 | 0.64 |
+| Duo open, the Seam | 5.60 | 0.57 | 2.15 | 0.80 | -0.56 | -0.69 | 0.35 |
+| Duo open, ending 14.0 | 4.17 | -0.02 | 0.83 | 2.12 | -0.05 | -0.04 | 1.00 |
+| Duo open, credits 30.0 | 6.05 | 0.97 | 2.62 | 1.09 | -0.05 | -0.06 | 1.00 |
+
 ## Baseline on a phone, 25 December 2026
 
 `App/phone.sh` on an iPhone 18 Pro Max with iOS 27.3, plugged in. The Duo rows are drawn by the same phone at the size of the

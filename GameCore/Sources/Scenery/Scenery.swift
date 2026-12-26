@@ -37,7 +37,7 @@ public struct Scenery: Sendable {
         }
     }
 
-    public private(set) var effects = Effects()
+    public private(set) var effects: Effects
     private let sheets: [SceneName: PartSheet]
     private let common, extras: PartSheet
     /// What each ground breaks into, by its number in the ground map.
@@ -70,7 +70,9 @@ public struct Scenery: Sendable {
     private struct Building: Sendable { let middle, half: SIMD2<Float> }
     private static let mendingTime: Float = 2.4, smashingTime: Float = 1.1
 
-    public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:], skies: Skies = Skies()) {
+    /// With a seed, everything that is thrown about flies the same way each time.
+    public init(_ world: World, sheets: [SceneName: PartSheet], digging: [String: Debris] = [:], skies: Skies = Skies(), seed: UInt64 = .random(in: 0 ... .max)) {
+        effects = Effects(seed: seed)
         guard let common = sheets[.common], let extras = sheets[.extras], let village = sheets[.village], let places = village.scenes["street"] else {
             fatalError("The common parts, the extras and the village are always needed")
         }
