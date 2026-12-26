@@ -11,7 +11,8 @@ struct Status: Equatable {
     /// Whole percent, so the HUD is not redrawn on every step.
     var lampPercent = 0
     var pack: [Ore: Int] = [:]
-    var packCount = 0, packCapacity = 0
+    /// Copper weighs nothing once she has the gourd, so the load can be less than the count.
+    var packCount = 0, packLoad = 0, packCapacity = 0
     var coins = 0, gold = 0
     var depth = 0
     var isAtSurface = true
@@ -46,6 +47,7 @@ struct Status: Equatable {
         canClimbRope = game.canClimbRope
         hasFreeRopes = game.progress.assist.freeRopes
         packCount = game.progress.packCount
+        packLoad = game.progress.packLoad
         packCapacity = game.progress.packCapacity
         coins = game.progress.coins
         gold = game.progress.gold

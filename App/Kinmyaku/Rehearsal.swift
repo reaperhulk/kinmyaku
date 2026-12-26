@@ -4,7 +4,8 @@ import GameCore
 
 /// A game at any point of the way, and a first trip that plays itself, for looking at things in the simulator:
 /// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
-/// which needs a mountain without a cave under the hatch. `-warp finn` goes to where he can be heard, `-hold left` keeps
+/// which needs a mountain without a cave under the hatch. `-warp finn` goes to where he can be heard, `-warp ended` has
+/// everything found, `-faints 3` has the village offer help, `-hold left` keeps
 /// the stick there, and `-dig 90` begins after so many seconds of digging with the best tools.
 @MainActor
 final class Rehearsal {
@@ -14,7 +15,8 @@ final class Rehearsal {
     static func game(_ game: Game) -> Game {
         let asked = UserDefaults.standard
         if asked.bool(forKey: "trip") || asked.object(forKey: "hold") != nil { current = Rehearsal() }
-        if asked.string(forKey: "warp") == "finn", let there = Warp.beforeFinn.game(seed: game.world.seed) { return there }
+        let warps = ["finn": Warp.beforeFinn, "ended": .afterTheEnding]
+        let game = asked.string(forKey: "warp").flatMap { warps[$0]?.game(seed: game.world.seed) } ?? game
         func words(_ key: String) -> [String] { asked.string(forKey: key)?.split(separator: ",").map(String.init) ?? [] }
         let data = try! JSONEncoder().encode(game)
         var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -23,6 +25,7 @@ final class Rehearsal {
         if asked.object(forKey: "mended") != nil { progress["repairs"] = Repair.allCases.prefix(asked.integer(forKey: "mended")).map(\.rawValue) }
         if asked.object(forKey: "reached") != nil { progress["reached"] = [0] + words("reached").compactMap(Int.init) }
         if asked.object(forKey: "pack") != nil { progress["pack"] = words("pack").map { Int($0).map { $0 as Any } ?? $0 } }
+        if asked.object(forKey: "faints") != nil { progress["savedAssist"] = ["faints": asked.integer(forKey: "faints")] }
         var spot = player["position"] as! [String: Any]
         for key in ["x", "y"] where asked.object(forKey: key) != nil { spot[key] = asked.double(forKey: key) }
         // A launch argument cannot be negative, so `-west 36` is 36 to the left of the mountain.

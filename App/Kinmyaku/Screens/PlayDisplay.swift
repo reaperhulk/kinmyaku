@@ -8,6 +8,8 @@ struct PlayDisplayState: Equatable {
     /// 0 to 1.
     var lamp = 1.0
     var packCount = 0
+    /// The pieces that take up room, or nil when all of them do.
+    var packLoad: Int?
     var packCapacity = 12
     /// Coins that the pack would sell for, or nil to leave it out.
     var packWorth: Int?
@@ -167,7 +169,7 @@ struct PlayDisplay: View {
             .takesRoom()
             .allowsHitTesting(false)
         } else {
-            PackMeter(count: state.packCount, capacity: state.packCapacity, worth: state.packWorth, gold: state.packGold, open: openPack)
+            PackMeter(count: state.packLoad ?? state.packCount, capacity: state.packCapacity, worth: state.packWorth, gold: state.packGold, open: openPack)
                 .takesRoom()
         }
     }
@@ -288,6 +290,7 @@ extension PlayDisplayState {
         maxHealth = status.maxHealth
         lamp = Double(status.lampPercent) / 100
         packCount = status.packCount
+        packLoad = status.packLoad
         packCapacity = status.packCapacity
         coins = status.coins
         gold = status.gold
