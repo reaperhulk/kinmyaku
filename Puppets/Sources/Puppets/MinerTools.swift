@@ -204,7 +204,8 @@ extension Miner {
     func drawHelmet(_ mesh: inout Mesh) {
         guard helmet > 0.05 else { return }
         let size = lerp(0.86, 1, helmet)
-        func move(_ p: Point) -> Point { placeHead(p * size + Point(0, -80 * (1 - helmet))) }
+        let head = head, lifted = Point(0, -80 * (1 - helmet))
+        func move(_ p: Point) -> Point { head(p * size + lifted) }
         func ring(_ outer: [Point], _ inner: [Point], _ ink: Ink) {
             mesh.band((outer + [outer[0]] + ([inner[0]] + inner.reversed())).map(move), ink, line: 0)
         }

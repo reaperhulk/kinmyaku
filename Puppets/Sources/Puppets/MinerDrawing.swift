@@ -64,7 +64,11 @@ extension Miner {
     }
 
     private func drawPickaxe(_ mesh: inout Mesh, at grip: Point, angle: Double, size: Double = 1) {
-        func move(_ p: Point) -> Point { held(p * size, at: grip, angle: angle) }
+        let angle = Turn(angle), wide = side * max(0.2, abs(sin(turn * .pi / 2)))
+        func move(_ p: Point) -> Point {
+            let q = angle(p * size)
+            return grip + Point(q.x * wide, q.y)
+        }
         mesh.fill(MinerArt.handle, .wood, line: 0.9, by: move)
         mesh.fill(MinerArt.pickHead, .steel, by: move)
         mesh.fill(MinerArt.pickCollar, .wood2, line: 0.7, by: move)
@@ -74,11 +78,10 @@ extension Miner {
     private func waved(_ i: Int) -> [Point] {
         let lock = MinerArt.locks[i], line = smooth(hair[i].points, detail: 4), last = line.count - 1
         // Stretched hair straightens and gathered hair curls up.
-        let swing = lock.wave * turn * clamp(1 - 4 * curl.value, 0.45, 1.6)
+        let swing = lock.wave * turn * clamp(1 - 4 * curl.value, 0.45, 1.6), sway = 0.35 * sin(time * 1.4 + lock.phase)
         return line.indices.map { k in
             let t = Double(k) / Double(last), along = line[min(k + 1, last)] - line[max(k - 1, 0)]
             let normal = Point(-along.y, along.x) / (length(along) + 1e-6)
-            let sway = 0.35 * sin(time * 1.4 + lock.phase)
             return line[k] + normal * (swing * ramp(0, 0.35, t) * sin(2 * .pi * lock.turns * t + lock.phase + sway))
         }
     }
@@ -121,9 +124,10 @@ extension Miner {
         let end = place(joints.stickEnd)
         let handle = place(joints.stick - turned(Point(14, 0), joints.stickAngle))
         mesh.band(ribbon([handle, end], width: { _ in 6 }), .wood, line: 0.8)
+        let angle = Turn(lantern.value), side = side
         func move(_ p: Point) -> Point {
-            let q = turned((p + Point(0, 132)) * MinerArt.lanternScale, lantern.value)
-            return end + Point(q.x * (turn < 0 ? -1 : 1), q.y)
+            let q = angle((p + Point(0, 132)) * MinerArt.lanternScale)
+            return end + Point(q.x * side, q.y)
         }
         let lit = lampLit > 0.4
         mesh.stroke([Point(0, -134), Point(0, -76)].map(move), .dark, 1)
@@ -140,8 +144,8 @@ extension Miner {
     private var loadSize: Double { passenger == nil ? 1 : 1 - ramp(-0.55, -0.15, lift) }
 
     private func drawBasket(_ mesh: inout Mesh) {
-        let bounce = Point(0, clamp(basket.value * 0.05, -6, 6))
-        func move(_ p: Point) -> Point { placeBody(lerp(Point(-46, -250), p, loadSize)) + bounce }
+        let bounce = Point(0, clamp(basket.value * 0.05, -6, 6)), loadSize = loadSize, body = body
+        func move(_ p: Point) -> Point { body(lerp(Point(-46, -250), p, loadSize)) + bounce }
         for (spot, ore) in zip(MinerArt.load, load).reversed() where !carriesElara {
             let ink: Ink = switch ore { case .copper: .copper; case .silver: .silver; case .amethyst: .amethyst; case .gold: .gold; case .opal: .opal; case .pearl: .pearl }
             mesh.round([Point(-9, 3), Point(-6, -6), Point(2, -9), Point(9, -3), Point(6, 7), Point(-4, 8)].map { move(spot + $0) }, ink, line: 0.8)
@@ -153,10 +157,10 @@ extension Miner {
     /// Finn on her back, with the cloth tied over her shoulder and round her waist.
     private func drawPassenger(_ mesh: inout Mesh) {
         guard let passenger else { return }
-        let tied = ramp(0.8, 1, lift), seat = backSeat
+        let tied = ramp(0.8, 1, lift), seat = backSeat, body = body
         if tied > 0.05 {
             for (line, width) in [(MinerArt.waistTie, 13.0), (MinerArt.shoulderTie, 14)] {
-                mesh.band(ribbon(line.map(placeBody), width: { _ in width * tied }), .teal, line: 0.8 * tied)
+                mesh.band(ribbon(line.map(body.callAsFunction), width: { _ in width * tied }), .teal, line: 0.8 * tied)
             }
         }
         passenger.drawOnBack(&mesh, seat: seat, lean: backLean, duck: duck, cloth: tied)
@@ -187,9 +191,11 @@ extension Miner {
         let down = leg.end - leg.middle
         let shin = atan2(down.y, down.x) - .pi / 2
         let foot = clamp(footAngle, shin - 0.8, shin + 0.75)
+        let stand = stand, flat = Turn(foot), up = Turn(shin)
         func move(_ p: Point) -> Point {
-            let q = leg.end + turned(p, lerp(foot, shin, 1 - ramp(-20, 2, p.y)))
-            return place(q, about: leg.end.x, least: 0.6)
+            // The ankle bends between the foot and the shin.
+            let q = leg.end + (p.y >= 2 ? flat(p) : p.y <= -20 ? up(p) : turned(p, lerp(foot, shin, 1 - ramp(-20, 2, p.y))))
+            return stand(q, about: leg.end.x, least: 0.6)
         }
         if bare {
             drawBareLeg(&mesh, limb, width: 1, skin: cloth == .trousers ? .skin : .skin2, by: move)
@@ -247,17 +253,18 @@ extension Miner {
     }
 
     private func drawCoat(_ mesh: inout Mesh) {
-        mesh.fill(MinerArt.neckSkin, .skin2, line: 0, by: placeBody)
-        for line in MinerArt.neckLines { mesh.stroke(line.map(placeBody), .key, 0.8) }
-        mesh.fill(MinerArt.coat, .coat, by: placeBody)
-        mesh.fill(MinerArt.hem, .trim, line: 0.7, by: placeBody)
-        mesh.fill(MinerArt.collar, .trim, line: 0.8, by: placeBody)
-        mesh.fill(MinerArt.coatEdge, .trim, line: 0.6, by: placeBody)
-        mesh.stroke(MinerArt.strap.map(placeBody), .wood, 2.6)
+        let body = body
+        mesh.fill(MinerArt.neckSkin, .skin2, line: 0, by: body.callAsFunction)
+        for line in MinerArt.neckLines { mesh.stroke(line.map(body.callAsFunction), .key, 0.8) }
+        mesh.fill(MinerArt.coat, .coat, by: body.callAsFunction)
+        mesh.fill(MinerArt.hem, .trim, line: 0.7, by: body.callAsFunction)
+        mesh.fill(MinerArt.collar, .trim, line: 0.8, by: body.callAsFunction)
+        mesh.fill(MinerArt.coatEdge, .trim, line: 0.6, by: body.callAsFunction)
+        mesh.stroke(MinerArt.strap.map(body.callAsFunction), .wood, 2.6)
         for (end, width) in zip(sashEnds, [12.0, 10]) {
             mesh.band(ribbon(smooth(end.points), width: { width * lerp(0.7, 1, $0) }), .sash, line: 0.8)
         }
-        mesh.fill(MinerArt.sash, .sash, by: placeBody)
+        mesh.fill(MinerArt.sash, .sash, by: body.callAsFunction)
     }
 
     private enum Eyes { case open(Double), shut, happy }
@@ -274,33 +281,35 @@ extension Miner {
     }
 
     private func drawFace(_ mesh: inout Mesh) {
-        mesh.fill(MinerArt.face, .skin, by: placeHead)
-        mesh.round(MinerArt.blush.map(placeFace), .blush, line: 0)
+        let face = face
+        mesh.fill(MinerArt.face, .skin, by: head.callAsFunction)
+        mesh.round(MinerArt.blush.map(face.callAsFunction), .blush, line: 0)
         switch eyes {
-        case .shut: mesh.stroke(MinerArt.shut.map(placeFace), .key, 1.4)
-        case .happy: mesh.stroke(MinerArt.happy.map(placeFace), .key, 1.4)
+        case .shut: mesh.stroke(MinerArt.shut.map(face.callAsFunction), .key, 1.4)
+        case .happy: mesh.stroke(MinerArt.happy.map(face.callAsFunction), .key, 1.4)
         case .open(let open):
             let s = MinerArt.headScale
             func eye(_ x: Double, _ y: Double, _ rx: Double, _ ry: Double) -> [Point] {
-                ellipse(Point(x, y), rx, ry, detail: 14).map { placeFace(MinerArt.eye + Point($0.x, $0.y * open) * s) }
+                ellipse(Point(x, y), rx, ry, detail: 14).map { face(MinerArt.eye + Point($0.x, $0.y * open) * s) }
             }
             mesh.round(eye(-1, 0, 12, 8), .white, line: 0)
             mesh.round(eye(2, 0, 6.8, 7.8), .boot2, line: 0)
             mesh.round(eye(2.4, 0, 4, 5), .hair, line: 0)
             mesh.round(eye(4.4, -3, 2.2, 2.6), .white, line: 0)
-            mesh.stroke(MinerArt.lid.map { placeFace(Point($0.x, MinerArt.eye.y + ($0.y - MinerArt.eye.y) * open)) }, .key, 1.3)
+            mesh.stroke(MinerArt.lid.map { face(Point($0.x, MinerArt.eye.y + ($0.y - MinerArt.eye.y) * open)) }, .key, 1.3)
         }
-        mesh.stroke(MinerArt.brow.map { placeFace($0 + Point(0, 3 * weights.dig)) }, .key, 0.85)
+        let frown = Point(0, 3 * weights.dig)
+        mesh.stroke(MinerArt.brow.map { face($0 + frown) }, .key, 0.85)
 
         let gasps = act?.kind == .hurt || weights.wall > 0.5 || weights.steam > 0.5
         if gasps {
-            mesh.fill(MinerArt.open, .lip, line: 0, by: placeFace)
+            mesh.fill(MinerArt.open, .lip, line: 0, by: face.callAsFunction)
         } else {
             // She holds her breath, unless she has the helmet.
             let firm = weights.dig > 0.5 || surface != nil && helmet < 0.5 || act?.kind == .wake || lampLit < 0.5
-            guard !firm else { return mesh.stroke(MinerArt.firm.map(placeFace), .lip, 1.3) }
-            mesh.fill(MinerArt.smile, .lip, line: 0, by: placeFace)
-            mesh.fill(MinerArt.teeth, .white, line: 0, by: placeFace)
+            guard !firm else { return mesh.stroke(MinerArt.firm.map(face.callAsFunction), .lip, 1.3) }
+            mesh.fill(MinerArt.smile, .lip, line: 0, by: face.callAsFunction)
+            mesh.fill(MinerArt.teeth, .white, line: 0, by: face.callAsFunction)
         }
     }
 
@@ -308,11 +317,12 @@ extension Miner {
         if helmet < 0.5 { for (end, width) in zip(bandEnds, [8.0, 7]) {
             mesh.band(ribbon(smooth(end.points), width: { width * lerp(0.5, 1, $0) }), .sash, line: 0.8)
         } }
-        mesh.fill(MinerArt.cap, .violet, line: 0, by: placeHead)
-        for streak in MinerArt.crownStreaks { mesh.band(streak.edges.map(placeHead), streak.ink, line: 0) }
-        mesh.stroke(MinerArt.capLine.map(placeHead), .key, 1)
-        mesh.stroke(MinerArt.parting.map(placeHead), .key, 0.6)
-        mesh.band(MinerArt.headbandEdges.map(placeHead), .sash, line: 0.7)
+        let head = head
+        mesh.fill(MinerArt.cap, .violet, line: 0, by: head.callAsFunction)
+        for streak in MinerArt.crownStreaks { mesh.band(streak.edges.map(head.callAsFunction), streak.ink, line: 0) }
+        mesh.stroke(MinerArt.capLine.map(head.callAsFunction), .key, 1)
+        mesh.stroke(MinerArt.parting.map(head.callAsFunction), .key, 0.6)
+        mesh.band(MinerArt.headbandEdges.map(head.callAsFunction), .sash, line: 0.7)
     }
 
     /// The travel stamp just found, held up for a look.
