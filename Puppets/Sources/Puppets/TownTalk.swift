@@ -47,7 +47,7 @@ public struct TownTalk: Sendable {
             case .collected(let ore): if !(last ?? progress).knows(ore), seen.insert(ore).inserted { add(.ore(ore)) }
             case .found(let find): add(.find(find)); getsOn()
             case .reached(let stop): add(.reached(stop)); getsOn()
-            case .lit: add(.lantern)
+            case .lit(let cell, _): if SidePlace.at(row: cell.y)?.isKiln != true { add(.lantern) }
             case .gateOpened(let place), .springReturned(let place): add(.gate(place)); getsOn()
             case .fainted: add(.fainted); faints += 1
             case .lampOut: add(.lampOut); darkness += 1
