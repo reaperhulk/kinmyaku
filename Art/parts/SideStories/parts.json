@@ -798,12 +798,12 @@
     "line": "finn_drawing_line.png"
    },
    "size": [
-    1.9643,
-    1.5417
+    2.0,
+    1.5774
    ],
    "pivot": [
-    0.4544,
-    0.9485
+    0.4641,
+    0.927
    ],
    "motion": [],
    "gust": false
