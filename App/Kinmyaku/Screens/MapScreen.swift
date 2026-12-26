@@ -4,7 +4,7 @@ import SwiftUI
 /// What the map shows: the ground that has been opened, and nothing that is still buried.
 struct MapState: Equatable, Sendable {
     struct Marker: Equatable, Sendable, Identifiable {
-        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, treasure, letter }
+        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, treasure, letter, jar }
         var kind: Kind
         var cell: Cell
         var id: Cell { cell }
@@ -53,9 +53,13 @@ extension MapState {
             case .ability: .tool
             case .treasure: .treasure
             case .letter: .letter
-            case .elara, .finn: .cat
+            case .elara, .finn, .keepsake: .cat
             }
             markers.append(Marker(kind: kind, cell: hidden.cell))
+        }
+        // They are there only once Finn is.
+        for stash in world.stashes where stash.isFinns && (showsHidden || isOpen(stash.cell.x, stash.cell.y)) {
+            markers.append(Marker(kind: .jar, cell: stash.cell))
         }
     }
 }
@@ -269,9 +273,10 @@ private struct MapBandView: View {
         case .tool: ("shop", "round_red", "Tool")
         case .treasure: ("mend", "round_red", "Treasure")
         case .letter: ("send", "round_red", "Letter")
+        case .jar: ("help", "round_paper", "Something Finn wants open")
         }
         return Sign(sign, size: 16)
-            .foregroundStyle(kind == .cat ? ScreenArt.ink : ScreenArt.paper)
+            .foregroundStyle([.cat, .jar].contains(kind) ? ScreenArt.ink : ScreenArt.paper)
             .frame(width: 30, height: 30)
             .background { Drawing(color, 30) }
             .accessibilityElement()

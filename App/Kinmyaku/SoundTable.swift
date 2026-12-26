@@ -44,7 +44,7 @@ struct SoundTable {
         case .found(.finn): Cue(name: "found_finn")
         // Heard with its card, because the gold runs in time with it.
         case .found(.treasure): nil
-        case .found(.letter): Cue(name: "letter_found")
+        case .found(.letter), .found(.keepsake): Cue(name: "letter_found")
         // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
         // The kiln's fire climbs a chord, one step for each room.
         case .lit(let cell, let left) where SidePlace.at(row: cell.y)?.isKiln == true: Cue(name: "kiln_hearth_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")

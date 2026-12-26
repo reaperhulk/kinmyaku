@@ -189,6 +189,11 @@ enum TownLines {
             (.keeper(.stampOffice), "He told a parcel to obey. It did, in the end. He had both feet against it."),
             (.elder, "He has your way of walking. Did you know that?"),
             (.anyone, "All that time down there, and he came up laughing. I had something in my eye.")]
+        case .keepsake: [
+            (.one(.shopkeeper), "He showed me what was in the jar. I offered him two coins. He wants to keep it."),
+            (.child, "He's got a treasure and he won't say what! He can't say what. He just holds it up!"),
+            (.elder, "Small people find small things. We walk right over them, with our long legs."),
+            (.anyone, "What's he got in his hand there? No, no. He can keep it. I only wanted to look.")]
         case .letter: [
             (.keeper(.stampOffice), "You found one! Don't give it to me. Give it to the name on the front."),
             (.child, "Is that a real letter? With a real seal? Who's it for? Is it for me?"),
