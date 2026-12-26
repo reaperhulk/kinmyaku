@@ -79,7 +79,7 @@ def sing(points, dur, partials=(1, 0.12)):
 
 
 def village():
-    """The great wave far below, wind in the grass, the hot spring, a wind chime and a bush warbler."""
+    """The sea far below, wind in the grass, the hot spring, a wind chime and a bush warbler."""
     p = Place("ambient village", 74)
     p.air("wind", 250, 2200, 0.022, 0.25)
     for at in p.times(9, 6):

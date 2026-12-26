@@ -1,10 +1,7 @@
 """The village above the mine, split into parts that move. Usage: village.py OUTDIR [PART ...]"""
 from parts import *
-import sea
-from sea import claw, great_wave_parts, _wave_curves, swells, X, Y, GROUND
-from scene import fuji, X0, W as SW
+from sea import claw, water
 S = 'village'
-def at(x, y): return x / UNIT + X0, (y - GROUND) / UNIT            # drawing position to tiles
 
 # ---- far away
 part('moon', Art().ell(0, 0, 66, 66, 'moon', .6), motion=[]); place(S, 'moon', 12.75, -4.25, 0)
@@ -18,47 +15,78 @@ def cloud(seed, w, rows):
         a.fill(taper([(o + q * .4 * t, y - 5) for t in np.linspace(-1, 1, 20)], 26 * (1 - np.linspace(-1, 1, 20) ** 2) ** .5 + 1), 'cloud', 0); a.fill(taper([(o + q * (.45 * t + .06), y + 7) for t in np.linspace(-1, 1, 30)], 8 * (1 - np.linspace(-1, 1, 30) ** 2) ** .6), 'cloud2', 0)
     return a
 for i, (w, n) in enumerate(((330, 2), (240, 1), (430, 3))): part(f'cloud_{i+1}', cloud(20 + i, w, n), motion=[drift((.05, .08, .035)[i], 34), bob(0, .03, 9 + 2 * i)])
-for n, x, y, d in (('cloud_2', 3, -4.7, .12), ('cloud_1', 13.8, -3.35, .15), ('cloud_3', 21, -4.1, .10), ('cloud_2', 27, -3.0, .16), ('cloud_1', 8.6, -4.9, .1)): place(S, n, x, y, d)
-part('fuji', Art().add(fuji(), -.60 * (10.9 - X0) * UNIT, -.60 * GROUND + 0, .60)); place(S, 'fuji', 11.75, 0, .2)
+for n, x, y, d in (('cloud_2', 3, -6.5, .12), ('cloud_1', 13.8, -5.35, .15), ('cloud_3', 21, -6.0, .10), ('cloud_2', 27, -5.1, .16), ('cloud_1', 8.6, -7.2, .1)): place(S, n, x, y, d)
+
+# ---- across the bay: Fuji, low hills and mist. The sea meets the sky at SHORE, a little above the terrace wall.
+SHORE = -2.05
+def fuji(w=640, h=292):
+    """The mountain at half its size, w to each side and h high. Its foot is hidden by mist."""
+    r = random.Random(3); a = Art(); FLAT = .052; rough = {k: r.uniform(0, 6.28) for k in (31, 53, 97)}
+    def up(u):
+        u = np.asarray(u, float); v = np.maximum(np.abs(u) - FLAT, 0); y = h * (.80 * np.exp(-3.5 * v) + .20 * np.exp(-9 * v) - .029) / .971
+        return y + (np.abs(u) < FLAT) * h * .016 * (np.sin(u * 75 + .6) + .6 * np.sin(u * 140)) + 1.1 * sum(np.sin(u * k + o) for k, o in rough.items()) * (np.abs(u) > FLAT)
+    t = np.linspace(-1, 1, 201); a.poly([*zip(w * t, -up(t)), (w, 30), (-w, 30)], 'fuji')
+    # the side away from the light, cut as one flat shape along the gullies
+    e = np.linspace(.02, 1, 60); cut = [(w * (.015 + .36 * k) + 11 * (-1) ** i * (.3 + k), -h * (1 - k) ** 1.6 * .97) for i, k in enumerate(np.linspace(.97, .02, 17))]; a.poly([*zip(w * e, -up(e)), (w, 30), (w * .40, 30), *cut], 'far1', 0)
+    # snow lies on the top and runs down the gullies in points, some long, some short and some split
+    edge = .27; low = []; u = -edge; i = 0
+    while u < edge:
+        step = edge * r.uniform(.055, .115); m = max(0, 1 - abs(u + step / 2) / edge) ** .7; deep = (.30 if i % 3 == 1 else .15) * r.uniform(.75, 1.3) * m + .012; q = u + step * r.uniform(.4, .7)
+        low += [(w * u * 1.02, -up(u) + h * (.012 + .085 * m * r.uniform(.6, 1.3))), (w * (q * (1 + .55 * deep)), -up(q) + h * deep)]; u += step; i += 1
+    c = np.linspace(-edge, edge, 90); a.poly([*zip(w * c, -up(c)), *low[::-1]], 'snow', .55)
+    shade = [q for q in low if q[0] > w * .03]; a.poly([*[(x, y) for x, y in shade], *[(x - 9, y - 4 - 12 * (j % 2)) for j, (x, y) in enumerate(shade)][::-1]], 'cloud2', 0)
+    for i in range(34):
+        u = r.uniform(.06, .62) * (-1) ** i; k0 = r.uniform(.0, .5); y0 = up(u) * (.86 - .5 * k0)
+        if y0 > h * .62: continue
+        n = 10; f = np.linspace(0, 1, n); L = r.uniform(.10, .26) * h; a.fill(taper([(w * u * (1 + .16 * q) + 2 * math.sin(q * 5 + i), -y0 + L * q) for q in f], 3.2 * np.sin(np.linspace(.15, 3, n)) + .3), 'far1' if u < 0 else 'far3', 0)
+    return a
+part('fuji', fuji(), weight=1.5); place(S, 'fuji', 8.1, SHORE + .1, .1, scale=1.72)
+def hills(seed, high, col, line, n):
+    """Low hills that repeat, with rows of cedars drawn as small strokes along their backs."""
+    r = random.Random(seed); L = 8 * UNIT; x = np.linspace(-40, L + 40, 220); u = x / L * math.tau; y = -high * (.52 + .24 * np.sin(u * 2 + seed) + .14 * np.sin(u * 3 + 2.1 * seed) + .06 * np.sin(u * 7 + seed)); a = Art().poly([*zip(x, y), (L + 40, 20), (-40, 20)], col)
+    for i in range(n):
+        q = (i + r.uniform(.2, .8)) * L / n; k = r.uniform(13, 24); b = np.interp(q, x, y) + 3
+        for o in (-L, 0, L): a.fill(f'M{q+o-k*.26:.1f},{b:.1f}L{q+o:.1f},{b-k:.1f}L{q+o+k*.26:.1f},{b:.1f}Z', col, .5)
+    for i in range(n // 2):
+        q = (i + r.uniform(.1, .9)) * L / (n // 2); b = np.interp(q, x, y); w = r.uniform(24, 60)
+        for o in (-L, 0, L): a.fill(taper([(q + o + w * t, b * .62 + 10 * t * t) for t in np.linspace(-1, 1, 14)], 3.4 * (1 - np.linspace(-1, 1, 14) ** 2) + .3), line, 0)
+    return a
+part('hills', hills(2, 92, 'far4', 'far3', 46), period=8 * UNIT, weight=2.); place(S, 'hills', 0, SHORE + .08, .14, repeat=True)
+def bank(seed, w):
+    """Mist as the old prints draw it: long flat bars with round ends, one lying over the next."""
+    r = random.Random(seed); a = Art()
+    for j, (o, k) in enumerate(((.10, .62), (-.06, 1.), (.16, .74))): x, y, h = o * w, 25 * (j - 1), 15; a.fill(f'M{x-w*k/2+h:.0f},{y-h}H{x+w*k/2-h:.0f}a{h},{h} 0 0,1 0,{2*h}H{x-w*k/2+h:.0f}a{h},{h} 0 0,1 0,{-2*h}Z', 'mist', .35)
+    for j, (o, k) in enumerate(((.10, .62), (-.06, 1.), (.16, .74))): x, y = o * w, 25 * (j - 1); a.fill(f'M{x-w*k/2+12:.0f},{y-13}H{x+w*k/2-12:.0f}a13,13 0 0,1 0,26H{x-w*k/2+12:.0f}a13,13 0 0,1 0,-26Z', 'mist', 0)
+    return a
+for i, w in enumerate((620, 430)): part(f'mist_{i+1}', bank(60 + i, w), motion=[drift((.045, .07)[i], 34), bob(0, .04, 9 + 2 * i)])
+for n, x, y, d in (('mist_1', 6.2, -2.58, .12), ('mist_2', 12.4, -2.72, .13), ('mist_1', 20.5, -2.62, .12), ('mist_2', 27.5, -2.55, .13)): place(S, n, x, y, d)
 
 def headland(seed, w, h, n):
-    """A far shore with a few pines on it."""
-    r = random.Random(seed); a = Art(); t = np.linspace(-1, 1, 60); y = -h * (1 - np.abs(t) ** 2.2) * (1 + .16 * np.sin(5 * t + seed)); a.poly([(w * u, v) for u, v in zip(t, y)] + [(w, 12), (-w, 12)], 'fuji', .9)
+    """A near shore with leaning pines on it."""
+    r = random.Random(seed); a = Art(); t = np.linspace(-1, 1, 60); y = -h * (1 - np.abs(t) ** 2.2) * (1 + .16 * np.sin(5 * t + seed)); a.poly([(w * u, v) for u, v in zip(t, y)] + [(w, 12), (-w, 12)], 'far2', .9)
     for i in range(5): u = -.7 + .33 * i; q = np.linspace(.15, 1, 14); a.line('M' + 'L'.join(f'{w*(u+.10*k*np.sign(u)):.1f},{np.interp(u,t,y)*(1-k*.85):.1f}' for k in q), .45)
     for i in range(n):
         u = r.uniform(-.75, .75); x, b = w * u, np.interp(u, t, y); k = r.uniform(26, 44); a.fill(f'M{x-2},{b+3}L{x-1},{b-k}h2L{x+2},{b+3}Z', 'sea1', 0); [a.ell(x + r.uniform(-8, 8), b - k * q, k * .36 * (1.2 - q * .6), k * .11, 'pine', .5) for q in (.5, .78, 1.02)]
     return a
-part('headland_1', headland(1, 330, 120, 7)); part('headland_2', headland(4, 230, 84, 5)); place(S, 'headland_1', 5.0, -.6, .22); place(S, 'headland_2', 15.4, -.6, .24)
+part('headland_1', headland(1, 330, 104, 7)); part('headland_2', headland(4, 230, 84, 5)); place(S, 'headland_1', 1.2, SHORE + .06, .22); place(S, 'headland_2', 17.6, SHORE + .06, .24)
 
 # ---- plovers: a body that glides and two wings that beat
 part('plover', Art().fill('M-24,2C-14,-7 6,-9 17,-4L27,-1L17,3C8,9 -8,9 -24,2Z', 'white').fill('M-24,2C-14,-7 6,-9 17,-4C6,-3 -8,-1 -24,2Z', 'sea2', 0).ell(13, -1.5, 1.6, 1.6, 'dark', 0), motion=[bob(.25, .10, 2.7, 6.1), drift(.55, 34)])
 part('plover_wing', Art().fill('M-7,0C-12,-14 -22,-27 -34,-34C-15,-33 3,-20 8,0Z', 'sea3').line('M-22,-24C-10,-18 -3,-10 1,-2', .6), motion=[squash(.42, y=(1, -.55))])
 for i in range(5): t = f'bird{i}'; x, y = 8 + .62 * i + .2 * (i % 2), -4.15 + .30 * abs(i - 2) * (1 if i % 2 else -.6); s = .85 + .1 * (i % 3); place(S, 'plover', x, y, .35, scale=s, tag=t, phase=.13 * i); place(S, 'plover_wing', x, y - .02, .35, scale=s, parent=t, phase=(.37 * i) % 1)
 
-# ---- the sea
-def flow(name, out, W, H, ox, oy):
-    """Where each point of the wave lies: red runs from its back to its hollow, green from its foot to its tip."""
-    from scipy.interpolate import LinearNDInterpolator
-    from scipy.ndimage import zoom
-    b, c = _wave_curves(); s = np.linspace(0, 1, 40)[:, None, None]; p = (b[None] * (1 - s) + c[None] * s)[:, ::2]; v = np.stack(np.broadcast_arrays(s[..., 0], np.linspace(0, 1, len(b))[None, ::2]), -1)
-    q = 6; y, x = np.mgrid[0:H:q, 0:W:q]; f = LinearNDInterpolator(p.reshape(-1, 2) * D + [ox, oy], v.reshape(-1, 2), fill_value=np.nan)(x, y); ok = ~np.isnan(f[..., 0])
-    from scipy.ndimage import distance_transform_edt; i = distance_transform_edt(~ok, return_distances=False, return_indices=True); f = f[tuple(i)]
-    import cv2; f = cv2.resize(f.astype('f4'), (W, H), interpolation=cv2.INTER_LINEAR); g = np.dstack([np.zeros((H, W)), f[..., 1], f[..., 0]]); cv2.imwrite(f'{out}/{name}_flow.png', (g.clip(0, 1) * 65535).astype('u2')); return dict(flow=f'{name}_flow.png')
-swell_unit = lambda *k: Art().add(swells(*k[:2], k[2], 0, *k[3:], repeat=True), -X(np.ceil(X0 / k[2]) * k[2] + .0) - .5 * k[2] * UNIT, -GROUND)
-part('swell_far', swell_unit(-1.02, .42, 2.5, 2, 26, 'sea3', 'sea2'), period=2.5 * UNIT, motion=[drift(.10, 2.5), bob(0, .05, 5.2)]); place(S, 'swell_far', -2.5, 0, .3, repeat=True)
-def boat():
-    """A long rowing boat with bent-backed oarsmen, as in the print."""
-    a = Art()
-    for i in range(6): x = -92 + i * 30; a.fill(f'M{x-13},-12C{x-15},-30 {x-4},-36 {x+6},-32C{x+14},-28 {x+13},-16 {x+12},-10Z', 'sea1', .8); a.ell(x + 11, -33, 7, 7, 'skin', .7); a.line(f'M{x+9},-22L{x+20},10', .8)
-    return a.fill('M-178,-46C-140,-22 -60,-14 20,-14C90,-14 142,-26 186,-60C170,-14 140,14 92,18L-100,18C-140,12 -166,-14 -178,-46Z', 'straw').fill('M-160,-26C-100,-6 100,-4 168,-34C160,-18 150,-6 138,2C60,12 -80,10 -140,0C-150,-8 -156,-16 -160,-26Z', 'wood', 0).line('M-166,-30C-100,-6 100,-4 174,-40', .7)
-part('boat', boat(), motion=[sway(5, 5.2), bob(.12, .09, 5.2, 9.7)]); place(S, 'boat', 12.55, -.92, .38, scale=.62)
-WP = great_wave_parts(); back, _ = _wave_curves(); foot = tuple(back[0] * .4 + np.array([X(9.6), GROUND]) * .6)
-for i, (n, a, p) in enumerate(WP):
-    m = [sway(1.1, 7.5)] if i == 0 else [sway(-7 if n == 'wave_claws_back' else 6 + 2 * (i % 3), 3.1 + .37 * i)] if n != 'wave_cap' else [squash(5.3, x=(.99, 1.015), y=(.985, 1.02))]
-    if i == 0: m = [dict(type='flow', bands=11, speed=.16)] + m; p = foot
-    part(n, a, p, m, extra=flow if i == 0 else None); place(S, n, *at(*p), .45, tag='wave' if i == 0 else None, parent=None if i == 0 else 'wave')
+# ---- the sea: a calm bay, in flat bands with cut lines that slide over each other, and sails going by
+part('sea_far', water(5 * UNIT, 70, 2, 'sea3', 'foam2', 7).fill(f'M-40,60H{5*UNIT+40}V126H-40Z', 'sea2', 0), period=5 * UNIT, motion=[drift(.05, 5)]); place(S, 'sea_far', -2.5, SHORE, .3, repeat=True)
+part('sea_lines', water(4 * UNIT, 86, 9, None, 'foam', 6), period=4 * UNIT, motion=[drift(-.07, 4), bob(0, .025, 4.7)]); place(S, 'sea_lines', -2.5, SHORE + .06, .3, repeat=True)
+def sail_boat():
+    """A small cargo boat with one square sail of sewn strips."""
+    a = Art(); a.stroke('M2,-20V-172', 'wood2', 5); a.fill('M-52,-160C-20,-166 30,-166 56,-160C66,-122 66,-82 54,-44C24,-38 -20,-38 -50,-44C-40,-82 -40,-122 -52,-160Z', 'white', 1.)
+    [a.line(f'M{-52+27*i:.0f},-162C{-40+26*i:.0f},-122 {-40+26*i:.0f},-82 {-50+26*i:.0f},-42', .6) for i in range(1, 4)]; a.fill('M44,-161L56,-160C66,-122 66,-82 54,-44L42,-42C54,-82 54,-122 44,-161Z', 'cream2', 0); a.stroke('M-60,-162H64', 'wood', 6)
+    return a.fill('M-86,-30C-50,-14 40,-14 96,-40C90,-16 78,2 62,8H-58C-72,2 -82,-12 -86,-30Z', 'wood').fill('M-80,-16C-50,-4 40,-4 88,-22C82,-8 74,4 62,8H-58C-68,4 -76,-4 -80,-16Z', 'wood2', 0)
+part('boat', sail_boat(), motion=[drift(.09, 34), sway(2.4, 5.2), bob(0, .025, 4.1)])
+for x, y, d, k in ((13.2, .14, .32, .46), (3.6, .2, .34, .6), (22.4, .17, .33, .52)): place(S, 'boat', x, SHORE + y, d, scale=k)
+part('swell_near', water(3.1 * UNIT, 196, 5, 'sea1', 'sea2', 8, 7), period=3.1 * UNIT, motion=[drift(.10, 3.1), bob(0, .04, 4.4)]); place(S, 'swell_near', -3.1, -1.32, .6, repeat=True)
 for i in range(3): part(f'spray_{i+1}', Art().ell(0, 0, *[(3.2, 3.2), (4.8, 4.8), (6.6, 6.2)][i], 'foam', .55))
-part('swell_near', swell_unit(-.44, .62, 3.1, 5, 38, 'sea1', 'sea2'), period=3.1 * UNIT, motion=[drift(.17, 3.1), bob(0, .06, 4.4)]); place(S, 'swell_near', -3.1, 0, .6, repeat=True)
 
 # ---- buildings
 part('inn', house(loose=False), weight=2.7)

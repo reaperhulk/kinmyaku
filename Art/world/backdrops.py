@@ -185,10 +185,14 @@ def moai(c, l): return Art().fill('M-24,8V-30C-24,-36 -16,-38 -18,-46L-20,-88C-1
 def towers(): return Art().poly([(-190, 40), (-150, -60), (-110, -90), (-96, -240), (-70, -286), (-48, -240), (-40, -130), (-22, -150), (-6, -300), (22, -340), (46, -296), (58, -160), (80, -180), (92, -268), (116, -296), (140, -250), (156, -110), (200, -60), (250, 40)], 'bs3').poly([(-190, 40), (-150, -60), (-110, -90), (-96, -240), (-70, -286), (-76, -120), (-110, 30)], 'bs2', 0).poly([(-22, -150), (-6, -300), (22, -340), (14, -160), (-20, 20), (-50, 30)], 'bs2', 0).poly([(80, -180), (92, -268), (116, -296), (108, -140), (84, 30), (50, 30)], 'bs2', 0).line('M-70,-286L-60,-140L-80,20M22,-340L30,-150L10,30M116,-296L122,-140L130,20', .7)
 def castle(): return Art().fill('M-120,30C-100,-10 -80,-26 -40,-30H50C90,-24 110,0 130,30Z', 'bs3').fill('M-46,-28V-74H-28V-66H-20V-74H-12V-66H-4V-110H4V-116H10V-110H18V-116H24V-110H32V-28Z', 'bs4', .8).fill('M32,-28V-60H52V-52H58V-28Z', 'bs4', .7).fill('M10,-84h7v13h-7ZM-32,-52h7v12h-7Z', 'glow_glass', .4)
 def rows(s, y, h, n, cols, count=4):
-    """Rows of waves with curling tops, each row nearer and larger."""
+    """Rows of long low swells, each row nearer and larger, with cut lines that follow their backs."""
+    x = np.linspace(-40, L + 40, 300); u = x / L * math.tau
     for j in range(count):
-        m = n - j; w = L / m
-        for i in range(-1, m + 2): x = (i + .37 * j) * w; hh = h * (1 + .3 * j); yy = y + 24 * j; s.a.fill(f'M{x-w*.9:.1f},{yy+hh*.9:.1f}C{x-w*.4:.1f},{yy+hh*.5:.1f} {x-w*.25:.1f},{yy-hh:.1f} {x+w*.04:.1f},{yy-hh:.1f}C{x+w*.2:.1f},{yy-hh:.1f} {x+w*.24:.1f},{yy-hh*.5:.1f} {x+w*.14:.1f},{yy-hh*.42:.1f}C{x+w*.24:.1f},{yy+hh*.3:.1f} {x+w*.4:.1f},{yy+hh*.6:.1f} {x+w*.7:.1f},{yy+hh*.9:.1f}L{x+w*.7:.1f},{yy+40}H{x-w*.9:.1f}Z', cols[j], .8).fill(f'M{x-w*.2:.1f},{yy-hh*.72:.1f}C{x-w*.1:.1f},{yy-hh*1.05:.1f} {x+w*.22:.1f},{yy-hh*1.1:.1f} {x+w*.2:.1f},{yy-hh*.42:.1f}C{x+w*.12:.1f},{yy-hh*.62:.1f} {x-w*.02:.1f},{yy-hh*.7:.1f} {x-w*.2:.1f},{yy-hh*.72:.1f}Z', 'bsl', .6)
+        m = n - j; hh = h * (1 + .3 * j); q = u * m + 2.3 * j; top = y + 24 * j - hh * (.42 * np.sin(q) + .13 * np.sin(2 * q + 1.1) + .12 * np.sin(3 * u + j)); s.a.poly([*zip(x, top), (L + 40, y + 24 * j + 70), (-40, y + 24 * j + 70)], cols[j], .8)
+        for i in range(m):
+            for k, (off, w) in enumerate(((7, .30), (14, .20))):
+                c = ((i + .28 + .16 * k) * math.tau - 2.3 * j) / m / math.tau * L % L; t = np.linspace(-1, 1, 18)
+                for o in (-L, 0, L): p = c + o + w * L / m * t; s.a.fill(taper(np.stack([p, np.interp(p % L, x, top) + off * (.8 + .2 * j)], 1), (2.6 + .7 * j) * (1 - t * t) ** .7 + .2), 'bsl', 0)
     s.a.fill(f'M-40,{y+24*count}H{L+40}V230H-40Z', cols[-1], 0); return s
 s = Strip().crags(-120, 110, 44, 'bs2', 'bs1', 7).put(towers(), 330, -110, .78).put(castle(), 780, -112, .9).land(-110, ((3, 3, 0),), 'bs1', .5).part('back_1', 1.)
 s = rows(Strip(), -86, 11, 12, ('bs2', 'bs2', 'bs3'), 3); s.put(Art().fill('M-220,30C-190,-14 -110,-22 0,-22C120,-22 200,-10 226,30Z', 'bs3').fill('M-150,-20H150V-8H-150Z', 'bs4', .7), 520, -46)

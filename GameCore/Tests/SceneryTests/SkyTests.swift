@@ -190,7 +190,7 @@ import Testing
         }
     }
 
-    /// The great wave and the roofs hide much of the sky, and lightning that nobody sees is a waste.
+    /// The mountain and the roofs hide much of the sky, and lightning that nobody sees is a waste.
     @Test func lightningStrikesWhereTheSkyIsOpen() throws {
         let game = Game(world: World(seed: 7))
         var scenery = try scenery(game)
@@ -205,7 +205,7 @@ import Testing
                 scenery.showMoment("bolt", age: 0, near: x)
                 chosen += isOpen(scenery.moments.now!.place) ? 1 : 0
             }
-            // Beside the wave only a few of a hundred places are open.
+            // Beside the mountain and the high roofs fewer places are open.
             #expect(chosen > 170, "at \(x): \(chosen) of 200")
         }
     }

@@ -1,6 +1,11 @@
 # The look: a weathered Great Wave print
 
 Reference: `greatwave.py` (picture: `look/styles/greatwave.png`). Drawings: `draw.py`, `sea.py`.
+**Take the look of that print, never its subject.** The line, the inks, the flat colour, the paper and the wear come from
+Hokusai. The great wave itself does not: no towering wave, no curling crest and no clawed foam on the sea, in any scene, screen, icon,
+stamp, building or pattern. Water is calm: flat bands with long cut lines (`water` in `sea.py`). Where a picture needs
+something large, use Fuji, hills, mist in long bars, clouds or sails. The small hands of foam (`claw`) are for splashes, waterfalls and dust only.
+
 Colours are sRGB. Sizes are in tiles (T); one tile is about 138 px on the 18 Pro Max.
 
 ## Light picks the ink
