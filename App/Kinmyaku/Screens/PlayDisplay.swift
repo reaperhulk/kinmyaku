@@ -35,21 +35,18 @@ struct PlayDisplay: View {
     let pause: () -> Void
     /// Opens the pack page.
     var openPack: () -> Void = {}
-    /// On a low screen the buttons go between the others, where there is room for them.
-    var isLow = false
 
     var body: some View {
         VStack(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                if isLow {
-                    HStack(alignment: .top, spacing: 8) {
-                        health
-                        Spacer(minLength: 0)
-                        buttons
-                        Spacer(minLength: 0)
-                        stores
-                        pauseButton
-                    }
+                // The buttons go between the others where there is room for them.
+                HStack(alignment: .top, spacing: 8) {
+                    health
+                    Spacer(minLength: 0)
+                    buttons
+                    Spacer(minLength: 0)
+                    stores
+                    pauseButton
                 }
                 VStack(spacing: 10) { plates; ViewThatFits(in: .horizontal) { buttons; pairs } }
             }

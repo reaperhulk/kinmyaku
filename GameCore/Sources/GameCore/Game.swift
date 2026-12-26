@@ -331,6 +331,10 @@ public struct Game: Codable, Sendable {
                 : (edge + 1e-6).rounded(.down) + Player.halfWidth
             player.velocity.x = 0
         }
+        if world.hasStreet, next.y <= 0, !World.street.contains(next.x) {
+            next.x = min(max(next.x, World.street.lowerBound), World.street.upperBound)
+            player.velocity.x = 0
+        }
         player.position.x = next.x
     }
 

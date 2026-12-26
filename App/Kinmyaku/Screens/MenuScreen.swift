@@ -20,6 +20,8 @@ struct MenuFrame<Content: View>: View {
     var coins: Int?
     var gold: Int?
     var tab: Binding<VillageTab>?
+    /// On an iPad a page keeps the size of a page, in the middle.
+    var most = CGSize(width: 880, height: 840)
     let close: () -> Void
     /// Given the room inside the paper.
     @ViewBuilder let content: (CGSize) -> Content
@@ -55,6 +57,8 @@ struct MenuFrame<Content: View>: View {
             .padding(.top, 4)
             .padding(.bottom, 8)
         }
+        .frame(maxWidth: most.width, maxHeight: most.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var sheet: some View {
@@ -109,7 +113,7 @@ struct RowColumns<Content: View>: View {
 
     var body: some View {
         let column = GridItem(.flexible(), spacing: 22, alignment: .top)
-        LazyVGrid(columns: width >= 660 ? [column, column] : [column], spacing: 0) { content }
+        LazyVGrid(columns: width >= 760 ? [column, column] : [column], spacing: 0) { content }
     }
 }
 

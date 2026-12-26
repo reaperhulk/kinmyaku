@@ -12,6 +12,8 @@ private let screens: [(name: String, layout: ScreenLayout, isNarrow: Bool)] = [
     ("shut on its side", ScreenLayout(size: CGSize(width: 678, height: 466), insets: .init(left: 84, bottom: 21)), false),
     ("open", ScreenLayout(size: CGSize(width: 951, height: 669), insets: .init(top: 24, bottom: 21)), false),
     ("open and upright", ScreenLayout(size: CGSize(width: 669, height: 951), insets: .init(top: 24, bottom: 21)), false),
+    ("iPad", ScreenLayout(size: CGSize(width: 1032, height: 1376), insets: .init(top: 32, bottom: 20)), false),
+    ("iPad on its side", ScreenLayout(size: CGSize(width: 1194, height: 834), insets: .init(top: 24, bottom: 20)), false),
     ("half open", ScreenLayout(size: CGSize(width: 669, height: 951), insets: .init(top: 24, bottom: 21), fold: CGRect(x: 0, y: 465, width: 669, height: 20)), false),
     ("half open like a book", ScreenLayout(size: CGSize(width: 951, height: 669), insets: .init(top: 24, bottom: 21), fold: CGRect(x: 465, y: 0, width: 20, height: 669)), true),
 ]

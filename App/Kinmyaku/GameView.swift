@@ -73,7 +73,11 @@ final class GameView: UIView {
         if #available(iOS 27.1, *) {
             fold = reservedRegions(kind: .division).first { $0.isActive }?.frame
         }
-        let safe = safeAreaInsets
+        var safe = safeAreaInsets
+        // The buttons of a window on an iPad lie over its top left corner, outside the safe area. The hearts go under them.
+        if traitCollection.userInterfaceIdiom == .pad {
+            safe.top += max(0, edgeInsets(for: .margins(cornerAdaptation: .vertical)).top - layoutMargins.top)
+        }
         let new = ScreenLayout(
             size: bounds.size,
             insets: .init(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
@@ -189,9 +193,7 @@ final class GameView: UIView {
         let feet = session.playerPosition(blend: Double(loop.blend))
         var tile = Float(screenLayout.tile)
         var reach = size / tile / 2
-        // Stop at the sides of the mountain, unless the screen is wider than all of it.
-        let width = Float(session.game.world.width)
-        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), View.row(feet: feet.y, reach: reach.y))
+        var camera = SIMD2(View.column(feet: feet, reach: reach.x), View.row(feet: feet.y, reach: reach.y))
         let place = Vec2(Double(feet.x), Double(feet.y))
         if let shot = session.moment?.camera(feet: place, size) {
             (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)

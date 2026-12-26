@@ -75,7 +75,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pack, pause, map, stamps, achievements, settings, help, slots
+        case pack, pause, map, stamps, achievements, settings, help, slots, goTo
         /// A scene plays by itself.
         case story
         case message
@@ -128,16 +128,17 @@ final class GameSession {
     @ObservationIgnored private var sounds = SoundTable()
     @ObservationIgnored private var scene = SceneSounds()
     @ObservationIgnored private var sceneAge = 0.0
-    @ObservationIgnored private var heardStrokes: [Repair: Int] = [:]
+    @ObservationIgnored private var heardStrokes: [Townsperson: Int] = [:]
     @ObservationIgnored private var toastEnd = 0.0
     @ObservationIgnored private var lessons: Lessons
     /// Each saved game remembers what has been learned in it. A game that is never saved remembers nothing.
     @ObservationIgnored private let lessonsKey: String?
     @ObservationIgnored private var doors: [Scenery.Door] = []
     /// Whoever spoke last. They speak again once the miner has walked away and come back.
-    @ObservationIgnored private var spokeAt: Repair?
+    @ObservationIgnored private var spokeAt: Townsperson?
     @ObservationIgnored private var stoodStill = 0.0
-    @ObservationIgnored private var visits: [Repair: Int] = [:]
+    /// Chooses what people say. A fresh one belongs to each saved game.
+    @ObservationIgnored private var talk = TownTalk()
     @ObservationIgnored private var newNeighbour: Repair?
     @ObservationIgnored private var findEnd = 0.0
     /// Earned, and not told yet.
@@ -206,7 +207,7 @@ final class GameSession {
         #if DEBUG
         // To look at them at once: `-lesson climb` and `-page settings`.
         lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
-        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots]
+        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots, "goTo": .goTo]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page
             updateMap()
@@ -272,6 +273,18 @@ final class GameSession {
         if plays || slot == Self.slots.current { change(to: slot, plays: plays) }
     }
 
+    /// Begins somewhere else in the game, to try that part out. It has a saved game of its own, which starts anew each time,
+    /// and the one being played stays the one that the title goes back to.
+    func go(to warp: Warp) {
+        guard SaveSlots.areShown, let game = warp.game() else { return }
+        if !isAtTitle { save() }
+        Self.slots.erase(SaveSlots.test)
+        guard (try? Self.slots.store(SaveSlots.test).save(game)) != nil else { return }
+        let new = Self.session(slot: SaveSlots.test, sound: sound)
+        changeSession?(new)
+        new.start()
+    }
+
     /// There is a mountain to go back to, so the title says so.
     let hasGame: Bool
 
@@ -286,7 +299,7 @@ final class GameSession {
         switch screen {
         case .play: isAskingToGoHome ? 60 : 120
         case .story, .riding, .message: 120
-        case .pause, .settings, .help, .slots, .lift: 60
+        case .pause, .settings, .help, .slots, .goTo, .lift: 60
         case .title: 30
         case .village, .pack, .map, .stamps, .achievements: layout.arrangement == .full ? 30 : 60
         }
@@ -397,6 +410,7 @@ final class GameSession {
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
         cast.update(elapsed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
+        talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
         hearScene(at: feet, elapsed)
@@ -416,11 +430,11 @@ final class GameSession {
         }
         for villager in cast.villagers.visible {
             let strokes = villager.strokes
-            defer { heardStrokes[villager.repair] = strokes }
-            guard let heard = heardStrokes[villager.repair], strokes > heard else { continue }
+            defer { heardStrokes[villager.person] = strokes }
+            guard let heard = heardStrokes[villager.person], strokes > heard else { continue }
             let away = Float(villager.position.x) - feet.x, volume = 1 - hypot(away, feet.y) / 6
             guard volume > 0 else { continue }
-            sound.play("work_\(villager.repair)_\(1 + strokes % 2)".lowercased(), varied: true, volume: volume, side: away / 9)
+            sound.play("work_\(villager.person.id)_\(1 + strokes % 2)".lowercased(), varied: true, volume: volume, side: away / 9)
         }
         sceneAge += elapsed
         guard sceneAge > 0.2 else { return }
@@ -444,26 +458,23 @@ final class GameSession {
         stoodStill = abs(game.player.velocity.x) < 0.1 ? stoodStill + elapsed : 0
         let x = position.x
         if let speech, clock > speech.end || abs(Double(speech.place.x) - x) > 2.5 { self.speech = nil }
-        if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.repair == repair }), villager.opacity == 1 {
+        if let repair = newNeighbour, let villager = cast.villagers.villagers.first(where: { $0.person == .keeper(repair) }), villager.opacity == 1 {
             newNeighbour = nil
-            say(repair.lines.thanks, by: repair, "thanks", at: villager.speechPoint)
+            say(talk.thanks(repair), by: villager)
         } else if let villager = cast.villagers.neighbour(of: position) {
-            guard speech == nil, spokeAt != villager.repair, stoodStill > 0.35 else { return }
-            let visit = visits[villager.repair, default: 0]
-            visits[villager.repair] = visit + 1
-            say(villager.repair.lines.chat(visit: visit, isFinished: game.progress.isFinished), by: villager.repair,
-                ["hello", "hum", "wonder"][visit % 3], at: villager.speechPoint)
+            guard speech == nil, spokeAt != villager.person, stoodStill > 0.35 else { return }
+            say(talk.words(from: villager.person, game), by: villager)
         } else if speech == nil {
             spokeAt = nil
         }
     }
 
-    private func say(_ text: String, by repair: Repair, _ tone: String, at place: SIMD2<Double>) {
-        let length = 2 + Double(text.count) / 18
-        spokeAt = repair
-        speech = Speech(text: text, place: SIMD2<Float>(place), isNote: false, end: clock + length)
-        cast.speak(repair, for: min(length - 1, 3.5))
-        sound?.play("villager_\(repair.voice)_\(tone)", varied: true, volume: 0.8)
+    private func say(_ words: TownTalk.Words, by villager: Villager) {
+        let length = 2 + Double(words.text.count) / 18
+        spokeAt = villager.person
+        speech = Speech(text: words.text, place: SIMD2<Float>(villager.speechPoint), isNote: false, end: clock + length)
+        cast.speak(villager.person, for: min(length - 1, 3.5))
+        sound?.play("villager_\(villager.person.voice)_\(words.tone)", varied: true, volume: 0.8)
     }
 
     /// Where the words belong on the screen, in points. The game view sets it, because it knows the camera.
@@ -641,7 +652,7 @@ final class GameSession {
 
     /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots, .goTo].contains(page) else { return }
         if page == .map { updateMap() }
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
@@ -717,7 +728,7 @@ final class GameSession {
     func close() {
         switch screen {
         case .village, .lift, .pause, .pack: screen = .play
-        case .map, .stamps, .achievements, .settings, .help, .slots: screen = behind
+        case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
         default: return
         }
         sound?.play("menu_close")
@@ -930,7 +941,7 @@ final class GameSession {
 
     /// After the message, and at the shrine as often as she likes.
     func showCredits() {
-        guard screen == .play, game.isAtSurface, game.progress.isFinished else { return }
+        guard screen == .play || screen == .pause, game.isAtSurface, game.progress.isFinished else { return }
         // The dark hides the change, and the scene ends under the same sky as the game.
         scenery.show(Self.skyNow, atOnce: true)
         tell(.credits)
@@ -938,7 +949,7 @@ final class GameSession {
 
     /// The message can be read again at the shrine once the story is over.
     func readMessage() {
-        guard screen == .play, game.isAtSurface, game.progress.isFinished else { return }
+        guard screen == .play || screen == .pause, game.isAtSurface, game.progress.isFinished else { return }
         sound?.play("menu_tap")
         screen = .message
     }
