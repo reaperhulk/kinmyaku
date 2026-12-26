@@ -67,6 +67,8 @@ public struct Room: Codable, Sendable {
         // stone lattice that light falls through, and the hatches that the roots of the first three seeds push open.
         "U": Tile(.air), "/": Tile(.air), "\\": Tile(.air), "6": Tile(.air), "7": Tile(.air), "8": Tile(.air), "9": Tile(.air),
         "=": Tile(.bedrock), "x": Tile(.bedrock), "y": Tile(.bedrock), "z": Tile(.bedrock),
+        // The doors that open when Finn says so.
+        "X": Tile(.bedrock), "Y": Tile(.bedrock), "Z": Tile(.bedrock),
         "1": Tile(.clay, ore: .copper), "2": Tile(.clay, ore: .silver), "3": Tile(.clay, ore: .amethyst),
         "4": Tile(.clay, ore: .opal), "5": Tile(.clay, ore: .pearl), "g": Tile(.clay, ore: .gold), "G": Tile(.stone, ore: .gold),
     ]

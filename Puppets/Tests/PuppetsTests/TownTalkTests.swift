@@ -13,7 +13,7 @@ struct TownTalkTests {
         var all: [TownTalk.News] = [.fainted, .lampOut, .packFull, .tooHard, .find(.finn), .lantern, .crackers, .rocket]
         all += Ore.allCases.map { .ore($0) } + Tool.allCases.map { .bought($0) } + Repair.allCases.map { .mended($0) }
         all += LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + Place.allCases.map { .find(.stamp($0)) }
-        all += Promise.allCases.map { .kept($0) } + SidePlace.allCases.map { .gate($0) } + Letter.allCases.map { .find(.letter($0)) } + Treasure.allCases.map { .find(.treasure($0)) }
+        all += Promise.allCases.map { .kept($0) } + SidePlace.allCases.filter(\.isInStreet).map { .gate($0) } + Letter.allCases.map { .find(.letter($0)) } + Treasure.allCases.map { .find(.treasure($0)) }
         all += Keepsake.allCases.map { .find(.keepsake($0)) }
         return all + Ability.allCases.map { .find(.ability($0)) } + Layer.allCases.map { .find(.elara($0)) }
     }

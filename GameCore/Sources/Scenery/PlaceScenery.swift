@@ -32,6 +32,7 @@ extension Scenery {
         if place.skylight != nil { addGarden(place, game, view, t, to: &picture) }
         if place.source != nil { addSpring(place, game, view, t, to: &picture) }
         if place.tide != nil { addTide(place, lanterns, game, view, t, to: &picture) }
+        if !place.finnsDoors.isEmpty { addFinnsDoors(place, game, view, t, to: &picture) }
         if place.isKiln { addKiln(place, lanterns, isOpen, view, t, to: &picture) }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
@@ -154,7 +155,7 @@ extension Scenery {
     /// The little stairs in the street that lead to the places. A rope hangs across one that nobody can go down yet.
     func addPlaceDoors(_ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
         guard let rope = extras.parts["place_rope"] else { return }
-        for place in SidePlace.allCases {
+        for place in SidePlace.allCases where place.isInStreet {
             let foot = SIMD2(Float(place.door), 0.03)
             guard view.shows(foot, within: 3), let stair = extras.parts[Self.stair(of: place)] else { continue }
             let isOpen = game.isOpen(place), isBright = isOpen && game.isAwake(place)
@@ -174,7 +175,7 @@ extension Scenery {
         case .hotSpring: "door_spring"
         case .climbingKiln: "door_kiln"
         case .tideCave: "door_tide"
-        case .walledGarden: "door_garden"
+        case .walledGarden, .finnsDoors: "door_garden"
         }
     }
 

@@ -142,6 +142,8 @@ extension FindCard {
             (picture, kind, title, detail) = (.letter, "Lost letter", "For \(letter.address)", "Bring it to the door it was written for")
         case .keepsake(let keepsake):
             (picture, kind, title, detail) = (.portrait("finn"), "For Finn, \(keepsake.number) of \(Keepsake.allCases.count)", keepsake.title, keepsake.detail)
+        case .pebble:
+            (picture, kind, title, detail) = (.portrait("finn"), "From Finn, for you", "A pebble", "It is the best one he has")
         case .finn:
             (picture, kind, title, detail) = (.portrait("finn"), "You found", "Finn", "He was here all along")
         }

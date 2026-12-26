@@ -6,9 +6,11 @@ import Foundation
 /// mountain works there too. The raw values are the names of the files. They are in every save, so they stay as they are.
 public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", tideCave = "tide_cave", walledGarden = "walled_garden"
+    /// Behind the last door in the Seam. See FinnsDoors.swift.
+    case finnsDoors = "finns_doors"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
-    static let newestPlan = 5
+    static let newestPlan = 6
     /// Solid rows below the Seam and between two places, and the most rows that a place can have. Together they
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32
@@ -38,6 +40,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .climbingKiln: "The Climbing Kiln"
         case .tideCave: "The Tide Cave"
         case .walledGarden: "The Walled Garden"
+        case .finnsDoors: "Finn's Door"
         }
     }
 
@@ -52,10 +55,16 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .climbingKiln: .pottery
         case .tideCave: .boathouse
         case .walledGarden: .herbGarden
+        case .finnsDoors: .shrine
         }
     }
 
-    /// Where its doorway stands in the street.
+    /// All but one have their doorway in the street. The last is in the hall of the great bowl.
+    public var isInStreet: Bool { self != .finnsDoors }
+    /// Where she comes out.
+    var home: Vec2 { isInStreet ? Vec2(door, 0) : Vec2(door, Double(LiftStop.seam.floor)) }
+
+    /// Where its doorway stands in the street, or in the hall.
     public var door: Double {
         switch self {
         case .lanternPath: 20.4
@@ -63,6 +72,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         case .climbingKiln: 41.2
         case .tideCave: -37.4
         case .walledGarden: 50.2
+        case .finnsDoors: 37
         }
     }
 
@@ -121,13 +131,16 @@ extension Game {
         return max(0, sidePlace.map { row - $0.doorways[0].y - 1 } ?? row)
     }
 
-    public func isOpen(_ place: SidePlace) -> Bool { world.hasStreet && progress.repairs.contains(place.opener) }
+    public func isOpen(_ place: SidePlace) -> Bool {
+        place.isInStreet ? world.hasStreet && progress.repairs.contains(place.opener) : isFinnsWayOpen
+    }
 
     /// The doorway she is standing at, if any.
     public var doorway: Doorway? {
         guard player.grounded || isAtSurface else { return nil }
         let p = player.position
-        if isAtSurface { return SidePlace.allCases.first { isOpen($0) && abs($0.door - p.x) < 0.8 }.map(Doorway.into) }
+        if isAtSurface { return SidePlace.allCases.first { $0.isInStreet && isOpen($0) && abs($0.door - p.x) < 0.8 }.map(Doorway.into) }
+        if isFinnsWayOpen, isNearFinnsWay(0.8) { return .into(.finnsDoors) }
         guard let place = sidePlace else { return nil }
         return place.doorways.contains { abs(Double($0.x) + 0.5 - p.x) < 0.9 && abs(Double($0.y + 1) - p.y) < 0.1 } ? .home(from: place) : nil
     }
@@ -137,7 +150,7 @@ extension Game {
     public mutating func enter() -> Bool {
         switch doorway {
         case .into(let place): stand(in: place)
-        case .home(let place): stand(at: Vec2(place.door, 0))
+        case .home(let place): stand(at: place.home)
         case nil: return false
         }
         return true

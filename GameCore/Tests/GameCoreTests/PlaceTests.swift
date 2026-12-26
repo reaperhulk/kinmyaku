@@ -47,6 +47,10 @@ struct Walker {
     private func visitor(in place: SidePlace, seed: UInt64 = 7) -> Game {
         var game = Game(world: World(seed: seed))
         game.progress.repairs = [place.opener]
+        if place == .finnsDoors {
+            game.progress.finds = [.finn]
+            game.world.opened.append(Game.finnsWay)
+        }
         game.player.lampLeft = 100_000
         game.world.hidden = []
         game.stand(in: place)
@@ -94,7 +98,7 @@ struct Walker {
         #expect(seen == Set(place.tales.joined()))
         for _ in 0..<60 { _ = game.advance(Input()) }
         let isHome = game.enter()
-        #expect(isHome && game.isAtSurface && abs(game.player.position.x - place.door) < 0.1)
+        #expect(isHome && game.isAtSurface == place.isInStreet && abs(game.player.position.x - place.door) < 0.1)
     }
 
     /// A phone can put the game away at any moment. So the whole way through is played again, and every two seconds only what was saved goes on.
@@ -117,6 +121,45 @@ struct Walker {
         }
         for _ in 0..<(90 * 120) where !game.isAwake(place) { _ = game.advance(Input()) }
         #expect(game.isAwake(place) && game.doorway == .home(from: place))
+    }
+
+    /// Every door opens for Finn alone, and there is no way to be shut in behind one.
+    @Test func finnsDoorsDoAsTheyAreTold() throws {
+        let place = SidePlace.finnsDoors
+        #expect(place.finnsDoors.map(\.count) == [3, 2, 1])
+        // Without him the wall in the hall is a wall.
+        var alone = Game(world: World(seed: 7))
+        alone.player.position = place.home
+        for _ in 0..<600 { _ = alone.advance(Input()) }
+        #expect(!alone.isFinnsWayOpen && alone.doorway == nil && alone.unopenedWay == nil)
+
+        var hall = try #require(Warp.place(.finnsDoors).game()), pointing = Pointing(), words = 0, opened = 0
+        #expect(!hall.isAtSurface && hall.sidePlace == nil && hall.doorway == nil && !hall.isFinnsWayOpen)
+        for _ in 0..<(8 * 120) where hall.doorway == nil {
+            if pointing.update(Game.step, hall, canSpeak: true) { words += 1 }
+            let far = place.home.x - hall.player.position.x
+            opened += hall.advance(Input(move: Vec2(abs(far) > 0.3 ? 1 : 0, 0))).count { $0 == .obeyed(Game.finnsWay) }
+        }
+        #expect(hall.doorway == .into(place) && words > 0 && opened == 1 && hall.isOpen(place))
+        // It stays open in a save.
+        hall = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(hall))
+        hall.settlePlaces()
+        let isIn = hall.enter()
+        #expect(isIn && hall.sidePlace == place)
+
+        var walker = Walker(game: visitor(in: place))
+        for door in place.finnsDoors {
+            try walker.walk(to: Double(door[0].x) - 0.9)
+            // Long enough to begin again after a save.
+            for _ in 0..<44 { walker.go(Move()) }
+            #expect(!door.contains { walker.game.world.isSolid($0.x, $0.y) })
+        }
+        #expect(!walker.game.isAwake(place))
+        try walker.walk(to: Double(place.gift!.x) + 0.5)
+        #expect(walker.game.isAwake(place))
+        try walker.walk(to: Double(place.doorways[0].x) + 0.5)
+        #expect(walker.game.doorway == .home(from: place) && walker.seen == Set(place.tales.joined()))
+        try walker.record(place)
     }
 
     @Test(.enabled(if: RoomTests.isSearching), arguments: [SidePlace.lanternPath]) func findsAWay(place: SidePlace) throws {
