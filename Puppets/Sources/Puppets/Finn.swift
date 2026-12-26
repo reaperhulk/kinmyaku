@@ -28,6 +28,7 @@ public struct Finn: Sendable {
     private var plop = 0.0
     private var walked = 0.0
     private var together = 0.0
+    private var reachesFor = 0.0
 
     /// Whole numbers are steps of the same foot.
     var stride = 0.0
@@ -120,7 +121,7 @@ public struct Finn: Sendable {
         if before < 1, sit == 1 { bounce.velocity -= 1.3; curls.velocity += 4 }
 
         let steps = walks && wantsToWalk && sit < 0.12 && plop == 0
-        let speed = steps ? (left < 0 ? -1 : 1) * 0.9 * clamp(abs(left) / 0.22, 0.3, 1) : 0
+        let speed = steps ? (left < 0 ? -1 : 1) * 0.58 * clamp(abs(left) / 0.22, 0.3, 1) : 0
         let faster = speed - pace
         pace += faster * share(7, dt)
         x += pace * dt
@@ -128,7 +129,7 @@ public struct Finn: Sendable {
         walk += ((abs(pace) > 0.12 ? 1 : 0) - walk) * share(12, dt)
         if abs(pace) > 0.05 {
             let old = stride
-            stride += max(abs(pace), 0.35) / 0.34 * dt
+            stride += max(abs(pace), 0.25) / Self.strideLength * dt
             if (old * 2).rounded(.down) != (stride * 2).rounded(.down) {
                 footfalls.append(SIMD2(x, floor))
                 curls.velocity += 1.6
@@ -147,6 +148,7 @@ public struct Finn: Sendable {
         together = close ? together + dt : 0
         let hugs = hugging != nil && close
         cuddle += ((hugs ? 1 : 0) - cuddle) * share(7, dt)
+        reachesFor = miner.x
         gesture(dt, sees: sees, close: close, hugs: hugs, far: isFound && sees && !walks && abs(gap) > 1)
     }
 
@@ -160,7 +162,7 @@ public struct Finn: Sendable {
         let now: Arms = if sit > 0.12, sit < 0.88 { .floor }
             else if plop > 0 { .clap }
             else if hugs { .hug }
-            else if walk > 0.4 { abs(pace) > 0.3 && sees ? .reach : .balance }
+            else if walk > 0.4 { sees && abs(reachesFor - x) < 1 ? .reach : .balance }
             else if far { .wave }
             else if close, !isFound || together < 0.8 { .reach }
             else if close { isFound && together > 4 && sin(time * 0.8) > 0 ? .clap : .up }

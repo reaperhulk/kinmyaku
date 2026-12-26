@@ -10,6 +10,8 @@ public enum Ink: UInt32, CaseIterable, Sendable {
     /// For the villagers.
     case indigo, plum, rose, teal, mustard, olive, olive2, umber, umber2
     case slate
+    /// Finn's clothes.
+    case caramel = 80, caramel2, sage, sage2, fox, navy
     case glowPaper = 64, glowCore, glowEye, glowLava
 
     public var givesLight: Bool { rawValue >= 64 }
@@ -80,6 +82,12 @@ public enum Ink: UInt32, CaseIterable, Sendable {
         case .glowEye: 0x62aec8
         case .glowLava: 0xf0923e
         case .slate: 0x68738a
+        case .caramel: 0xb5773a
+        case .caramel2: 0x8a5529
+        case .sage: 0xb3bb92
+        case .sage2: 0x8b9870
+        case .fox: 0xd97a45
+        case .navy: 0x35507e
         }
     }
 }

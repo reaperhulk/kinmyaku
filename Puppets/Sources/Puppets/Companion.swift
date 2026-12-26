@@ -211,15 +211,15 @@ extension Companion {
         // The knee swings across as they turn round.
         let limb = reach(from: hip, to: ankle, 94, 90, bend: -1), mirrored = reach(from: hip, to: ankle, 94, 90, bend: 1)
         let knee = lerp(mirrored.joint, limb.joint, (turn + 1) / 2)
-        let line = bend(ground + hip, ground + knee, ground + limb.end, fullness: 0.82, detail: 20)
+        let leg = Limb(root: ground + hip, joint: ground + knee, end: ground + limb.end), trousers = Limb.width(54, 42, 30)
         let bare = low > 0.5
-        if !bare { mesh.band(ribbon(line, width: { lerp(52, 33, ramp(-0.1, 0.55, $0)) }), cloth) }
-        let shaft = ribbon(Array(line.suffix(9)), width: { lerp(37, 31, $0) }), end = line[line.count - 1]
+        if !bare { mesh.limb(leg.cloth(to: 1.8, cap: true, width: trousers), cloth, creased: true) }
+        let shaft = leg.cloth(from: 1.45, width: { lerp(41, 31, ramp(1.45, 1.95, $0)) }).edges, end = leg.end
         func foot(_ p: Point) -> Point { end + turned(Point(p.x * across * 1.1, p.y), angle) }
         if bare {
-            drawBareLeg(&mesh, line, width: 1.15, skin: near ? .skin : .skin2, by: foot)
-            mesh.band(ribbon(Array(line[...13]), width: { lerp(52, 35, ramp(-0.1, 0.55, $0 * 0.65)) }), cloth)
-            mesh.band(ribbon(Array(line[12...14]), width: { _ in 42 }), cloth, line: 0.9)
+            drawBareLeg(&mesh, leg, width: 1.15, skin: near ? .skin : .skin2, by: foot)
+            mesh.limb(leg.cloth(to: 1.18, cap: true, width: trousers), cloth, creased: true)
+            mesh.limb(leg.cloth(from: 1.12, to: 1.3, width: { _ in 45 }), cloth, line: 0.9)
             return
         }
         mesh.stroke(shaft, .key, 1.8, closed: true)
@@ -231,13 +231,11 @@ extension Companion {
 
     private func drawArm(_ mesh: inout Mesh, from shoulder: Point, to hand: Point, size: Double, bend way: Double, _ shape: Hand, _ sleeve: Ink, _ skin: Ink, _ body: (Point) -> Point) {
         let limb = reach(from: shoulder, to: hand, 58 * size, 54 * size, bend: way)
-        let line = bend(shoulder, limb.joint, limb.end, fullness: 0.7, detail: 18).map(body)
-        mesh.band(ribbon(Array(line[9...]), width: { lerp(20, 15, $0) }), skin, line: 0.9)
-        let cloth = Array(line[..<15])
-        mesh.band(ribbon(cloth, width: { lerp(32, 36, $0) * (0.5 + 0.5 * clamp($0 / 0.16).squareRoot()) }), sleeve)
-        mesh.band(ribbon(Array(cloth.suffix(3)), width: { _ in 36 }), .trim, line: 0.7)
-        let end = line[line.count - 1], along = end - line[line.count - 4]
-        shape.draw(&mesh, at: end, way: along / max(length(along), 1e-6), side: turn < 0 ? -1 : 1, size: 1.2, skin)
+        let arm = Limb(root: body(shoulder), joint: body(limb.joint), end: body(limb.end))
+        mesh.limb(arm.cloth(from: 1.3, width: { lerp(23, 15, ramp(1.3, 1.9, $0)) }), skin, line: 0.9)
+        mesh.limb(arm.cloth(to: 1.55, cap: true, width: { $0 < 1 ? lerp(37, 32, $0) : lerp(32, 37, ramp(1, 1.5, $0)) }), sleeve, creased: true)
+        mesh.limb(arm.cloth(from: 1.42, to: 1.57, width: { _ in 38 }), .trim, line: 0.7)
+        shape.draw(&mesh, at: arm.end, way: arm.way, side: turn < 0 ? -1 : 1, size: 1.2, skin)
     }
 
     private func drawHead(_ mesh: inout Mesh, _ head: (Point) -> Point) {
