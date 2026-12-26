@@ -162,6 +162,9 @@ extension SidePlace {
             ["Who planted this? Everybody brought one seed home from a journey, and forgot where they'd put it."],
             ["The almond came last, in somebody's coat pocket.", "It was planted on a birthday, and nobody remembers whose. It does."],
         ]
+        case .finnsDoors: [
+            ["Somebody drew on the wall, very low down. A big one, a small one and a cat.", "All three of them are smiling."],
+        ]
         }
     }
 }

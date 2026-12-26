@@ -1,5 +1,6 @@
 // Writes what the app would draw at one place and moment, for Art/preview/preview.py.
-// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker|jarsN]
+// Usage: SceneDump PARTS_FOLDER OUT.bin SEED X Y WIDTH HEIGHT TIME [dig|mendedN|pool|sand|vault|nursery|finaleSECONDS|room=NAME|found=TREASURE|flySECONDS|cracker|jarsN|waySECONDS]
+// way9 walks up to the last door in the hall of the great bowl and through whatever opens, for that many seconds.
 // jars0 stands beside the first of the jars that only Finn notices, jars9 beside the last.
 // LIT=3 lights that many stone lanterns in the place beside the mountain where the picture is, or opens that much of its spring.
 // PLAYED=PROOF.json:200 plays that many moves of a recorded way through the place where the picture is, and shows where they end.
@@ -158,6 +159,14 @@ if let word = words.last, let index = word.hasPrefix("jars") ? Int(word.dropFirs
         feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
     }
 }
+if let word = words.last, let seconds = word.hasPrefix("way") ? Double(word.dropFirst(3)) : nil, let start = Warp.place(.finnsDoors).game() {
+    game = start
+    for _ in 0..<Int(seconds * 120) {
+        _ = game.advance(Input(move: Vec2(game.sidePlace == nil && abs(game.player.position.x - SidePlace.finnsDoors.door) < 0.4 ? 0 : 1, 0)))
+        if case .into = game.doorway, !game.isAtSurface { game.enter() }
+    }
+    feet = SIMD2(Float(game.player.position.x), Float(game.player.position.y))
+}
 var held = Input()
 if let word = words.last, let seconds = word.hasPrefix("fly") ? Double(word.dropFirst(3)) : nil, let start = Warp.beforeTheShrine.game() {
     // Up from the village on the festival rocket, and down again under the umbrella.
@@ -217,7 +226,7 @@ let input = words.last == "dig" ? Input(move: Vec2(0, 1)) : held
 let jar = words.last?.hasPrefix("jars") == true ? game.world.stashes.first { $0.isFinns && Float($0.cell.y + 1) == place.y && abs(Float($0.cell.x) - place.x) < 5 } : nil
 for _ in 0..<90 {
     cast.update(1 / 60, game, position: Vec2(Double(place.x), Double(place.y)), input: input, events: [], reach: Vec2(Double(reach.x), Double(reach.y)),
-                points: jar.map { Vec2(Double($0.cell.x) + 0.5, Double($0.cell.y) + 0.5) })
+                points: (jar?.cell ?? game.finnsWord.door).map { Vec2(Double($0.x) + 0.5, Double($0.y) + 0.5) })
 }
 let lamps = Lamps.list(for: game, feet: place, lantern: SIMD2<Float>(cast.miner.lamp), brightness: Float(cast.miner.lampBrightness),
                        time: time, reach: reach, glows: picture.glows)

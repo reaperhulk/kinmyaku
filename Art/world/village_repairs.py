@@ -16,6 +16,9 @@ BACK = [dict(q) for q in VILLAGE]
 GLYPHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'glyphs.json')))
 WORN = dict(wall='wallw', plaster='wallw', wood='woodw', wood2='wood2w', tile='tilew', tile2='tile2w', red='redw', red2='red2w', gold='goldw', cream='creamw', white='creamw', trim='creamw', teal='tealw', teal2='tealw', noren='norenw', stone='stonew', stone2='stone2w', straw='strawb', strawd='shade', pine='tealw', pine2='tile2w', steel='ag3', copper='tealw', copper2='tile2w', brick='redw', brick2='red2w', glow_paper='pane', glow_core='pane', glow_lava='crust2', glow_hot='crust', glow_glass='pane', dry1='strawb', cu2='woodw', cu3='wood2w', brass='goldw', cloud2='ag3', namako='stone2w')
 
+def fresh(c):
+    """The same colour before years of weather: a fifth of the way to cream."""
+    m = [int(PAL[c][i:i+2], 16) for i in (1, 3, 5)]; PAL['new_' + c] = '#' + ''.join(f'{round(a + (b - a) * .2):02x}' for a, b in zip(m, (0xef, 0xe0, 0xba))); return 'new_' + c
 class House(Art):
     """A drawing that knows whether it is mended."""
     def __init__(self, mended, seed=1): super().__init__(); self.m = mended; self.W = None; self.r = random.Random(seed)
@@ -31,19 +34,40 @@ class House(Art):
         def P(s, t): return cx + s * (r0 + (r1 - r0) * t ** 1.45), y0 + (y1 - y0) * t ** .82 - 26 * abs(s) ** 5 * t ** 2
         for s, t, ds, dt in holes:
             n = 9; g = [self.r.uniform(.72, 1.1) for _ in range(n)]; e = [P(s + ds * g[i] * math.cos(i * 6.283 / n), min(max(t + dt * g[i] * math.sin(i * 6.283 / n), .03), .97)) for i in range(n)]
-            if self.m: self.seam(e + e[:1], 5); self.seam([e[1], P(s + ds * 1.9, min(t + dt * .9, .95)), P(s + ds * 2.4, min(t + dt * 1.6, .97))], 4); self.seam([e[5], P(s - ds * 1.7, max(t - dt * .7, .03))], 4)
+            if self.m: self.patched(P, s, t, ds, dt, cols, tile, tile2)
             else:
                 self.poly(e, 'crust2', 1.); x0, y_ = e[4]; x1 = e[0][0]
                 for k in (.3, .62): a, b = P(s - ds * .8, t + dt * (k * 2 - 1)), P(s + ds * .8, t + dt * (k * 2 - 1)); self.fill(taper([a, b], [7, 7]), 'wood', .6)
                 for k in range(2): x, y = P(s + ds * self.r.uniform(-1.3, 1.3), min(t + dt * 1.5 + .06 * k, .9)); self.add(Art().fill('M-11,-8H11L9,9H-9Z', 'tile2', .8), x, y, 1, False, self.r.uniform(-50, 50))
         return self
+    def patched(self, P, s, t, ds, dt, cols, tile, tile2):
+        """A hole in a roof closed with new tiles, which are set in gold along the courses that are there already."""
+        rows, new = (.03, .3, .55, .78, .985), [fresh(tile), fresh(tile2)]; step = 2 / cols; c = lambda i: -1 + i * step
+        reach = lambda i, j: ((c(i + .5) - s) / (ds + step * .6)) ** 2 + (((rows[j] + rows[j + 1]) / 2 - t) / (dt + .13)) ** 2
+        cells = sorted(((i, j) for i in range(1, cols - 1) for j in range(4)), key=lambda q: reach(*q)); cells = set([q for q in cells if reach(*q) < 1] or cells[:2]); side = lambda i, j, k: [P(c(i), v) for v in np.linspace(rows[j], rows[k], 7)]
+        for i, j in cells: self.poly(side(i, j, j + 1) + side(i + 1, j + 1, j), new[0], .5).poly([P(c(i + .56), v) for v in np.linspace(rows[j], rows[j + 1], 6)] + side(i + 1, j + 1, j), new[1], 0)
+        gold = lambda q, w=3.4: self.fill(taper(q, [w] * len(q)), 'glow_gold', .28)
+        for i, j in sorted(cells):
+            if (i - 1, j) not in cells or (i + j) % 2: gold(side(i, j, j + 1))
+            if (i + 1, j) not in cells: gold(side(i + 1, j, j + 1))
+            for k, near in ((j, (i, j - 1)), (j + 1, (i, j + 1))):
+                if near not in cells or k == j and (i + j) % 3: gold([P(v, rows[k]) for v in np.linspace(c(i), c(i + 1), 5)])
+        i, j = max(cells, key=lambda q: (q[1], q[0]))                       # one crack ran on to the eaves
+        if j < 3: q = side(i + 1, j + 1, 4); self.fill(taper(q, np.linspace(3.2, 1.4, len(q))), 'glow_gold', .28)
+        return self
     def seam(self, pts, w=5.):
-        """A crack. Dark when broken, and a raised line of gold when mended."""
+        """A crack. Dark when broken, and a fine line of gold when mended."""
         p = np.array(pts, float); q = [p[0]]
         for a, b in zip(p[:-1], p[1:]): d = b - a; n = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-6); m = max(1, int(np.hypot(*d) / 17)); q += [a + d * (i + 1) / m + n * (self.r.uniform(-4, 4) if i < m - 1 else 0) for i in range(m)]
         q = np.array(q); k = np.linspace(0, 1, len(q))
-        if self.m: return self.fill(taper(q, w * 1.25 * (.8 + .2 * np.sin(k * 9))), 'glow_gold', .42)
+        if self.m: return self.fill(taper(q, w * .8 * (.62 + .2 * np.sin(k * 9) + .3 * np.sin(k * 3.14))), 'glow_gold', .3)
         return self.fill(taper(q, w * .62 * (1 - .4 * k)), 'dark', .3)
+    def sewn(self, x, y, q):
+        """A hole in a straw roof closed with a bundle of new straw, which is sewn on with gold thread."""
+        e = [(x + q * 1.25 * math.cos(i * .524) * (1 + .06 * (i % 2)), y + q * math.sin(i * .524) * (1 + .1 * (i % 2))) for i in range(12)]; self.poly(e, 'strawn', .7)
+        for i in range(-4, 5): h = q * .86 * (1 - (i / 5.2) ** 2) ** .5; self.line(f'M{x+i*q*.25:.1f},{y-h:.1f}Q{x+i*q*.27:.1f},{y:.1f} {x+i*q*.31:.1f},{y+h:.1f}', .4)
+        for i in range(12): u, v = math.cos(i * .524 + .26), math.sin(i * .524 + .26); self.fill(taper([(x + q * 1.02 * u, y + q * .8 * v), (x + q * 1.42 * u, y + q * 1.14 * v)], [3.4, 3.4]), 'glow_gold', .3)
+        return self
     def crack(self, x, y, angle, L):
         """A branching crack from x, y; angle in degrees, 90 is down."""
         def run(p, g, L):
@@ -79,6 +103,7 @@ class House(Art):
             for i in range(max(3, int(w / 13))): u = x + (i / max(int(w / 13) - 1, 1) - .5) * w; self.ell(u, y - 3, 11, 6.5, 'grown' if i % 2 else 'grown2', .6)
             for _ in range(max(1, int(w / 40))): u = x + self.r.uniform(-.4, .4) * w; h = self.r.uniform(16, 26); self.stroke(f'M{u},{y-5}Q{u+4},{y-h*.7} {u+2},{y-h}', 'grown', 2.4); [self.ell(u + 2 + 4.5 * math.cos(k * 1.257), y - h + 4.5 * math.sin(k * 1.257), 3, 3, 'flower', .3) for k in range(5)]; self.ell(u + 2, y - h, 2, 2, 'gold1', 0)
         return self
+PAL.update(strawn='#deb96f')
 PAL.update(grown=PAL['leaf'], grown2=PAL['leaf2'], flower='#f4e8c8')
 def finish(h, lean=0.):
     """Fades the colours of a broken building and lets it lean a little."""
@@ -90,7 +115,7 @@ def thatch(a, y0, y1, r0, r1, hole=None):
     for i in range(-7, 8): x = i / 7; a.line(f'M{x*r0*.94:.0f},{y0+8}Q{x*(r0+r1)*.42:.0f},{(y0+y1)/2:.0f} {x*r1*.94:.0f},{y1-18}', .45)
     if hole:
         x, y, q = hole; e = [(x + q * a.r.uniform(.75, 1.15) * math.cos(i * .785), y + q * .7 * a.r.uniform(.75, 1.15) * math.sin(i * .785)) for i in range(8)]
-        if a.m: a.seam(e + e[:1], 5); a.seam([e[1], (x + q * 2, y + q * 1.1)], 4)
+        if a.m: a.sewn(x, y, q)
         else: a.poly(e, 'crust2'); a.stroke(f'M{x-q},{y+q*.2}H{x+q}M{x-q*.2},{y-q*.6}V{y+q*.7}', 'wood', 5)
     a.fill(f'M{-r0-14},{y0-14}H{r0+14}L{r0+8},{y0+14}H{-r0-8}Z', 'strawd'); [a.stroke(f'M{x-10},{y0-22}L{x+10},{y0+16}M{x+10},{y0-22}L{x-10},{y0+16}', 'wood2', 5) for x in np.linspace(-r0, r0, 4)]; return a
 
