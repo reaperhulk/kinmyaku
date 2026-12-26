@@ -69,6 +69,16 @@ struct SpeechPlace: Equatable {
     }
 }
 
+/// A small voice that calls from out of sight.
+struct SmallCall: Equatable {
+    /// So that each call is a new one.
+    var number = 0
+    var nearness = 0.0
+    var place = Vec2(0, 0)
+    /// Where it comes from in the picture, in points. It can be far outside.
+    var point = CGPoint.zero
+}
+
 struct Speech: Equatable {
     let text: String
     /// Just above whoever speaks, in tiles.
@@ -120,6 +130,11 @@ final class GameSession {
     private(set) var signs: ButtonSigns?
     /// What a villager says, or a note on the door of a broken building.
     private(set) var speech: Speech?
+    /// What was last called by somebody who cannot be seen, until it has faded.
+    private(set) var call: SmallCall?
+    @ObservationIgnored private var voice = Voice()
+    @ObservationIgnored private var callEnd = 0.0
+    @ObservationIgnored private var calls = 0
     /// Where the words of the moment belong, and where she stands, on the screen.
     private(set) var speechPlace = SpeechPlace()
     /// Made when the map opens, and kept up to date on a half-open Duo.
@@ -431,6 +446,7 @@ final class GameSession {
             if log != pickups { pickups = log }
         }
         lookAtDoors()
+        listenForVoice(elapsed)
         showAchievements()
         giveHint()
         offerAssist()
@@ -590,6 +606,17 @@ final class GameSession {
         }
     }
 
+    /// Nothing is said about who it is, and it stays silent while anything else asks for her eyes.
+    private func listenForVoice(_ elapsed: Double) {
+        if call != nil, clock > callEnd { call = nil }
+        guard screen == .play, !isPaused, !isStoryNear, moment == nil, finds.isEmpty, toast == nil, call == nil else { return }
+        guard let new = voice.update(elapsed, game) else { return }
+        calls += 1
+        call = SmallCall(number: calls, nearness: new.nearness, place: new.place, point: CGPoint(x: new.place.x < game.player.position.x ? -1000 : 10_000, y: layout.playArea.midY))
+        callEnd = clock + 2.6
+        sound?.play("finn_calls", varied: true, volume: Float(0.35 + 0.65 * new.nearness))
+    }
+
     /// Somebody asks for something, reads a letter aloud or says thanks, one bubble after another.
     private func hear(_ talk: Talk, from villager: Villager) {
         let tone = switch talk.mood {
@@ -643,8 +670,12 @@ final class GameSession {
         if !offers.isEmpty || !pickups.pickups.isEmpty {
             // A button at a door keeps still when she jumps.
             let feet = game.player.position
-            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty ? Float(feet.y) : 0) - Float(Overlay.head)))
+            let head = convert(SIMD2(Float(feet.x), (offers.isEmpty || !game.isAtSurface ? Float(feet.y) : 0) - Float(Overlay.head)))
             if abs(head.x - headPlace.x) > 0.25 || abs(head.y - headPlace.y) > 0.25 { headPlace = head }
+        }
+        if let call {
+            let point = convert(SIMD2<Float>(call.place))
+            if abs(point.x - call.point.x) > 0.5 || abs(point.y - call.point.y) > 0.5 { self.call?.point = point }
         }
         guard let speech else { return }
         let place = SpeechPlace(point: convert(speech.place), feet: convert(SIMD2<Float>(game.player.position)), ground: convert(SIMD2(speech.place.x, 0)).y)
@@ -769,7 +800,6 @@ final class GameSession {
         switch event {
         case .packFull: "Your pack is full"
         case .tooHard: "Too hard for this pickaxe"
-        case .nurseryOpened: "Somewhere above, a door has opened"
         case .fainted: "You wake up in the village"
         case .lampOut: "Your lamp has gone out"
         case .rose: "The daruma got you up again"
@@ -1125,7 +1155,7 @@ final class GameSession {
         speech = nil
         (storyMusic, storyFade) = ([:], 1)
         screen = cut ? .riding : .story
-        let player = StoryPlayer(scene, game, scenery, sheets: sheets)
+        let player = StoryPlayer(scene, game, scenery, sheets: sheets, carriesElara: cast.miner.carriesElara)
         storySets = player.sets.union(leaving?.sets ?? [])
         Task {
             if cut { try? await Task.sleep(for: .seconds(Self.blink)) }
@@ -1182,7 +1212,7 @@ final class GameSession {
             scenery.show(Self.skyNow)
         }
         if scene == .ending { return showCredits() }
-        if scene == .credits || scene == .nursery { showFamily() }
+        if scene == .credits { showFamily() }
     }
 
     /// The scene ends in another part of the street than play begins, so the dark lies between them.
@@ -1217,7 +1247,7 @@ final class GameSession {
 
     /// The last scene comes by itself once, when everything has been found and she is in the village.
     private func showFamily() {
-        guard game.isAtSurface, game.progress.isComplete, screen == .play, story == nil else { return }
+        guard game.isAtSurface, game.progress.isFamilyTogether, screen == .play, story == nil else { return }
         let key = "family \(game.world.seed)"
         guard let defaults, !defaults.bool(forKey: key) else { return }
         defaults.set(true, forKey: key)
@@ -1226,7 +1256,7 @@ final class GameSession {
 
     /// And as often as she likes after that.
     func visitFootBath() {
-        guard screen == .play, game.isAtSurface, game.progress.isComplete else { return }
+        guard screen == .play, game.isAtSurface, game.progress.isFamilyTogether else { return }
         tell(.family)
     }
 

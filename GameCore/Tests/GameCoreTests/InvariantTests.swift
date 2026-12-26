@@ -72,11 +72,11 @@ private struct Surveyor {
 
 @Suite struct InvariantTests {
     /// One mountain is enough for all three, because making it takes the most time.
-    @Test(arguments: seeds) func everyMountainCanBePlayed(seed: Int) {
+    @Test(arguments: seeds) func everyMountainCanBePlayed(seed: Int) throws {
         let world = World(seed: UInt64(seed))
         canBeFinished(world)
         everyLayerOpensInTurn(world)
-        finnCanAlwaysBeReached(world)
+        try finnCanAlwaysBeReached(world)
     }
 
     private func canBeFinished(_ world: World) {
@@ -101,15 +101,33 @@ private struct Surveyor {
         #expect(survey.progress.coins >= Tool.pickaxe.prices[0])
     }
 
-    /// Finn's room opens wherever the player happens to be when the last Elara is found.
-    private func finnCanAlwaysBeReached(_ mountain: World) {
-        for x in [3.5, 36.5] {
-            var world = mountain
-            world.openNursery(awayFrom: Vec2(x, 100))
-            var survey = Surveyor(world)
-            survey.playToTheEnd()
-            #expect(survey.progress.isComplete)
+    /// The first pickaxe is enough to follow his voice from the way down to his wall, and he is safe behind it.
+    private func finnCanAlwaysBeReached(_ mountain: World) throws {
+        let voice = try #require(mountain.voice)
+        let rows = (voice.y - 3)...voice.y, columns = (voice.x - 3)...(voice.x + 3)
+        #expect(mountain.hidden.allSatisfy { !rows.contains($0.cell.y) || !columns.contains($0.cell.x) })
+        var near = (0..<mountain.width).map { Cell($0, 1) }, seen = Set(near), isReached = false
+        while let cell = near.popLast(), !isReached {
+            for next in [Cell(cell.x - 1, cell.y), Cell(cell.x + 1, cell.y), Cell(cell.x, cell.y - 1), Cell(cell.x, cell.y + 1)] {
+                guard (0..<mountain.width).contains(next.x), (1..<50).contains(next.y), !seen.contains(next) else { continue }
+                let material = mountain[next.x, next.y].material
+                guard material == .air || material.toughness != nil && material.requiredPickaxe == 0 else { continue }
+                if mountain.hidesFinn(next) { isReached = true }
+                seen.insert(next)
+                near.append(next)
+            }
         }
+        #expect(isReached)
+        var world = mountain
+        world.openNursery()
+        #expect(world.voice == nil && world.nursery == voice)
+        for x in columns {
+            #expect(rows.allSatisfy { !world.isSolid(x, $0) && world.water(x, $0) == 0 })
+            #expect(world[x, voice.y + 1].material == .clay && ![.sand, .boulder].contains(world[x, voice.y - 4].material))
+        }
+        var survey = Surveyor(world)
+        survey.playToTheEnd()
+        #expect(survey.progress.isFamilyTogether)
     }
 
     /// Mashes the controls for a while, stopping often to check what must always be true.

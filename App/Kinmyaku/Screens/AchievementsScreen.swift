@@ -21,6 +21,7 @@ struct AchievementsState: Equatable {
 extension AchievementsState {
     init(_ game: Game) {
         for achievement in Achievement.allCases {
+            guard game.mentions(achievement) else { continue }
             guard !game.hides(achievement) else { secrets += 1; continue }
             rows.append(Row(achievement: achievement, count: game.progress(of: achievement), isEarned: game.deeds.earned.contains(achievement)))
         }
@@ -164,7 +165,7 @@ extension Achievement {
         case .firstElara: "Find Elara"
         case .allElaras: "Find Elara in every layer"
         case .finn: "Find Finn"
-        case .everything: "Mend everything and find everyone"
+        case .everything: "Mend everything, and find every stamp and treasure"
         }
     }
 

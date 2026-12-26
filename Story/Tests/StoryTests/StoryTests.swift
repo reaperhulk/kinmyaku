@@ -152,20 +152,20 @@ struct StoryTests {
                 asked.append(player.nextRow)
                 _ = player.update(0.05)
             }
-            if skipsAt == .infinity { #expect(cuts > 0 || scene == .family) }
+            if skipsAt == .infinity { #expect(cuts > 0 || [.family, .nursery].contains(scene)) }
         }
     }
 
     /// Everyone and every place is named, for long enough to be read, and never two cards at once.
-    @Test func theCreditsNameEveryone() {
-        let cards = Credits.cards
+    @Test(arguments: [false, true]) func theCreditsNameEveryoneSheHasFound(withFinn: Bool) {
+        let cards = Credits.cards(withFinn: withFinn)
         #expect(zip(cards, cards.dropFirst()).allSatisfy { $0.end < $1.start })
         for (start, end, card) in cards {
             let letters = card.title.count + card.lines.joined().count
             #expect(end - start >= 1.4 + Double(letters) / 16, "\(card.title)")
         }
         let words = Set(cards.flatMap { [$0.card.title] + $0.card.lines })
-        #expect(words.isSuperset(of: Place.allCases.map(\.name)) && words.isSuperset(of: Repair.allCases.map(\.signature)) && words.isSuperset(of: ["Elara", "Finn"]))
+        #expect(words.isSuperset(of: Place.allCases.map(\.name)) && words.isSuperset(of: Repair.allCases.map(\.signature)) && words.contains("Elara") && words.contains("Finn") == withFinn)
         #expect(Set(Repair.allCases.map(\.signature)).count == Repair.allCases.count && Repair.allCases.allSatisfy { $0.signature.first?.isUppercase == true && $0.signature.allSatisfy(\.isLetter) })
     }
 
