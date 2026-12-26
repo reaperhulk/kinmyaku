@@ -72,7 +72,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pause, map, stamps, settings, help, slots
+        case pause, map, stamps, achievements, settings, help, slots
         /// A scene plays by itself.
         case story
         case message
@@ -90,6 +90,8 @@ final class GameSession {
     private(set) var prompt: Prompt?
     /// Cards for things found, shown one at a time.
     private(set) var finds: [Find] = []
+    /// The achievement whose notice is up.
+    private(set) var achievement: Achievement?
     var layout = ScreenLayout(size: .zero)
     /// The fingers on the screen, for drawing the stick and buttons.
     var touch = TouchControls()
@@ -125,8 +127,11 @@ final class GameSession {
     @ObservationIgnored private var visits: [Repair: Int] = [:]
     @ObservationIgnored private var newNeighbour: Repair?
     @ObservationIgnored private var findEnd = 0.0
+    /// Earned, and not told yet.
+    @ObservationIgnored private var untold: [Achievement] = []
+    @ObservationIgnored private var achievementEnd = 0.0
     @ObservationIgnored private var mapAge = 0.0
-    /// Where closing the map, the stamps or the settings leads.
+    /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private var haptics = Haptics()
@@ -185,7 +190,7 @@ final class GameSession {
         #if DEBUG
         // To look at them at once: `-prompt "Hold jump to climb"` and `-page settings`.
         prompt = UserDefaults.standard.string(forKey: "prompt").map { Prompt(sign: "jump", text: $0) }
-        let pages: [String: Screen] = ["village": .village, "pause": .pause, "map": .map, "stamps": .stamps, "settings": .settings, "help": .help, "slots": .slots]
+        let pages: [String: Screen] = ["village": .village, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page
             updateMap()
@@ -288,6 +293,7 @@ final class GameSession {
             moment!.update(elapsed)
             if moment!.isFinished { moment = nil }
         }
+        showAchievements()
         if opensNursery, moment == nil, screen == .play {
             opensNursery = false
             tell(.nursery, cut: false)
@@ -301,6 +307,17 @@ final class GameSession {
     }
 
     private static let findTime = 3.2
+
+    /// One at a time, and only once nothing else has something to say.
+    private func showAchievements() {
+        if achievement != nil {
+            if clock > achievementEnd { achievement = nil }
+        } else if !untold.isEmpty, !isPaused, finds.isEmpty, moment == nil, toast == nil {
+            achievement = untold.removeFirst()
+            achievementEnd = clock + Self.findTime
+            play(SoundTable.earned)
+        }
+    }
 
     private func updateMap() {
         mapAge = 0
@@ -435,6 +452,7 @@ final class GameSession {
         case .reached(let stop): moment = StoryMoment(.arrival(stop == .seam ? nil : Layer(rawValue: stop.rawValue)))
         case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
         case .nurseryOpened: opensNursery = true
+        case .earned(let achievement): untold.append(achievement)
         default: break
         }
         if let text = Self.message(for: event) {
@@ -540,9 +558,9 @@ final class GameSession {
         screen = .pause
     }
 
-    /// The map, the stamps or the settings. Closing them leads back to where they were opened.
+    /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .settings, .help, .slots].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots].contains(page) else { return }
         if page == .map { updateMap() }
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
@@ -587,7 +605,7 @@ final class GameSession {
     func close() {
         switch screen {
         case .village, .lift, .pause: screen = .play
-        case .map, .stamps, .settings, .help, .slots: screen = behind
+        case .map, .stamps, .achievements, .settings, .help, .slots: screen = behind
         default: return
         }
         sound?.play("menu_close")

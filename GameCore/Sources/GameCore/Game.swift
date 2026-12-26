@@ -34,6 +34,8 @@ public enum Event: Equatable, Sendable {
     case splashed(speed: Double), surfaced, swam
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
+    /// For what was done in the village it comes a moment after play goes on.
+    case earned(Achievement)
 }
 
 public struct Player: Codable, Sendable, Equatable {
@@ -68,6 +70,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var world: World
     public internal(set) var player: Player
     public internal(set) var progress = Progress()
+    /// See Achievements.swift.
+    public internal(set) var deeds = Deeds()
     public private(set) var falling: [Boulder] = []
     /// Never saved. See Creatures.swift.
     public internal(set) var creatures = Creatures()
@@ -159,6 +163,9 @@ public struct Game: Codable, Sendable {
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)
+        deeds.count(events)
+        // Looking takes as long as everything else in a step, so when nothing happens a few times a second is enough.
+        if !events.isEmpty || Int(time * 4) != Int((time - dt) * 4) { events += earnAchievements().map { .earned($0) } }
         return events
     }
 

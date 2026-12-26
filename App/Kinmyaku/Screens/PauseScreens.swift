@@ -29,6 +29,7 @@ struct PauseScreen: View {
     let resume: () -> Void
     let openMap: () -> Void
     let openStamps: () -> Void
+    let openAchievements: () -> Void
     let openSettings: () -> Void
     let openHelp: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
@@ -45,6 +46,7 @@ struct PauseScreen: View {
                     choice("play", "Keep digging", .red, resume)
                     choice("map", "Map", .blue, openMap)
                     choice("stamp", "Stamp book", .blue, openStamps)
+                    choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
                     choice("touch", "How to play", .blue, openHelp)
                     if let goHome { choice("house", "Go home", .paper, goHome) }

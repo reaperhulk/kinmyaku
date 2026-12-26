@@ -3,7 +3,7 @@ import Foundation
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
     private struct Envelope: Codable { var version: Int; var game: Game }
-    public static let version = 5
+    public static let version = 6
 
     /// Turns the game in a save of each older version into the next version, as plain JSON.
     /// Once a version has been on her phone it needs a step here and a file in Tests/GameCoreTests/Saves.
@@ -33,6 +33,10 @@ public struct SaveStore: Sendable {
             var world = game["world"] as? [String: Any] ?? [:]
             world["plan"] = (world["rooms"] as? [Any] ?? []).isEmpty ? 1 : 2
             game["world"] = world
+        },
+        // Achievements. `decode` then works out what has been done already.
+        5: { game in
+            game["deeds"] = ["earned": [Any](), "animalsMet": [Any](), "tilesDug": 0, "steamRides": 0, "vaultsOpened": 0] as [String: Any]
         },
     ]
 
@@ -85,6 +89,9 @@ public struct SaveStore: Sendable {
         }
         var game = try JSONDecoder().decode(Envelope.self, from: data).game
         game.world.hideNewAbilities(notIn: game.progress.finds)
+        if version < 6 { game.recallDeeds() }
+        // Without a word, because it was earned before today.
+        game.earnAchievements()
         return game
     }
 }

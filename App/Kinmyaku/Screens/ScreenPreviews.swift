@@ -31,6 +31,11 @@ private enum Sample {
         return state
     }
 
+    static let achievements = AchievementsState(
+        rows: Achievement.allCases.filter { !$0.isSecret }.enumerated().map { index, one in
+            .init(achievement: one, count: index % 3 == 0 ? one.goal : one.goal / 2, isEarned: index % 3 == 0)
+        }, secrets: Achievement.allCases.count(where: \.isSecret))
+
     static let display = PlayDisplayState(health: 3, maxHealth: 5, lamp: 0.62, packCount: 14, packCapacity: 24, coins: 1_240, gold: 9, bubbles: 5)
 }
 
@@ -65,7 +70,10 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openSettings: {}, openHelp: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHelp: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Achievements") {
+    AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
+}
 #Preview("Settings") { SettingsPreview() }
 #Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .roseCity, .redEarth], ride: { _ in }) {} }
 #Preview("Play") {
@@ -83,6 +91,7 @@ private struct SettingsPreview: View {
         FindCard(.ability(.grapple), catsLeft: 4)
         FindCard(.elara(.cedarRoots), catsLeft: 4)
         Toast(text: "Your pack is full")
+        AchievementNotice(achievement: .firstRepair)
     }
 }
 #endif

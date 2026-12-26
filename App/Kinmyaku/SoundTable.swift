@@ -58,6 +58,8 @@ struct SoundTable {
         case .swam: Cue(name: variant("swim"))
         // Few creatures have a sound for everything they do. A name without a file is silent.
         case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
+        // Heard when its notice comes up, which may be later.
+        case .earned: nil
         }
     }
 
@@ -99,6 +101,7 @@ struct SoundTable {
         return isPrize ? [(Self.solved, 0)] + own : own
     }
     static let solved = Cue(name: "room_solved")
+    static let earned = Cue(name: "gold_mote_2")
     /// The find's own sound comes after that of the room.
     static let solvedLead = 1.2
 

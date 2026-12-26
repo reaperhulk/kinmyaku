@@ -220,7 +220,7 @@ public struct Miner: Sendable {
         case .surfaced:
             // Water flies out of her hair.
             curl.velocity += 1.6
-        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature:
+        case .sealLit, .poured, .boulderLoosened, .boulderLanded, .nurseryOpened, .reached, .lampOut, .creature, .earned:
             break
         }
     }
