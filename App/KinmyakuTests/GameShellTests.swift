@@ -238,7 +238,8 @@ struct SoundTableTests {
 
     @Test func nurseryOpensWithTheWall() {
         var table = SoundTable()
-        #expect(table.cue(for: .nurseryOpened) == .init(name: "nursery_opened", delay: 2.5))
+        // The scene plays the falling wall itself.
+        #expect(table.cue(for: .nurseryOpened) == nil)
         #expect(table.cue(for: .reached(.seam))?.name == "reached_seam")
         #expect(table.cue(for: .reached(.roseCity))?.name == "reached_layer")
         #expect(table.cue(for: .landed(speed: 12))?.name == "landed_hard")
@@ -253,7 +254,7 @@ struct SoundTableTests {
         names += SoundMix.places.dropFirst().dropLast().map { "music_\($0)_2" }
         names += Array(SoundMix.skies.values) + SkyName.allCases.map(SoundMix.ambient)
         names += TownSounds.allCases.flatMap { [$0.ambience, $0.music] } + [TownSounds.empty]
-        names += ["music_shop", "music_rooms", "music_finns_room", "music_danger", "music_low_lamp"]
+        names += ["ambient_high_sky", "music_shop", "music_rooms", "music_finns_room", "music_danger", "music_low_lamp"]
         for name in names {
             let loop = try #require(entries.first { $0.name == name }?.loop, "\(name) has no loop")
             let file = try AVAudioFile(forReading: folder.appending(path: "\(name).m4a"))
@@ -262,6 +263,30 @@ struct SoundTableTests {
         for name in Repair.allCases.map({ SoundTable.mended($0).name }) + Place.allCases.compactMap({ SoundTable.echo(of: .found(.stamp($0)))?.name }) {
             #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)")
         }
+    }
+
+    @Test func finnIsHeardOnHerBack() {
+        var finn = FinnSounds()
+        #expect(finn.cues(rides: false, isUp: false, hides: false, sleeps: false, []).isEmpty)
+        #expect(finn.cues(rides: true, isUp: false, hides: false, sleeps: false, []) == ["finn_climbs"])
+        #expect(finn.cues(rides: true, isUp: true, hides: false, sleeps: false, [.landed(speed: 3)]).isEmpty)
+        #expect(finn.cues(rides: true, isUp: true, hides: false, sleeps: false, [.landed(speed: 9)]).first?.hasPrefix("finn_bounces") == true)
+        #expect(finn.cues(rides: true, isUp: true, hides: false, sleeps: true, []) == ["finn_dozes"])
+        #expect(finn.cues(rides: true, isUp: true, hides: true, sleeps: false, []) == ["finn_hides_1"])
+        // In a game that goes on he is there already, and nobody climbs.
+        var later = FinnSounds()
+        #expect(later.cues(rides: true, isUp: true, hides: false, sleeps: false, []).isEmpty)
+    }
+
+    @Test func aBasinOfTheSpringLetsItsWaterGo() throws {
+        var table = SoundTable()
+        let plug = try #require(SidePlace.hotSpring.plugs.first), world = World(seed: 7)
+        #expect(table.cues(for: .broke(plug, .clay), in: world).contains { $0.cue.name.hasPrefix("basin_opens") })
+        #expect(!table.cues(for: .broke(Cell(plug.x, 20), .clay), in: world).contains { $0.cue.name.hasPrefix("basin_opens") })
+    }
+
+    @Test func onlyTheWindIsLeftAmongTheClouds() {
+        #expect(SoundMix.height(0) == 0 && SoundMix.height(-4) == 0 && SoundMix.height(-14) == 1)
     }
 
     @Test func aBrokenVillageHasItsOwnMusic() {

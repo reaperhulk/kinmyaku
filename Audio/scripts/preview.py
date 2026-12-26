@@ -315,6 +315,40 @@ def tools():
     return out * 0.85 / np.abs(out).max()
 
 
+def company():
+    """What was silent before: Finn's wall and his ride, the lanterns, the spring, and the wind above the clouds."""
+    out = np.zeros((2, 66 * SR))
+
+    def bed(name, start, length, gain=1.0):
+        x = loop(name, 4, int(length * SR)) * gain
+        edge = np.minimum(np.arange(x.shape[1]), np.arange(x.shape[1])[::-1]) / (1.5 * SR)
+        i = int(start * SR)
+        out[:, i:i + x.shape[1]] += x * np.minimum(1, edge)
+
+    bed("ambient_layer1_cedar_roots", 0, 9)
+    bed("music_finns_room", 3.5, 20, .6)
+    bed("ambient_lantern_path", 23, 12)
+    bed("music_lantern_path", 23, 12, .8)
+    bed("stone_light_loop", 25, 9)
+    bed("ambient_hot_spring", 35, 17)
+    bed("music_hot_spring", 35, 17, .8)
+    bed("spring_loop", 41, 11, .7)
+    bed("ambient_village", 52, 7)
+    bed("music_village", 52, 14, .7)
+    bed("ambient_high_sky", 54.5, 11.5)
+    bed("rocket_loop", 53.2, 2, .9)
+    cues = [(.7, "wall_cracks_1"), (1.35, "wall_cracks_2"), (1.5, "finn_calls"), (2.5, "wall_falls"), (3.1, "nursery_opened"), (8, "found_finn"), (12.5, "finn_climbs"),
+            (15.5, "jumped_1"), (16, "landed_soft"), (16, "finn_bounces_1"), (17.2, "jumped_2"), (17.7, "landed_soft"), (17.7, "finn_bounces_2"), (19, "finn_dozes"),
+            (24.5, "lantern_lit_1"), (29, "lantern_lit_2"), (32, "gold_mote_1"), (36.5, "broke_clay_1"), (36.5, "basin_opens_1"), (39.5, "broke_clay_2"), (39.5, "basin_opens_2"),
+            (41.5, "spring_returns"), (46, "monkeys_bathe_1"), (48.5, "monkeys_bathe_2"), (53, "rocket_start"), (55.2, "rocket_spent")]
+    for at, name in cues:
+        x = load(name)
+        i = int(at * SR)
+        x = x[:, :out.shape[1] - i]
+        out[:, i:i + x.shape[1]] += x
+    return out * 0.85 / np.abs(out).max()
+
+
 def skies():
     names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
     for k, name in enumerate(names):
@@ -337,6 +371,7 @@ if __name__ == "__main__":
         x, marks = sequence(0.3, names)
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
         save(title, x)
+    save("preview_company", company())
     save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))

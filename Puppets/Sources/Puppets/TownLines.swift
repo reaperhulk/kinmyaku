@@ -21,7 +21,7 @@ enum TownLines {
     static func tone(_ news: TownTalk.News) -> String {
         switch news {
         case .fainted, .lampOut, .packFull, .tooHard: "ask"
-        case .mended, .bought, .kept: "laugh"
+        case .mended, .bought, .kept, .crackers, .rocket: "laugh"
         case .ore, .find, .reached, .lantern, .gate: "wonder"
         }
     }
@@ -50,6 +50,8 @@ enum TownLines {
             (.child, "There's light coming up through the cracks in the street! I put my nose on it!"),
             (.anyone, "A light's burning under the street. I thought it was the moon, looking the wrong way up.")]
         case .gate(let place): about(place)
+        case .crackers: TownAdvice.crackers
+        case .rocket: TownAdvice.rocket
         case .fainted: [
             (.one(.oldMiner), "You nodded off down there. Half the ore stays behind when that happens. The gold never does."),
             (.child, "You came home asleep! I've done that. Were you carried?"),
@@ -320,6 +322,7 @@ enum TownLines {
             (.anyone, "Fumi kept my letter for me the whole time. It says to bring a coat.")]
         case .assayOffice: [
             (.one(.shopkeeper), "Kinji's checked my scales. It turns out I owe you a bit more for everything."),
+            (.keeper(.assayOffice), "Coins to spare? I beat gold into leaf. It mends a wall just as well as the lump does."),
             (.anyone, "Kinji weighed my hat. He wouldn't say why.")]
         case .storehouse: [
             (.one(.noodleCook), "Flour! Real flour! Daikichi brought six sacks. In one go!"),

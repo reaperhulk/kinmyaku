@@ -128,7 +128,7 @@ final class GameSession {
     /// The fingers on the screen, for drawing the stick and buttons.
     var touch = TouchControls()
     var villageTab = VillageTab.shop
-    var settings = ScreenSettings() { didSet { settingsChanged() } }
+    var settings = ScreenSettings() { didSet { settingsChanged(); hearSettings(oldValue) } }
     /// What she is played with. The buttons for the thumbs go away while a controller or a keyboard is used.
     private(set) var hands = Pads.Kind.touch
     private(set) var signs: ButtonSigns?
@@ -415,6 +415,7 @@ final class GameSession {
     }
 
     private var gearSounds = GearSounds()
+    private var finnSounds = FinnSounds()
 
     private func show(_ new: Lesson?) {
         #if DEBUG
@@ -536,6 +537,8 @@ final class GameSession {
         cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen,
                     points: pointing.target.map { Vec2(Double($0.x) + 0.5, Double($0.y) + 0.5) })
         listenToFinn(elapsed)
+        let finn = finnSounds.cues(rides: cast.miner.carriesFinn, isUp: cast.finnsMouth != nil, hides: cast.miner.finnHides, sleeps: cast.miner.finnSleeps, recent)
+        for name in finn { sound?.play(name, varied: true) }
         talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -620,6 +623,8 @@ final class GameSession {
         calls += 1
         call = SmallCall(number: calls, nearness: 0.5, place: Vec2(mouth.x, mouth.y - 0.45), point: headPlace, isFinn: true)
         callEnd = clock + 2.6
+        // The same block that knocked behind the wall, close to her ear now.
+        sound?.play("finn_calls", varied: true, volume: 0.5)
     }
 
     /// Nothing is said about who it is, and it stays silent while anything else asks for her eyes.
@@ -876,7 +881,7 @@ final class GameSession {
 
     func start() {
         guard screen == .title else { return }
-        sound?.play("menu_select")
+        sound?.play("game_start")
         if settings.vibration { haptics.prepare() }
         if let scene = unfinishedScene { tell(scene) } else if hasGame { screen = .play } else { tell(.opening) }
     }
@@ -894,7 +899,7 @@ final class GameSession {
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
         behind = screen
-        sound?.play("menu_open")
+        sound?.play(Self.opening(page))
         screen = page
     }
 
@@ -933,6 +938,19 @@ final class GameSession {
     var liftStop: LiftStop? { game.liftStop }
     var catsLeft: Int { Layer.allCases.count { !game.progress.finds.contains(.elara($0)) } }
 
+    /// Only on their own page, not as they are read at the start. The sliders click ten times from end to end, as loud as they then are.
+    private func hearSettings(_ old: ScreenSettings) {
+        guard screen == .settings, let sound else { return }
+        func notch(_ value: Double) -> Int { Int((value * 10).rounded()) }
+        if notch(old.music) != notch(settings.music) || notch(old.sounds) != notch(settings.sounds) { return sound.play("menu_slide") }
+        var others = old
+        (others.music, others.sounds) = (settings.music, settings.sounds)
+        guard others != settings else { return }
+        let isOff = old.vibration && !settings.vibration || old.jumpOnLeft && !settings.jumpOnLeft
+        let isOn = !old.vibration && settings.vibration || !old.jumpOnLeft && settings.jumpOnLeft
+        sound.play(isOff ? "menu_off" : isOn ? "menu_on" : "menu_tap")
+    }
+
     private func settingsChanged() {
         sound?.musicLevel = Float(settings.music)
         sound?.soundLevel = Float(settings.sounds)
@@ -942,6 +960,7 @@ final class GameSession {
 
     /// The prompts begin again, as in a new game.
     func forgetLessons() {
+        sound?.play("menu_tap")
         lessons.forget()
         lesson = nil
         saveLessons()
@@ -974,7 +993,10 @@ final class GameSession {
 
     /// One page back.
     func back() {
-        if isAskingToGoHome { isAskingToGoHome = false } else if isOfferingAssist { declineAssist() } else if screen == .message { closeMessage() } else { close() }
+        if isAskingToGoHome {
+            isAskingToGoHome = false
+            sound?.play("menu_close")
+        } else if isOfferingAssist { declineAssist() } else if screen == .message { closeMessage() } else { close() }
     }
 
     func act(_ act: DoorOffer.Act) {
@@ -1005,7 +1027,7 @@ final class GameSession {
 
     func openVillage() {
         guard screen == .play, game.isAtSurface else { return }
-        sound?.play("menu_open")
+        sound?.play("shop_open")
         villageTab = .shop
         screen = .village
     }
@@ -1016,7 +1038,21 @@ final class GameSession {
         screen = .lift
     }
 
+    /// The book of stamps opens like a book, and what is printed on one sheet is turned over.
+    private static func opening(_ page: Screen) -> String {
+        switch page {
+        case .stamps: "book_open"
+        case .map, .achievements: "page_turn_\(Int.random(in: 1...3))"
+        default: "menu_open"
+        }
+    }
+
     func close() {
+        let sign = switch screen {
+        case .stamps: "book_close"
+        case .village: "shop_close"
+        default: "menu_close"
+        }
         switch screen {
         case .village, .lift, .pause, .pack: screen = .play
         case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
@@ -1025,7 +1061,7 @@ final class GameSession {
             keep()
         default: return
         }
-        sound?.play("menu_close")
+        sound?.play(sign)
     }
 
     func rest() {
@@ -1061,6 +1097,12 @@ final class GameSession {
     func buyCracker() {
         guard game.buyCracker() else { return }
         sound?.play("made_crackers")
+        changedInVillage()
+    }
+
+    func buyLeaf() {
+        guard game.buyLeaf() else { return }
+        sound?.play("count_gold_\(Int.random(in: 1...3))")
         changedInVillage()
     }
 
@@ -1421,7 +1463,8 @@ extension Repair {
         case .lift: "Rides to every layer you have reached"
         case .teahouse, .bathhouse, .herbGarden, .pagoda: "One more heart"
         case .stampOffice, .pottery: "Wear one more charm"
-        case .assayOffice, .fishMarket: "Ore sells for more"
+        case .assayOffice: "Ore sells for more, and coins buy gold leaf"
+        case .fishMarket: "Ore sells for more"
         case .storehouse: "Takes one load home on each trip"
         case .carpenter, .boathouse: "More room in the pack"
         case .observatory: "Shows where hidden things are"

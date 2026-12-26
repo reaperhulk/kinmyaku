@@ -75,7 +75,7 @@ struct Overlay: View {
             // Reading `status` keeps this page in step with the rules.
             let _ = session.status
             VillageMenu(state: VillageState(session.game.progress), tab: $session.villageTab, rest: session.rest, buy: session.buy,
-                        buyRope: session.buyRope, buyCracker: session.buyCracker, buyRocket: session.buyRocket, toggleCharm: session.toggle, hear: session.hear, close: session.close)
+                        buyRope: session.buyRope, buyCracker: session.buyCracker, buyLeaf: session.buyLeaf, buyRocket: session.buyRocket, toggleCharm: session.toggle, hear: session.hear, close: session.close)
         case .pack: PackPage(state: VillageState(session.game.progress), close: session.close)
         case .lift:
             LiftMenu(here: session.liftStop, destinations: session.status.liftDestinations, ride: session.ride, close: session.close)
@@ -450,7 +450,7 @@ private struct GoHome: View {
             Text(session.game.progress.losesOre ? "Half of the ore in your pack settles back into the rock. You keep all of your gold." : "Everything in your pack comes home with you.")
                 .font(.printed(16)).multilineTextAlignment(.center)
             Button("Go home", action: session.giveUp).buttonStyle(InkButtonStyle(kind: .red, height: 54, fills: true))
-            Button("Keep digging") { session.isAskingToGoHome = false }
+            Button("Keep digging", action: session.back)
                 .buttonStyle(InkButtonStyle(kind: .paper, height: 54, fills: true))
         }
     }

@@ -13,15 +13,16 @@ public enum Repair: String, Codable, Sendable, CaseIterable, Hashable {
         // The lift comes early: nobody should climb the same shaft for long.
         case .lift: 4
         case .workshop: 6
-        case .bathhouse: 8
-        case .forge, .stampOffice: 9
-        case .teahouse: 13
-        case .assayOffice, .storehouse, .carpenter: 10
-        case .toolmaker, .herbGarden, .observatory: 12
-        case .glassworks, .pottery: 13
-        case .windmill, .fishMarket: 14
-        case .boathouse, .pagoda: 15
-        case .festivalHall: 16
+        // Whoever makes better tools asks for the least in their layer, and so does the hall with the rocket, so that no level comes late.
+        case .forge: 8
+        case .bathhouse, .stampOffice: 9
+        case .assayOffice, .toolmaker: 10
+        case .storehouse, .carpenter: 11
+        case .herbGarden, .glassworks: 12
+        case .teahouse, .observatory, .pottery: 13
+        case .windmill, .festivalHall: 14
+        case .fishMarket, .boathouse: 15
+        case .pagoda: 16
         case .shrine: 40
         }
     }
