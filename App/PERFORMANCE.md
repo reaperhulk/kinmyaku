@@ -98,7 +98,7 @@ about 6 ms for the screen. The game now leaves out one picture when that happens
 Ten minutes of play through every layer with that fix: 47 late frames, never five in a row, and a wait for the screen of 0.02 ms in every
 minute. It stepped in 14 times. The phone stayed cool and memory levelled off at 633 MB.
 
-The same minutes with less work for each picture: a creature that stands still is drawn 60 times a second and moved 120 times, the places of
+The same minutes with less work for each picture: each creature is drawn anew 60 times a second and moved 120 times, the places of
 a figure are worked out once and not for each point, and the kept list of what is in the mountain spares the scenery most of its searching.
 Median of three runs each, in turns.
 
