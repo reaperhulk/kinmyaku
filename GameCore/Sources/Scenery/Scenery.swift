@@ -43,7 +43,12 @@ public struct Scenery: Sendable {
     private let common: PartSheet
     /// What each ground breaks into, by its number in the ground map.
     private let debris: [Debris]
-    let villageBack, villageFront: Stage
+    /// The street from back to front: the sky with the mountain, everything up to the houses, and what lies on the ground.
+    let villageFar, villageBack, villageFront: Stage
+    /// The light, air and small moments that are shown. The settings of the app choose them.
+    public var flourishes = Set(Flourish.allCases)
+    let flourishSheets: [SceneName: PartSheet]
+    private var fireworks = Fireworks()
     /// When each part of the street is there. Its stages count their groups by this list.
     let conditions: [VillageStreet.Condition]
     /// Puddles and drifts of snow, and the look and the columns of each.
@@ -86,11 +91,16 @@ public struct Scenery: Sendable {
         debris = GroundMaterial.names.map { digging[$0] ?? .plain }
         self.extras = extras
         self.skies = skies
-        let whole = village.joined(with: [SceneName.townWest, .townEast, .weather, .villageSnow, .shrine, .festival].map { ($0, sheets[$0]) })
-        let street = VillageStreet.dressed(places, sheets)
-        let (back, front) = (VillageStreet.gathered(street.filter { !$0.placement.isInFront }, whole), street.filter(\.placement.isInFront))
+        flourishSheets = sheets.filter { $0.key == .villageFlourishes || $0.key == .caveFlourishes }
+        let whole = village.joined(with: [SceneName.townWest, .townEast, .weather, .villageSnow, .shrine, .festival, .villageFlourishes].map { ($0, sheets[$0]) })
+        let street = VillageStreet.adorned(VillageStreet.dressed(places, sheets), sheets[.villageFlourishes])
+        // Fireworks burst behind the hills.
+        let hills = street.firstIndex { $0.placement.part == "hills" } ?? 0
+        let (far, back) = (Array(street[..<hills]), VillageStreet.gathered(street[hills...].filter { !$0.placement.isInFront }, whole))
+        let front = street.filter(\.placement.isInFront)
         let conditions = Array(Set(street.map(\.condition))), numbers = Dictionary(uniqueKeysWithValues: zip(conditions, conditions.indices))
         self.conditions = conditions
+        villageFar = Stage(whole, far.map(\.placement), groups: far.map { numbers[$0.condition]! })
         villageBack = Stage(whole, back.map(\.placement), groups: back.map { numbers[$0.condition]! })
         villageFront = Stage(whole, front.map(\.placement), groups: front.map { numbers[$0.condition]! })
         let ground = VillageStreet.lying(sheets)
@@ -162,6 +172,13 @@ public struct Scenery: Sendable {
         self.moments = moments
     }
 
+    /// Shows the fireworks as they are at a certain second, for previews.
+    public mutating func showFireworks(at time: Float) { fireworks.show(at: time) }
+
+    private func hasFireworks(_ repairs: Set<Repair>) -> Bool {
+        flourishes.contains(.fireworks) && VillageStreet.isFestival(repairs) && sky.strength(.stars) > 0
+    }
+
     /// Which of some places in the sky, measured from the middle of the screen, has the least in front of it.
     /// Clouds don't count, because lightning may well come out of one. Buildings count as they are once mended, which is when they are tallest.
     func openSky(near x: Float, _ choices: [(place: SIMD2<Float>, points: [SIMD2<Float>])]) -> SIMD2<Float> {
@@ -227,10 +244,13 @@ public struct Scenery: Sendable {
     /// A little dust where a foot comes down.
     public mutating func footfall(at place: SIMD2<Float>) { effects.footfall(at: place) }
 
-    public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float) {
+    /// With `repairs`, the fireworks of the festival can be heard.
+    public mutating func update(_ world: World, player: SIMD2<Float>, speed: Float, elapsed: Float, repairs: Set<Repair> = []) {
         breeze.update(player: player, speed: speed, elapsed: elapsed)
         effects.update(elapsed: elapsed, world: world, player: player)
         sky.update(elapsed)
+        let bursts = fireworks.update(elapsed)
+        if player.y < 2, finale == nil, hasFireworks(repairs) { moments.cues += bursts }
         var moments = moments
         moments.update(sky.state, isSettled: sky.isSettled, isSeen: player.y < 2 && finale == nil, elapsed: elapsed) { openSky(near: player.x, $0) }
         self.moments = moments
@@ -259,7 +279,9 @@ public struct Scenery: Sendable {
         if row < 24 {
             sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs, near: column)))
             if moments.needsWeather { sets.insert(.weather) }
+            sets.formUnion(flourishes.map(\.set).filter { $0 == .villageFlourishes })
         }
+        if row < SeamHall.top + 24 { sets.formUnion(flourishes.map(\.set).filter { $0 == .caveFlourishes }) }
         sets.formUnion(madeRooms.sets(near: row))
         if dressing.gates.isNear(row, within: 28) { sets.insert(.thresholds) }
         for edge in [row - 24, row + 24] {
@@ -282,15 +304,22 @@ public struct Scenery: Sendable {
         }
         let hasSky = view.camera.y - view.reach.y < 0
 
-        let strengths = hasSky ? conditions.map { $0.strength(game.progress.repairs, sky.strength) } : []
+        let strengths = hasSky ? conditions.map { $0.strength(game.progress.repairs, flourishes, sky.strength) } : []
         picture.sky = sky.inks(skies)
-        if moments.flash > 0 { picture.sky = picture.sky.lit(moments.flash) }
+        let showsFireworks = hasSky && hasFireworks(game.progress.repairs)
+        let flash = max(moments.flash, showsFireworks ? fireworks.flash : 0)
+        if flash > 0 { picture.sky = picture.sky.lit(flash) }
 
-        for layer in Layer.allCases where rooms.contains(where: { $0.layer == layer }) { addDistance(distances[layer], view, t, to: &picture) }
+        let layers = Layer.allCases.filter { layer in rooms.contains { $0.layer == layer } }
+        for layer in layers { addDistance(distances[layer], view, t, to: &picture) }
         let sidePlace = SidePlace.at(row: Int(view.camera.y))
         if let sidePlace { addDistance(placeDistances[sidePlace], view, t, to: &picture) }
+        // Together, so that the graphics chip changes its pictures only once.
+        if flourishes.contains(.beams) { for layer in layers { addBeams(layer, view, t, to: &picture) } }
         if hasSky {
             if let sheet = sheets[.weather] { moments.add(to: &picture, sheet, view) }
+            villageFar.add(to: &picture, .village, view, time: t, breeze: breeze) { strengths[$0] }
+            if showsFireworks, let sheet = flourishSheets[.villageFlourishes] { fireworks.add(to: &picture, sheet, view, strength: sky.strength(.stars)) }
             villageBack.add(to: &picture, .village, view, time: t, breeze: breeze) { strengths[$0] }
             addGroundSnow(game.world, view, sky.strength(.snow), to: &picture)
             villageGround.add(to: &picture, .village, view, time: t, breeze: breeze) { index in
@@ -305,6 +334,8 @@ public struct Scenery: Sendable {
                 }
             }
         }
+        if flourishes.contains(.goldGleam), hasSky { addGleams(game.progress.repairs, view, t, to: &picture) }
+        if flourishes.contains(.wallLight) { addWallLight(rooms, game.world, view, t, to: &picture) }
         for room in rooms {
             let style = room.style
             let shows = { (index: Int) in isShown(room.decor[index], game.world) }
@@ -436,6 +467,13 @@ public struct Scenery: Sendable {
                     list[index].waves = SIMD2(band.middle - band.half, band.middle + band.half)
                 }
             }
+        }
+    }
+
+    /// Light that falls through those views.
+    private func addBeams(_ layer: Layer, _ view: View, _ t: Float, to picture: inout Picture) {
+        for band in distances[layer] ?? [] where abs(band.middle - view.camera.y) < view.reach.y + band.half {
+            addBeams(layer, (band.middle - band.half)...(band.middle + band.half), view, t, to: &picture)
         }
     }
 

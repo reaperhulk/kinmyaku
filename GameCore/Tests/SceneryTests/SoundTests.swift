@@ -66,6 +66,39 @@ import Testing
         #expect(names(2, "treasury").isEmpty)
     }
 
+    @Test func everyPartOfTheStreetSoundsLikeItself() throws {
+        struct Entry: Decodable { let name: String; let loop: [Int]? }
+        let entries = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: Self.assets.appending(path: "Sounds/sounds.json")))
+        for name in TownSounds.allCases.flatMap({ [$0.ambience, $0.music] }) + [TownSounds.empty] {
+            #expect(entries.first { $0.name == name }?.loop?.count == 2, "\(name)")
+            #expect(FileManager.default.fileExists(atPath: Self.assets.appending(path: "Sounds/\(name).m4a").path), "\(name)")
+        }
+        let whole = Set(Repair.allCases)
+        // Around the shop and the mine there is only the village itself.
+        #expect(TownSounds.volumes(at: 11.5, repairs: whole).isEmpty && TownSounds.volumes(at: 11.5, repairs: []).isEmpty)
+        for (part, x) in [(TownSounds.harbour, -39.0), (.market, -6), (.crafts, 36), (.temple, 79)] {
+            #expect(TownSounds.volumes(at: x, repairs: whole) == [part.ambience: 1, part.music: 1])
+            // Before anybody is back there is no music, and the empty street is heard.
+            let before = TownSounds.volumes(at: x, repairs: [])
+            #expect(before[part.music] == nil && before[TownSounds.empty] == 1)
+        }
+        // On a border both are heard, neither at its loudest.
+        #expect(TownSounds.volumes(at: 52, repairs: whole) == [TownSounds.crafts, .temple].reduce(into: [:]) { $0[$1.ambience] = 0.5; $0[$1.music] = 0.5 })
+        // It never jumps while she walks, and no sound is ever louder than its file.
+        for repairs in [[], [.forge, .windmill], whole] as [Set<Repair>] {
+            var last = TownSounds.volumes(at: -40, repairs: repairs)
+            for x in stride(from: -39.8, through: 80, by: 0.2) {
+                let next = TownSounds.volumes(at: x, repairs: repairs)
+                for name in Set(last.keys).union(next.keys) { #expect(abs((next[name] ?? 0) - (last[name] ?? 0)) < 0.05 && (next[name] ?? 0) <= 1) }
+                last = next
+            }
+        }
+        #expect(TownSounds.volumes(at: -6, repairs: whole, isDark: true)[TownSounds.market.ambience]! < 0.5)
+        #expect(TownSounds.volumes(at: -39, repairs: whole, isDark: true)[TownSounds.harbour.ambience] == 1)
+        // Every house outside the centre belongs to one part.
+        #expect(TownSounds.allCases.reduce(0) { $0 + $1.repairs.count } == Set(TownSounds.allCases.flatMap(\.repairs)).count)
+    }
+
     @Test func lampsAreHeardWhenNightFalls() {
         var sounds = SceneSounds()
         func names(_ sky: SkyName) -> [String] { sounds.update([], listener: .zero, isMoving: false, sky: SkyState(sky), elapsed: 0.25).map(\.name) }

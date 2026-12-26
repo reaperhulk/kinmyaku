@@ -19,6 +19,9 @@ struct SoundTable {
     private var tooHardCount = 0
     private var pourCount = 0
     private var isLastOre = false
+    private var row = (ore: Ore.copper, count: 0, last: ContinuousClock.now)
+    /// The pickaxes from level 4 on sing a little when they are swung.
+    var isFinePickaxe = false
 
     /// `ground` is the picture of the tile that was hit or landed on.
     mutating func cue(for event: Event, ground: String? = nil) -> Cue? {
@@ -26,7 +29,7 @@ struct SoundTable {
         return switch event {
         case .hit(_, let material): Cue(name: variant(Self.dig("hit", material, ground)))
         case .broke(_, let material): Cue(name: variant(Self.dig("broke", material, ground)))
-        case .collected(let ore): Cue(name: "collected_\(ore)")
+        case .collected(let ore): collected(ore)
         case .packFull: Cue(name: "pack_full")
         case .tooHard: tooHard()
         case .jumped: Cue(name: variant("jumped"))
@@ -47,7 +50,7 @@ struct SoundTable {
         case .reached(.seam): Cue(name: "reached_seam")
         case .reached(.village): nil
         // A place on the way is no arrival.
-        case .reached(let stop) where stop.isHalfway: Cue(name: "lift_wheel")
+        case .reached(let stop) where stop.isHalfway: Cue(name: "reached_halfway")
         case .reached: Cue(name: "reached_layer")
         case .hurt: Cue(name: "hurt")
         case .fainted: Cue(name: "fainted")
@@ -65,8 +68,8 @@ struct SoundTable {
         case .swam: Cue(name: variant("swim"))
         // Few creatures have a sound for everything they do. A name without a file is silent.
         case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
-        case .swung: Cue(name: "grapple_miss")
-        case .struck: Cue(name: "landed_soft")
+        case .swung: Cue(name: variant(isFinePickaxe ? "swing_fine" : "swing"))
+        case .struck(let kind, _): Cue(name: variant("strike_\(Self.hide(kind))"))
         // Heard when its notice comes up, which may be later.
         case .earned: nil
         }
@@ -76,13 +79,31 @@ struct SoundTable {
     static func echo(of event: Event) -> Cue? {
         switch event {
         case .found(.stamp(let place)): Cue(name: "charm_\(place)".lowercased(), delay: 1.2)
-        // A small squeak after the thump.
-        case .struck(let kind, _): Cue(name: "creature_\([.newt, .penguin, .scorpion, .echidna, .puffer].contains(kind) ? kind : .piglet)_bump".lowercased(), delay: 0.05)
+        // What the animal has to say about it.
+        case .struck(let kind, _): Cue(name: "creature_\(kind)_knocked".lowercased(), delay: 0.05)
         default: nil
         }
     }
 
     static func mended(_ repair: Repair) -> Cue { Cue(name: "repair_\(repair)".lowercased(), delay: 2.5) }
+
+    /// What the pickaxe meets.
+    private static func hide(_ kind: CreatureKind) -> String {
+        switch kind {
+        case .scorpion, .scarab, .hermitCrab: "shell"
+        case .newt, .puffer, .seal: "wet"
+        case .echidna: "spines"
+        default: "soft"
+        }
+    }
+
+    /// A few pieces of one ore in a quick row climb a step each. The rarer ones never come in a row, and always sound the same.
+    private mutating func collected(_ ore: Ore) -> Cue {
+        let now = ContinuousClock.now, takes = switch ore { case .copper: 5; case .silver: 4; case .amethyst: 3; default: 1 }
+        let count = row.ore == ore && row.last.duration(to: now) < .seconds(1.5) ? min(row.count + 1, takes) : 1
+        row = (ore, count, now)
+        return Cue(name: count == 1 ? "collected_\(ore)" : "collected_\(ore)_\(count)")
+    }
 
     /// The rules send this every 0.2 s while the player keeps pushing. Every second one is enough.
     private mutating func tooHard() -> Cue? {
@@ -114,7 +135,9 @@ struct SoundTable {
         return isPrize ? [(Self.solved, 0)] + own : own
     }
     static let solved = Cue(name: "room_solved")
-    static let earned = Cue(name: "gold_mote_2")
+    static func earned(_ achievement: Achievement) -> Cue {
+        Cue(name: achievement == .everything ? "achievement_all" : achievement.isSecret ? "achievement_secret" : "achievement")
+    }
     /// The find's own sound comes after that of the room.
     static let solvedLead = 1.2
 
@@ -179,6 +202,9 @@ enum SoundMix {
         guard place > 0 else {
             let piece = game.progress.repairs.count >= skyRepairs ? skies[sky] ?? home : home
             volumes[isInShop ? "music_shop" : piece] = 1
+            // Every part of the street has air and musicians of its own. The shop has its own music.
+            let town = TownSounds.volumes(at: game.player.position.x, repairs: game.progress.repairs, isDark: [.dusk, .night].contains(sky))
+            for (name, volume) in town where !(isInShop && name.hasPrefix("music_")) { volumes[name] = volume }
             return volumes
         }
         // Half as loud under water, where everything sounds far away.

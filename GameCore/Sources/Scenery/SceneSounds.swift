@@ -40,6 +40,9 @@ public struct SceneSounds: Sendable {
             "windmill_sails": .loop("windmill_loop"), "bathhouse_mended": .loop("spring_loop", level: 0.7), "pagoda_mended": now("temple_bell", 1, 70...150),
             "shrine_bell": light("shrine_bell", 1, 40...90), "eave_icicles": now("icicle_falls", 2, 30...70), "snow_teahouse_mended": now("snow_slides", 2, 40...90),
             "snow_teahouse_broken": now("snow_slides", 2, 40...90), "maple_drift": light("leaves_kicked", 2, 60...120), "cherry_drift": light("leaves_kicked", 2, 60...120),
+            // The rest of the town, once its people are back.
+            "canal": .loop("spring_loop", level: 0.6), "moored_boat": now("boat_rocks", 2), "crane_home": now("boat_rocks", 2), "well_home": now("well_bucket", 1, 25...60), "laundry": light("cloth_flap", 2),
+            "glass_float_1": light("glass_floats", 2), "glass_float_2": light("glass_floats", 2), "glass_float_3": light("glass_floats", 2),
             // Cedar Roots.
             "deer_scarer": now("deer_scarer", 1, 9...16), "bamboo_1": light("bamboo_knocks", 3), "bamboo_2": light("bamboo_knocks", 3), "hang_bell": light("shrine_bell"),
             "wish_plaques": light("wish_plaques", 2), "well_bucket": now("well_bucket"), "hang_cranes": light("paper_cranes", 2), "mushroom_glow": light("mushroom_glows"),
@@ -71,7 +74,7 @@ public struct SceneSounds: Sendable {
 
     /// Every file that can be asked for, for tests.
     public static var files: Set<String> {
-        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)"] } + ["room_entered", "lamps_lit"]).union(SkyMoments.files)
+        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)"] } + ["room_entered", "lamps_lit"]).union(SkyMoments.files).union(Fireworks.files)
     }
     public static let loops = Set(voices.values.compactMap { if case .loop(let name, _) = $0 { name } else { nil } })
 
@@ -198,7 +201,7 @@ extension Scenery {
         for stage in madeRooms.stages(in: view) { add(stage) }
         if let nursery { add(nursery.stage) }
         if view.camera.y - view.reach.y < 0 {
-            let strengths = conditions.map { $0.strength(game.progress.repairs, sky.strength) }
+            let strengths = conditions.map { $0.strength(game.progress.repairs, flourishes, sky.strength) }
             add(villageBack) { strengths[$0] > 0.5 }
         }
         if view.camera.y + view.reach.y > SeamHall.top { for stage in hall?.stages ?? [] { add(stage) } }

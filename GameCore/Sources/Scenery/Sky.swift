@@ -180,6 +180,7 @@ public struct SkyState: Sendable, Equatable {
         case .risingSun: hour == .dawn && !isWet
         case .highSun: hour == .day && !isWet
         case .settingSun: hour == .dusk && !isWet
+        case .lamplit: hour == .dusk || hour == .night
         }
     }
 
@@ -192,7 +193,7 @@ public struct SkyState: Sendable, Equatable {
 }
 
 /// What belongs to only some skies.
-enum Look: Int, CaseIterable, Sendable { case always, pine, cherry, maple, snow, rain, stars, moon, risingSun, highSun, settingSun }
+enum Look: Int, CaseIterable, Sendable { case always, pine, cherry, maple, snow, rain, stars, moon, risingSun, highSun, settingSun, lamplit }
 
 /// The sky as it is now, on its way from one state to the next.
 struct SkyShow: Sendable {

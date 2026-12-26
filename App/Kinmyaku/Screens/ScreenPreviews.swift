@@ -94,15 +94,10 @@ private struct SettingsPreview: View {
     PickupPreview()
 }
 #Preview("Doors") {
-    VStack(spacing: 0) {
-        ForEach([DoorOffer(act: .mend(.teahouse), title: "Mend the teahouse", gold: 10),
-                 DoorOffer(act: .mend(.lift), title: "Mend the lift", detail: "2 more gold", gold: 8, missing: 2, isOpen: false),
-                 DoorOffer(act: .mend(.forge), title: "Mend the forge", detail: "Reach Fire and Ice first", gold: 9, isOpen: false)]) { offer in
-            GeometryReader { space in
-                DoorCards(offers: [offer], point: CGPoint(x: space.size.width / 2, y: 240), area: CGRect(origin: .zero, size: space.size), isLow: false) { _ in }
-            }
-            .frame(height: 250)
-        }
+    VStack(spacing: 12) {
+        DoorCard(repair: .teahouse, standing: .ready) {}
+        DoorCard(repair: .lift, standing: .short(2)) {}
+        DoorCard(repair: .forge, standing: .waiting("First dig down to Fire and Ice")) {}
     }
 }
 #Preview("Charms") { VillagePreview(tab: .charm) }
@@ -110,7 +105,7 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, mendedCount: 21, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(mended: 21, resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, openAssist: {}, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
 #Preview("Achievements") {
     AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
@@ -123,11 +118,26 @@ private struct SettingsPreview: View {
     }
     .background(Color(red: 0.2, green: 0.33, blue: 0.42))
 }
+#Preview("Prompts with buttons") {
+    ScrollView {
+        VStack(spacing: 12) {
+            ForEach([ButtonSigns.playStation, .xbox, .keys], id: \.jump) { signs in
+                ForEach([Lesson.walk, .jump, .digDown, .climb, .swing], id: \.self) { LessonCard($0, signs: signs) }.environment(\.buttonSigns, signs)
+            }
+        }
+    }
+    .background(Color(red: 0.2, green: 0.33, blue: 0.42))
+}
+#Preview("How to play with a controller") {
+    HowToPlayScreen {}.background { ScreenArt.texture("waves").ignoresSafeArea() }.environment(\.buttonSigns, .playStation)
+}
 #Preview("Go to") {
     GoToScreen(places: ["Street", "Shrine", "Cedar Roots", "Fire and Ice", "Grapple line", "Ending"].enumerated().map { .init(title: $1, group: ["Village", "Lift stops", "The end"][$0 / 2]) },
                go: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
 #Preview("Settings") { SettingsPreview() }
+#Preview("Assist") { AssistScreen(assist: Assist(), change: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
+#Preview("Assist offer") { AssistOffer(open: {}) {}.background(.black.opacity(0.6)) }
 #Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .cedarHalf, .iceHalf, .roseCity], ride: { _ in }) {} }
 #Preview("Play") {
     ZStack(alignment: .top) {

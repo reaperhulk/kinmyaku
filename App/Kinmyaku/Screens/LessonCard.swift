@@ -22,22 +22,34 @@ enum LessonSign: String, CaseIterable {
     }
 }
 
-/// A short prompt while playing: a sign and one line on a strip of paper. It never takes a touch, and VoiceOver reads it as it comes up.
+/// A short prompt while playing: a sign and one line on a strip of paper. With a controller or a keyboard, the sign is the button to press. It never takes a touch, and VoiceOver reads it as it comes up.
 struct LessonCard: View {
     let text: String
     let sign: LessonSign
+    @Environment(\.buttonSigns) private var signs
 
     init(_ text: String, sign: LessonSign) {
         self.text = text
         self.sign = sign
     }
 
+    /// The words follow what is played with, so give the same `signs` as the environment has.
+    init(_ lesson: Lesson, signs: ButtonSigns?) {
+        self.init(lesson.text(with: signs?.kind), sign: LessonSign(lesson))
+    }
+
+    private var buttons: [ButtonSign] { signs?.buttons(for: sign) ?? [] }
+
     var body: some View {
         HStack(spacing: 11) {
-            Sign(sign.picture, size: 24)
-                .foregroundStyle(ScreenArt.paper)
-                .frame(width: 42, height: 42)
-                .background { Drawing("round_red", 44) }
+            if buttons.isEmpty {
+                Sign(sign.picture, size: 24)
+                    .foregroundStyle(ScreenArt.paper)
+                    .frame(width: 42, height: 42)
+                    .background { Drawing("round_red", 44) }
+            } else {
+                ButtonPlates(signs: buttons, size: buttons.count > 1 ? 36 : 42)
+            }
             Text(text)
                 .font(.printed(17, .callout))
                 .fixedSize(horizontal: false, vertical: true)
@@ -52,6 +64,6 @@ struct LessonCard: View {
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .transition(.opacity)
-        .task(id: text) { AccessibilityNotification.Announcement(text).post() }
+        .task(id: text) { AccessibilityNotification.Announcement((buttons.map(\.name) + [text]).joined(separator: ". ")).post() }
     }
 }

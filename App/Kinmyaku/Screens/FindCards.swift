@@ -16,6 +16,7 @@ struct FindCard: View {
     let title: String
     let detail: String
     var vibrates = true
+    @Environment(\.buttonSigns) private var signs
     @State private var hasLanded = false
     @Environment(\.accessibilityReduceMotion) private var isStill
 
@@ -56,6 +57,7 @@ struct FindCard: View {
                 .opacity(hasLanded ? 1 : 0)
         case .tool(let ability):
             Drawing("Tools/\(ability.pictureName)", 70).scaleEffect(hasLanded ? 1 : 0.8)
+                .pressed(by: ability == .grapple ? signs?.line : nil, at: .bottomTrailing, size: 30, over: CGSize(width: 8, height: 6))
         case .letter:
             Drawing("Tools/letter", 76).rotationEffect(.degrees(hasLanded ? -5 : 8)).scaleEffect(hasLanded ? 1 : 0.8)
         case .portrait(let name):

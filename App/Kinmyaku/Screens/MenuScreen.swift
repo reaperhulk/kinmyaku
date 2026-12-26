@@ -84,6 +84,7 @@ struct MenuFrame<Content: View>: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .focusTarget(isMinor: true) { tab.wrappedValue = item }
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -102,6 +103,7 @@ struct MenuFrame<Content: View>: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .focusTarget(isMinor: true) { tab.wrappedValue = item }
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -128,6 +130,7 @@ struct Page<Content: View>: View {
                 .padding(.vertical, 9)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .focusScroller()
         // What scrolls away ends inside the border, not on it.
         .padding(.vertical, 9)
     }

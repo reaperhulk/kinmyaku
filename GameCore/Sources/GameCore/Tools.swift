@@ -77,8 +77,11 @@ extension Game {
     /// Row of the surface when the player's chest is under water.
     var swimLine: Double? { world.waterLine(at: player.chest) }
 
+    /// Air never runs out, so there is no need to count it.
+    public var breathesFreely: Bool { progress.has(.divingBell) || progress.assist.staysWell }
+
     mutating func breathe(_ dt: Double, _ events: inout [Event]) {
-        guard isUnderWater, !progress.has(.divingBell) else {
+        guard isUnderWater, !breathesFreely else {
             player.breath = min(Feel.breath, player.breath + dt * 4)
             return
         }
