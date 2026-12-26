@@ -191,7 +191,7 @@ private struct Voices: View {
     let taken: [Anchor<CGRect>]
 
     var body: some View {
-        if let call = session.call, !session.isPaused { SmallVoice(call: call, area: session.layout.wordArea) }
+        if let call = session.call, !session.isPaused { SmallVoice(call: call, layout: session.layout, status: session.status) }
         if let speech = session.speech {
             GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
         }
@@ -338,13 +338,15 @@ extension View {
 /// "Obey!" from somewhere out of sight: small letters at the edge of the picture, on the side they come from.
 private struct SmallVoice: View {
     let call: SmallCall
-    let area: CGRect
+    let layout: ScreenLayout
+    let status: Status
     @Environment(\.accessibilityReduceMotion) private var isStill
     @State private var isHeard = false
 
     var body: some View {
-        let size = CGSize(width: 96, height: 44), room = area.insetBy(dx: size.width / 2 + 10, dy: size.height / 2 + 10)
-        let place = CGPoint(x: min(max(call.point.x, room.minX), room.maxX), y: min(max(call.point.y, room.minY), room.maxY))
+        let size = CGSize(width: 96, height: 44), area = layout.wordArea, room = area.insetBy(dx: size.width / 2 + 10, dy: size.height / 2 + 10)
+        let edge = CGPoint(x: min(max(call.point.x, room.minX), room.maxX), y: min(max(call.point.y, room.minY), room.maxY))
+        let place = layout.clearOfButtons(edge, size, hasTool: status.hasLine, hasCracker: status.crackers > 0)
         // It leans toward whoever is calling.
         let lean = call.point.x < area.midX ? -7.0 : 7.0
         Text("Obey!")
