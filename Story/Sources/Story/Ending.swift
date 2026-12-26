@@ -52,6 +52,8 @@ struct Ending: Act {
         }
     }
 
+    func nextRow(at time: Double) -> Float? { time < Self.down ? Finale.watcher.y : 0 }
+
     mutating func close(at time: Double) {
         guard closed == nil, time >= Self.open else { return }
         closed = time

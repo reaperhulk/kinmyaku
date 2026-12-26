@@ -145,10 +145,10 @@ final class Renderer {
     }
 
     /// Has the pictures for these places ready before they are needed, and lets go of the others.
-    /// Loads in the background, unless it `waits`.
-    func prepare(_ sets: Set<SceneName>, _ near: GroundSet, waits: Bool) {
-        parts.keep(sets, waits: waits)
-        grounds.prepare(near, waits: waits)
+    /// Loads in the background, but waits for the sets that are needed `now`, and for the ground if `groundsWait`.
+    func prepare(_ sets: Set<SceneName>, _ near: GroundSet, now: Set<SceneName>, groundsWait: Bool) {
+        parts.keep(sets, now: now)
+        grounds.prepare(near, waits: groundsWait)
     }
     var areGroundsSettled: Bool { grounds.isSettled }
     func isReady(_ sets: Set<SceneName>) -> Bool { sets.allSatisfy { parts.pages($0) != nil } }

@@ -23,10 +23,14 @@ struct Overlay: View {
                          jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
                          hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld)
             }
-            if let speech = session.speech, session.screen == .play { SpeechBubble(speech: speech, point: session.speechPoint, area: layout.playArea) }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
             inArea { page }
+                .backgroundPreferenceValue(TakenKey.self) { taken in
+                    if let speech = session.speech, session.screen == .play {
+                        GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
+                    }
+                }
             if session.screen == .title || (session.screen == .settings && !session.isPausedInPlay) { title }
             if session.screen == .settings, !session.isPausedInPlay { inArea { settings } }
         }
@@ -35,6 +39,17 @@ struct Overlay: View {
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)
         .animation(.easeOut(duration: 0.2), value: session.speech)
+    }
+
+    private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
+        let layout = session.layout, place = session.speechPlace, tile = ScreenLayout.tileSize
+        func circle(_ center: CGPoint, _ radius: CGFloat) -> CGRect { CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2) }
+        var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius)]
+        if let camera = layout.cameraCorner { taken.append(camera) }
+        if session.status.hasLine { taken.append(circle(layout.toolCenter, ScreenLayout.toolRadius)) }
+        return .init(point: place.point, ground: place.ground, isNote: speech.isNote,
+                     miner: CGRect(x: place.feet.x - tile * 0.35, y: place.feet.y - tile * 1.1, width: tile * 0.7, height: tile * 1.1),
+                     area: layout.wordArea.insetBy(dx: 12, dy: 6), taken: taken)
     }
 
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
@@ -125,7 +140,7 @@ private struct PlayPage: View {
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
-            if let toast = session.toast { Toast(text: toast) }
+            if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
     }
 
@@ -224,35 +239,65 @@ private struct StoryPage: View {
     }
 }
 
-/// The words of a villager over their head, or the note on a door.
+/// What the words of the villagers must not hide or be hidden by.
+struct TakenKey: PreferenceKey {
+    static var defaultValue: [Anchor<CGRect>] { [] }
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) { value += nextValue() }
+}
+
+extension View {
+    func takesRoom() -> some View { anchorPreference(key: TakenKey.self, value: .bounds) { [$0] } }
+}
+
+/// The words of a villager, or the note on a door.
 private struct SpeechBubble: View {
     let speech: Speech
-    let point: CGPoint
-    let area: CGRect
+    let around: BubblePlacement.Surroundings
 
     var body: some View {
-        let width: CGFloat = min(280, area.width - 24)
-        let x = min(max(point.x, area.minX + 12 + width / 2), area.maxX - 12 - width / 2)
-        Text(speech.text)
-            .font(.printed(16, .callout))
-            .foregroundStyle(ScreenArt.ink)
-            .multilineTextAlignment(speech.isNote ? .center : .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .paperSheet()
-            .overlay(alignment: .bottom) {
-                if !speech.isNote {
+        Placed(around: around) {
+            Text(speech.text)
+                .font(.printed(16, .callout))
+                .foregroundStyle(ScreenArt.ink)
+                .multilineTextAlignment(speech.isNote ? .center : .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: speech.isNote ? .center : .leading)
+                .paperSheet()
+            if !speech.isNote {
+                // One for each side, and three of them out of sight.
+                ForEach(Placed.sides, id: \.angle) { side in
                     Tail().fill(ScreenArt.paper).stroke(ScreenArt.ink, lineWidth: 1.5)
                         .frame(width: 16, height: 11)
-                        .offset(x: min(max(point.x - x, -width / 2 + 24), width / 2 - 24), y: 9)
+                        .rotationEffect(side.angle)
+                        .frame(width: 16, height: 16)
                 }
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .frame(width: width, height: 240, alignment: .bottom)
-            .position(x: x, y: point.y - 120 - 14)
-            .allowsHitTesting(false)
-            .transition(.opacity)
-            .accessibilityAddTraits(.updatesFrequently)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .allowsHitTesting(false)
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private struct Placed: Layout {
+        static let sides: [(side: BubblePlacement.Side, angle: Angle, out: CGVector)] = [
+            (.above, .zero, CGVector(dx: 0, dy: 1)), (.left, .degrees(-90), CGVector(dx: 1, dy: 0)),
+            (.right, .degrees(90), CGVector(dx: -1, dy: 0)), (.below, .degrees(180), CGVector(dx: 0, dy: -1)),
+        ]
+        let around: BubblePlacement.Surroundings
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard let words = subviews.first else { return }
+            let place = BubblePlacement.find(around) { words.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height }
+            words.place(at: CGPoint(x: bounds.minX + place.rect.minX, y: bounds.minY + place.rect.minY), proposal: ProposedViewSize(place.rect.size))
+            for (view, side) in zip(subviews.dropFirst(), Self.sides) {
+                // Its open end covers the frame of the paper.
+                let tail = side.side == place.side ? place.tail ?? .zero : CGPoint(x: -1000, y: -1000)
+                view.place(at: CGPoint(x: bounds.minX + tail.x + side.out.dx * 3.5, y: bounds.minY + tail.y + side.out.dy * 3.5), anchor: .center, proposal: .unspecified)
+            }
+        }
     }
 
     private struct Tail: Shape {

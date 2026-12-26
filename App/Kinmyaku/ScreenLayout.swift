@@ -68,6 +68,20 @@ struct ScreenLayout: Equatable, Sendable {
         }
     }
 
+    /// The corner with the camera of a closed Duo. The system keeps a whole strip clear for it, on that side only.
+    var cameraCorner: CGRect? {
+        let left = controlArea.minX, right = size.width - controlArea.maxX
+        guard arrangement == .full, (left > 0) != (right > 0) else { return nil }
+        let side = max(left, right)
+        return CGRect(x: left > 0 ? 0 : size.width - side, y: 0, width: side, height: side)
+    }
+
+    /// Where words may lie over the world, apart from that corner.
+    var wordArea: CGRect {
+        guard arrangement == .full else { return playArea }
+        return cameraCorner == nil ? controlArea : CGRect(x: 0, y: controlArea.minY, width: size.width, height: controlArea.height)
+    }
+
     /// A touch that starts here raises the floating stick under the thumb.
     var stickZone: CGRect {
         switch arrangement {

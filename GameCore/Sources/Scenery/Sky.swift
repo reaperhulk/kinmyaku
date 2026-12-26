@@ -191,7 +191,10 @@ struct SkyShow: Sendable {
     private(set) var state = SkyState()
 
     mutating func change(to next: SkyState, atOnce: Bool) {
-        guard next != state else { return }
+        guard next != state else {
+            if atOnce { share = 1 }
+            return
+        }
         // Halfway through a change, the next one starts from whichever is nearer.
         if share > 0.5 { from = state }
         (state, share) = (next, atOnce ? 1 : 0)

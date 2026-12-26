@@ -50,6 +50,7 @@ struct Nursery: Act {
     }
 
     mutating func close(at time: Double) {}
+    func nextRow(at time: Double) -> Float? { Float(backdrop.game.player.position.y) }
 
     func frame(at t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
         guard t < Self.leaves else { return home(t, screen) }

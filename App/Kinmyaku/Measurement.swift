@@ -253,7 +253,7 @@ enum Measurement {
 
     /// Waits until everything is there. A picture that is missing is not drawn, and would make a place look cheap.
     private static func load(_ sets: Set<SceneName>, _ renderer: Renderer) async {
-        renderer.prepare(sets, GroundSet(), waits: false)
+        renderer.prepare(sets, GroundSet(), now: [], groundsWait: false)
         while !renderer.isReady(sets) { try? await Task.sleep(for: .milliseconds(20)) }
     }
 

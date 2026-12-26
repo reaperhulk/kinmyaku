@@ -140,14 +140,15 @@ final class PartLibrary {
     func pages(_ set: SceneName) -> PartPages? { ready[set] }
     var textures: [any MTLTexture] { ready.values.flatMap { [$0.pages, $0.glows, $0.flow] } }
 
-    func keep(_ sets: Set<SceneName>, waits: Bool) {
-        guard sets != wanted || waits else { return }
-        let waits = waits || wanted.isEmpty
+    /// Waits for the sets that are needed `now`, and loads the others in the background.
+    func keep(_ sets: Set<SceneName>, now: Set<SceneName>) {
+        guard sets != wanted || !now.isEmpty else { return }
+        // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
+        let now = wanted.isEmpty ? sets : now
         wanted = sets
         for set in ready.keys where !sets.contains(set) { ready[set] = nil }
-        for set in sets where ready[set] == nil && (waits || !loading.contains(set)) {
-            // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
-            if waits { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
+        for set in sets where ready[set] == nil && (now.contains(set) || !loading.contains(set)) {
+            if now.contains(set) { ready[set] = PartPages(set, device: device, queue: queue) } else { load(set) }
         }
     }
 

@@ -134,6 +134,27 @@ struct StoryTests {
         }
     }
 
+    /// Wherever the picture cuts to, everything there was asked for half a second before, also when she skips. The app loads it in that time.
+    @Test(arguments: StoryScene.allCases) func noCutComesAsASurprise(_ scene: StoryScene) {
+        for skipsAt in [Double.infinity, 1, 3, 10, 14, 30] {
+            var player = player(scene), last: Float?, asked: [Float?] = [], cuts = 0
+            while !player.isFinished, player.time < 125 {
+                if player.time > skipsAt, player.canSkip { _ = player.skip() }
+                if player.isWaiting { _ = player.close() }
+                let row = player.frame(screens[0]).view.camera.y
+                if let last, abs(row - last) > 12 {
+                    cuts += 1
+                    // A skip has half as long, behind the paper.
+                    #expect(asked.suffix(skipsAt < player.time ? 4 : 10).allSatisfy { $0.map { abs($0 - row) < 12 } ?? false }, "\(scene) at \(player.time), skipped at \(skipsAt): \(row), \(asked.suffix(10))")
+                }
+                last = row
+                asked.append(player.nextRow)
+                _ = player.update(0.05)
+            }
+            if skipsAt == .infinity { #expect(cuts > 0 || scene == .family) }
+        }
+    }
+
     /// Everyone and every place is named, for long enough to be read, and never two cards at once.
     @Test func theCreditsNameEveryone() {
         let cards = Credits.cards

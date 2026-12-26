@@ -187,7 +187,8 @@ final class GameView: UIView {
     }
 
     private func load(near row: Float) {
-        var sets = session.neededSets(near: row)
+        let here = session.neededSets(near: row)
+        var sets = here
         let next = session.nextRow
         if let next { sets.formUnion(session.neededSets(near: next)) }
         if session.isNearlyOut { sets.formUnion(session.neededSets(near: 0)) }
@@ -195,7 +196,9 @@ final class GameView: UIView {
         let group = Int((next ?? row) / 4)
         if groundRow != group { (groundRow, grounds) = (group, GroundMap.grounds(session.game.world, near: next ?? row)) }
         // After a jump, as when she faints, the last picture stays until the new one is complete.
-        renderer.prepare(sets, grounds, waits: abs(row - lastRow) > 12)
+        // When a scene has named the next place there is time for that one, and what is on the screen now was asked for before.
+        let jumps = abs(row - lastRow) > 12
+        renderer.prepare(sets, grounds, now: jumps ? here : [], groundsWait: jumps && next == nil)
         lastRow = row
         session.arePicturesReady = renderer.isReady(sets) && (next == nil || renderer.areGroundsSettled)
     }

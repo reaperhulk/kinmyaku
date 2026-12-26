@@ -47,6 +47,15 @@ struct Status: Equatable {
     }
 }
 
+struct SpeechPlace: Equatable {
+    var point = CGPoint.zero, feet = CGPoint.zero
+    var ground: CGFloat = 0
+
+    func isNear(_ other: SpeechPlace) -> Bool {
+        [(point.x, other.point.x), (point.y, other.point.y), (feet.x, other.feet.x), (feet.y, other.feet.y), (ground, other.ground)].allSatisfy { abs($0 - $1) < 0.25 }
+    }
+}
+
 struct Speech: Equatable {
     let text: String
     /// Just above whoever speaks, in tiles.
@@ -83,7 +92,8 @@ final class GameSession {
     var settings = ScreenSettings() { didSet { settingsChanged() } }
     /// What a villager says, or a note on the door of a broken building.
     private(set) var speech: Speech?
-    private(set) var speechPoint = CGPoint.zero
+    /// Where the words of the moment belong, and where she stands, on the screen.
+    private(set) var speechPlace = SpeechPlace()
     /// Made when the map opens, and kept up to date on a half-open Duo.
     private(set) var map = MapState()
 
@@ -126,6 +136,8 @@ final class GameSession {
     /// True from the first dark until the scene is over.
     @ObservationIgnored private var isStoryNear = false
     @ObservationIgnored private var storySets: Set<SceneName> = []
+    /// The last picture of a scene stays while it grows dark before the next one.
+    @ObservationIgnored private var leaving: StoryPlayer?
     @ObservationIgnored private var storyMusic: [String: Float] = [:]
     @ObservationIgnored private var storyFade: Float = 1
     /// The game view sets this when everything it was asked to load is there.
@@ -215,7 +227,8 @@ final class GameSession {
         clock += elapsed
         let player = game.player
         scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
-        if clock > nextSky {
+        // A scene keeps the sky that it began with, and it ends in the game's own.
+        if clock > nextSky, !isStoryNear {
             nextSky = clock + 30
             scenery.show(Self.skyNow)
         }
@@ -330,8 +343,8 @@ final class GameSession {
     /// Where the words belong on the screen, in points. The game view sets it, because it knows the camera.
     func moveSpeech(_ convert: (SIMD2<Float>) -> CGPoint) {
         guard let speech else { return }
-        let point = convert(speech.place)
-        if abs(point.x - speechPoint.x) + abs(point.y - speechPoint.y) > 0.25 { speechPoint = point }
+        let place = SpeechPlace(point: convert(speech.place), feet: convert(SIMD2<Float>(game.player.position)), ground: convert(SIMD2(speech.place.x, 0)).y)
+        if !place.isNear(speechPlace) { speechPlace = place }
     }
 
     /// The shrine can be mended now, so the Seam should be ready to draw.
@@ -606,12 +619,12 @@ final class GameSession {
         (storyMusic, storyFade) = ([:], 1)
         screen = cut ? .riding : .story
         let player = StoryPlayer(scene, game, scenery, sheets: sheets)
-        storySets = player.sets
+        storySets = player.sets.union(leaving?.sets ?? [])
         Task {
             if cut { try? await Task.sleep(for: .seconds(Self.blink)) }
             // The pictures take a moment to load, and nothing may be missing from the first frame.
             for _ in 0..<80 where !arePicturesReady { try? await Task.sleep(for: .milliseconds(50)) }
-            story = player
+            (story, leaving, storySets) = (player, nil, player.sets)
             screen = .story
         }
     }
@@ -638,6 +651,8 @@ final class GameSession {
 
     private func endStory() {
         let scene = story?.scene
+        leaving = story
+        defer { if !isStoryNear { leaving = nil } }
         (story, storySets, isStoryNear) = (nil, [], false)
         (canSkipStory, isStoryWaiting, storyVeil, storyMessage) = (false, false, 0, nil)
         (storyCard, storyCardStrength) = (nil, 0)
@@ -656,7 +671,8 @@ final class GameSession {
 
     /// The frame to draw while a scene plays, for a play area of this size in points.
     func storyFrame(_ size: SIMD2<Float>) -> StoryFrame? {
-        guard let frame = story?.frame(size) else { return nil }
+        guard let story else { return leaving?.frame(size) }
+        let frame = story.frame(size)
         if storyVeil != frame.veil { storyVeil = frame.veil }
         if storyCard != frame.card { storyCard = frame.card }
         if storyCardStrength != frame.cardStrength { storyCardStrength = frame.cardStrength }

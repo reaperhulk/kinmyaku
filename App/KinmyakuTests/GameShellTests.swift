@@ -19,6 +19,18 @@ import Testing
         }
     }
 
+    /// A jump waits for what is on the screen, and never for what comes after it.
+    @Test func onlyWhatIsNeededNowIsWaitedFor() async throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), queue = try #require(device.makeCommandQueue())
+        let library = PartLibrary(device: device, queue: queue)
+        library.keep([.common], now: [])
+        #expect(library.pages(.common) != nil)
+        library.keep([.common, .nursery, .theSeam], now: [.common, .nursery])
+        #expect(library.pages(.nursery) != nil && library.pages(.theSeam) == nil)
+        for _ in 0..<200 where library.pages(.theSeam) == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(library.pages(.theSeam) != nil)
+    }
+
     private func wait(for buffer: any MTLCommandBuffer) { buffer.waitUntilCompleted() }
 
     /// Jumps about the mountain as lifts and stories do, and reads back what the shader would find in every slot.
@@ -269,6 +281,8 @@ struct SoundTableTests {
 
         // The credits follow by themselves, and can be skipped.
         #expect(session.screen == .riding)
+        // While it grows dark the last picture stays, and not the village as it is in the game.
+        #expect(session.story == nil && session.storyFrame(SIMD2(440, 956)) != nil)
         for _ in 0..<100 where session.story == nil { try await Task.sleep(for: .milliseconds(50)) }
         #expect(session.story?.scene == .credits && session.screen == .story && session.nextRow == nil)
         for _ in 0..<30 { session.frame(elapsed: 0.1) }
@@ -279,6 +293,7 @@ struct SoundTableTests {
         #expect(session.nextRow == 0)
         for _ in 0..<40 where session.story != nil { session.frame(elapsed: 0.1) }
         #expect(session.screen == .play && session.story == nil && session.storyCard == nil && session.nextRow == nil)
+        #expect(session.storyFrame(SIMD2(440, 956)) == nil)
 
         // They can be watched again from the village, all the way through. The village is loaded before the eye gets there.
         session.openVillage()

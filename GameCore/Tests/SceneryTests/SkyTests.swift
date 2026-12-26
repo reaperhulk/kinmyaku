@@ -165,6 +165,18 @@ import Testing
         }
     }
 
+    /// Even when it was already on its way there slowly.
+    @Test func atOnceIsAtOnce() throws {
+        let game = Game(world: World(seed: 7))
+        var slow = try scenery(game), sudden = try scenery(game)
+        sudden.show(SkyState(.snow), atOnce: true)
+        slow.show(SkyState(.snow))
+        slow.update(game.world, player: SIMD2(20, 0), speed: 0, elapsed: 1)
+        #expect(slow.picture(game, view, time: 5, blend: 1).sky != sudden.picture(game, view, time: 5, blend: 1).sky)
+        slow.show(SkyState(.snow), atOnce: true)
+        #expect(slow.picture(game, view, time: 5, blend: 1).sky == sudden.picture(game, view, time: 5, blend: 1).sky)
+    }
+
     @Test func momentsAreDrawnAndCostOnePart() throws {
         let game = Game(world: World(seed: 7))
         for (kind, sky, age) in [("bolt", SkyName.rain, Float(0.1)), ("farBolt", .rain, 0.1), ("star", .night, 0.5), ("rainbow", .day, 20)] {

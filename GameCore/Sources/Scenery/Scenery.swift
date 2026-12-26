@@ -136,9 +136,7 @@ public struct Scenery: Sendable {
 
     /// Changes the sky slowly, or at once when nobody can see it change.
     public mutating func show(_ state: SkyState, atOnce: Bool = false) {
-        if state != sky.state {
-            if atOnce { moments.clear() } else { moments.change(from: sky.state, to: state) }
-        }
+        if atOnce { moments.clear() } else if state != sky.state { moments.change(from: sky.state, to: state) }
         sky.change(to: state, atOnce: atOnce)
     }
 

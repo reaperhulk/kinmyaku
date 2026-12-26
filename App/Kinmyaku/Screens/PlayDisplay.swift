@@ -57,6 +57,7 @@ struct PlayDisplay: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .takesRoom()
                 }
             }
         }
@@ -65,7 +66,7 @@ struct PlayDisplay: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    private var pauseButton: some View { RoundButton(sign: "pause", title: "Pause", action: pause) }
+    private var pauseButton: some View { RoundButton(sign: "pause", title: "Pause", action: pause).takesRoom() }
 
     private var health: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -102,6 +103,7 @@ struct PlayDisplay: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .plaque()
+        .takesRoom()
         .allowsHitTesting(false)
     }
 
@@ -121,6 +123,7 @@ struct PlayDisplay: View {
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
         .plaque()
+        .takesRoom()
         .allowsHitTesting(false)
     }
 }

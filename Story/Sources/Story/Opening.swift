@@ -189,10 +189,23 @@ struct Opening: Act {
 
     // MARK: Underground
 
+    /// The first row that is seen of each layer.
+    private static func glimpse(_ index: Int) -> Float { Float(index * Layer.rows + [4, 20, 22, 20, 22][index]) }
+
+    func nextRow(at time: Double) -> Float? {
+        switch time {
+        case ..<Self.fall: return Self.glimpse(0)
+        case ..<Self.hall:
+            let index = min(Int((time - Self.fall) / Self.layerTime), 4)
+            return index < 4 ? Self.glimpse(index + 1) : Float(Layer.rows * 5) + 4.1
+        default: return 0
+        }
+    }
+
     /// One glimpse of each layer, faster and faster.
     private func falling(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
         let index = min(Int((t - Self.fall) / Self.layerTime), 4), part = (t - Self.fall) / Self.layerTime - Double(index)
-        let y = Float(index * Layer.rows + [4, 20, 22, 20, 22][index]) + Float(part) * (11 + Float(index))
+        let y = Self.glimpse(index) + Float(part) * (11 + Float(index))
         func middle(_ y: Float) -> Float {
             let row = min(max(y, 0), Float(shaftX.count - 2)), i = Int(row)
             return mix(shaftX[i], shaftX[i + 1], row - Float(i)) + 0.5
