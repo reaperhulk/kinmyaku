@@ -15,6 +15,7 @@ public struct TownTalk: Sendable {
     enum News: Hashable, Sendable {
         case ore(Ore), find(Find), mended(Repair), reached(LiftStop), bought(Tool)
         case lantern, gate(SidePlace), kept(Promise)
+        case crackers, rocket
         case fainted, lampOut, packFull, tooHard
     }
 
@@ -29,6 +30,11 @@ public struct TownTalk: Sendable {
     private var last: Progress?
     /// Promises that were kept when they were last asked. Those from before that are old news.
     private var kept: Set<Promise>?
+    /// Loads sold since something new was found, bought, mended or reached. After a few of them she may need help.
+    private var loads = 0
+    /// Who has helped since then, and with what.
+    private var helpers: Set<Townsperson> = [], advice: Set<String> = []
+    private var faints = 0, darkness = 0
 
     public init() {}
 
@@ -39,22 +45,32 @@ public struct TownTalk: Sendable {
         for event in events {
             switch event {
             case .collected(let ore): if !(last ?? progress).knows(ore), seen.insert(ore).inserted { add(.ore(ore)) }
-            case .found(let find): add(.find(find))
-            case .reached(let stop): add(.reached(stop))
+            case .found(let find): add(.find(find)); getsOn()
+            case .reached(let stop): add(.reached(stop)); getsOn()
             case .lit: add(.lantern)
-            case .gateOpened(let place): add(.gate(place))
-            case .fainted: add(.fainted)
-            case .lampOut: add(.lampOut)
+            case .gateOpened(let place): add(.gate(place)); getsOn()
+            case .fainted: add(.fainted); faints += 1
+            case .lampOut: add(.lampOut); darkness += 1
             case .packFull: add(.packFull)
             case .tooHard: add(.tooHard)
             default: break
             }
         }
         if let last {
-            for repair in Repair.allCases where progress.repairs.contains(repair) && !last.repairs.contains(repair) { add(.mended(repair)) }
-            for tool in Tool.allCases where progress.level(tool) > last.level(tool) { add(.bought(tool)) }
+            for repair in Repair.allCases where progress.repairs.contains(repair) && !last.repairs.contains(repair) { add(.mended(repair)); getsOn() }
+            for tool in Tool.allCases where progress.level(tool) > last.level(tool) { add(.bought(tool)); getsOn() }
+            if progress.crackers > last.crackers { add(.crackers) }
+            if progress.hasRocket, !last.hasRocket { add(.rocket); getsOn() }
+            if last.packCount > 0, progress.packCount == 0, progress.coins > last.coins { loads += 1 }
         }
         last = progress
+    }
+
+    /// She has got somewhere, so nobody needs to help.
+    private mutating func getsOn() {
+        loads = 0
+        helpers = []
+        advice = []
     }
 
     private mutating func add(_ item: News) {
@@ -83,7 +99,9 @@ public struct TownTalk: Sendable {
         if progress.isFinished, said.insert(lines.ending).inserted { return Words(text: lines.ending, tone: "thanks") }
         if isNew, case .neighbour(let one) = person, one.repairs > 0 { return Words(text: lines.thanks, tone: "hello") }
         if let text = lesson(from: person, progress) { return Words(text: text, tone: "hello") }
+        if let text = help(from: person, progress) { return Words(text: text, tone: "ask") }
         if let words = reaction(from: person) { return words }
+        if visit % 2 == 1, progress.finds.contains(.finn), said.insert(TownAdvice.toFinn(person)).inserted { return Words(text: TownAdvice.toFinn(person), tone: "laugh") }
         if visit % 2 == 0, let text = aim(from: person, game) { return Words(text: text, tone: "ask") }
         // The four who never left introduce themselves when there is nothing more urgent.
         if case .neighbour(let one) = person, one.repairs == 0, said.insert(lines.thanks).inserted { return Words(text: lines.thanks, tone: "hello") }
@@ -92,6 +110,22 @@ public struct TownTalk: Sendable {
         chats[person] = turn + 1
         let chat = person.memories(of: promises) + lines.chat, text = chat[turn % chat.count]
         return Words(text: text, tone: ["hum", "wonder", "laugh"][visit % 3])
+    }
+
+    /// For somebody who keeps fainting, keeps running out of light, or brings home one load after another and finds nothing new.
+    private mutating func help(from person: Townsperson, _ progress: Progress) -> String? {
+        if faints >= 2 {
+            faints = 0
+            if let text = mention("fainting", TownAdvice.fainting(progress)) { return text }
+        }
+        if darkness >= 2 {
+            darkness = 0
+            if let text = mention("darkness", TownAdvice.darkness(progress)) { return text }
+        }
+        guard loads >= 3, !progress.isFinished, !helpers.contains(person), let text = TownAdvice.whenStuck(progress).first(where: { !advice.contains($0) }) else { return nil }
+        helpers.insert(person)
+        advice.insert(text)
+        return text
     }
 
     /// Says something about a subject, unless it has been talked about often enough.
@@ -135,6 +169,8 @@ public struct TownTalk: Sendable {
                     : "\(price - progress.coins) more coins, and this pickaxe is yours. It's quicker, and it bites deeper.")
             }
             if hasBegun, !hasLift { all.append("A rope is \(Progress.ropePrice) coins. One tug from anywhere, and you're home, with all you carry.") }
+            if progress.level(.pickaxe) > 0, progress.crackers == 0 { all.append("A boulder in your way? A blast cracker is \(Progress.crackerPrice) coins. One bang, and no more boulder.") }
+            if progress.isRocketForSale { all.append("Kanade's people built a rocket you can wear! \(Progress.rocketPrice) coins. I've only singed one eyebrow.") }
             if gold > 0 { all.append("Gold? Put it away! I don't buy that. The houses need it more than I do.") }
             if progress.coins > 0 { all.append("Copper's worth \(progress.value(of: .copper)) coins, silver \(progress.value(of: .silver)). Go deeper, and it's gems, and I faint.") }
         case .oldMiner:
@@ -191,6 +227,13 @@ public struct TownTalk: Sendable {
             if let text = mention("buy \(tool) \(progress.level(tool))", text) { return text }
         }
         if let text = promised(by: person, game, pick) { return text }
+        for case .tool(let tool, _) in game.goals {
+            if let text = TownAdvice.why(tool, after: progress.level(tool)).flatMap({ mention("why \(tool) \(progress.level(tool))", $0) }) { return text }
+        }
+        if progress.toolLimit < Tool.pickaxe.prices.count, !Tool.allCases.contains(where: progress.canMake),
+           let maker = [Repair.workshop, .forge, .toolmaker, .glassworks].first(where: progress.isAvailable),
+           let text = mention("maker \(maker)", pick(["Kiku has nothing better for you yet. Mend \(maker.spoken), and better tools will come.",
+                                                      "The best tools aren't made yet. They'll be made in \(maker.spoken), once it's mended."])) { return text }
         if let next = open.first(where: { $0.gold > gold }) {
             let missing = next.gold - gold
             let text = pick(["\(missing) more gold, and we could mend \(next.spoken).",
@@ -239,10 +282,13 @@ public struct TownTalk: Sendable {
         for layer in Layer.allCases where layer == .cedarRoots || progress.reached.contains(LiftStop(layer)) {
             if let ability = Ability.allCases.first(where: { $0.layer == layer && !progress.has($0) }),
                let text = mention("ability \(ability)", TownLines.hint(ability)) { return text }
+            if let treasure = Treasure.allCases.first(where: { $0.layer == layer && $0 != .mendedCup && !progress.has($0) && !said.contains(TownAdvice.wish($0)) }),
+               let text = mention("treasure \(treasure)", TownAdvice.wish(treasure)) { return text }
             if !progress.finds.contains(.elara(layer)),
                let text = mention("cat \(layer)", pick(["I heard purring from \(layer.spoken). Or I'm getting old.",
                                                         "Something small and grey went down to \(layer.spoken). It had whiskers."])) { return text }
         }
+        if progress.hasRocket, !progress.has(.mendedCup), let text = mention("treasure cup", TownAdvice.wish(.mendedCup)) { return text }
         let stamps = Place.allCases.count { !progress.finds.contains(.stamp($0)) }
         if stamps > 0, progress.reached.contains(.fireAndIce) {
             return mention("stamps", pick(["\(stamps == 1 ? "One stamp is" : "\(stamps) stamps are") still lost down there. Look in the odd corners.",
