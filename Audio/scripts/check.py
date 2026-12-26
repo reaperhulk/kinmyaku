@@ -16,11 +16,11 @@ from synth import SR, band
 
 bad = []
 # Things in the scenery may begin softly. Everything that props.py makes is one of them.
-GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ in ("props", "company"))
+GENTLE = tuple(n for n in effects.EFFECTS if effects.EFFECTS[n][0].__module__ in ("props", "company", "garden"))
 
 
 # Though they are made by props.py's helpers, these answer something that she does.
-PROMPT = ("wall_", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
+PROMPT = ("wall_", "mirror_turns", "seed_blooms", "garden_blooms", "basin_opens", "finn_dozes", "cracker_", "rocket_spent", "pierce", "wide_blow", "wall_grip", "ground_smash", "treasure_shelved", "daruma_rises", "vein_falls")
 
 
 def expect(ok, text):
