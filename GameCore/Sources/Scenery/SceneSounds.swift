@@ -70,7 +70,6 @@ public struct SceneSounds: Sendable {
             // The places beside the mountain.
             "stone_light_flame": .loop("stone_light_loop"), "path_bowl": now("gold_mote", 3, 8...22), "spring_water": .loop("spring_loop"),
             "monkey_1": now("monkeys_bathe", 3, 7...18), "monkey_2": now("monkeys_bathe", 3, 7...18), "kiln_fire": .loop("kiln_fire_loop"),
-            "almond_blossom": .loop("almond_bees_loop"),
         ]
         for kelp in 1...3 { voices["kelp_\(kelp)"] = .loop("kelp_loop") }
         return voices
