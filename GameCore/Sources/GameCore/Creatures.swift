@@ -97,8 +97,11 @@ public struct Creature: Sendable, Equatable {
     private var pace = 0.0
     private var idle = 0.0
     private var turns = 0
-    /// True from when it meets another walker until they are clear of each other.
-    private var isMeeting = false
+    /// Another walker that is in the way: on which side it is, and whether this one goes or waits until they are clear of each other.
+    struct Meeting: Sendable, Equatable { let side: Double, goes: Bool }
+    private var meeting: Meeting?
+    /// Seconds since something in the way made it turn, and how long it still stands because there was no room.
+    private var sinceTurn = 10.0, stand = 0.0
 
     init(_ kind: CreatureKind, at home: Vec2, roll: Double) {
         self.kind = kind
@@ -212,27 +215,31 @@ public struct Creature: Sendable, Equatable {
     /// Calm: a few steps, a pause, a few steps, never far from home.
     private mutating func stroll(_ dt: Double, _ world: World, speed: Double, range: Double = 2.5) {
         idle -= dt
+        sinceTurn += dt
+        stand -= dt
         if idle <= 0 {
             turns += 1
             // Looks random, and is the same every time.
             let roll = (Double(turns) * 0.6180339 + age * 0.013).truncatingRemainder(dividingBy: 1)
             pace = turns % 2 == 0 ? 0 : speed
             idle = 1.2 + 2.4 * roll
-            if pace > 0, !isMeeting { facing = abs(position.x - home.x) > range ? (home.x < position.x ? -1 : 1) : roll < 0.5 ? -1 : 1 }
+            if pace > 0, meeting == nil { facing = abs(position.x - home.x) > range ? (home.x < position.x ? -1 : 1) : roll < 0.5 ? -1 : 1 }
         }
-        if isMeeting { pace = speed; idle = max(idle, 0.3) }
+        if stand > 0 || meeting.map({ !$0.goes && $0.side == facing }) == true { pace = 0 } else if meeting != nil { pace = speed; idle = max(idle, 0.3) }
         if !walk(dt, world, speed: pace * facing) {
+            // Between a wall and somebody else it waits, and does not turn to and fro.
+            guard sinceTurn > 0.8 else { (pace, stand) = (0, 1.5); return }
             facing = -facing
+            sinceTurn = 0
             if !walk(0, world, speed: pace * facing) { pace = 0 }
         }
     }
 
-    /// Two that meet on a stroll step away from each other, so that they never rest on one spot.
-    /// Takes the side of the other one, or nil when nobody is near.
-    mutating func meet(_ side: Double?) {
-        // Turns once and then keeps going, so that a wall behind it cannot make it dither.
-        if let side, !isMeeting { facing = -side }
-        isMeeting = side != nil
+    /// When two meet on a stroll one walks away, and the other waits unless it is already on its way past, so that they never rest on one spot.
+    mutating func meet(_ other: Meeting?) {
+        // Turns once and then keeps going, past the other one if there is a wall behind it.
+        if let other, meeting == nil, other.goes, facing == other.side, sinceTurn > 2.5 { (facing, sinceTurn) = (-other.side, 0) }
+        meeting = other
     }
 
     /// Glides through open tiles, or only through water. Slides along whatever is in the way.
@@ -529,14 +536,15 @@ public struct Creatures: Codable, Sendable {
         }
     }
 
-    /// The side, -1 or 1, on which another walker stands in the way of a calm one.
-    func sideOfNeighbour(_ index: Int) -> Double? {
+    /// The walker that stands in the way of a calm one.
+    func meeting(_ index: Int) -> Creature.Meeting? {
         let kind = all[index].kind, place = all[index].position
         guard kind.home == .floor, all[index].mood == .calm else { return nil }
         for i in all.indices where i != index {
             let gap = all[i].position.x - place.x
             guard abs(gap) < kind.size.x + all[i].kind.size.x + 0.1, abs(all[i].position.y - place.y) < 0.5, all[i].kind.home == .floor, !all[i].isGone else { continue }
-            return gap == 0 ? (index > i ? -1 : 1) : gap < 0 ? -1 : 1
+            // A meerkat never leaves its hole, and one that has noticed the player has other worries.
+            return .init(side: gap == 0 ? (index > i ? -1 : 1) : gap < 0 ? -1 : 1, goes: index < i || all[i].kind == .meerkat || all[i].mood != .calm)
         }
         return nil
     }
@@ -597,7 +605,7 @@ extension Game {
         for index in creatures.all.indices {
             let place = creatures.all[index].position
             guard abs(place.x - player.position.x) < Creatures.reach.x, abs(place.y - player.position.y) < Creatures.reach.y else { continue }
-            creatures.all[index].meet(creatures.sideOfNeighbour(index))
+            creatures.all[index].meet(creatures.meeting(index))
             for act in creatures.all[index].step(dt, world, player: player, lampIsLit: isLit) {
                 events.append(.creature(creatures.all[index].kind, act, at: creatures.all[index].middle))
             }

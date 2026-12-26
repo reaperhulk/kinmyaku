@@ -126,7 +126,8 @@ import Testing
     /// Two that meet may pass, but they do not stay on one spot.
     @Test(arguments: [(CreatureKind.scorpion, CreatureKind.scarab), (.piglet, .tanuki), (.echidna, .meerkat), (.newt, .fox)])
     func walkersDoNotRestOnEachOther(pair: (CreatureKind, CreatureKind)) {
-        var game = room(player: 3, pair.0, at: 14)
+        // The player stands in the middle, because whatever is further than `Creatures.reach` stands still.
+        var game = room(player: 12, pair.0, at: 14)
         game.creatures.all.append(Creature(pair.1, at: Vec2(14.2, 4), roll: 0.3))
         var together = 0.0, longest = 0.0
         for _ in 0..<Int(180 / Game.step) {
@@ -137,6 +138,33 @@ import Testing
             longest = max(longest, together)
         }
         #expect(longest < 3, "\(pair) stood on each other for \(longest) s")
+    }
+
+    /// Between a wall and a neighbour there is little room. They wait there, and do not turn to and fro.
+    @Test func walkersDoNotTremble() {
+        var quick = 0, longest = 0.0
+        for seed in 1...8 {
+            let world = World(seed: UInt64(seed)), player = Game(world: world).player
+            var creatures = Creatures()
+            creatures.place(in: world)
+            for index in creatures.all.indices where creatures.all[index].kind.home == .floor { creatures.all[index].rest = 1000 }
+            var turns = creatures.all.map { _ in [Double]() }, together = creatures.all.map { _ in 0.0 }
+            for step in 0..<Int(120 / Game.step) {
+                let time = Double(step) * Game.step
+                for index in creatures.all.indices where creatures.all[index].kind.home == .floor {
+                    let facing = creatures.all[index].facing, other = creatures.meeting(index)
+                    creatures.all[index].meet(other)
+                    _ = creatures.all[index].step(Game.step, world, player: player, lampIsLit: true)
+                    together[index] = other == nil ? 0 : together[index] + Game.step
+                    longest = max(longest, together[index])
+                    guard creatures.all[index].facing != facing else { continue }
+                    turns[index] = turns[index].filter { time - $0 < 1 } + [time]
+                    if turns[index].count > 3 { quick += 1 }
+                }
+            }
+        }
+        #expect(quick == 0, "\(quick) times more than three turns in a second")
+        #expect(longest < 15, "Two were in each other's way for \(longest) s")
     }
 
     @Test func everyKindHasRoomToLive() {
