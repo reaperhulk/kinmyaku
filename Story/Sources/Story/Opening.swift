@@ -6,8 +6,9 @@ import Scenery
 /// A calm evening, the earthquake, the fall down the crack to the bowl, and Elara going after a spark of gold.
 struct Opening: Act {
     static let shock = 6.2, fall = 9.0, hall = 13.0, breaks = 14.0, back = 16.0, dive = 19.0, length = 24.0
-    /// Where the street opens, and where Elara sits.
-    static let crack: Float = 20.85, porch = 19.25
+    /// Where the street opens, under the red gate, and where Elara sits, before the shrine. The mine is made from the crack, once its `boards` are laid.
+    static let boards = 21.75
+    static let crack: Float = 12, porch = 10.4
     private static let layerTime = (hall - fall) / 5
 
     let sets: Set<SceneName> = [.common, .extras, .village, .theSeam, .moreTheSeam, .backTheSeam, .story]
@@ -29,7 +30,7 @@ struct Opening: Act {
     init(_ game: Game, _ scenery: Scenery, _ sheets: [SceneName: PartSheet]) {
         backdrop = Backdrop(game, scenery, sheets, sets: sets)
         home = game.player.position.x
-        lead = Lead(game.player, x: 18.3)
+        lead = Lead(game.player, x: 9.45)
         let porch = Float(Self.porch)
         elara = Hopper(at: Self.porch, hops: [
             .init(start: 17.3, length: 0.42, from: SIMD2(porch, 0), to: SIMD2(porch + 0.35, 0), height: 0.5),
@@ -51,8 +52,8 @@ struct Opening: Act {
 
         var breaking: [Repair: Double] = [:], bursts: [Burst] = []
         for (repair, buildings) in backdrop.street.buildings {
-            let near = buildings.map { abs($0.middle.x - Self.crack) }.min() ?? 0
-            breaking[repair] = repair == .lanterns ? 7.0 : Self.shock + 0.15 + 0.17 * Double(near)
+            let near = buildings.map { abs($0.middle.x - Self.crack) }.min() ?? 0, delay = Double(min(near, 14))
+            breaking[repair] = repair == .lanterns ? 7.0 : Self.shock + 0.15 + 0.17 * delay
             for building in buildings {
                 let isSmall = building.half.x < 0.6
                 bursts.append(Burst(kind: .dust, time: breaking[repair]!, middle: building.middle, half: building.half, count: isSmall ? 3 : 12))
@@ -65,7 +66,7 @@ struct Opening: Act {
             Burst(kind: .dust, time: Self.shock, middle: mouth, half: SIMD2(0.6, 0.1), count: 12, power: 1.6),
             Burst(kind: .dust, time: Self.dive + 0.5, middle: mouth, half: SIMD2(0.3, 0.1), count: 4, power: 0.6),
             Burst(kind: .gold, time: Self.dive + 0.55, middle: mouth, half: SIMD2(0.3, 0.1), count: 10),
-            Burst(kind: .dust, time: 22.7, middle: mouth, half: SIMD2(0.6, 0.1), count: 9, power: 0.8),
+            Burst(kind: .dust, time: Self.boards, middle: mouth, half: SIMD2(0.6, 0.1), count: 9, power: 0.8),
         ]
         (self.breaking, self.bursts) = (breaking, bursts)
     }
@@ -77,8 +78,8 @@ struct Opening: Act {
         if passes(21.35) { lead.cheer() }
         let run = Double(ease(time, 19.3, 20.25))
         let look = time > Self.shock + 0.6 && time < Self.fall ? 0.5 : time > 20.2 && time < 21.3 ? 1 : 0
-        lead.update(dt, x: 18.3 + (home - 18.3) * run, look: look, facing: 1, events: events)
-        elara.update(dt, looksAt: time < Self.back ? SIMD2(Float(18.3), 0) : Self.spark(time) ?? SIMD2(Self.crack, 0))
+        lead.update(dt, x: 9.45 + (home - 9.45) * run, look: look, facing: 1, events: events)
+        elara.update(dt, looksAt: time < Self.back ? SIMD2(Float(9.45), 0) : Self.spark(time) ?? SIMD2(Self.crack, 0))
     }
 
     mutating func close(at time: Double) {}
@@ -86,8 +87,8 @@ struct Opening: Act {
     /// The spark's way out of the crack, past Elara's nose and home again.
     static func spark(_ t: Double) -> SIMD2<Float>? {
         let way: [(Double, SIMD2<Float>)] = [
-            (15.9, SIMD2(crack, 1.2)), (16.5, SIMD2(crack, 0.1)), (17.0, SIMD2(20.3, -0.95)), (17.45, SIMD2(19.75, -0.80)), (17.75, SIMD2(20.05, -1.15)),
-            (18.3, SIMD2(20.6, -0.70)), (18.7, SIMD2(20.95, -0.85)), (19.0, SIMD2(20.95, -0.35)), (19.35, SIMD2(crack, 1.4)), (19.6, SIMD2(crack, 2.6)),
+            (15.9, SIMD2(crack, 1.2)), (16.5, SIMD2(crack, 0.1)), (17.0, SIMD2(11.45, -0.95)), (17.45, SIMD2(10.9, -0.80)), (17.75, SIMD2(11.2, -1.15)),
+            (18.3, SIMD2(11.75, -0.70)), (18.7, SIMD2(12.1, -0.85)), (19.0, SIMD2(12.1, -0.35)), (19.35, SIMD2(crack, 1.4)), (19.6, SIMD2(crack, 2.6)),
         ]
         guard t > way[0].0, t < way[way.count - 1].0, let next = way.firstIndex(where: { $0.0 > t }) else { return nil }
         let (a, b) = (way[max(next - 2, 0)].1, way[next - 1].1), (c, d) = (way[next].1, way[min(next + 1, way.count - 1)].1)
@@ -117,17 +118,17 @@ struct Opening: Act {
     private func street(_ t: Double, _ screen: SIMD2<Float>) -> StoryFrame {
         var shot: Shot
         if t < Self.back {
-            shot = Shot(20.3, -2.8, 9, 7.4, up: 0.4).to(Shot(19.7, -1.4, 5.2, 4.2, up: 0.4), ease(t, 0.4, 4.6)).to(Shot(20.6, -2.4, 9, 7, up: 0.4), ease(t, 5.9, 7.2))
+            shot = Shot(11.45, -2.8, 9, 7.4, up: 0.4).to(Shot(10.85, -1.4, 5.2, 4.2, up: 0.4), ease(t, 0.4, 4.6)).to(Shot(11.75, -2.4, 9, 7, up: 0.4), ease(t, 5.9, 7.2))
             shot.middle.y += 2.4 * ease(t, 8.3, 9.2)
         } else {
-            shot = Shot(20.0, -0.9, 5.0, 4.2, up: 0.3).to(Shot(20.0, -0.9, 4.2, 3.7, up: 0.3), ease(t, 16, 18.6)).to(Shot(20.2, -0.8, 5.6, 4.6, up: 0.15), ease(t, 19.1, 20.6))
-                .to(.play(backdrop.game.player.position, screen), ease(t, 21.6, 23.7))
+            shot = Shot(11.15, -0.9, 5.0, 4.2, up: 0.3).to(Shot(11.15, -0.9, 4.2, 3.7, up: 0.3), ease(t, 16, 18.6)).to(Shot(11.35, -0.8, 5.6, 4.6, up: 0.15), ease(t, 19.1, 20.6))
+                .to(.play(backdrop.game.player.position, screen), ease(t, Self.boards, 23.7))
         }
         shot.middle += shake(t)
         let (view, tile) = shot.camera(screen)
-        let open = ease(t, Self.shock, Self.shock + 0.5) * (1 - ease(t, 22.6, 23.7))
+        let open = ease(t, Self.shock, Self.shock + 0.5) * (t < Self.boards ? 1 : 0)
         let place = SIMD2(Self.crack, 0.02)
-        let picture = backdrop.village(view, t, between: { picture in
+        let picture = backdrop.village(view, t, hasMine: t >= Self.boards, between: { picture in
             guard open > 0 else { return }
             picture.batch(.story) { list in
                 for (name, strength) in [("quake_gap", Float(1)), ("quake_gap_light", 0.75 + 0.25 * Float(sin(t * 3.1)))] {
@@ -151,7 +152,7 @@ struct Opening: Act {
         if let cat = elara.figure(at: t) { frame.figures.append(cat) }
         frame.figures.append(lead.figure)
         frame.lamps = Backdrop.lamps(lamps, frame.scenery, view)
-        frame.veil = max(1 - ease(t, 0.1, 1.3), blink(t, at: Self.fall, 0.16), blink(t, at: Self.back, 0.3))
+        frame.veil = max(1 - ease(t, 0.1, 1.3), blink(t, at: Self.fall, 0.16), blink(t, at: Self.back, 0.3), blink(t, at: Self.boards, 0.35))
         return frame
     }
 
@@ -173,7 +174,7 @@ struct Opening: Act {
     private func addBirds(_ t: Double, to picture: inout Scenery.Picture) {
         let sheet = backdrop.villageSheet
         guard t < 9, let part = sheet.parts["sparrow"] else { return }
-        let perches: [SIMD2<Float>] = [SIMD2(19.7, -2.08), SIMD2(20.1, -2.1), SIMD2(21.5, -2.06), SIMD2(17.0, -2.62), SIMD2(22.0, -1.55)]
+        let perches: [SIMD2<Float>] = [SIMD2(11.3, -2.8), SIMD2(11.7, -2.76), SIMD2(12.9, -2.82), SIMD2(9.85, -2.4), SIMD2(13.1, -2.86)]
         picture.batch(.village, inFront: true) { list in
             for (i, perch) in perches.enumerated() {
                 let age = Float(max(0, t - 5.15 - Double(roll(i, 3)) * 0.35)), side: Float = i % 2 == 0 ? -1 : 1

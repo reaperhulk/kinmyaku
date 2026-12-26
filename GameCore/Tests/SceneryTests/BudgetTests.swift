@@ -55,7 +55,7 @@ import Testing
         let isReport = ProcessInfo.processInfo.environment["REPORT"] != nil
         var costs: [String: Cost] = [:]
         func look(_ place: String, _ scenery: Scenery, _ game: Game, _ camera: SIMD2<Float>, _ time: Double) {
-            let used = scenery.sets(near: camera.y, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
+            let used = scenery.sets(near: camera.y, column: camera.x, repairs: game.progress.repairs).reduce(0) { $0 + memory[$1]! }
             for reach in Self.screens {
                 let view = View(camera: camera, reach: reach)
                 var cost = Self.cost(scenery.picture(game, view, time: time, blend: 1), sheets, view)
@@ -74,7 +74,7 @@ import Testing
                 game.progress.repairs = isMended ? Set(Repair.allCases) : []
                 for sky in SkyName.allCases {
                     scenery.show(SkyState(sky), atOnce: true)
-                    for column in stride(from: Float(4), through: 36, by: 4) { look(isMended ? "festival" : "broken village", scenery, game, SIMD2(column, -0.4), Double(column)) }
+                    for column in stride(from: Float(-36), through: 76, by: 4) { look(isMended ? "festival" : "broken village", scenery, game, SIMD2(column, -0.4), Double(column)) }
                 }
             }
         }
