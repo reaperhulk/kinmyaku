@@ -18,9 +18,13 @@ func ramp(_ low: Double, _ high: Double, _ x: Double) -> Double {
 }
 
 /// Turns a point about the origin. Positive angles go clockwise on screen.
-func turned(_ p: Point, _ angle: Double) -> Point {
-    let (c, s) = (cos(angle), sin(angle))
-    return Point(p.x * c - p.y * s, p.x * s + p.y * c)
+func turned(_ p: Point, _ angle: Double) -> Point { Turn(angle)(p) }
+
+/// The same for many points.
+struct Turn {
+    private let c: Double, s: Double
+    init(_ angle: Double) { (c, s) = (cos(angle), sin(angle)) }
+    func callAsFunction(_ p: Point) -> Point { Point(p.x * c - p.y * s, p.x * s + p.y * c) }
 }
 
 /// How far a value moves toward its goal in `dt`, the same at any frame rate.

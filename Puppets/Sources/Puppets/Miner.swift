@@ -422,17 +422,17 @@ public struct Miner: Sendable {
     private mutating func follow(_ dt: Double) {
         let lift = speed.y > 0 ? 620.0 : 170
         let air = Point(-speed.x * 640, lerp(-speed.y * lift, -14000, weights.steam))
-        let wet = weights.wet
+        let wet = weights.wet, head = head, body = body
         for i in hair.indices {
             // Under the helmet her hair comes out at the collar.
             let root = lerp(MinerArt.locks[i].root, Point(-34 + 4 * Double(i), 0), ramp(0.2, 0.9, helmet))
-            hair[i].step(root: placeHead(root), tilt: joints.headAngle, facing: turn, air: air, stretch: (1 + curl.value) * lerp(1, 0.8, helmet), water: wet, time: time, dt)
+            hair[i].step(root: head(root), tilt: joints.headAngle, facing: turn, air: air, stretch: (1 + curl.value) * lerp(1, 0.8, helmet), water: wet, time: time, dt)
         }
         for i in bandEnds.indices {
-            bandEnds[i].step(root: placeHead(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, water: wet, time: time * lerp(1.7, 1, wet), dt)
+            bandEnds[i].step(root: head(MinerArt.headband[0]), tilt: joints.headAngle, facing: turn, air: air, water: wet, time: time * lerp(1.7, 1, wet), dt)
         }
         for i in sashEnds.indices {
-            sashEnds[i].step(root: placeBody(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, water: wet, time: time, dt)
+            sashEnds[i].step(root: body(Self.sashRoots[i]), tilt: 0, facing: turn, air: air, water: wet, time: time, dt)
         }
         let swinging = weights.dig > 0.5 && pickOut > 0.9 && ((rhythm - 0.07)...(rhythm + 0.005)).contains(sinceHit)
         for i in smear.indices { smear[i].age += dt }

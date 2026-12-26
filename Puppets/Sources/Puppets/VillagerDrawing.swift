@@ -267,7 +267,8 @@ extension Villager {
     private static let sole = Shape("M-16,17L42,17L42,22L-16,22Z")
 
     private func drawFoot(_ mesh: inout Mesh, _ foot: (ankle: Point, toe: Double, line: Double), _ leg: (limb: Limb, size: Double)?, near: Bool, _ body: (Point) -> Point) {
-        func move(_ p: Point) -> Point { body(foot.ankle + turned(p, foot.toe * degrees)) }
+        let ankle = foot.ankle, way = Turn(foot.toe * degrees)
+        func move(_ p: Point) -> Point { body(ankle + way(p)) }
         switch look.shoe {
         case .boot:
             let leather = near ? Ink.boot : .boot2

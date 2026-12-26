@@ -90,7 +90,8 @@ extension Finn {
         let ground = Point(x, floor) * Puppet.unitsPerTile
         let hips = Point(7 * sin(swing) * walk - 16 * rising * side, lerp(-56, -19, low) - 24 * rising + dip * (1 - 0.7 * low))
         let bent = lean.value + side * (0.85 * rising + 0.13 * cuddle) + sway + giggle
-        func chest(_ p: Point) -> Point { ground + hips + turned(p - Self.hips, bent) }
+        let seat = ground + hips, upright = Turn(bent)
+        func chest(_ p: Point) -> Point { seat + upright(p - Self.hips) }
 
         func legs() {
             for (i, foot) in [-1.0, 1].enumerated() {
@@ -211,7 +212,8 @@ extension Finn {
     }
 
     private func riding(_ seat: Point, _ lean: Double) -> (Point) -> Point {
-        { p in seat + turned(p - Self.hips, lean) }
+        let way = Turn(lean)
+        return { p in seat + way(p - Self.hips) }
     }
 
     private func drawRidingLeg(_ mesh: inout Mesh, seat: Point, ankle: Point) {
@@ -263,8 +265,9 @@ extension Finn {
 
     /// A fox's face, printed on the cloth.
     private func drawFox(_ mesh: inout Mesh, at place: Point, angle: Double) {
+        let way = Turn(angle)
         func put(_ points: [Point], _ ink: Ink, flip: Double = 1) {
-            mesh.round(points.map { place + turned(Point($0.x * flip, $0.y), angle) }, ink, line: 0)
+            mesh.round(points.map { place + way(Point($0.x * flip, $0.y)) }, ink, line: 0)
         }
         put(FinnArt.fox, .ginger2)
         for flip in [-1.0, 1] {
@@ -278,7 +281,8 @@ extension Finn {
     /// A sock, with another colour at the toes and the heel.
     private func drawFoot(_ mesh: inout Mesh, _ ankle: Point, angle: Double, flip: Double) {
         let across = (flip < 0 ? -1.0 : 1) * max(0.4, abs(flip))
-        func move(_ p: Point) -> Point { ankle + turned(Point(p.x * across, p.y), angle) }
+        let way = Turn(angle)
+        func move(_ p: Point) -> Point { ankle + way(Point(p.x * across, p.y)) }
         mesh.fill(FinnArt.foot, .coat, by: move)
         mesh.fill(FinnArt.toe, .mustard, line: 0, by: move)
         mesh.fill(FinnArt.heel, .mustard, line: 0, by: move)
@@ -362,15 +366,17 @@ extension Finn {
     private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double, size: Double = Finn.headSize) {
         // A quick turn of the head keeps some width, so it never looks like a card.
         let across = (gazeTurn < 0 ? -1.0 : 1) * max(0.56, abs(gazeTurn))
-        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * size }
-        func features(_ p: Point) -> Point { move(p + 3.5 * look) }
+        let way = Turn(tilt), gaze = 3.5 * look
+        func move(_ p: Point) -> Point { centre + way(Point(p.x * across, p.y)) * size }
+        func features(_ p: Point) -> Point { move(p + gaze) }
 
         // Too thin for an outline. They bounce a moment after the head.
         for (i, line) in FinnArt.curls.enumerated() {
             let root = line[0]
+            let swing = curls.value * 0.5 + 0.07 * sin(time * 1.8 + Double(i) * 1.9)
             let bent = line.map { p -> Point in
                 let q = p - root, late = clamp(length(q) / 16)
-                return move(root + turned(q, (curls.value * 0.5 + 0.07 * sin(time * 1.8 + Double(i) * 1.9)) * late))
+                return move(root + turned(q, swing * late))
             }
             mesh.band(ribbon(bent, width: { 4.5 - 2 * $0 }), .ginger, line: 0)
         }
@@ -420,7 +426,8 @@ extension Finn {
     func drawBear(_ mesh: inout Mesh) {
         let seat = Point(home - 0.29, floor) * Puppet.unitsPerTile
         let tilt = -0.06 + 0.10 * bear.value
-        func move(_ p: Point) -> Point { seat + turned(p, tilt) }
+        let way = Turn(tilt)
+        func move(_ p: Point) -> Point { seat + way(p) }
         func part(_ centre: Point, _ rx: Double, _ ry: Double, _ ink: Ink, angle: Double = 0, line: Double = 1) {
             mesh.round(ellipse(.zero, rx, ry, detail: 20).map { move(centre + turned($0, angle)) }, ink, line: line)
         }

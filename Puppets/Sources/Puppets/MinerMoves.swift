@@ -397,42 +397,22 @@ extension Miner {
         joints = j
     }
 
-    /// Bends a point of the drawn body between the hips and the chest, and lets the hem swing.
-    func bodyPoint(_ p: Point) -> Point {
-        let j = joints
-        let low = j.hips + turned(p - Point(0, MinerArt.hips), j.lean)
-        let high = j.waist + turned(p - Point(0, MinerArt.waist), j.chestAngle)
-        var out = lerp(low, high, ramp(-246, -276, p.y))
-        let h = ramp(-240, -186, p.y)
-        if h > 0 {
-            out -= Point(hem.value * 20, abs(hem.value) * 6) * h
-            // The coat opens round the knees.
-            let front = max(j.nearLeg.middle.x, j.farLeg.middle.x), back = min(j.nearLeg.middle.x, j.farLeg.middle.x)
-            let open = p.x > 0 ? clamp(front - 24, 0, 80) : clamp(back + 4, -60, 0)
-            out.x += h * open * 0.34 * abs(p.x) / 37
-            // Water fills it like a bell.
-            out += Point(p.x / 37 * (9 + 4 * sin(time * 2.1)), -7) * (h * weights.wet)
-        }
-        return out
-    }
     func headPoint(_ p: Point) -> Point { joints.neck + turned(p, joints.headAngle) }
 
     // MARK: From facing right to the world
 
-    /// Smooth turn, from 1 to -1.
-    private var quarter: Double { sin(turn * .pi / 2) }
-    private func width(_ least: Double) -> Double { (turn < 0 ? -1 : 1) * max(least, abs(quarter)) }
+    /// These hold all that a moment needs to put the many points of a drawing in their places. Working that out again for each
+    /// point, out of everything the miner knows, took a quarter of the time of drawing her.
+    var stand: Stand { Stand(self) }
+    var body: BodyPlace { BodyPlace(self) }
+    var head: HeadPlace { HeadPlace(self, least: 0.78) }
+    var face: HeadPlace { HeadPlace(self, least: 0.5) }
 
-    /// Joints cross over as the miner turns, while each part keeps some of its own width,
-    /// so that the body swings round instead of flattening like paper.
-    func place(_ p: Point, about middle: Double, least: Double) -> Point {
-        let x = middle * quarter + (p.x - middle) * width(least)
-        return origin + Point(x * (1 - joints.squash * 0.45), p.y * (1 + joints.squash * 0.45))
-    }
-    func place(_ p: Point) -> Point { place(p, about: p.x, least: 0) }
-    func placeBody(_ p: Point) -> Point { place(bodyPoint(p), about: joints.waist.x, least: 0.72) }
-    func placeHead(_ p: Point) -> Point { place(headPoint(p), about: joints.neck.x, least: 0.78) }
-    func placeFace(_ p: Point) -> Point { place(headPoint(p), about: joints.neck.x, least: 0.5) }
+    func place(_ p: Point, about middle: Double, least: Double) -> Point { stand(p, about: middle, least: least) }
+    func place(_ p: Point) -> Point { stand(p) }
+    func placeBody(_ p: Point) -> Point { body(p) }
+    func placeHead(_ p: Point) -> Point { head(p) }
+    func placeFace(_ p: Point) -> Point { face(p) }
     /// Where Elara sits. When Finn has the back, she looks out of the cloth behind him.
     var riderSeat: Point { passenger == nil ? Point(-62, -318) : Point(-128, -262) }
 
@@ -445,4 +425,65 @@ extension Miner {
         return lerp(lerp(from, top, t), lerp(top, seat, t), t)
     }
     var backLean: Double { side * (0.08 + joints.chestAngle * 0.8) * ramp(0.4, 1, lift) }
+}
+
+/// Joints cross over as the miner turns, while each part keeps some of its own width,
+/// so that the body swings round instead of flattening like paper.
+struct Stand {
+    /// Smooth turn, from 1 to -1.
+    private let quarter: Double
+    private let side: Double, origin: Point, size: Point
+
+    init(_ miner: Miner) {
+        quarter = sin(miner.turn * .pi / 2)
+        side = miner.turn < 0 ? -1 : 1
+        origin = miner.origin
+        size = Point(1 - miner.joints.squash * 0.45, 1 + miner.joints.squash * 0.45)
+    }
+
+    func callAsFunction(_ p: Point, about middle: Double, least: Double) -> Point {
+        let x = middle * quarter + (p.x - middle) * (side * max(least, abs(quarter)))
+        return origin + Point(x, p.y) * size
+    }
+    func callAsFunction(_ p: Point) -> Point { self(p, about: p.x, least: 0) }
+}
+
+/// Bends a point of the drawn body between the hips and the chest, and lets the hem swing.
+struct BodyPlace {
+    private let stand: Stand, hips: Point, waist: Point, low: Turn, high: Turn
+    private let hem: Point, front: Double, back: Double, bell: Double, wet: Double
+
+    init(_ miner: Miner) {
+        let j = miner.joints
+        stand = miner.stand
+        (hips, waist, low, high) = (j.hips, j.waist, Turn(j.lean), Turn(j.chestAngle))
+        hem = Point(miner.hem.value * 20, abs(miner.hem.value) * 6)
+        // The coat opens round the knees.
+        front = clamp(max(j.nearLeg.middle.x, j.farLeg.middle.x) - 24, 0, 80)
+        back = clamp(min(j.nearLeg.middle.x, j.farLeg.middle.x) + 4, -60, 0)
+        bell = 9 + 4 * sin(miner.time * 2.1)
+        wet = miner.weights.wet
+    }
+
+    func callAsFunction(_ p: Point) -> Point {
+        var out = lerp(hips + low(p - Point(0, MinerArt.hips)), waist + high(p - Point(0, MinerArt.waist)), ramp(-246, -276, p.y))
+        let h = ramp(-240, -186, p.y)
+        if h > 0 {
+            out -= hem * h
+            out.x += h * (p.x > 0 ? front : back) * 0.34 * abs(p.x) / 37
+            // Water fills it like a bell.
+            out += Point(p.x / 37 * bell, -7) * (h * wet)
+        }
+        return stand(out, about: waist.x, least: 0.72)
+    }
+}
+
+struct HeadPlace {
+    private let stand: Stand, neck: Point, angle: Turn, least: Double
+
+    init(_ miner: Miner, least: Double) {
+        (stand, neck, angle, self.least) = (miner.stand, miner.joints.neck, Turn(miner.joints.headAngle), least)
+    }
+
+    func callAsFunction(_ p: Point) -> Point { stand(neck + angle(p), about: neck.x, least: least) }
 }
