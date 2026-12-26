@@ -5,6 +5,7 @@ Each NAME.png is 1024 px, repeats on both axes and covers 6 by 6 game tiles.
   green  form: 0 shaded, 128 plain, 255 raised
   blue   second ink: pebbles, lava, gold, glaze
 materials.json holds four inks for each (night, edge, lit, close) and the same for the second ink.
+"far" is the distance behind the openings of a wall, at the top and the bottom of the screen.
 "glow" means the second ink gives off light and ignores the lamp.
 """
 import json, sys, os
@@ -265,8 +266,11 @@ MATERIALS.update(
  redsand=(redsand, I('2a2448', '5c3850', 'b4583c', 'e2905c'), I('342e50', '744e68', 'd49070', 'f2cca0')), tidemud=(tidemud, I('24284a', '4e3c54', '985444', 'c88a64'), I('344868', '7090a0', 'd8d0b8', 'f6ecd0')),
  goldreef=(goldreef, I('142444', '30506e', '7c9498', 'c8c8b0'), I('c08a30', 'd8a640', 'eec468', 'f8e4a4')))
 GLOW = GLOW + ('goldreef',)
+# The distance behind the openings of each wall, at the top and at the bottom of the screen.
+FAR = dict(cedar=I('3f7488', 'c0ceb0'), ice=I('2b5a86', 'c8dec8'), rose=I('bc7c66', 'f8dfa8'), red=I('8a4a5c', 'f4be74'), sea=I('2c6684', 'cfe0bc'), seam=I('1a2150', '7a6c94'))
+WALLS = dict(wall1='cedar', wall2='cedar', cedarwall='cedar', icewall='ice', basaltwall='ice', bluewall='ice', rosewall='rose', tombwall='rose', glyphwall='rose', redwall='red', rootwall='red', seawall='sea', grottowall='sea', seamwall='seam')
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for k in sys.argv[2:] or MATERIALS: Image.fromarray((np.stack(MATERIALS[k][0](), -1) * 255 + .5).astype('u1')).save(f'{out}/{k}.png')
-    if not sys.argv[2:]: json.dump({k: dict(inks=a, second=b, glow=k in GLOW, tiles=TILES) for k, (_, a, b) in MATERIALS.items()}, open(f'{out}/materials.json', 'w'), indent=1)
+    if not sys.argv[2:]: json.dump({k: dict(inks=a, second=b, glow=k in GLOW, tiles=TILES, **({'far': FAR[WALLS[k]]} if k in WALLS else {})) for k, (_, a, b) in MATERIALS.items()}, open(f'{out}/materials.json', 'w'), indent=1)
 if __name__ == '__main__': main()

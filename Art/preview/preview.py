@@ -14,7 +14,7 @@ WORLD = HERE.parents[1] / "Assets/World"
 SETS = ["Common", "Village", "CedarRoots", "FireAndIce", "RoseCity", "RedEarth", "EdgeOfTheSea", "Extras", "Nursery", "TheSeam",
         "MoreCedarRoots", "MoreFireAndIce", "MoreRoseCity", "MoreRedEarth", "MoreEdgeOfTheSea", "MoreTheSeam",
         "BackCedarRoots", "BackFireAndIce", "BackRoseCity", "BackRedEarth", "BackEdgeOfTheSea", "BackTheSeam",
-        "MarksCedarRoots", "MarksFireAndIce", "MarksRoseCity", "MarksRedEarth", "MarksEdgeOfTheSea", "Thresholds", "Stamps", "Weather", "VillageSnow", "Shrine", "Festival", "Landings", "Story", "TownWest", "TownEast", "VillageFlourishes", "CaveFlourishes", "Places"]     # as in SceneName
+        "MarksCedarRoots", "MarksFireAndIce", "MarksRoseCity", "MarksRedEarth", "MarksEdgeOfTheSea", "Thresholds", "Stamps", "Weather", "VillageSnow", "Shrine", "Festival", "Landings", "Story", "TownWest", "TownEast", "VillageFlourishes", "CaveFlourishes", "Places", "SideStories"]     # as in SceneName
 NAMES = [n for n in __import__("re").search(r"names = \[(.*?)\]", (HERE.parents[1] / "GameCore/Sources/Scenery/GroundMap.swift").read_text(), 16).group(1).replace('"', "").replace("\n", "").replace(" ", "").split(",") if n]
 
 def rgb(h): return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
@@ -45,8 +45,8 @@ def main(width, scenes):
     used = set().union(*(sets_in(s) for s in scenes))
     materials = json.loads((WORLD / "Ground/materials.json").read_text()); data = struct.pack("i", len(NAMES))
     for n in NAMES:
-        m = materials[n]; inks = sum((rgb(c) for c in m["inks"] + (m["second"] or m["inks"])), [])
-        data += struct.pack("36f", *inks, bool(m["second"]), m["glow"], m["tiles"], NAMES.index(n))
+        m = materials[n]; inks = sum((rgb(c) for c in m["inks"] + (m["second"] or m["inks"]) + (m.get("far") or m["inks"][2:3] * 2)), [])
+        data += struct.pack("44f", *inks, bool(m["second"]), m["glow"], m["tiles"], NAMES.index(n))
     noise = np.dstack([np.asarray(Image.open(WORLD / "noise.png").convert("RGB")), np.asarray(Image.open(WORLD / "grain.png").convert("L"))])
     data += picture(noise) + b"".join(picture(np.asarray(Image.open(WORLD / f"Ground/{n}.png").convert("RGBA"))) for n in NAMES)
     data += struct.pack("i", len(SETS))

@@ -3,6 +3,7 @@
 #   App/phone.sh            the heaviest scenes, the story and fourteen minutes in all of play, and then leaves the game ready to play
 #   App/phone.sh measure    only the heaviest scenes, about two minutes
 #   App/phone.sh soak 5     only the story and the play, for so many minutes
+# EXTRA="-scenes 0" App/phone.sh soak 5 leaves out the story, and EXTRA="-bare 1" the display over the world
 #   App/phone.sh lab        what each layer costs with the graphics chip at full speed, about four minutes. The game then stays
 #                           open and awake, so that the next version can be measured without unlocking the phone again
 #   App/phone.sh play       only puts the game on the phone and opens it
@@ -12,7 +13,7 @@ set -e -u -o pipefail
 self=${0:A}
 cd ${self:h}
 app=com.reaperhulk.kinmyaku what=${1:-all} minutes=${2:-14} out=${self:h:h}/.build/phone
-[[ $what == (all|measure|soak|lab|play) && $minutes == <1-> ]] || { sed -n '2,10s/^# *//p' $self; exit 2 }
+[[ $what == (all|measure|soak|lab|play) && $minutes == <1-> ]] || { sed -n '2,11s/^# *//p' $self; exit 2 }
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 mkdir -p $out/results
 
@@ -99,7 +100,7 @@ if [[ $what != play ]]; then
   install measure
   case $what in
     measure) last="measurement finished" run measure -measure 1 ;;
-    soak) last="soak finished" run soak -soak $minutes ;;
+    soak) last="soak finished" run soak -soak $minutes ${=EXTRA:-} ;;
     lab) lab ;;
     all) last="soak finished" run all -measure 1 -soak $minutes ;;
   esac

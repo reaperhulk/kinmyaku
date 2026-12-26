@@ -20,6 +20,8 @@ public struct Cast: Sendable {
     private var elaras: [Layer: Elara] = [:]
     private var villageElara: Elara?
     private var finn: Finn?
+    /// Where to put Finn's words, in tiles, while he rides along awake or asleep.
+    public var finnsMouth: SIMD2<Double>? { miner.finnsMouth }
     public private(set) var villagers = VillagerCast()
     private var creatures = CreatureCast()
 
@@ -40,9 +42,10 @@ public struct Cast: Sendable {
     ///   - position: where to draw the feet, between the last two steps of the game.
     ///   - events: everything that happened since the last drawn frame.
     ///   - reach: how many tiles can be seen from the player to each side and up or down.
+    ///   - points: what Finn shows her from her back, in tiles.
     ///   - seen: the columns that are on the screen. Villagers outside them live on, but are not drawn.
     public mutating func update(_ dt: Double, _ game: Game, position: Vec2, input: Input, events: [Event], reach: Vec2,
-                                seen: ClosedRange<Double> = -.infinity ... .infinity) {
+                                seen: ClosedRange<Double> = -.infinity ... .infinity, points: Vec2? = nil) {
         func isNear(_ place: Vec2) -> Bool { abs(place.x - position.x) < reach.x * 2 + 2 && abs(place.y - position.y) < reach.y + 3 }
 
         for hidden in game.world.hidden {
@@ -65,7 +68,15 @@ public struct Cast: Sendable {
             if elara.isInBasket || isLeftBehind { miner.carriesElara = true }
             elaras[layer] = elara.isInBasket || isLeftBehind || (isHidden && !isNear(elara.position)) ? nil : elara
         }
-        let hasFinn = finn.map { isNear($0.position) } ?? false
+        // Once Finn has had his hug he comes along. A game that goes on later starts with him on her back.
+        let isFound = game.progress.finds.contains(.finn) && !events.contains { $0 == .found(.finn) }
+        if isFound, !miner.carriesFinn {
+            if let finn, finn.wasMet, isNear(finn.position) {
+                _ = miner.take(finn)
+            } else { miner.carriesFinn = true }
+        }
+        miner.finnPointsAt = points
+        let hasFinn = !miner.carriesFinn && (finn.map { isNear($0.position) } ?? false)
         if hasFinn { finn!.update(dt, miner: position) }
 
         let isHome = Layer.allCases.contains { game.progress.finds.contains(.elara($0)) } && !miner.carriesElara && elaras.values.allSatisfy { $0.isAsleep }
@@ -97,6 +108,7 @@ public struct Cast: Sendable {
         for layer in Layer.allCases { if let elara = elaras[layer] { next(&figures) { elara.draw(into: &$0) } } }
         // He is part of her figure, unless she is fading away: he stays.
         let isBesideHer = hasFinn && miner.fade == 1
+        if miner.carriesFinn, let finn, isNear(finn.bearPlace) { next(&figures) { finn.drawBear(alone: &$0) } }
         if hasFinn, !isBesideHer { next(&figures) { finn!.draw(into: &$0) } }
         next(&figures, miner.fade) { miner.draw(into: &$0, with: isBesideHer ? finn : nil) }
         figures.removeLast(figures.count - used)

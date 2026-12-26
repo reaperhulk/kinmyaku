@@ -31,6 +31,7 @@ struct PrintUniforms {
 struct MaterialInks {
     float4 first[4];
     float4 second[4];
+    float4 far[2];      // the distance behind an opening in this wall, at the top and the bottom of the screen
     float hasSecond;
     float glows;
     float tiles;        // tiles covered by one repeat of the texture
@@ -311,6 +312,16 @@ static inline float3 skyTint(float3 light, float y, float lamplight, float amoun
     return mix(float3(1, 1, 1), light, amount * outdoors(y) * (1 - 0.6 * cuts(lamplight).y));
 }
 
+/// The distance in the openings of a wall. It is graded like the sky of a print, in a few steps that drift into each other,
+/// and it stays with the screen, because it is so far away.
+static inline float3 farther(float2 p, constant MaterialInks &wall, constant PrintUniforms &u, texture2d<float> noise) {
+    float2 place = p - u.camera * 0.94;
+    float drift = noise.sample(wrapping, float2(place.x / 26, place.y / 2.6 + 0.37)).y - 0.5;
+    float height = saturate((p.y - u.camera.y) / 9 + 0.5 + drift * 0.42) * 6;
+    height = (floor(height) + smoothstep(0.30, 0.70, fract(height))) / 6;
+    return mix(wall.far[0].xyz, wall.far[1].xyz, height);
+}
+
 /// Sky above the village, and the rock and caves below it. `light` is the small light picture at this point.
 static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u, constant SkyInks &sky, constant MaterialInks *materials,
                               texture2d<uint> map, texture2d_array<float> textures, texture2d<float> noise) {
@@ -368,8 +379,9 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
             cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
         }
         // Openings show pale distance. The farther caves are drawn over it as parts.
-        float3 distance = mix(materials[wall].first[2].xyz, paper, 0.25) * spriteTint(light.x, 1);
-        cave = mix(cave * mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10)), distance, saturate((light.w - 0.5) / 0.012 + 0.5));
+        cave *= mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10));
+        float open = saturate((light.w - 0.5) / 0.012 + 0.5);
+        if (open > 0) cave = mix(cave, farther(p, materials[wall], u, noise) * spriteTint(light.x, 1), open);
         cave = mix(cave, lineColour(level), saturate(1.4 - abs(light.w - 0.492) / 0.012) * 0.85);
     }
     float3 colour = mix(cave, rock, under);

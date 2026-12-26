@@ -75,7 +75,7 @@ struct MendedPicture: View {
     let treasure: Treasure
     let size: CGFloat
     /// When the gold sets out, and how long it runs. The sound counts on both.
-    static let wait = 0.4, run = 1.2
+    nonisolated static let wait = 0.4, run = 1.2
     @State private var isWhole = false
     @Environment(\.accessibilityReduceMotion) private var isStill
 
@@ -85,7 +85,7 @@ struct MendedPicture: View {
     }
 }
 
-private struct GoldRun: View, Animatable {
+private struct GoldRun: View, @MainActor Animatable {
     let treasure: Treasure
     let size: CGFloat
     /// How far the gold has come, from 0 to 1.

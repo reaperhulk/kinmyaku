@@ -12,6 +12,8 @@ import UIKit
 final class Soak {
     static let minutes = UserDefaults.standard.double(forKey: "soak")
     private(set) static var current: Soak?
+    /// With `-bare 1` nothing lies over the world, to see what the display costs.
+    static let isBare = UserDefaults.standard.bool(forKey: "bare")
 
     /// Everything mended and every tool the best, as at the end of the game, when the most is on screen.
     static func session() -> GameSession {
@@ -27,6 +29,7 @@ final class Soak {
     private init() {
         UIApplication.shared.isIdleTimerDisabled = true
         UIDevice.current.isBatteryMonitoringEnabled = true
+        Meters.watchRests()
     }
 
     // MARK: The route
@@ -46,7 +49,8 @@ final class Soak {
         + [("Fire and Ice", LiftStop.fireAndIce), ("Rose City", .roseCity), ("Red Earth", .redEarth), ("Edge of the Sea", .edgeOfTheSea), ("the Seam", .seam)]
         .map { Leg(name: $0.0, stop: $0.1, seconds: 45) }
 
-    private var index = 0, legTime = 0.0, isThere = true, isTold = false, scene: StoryScene?
+    /// `-scenes 0` goes straight to the play.
+    private var index = UserDefaults.standard.object(forKey: "scenes") == nil ? 0 : scenes.count, legTime = 0.0, isThere = UserDefaults.standard.object(forKey: "scenes") == nil, isTold = false, scene: StoryScene?
     private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
     private var place: String { scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
     private(set) var sky: SkyName? = .snow
@@ -85,7 +89,8 @@ final class Soak {
                 }
                 return Input()
             }
-            session.rest()
+            // Once, because it waits for the disk.
+            if legTime == 0 { session.rest() }
             legTime += Double(steps) / 120
             guard legTime > 1.5 else { return Input() }
             legTime = 0
@@ -123,21 +128,23 @@ final class Soak {
     // MARK: Numbers
 
     private struct Numbers {
-        /// Between two frames, the main thread's own work in one, and its wait for the display and the graphics chip.
-        var between: [Double] = [], work: [Double] = [], waits: [Double] = [], graphics: [Double] = []
+        /// Between two frames, the main thread's own work in one, its wait for the display and the graphics chip, and what it did
+        /// outside the frame, most of it for the display over the world.
+        var between: [Double] = [], work: [Double] = [], waits: [Double] = [], outside: [Double] = [], graphics: [Double] = []
         var missed = 0
 
         mutating func add(_ other: Numbers) {
             between += other.between
             work += other.work
             waits += other.waits
+            outside += other.outside
             graphics += other.graphics
             missed += other.missed
         }
 
         var text: String {
             "\(between.count) frames, \(missed) missed; between frames \(Self.summary(between)), main thread \(Self.summary(work)), "
-                + "waiting \(Self.summary(waits)), graphics \(Self.summary(graphics))"
+                + "waiting \(Self.summary(waits)), outside \(Self.summary(outside)), graphics \(Self.summary(graphics))"
         }
 
         private static func summary(_ seconds: [Double]) -> String {
@@ -147,7 +154,7 @@ final class Soak {
         }
     }
 
-    private var numbers = Numbers(), places: [String: Numbers] = [:], began: Double?, last = 0.0, minute = 0, lastWork = Meters.work
+    private var numbers = Numbers(), places: [String: Numbers] = [:], began: Double?, last = 0.0, minute = 0, lastWork = Meters.work, lastEnd = 0.0
     private var order: [String] = []
     private var hitches: [(seconds: Double, at: Double, place: String, story: String)] = []
     /// Frames that took the main thread longest, late or not.
@@ -155,7 +162,9 @@ final class Soak {
 
     /// Hears about every frame when it is done. `time` is when the display showed the last one, and `began` when work on this one started.
     func frameEnded(at time: Double, began start: Double, rate: Int) {
-        let (waited, graphics) = (Meters.takeWaits(), Meters.takeGraphics())
+        let (waited, graphics) = (Meters.takeWaits(), Meters.takeGraphics()), end = CACurrentMediaTime()
+        let outside = max(start - lastEnd - Meters.takeIdle(), 0)
+        lastEnd = end
         guard !Measurement.isRunning else { return }
         guard let began else {
             // The first second loads things.
@@ -168,11 +177,12 @@ final class Soak {
         }
         var new = Numbers()
         new.between = [time - last]
-        new.work = [CACurrentMediaTime() - start - waited]
+        new.work = [end - start - waited]
         new.waits = [waited]
+        new.outside = [outside]
         new.graphics = graphics
         new.missed = max(Int(((time - last) * Double(rate)).rounded()) - 1, 0)
-        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, ", new.work[0] * 1000, waited * 1000) + Meters.story)) }
+        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, outside %.1f, ", new.work[0] * 1000, waited * 1000, outside * 1000) + Meters.story)) }
         if new.work[0] > 0.005 { slow.append((new.work[0], time - began, place, Meters.story)) }
         last = time
         numbers.add(new)

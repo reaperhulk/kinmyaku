@@ -37,6 +37,13 @@ private enum Sample {
         return state
     }
 
+    static var newMap: MapState {
+        var state = MapState(height: 308)
+        state.open = Array(repeating: false, count: state.width * state.height)
+        state.markers = LiftStop.allCases.filter { $0 != .village }.map { .init(kind: .lift($0, isOpen: false), cell: Cell(2, $0.row + 1)) }
+        return state
+    }
+
     static let achievements = AchievementsState(
         rows: Achievement.allCases.filter { !$0.isSecret }.enumerated().map { index, one in
             .init(achievement: one, count: index % 3 == 0 ? one.goal : one.goal / 2, isEarned: index % 3 == 0)
@@ -103,6 +110,7 @@ private struct SettingsPreview: View {
 }
 #Preview("Charms") { VillagePreview(tab: .charm) }
 #Preview("Map") { MapScreen(state: Sample.map) {}.background { ScreenArt.texture("cloth").ignoresSafeArea() } }
+#Preview("Map, nothing dug") { MapScreen(state: Sample.newMap) {}.background { ScreenArt.texture("cloth").ignoresSafeArea() } }
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
