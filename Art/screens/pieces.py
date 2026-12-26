@@ -56,9 +56,6 @@ tab = 'M4,48V14C4,6 10,2 18,2H46C54,2 60,6 60,14V48Z'; art('tab_on', Art().fill(
 def disc(R, fill, ring, seed, n=90, rough=.7):
     r = random.Random(seed); q = lambda k, z: [(R + (k + r.uniform(-1, 1) * z) * math.cos(t), R + (k + r.uniform(-1, 1) * z) * math.sin(t)) for t in np.linspace(0, 6.2832, n, endpoint=False)]
     return Art().poly(q(R - 2.2, rough * .5), fill, 1.).fill(pathof(q(R - 6, .2)) + pathof(q(R - 7.2, .2)[::-1]), ring, 0)
-def swirl(cx, cy, s):
-    """A curl of the great wave, thrown upward: the sign for jump."""
-    a = Art(); a.fill(f'M{cx-19*s},{cy+15*s}C{cx-13*s},{cy+3*s} {cx-15*s},{cy-14*s} {cx+1*s},{cy-19*s}C{cx+11*s},{cy-21*s} {cx+19*s},{cy-12*s} {cx+17*s},{cy-3*s}C{cx+13*s},{cy-9*s} {cx+6*s},{cy-10*s} {cx+3*s},{cy-4*s}C{cx},{cy+4*s} {cx+8*s},{cy+13*s} {cx+19*s},{cy+15*s}Z', 'foam', 1); return a
 def up(cx, cy, s, c): return Art().fill(f'M{cx},{cy-15*s}C{cx+6*s},{cy-7*s} {cx+13*s},{cy-2*s} {cx+19*s},{cy+1*s}C{cx+14*s},{cy+4*s} {cx+9*s},{cy+3*s} {cx+6*s},{cy+1*s}C{cx+6*s},{cy+7*s} {cx+8*s},{cy+13*s} {cx+11*s},{cy+17*s}C{cx+4*s},{cy+14*s} {cx-4*s},{cy+14*s} {cx-11*s},{cy+17*s}C{cx-8*s},{cy+13*s} {cx-6*s},{cy+7*s} {cx-6*s},{cy+1*s}C{cx-9*s},{cy+3*s} {cx-14*s},{cy+4*s} {cx-19*s},{cy+1*s}C{cx-13*s},{cy-2*s} {cx-6*s},{cy-7*s} {cx},{cy-15*s}Z', c, 0)
 def hook(cx, cy, s, c): return Art().stroke(f'M{cx-15*s},{cy+17*s}C{cx-6*s},{cy+10*s} {cx-8*s},{cy+4*s} {cx},{cy-2*s}', c, 3.2 * s).fill(f'M{cx-3*s},{cy+1*s}L{cx+4*s},{cy-6*s}C{cx-2*s},{cy-15*s} {cx-8*s},{cy-14*s} {cx-12*s},{cy-8*s}C{cx-12*s},{cy-19*s} {cx+3*s},{cy-21*s} {cx+9*s},{cy-11*s}C{cx+19*s},{cy-6*s} {cx+19*s},{cy+9*s} {cx+8*s},{cy+10*s}C{cx+14*s},{cy+5*s} {cx+13*s},{cy},{cx+7*s},{cy-2*s}L{cx},{cy+5*s}Z'.replace(f'{cy},{cx+7*s}', f'{cy} {cx+7*s}'), c, 0)
 for held in (0, 1):
