@@ -30,6 +30,7 @@ import music
 import neighbours
 import pieces
 import places
+import garden
 import props
 import seasons  # adds to pieces.PIECES
 import treasures

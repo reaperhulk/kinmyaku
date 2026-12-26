@@ -349,6 +349,21 @@ def company():
     return out * 0.85 / np.abs(out).max()
 
 
+def garden():
+    """The walled garden: three mirrors and their seeds, then the almond tree, and its bees."""
+    n = 44 * SR
+    out = loop("ambient_walled_garden", 5, n) + loop("music_walled_garden", 0, n) * .8
+    bees = loop("almond_bees_loop", 0, n)
+    bees[:, :30 * SR] = 0
+    out += bees
+    cues = [(at + d, name) for k, at in enumerate((4, 11, 18), 1) for d, name in ((0, f"mirror_turns_{k}"), (.9, f"seed_blooms_{k}"))]
+    for at, name in cues + [(25, "mirror_turns_1"), (26, "garden_blooms")]:
+        x = load(name)
+        out[:, int(at * SR):int(at * SR) + x.shape[1]] += x
+    out[:, -3 * SR:] *= np.linspace(1, 0, 3 * SR)
+    return out * 0.85 / np.abs(out).max()
+
+
 def skies():
     names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
     for k, name in enumerate(names):
@@ -372,6 +387,7 @@ if __name__ == "__main__":
         print(title, *(f"{stamp(at)} {name}" for at, name in marks), sep="\n")
         save(title, x)
     save("preview_company", company())
+    save("preview_garden", garden())
     save("preview_tools", tools())
     save("preview", tour([scene(*s) for s in SCENES], STAGE))
     save("preview_ambience", tour([loop(name, 0, 15 * SR) * 4 for name in ambience.PLACES], 12))
