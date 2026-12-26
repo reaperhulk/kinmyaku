@@ -99,7 +99,7 @@ extension Game {
         for event in events {
             switch event {
             case .fainted: progress.assist.faints += 1
-            case .reached, .found: goesWell()
+            case .reached, .found, .lit: goesWell()
             default: break
             }
         }

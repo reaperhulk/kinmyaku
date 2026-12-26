@@ -111,7 +111,7 @@ struct Overlay: View {
             PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
                         openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, openAssist: { session.open(.assist) }, goHome: goHome,
                         readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
-                        climbRope: session.hands != .touch && !session.status.isAtSurface && session.game.progress.ropes > 0 ? { session.close(); session.climbRope() } : nil,
+                        climbRope: session.hands != .touch && session.status.canClimbRope ? { session.close(); session.climbRope() } : nil,
                         sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
