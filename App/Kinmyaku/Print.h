@@ -248,34 +248,42 @@ static inline int materialAt(float2 p, uint found, constant PrintUniforms &u, te
     return int(found) - 1;
 }
 
-/// Lobes of foam along one straight edge. `along` runs with the edge and `into` runs into the rock.
-static inline float lobes(float along, float into, float row, float fresh, float time) {
-    const float spacing = 0.105;
-    float best = -1;
-    float cell = floor(along / spacing);
-    for (int i = -1; i <= 1; i++) {
-        float2 seed = float2(cell + float(i), row);
-        float r = hash(seed);
-        float radius = mix(0.036, 0.098, r * r) * (1 + 0.10 * sin(time * 1.3 + r * 40)) * (1 + 0.9 * fresh);
-        float x = (cell + float(i) + 0.5 + (hash(seed + 7.3) - 0.5) * 0.5) * spacing;
-        best = max(best, radius - length(float2(along - x, into - 0.02)));
+/// Flakes that have broken off along one straight edge: slanted facets of every size, with bare edge between some of them.
+/// `along` runs with the edge and `into` runs into the rock.
+static inline float flakes(float along, float into, float row, float fresh) {
+    const float spacing = 0.23;
+    float place = along / spacing, cell = floor(place);
+    float low = cell + (hash(float2(cell, row)) - 0.5) * 0.7;
+    if (place < low) {
+        cell -= 1; low = cell + (hash(float2(cell, row)) - 0.5) * 0.7;
     }
-    return best;
+    float high = cell + 1 + (hash(float2(cell + 1, row)) - 0.5) * 0.7;
+    if (place > high) {
+        cell += 1; low = high; high = cell + 1 + (hash(float2(cell + 1, row)) - 0.5) * 0.7;
+    }
+    float r = hash(float2(cell + 7.3, row));
+    float depth = 0.115 * saturate(r * 1.5 - 0.42 + 0.5 * fresh);
+    float width = (high - low) * spacing, x = (place - low) * spacing;
+    // A steep side, a long side, and a flat bottom that tips a little.
+    float turn = fract(r * 17);
+    float left = x * mix(0.8, 2.6, turn), right = (width - x) * mix(2.6, 0.8, turn);
+    float bottom = depth * (1 + (x / width - 0.5) * (turn - 0.5) * 0.9);
+    return min(min(left, right), bottom) - into;
 }
 
-/// The lip of foam on a cut edge: positive inside it.
-static inline float foam(float2 q, constant PrintUniforms &u, texture2d<uint> map) {
+/// The broken lip of a cut edge: positive inside it.
+static inline float brokenLip(float2 q, constant PrintUniforms &u, texture2d<uint> map) {
     float2 tile = floor(q), f = q - tile;
     float best = -1;
     for (int i = 0; i < 4; i++) {
         float2 step = i == 0 ? float2(-1, 0) : i == 1 ? float2(1, 0) : i == 2 ? float2(0, -1) : float2(0, 1);
         float into = i == 0 ? f.x : i == 1 ? 1 - f.x : i == 2 ? f.y : 1 - f.y;
-        if (into > 0.3) continue;
+        if (into > 0.2) continue;
         uint4 beside = tileAt(map, u.mapSize, tile + step);
         if (beside.x > 0) continue;
         float along = i < 2 ? q.y : q.x;
         float row = i < 2 ? tile.x * 2 + float(i) : 900 + tile.y * 2 + float(i);
-        best = max(best, lobes(along, into, row, float(beside.w) / 255, u.time));
+        best = max(best, flakes(along, into, row, float(beside.w) / 255));
     }
     return best;
 }
@@ -362,9 +370,11 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
 
         float seen = cuts(level).y;
         if (seen > 0) {
-            float lip = foam(q, u, map);
-            rock = mix(rock, mix(foamDim, paper, cuts(level).z), saturate(lip / u.pixel + 0.5) * seen);
-            rock = mix(rock, lineLit, saturate((u.point * 0.75 - abs(lip)) / u.pixel + 0.5) * seen * 0.92);
+            float lip = brokenLip(q, u, map);
+            // Freshly broken rock: its own lightest ink, with some of the paper showing through.
+            float3 broken = mix(pick(materials[material].first, 1), paper, 0.18 + 0.30 * cuts(level).z);
+            rock = mix(rock, broken, saturate(lip / u.pixel + 0.5) * seen);
+            rock = mix(rock, lineLit, saturate((u.point * 0.6 - abs(lip)) / u.pixel + 0.5) * seen * 0.80);
         }
         rock = mix(rock, rock * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
     }
