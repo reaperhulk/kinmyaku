@@ -29,8 +29,8 @@ extension MapState {
         height = min(world.height, World.mountainHeight)
         open = Array(repeating: false, count: width * height)
         // The feet rest on the line below the tile the player is in.
-        // In a place beside the mountain, the map shows her at its doorway in the street.
-        let position = SidePlace.at(row: Int(position.y)).map { Vec2($0.door, 0) } ?? position
+        // In a place beside the mountain, the map shows her at its doorway.
+        let position = SidePlace.at(row: Int(position.y))?.home ?? position
         player = Cell(min(max(Int(position.x), 0), width - 1), min(max(Int((position.y - 0.5).rounded(.down)), 0), height - 1))
 
         var next = [player] + (0..<width).map { Cell($0, 0) }
