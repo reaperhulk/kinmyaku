@@ -94,10 +94,10 @@ private struct SettingsPreview: View {
     PickupPreview()
 }
 #Preview("Doors") {
-    VStack(spacing: 20) {
+    VStack(spacing: 12) {
         DoorCard(repair: .teahouse, standing: .ready) {}
         DoorCard(repair: .lift, standing: .short(2)) {}
-        DoorCard(repair: .workshop, standing: .waiting("Mend the street lanterns first")) {}
+        DoorCard(repair: .forge, standing: .waiting("First dig down to Fire and Ice")) {}
     }
 }
 #Preview("Charms") { VillagePreview(tab: .charm) }
@@ -105,7 +105,7 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(mended: 21, resume: {}, openMap: {}, openStamps: {}, openAchievements: {}, openSettings: {}, openHowToPlay: {}, readMessage: {}, showCredits: {}).background(.black.opacity(0.6)) }
 #Preview("Achievements") {
     AchievementsScreen(state: Sample.achievements) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
@@ -117,6 +117,10 @@ private struct SettingsPreview: View {
         }
     }
     .background(Color(red: 0.2, green: 0.33, blue: 0.42))
+}
+#Preview("Go to") {
+    GoToScreen(places: ["Street", "Shrine", "Cedar Roots", "Fire and Ice", "Grapple line", "Ending"].enumerated().map { .init(title: $1, group: ["Village", "Lift stops", "The end"][$0 / 2]) },
+               go: { _ in }) {}.background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
 #Preview("Settings") { SettingsPreview() }
 #Preview("Lift") { LiftMenu(here: .fireAndIce, destinations: [.village, .cedarHalf, .iceHalf, .roseCity], ride: { _ in }) {} }

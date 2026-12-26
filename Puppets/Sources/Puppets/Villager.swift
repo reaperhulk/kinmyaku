@@ -1,16 +1,15 @@
 import Foundation
 import GameCore
 
-/// Somebody who came back to the village when a building was mended. They work beside it, stroll a little, and wave
-/// when the miner comes by. Call `update` once for each drawn frame, then `draw`.
+/// Somebody who lives in the village. They work at their place, stroll a little, and wave when the miner comes by. Call `update` once for each drawn frame, then `draw`.
 public struct Villager: Sendable {
-    public let repair: Repair
+    public let person: Townsperson
     /// The middle of the ground under their feet, in tiles.
     public var position: Vec2 { Vec2(x, -hopHeight) }
     /// They step out of the door, and they are away while there is no ground left to stand on.
     public private(set) var opacity: Double
     /// Just above the head, in tiles, for a speech bubble.
-    public var speechPoint: SIMD2<Double> { SIMD2(x, -hopHeight - (440 * look.height + (look.rolls ? -50 : 0)) / Puppet.unitsPerTile) }
+    public var speechPoint: SIMD2<Double> { SIMD2(x, -hopHeight - (440 * look.height + (look.isSeated ? -50 : 0)) / Puppet.unitsPerTile) }
 
     let look: VillagerLook
     var time: Double
@@ -50,15 +49,15 @@ public struct Villager: Sendable {
     private(set) var cloth = Spring(hertz: 2.2, damping: 0.35)
     private(set) var arms = [Swing(), Swing()]
 
-    /// - Parameter arrives: true for somebody whose building was mended a moment ago. They come out to say thank you.
-    public init(_ repair: Repair, arrives: Bool = false) {
-        self.repair = repair
-        look = repair.look
-        home = repair.workplace.x
+    /// - Parameter arrives: true for somebody who came a moment ago. They step out to say thank you.
+    public init(_ person: Townsperson, arrives: Bool = false) {
+        self.person = person
+        look = person.look
+        home = person.workplace.x
         x = home
-        side = repair.workplace.facing
+        side = person.workplace.facing
         turn = side
-        let seed = Double(Repair.allCases.firstIndex(of: repair)!)
+        let seed = Double(person.index)
         // Nobody works, breathes or blinks in step with anybody else.
         time = seed * 7.31
         worked = seed * 1.7
@@ -68,6 +67,8 @@ public struct Villager: Sendable {
         wantsToThank = arrives
         if arrives { plan = .thank; left = 4 }
     }
+
+    public init(_ repair: Repair, arrives: Bool = false) { self.init(.keeper(repair), arrives: arrives) }
 
     /// They stop work, turn to the miner and wave.
     public mutating func greet() { begin(.greet, for: 3.9) }
@@ -93,13 +94,13 @@ public struct Villager: Sendable {
 
     private func isFirm(_ place: Double, _ isGround: (Int) -> Bool) -> Bool {
         // The feet, and the bench or stand in front of them.
-        isGround(Int((place - 0.3).rounded(.down))) && isGround(Int((place + repair.workplace.facing * 0.35).rounded(.down)))
+        isGround(Int((place - 0.3).rounded(.down))) && isGround(Int((place + person.workplace.facing * 0.35).rounded(.down)))
     }
 
     /// Finds a new place to work when somebody digs here.
     private mutating func settle(_ isGround: (Int) -> Bool) {
         guard hop == nil else { return }
-        let wanted = repair.workplace.x
+        let wanted = person.workplace.x
         let spots = [0, -0.4, 0.4, -0.8, 0.8, -1.2, 1.2, -1.6, 1.6].map { wanted + $0 }
         // They stay where they are as long as they can.
         let best = isFirm(home, isGround) ? home : spots.first { isFirm($0, isGround) }
@@ -129,13 +130,13 @@ public struct Villager: Sendable {
     /// A number from 0 to 1 that differs each time and is the same in every run.
     private mutating func chance() -> Double {
         turns += 1
-        let s = sin(Double(turns) * 12.9898 + repair.workplace.x * 78.233) * 43758.5453
+        let s = sin(Double(turns) * 12.9898 + person.workplace.x * 78.233) * 43758.5453
         return s - s.rounded(.down)
     }
 
     private mutating func choose(_ room: ClosedRange<Double>) {
         switch plan {
-        case .work where chance() < 0.55 && room.upperBound - room.lowerBound > 0.5:
+        case .work where !look.sits && chance() < 0.55 && room.upperBound - room.lowerBound > 0.5:
             let goal = lerp(room.lowerBound, room.upperBound, chance())
             begin(abs(goal - x) > 0.3 ? .stroll(goal) : .stand, for: 6)
         case .stroll(let goal) where goal != home: begin(.stand, for: 1.5 + 2.5 * chance())
@@ -185,12 +186,12 @@ public struct Villager: Sendable {
         let isHome = abs(x - home) < 0.02
         let social = plan == .greet || plan == .thank || (plan == .stand && near)
         if social, engaged < 0.3, abs(gap) > 0.15 { side = gap < 0 ? -1 : 1 }
-        if plan == .work { side = repair.workplace.facing }
+        if plan == .work { side = person.workplace.facing }
         turn += clamp(side - turn, -dt / 0.16, dt / 0.16)
         let works = plan == .work && isHome && hop == nil && abs(turn - side) < 0.01
         engaged = clamp(engaged + (works ? dt : -dt) / 1.1)
         if engaged > 0.9 {
-            let (period, share) = repair.stroke, before = (worked / period - share).rounded(.down)
+            let (period, share) = person.stroke, before = (worked / period - share).rounded(.down)
             worked += dt
             let now = (worked / period - share).rounded(.down)
             // Every second stroke of a quick trade is enough for the ear.
@@ -252,7 +253,7 @@ public struct Villager: Sendable {
         let swing = 2 * .pi * stride, breath = sin(time * 1.9)
         let still = 1 - walk, w = easing(waving), b = easing(thanking), talk = easing(talking)
         let pick = ramp(0.5, 1, engaged), touch = ramp(0, 0.5, engaged)
-        let task = repair.task(worked), laid = repair.laidDown
+        let task = person.task(worked), laid = person.laidDown
         pose.task = task
         pose.task.tool = .mix(laid.tool, task.tool, pick)
         if let second = task.second { pose.task.second = .mix(laid.second ?? second, second, pick) }
@@ -260,7 +261,7 @@ public struct Villager: Sendable {
         // The weight shifts from foot to foot, and rises and falls twice in each stride.
         let sway = 3 * sin(time * 0.61) * still * (1 - touch)
         let jump = look.thanks == .jump ? b * abs(sin(time * 7)) * 16 : 0
-        let sit = look.rolls ? 62.0 : 0
+        let sit = look.isSeated ? 62.0 : 0
         pose.hips = Self.hips + Point(sway - (look.thanks == .bow ? 10 * b : 0), sit + walk * (2.5 + 3 * cos(swing * 2)) + task.crouch * pick - jump)
         pose.lean = look.stoop + task.lean * pick + 0.03 * walk + 0.008 * breath - 0.02 * w
         // Nobody can reach a bench with a straight back.

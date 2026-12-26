@@ -12,6 +12,8 @@ private let screens: [(name: String, layout: ScreenLayout, isNarrow: Bool)] = [
     ("shut on its side", ScreenLayout(size: CGSize(width: 678, height: 466), insets: .init(left: 84, bottom: 21)), false),
     ("open", ScreenLayout(size: CGSize(width: 951, height: 669), insets: .init(top: 24, bottom: 21)), false),
     ("open and upright", ScreenLayout(size: CGSize(width: 669, height: 951), insets: .init(top: 24, bottom: 21)), false),
+    ("iPad", ScreenLayout(size: CGSize(width: 1032, height: 1376), insets: .init(top: 32, bottom: 20)), false),
+    ("iPad on its side", ScreenLayout(size: CGSize(width: 1194, height: 834), insets: .init(top: 24, bottom: 20)), false),
     ("half open", ScreenLayout(size: CGSize(width: 669, height: 951), insets: .init(top: 24, bottom: 21), fold: CGRect(x: 0, y: 465, width: 669, height: 20)), false),
     ("half open like a book", ScreenLayout(size: CGSize(width: 951, height: 669), insets: .init(top: 24, bottom: 21), fold: CGRect(x: 465, y: 0, width: 20, height: 669)), true),
 ]
@@ -26,7 +28,7 @@ struct BubblePlacementTests {
     }
 
     private static func around(_ layout: ScreenLayout, isNarrow: Bool, speaker: CGFloat, tall: CGFloat = 1.02, isNote: Bool = false) -> BubblePlacement.Surroundings {
-        let play = layout.playArea, ground = play.minY + play.height * 0.567 + 0.13999938964844, tile = ScreenLayout.tileSize
+        let play = layout.playArea, ground = play.minY + play.height * 0.567 + 0.13999938964844, tile = layout.tile
         let radius = ScreenLayout.jumpRadius, jump = CGRect(x: layout.jumpCenter.x - radius, y: layout.jumpCenter.y - radius, width: radius * 2, height: radius * 2)
         return .init(point: CGPoint(x: play.midX + speaker * tile, y: ground - (isNote ? 2.2 : tall) * tile), ground: ground, isNote: isNote,
                      miner: CGRect(x: play.midX - tile * 0.35, y: ground - tile * 1.1, width: tile * 0.7, height: tile * 1.1),
@@ -40,16 +42,16 @@ struct BubblePlacementTests {
 
     @Test(arguments: screens.indices) func theWordsAreClearOfEverything(_ index: Int) {
         let (name, layout, isNarrow) = screens[index]
-        for repair in Repair.allCases {
-            let lines = repair.lines
-            let words = [(lines.thanks, false), (lines.note, true)] + (0..<6).flatMap { [(lines.chat(visit: $0, isFinished: false), false), (lines.chat(visit: $0, isFinished: true), false)] }
-            for (text, isNote) in words {
+        // Only the length counts, and nobody says more than a hundred characters at once.
+        for isNote in [false, true] {
+            for count in stride(from: 10, through: 100, by: 5) {
+                let text = String(repeating: "o", count: count)
                 // Someone right beside her, on either side, or a door that she stands at.
                 for step in -8...8 where isNote ? abs(step) < 4 : abs(step) > 2 {
                     // Tall and small, and one who sits.
                     for tall in [1.17, 1.02, 0.9, 0.68] {
                         let around = Self.around(layout, isNarrow: isNarrow, speaker: CGFloat(step) * 0.3, tall: tall, isNote: isNote)
-                        let place = BubblePlacement.find(around, height: Self.height(text)), what = Comment(rawValue: "\(name), \(step), \(place.side): \(text)")
+                        let place = BubblePlacement.find(around, height: Self.height(text)), what = Comment(rawValue: "\(name), \(step), \(place.side): \(count) characters")
                         #expect(around.area.insetBy(dx: -0.01, dy: -0.01).contains(place.rect), what)
                         #expect(around.taken.allSatisfy { !$0.insetBy(dx: 0.01, dy: 0.01).intersects(place.rect) }, what)
                         #expect(!around.miner.insetBy(dx: 0.01, dy: 0.01).intersects(place.rect), what)

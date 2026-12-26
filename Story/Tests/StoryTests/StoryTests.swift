@@ -5,7 +5,8 @@ import Scenery
 import Testing
 @testable import Story
 
-private let screens = [SIMD2<Float>(440, 956), SIMD2(466, 678), SIMD2(669, 951), SIMD2(951, 669), SIMD2(669, 440), SIMD2(340, 951)]
+private let screens = [SIMD2<Float>(440, 956), SIMD2(466, 678), SIMD2(669, 951), SIMD2(951, 669), SIMD2(669, 440), SIMD2(340, 951),
+    SIMD2(1032, 1376), SIMD2(1376, 1032), SIMD2(834, 1194), SIMD2(1194, 834)]
 private let parts = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World/Parts").standardizedFileURL
 private let sheets: [SceneName: PartSheet] = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, try! PartSheet(contentsOf: parts.appending(path: "\($0.rawValue)/parts.json"))) })
 
