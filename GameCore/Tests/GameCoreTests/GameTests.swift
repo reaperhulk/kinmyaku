@@ -222,6 +222,21 @@ private let down = Input(move: Vec2(0, 1))
         #expect(highest < 15 - Vent.reach)
     }
 
+    @Test func aSaveThatCannotBeReadIsPutAside() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SaveStore(directory: folder), aside = folder.appending(path: "kinmyaku.unreadable.save"), old = Data(#"{"version":1,"game":{}}"#.utf8)
+        try store.save(Game(world: World(seed: 2)))
+        try store.save(Game(world: World(seed: 2)))
+        #expect(!FileManager.default.fileExists(atPath: aside.path))
+        try FileManager.default.removeItem(at: folder.appending(path: "kinmyaku.previous.save"))
+        try old.write(to: folder.appending(path: "kinmyaku.save"))
+        #expect(store.load() == nil)
+        for _ in 0..<3 { try store.save(Game(world: World(seed: 3))) }
+        #expect(try Data(contentsOf: aside) == old && store.load()?.world.seed == 3)
+    }
+
     @Test func damagedSaveFallsBackToThePreviousOne() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

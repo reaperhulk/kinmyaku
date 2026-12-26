@@ -59,8 +59,8 @@ enum VillageStreet {
         let festival = (sheets[.festival]?.scenes["festival"] ?? []).map { Item($0, isFestive: true) }
 
         var list = scene(.weather, "stars", .stars)
-        list += [lone("sun", 13.4, -1.5, 0, .risingSun), lone("sun_pale", 13.4, -4.4, 0, .highSun), lone("sun", 11.4, -1.9, 0, .settingSun)]
-        // Trees stand behind the houses of the lower street, and lanterns float on the sea in front of the waves.
+        list += [lone("sun", 13.4, -2.8, 0, .risingSun), lone("sun_pale", 13.4, -4.4, 0, .highSun), lone("sun", 12.6, -2.95, 0, .settingSun)]
+        // Trees stand behind the houses of the lower street, and lanterns float on the sea in front of the boats.
         let firstHouse = street.firstIndex { $0.depth >= 1 && $0.part.hasSuffix("_mended") && $0.y > -0.5 }, shore = street.firstIndex { $0.depth >= 1 }
         let lastOfShrine = street.lastIndex { $0.repair == .shrine }
         for (index, placement) in street.enumerated() {

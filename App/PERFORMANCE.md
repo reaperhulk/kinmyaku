@@ -7,6 +7,98 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Room to spare on a phone, 25 December 2026
+
+`App/phone.sh lab` draws each scene again and again without a rest, so that the graphics chip runs at full speed. This is what a frame
+really takes there, in milliseconds, on an iPhone 18 Pro Max, and what it takes less when one layer is left out. At 120 frames a second
+there are 8.3. The longer times in the baseline below are the same work on a chip that takes its time. The last three rows were
+measured when it had begun to slow down a little.
+
+| Scene | Frame | Lamplight | Rock | Parts | Figures | Water | Wear |
+|---|---|---|---|---|---|---|---|
+| Pro Max, festival in the snow | 2.51 | 0.15 | 0.84 | 0.73 | 0.35 | 0.01 | 0.51 |
+| Pro Max, honeycomb | 3.88 | 0.75 | 1.52 | 0.68 | 0.13 | 0.32 | 0.48 |
+| Pro Max, cave in cedarRoots | 2.91 | 0.37 | 1.40 | 0.50 | 0.10 | -0.00 | 0.49 |
+| Pro Max, cave in fireAndIce | 2.85 | 0.38 | 1.22 | 0.59 | 0.13 | -0.00 | 0.50 |
+| Pro Max, cave in roseCity | 2.98 | 0.43 | 1.32 | 0.59 | 0.10 | -0.01 | 0.48 |
+| Pro Max, cave in redEarth | 3.37 | 0.46 | 1.46 | 0.47 | 0.06 | 0.30 | 0.48 |
+| Pro Max, cave in edgeOfTheSea | 3.31 | 0.32 | 1.47 | 0.62 | 0.12 | 0.33 | 0.49 |
+| Pro Max, the Seam | 3.16 | 0.52 | 1.36 | 0.67 | 0.09 | -0.00 | 0.49 |
+| Pro Max, ending 14.0 | 1.89 | 0.05 | 0.50 | 0.82 | -0.00 | -0.00 | 0.49 |
+| Pro Max, credits 30.0 | 3.02 | 0.55 | 1.43 | 0.48 | 0.01 | -0.01 | 0.49 |
+| Duo open, festival in the snow | 3.76 | 0.17 | 1.28 | 1.02 | 0.53 | -0.00 | 0.75 |
+| Duo open, honeycomb | 5.65 | 0.91 | 2.39 | 0.99 | 0.09 | 0.50 | 0.72 |
+| Duo open, cave in cedarRoots | 4.39 | 0.48 | 2.21 | 0.84 | 0.07 | -0.01 | 0.74 |
+| Duo open, cave in fireAndIce | 4.26 | 0.52 | 1.92 | 0.92 | 0.16 | -0.00 | 0.75 |
+| Duo open, cave in roseCity | 4.38 | 0.54 | 2.06 | 0.93 | 0.09 | -0.00 | 0.75 |
+| Duo open, cave in redEarth | 4.99 | 0.55 | 2.29 | 0.80 | 0.10 | 0.49 | 0.74 |
+| Duo open, cave in edgeOfTheSea | 4.99 | 0.44 | 2.27 | 0.99 | 0.14 | 0.50 | 0.64 |
+| Duo open, the Seam | 5.60 | 0.57 | 2.15 | 0.80 | -0.56 | -0.69 | 0.35 |
+| Duo open, ending 14.0 | 4.17 | -0.02 | 0.83 | 2.12 | -0.05 | -0.04 | 1.00 |
+| Duo open, credits 30.0 | 6.05 | 0.97 | 2.62 | 1.09 | -0.05 | -0.06 | 1.00 |
+
+## Baseline on a phone, 25 December 2026
+
+`App/phone.sh` on an iPhone 18 Pro Max with iOS 27.3, plugged in. The Duo rows are drawn by the same phone at the size of the
+open Duo, so they are not results of a Duo.
+
+- The title is there 0.62 s after launch.
+- A real 120 frames a second. In 14 minutes of scenes and play, 181 of about 100,800 updates of the screen came without a new
+  frame (0.2 %). The longest wait was 42 ms. Most of them are in the lift and on the way home, while places load.
+- The heat stayed nominal all the time. Use of the battery is not known, because the phone was charging.
+- Footprint in play 361 to 484 MB with all pictures, of which the graphics chip holds 182 to 290 MB. The highest, 625 MB, was in
+  the scenes below, which keep a second renderer.
+
+| In play | Frames | Missed | Main thread, ms: middle / slowest 1% / slowest | Graphics, ms: middle / slowest 1% |
+|---|---|---|---|---|
+| Opening | 2807 | 1 | 1.39 / 2.28 / 6.14 | 6.11 / 6.63 |
+| Ending | 2696 | 7 | 1.63 / 2.42 / 17.24 | 6.03 / 6.58 |
+| Credits | 14265 | 16 | 2.45 / 4.23 / 9.74 | 5.88 / 6.44 |
+| Village in the snow | 5500 | 2 | 2.67 / 5.69 / 9.90 | 6.14 / 6.61 |
+| Village in the evening | 5165 | 2 | 2.61 / 5.65 / 8.24 | 5.89 / 6.31 |
+| Cedar Roots | 11347 | 9 | 1.55 / 5.40 / 11.85 | 6.01 / 6.43 |
+| Fire and Ice | 11774 | 24 | 1.57 / 3.10 / 26.32 | 6.02 / 6.43 |
+| Rose City | 11799 | 7 | 1.69 / 5.56 / 7.06 | 6.00 / 6.44 |
+| Red Earth | 11763 | 33 | 1.72 / 5.62 / 12.69 | 5.96 / 6.43 |
+| Edge of the Sea | 11772 | 26 | 1.52 / 5.73 / 23.11 | 6.01 / 6.41 |
+| The Seam | 11747 | 54 | 1.39 / 5.77 / 15.87 | 6.06 / 6.52 |
+
+The heaviest scenes, in milliseconds as median / slowest 5 %:
+
+| Scene | Processor | Graphics | Sent to finished | Million cycles | Without rest | Footprint, MB | Pictures, MB |
+|---|---|---|---|---|---|---|---|
+| Pro Max, festival in the snow | 2.04 / 3.45 | 6.21 / 6.95 | 6.95 / 7.86 | 4.3 | 0.36 | 561 | 167 |
+| Pro Max, honeycomb | 1.09 / 1.76 | 5.64 / 6.34 | 6.32 / 6.97 | 2.6 | 0.34 | 511 | 117 |
+| Pro Max, cave in cedarRoots | 0.96 / 1.63 | 5.38 / 6.03 | 6.07 / 6.73 | 2.6 | 0.31 | 496 | 120 |
+| Pro Max, cave in fireAndIce | 1.14 / 2.03 | 5.32 / 5.98 | 5.96 / 6.61 | 2.6 | 0.33 | 525 | 145 |
+| Pro Max, cave in roseCity | 1.24 / 1.49 | 5.97 / 6.23 | 6.62 / 6.88 | 1.8 | 0.28 | 518 | 142 |
+| Pro Max, cave in redEarth | 1.46 / 1.65 | 5.92 / 6.28 | 6.51 / 6.98 | 1.8 | 0.29 | 532 | 156 |
+| Pro Max, cave in edgeOfTheSea | 1.03 / 1.46 | 5.72 / 6.01 | 6.34 / 6.76 | 1.8 | 0.29 | 505 | 129 |
+| Pro Max, the Seam | 1.14 / 1.30 | 5.92 / 6.03 | 6.60 / 6.78 | 1.5 | 0.26 | 538 | 162 |
+| Pro Max, night of the ending | 1.44 / 1.65 | – | 2.79 / 6.74 | – | – | 567 | 186 |
+| Duo open, festival in the snow | 3.50 / 4.23 | 6.54 / 6.79 | 7.36 / 7.61 | 4.1 | 0.42 | 560 | 176 |
+| Duo open, honeycomb | 1.47 / 1.68 | 5.60 / 6.54 | 6.36 / 7.33 | 1.8 | 0.29 | 513 | 125 |
+| Duo open, cave in cedarRoots | 1.49 / 1.78 | 5.51 / 6.87 | 6.24 / 7.66 | 1.9 | 0.27 | 512 | 128 |
+| Duo open, cave in fireAndIce | 1.90 / 2.28 | 6.16 / 6.67 | 6.85 / 7.47 | 2.3 | 0.31 | 536 | 153 |
+| Duo open, cave in roseCity | 1.53 / 1.76 | 5.66 / 6.13 | 6.32 / 6.85 | 1.9 | 0.31 | 533 | 150 |
+| Duo open, cave in redEarth | 1.52 / 1.81 | 6.03 / 7.01 | 6.71 / 7.78 | 1.9 | 0.26 | 560 | 165 |
+| Duo open, cave in edgeOfTheSea | 1.43 / 1.63 | 5.58 / 6.64 | 6.33 / 7.42 | 1.8 | 0.32 | 521 | 138 |
+| Duo open, the Seam | 1.14 / 1.31 | 5.71 / 6.06 | 6.46 / 6.71 | 1.5 | 0.26 | 555 | 170 |
+| Duo open, night of the ending | 1.47 / 1.74 | – | 3.94 / 5.24 | – | – | 585 | 194 |
+| Duo open, on its side, festival in the snow | 3.72 / 4.67 | 6.56 / 6.93 | 7.37 / 7.75 | 4.7 | 0.46 | 560 | 176 |
+| Duo open, on its side, honeycomb | 1.39 / 1.62 | 5.60 / 6.61 | 6.38 / 7.40 | 1.8 | 0.27 | 513 | 125 |
+| Duo open, on its side, cave in cedarRoots | 1.49 / 1.71 | 5.94 / 6.61 | 6.66 / 7.37 | 1.8 | 0.29 | 517 | 128 |
+| Duo open, on its side, cave in fireAndIce | 1.55 / 1.88 | 5.58 / 6.33 | 6.21 / 7.12 | 2.2 | 0.32 | 546 | 153 |
+| Duo open, on its side, cave in roseCity | 0.74 / 0.99 | 6.00 / 6.14 | 6.67 / 6.87 | 2.3 | 0.34 | 543 | 150 |
+| Duo open, on its side, cave in redEarth | 1.02 / 1.78 | 6.01 / 6.58 | 6.71 / 7.44 | 2.1 | 0.27 | 549 | 165 |
+| Duo open, on its side, cave in edgeOfTheSea | 1.48 / 1.87 | 5.97 / 6.63 | 6.60 / 7.44 | 2.1 | 0.29 | 528 | 138 |
+| Duo open, on its side, the Seam | 1.01 / 1.21 | 5.77 / 6.57 | 6.50 / 7.31 | 1.4 | 0.22 | 552 | 171 |
+| Duo open, on its side, night of the ending | 0.64 / 0.92 | – | 3.68 / 3.97 | – | – | 586 | 194 |
+
+The open Duo has half as many pixels again, and still takes the same time. So the system runs the graphics chip only as fast as
+120 frames need, as it does with the processor. Its milliseconds do not say how much room is left, and hardly fall when work is
+saved. What falls is the power it takes.
+
 ## Playing by itself, 25 December 2026
 
 `-soak` on the 18 Pro Max simulator, which shows 60 frames a second. Before is six minutes, after is ten:

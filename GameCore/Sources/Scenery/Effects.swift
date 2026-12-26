@@ -20,9 +20,10 @@ public struct Effects: Sendable {
 
     static let most = 260
     private(set) var particles: [Particle] = []
-    private var random = SystemRandomNumberGenerator()
+    private var random: SplitMix64
 
-    public init() {}
+    /// The same seed throws every chip the same way.
+    public init(seed: UInt64 = .random(in: 0 ... .max)) { random = SplitMix64(seed: seed) }
 
     private mutating func any(_ range: ClosedRange<Float>) -> Float { .random(in: range, using: &random) }
 

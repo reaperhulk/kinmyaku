@@ -21,7 +21,7 @@ from PIL import Image
 from draw import *
 UNIT = 1320 / 9.4                                                  # drawing units in a tile
 HOME = 9.6; PX = 168; D = PX / UNIT; PAD = 4
-PAL = dict((k, '#' + v) for k, v in (p.split(':') for p in '''wood:94683f wood2:3a3a48 steel:c2cbc0 straw:cfa964 trousers:55667c trousers2:3b4d68 boot:8a5236 boot2:5e3c36 coat:24517f trim:ecdcb6 collar:ecdcb6 sash:b8492f
+PAL = dict((k, '#' + v) for k, v in (p.split(':') for p in '''mist:e4d8b6 wood:94683f wood2:3a3a48 steel:c2cbc0 straw:cfa964 trousers:55667c trousers2:3b4d68 boot:8a5236 boot2:5e3c36 coat:24517f trim:ecdcb6 collar:ecdcb6 sash:b8492f
 skin:efd3a6 skin2:cfa273 blush:dc9474 white:f4e8c8 hair:1c1c3c lip:ab4030 streak:7d4aa8 streak2:b48ccc glow_paper:e2a24c glow_core:f8df9c rib:a8623a dark:1c2a44
 seal:4b3a3c cream:efe0ba cream2:cdb88e ear:966258 glow_eye:62aec8 nose:b27868 tile:27486e tile2:4f7690 wall:dfcc9e stone:7e9094 stone2:5a7080 noren:27517e leaf:4c6b58 leaf2:7f9468 root:8a6644
 cu1:e0a47a cu2:b86a44 cu3:7c4236 ag1:ece4c8 ag2:a9bab8 ag3:5f7a90 au1:f4dd92 au2:d6a544 au3:98682e am1:cbb4d8 am2:8464ac am3:4c4684 gold:d8a640 gold1:f6e4a4 gold2:a8742c fuji:46698a snow:efe2bf

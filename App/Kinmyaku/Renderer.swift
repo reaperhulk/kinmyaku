@@ -196,6 +196,79 @@ final class Renderer {
     }
     #endif
 
+    #if DEBUG || MEASURE
+    /// What the lab leaves out.
+    struct Layers: OptionSet {
+        let rawValue: Int
+        static let light = Layers(rawValue: 1), mountain = Layers(rawValue: 2), parts = Layers(rawValue: 4)
+        static let figures = Layers(rawValue: 8), water = Layers(rawValue: 16), wear = Layers(rawValue: 32)
+    }
+    var off: Layers = []
+    private var samples: (any MTLCounterSampleBuffer)?, sampled = 0
+
+    /// Seconds a frame when each follows the last one at once.
+    func repeated(_ frame: Frame, into texture: any MTLTexture, count: Int, last sampling: (any MTLCounterSampleBuffer)? = nil) -> Double {
+        var last: (any MTLCommandBuffer)?
+        let start = CACurrentMediaTime()
+        for index in 0..<count {
+            autoreleasepool {
+                if index == count - 1 { (samples, sampled) = (sampling, 0) }
+                let buffer = queue.makeCommandBuffer()!
+                encode(frame, into: texture, buffer)
+                buffer.commit()
+                last = buffer
+            }
+        }
+        last?.waitUntilCompleted()
+        samples = nil
+        return (CACurrentMediaTime() - start) / Double(count)
+    }
+
+    /// How long the graphics chip was at work on corners and on pixels in each pass, where it can tell.
+    func passTimes(_ frame: Frame, into texture: any MTLTexture, after count: Int) -> String {
+        guard device.supportsCounterSampling(.atStageBoundary), let set = device.counterSets?.first(where: { $0.name == MTLCommonCounterSet.timestamp.rawValue }) else { return "" }
+        let descriptor = MTLCounterSampleBufferDescriptor()
+        (descriptor.counterSet, descriptor.sampleCount, descriptor.storageMode) = (set, 12, .shared)
+        guard let buffer = try? device.makeCounterSampleBuffer(descriptor: descriptor) else { return "" }
+        var sums = [Double](repeating: 0, count: 6)
+        for _ in 0..<5 {
+            _ = repeated(frame, into: texture, count: count / 2 + 1, last: buffer)
+            guard let data = try? buffer.resolveCounterRange(0..<12) else { return "" }
+            data.withUnsafeBytes {
+                let times = $0.bindMemory(to: MTLCounterResultTimestamp.self)
+                for index in 0..<6 where times[index * 2 + 1].timestamp > times[index * 2].timestamp { sums[index] += Double(times[index * 2 + 1].timestamp - times[index * 2].timestamp) / 1e6 / 5 }
+            }
+        }
+        return zip(["lamplight", "picture", "wear"], stride(from: 0, to: 6, by: 2)).map { String(format: "\($0) %.2f + %.2f", sums[$1], sums[$1 + 1]) }.joined(separator: ", ")
+    }
+
+    func copy(_ frame: Frame, _ texture: any MTLTexture, to memory: any MTLBuffer) {
+        let buffer = queue.makeCommandBuffer()!
+        encode(frame, into: texture, buffer)
+        let blit = buffer.makeBlitCommandEncoder()!
+        blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                  sourceSize: MTLSize(width: texture.width, height: texture.height, depth: 1), to: memory, destinationOffset: 0,
+                  destinationBytesPerRow: texture.width * 4, destinationBytesPerImage: texture.width * texture.height * 4)
+        blit.endEncoding()
+        buffer.commit()
+        buffer.waitUntilCompleted()
+    }
+
+    private func isOn(_ layer: Layers) -> Bool { !off.contains(layer) }
+
+    private func sample(_ descriptor: MTLRenderPassDescriptor) {
+        guard let samples, sampled < 12 else { return }
+        let attachment = descriptor.sampleBufferAttachments[0]!
+        attachment.sampleBuffer = samples
+        (attachment.startOfVertexSampleIndex, attachment.endOfVertexSampleIndex) = (sampled, sampled + 1)
+        (attachment.startOfFragmentSampleIndex, attachment.endOfFragmentSampleIndex) = (sampled + 2, sampled + 3)
+        sampled += 4
+    }
+    #else
+    private struct Layers { static let light = Layers(), mountain = light, parts = light, figures = light, water = light, wear = light }
+    private func isOn(_ layer: Layers) -> Bool { true }
+    #endif
+
     private func encode(_ frame: Frame, into screen: any MTLTexture, _ buffer: any MTLCommandBuffer) {
         let targets = targets(width: screen.width, height: screen.height)
         grounds.require(frame.map.grounds)
@@ -220,6 +293,9 @@ final class Renderer {
             // Every pass covers the whole picture, so nothing needs clearing.
             attachment.loadAction = .dontCare
             attachment.storeAction = resolve == nil ? .store : .multisampleResolve
+            #if DEBUG || MEASURE
+            sample(descriptor)
+            #endif
             guard let encoder = buffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
             encoder.setFragmentBytes(&print, length: MemoryLayout<PrintUniforms>.stride, index: 0)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 2)
@@ -228,13 +304,13 @@ final class Renderer {
             encoder.endEncoding()
         }
 
-        pass(targets.light) { encoder in
+        if isOn(.light) { pass(targets.light) { encoder in
             encoder.setRenderPipelineState(lightPipeline)
             frame.lamps.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
             encoder.setFragmentTexture(map, index: 0)
             encoder.setFragmentTexture(noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        }
+        } }
         let inks = upload([grounds.inks], &inkBuffers)
         let instances = upload([frame.scenery.instances], &partBuffers)
         let corners = upload(frame.figures.map(\.mesh.vertices), &cornerBuffers)
@@ -246,10 +322,10 @@ final class Renderer {
             encoder.setFragmentTexture(grounds.texture, index: 1)
             encoder.setFragmentTexture(noise, index: 2)
             encoder.setFragmentTexture(targets.light, index: 3)
-            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            if isOn(.mountain) { encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
-            drawParts(of: frame.scenery, inFront: false, instances, encoder)
-            if let corners, let order {
+            if isOn(.parts) { drawParts(of: frame.scenery, inFront: false, instances, encoder) }
+            if let corners, let order, isOn(.figures) {
                 encoder.setRenderPipelineState(figurePipeline)
                 encoder.setVertexBuffer(corners, offset: 0, index: 0)
                 encoder.setFragmentBuffer(figureInks, offset: 0, index: 1)
@@ -268,18 +344,18 @@ final class Renderer {
                     firstIndex += figure.mesh.indices.count
                 }
             }
-            drawParts(of: frame.scenery, inFront: true, instances, encoder)
-            if frame.map.hasWater {
+            if isOn(.parts) { drawParts(of: frame.scenery, inFront: true, instances, encoder) }
+            if frame.map.hasWater, isOn(.water) {
                 encoder.setRenderPipelineState(waterPipeline)
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             }
         }
-        pass(screen) { encoder in
+        if isOn(.wear) { pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
             encoder.setFragmentTexture(noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        }
+        } }
     }
 
     private func drawParts(of scenery: Scenery.Picture, inFront: Bool, _ instances: (any MTLBuffer)?,
@@ -302,16 +378,20 @@ final class Renderer {
 
     // MARK: Uploads. One copy for each frame in flight.
 
+    /// The map with a border, so that the shaders never have to ask whether a tile is on it: open air above, and rock at each side.
     private func upload(_ map: GroundMap) -> any MTLTexture {
-        if maps[frameIndex]?.width != map.width || maps[frameIndex]?.height != map.height {
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-                pixelFormat: .rgba8Uint, width: map.width, height: map.height, mipmapped: false)
+        let width = map.width + 2, height = map.height + 1
+        if maps[frameIndex]?.width != width || maps[frameIndex]?.height != height {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Uint, width: width, height: height, mipmapped: false)
             descriptor.storageMode = .shared
             maps[frameIndex] = device.makeTexture(descriptor: descriptor)
+            let air = [SIMD4<UInt8>](repeating: .zero, count: width), rock = [SIMD4<UInt8>](repeating: SIMD4(255, 0, 0, 0), count: map.height)
+            maps[frameIndex]?.replace(region: MTLRegionMake2D(0, 0, width, 1), mipmapLevel: 0, withBytes: air, bytesPerRow: width * 4)
+            for x in [0, width - 1] { maps[frameIndex]?.replace(region: MTLRegionMake2D(x, 1, 1, map.height), mipmapLevel: 0, withBytes: rock, bytesPerRow: 4) }
         }
         guard let texture = maps[frameIndex] else { fatalError("Out of graphics memory") }
         map.texels.withUnsafeBytes {
-            texture.replace(region: MTLRegionMake2D(0, 0, map.width, map.height), mipmapLevel: 0,
+            texture.replace(region: MTLRegionMake2D(1, 1, map.width, map.height), mipmapLevel: 0,
                             withBytes: $0.baseAddress!, bytesPerRow: map.width * 4)
         }
         return texture

@@ -1,8 +1,9 @@
 """The chosen look: a weathered print after Hokusai's Great Wave.
 
 Prussian blues, buff paper and a few faded earth colours. The key line is blue, not black. Rock is
-cut in heaving bands like the flank of a wave, and freshly cut edges carry a lip of foam. Lamplight
+cut in heaving bands, and freshly cut edges carry a lip of foam. Lamplight
 turns blue ink to bare warm paper. Wear: thin ink, broken line, plank grain, foxing, toned paper.
+Only the look comes from that print. Nothing in the game shows the wave itself.
 Usage: greatwave.py OUT.png
 """
 from kit import *
@@ -87,8 +88,7 @@ def stamp(im, art, tint=None, ox=2, oy=1, fade=None, weight=3.2, mask=1., line=I
 
 im = sky(); wipe = lambda name, lo, hi, k=1.: lambda c: mix(c, rgb(name), smooth(wy + .006 * grain, lo, hi) * k)
 im = stamp(im, Art().add(fuji(), X(11.75) - .60 * X(10.9), GROUND * .40 - .42 * T, .60), fade=wipe('a9b2a2', -1.9, -.9, .8), weight=2.6)
-im = stamp(im, swells(-1.02, .42, 2.5, .3, 2, 26, 'sea3', 'sea2'), weight=2.2); im = stamp(im, great_wave(), weight=2.6)
-im = stamp(im, swells(-.44, .62, 3.1, 1.55, 5, 38, 'sea1', 'sea2'), weight=2.6)
+for at, deep, seed, fill, band in ((-1.1, 90, 2, 'sea3', 'sea2'), (-.62, 100, 5, 'sea1', 'sea2')): im = stamp(im, Art().add(water(W, deep, seed, fill, band, rise=5), 0, Y(at)), weight=2.2)
 g, gl = ground(); c, cl = cave(); under = solid[..., None]; body = np.where(under, g, c); line = np.where(solid, gl, cl)
 dusk = np.exp(-np.clip(wy, 0, 9) * 1.5)[..., None] * .55 * (1 - B[1][..., None]); body = body * (1 - dusk) + (np.where(under, rgb('6a6a68'), rgb('4a6c88'))) * dusk
 lc = mix(np.zeros((H, W, 3), f) + INK_DARK, INK, B[0]); lc = mix(lc, INK, dusk[..., 0] * 1.5 > .3); body = mix(shift(body, 2, 1), lc, line * (.60 + .32 * B[0]))

@@ -1,9 +1,11 @@
 #if DEBUG || MEASURE
 import GameCore
 import Metal
+import Scenery
+import Story
 import UIKit
 
-/// Plays the game by itself: the village, then every layer and the Seam, again and again. It uses the real frame loop, lift, sound
+/// Plays the game by itself: the opening, the ending and the credits, then the village, every layer and the Seam, again and again. It uses the real frame loop, lift, sound
 /// and display, so it shows what a phone does when it gets warm. Start the app with `-soak 10` for ten minutes.
 /// Prints a line each minute and a summary at the end, then quits. The mountain is its own and never touches a saved game.
 @MainActor
@@ -19,7 +21,7 @@ final class Soak {
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = SaveStore(directory: folder)
         try! store.save(Measurement.game(World(seed: 7), at: Vec2(20.5, 0), hasTools: true))
-        return GameSession(store: store, sound: SoundPlayer())
+        return GameSession(store: store, sound: SoundPlayer(), opensWithTitle: true)
     }
 
     private init() {
@@ -33,20 +35,45 @@ final class Soak {
         let name: String
         /// Where the lift goes first.
         var stop: LiftStop?
-        let seconds: Double
+        /// A scene, with those that follow it by themselves.
+        var story: StoryScene?
+        var seconds = 0.0
     }
-    /// About five and a half minutes. Cedar Roots has no lift, so she digs down to it from the village.
+    /// About three minutes of scenes, and then five and a half of play that repeat, once in the snow and once in the evening.
+    /// Cedar Roots has no lift, so she digs down to it from the village.
+    private static let scenes = [Leg(name: "opening", story: .opening), Leg(name: "ending", story: .ending)]
     private static let route = [Leg(name: "village", seconds: 40), Leg(name: "Cedar Roots", seconds: 45)]
         + [("Fire and Ice", LiftStop.fireAndIce), ("Rose City", .roseCity), ("Red Earth", .redEarth), ("Edge of the Sea", .edgeOfTheSea), ("the Seam", .seam)]
         .map { Leg(name: $0.0, stop: $0.1, seconds: 45) }
 
-    private var leg = 0, legTime = 0.0, isThere = true
-    private var place: String { Self.route[leg].name }
+    private var index = 0, legTime = 0.0, isThere = true, isTold = false, scene: StoryScene?
+    private var leg: Leg { index < Self.scenes.count ? Self.scenes[index] : Self.route[(index - Self.scenes.count) % Self.route.count] }
+    private var place: String { scene.map { "\($0)" } ?? (leg.name == "village" ? "village, \(sky!)" : leg.name) }
+    private(set) var sky: SkyName? = .snow
+
+    private func goOn(_ session: GameSession) {
+        (index, legTime, isThere, isTold) = (index + 1, 0, leg.story != nil, false)
+        let lap = (index - Self.scenes.count) / Self.route.count, next: SkyName = lap % 2 == 0 ? .snow : .evening
+        if next != sky {
+            sky = next
+            session.changeSky()
+        }
+    }
 
     /// What her hands do now. Called once a frame, with the steps that the frame makes.
     func input(_ session: GameSession, steps: Int) -> Input {
+        guard !Measurement.isRunning else { return Input() }
         if session.screen == .title { session.start() }
+        scene = session.story?.scene
+        if session.isStoryWaiting { session.closeStory() }
         guard session.screen == .play, !session.isAskingToGoHome else { return Input() }
+        if let story = leg.story {
+            if isTold { goOn(session) } else {
+                isTold = true
+                session.perform(story)
+            }
+            return Input()
+        }
         if !isThere {
             // Home first, as the lift only goes from there.
             if !session.game.isAtSurface {
@@ -62,7 +89,7 @@ final class Soak {
             legTime += Double(steps) / 120
             guard legTime > 1.5 else { return Input() }
             legTime = 0
-            if let stop = Self.route[leg].stop {
+            if let stop = leg.stop {
                 session.openLift()
                 session.ride(to: stop)
             }
@@ -70,12 +97,12 @@ final class Soak {
             return Input()
         }
         legTime += Double(steps) / 120
-        if legTime > Self.route[leg].seconds {
-            (leg, legTime, isThere) = ((leg + 1) % Self.route.count, 0, false)
+        if legTime > leg.seconds {
+            goOn(session)
             return Input()
         }
         let isJumping = legTime.truncatingRemainder(dividingBy: 2.5) < 0.35
-        if Self.route[leg].name == "village" {
+        if leg.name == "village" {
             // Along the whole street and back.
             return Input(move: Vec2(sin(legTime / 40 * 4 * .pi) < 0 ? -1 : 1, 0), jump: isJumping)
         }
@@ -116,17 +143,19 @@ final class Soak {
     }
 
     private var numbers = Numbers(), places: [String: Numbers] = [:], began: Double?, last = 0.0, minute = 0, lastWork = Meters.work
+    private var order: [String] = []
     private var hitches: [(seconds: Double, at: Double, place: String)] = []
 
     /// Hears about every frame when it is done. `time` is when the display showed the last one, and `began` when work on this one started.
     func frameEnded(at time: Double, began start: Double, rate: Int) {
         let (waited, graphics) = (Meters.takeWaits(), Meters.takeGraphics())
+        guard !Measurement.isRunning else { return }
         guard let began else {
             // The first second loads things.
             if last == 0 { last = time + 1 }
             if time >= last {
                 (self.began, last, lastWork) = (time, time, Meters.work)
-                print("frames of the display each second: \(rate). Milliseconds are the middle / slowest 5% / slowest 1% / slowest.")
+                Meters.say("frames of the display each second: \(rate). Milliseconds are the middle / slowest 5% / slowest 1% / slowest.")
             }
             return
         }
@@ -139,6 +168,7 @@ final class Soak {
         if new.missed > 0 { hitches.append((time - last, time - began, place)) }
         last = time
         numbers.add(new)
+        if places[place] == nil { order.append(place) }
         places[place, default: Numbers()].add(new)
 
         guard time - began >= Double(minute + 1) * 60 else { return }
@@ -153,20 +183,18 @@ final class Soak {
         let work = Meters.work, count = Double(numbers.between.count) * 1_000_000, footprint = Meters.footprint, info = ProcessInfo.processInfo
         let heat = switch info.thermalState { case .nominal: "nominal"; case .fair: "fair"; case .serious: "serious"; case .critical: "critical"; @unknown default: "unknown" }
         let battery = UIDevice.current.batteryLevel
-        print("minute \(minute): \(numbers.text), "
+        Meters.say("minute \(minute): \(numbers.text), "
             + String(format: "%.1f million instructions and %.1f million cycles a frame, footprint %.0f MB, at most %.0f MB, graphics %.0f MB, ",
                      (work.instructions - lastWork.instructions) / count, (work.cycles - lastWork.cycles) / count, footprint.now, footprint.peak, Meters.graphicsMemory)
             + "heat \(heat)" + (battery < 0 ? "" : String(format: ", battery %.0f%%", battery * 100)) + (info.isLowPowerModeEnabled ? ", LOW POWER MODE" : ""))
-        fflush(stdout)
         (numbers, lastWork) = (Numbers(), work)
     }
 
     private func finish() -> Never {
-        for leg in Self.route { if let numbers = places[leg.name] { print("\(leg.name): \(numbers.text)") } }
-        print("longest waits for a frame: " + (hitches.isEmpty ? "none" : hitches.sorted { $0.seconds > $1.seconds }.prefix(12)
+        for place in order { Meters.say("\(place): \(places[place]!.text)") }
+        Meters.say("longest waits for a frame: " + (hitches.isEmpty ? "none" : hitches.sorted { $0.seconds > $1.seconds }.prefix(24)
             .map { String(format: "%.0f ms at %.0f s in \($0.place)", $0.seconds * 1000, $0.at) }.joined(separator: ", ")))
-        print("soak finished")
-        fflush(stdout)
+        Meters.say("soak finished")
         exit(0)
     }
 }

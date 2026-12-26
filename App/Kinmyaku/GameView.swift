@@ -112,6 +112,9 @@ final class GameView: UIView {
         displayLink = link
     }
 
+    /// The phone does not lock by itself.
+    private var staysOn = false
+
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
         #if DEBUG || MEASURE
@@ -132,6 +135,15 @@ final class GameView: UIView {
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
         session.frame(elapsed: elapsed)
         lastFrame = link.targetTimestamp
+        #if DEBUG || MEASURE
+        let staysOn = session.needsLight || Soak.minutes > 0 || Measurement.isAsked
+        #else
+        let staysOn = session.needsLight
+        #endif
+        if staysOn != self.staysOn {
+            self.staysOn = staysOn
+            UIApplication.shared.isIdleTimerDisabled = staysOn
+        }
         // The title covers everything. One frame is drawn behind it, to have the pictures ready.
         if session.screen != .title || !hasDrawn { drawScene(input, elapsed: elapsed) }
         #if DEBUG || MEASURE

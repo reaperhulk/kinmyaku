@@ -17,11 +17,11 @@ enum Measurement {
     private static let frames = 180
     /// Seconds into the ending when the village comes alight.
     private static let night = 12.3
-    private static let screens: [(name: String, pixels: SIMD2<Int>)] = [
+    static let screens: [(name: String, pixels: SIMD2<Int>)] = [
         ("Pro Max", SIMD2(1320, 2868)), ("Duo open", SIMD2(2007, 2853)), ("Duo open, on its side", SIMD2(2853, 2007)),
     ]
 
-    private struct Place {
+    struct Place {
         let name: String
         let game: Game
         var sky = SkyState()
@@ -29,29 +29,34 @@ enum Measurement {
         var isBusy = false
     }
 
+    static let isAsked = UserDefaults.standard.bool(forKey: "measure") || isLab || keepsStills
+    /// With `-soak` too, the play begins when this is over.
+    private(set) static var isRunning = isAsked
+
     static func runIfAsked() async {
-        guard UserDefaults.standard.bool(forKey: "measure") else { return }
+        guard isAsked, isRunning else { return }
         UIApplication.shared.isIdleTimerDisabled = true
+        if isLab || keepsStills { return await runLab() }
         try? await Task.sleep(for: .seconds(2))
         let layer = CAMetalLayer(), device = MTLCreateSystemDefaultDevice()!
-        print(String(format: "title after %.2f s, footprint %.0f MB, at most %.0f MB, graphics %.0f MB",
+        Meters.say(String(format: "title after %.2f s, footprint %.0f MB, at most %.0f MB, graphics %.0f MB",
                      Meters.titleAge ?? .nan, Meters.footprint.now, Meters.footprint.peak, Double(device.currentAllocatedSize) / 1_048_576))
         let renderer = Renderer(layer: layer)
         let sheets = Dictionary(uniqueKeysWithValues: SceneName.allCases.map { ($0, PartPages.sheet($0)) })
 
-        print("milliseconds a frame, median / slowest 5%, and allocations a frame")
+        Meters.say("milliseconds a frame, median / slowest 5%, and allocations a frame")
         for screen in screens {
             for place in places() { await run(place, renderer, device, screen, sheets) }
             await ending(renderer, device, screen, sheets)
         }
         skips(sheets)
-        print("measurement finished")
-        exit(0)
+        Meters.say("measurement finished")
+        if Soak.minutes > 0 { isRunning = false } else { exit(0) }
     }
 
     // MARK: Places
 
-    private static func places() -> [Place] {
+    static func places() -> [Place] {
         let world = World(seed: 7)
         var places = [
             Place(name: "festival in the snow", game: game(world, at: Vec2(20, 0)), sky: SkyState(.snow)),
@@ -107,14 +112,14 @@ enum Measurement {
     // MARK: Runs
 
     /// The parts of a frame, in the order they are done.
-    private struct Times {
+    struct Times {
         var step: [Double] = [], cast: [Double] = [], scenery: [Double] = [], ground: [Double] = []
         var encoding: [Double] = [], graphics: [Double] = [], finished: [Double] = []
         var building: [Double] { step.indices.map { step[$0] + cast[$0] + scenery[$0] + ground[$0] + encoding[$0] } }
     }
 
     /// Everything that changes from frame to frame.
-    private struct Show {
+    struct Show {
         var game: Game, cast = Cast(), scenery: Scenery
         let place: Place, reach: SIMD2<Float>, points: SIMD2<Float>
         private var index = 0
@@ -122,7 +127,7 @@ enum Measurement {
         init(_ place: Place, _ points: SIMD2<Float>, _ sheets: [SceneName: PartSheet]) {
             (self.place, self.points, game) = (place, points, place.game)
             reach = points / Float(ScreenLayout.tileSize) / 2
-            scenery = Scenery(place.game.world, sheets: sheets, digging: PartPages.digging(), skies: PartPages.skies())
+            scenery = Scenery(place.game.world, sheets: sheets, digging: PartPages.digging(), skies: PartPages.skies(), seed: 7)
             scenery.show(place.sky, atOnce: true)
         }
 
@@ -205,7 +210,7 @@ enum Measurement {
                 made = (made.count + new.count, made.bytes + new.bytes)
             }
         }
-        print("\(screen.name), \(place.name): processor \(summary(times.building)) "
+        Meters.say("\(screen.name), \(place.name): processor \(summary(times.building)) "
             + "(step \(summary(times.step)), cast \(summary(times.cast)), scenery \(summary(times.scenery)), ground \(summary(times.ground)), "
             + "encoding \(summary(times.encoding))), graphics \(summary(times.graphics)), from sending to finished \(summary(times.finished)), "
             + String(format: "%.1f million instructions, %.1f million cycles, ", (after.instructions - before.instructions) / millions, (after.cycles - before.cycles) / millions)
@@ -233,7 +238,7 @@ enum Measurement {
             building.append(built + drawn.encoding)
             finished.append(CACurrentMediaTime() - start - built - drawn.encoding)
         }
-        print("\(screen.name), night of the ending: processor \(summary(building)), from sending to finished \(summary(finished)), " + memory(renderer))
+        Meters.say("\(screen.name), night of the ending: processor \(summary(building)), from sending to finished \(summary(finished)), " + memory(renderer))
     }
 
     /// How long a skip holds up the picture.
@@ -247,20 +252,20 @@ enum Measurement {
                 _ = player.update(1 / 60)
                 longest = max(longest, CACurrentMediaTime() - start)
             }
-            print(String(format: "skipping the \(scene): %.0f in one frame", longest * 1000))
+            Meters.say(String(format: "skipping the \(scene): %.0f in one frame", longest * 1000))
         }
     }
 
     /// Waits until everything is there. A picture that is missing is not drawn, and would make a place look cheap.
-    private static func load(_ sets: Set<SceneName>, _ renderer: Renderer) async {
+    static func load(_ sets: Set<SceneName>, _ renderer: Renderer) async {
         renderer.prepare(sets, GroundSet(), now: [], groundsWait: false)
         while !renderer.isReady(sets) { try? await Task.sleep(for: .milliseconds(20)) }
     }
 
     /// Really stops, as the game does between two frames, and lets nothing else run.
-    private static func pause(_ seconds: Double) { if seconds > 0 { Thread.sleep(forTimeInterval: seconds) } }
+    static func pause(_ seconds: Double) { if seconds > 0 { Thread.sleep(forTimeInterval: seconds) } }
 
-    private static func target(_ pixels: SIMD2<Int>, _ device: any MTLDevice) -> any MTLTexture {
+    static func target(_ pixels: SIMD2<Int>, _ device: any MTLDevice) -> any MTLTexture {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: pixels.x, height: pixels.y, mipmapped: false)
         descriptor.usage = .renderTarget
         descriptor.storageMode = .private

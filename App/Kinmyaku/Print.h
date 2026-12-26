@@ -75,6 +75,20 @@ static inline float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7
 
 /// The map holds one texel a tile: ground material + 1 (0 for open), wall material, damage, freshness of a cut.
 /// Open tiles have the depth of the water in them where rock has its damage.
+#ifdef __METAL_VERSION__
+// In the app the map has a border: a row of open air above it, and a column of rock at each side.
+constexpr sampler tiles(address::clamp_to_edge, filter::nearest);
+
+static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
+    // The last row stands for all the rock below it.
+    return map.read(uint2(clamp(tile + 1, float2(0, 0), size + float2(1, 0))));
+}
+
+/// Which of the tiles at this place, to the right of it, below it, and both are solid.
+static inline float4 fourSolid(texture2d<uint> map, float2 size, float2 tile) {
+    return float4(min(map.gather(tiles, (tile + 2) / (size + float2(2, 1))).wzxy, 1u));
+}
+#else
 static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
     if (tile.y < 0) return uint4(0, 0, 0, 0);
     if (tile.x < 0 || tile.x >= size.x) return uint4(255, 0, 0, 0);
@@ -83,6 +97,10 @@ static inline uint4 tileAt(texture2d<uint> map, float2 size, float2 tile) {
 }
 
 static inline float isSolid(texture2d<uint> map, float2 size, float2 tile) { return tileAt(map, size, tile).x > 0 ? 1.0 : 0.0; }
+static inline float4 fourSolid(texture2d<uint> map, float2 size, float2 tile) {
+    return float4(isSolid(map, size, tile), isSolid(map, size, tile + float2(1, 0)), isSolid(map, size, tile + float2(0, 1)), isSolid(map, size, tile + float2(1, 1)));
+}
+#endif
 
 /// Side of the square that corners are rounded with.
 constant float rounding = 0.46;
@@ -92,9 +110,8 @@ static inline float solidity(texture2d<uint> map, float2 size, float2 p) {
     float2 low = p - rounding * 0.5;
     float2 tile = floor(low);
     float2 next = saturate((low + rounding - tile - 1) / rounding);
-    float a = isSolid(map, size, tile), b = isSolid(map, size, tile + float2(1, 0));
-    float c = isSolid(map, size, tile + float2(0, 1)), d = isSolid(map, size, tile + float2(1, 1));
-    return mix(mix(a, b, next.x), mix(c, d, next.x), next.y);
+    float4 four = fourSolid(map, size, tile);
+    return mix(mix(four.x, four.y, next.x), mix(four.z, four.w, next.x), next.y);
 }
 
 /// Bends the straight tile edges so they look cut by hand. The village ground stays level.
@@ -162,6 +179,7 @@ static inline float3 pick(constant float4 *inks, float level) {
 
 /// Shaded parts take the ink of a dimmer light, raised parts that of a brighter one.
 static inline float3 pickForm(constant float4 *inks, float level, float form) {
+    if (level < 0.022) return inks[0].xyz;      // far from any lamp all three are the same
     float3 shaded = pick(inks, level * 0.52), plain = pick(inks, level), raised = pick(inks, level * 1.7 + 0.01);
     return form < 0.5 ? mix(shaded, plain, saturate(form * 2)) : mix(plain, raised, saturate(form * 2 - 1));
 }
@@ -169,15 +187,25 @@ static inline float3 pickForm(constant float4 *inks, float level, float form) {
 static inline float3 lineColour(float level) { return mix(lineDark, lineLit, cuts(level).x); }
 static inline float lineStrength(float level) { return 0.60 + 0.32 * cuts(level).x; }
 
+/// The size of picture is given, not left to the graphics chip: it compares neighbouring points, and some of those may not be printed.
+static inline float3 carved(texture2d_array<float> textures, float2 uv, uint slot, float size) {
+#ifdef __METAL_VERSION__
+    return textures.sample(wrapping, uv, slot, level(size)).xyz;
+#else
+    return textures.sample(wrapping, uv, slot).xyz;
+#endif
+}
+
 /// Colour of one material, with its carved lines.
-static inline float3 printed(float2 p, int index, float level, constant MaterialInks *materials,
+static inline float3 printed(float2 p, int index, float level, constant PrintUniforms &u, constant MaterialInks *materials,
                              texture2d_array<float> textures) {
     constant MaterialInks &m = materials[index];
     float2 uv = p / m.tiles;
     float shift = 1.0 / 1024.0;
     // Colour is printed slightly off the lines, as on paper.
-    float3 block = textures.sample(wrapping, uv - float2(2, 1) * shift, uint(m.slot)).xyz;
-    float line = textures.sample(wrapping, uv, uint(m.slot)).x;
+    float size = log2(u.pixel / (m.tiles * shift));
+    float3 block = carved(textures, uv - float2(2, 1) * shift, uint(m.slot), size);
+    float line = carved(textures, uv, uint(m.slot), size).x;
     float3 ink = pickForm(m.first, level, block.y);
     if (m.hasSecond > 0.5) {
         float3 second = m.glows > 0.5 ? pick(m.second, max(level, 0.1) * 1.6) : pickForm(m.second, level, block.y);
@@ -200,8 +228,8 @@ static inline float3 spriteTint(float level, float amount) {
 // MARK: Ground
 
 /// Material at a point. Borders between materials wander instead of following the tiles.
-static inline int materialAt(float2 p, float2 wander, constant PrintUniforms &u, texture2d<uint> map) {
-    uint found = tileAt(map, u.mapSize, floor(p + wander)).x;
+/// `found` is what the map has at `p + wander`.
+static inline int materialAt(float2 p, uint found, constant PrintUniforms &u, texture2d<uint> map) {
     if (found == 0 || found == 255) found = tileAt(map, u.mapSize, floor(p)).x;
     if (found == 0 || found == 255) {
         // Just outside a rounded inner corner: use whichever neighbour is solid.
@@ -234,10 +262,10 @@ static inline float foam(float2 q, constant PrintUniforms &u, texture2d<uint> ma
     float best = -1;
     for (int i = 0; i < 4; i++) {
         float2 step = i == 0 ? float2(-1, 0) : i == 1 ? float2(1, 0) : i == 2 ? float2(0, -1) : float2(0, 1);
-        uint4 beside = tileAt(map, u.mapSize, tile + step);
-        if (beside.x > 0) continue;
         float into = i == 0 ? f.x : i == 1 ? 1 - f.x : i == 2 ? f.y : 1 - f.y;
         if (into > 0.3) continue;
+        uint4 beside = tileAt(map, u.mapSize, tile + step);
+        if (beside.x > 0) continue;
         float along = i < 2 ? q.y : q.x;
         float row = i < 2 ? tile.x * 2 + float(i) : 900 + tile.y * 2 + float(i);
         best = max(best, lobes(along, into, row, float(beside.w) / 255, u.time));
@@ -287,32 +315,40 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
     float edge = (solidity(map, u.mapSize, q) - 0.5) * rounding;     // positive inside the rock
     float under = saturate(edge / u.pixel + 0.5);
     float swell = noise.sample(wrapping, p / 3.1 + 0.6).z;
-    float wobble = (slow.z - 0.5) * 0.09 + (noise.sample(wrapping, p / 1.7).x - 0.5) * 0.03;
+    float2 quick = noise.sample(wrapping, p / 1.7).xy - 0.5;
+    float wobble = (slow.z - 0.5) * 0.09 + quick.x * 0.03;
 
     float3 rock = float3(0, 0, 0), cave = float3(0, 0, 0);
     if (under > 0) {
         float level = light.y; level += wobble * smoothstep(0.0, 0.2, level);
-        float2 wander = (noise.sample(wrapping, p / 4.3 + 0.21).xy - 0.5) * 1.3 + (noise.sample(wrapping, p / 1.7).xy - 0.5) * 0.16;
-        int material = materialAt(q, wander, u, map);
+        float2 wander = (noise.sample(wrapping, p / 4.3 + 0.21).xy - 0.5) * 1.3 + quick * 0.16;
+        float2 from = floor(q + wander);
+        uint found = tileAt(map, u.mapSize, from).x;
+        int material = materialAt(q, found, u, map);
         // A bright rim where the rock has been cut.
         float rim = saturate((0.085 + 0.03 * swell - edge) * 40);
-        rock = printed(p, material, level, materials, textures);
+        rock = printed(p, material, level, u, materials, textures);
         rock = mix(rock, pick(materials[material].first, level * 1.7 + 0.01), rim * cuts(level).x);
 
         float width = u.point * (0.6 + 0.7 * swell);
         float border = 0;
         for (int i = 0; i < 2; i++) {
             float2 step = (i == 0 ? float2(1, 0) : float2(0, 1)) * width;
-            if (materialAt(q + step, wander, u, map) != material) border = 1;
+            float2 there = floor(q + step + wander);
+            // Mostly it is the same tile again.
+            if (there.x == from.x && there.y == from.y && found != 0 && found != 255) continue;
+            if (materialAt(q + step, tileAt(map, u.mapSize, there).x, u, map) != material) border = 1;
         }
         rock = mix(rock, lineColour(level), border * lineStrength(level) * (1 - rim));
         uint4 tile = tileAt(map, u.mapSize, floor(q));
         if (tile.x > 0) rock = mix(rock, lineLit, cracks(q, float(tile.z) / 255) * 0.92);
 
-        float lip = foam(q, u, map);
         float seen = cuts(level).y;
-        rock = mix(rock, mix(foamDim, paper, cuts(level).z), saturate(lip / u.pixel + 0.5) * seen);
-        rock = mix(rock, lineLit, saturate((u.point * 0.75 - abs(lip)) / u.pixel + 0.5) * seen * 0.92);
+        if (seen > 0) {
+            float lip = foam(q, u, map);
+            rock = mix(rock, mix(foamDim, paper, cuts(level).z), saturate(lip / u.pixel + 0.5) * seen);
+            rock = mix(rock, lineLit, saturate((u.point * 0.75 - abs(lip)) / u.pixel + 0.5) * seen * 0.92);
+        }
         rock = mix(rock, rock * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
     }
     if (under < 1) {
@@ -321,8 +357,10 @@ static inline float3 mountain(float2 p, float4 light, constant PrintUniforms &u,
         // Walls sit behind the rock, so they slide a little slower than it does.
         float2 behind = p - (u.camera - u.mapSize * 0.5) * 0.10;
         float beside = saturate((edge + 0.10 + 0.05 * swell) * 60);
-        cave = printed(behind, wall, level * mix(1.0, 0.45, beside), materials, textures);
-        cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+        if (light.w < 0.51) {       // otherwise the wall is open here
+            cave = printed(behind, wall, level * mix(1.0, 0.45, beside), u, materials, textures);
+            cave = mix(cave, cave * float3(0.98, 0.84, 1.12), light.z * cuts(level).x);
+        }
         // Openings show pale distance. The farther caves are drawn over it as parts.
         float3 distance = mix(materials[wall].first[2].xyz, paper, 0.25) * spriteTint(light.x, 1);
         cave = mix(cave * mix(1.0, 0.72, saturate((light.w - 0.40) / 0.10)), distance, saturate((light.w - 0.5) / 0.012 + 0.5));
