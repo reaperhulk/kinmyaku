@@ -1,36 +1,44 @@
 import Foundation
 
 private enum FinnArt {
-    static let face = Shape("M2,-44C-24,-44 -38,-24 -37,0C-37,14 -33,24 -24,31C-14,39 2,42 14,39C29,37 40,28 41,14C42,4 38,-4 39,-14C39,-32 24,-44 2,-44Z")
-    /// Short, soft baby hair, close to the head, with an uneven wisp of fringe and a tousled back.
+    /// A high round forehead, and full cheeks that are the widest part.
+    static let face = Shape("M0,-48C-26,-48 -42,-30 -42,-4C-42,13 -38,27 -26,36C-13,43 11,45 24,41C39,37 48,27 47,14C46,6 42,2 42,-6C43,-14 44,-22 40,-30C33,-44 18,-48 0,-48Z")
+    /// Fine hair, smooth on top and combed forward to one side by nobody in particular.
     static let crown = Shape(
-        "M38,-20C40,-34 30,-46 16,-48C10,-53 -2,-53 -8,-49C-17,-52 -28,-46 -31,-39C-39,-37 -44,-28 -42,-20C-47,-13 -46,-4 -41,0"
-            + "C-43,7 -39,14 -33,14C-34,6 -33,-2 -28,-9C-25,-14 -22,-19 -21,-25C-16,-24 -11,-26 -8,-30C-3,-26 4,-27 8,-32C13,-28 20,-29 23,-33C29,-31 35,-27 38,-20Z")
-    static let shine = [
-        [Point(-4, -46), Point(-15, -42), Point(-20, -34), Point(-14, -31)],
-        [Point(-24, -38), Point(-33, -30), Point(-34, -21), Point(-28, -20)],
-        [Point(-34, -16), Point(-40, -9), Point(-37, -2)],
-        [Point(16, -45), Point(8, -43), Point(4, -36)],
-        [Point(24, -43), Point(31, -37), Point(33, -29)],
-    ]
-    /// Loose curls at the back of the head, down to the nape, as one soft cloud behind the ear.
-    static let nape = Shape(
-        "M-30,-24C-42,-26 -51,-20 -50,-11C-56,-7 -57,2 -52,7C-55,14 -51,22 -44,22C-44,30 -36,36 -29,32C-24,36 -17,33 -16,27L-18,0Z")
-    static let napeCurls = [
-        [Point(-40, -14), Point(-47, -9), Point(-45, -2), Point(-39, -3)],
-        [Point(-41, 4), Point(-48, 9), Point(-45, 16), Point(-38, 13)],
-        [Point(-33, 17), Point(-38, 24), Point(-32, 29), Point(-26, 25)],
-    ]
-    static let mouth = Shape("M6,20C12,23 22,23 28,19C27,28 22,32 17,32C11,32 7,28 6,20Z")
-    static let teeth = Shape("M8,21.5C14,24 21,24 26.5,21L25,25C20,27 14,27 10,26Z")
-    static let foot = Shape("M-9,-10L10,-11C14,-9 26,-9 30,-1C31,4 27,6 20,6L-7,6C-12,3 -11,-5 -9,-10Z")
-    static let toe = Shape("M17,-7C24,-7 29,-4 30,-1C31,4 27,6 20,6L14,6C14,1 15,-4 17,-7Z")
-    static let antlers = [Shape("M13,-19C7,-22 6,-30 9,-33C12,-32 12,-28 14,-28C15,-32 18,-32 18,-28C18,-24 17,-20 13,-19Z"),
-                          Shape("M25,-18C32,-20 35,-27 32,-31C29,-30 28,-27 27,-27C26,-30 22,-31 22,-27C22,-22 22,-19 25,-18Z")]
+        "M42,-20C44,-36 30,-50 10,-54C-8,-58 -30,-52 -41,-37C-49,-26 -51,-10 -47,3C-45,10 -41,16 -36,18C-34,12 -30,8 -28,3"
+            + "C-25,-4 -25,-12 -20,-19C-15,-21 -8,-23 -3,-27C6,-26 15,-28 21,-33C29,-33 37,-28 42,-20Z")
+    /// Strands from the whorl at the back of the head, light and dark.
+    static let light = lines([
+        "M-22,-44C-10,-50 6,-48 18,-41", "M-28,-38C-16,-42 -4,-40 6,-34", "M-36,-28C-34,-20 -34,-10 -36,-2", "M-6,-51C10,-53 24,-47 33,-37"])
+    static let dark = lines(["M-30,-34C-26,-26 -26,-18 -28,-8", "M-24,-40C-14,-38 -8,-34 -4,-29", "M-42,-20C-43,-10 -42,2 -39,9"])
+    /// Loose ends that curl behind the ear and at the back of the neck, from the lowest up.
+    static let nape = Shape("M-18,4C-26,-10 -36,-20 -43,-14C-49,-4 -48,14 -42,22C-37,32 -26,34 -19,28Z")
+    static let curls = lines([
+        "M-26,14C-33,22 -35,34 -28,39C-23,41 -19,37 -22,33", "M-33,8C-42,15 -47,27 -41,34C-36,37 -32,33 -34,28",
+        "M-39,-4C-50,2 -55,14 -50,21C-46,24 -42,20 -43,16", "M-41,-18C-52,-15 -58,-3 -54,5C-50,9 -46,6 -47,1"])
+    /// Fine wisps that will not lie down at the front.
+    static let tuft = lines([
+        "M3,-51C-2,-57 -2,-64 3,-69", "M30,-42C36,-49 45,-52 53,-48", "M11,-51C9,-60 14,-68 23,-71", "M24,-46C28,-54 37,-59 47,-58", "M17,-49C19,-58 26,-65 37,-66"])
+    static let brow = outline("M-6,-15C-2,-18 4,-18 8,-15.5")
+    static let nose = outline("M17,14C16,18 19,20 21.5,19.5C24.5,19 26,17 25,14")
+    static let closed = outline("M13,27C17,31 25,30.5 29,26")
+    static let mouth = Shape("M9,24C15,27 25,27 32,23C31,33 26,37 20,37C14,37 10,32 9,24Z")
+    static let teeth = Shape("M15,26C18,27 23,27 26,26L25,30C22,31 18,31 16,30Z")
+    /// A sock, seen from the side.
+    static let foot = Shape("M-10,-11L10,-11C15,-10 22,-8 25,-2C26,3 23,6 17,6L-6,6C-12,4 -12,-5 -10,-11Z")
+    static let toe = Shape("M14,-9.6C20,-8 24,-5 25,-2C26,3 23,6 17,6L12,6C11,0 12,-5 14,-9.6Z")
+    static let heel = Shape("M-10.6,-6C-5,-5 -3,0 -4,6L-6,6C-12,4 -12,-1 -10.6,-6Z")
+    static let dots = [Point(-2, -7), Point(6, -5), Point(2, 1), Point(9, 2)]
+    /// A fox's face, about 24 across.
+    static let fox = [(-12.0, -14.0), (-5, -8), (5, -8), (12, -14), (13, 0), (6, 7), (0, 12), (-6, 7), (-13, 0)].map { Point($0.0, $0.1) }
+    static let foxCheek = [(-12.6, 0.0), (-6, 0.5), (-1, 7), (0, 12), (-6, 7)].map { Point($0.0, $0.1) }
+    static let foxEar = [(-12.0, -14.0), (-7.5, -10), (-12.4, -7.5)].map { Point($0.0, $0.1) }
+
+    private static func lines(_ paths: [String]) -> [[Point]] { paths.map { outline($0) } }
 }
 
 /// A patch of cloth: `u` runs across it from -1 to 1, and `v` runs down it from 0 to 1.
-private struct Cloth {
+private struct Fabric {
     let at: (Double, Double) -> Point
 
     func patch(_ u: ClosedRange<Double>, _ v: ClosedRange<Double>, down: Bool, _ ink: Ink, _ mesh: inout Mesh) {
@@ -46,16 +54,6 @@ private struct Cloth {
         mesh.band(one + other.reversed(), ink, line: 0)
     }
 
-    /// Red tartan. The pattern is part of the cloth, so it bends with it.
-    func tartan(columns: [Double], rows: [Double], wide: Double, high: Double, _ mesh: inout Mesh) {
-        patch(-1...1, 0...1, down: true, .tartan, &mesh)
-        for u in columns { patch((u - wide)...(u + wide), 0...1, down: true, .tartan2, &mesh) }
-        for v in rows { patch(-1...1, (v - high)...(v + high), down: false, .tartan2, &mesh) }
-        for u in columns { for v in rows { patch((u - wide)...(u + wide), (v - high)...(v + high), down: false, .dark, &mesh) } }
-        for u in columns { mesh.stroke((0...8).map { at(u, Double($0) / 8) }, .trim, 0.38) }
-        for v in rows { mesh.stroke((0...4).map { at(Double($0) / 2 - 1, v) }, .moss, 0.38) }
-    }
-
     /// Key lines down both sides, and across the end.
     func edges(_ mesh: inout Mesh, end: Bool = true) {
         let one = (0...8).map { at(-1, Double($0) / 8) }, other = (0...8).map { at(1, Double($0) / 8) }
@@ -66,7 +64,11 @@ private struct Cloth {
 }
 
 extension Finn {
-    private static let hips = Point(0, -74)
+    /// Bigger than the shapes above, on a body this small.
+    private static let headSize = 1.05
+    /// In tiles: a step with each foot.
+    static let strideLength = 0.24
+    private static let hips = Point(0, -56)
 
     /// Replaces the mesh with the current pose and his bear, in the same tile coordinates as the game.
     public func draw(into mesh: inout Mesh) {
@@ -86,10 +88,10 @@ extension Finn {
         let side = turn < 0 ? -1.0 : 1
         let giggle = plopLaugh
         // He waddles: his weight goes over each foot in turn, a little too far.
-        let sway = walk * 0.085 * sin(swing) + 0.02 * sin(time * 1.3) * (1 - walk)
-        let dip = walk * 4 * abs(sin(swing)) + 26 * bounce.value + 1.2 * sin(time * 2.1)
+        let sway = walk * (0.12 * sin(swing) + 0.05 * sin(time * 2.3)) + 0.02 * sin(time * 1.3) * (1 - walk)
+        let dip = walk * -5 * abs(sin(swing)) + 26 * bounce.value + 1.2 * sin(time * 2.1)
         let ground = Point(x, floor) * Puppet.unitsPerTile
-        let hips = Point(8 * sway / 0.085 * walk - 16 * rising * side, lerp(-70, -20, low) - 6 * rising + dip * (1 - 0.7 * low))
+        let hips = Point(7 * sin(swing) * walk - 16 * rising * side, lerp(-56, -19, low) - 24 * rising + dip * (1 - 0.7 * low))
         let bent = lean.value + side * (0.85 * rising + 0.13 * cuddle) + sway + giggle
         func chest(_ p: Point) -> Point { ground + hips + turned(p - Self.hips, bent) }
 
@@ -100,24 +102,24 @@ extension Finn {
                 let down = 0.56, on = phase < down
                 let along = on ? 0.5 - phase / down : ramp(down, 1, phase) - 0.5
                 let up = on ? 0 : sin(.pi * (phase - down) / (1 - down))
-                let reach = 0.34 * Puppet.unitsPerTile * down
-                var ankle = Point(foot * 15, -6)
-                ankle.x += walk * (along * reach * side - foot * 5)
-                ankle.y -= walk * 19 * up
+                let reach = Self.strideLength * Puppet.unitsPerTile * down
+                var ankle = Point(foot * 17, -6)
+                ankle.x += walk * (along * reach * side - foot * 3)
+                ankle.y -= walk * 15 * up
                 let kick = 3 * sin(time * 5 + foot) * low * (0.4 + 0.6 * smile)
-                ankle = lerp(ankle, Point(side * 20 + foot * 32, -20 + kick), low)
-                let hip = hips + Point(foot * 12, 4)
+                ankle = lerp(ankle, Point(side * 18 + foot * 34, -15 + kick), low)
+                let hip = hips + Point(foot * 12, 5)
                 let limb = reachLeg(hip, ankle, side: lerp(-side, -foot, low))
-                let line = bend(ground + hip, ground + limb.joint, ground + limb.end, fullness: 0.5)
+                let line = Limb(root: ground + hip, joint: ground + limb.joint, end: ground + limb.end)
                 let tip = lerp(side * walk * (up * 18 - (on ? 0 : 6)), foot * -52, low) * degrees
                 let flip = low > 0.5 ? foot : turn
                 if low > 0.5 { drawLeg(&mesh, line) }
-                drawFoot(&mesh, line[14], angle: tip, flip: flip)
+                drawFoot(&mesh, line.end, angle: tip, flip: flip)
                 if low <= 0.5 { drawLeg(&mesh, line) }
-                drawMoose(&mesh, line[14], angle: tip, flip: flip)
             }
         }
         if part == .body {
+            drawSeat(&mesh, side, chest)
             if low < 0.5 { legs() }
             drawShirt(&mesh, side, chest)
             if low >= 0.5 { legs() }
@@ -125,7 +127,7 @@ extension Finn {
             return drawArm(&mesh, -side, chest)
         }
 
-        let head = chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value)
+        let head = chest(Point(5 * side, -164)) + Point(0, 10 * bounce.value)
         let tilt = bent * 0.35 + 0.05 * sin(time * 0.9) + side * (0.16 * cuddle - 0.10 * look.y * -0.6) - sway * 0.8
         drawHead(&mesh, head, tilt)
         drawArm(&mesh, side, chest)
@@ -134,6 +136,7 @@ extension Finn {
     /// The back half of Finn on somebody's shoulders: his body, and the leg on the far side of their neck.
     /// `seat` is where he sits and `ankle` is where that foot is held.
     func drawRidingBehind(_ mesh: inout Mesh, seat: Point, ankle: Point, lean: Double) {
+        drawSeat(&mesh, turn < 0 ? -1 : 1, riding(seat, lean))
         drawShirt(&mesh, turn < 0 ? -1 : 1, riding(seat, lean))
         drawRidingLeg(&mesh, seat: seat, ankle: ankle)
     }
@@ -144,7 +147,7 @@ extension Finn {
         drawRidingLeg(&mesh, seat: seat, ankle: ankle)
         drawArm(&mesh, -side, chest)
         drawArm(&mesh, side, chest)
-        drawHead(&mesh, chest(Point(4 * side, -181)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
+        drawHead(&mesh, chest(Point(5 * side, -164)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
     }
 
     private func riding(_ seat: Point, _ lean: Double) -> (Point) -> Point {
@@ -154,66 +157,72 @@ extension Finn {
     private func drawRidingLeg(_ mesh: inout Mesh, seat: Point, ankle: Point) {
         let side = turn < 0 ? -1.0 : 1, hip = seat + Point(side * 5, 8)
         // Down behind the ear, then forward onto the chest.
-        let half = max(31, length(ankle - hip) * 0.54)
+        let half = max(26, length(ankle - hip) * 0.54)
         let limb = reach(from: hip, to: ankle, half, half, bend: side)
-        let line = bend(hip, limb.joint, limb.end, fullness: 0.6)
+        let line = Limb(root: hip, joint: limb.joint, end: limb.end)
         let kick = 0.25 + 0.12 * sin(time * 3.1 + ankle.x)
-        drawFoot(&mesh, line[14], angle: side * kick, flip: turn)
+        drawFoot(&mesh, line.end, angle: side * kick, flip: turn)
         drawLeg(&mesh, line)
-        drawMoose(&mesh, line[14], angle: side * kick, flip: turn)
     }
 
     private var plopLaugh: Double { arms[.clap, default: 0] * 0.05 * sin(time * 15) * sit }
 
     private func reachLeg(_ hip: Point, _ ankle: Point, side: Double) -> (joint: Point, end: Point) {
-        reach(from: hip, to: ankle, 31, 31, bend: side)
+        reach(from: hip, to: ankle, 26, 26, bend: side)
     }
 
     // MARK: Parts
 
+    /// The seat of the trousers, roomy enough for a nappy.
+    private func drawSeat(_ mesh: inout Mesh, _ side: Double, _ chest: (Point) -> Point) {
+        mesh.round(ellipse(Point(-2 * side, -56), 27, 18, detail: 20).map(chest), .sage)
+    }
+
     private func drawShirt(_ mesh: inout Mesh, _ side: Double, _ chest: @escaping (Point) -> Point) {
         let breath = 0.6 * sin(time * 2.1)
-        let cloth = Cloth { u, v in
-            // Narrow shoulders and a round belly.
-            let half = 21 + 9 * sin(.pi * min(v * 0.62 + 0.06, 1)) + breath * v
-            let sag = 5 * (1 - u * u) * v
-            return chest(Point(u * half + side * 4 * sin(.pi * v * 0.7), lerp(-146, -64, v) + sag))
+        let cloth = Fabric { u, v in
+            // Narrow shoulders on a long back, and a round tummy that goes first.
+            let belly = pow(sin(.pi * pow(v, 1.25) * 0.86), 1.4), front = max(0, u * side)
+            let sag = 4 * (1 - u * u) * v
+            return chest(Point(u * (19 + 7 * belly + breath * v) + side * (9 * front * belly), lerp(-124, -64, v) + sag))
         }
-        mesh.round(ellipse(Point(0, -146), 12, 9, detail: 12).map(chest), .fair, line: 0.8)
-        cloth.tartan(columns: [-0.62, 0.12, 0.86], rows: [0.24, 0.56, 0.88], wide: 0.19, high: 0.075, &mesh)
+        cloth.patch(-1...1, 0...1, down: true, .caramel, &mesh)
+        cloth.patch(-1...1, 0.90...1, down: false, .caramel2, &mesh)
         cloth.edges(&mesh)
-        cloth.patch(-0.72...0.72, -0.01...0.07, down: false, .dark, &mesh)
+        cloth.patch(-0.72...0.72, 0...0.07, down: false, .caramel2, &mesh)
+        mesh.stroke((0...6).map { cloth.at(side * (0.25 + 0.05 * Double($0)), 0.50 + 0.04 * sin(Double($0) * 0.5)) }, .caramel2, 0.6)
     }
 
-    private func drawLeg(_ mesh: inout Mesh, _ line: [Point]) {
-        let edges = ribbon(line, width: { lerp(28, 21, $0) })
-        let n = line.count
-        let cloth = Cloth { u, v in
-            let at = v * Double(n - 1), i = min(Int(at), n - 2), t = at - Double(i)
-            return lerp(lerp(edges[i], edges[i + 1], t), lerp(edges[2 * n - 1 - i], edges[2 * n - 2 - i], t), (u + 1) / 2)
+    private func drawLeg(_ mesh: inout Mesh, _ limb: Limb) {
+        // Soft and chubby, with the knee low and the cuff loose.
+        let leg = limb.cloth(to: 1.92, cap: true, point: 0.06, width: Limb.width(31, 29, 24, swell: 0.05))
+        mesh.limb(leg, .sage, creased: true)
+        drawFox(&mesh, at: limb.at(0.92), angle: atan2(limb.end.y - limb.root.y, limb.end.x - limb.root.x) - .pi / 2)
+        mesh.limb(limb.cloth(from: 1.72, to: 1.94, width: { _ in 26 }), .sage2, line: 0.5)
+    }
+
+    /// A fox's face, printed on the cloth.
+    private func drawFox(_ mesh: inout Mesh, at place: Point, angle: Double) {
+        func put(_ points: [Point], _ ink: Ink, flip: Double = 1) {
+            mesh.round(points.map { place + turned(Point($0.x * flip, $0.y), angle) }, ink, line: 0)
         }
-        cloth.tartan(columns: [0.1], rows: [0.2, 0.52], wide: 0.28, high: 0.085, &mesh)
-        // Checked socks, pulled up over the cuffs.
-        cloth.patch(-1...1, 0.70...1, down: false, .tartan, &mesh)
-        for (u, v) in [(-1.0, 0.76), (0, 0.76), (-0.5, 0.88), (0.5, 0.88)] { cloth.patch(u...(u + 0.5), v...(v + 0.12), down: false, .dark, &mesh) }
-        cloth.patch(-1...1, 0.68...0.76, down: false, .bear2, &mesh)
-        cloth.edges(&mesh, end: false)
+        put(FinnArt.fox, .fox)
+        for flip in [-1.0, 1] {
+            put(FinnArt.foxCheek, .cream, flip: flip)
+            put(FinnArt.foxEar, .dark, flip: flip)
+            put(ellipse(Point(5, 0.5), 1.8, 2.1, detail: 6), .dark, flip: flip)
+        }
+        put(ellipse(Point(0, 10.6), 2.4, 1.9, detail: 6), .dark)
     }
 
-    /// A sock foot. The moose on its toe goes on last, over the leg.
+    /// A sock, with another colour at the toes and the heel.
     private func drawFoot(_ mesh: inout Mesh, _ ankle: Point, angle: Double, flip: Double) {
         let across = (flip < 0 ? -1.0 : 1) * max(0.4, abs(flip))
         func move(_ p: Point) -> Point { ankle + turned(Point(p.x * across, p.y), angle) }
-        mesh.fill(FinnArt.foot, .tartan, by: move)
-        mesh.fill(FinnArt.toe, .bear2, line: 0, by: move)
-    }
-
-    private func drawMoose(_ mesh: inout Mesh, _ ankle: Point, angle: Double, flip: Double) {
-        let across = (flip < 0 ? -1.0 : 1) * max(0.4, abs(flip))
-        func move(_ p: Point) -> Point { ankle + turned(Point(p.x * across, p.y), angle) }
-        for antler in FinnArt.antlers { mesh.fill(antler, .bear, line: 0.4, by: move) }
-        mesh.round(ellipse(Point(19, -11), 11, 9, detail: 14).map(move), .tan, line: 0.6)
-        for x in [16.0, 23] { mesh.round(ellipse(Point(x, -13), 1.5, 1.9, detail: 8).map(move), .dark, line: 0) }
+        mesh.fill(FinnArt.foot, .navy, by: move)
+        mesh.fill(FinnArt.toe, .mustard, line: 0, by: move)
+        mesh.fill(FinnArt.heel, .mustard, line: 0, by: move)
+        for dot in FinnArt.dots { mesh.round(ellipse(dot, 1.5, 1.5, detail: 6).map(move), .opal, line: 0) }
     }
 
     /// Where each hand wants to be. `turn` carries him round smoothly, so that no hand changes sides in one frame.
@@ -221,18 +230,18 @@ extension Finn {
         let front = (1 + which * turn) / 2, swing = 2 * .pi * stride
         func goal(_ arms: Arms) -> Point {
             switch arms {
-            case .rest: Point(which * 33 + 2 * sin(time * 1.1 + which), -92)
+            case .rest: Point(which * 35 + 2 * sin(time * 1.1 + which), -76)
             // Both hands up to keep his balance, as new walkers do.
-            case .balance: Point(which * 54, -138 - 6 * sin(swing + which))
-            case .reach: Point(turn * (60 + 6 * front), -142 + 22 * front + 4 * sin(swing + which * 1.5))
-            case .up: Point(which * 50 + turn * 8, -164 + 5 * sin(time * 6.5 + which * 0.6))
-            case .wave: lerp(Point(which * 34, -96), Point(which * 58, -160) + turned(Point(0, -10), 0.9 * sin(time * 6.5)), front)
-            case .clap: Point(turn * 14 + which * (11 - 8 * cos(time * 11)), -112)
-            case .hug: Point(turn * (66 - 5 * front), -150 + 16 * front + 2 * sin(time * 3))
+            case .balance: Point(which * 60, -120 - 8 * which * sin(swing) - 3 * sin(time * 5 + which))
+            case .reach: Point(turn * (50 + 8 * front), -126 + 18 * front + 4 * sin(swing + which * 1.5))
+            case .up: Point(which * 53 + turn * 6, -146 + 5 * sin(time * 6.5 + which * 0.6))
+            case .wave: lerp(Point(which * 35, -78), Point(which * 54, -138) + turned(Point(0, -9), 0.9 * sin(time * 6.5)), front)
+            case .clap: Point(turn * 16 + which * (11 - 8 * cos(time * 11)), -92)
+            case .hug: Point(turn * (56 - 5 * front), -130 + 14 * front + 2 * sin(time * 3))
             // On somebody's shoulders, with both hands on their hair.
-            case .hold: Point(turn * (32 + 11 * front), -129 + 2 * sin(time * 2 + which))
-            case .floor: Point(which * 22 + turn * 56, -96)
-            case .pat: which < 0 ? Point(-76, -108 + 9 * sin(time * 8)) : Point(24, -92)
+            case .hold: Point(turn * (32 + 11 * front), -108 + 2 * sin(time * 2 + which))
+            case .floor: Point(which * 20 + turn * 46, -78)
+            case .pat: which < 0 ? Point(-64, -96 + 8 * sin(time * 8)) : Point(26, -78)
             }
         }
         return blended(goal)
@@ -270,77 +279,86 @@ extension Finn {
 
     /// Shoulder, elbow and hand, before he leans.
     func armLimb(_ i: Int) -> Joints.Limb {
-        let which = i == 0 ? -1.0 : 1, shoulder = Point(which * 20, -134)
-        let r = reach(from: shoulder, to: hands[i].place, 27, 27, bend: elbows[i])
+        let which = i == 0 ? -1.0 : 1, shoulder = Point(which * 18, -113)
+        let r = reach(from: shoulder, to: hands[i].place, 23, 23, bend: elbows[i])
         return .init(root: shoulder, middle: r.joint, end: r.end)
     }
 
     private func drawArm(_ mesh: inout Mesh, _ which: Double, _ chest: @escaping (Point) -> Point) {
         let limb = armLimb(which < 0 ? 0 : 1)
-        let line = bend(limb.root, limb.middle, limb.end, fullness: 0.6).map(chest)
-        let end = line[14], along = (line[14] - line[12]) / (length(line[14] - line[12]) + 1e-6)
-        handShape(which).draw(&mesh, at: end + along * 4, way: along, side: which, size: 0.8, .fair)
-        let edges = ribbon(line, width: { lerp(24, 19, $0) }), n = line.count
-        let cloth = Cloth { u, v in
-            let at = v * Double(n - 1), i = min(Int(at), n - 2), t = at - Double(i)
-            return lerp(lerp(edges[i], edges[i + 1], t), lerp(edges[2 * n - 1 - i], edges[2 * n - 2 - i], t), (u + 1) / 2)
-        }
-        cloth.tartan(columns: [0], rows: [0.24, 0.6], wide: 0.3, high: 0.1, &mesh)
-        cloth.patch(-1.08...1.08, 0.82...1, down: false, .dark, &mesh)
-        cloth.edges(&mesh)
+        let arm = Limb(root: chest(limb.root), joint: chest(limb.middle), end: chest(limb.end))
+        handShape(which).draw(&mesh, at: arm.end + arm.way * 3, way: arm.way, side: which, size: 0.72, chubby: true, .fair)
+        // A short sleeve over a long one, on a chubby arm.
+        mesh.limb(arm.cloth(from: 0.5, to: 1.9, point: 0.06, width: Limb.width(22, 21.5, 17)), .cream, creased: true)
+        mesh.limb(arm.cloth(from: 1.72, to: 1.95, width: { _ in 18.5 }), .fawn, line: 0.7)
+        mesh.limb(arm.cloth(to: 0.72, cap: true, width: { lerp(25, 28, $0) }), .caramel)
+        mesh.limb(arm.cloth(from: 0.58, to: 0.74, width: { _ in 28 }), .caramel2, line: 0.7)
     }
 
     private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double) {
         // A quick turn of the head keeps some width, so it never looks like a card.
         let across = (turn < 0 ? -1.0 : 1) * max(0.56, abs(turn))
-        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) }
+        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * Self.headSize }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 
-        // The curls hang from behind the ear and bounce a moment after the head.
-        let root = Point(-28, -14)
-        func curl(_ p: Point) -> Point {
-            let q = p - root, late = clamp(length(q) / 44)
-            return move(root + turned(q, (curls.value * 0.22 + 0.03 * sin(time * 1.8 + p.y * 0.05)) * late))
+        // Outlines first, so that the locks of each bunch join. They bounce a moment after the head.
+        func locks(_ lines: [[Point]], width: Double, from root: Point, loose: Double, long: Double) {
+            let edges = lines.enumerated().map { i, line in
+                let bent = line.map { p -> Point in
+                    let q = p - root, late = clamp(length(q) / long)
+                    return move(root + turned(q, loose * late * late + 0.05 * late * sin(time * 1.8 + Double(i) * 1.9)))
+                }
+                return ribbon(bent, width: { width * (1 - pow($0, 2.2)) })
+            }
+            for edge in edges { mesh.stroke(edge, .key, 1.2, closed: true) }
+            for edge in edges {
+                mesh.band(edge, .ginger, line: 0)
+                let half = edge.count / 2
+                mesh.stroke((1..<(half - 1)).map { lerp(edge[$0], edge[edge.count - 1 - $0], 0.38) }, .ginger2, 0.7)
+            }
         }
-        mesh.fill(FinnArt.nape, .ginger, line: 0.75, by: curl)
-        for line in FinnArt.napeCurls { mesh.stroke(smooth(line, detail: 5).map(curl), .ginger2, 0.6) }
+        mesh.fill(FinnArt.nape, .ginger, line: 0.75, by: move)
+        locks(FinnArt.curls, width: 12, from: Point(-30, -4), loose: curls.value * 0.22, long: 50)
         mesh.fill(FinnArt.face, .fair, by: move)
-        for x in [-6.0, 30] { mesh.round(ellipse(Point(x, 17), 7.5, 6, detail: 14).map(features), .blush, line: 0) }
+        for x in [-6.0, 37] { mesh.round(ellipse(Point(x, 21), x < 0 ? 10 : 7, 7.5, detail: 16).map(features), .blush, line: 0) }
 
         let closed = blinkIn < 0 || cuddle > 0.6
-        for x in [2.0, 28] {
-            func eye(_ p: Point) -> Point { features(Point(x, 3) + p) }
+        for x in [3.0, 32] {
+            func eye(_ p: Point) -> Point { features(Point(x, 5) + p) }
             if closed {
-                mesh.stroke([Point(-7, 2), Point(-3, -2), Point(3, -2), Point(7, 2)].map(eye), .key, 1)
+                mesh.stroke((0...8).map { let a = (200 + 17.5 * Double($0)) * degrees; return eye(Point(8 * cos(a), 5.5 * sin(a) + 3)) }, .key, 1)
             } else {
-                let gaze = Point(1.6 * look.x, 1.2 * look.y)
-                mesh.round(ellipse(.zero, 8.4, 8.2, detail: 16).map(eye), .white, line: 0)
-                mesh.round(ellipse(gaze, 6.3, 7.2, detail: 14).map(eye), .bear2, line: 0)
-                mesh.round(ellipse(gaze, 4.4, 5.2, detail: 12).map(eye), .dark, line: 0)
-                mesh.round(ellipse(gaze + Point(1.6, -2.6), 1.9, 1.9, detail: 8).map(eye), .white, line: 0)
-                mesh.stroke([Point(-7, -5), Point(-3, -8), Point(3, -8), Point(7, -5)].map(eye), .key, 0.75)
+                let gaze = Point(1.6 * look.x, 1.2 * look.y), narrow = x > 20 ? 0.88 : 1
+                mesh.round(ellipse(.zero, 8.8 * narrow, 9, detail: 16).map(eye), .white, line: 0)
+                mesh.round(ellipse(gaze, 7 * narrow, 8, detail: 14).map(eye), .bear2, line: 0)
+                mesh.round(ellipse(gaze, 5 * narrow, 6, detail: 12).map(eye), .dark, line: 0)
+                mesh.round(ellipse(gaze + Point(1.8, -3), 2.2, 2.4, detail: 8).map(eye), .white, line: 0)
+                mesh.stroke((0...8).map { let a = (200 + 17.5 * Double($0)) * degrees; return eye(Point(9.2 * narrow * cos(a), 9.4 * sin(a))) }, .key, 0.9)
             }
-            mesh.stroke([Point(-7, -15), Point(-2, -18), Point(3, -18), Point(7, -15.5)].map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
+            mesh.stroke(FinnArt.brow.map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
         }
-        mesh.stroke([Point(12, 12), Point(14, 15.5), Point(19, 15.5), Point(21, 12)].map(features), .skin2, 1)
+        // A button of a nose.
+        mesh.stroke(FinnArt.nose.map(features), .skin2, 1)
         let open = ramp(0.45, 1, smile) * (1 - cuddle)
         if open > 0.1 {
-            func lips(_ p: Point) -> Point { features(Point(p.x, 20 + (p.y - 20) * open)) }
+            func lips(_ p: Point) -> Point { features(Point(p.x, 24 + (p.y - 24) * open)) }
             mesh.fill(FinnArt.mouth, .lip, line: 0.7, by: lips)
             mesh.fill(FinnArt.teeth, .white, line: 0, by: lips)
         } else {
-            mesh.stroke([Point(10, 23), Point(15, 25.5), Point(20, 25.5), Point(25, 22.5)].map(features), .lip, 0.9)
+            mesh.stroke(FinnArt.closed.map(features), .lip, 0.9)
         }
 
+        locks(FinnArt.tuft, width: 8, from: Point(16, -42), loose: -curls.value * 0.16, long: 30)
         mesh.fill(FinnArt.crown, .ginger, line: 0.75, by: move)
-        for line in FinnArt.shine { mesh.stroke(smooth(line, detail: 5).map(move), .ginger2, 0.6) }
-        mesh.round(ellipse(Point(-29, 9), 7.5, 10.5, detail: 14).map(move), .fair, line: 0.8)
-        mesh.stroke([Point(-27, 4), Point(-31, 6), Point(-30, 12)].map(move), .skin2, 0.7)
+        for line in FinnArt.light { mesh.stroke(line.map(move), .ginger2, 0.7) }
+        for line in FinnArt.dark { mesh.stroke(line.map(move), .rib, 0.6) }
+        mesh.round(ellipse(Point(-27, 13), 8.5, 11.5, detail: 16).map(move), .fair, line: 0.8)
+        mesh.stroke([Point(-24, 7), Point(-29, 8), Point(-30, 14), Point(-26, 18)].map(move), .skin2, 0.7)
     }
 
     /// A brown bear nearly half his height, always sitting where he left it.
     func drawBear(_ mesh: inout Mesh) {
-        let seat = Point(home - 0.33, floor) * Puppet.unitsPerTile
+        let seat = Point(home - 0.29, floor) * Puppet.unitsPerTile
         let tilt = -0.06 + 0.10 * bear.value
         func move(_ p: Point) -> Point { seat + turned(p, tilt) }
         func part(_ centre: Point, _ rx: Double, _ ry: Double, _ ink: Ink, angle: Double = 0, line: Double = 1) {
