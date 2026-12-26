@@ -22,6 +22,8 @@ struct Opening: Act {
     private var lead: Lead
     private var elara: Hopper
     private let shaft: Game
+    /// The mountain before anybody dug a way down.
+    private let untouched: World
     private let shaftX: [Float]
     private let bursts: [Burst]
     private let breaking: [Repair: Double]
@@ -39,6 +41,9 @@ struct Opening: Act {
         ])
 
         // The crack goes all the way down, a little from side to side.
+        var untouched = game.world
+        for x in World.mouth { untouched[x, 0] = Tile(.soil) }
+        self.untouched = untouched
         var world = game.world, line: [Float] = []
         let bottom = Layer.rows * Layer.allCases.count
         for y in 0..<bottom {
@@ -140,7 +145,7 @@ struct Opening: Act {
                 }
             }
         }, state: { t < Self.shock ? .whole : t < (breaking[$0] ?? 0) ? .whole : .broken })
-        var frame = StoryFrame(view: view, tile: tile, map: backdrop.map(view, t), lamps: [], scenery: picture, figures: [], time: t)
+        var frame = StoryFrame(view: view, tile: tile, map: backdrop.map(view, t, of: t < Self.boards ? untouched : nil), lamps: [], scenery: picture, figures: [], time: t)
         var lamps = [lead.lamp]
         if open > 0 { lamps.append(Lamp(position: place + SIMD2(0, 1.1), radius: 4.5, strength: 0.8 * open)) }
         frame.scenery.batch(.common, inFront: true) { list in for burst in bursts { burst.add(to: &list, backdrop.common, at: t) } }
