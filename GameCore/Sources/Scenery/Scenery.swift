@@ -70,6 +70,8 @@ public struct Scenery: Sendable {
     private let distances: [Layer?: [Band]], placeDistances: [SidePlace: [Band]]
     /// Finn's room, once it is open.
     private(set) var nursery: (stage: Stage, box: (low: SIMD2<Float>, high: SIMD2<Float>))?
+    /// Where the light of it comes through the cracks before that.
+    private var voice: SIMD2<Float>?
     /// Seconds since the ending began, while it is shown.
     public private(set) var finale: Float?
 
@@ -126,6 +128,7 @@ public struct Scenery: Sendable {
     }
 
     private mutating func openNursery(_ world: World) {
+        voice = world.voice.map { SIMD2(Float($0.x) + 0.5, Float($0.y) - 1) }
         guard nursery == nil, let cell = world.nursery, let sheet = sheets[.nursery], let room = sheet.scenes["nursery"] else { return }
         // The middle of the floor in the example room is at 9.5, 6.
         let middle = SIMD2(Float(cell.x) + 0.5, Float(cell.y + 1))
@@ -276,7 +279,8 @@ public struct Scenery: Sendable {
         if landings.areNeeded(near: row) { sets.insert(.landings) }
         if isEndingNear { sets.formUnion(self.sets(near: Finale.camera(0).middle.y)) }
         if finale != nil { sets.insert(.village) }
-        if let box = nursery?.box, abs(row - box.high.y) < 28 { sets.insert(.nursery) }
+        // Ready before the wall falls, too.
+        if let floor = nursery?.box.high.y ?? voice.map({ $0.y + 2 }), abs(row - floor) < 28 { sets.insert(.nursery) }
         if row < 24 {
             sets.formUnion(sky.sets.union([.village]).union(VillageStreet.sets(repairs, near: column)))
             if moments.needsWeather { sets.insert(.weather) }
@@ -366,6 +370,7 @@ public struct Scenery: Sendable {
             picture.batch(.nursery) { nursery.stage.add(to: &$0, view, time: t, breeze: breeze) }
             picture.glows.append(Glow(place: nursery.box.low + SIMD2(5.7, 1.1), radius: 4.6, strength: 0.9))
         }
+        if let voice, view.shows(voice, within: 5) { picture.glows.append(Glow(place: voice, radius: 2.6, strength: 0.3 + 0.08 * sin(t * 1.7))) }
         let showsHall = view.camera.y + view.reach.y > SeamHall.top - 1 && view.camera.y < SeamHall.bottom + 8
         // Mended for good once the story is over.
         let age = finale ?? (game.progress.isFinished ? .infinity : 0)

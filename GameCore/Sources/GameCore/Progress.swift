@@ -169,10 +169,13 @@ public struct Progress: Codable, Sendable, Equatable {
     /// True once the shrine is mended, which is the end of the story. The game can still be played.
     public var isFinished: Bool { repairs.contains(.shrine) }
 
-    /// True once everything hidden has been found as well.
+    /// True once every stamp has been found as well. It does not ask for Finn, so that nothing seems to be missing without him.
     public var isComplete: Bool {
-        isFinished && finds.contains(.finn) && Place.allCases.allSatisfy { finds.contains(.stamp($0)) }
+        isFinished && Place.allCases.allSatisfy { finds.contains(.stamp($0)) }
     }
+
+    /// True once Finn is there too, for the last scene of all.
+    public var isFamilyTogether: Bool { isComplete && finds.contains(.finn) }
 
     /// Running out of health costs half the sellable ore, rounded up. Gold is always kept.
     mutating func dropOre() -> [Ore] {

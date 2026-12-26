@@ -104,6 +104,16 @@ struct AchievementTests {
         #expect(game.progress(of: .allElaras) == 1)
     }
 
+    @Test func nobodyIsToldThatFinnIsThere() {
+        var game = field()
+        #expect(Achievement.allCases.filter { !game.mentions($0) } == [.finn])
+        game.progress.finds = [.finn]
+        #expect(earned(&game) == [.finn] && game.mentions(.finn))
+        game.progress.repairs = Set(Repair.allCases)
+        game.progress.finds = Set(Place.allCases.map(Find.stamp))
+        #expect(game.progress.isComplete && !game.progress.isFamilyTogether)
+    }
+
     @Test func aFinishedGameHasEverythingThatLasts() {
         var game = field()
         game.progress.repairs = Set(Repair.allCases)

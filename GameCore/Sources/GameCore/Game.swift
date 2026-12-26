@@ -198,6 +198,7 @@ public struct Game: Codable, Sendable {
         flow(dt, &events)
         breathe(dt, &events)
         shineMirror(input, dt, &events)
+        listenAtTheWall(&events)
         collectFinds(&events)
         lightLanterns(&events)
         openStashes(input, &events)
@@ -426,10 +427,6 @@ public struct Game: Codable, Sendable {
         let find = world.hidden.remove(at: index).find
         progress.finds.insert(find)
         events.append(.found(find))
-        if case .elara = find, Layer.allCases.allSatisfy({ progress.finds.contains(.elara($0)) }) {
-            world.openNursery(awayFrom: p)
-            events.append(.nurseryOpened)
-        }
     }
 
     // MARK: Digging

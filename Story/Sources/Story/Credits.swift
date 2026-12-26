@@ -196,7 +196,8 @@ struct Credits: Act {
 
     // MARK: The words
 
-    static let cards: [(start: Double, end: Double, card: StoryCard)] = {
+    /// Whoever has not found Finn is not told about him, not even here.
+    static func cards(withFinn: Bool) -> [(start: Double, end: Double, card: StoryCard)] {
         let ride = zip(Layer.allCases, [(7.5, 14.0), (17.0, 24.5), (32, 39.5), (43.5, 49), (50.5, 56)]).map { layer, time in
             (time.0, time.1, StoryCard(title: layer.name, lines: Place.allCases.filter { $0.layer == layer }.map(\.name)))
         }
@@ -204,14 +205,13 @@ struct Credits: Act {
         let village = groups.enumerated().map { i, names in
             (80.5 + 10 * Double(i), 89 + 10 * Double(i), StoryCard(title: i == 0 ? "Home again" : "And with them", lines: names))
         }
-        return [(1.0, 6.0, StoryCard(title: "Kinmyaku", lines: ["A vein of gold"]))] + ride + [
-            (63, 69, StoryCard(title: "Elara", lines: ["who was always one cave ahead"])),
-            (70.5, 76.5, StoryCard(title: "Finn", lines: ["who is still too small to help"])),
-        ] + village + [(112, 117.5, StoryCard(title: "Thank you", lines: ["for bringing the light home"]))]
-    }()
+        let elara = StoryCard(title: "Elara", lines: ["who was always one cave ahead"])
+        let small = withFinn ? [(63, 69, elara), (70.5, 76.5, StoryCard(title: "Finn", lines: ["who is still too small to help"]))] : [(65, 74, elara)]
+        return [(1.0, 6.0, StoryCard(title: "Kinmyaku", lines: ["A vein of gold"]))] + ride + small + village + [(112, 117.5, StoryCard(title: "Thank you", lines: ["for bringing the light home"]))]
+    }
 
     private func card(at t: Double) -> (StoryCard, Float)? {
-        guard let now = Self.cards.first(where: { t > $0.start && t < $0.end }) else { return nil }
+        guard let now = Self.cards(withFinn: game.progress.finds.contains(.finn)).first(where: { t > $0.start && t < $0.end }) else { return nil }
         return (now.card, ease(t, now.start, now.start + 0.7) * (1 - ease(t, now.end - 0.7, now.end)))
     }
 }

@@ -2,6 +2,8 @@
 /// Only the versions for trying things out offer it, in a saved game of its own.
 public enum Warp: Hashable, Sendable, Identifiable {
     case newVillage, halfMended, beforeTheShrine, afterTheEnding
+    /// Within hearing of Finn, before he has called.
+    case beforeFinn
     case stop(LiftStop)
     /// By the name of its file.
     case room(String)
@@ -12,14 +14,14 @@ public enum Warp: Hashable, Sendable, Identifiable {
 
     public var id: Self { self }
 
-    public static let all: [Warp] = [.newVillage, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
+    public static let all: [Warp] = [.newVillage, .beforeFinn, .halfMended] + LiftStop.allCases.filter { $0 != .village && $0 != .seam }.sorted { $0.row < $1.row }.map(Warp.stop)
         + Room.all.sorted { ($0.layer, $0.name) < ($1.layer, $1.name) }.map { .room($0.name) }
         + SidePlace.allCases.map(Warp.place)
         + [.lastGate, .stop(.seam), .beforeTheShrine, .afterTheEnding]
 
     public var group: Group {
         switch self {
-        case .newVillage, .halfMended: .village
+        case .newVillage, .beforeFinn, .halfMended: .village
         case .stop(.seam), .lastGate, .beforeTheShrine, .afterTheEnding: .end
         case .stop: .stops
         case .room: .rooms
@@ -30,6 +32,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
     public var title: String {
         switch self {
         case .newVillage: return "A new mountain, without the opening"
+        case .beforeFinn: return "Just before the first \"Obey!\""
         case .halfMended: return "Half of the village mended"
         case .beforeTheShrine: return "The shrine, ready to be mended"
         case .afterTheEnding: return "After the ending, with everything found"
@@ -57,7 +60,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
     /// How far down it is: 0 for Cedar Roots and 5 for the end.
     private var depth: Int {
         switch self {
-        case .newVillage: 0
+        case .newVillage, .beforeFinn: 0
         case .halfMended: 2
         case .stop(let stop): stop.layer?.rawValue ?? Layer.allCases.count
         case .room(let name): Room.named(name)?.layer ?? 0
@@ -102,6 +105,7 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .beforeTheShrine: game.progress.gold = Repair.shrine.gold + 5
         case .afterTheEnding:
             game.progress.repairs = Set(Repair.allCases)
+            game.world.openNursery()
             game.progress.finds = Set(world.hidden.map(\.find)).union([.finn])
         default: break
         }
@@ -112,6 +116,15 @@ public enum Warp: Hashable, Sendable, Identifiable {
         case .stop(let stop):
             guard world.hasLanding(stop) else { return nil }
             game.player.position = Vec2(Double(World.landing.lowerBound) + 1.5, Double(stop.floor))
+        case .beforeFinn:
+            // In a cave a little higher up and some way off.
+            guard let voice = world.voice else { return nil }
+            func distance(_ cell: Cell) -> Int { abs(abs(cell.x - voice.x) - 11) + abs(voice.y - 8 - cell.y) }
+            let ledges = (10...21).flatMap { y in (1..<world.width - 1).map { Cell($0, y) } }.filter {
+                !world.isSolid($0.x, $0.y) && !world.isSolid($0.x, $0.y - 1) && world.isSolid($0.x, $0.y + 1) && world.water($0.x, $0.y) == 0
+            }
+            guard let ledge = ledges.min(by: { distance($0) < distance($1) }) else { return nil }
+            game.player.position = Vec2(Double(ledge.x) + 0.5, Double(ledge.y + 1))
         case .lastGate:
             guard let cave = world.seamCave else { return nil }
             // The end without the shaft is where one walks in.

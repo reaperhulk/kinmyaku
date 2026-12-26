@@ -35,6 +35,7 @@ struct Overlay: View {
             }
                 .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
                 .backgroundPreferenceValue(TakenKey.self) { taken in
+                    if let call = session.call, session.screen == .play, !session.isPaused { SmallVoice(call: call, area: session.layout.wordArea) }
                     if let speech = session.speech, session.screen == .play {
                         GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
                     }
@@ -215,12 +216,14 @@ private struct StoryWords: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(card.title).font(.carved(24))
-            // Names stay whole, and as many on one line as on the next.
-            ViewThatFits(in: .horizontal) {
-                ForEach(1..<4) { names(in: $0).fixedSize() }
-                names(in: 3)
+            if !card.lines.isEmpty {
+                // Names stay whole, and as many on one line as on the next.
+                ViewThatFits(in: .horizontal) {
+                    ForEach(1..<4) { names(in: $0).fixedSize() }
+                    names(in: 3)
+                }
+                .font(.printed(16))
             }
-            .font(.printed(16))
         }
         .multilineTextAlignment(.center)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -297,6 +300,39 @@ struct TakenKey: PreferenceKey {
 
 extension View {
     func takesRoom() -> some View { anchorPreference(key: TakenKey.self, value: .bounds) { [$0] } }
+}
+
+/// "Obey!" from somewhere out of sight: small letters at the edge of the picture, on the side they come from.
+private struct SmallVoice: View {
+    let call: SmallCall
+    let area: CGRect
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @State private var isHeard = false
+
+    var body: some View {
+        let size = CGSize(width: 96, height: 44), room = area.insetBy(dx: size.width / 2 + 10, dy: size.height / 2 + 10)
+        let place = CGPoint(x: min(max(call.point.x, room.minX), room.maxX), y: min(max(call.point.y, room.minY), room.maxY))
+        // It leans toward whoever is calling.
+        let lean = call.point.x < area.midX ? -7.0 : 7.0
+        Text("Obey!")
+            .font(.carvedAlways(17 + 9 * call.nearness))
+            .foregroundStyle(ScreenArt.paper)
+            .shadow(color: ScreenArt.ink, radius: 0, x: 1.5, y: 1.5)
+            .shadow(color: ScreenArt.ink.opacity(0.9), radius: 3)
+            .rotationEffect(.degrees(lean))
+            .scaleEffect(isHeard || isStill ? 1 : 0.4)
+            .opacity(isHeard ? 0.7 + 0.3 * call.nearness : 0)
+            .position(place)
+            .allowsHitTesting(false)
+            .accessibilityAddTraits(.updatesFrequently)
+            .task(id: call.number) {
+                isHeard = false
+                withAnimation(.spring(duration: 0.35, bounce: 0.5)) { isHeard = true }
+                AccessibilityNotification.Announcement("Obey! " + (call.point.x < area.midX ? "From the left" : "From the right")).post()
+                try? await Task.sleep(for: .seconds(1.7))
+                withAnimation(.easeOut(duration: 0.6)) { isHeard = false }
+            }
+    }
 }
 
 /// The words of a villager, or the note on a door.
