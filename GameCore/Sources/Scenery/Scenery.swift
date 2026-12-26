@@ -216,6 +216,9 @@ public struct Scenery: Sendable {
         return nil
     }
 
+    /// The column of a house's own door, away from the homes that come back with it.
+    public func door(of repair: Repair) -> Float? { buildings[repair]?.first { !$0.isNeighbour }?.middle.x }
+
     /// What can be done at this place in the street, the nearest first: at most two, because houses stand on two levels.
     public func doors(at x: Float) -> [Door] {
         var found: [(door: Door, gap: Float)] = []
