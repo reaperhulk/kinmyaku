@@ -8,12 +8,12 @@ import GameCore
 /// plays on, so that the app can be sent to the background first.
 @MainActor
 final class Leaving {
-    enum Moment: String { case dig, fall, lift, scene, page, spring, kiln, tide, home, back }
+    enum Moment: String { case dig, fall, lift, scene, page, spring, kiln, tide, door, home, back }
     private(set) static var current: Leaving?
     static let slot = 5
 
     private let moment: Moment
-    private var age = 0.0, since: Double?, isDone = false
+    private var age = 0.0, since: Double?, isDone = false, tour = DoorTour()
 
     private init(_ moment: Moment) { self.moment = moment }
 
@@ -28,6 +28,7 @@ final class Leaving {
             case .spring: Warp.place(.hotSpring).game()!
             case .kiln: Warp.place(.climbingKiln).game()!
             case .tide: Warp.place(.tideCave).game()!
+            case .door: Warp.place(.finnsDoors).game()!
             case .lift: Measurement.game(World(seed: 7), at: Vec2(10.5, 0), hasTools: true)
             default: Warp.stop(.roseCity).game()!
             }
@@ -38,6 +39,7 @@ final class Leaving {
 
     func input(_ session: GameSession) -> Input {
         guard session.screen == .play, moment != .back else { return Input() }
+        if moment == .door { return tour.input(session) }
         let time = age.truncatingRemainder(dividingBy: 4)
         // Down and to the side, and now and then a jump.
         return time < 1.6 ? Input(move: Vec2(0, 1)) : Input(move: Vec2(age.truncatingRemainder(dividingBy: 16) < 8 ? 1 : -1, 0), jump: time > 3, swing: time < 3)
@@ -66,6 +68,7 @@ final class Leaving {
         case .lift: (session.screen == .riding, 0.6)
         case .scene: (session.story != nil && age > 5, 3)
         case .page: (session.screen == .map, 3)
+        case .door: (session.screen == .play && session.game.sidePlace == .finnsDoors, 4.7)
         case .home, .back: (false, 0)
         }
         if age > 5, !isSo, session.screen == .play {
