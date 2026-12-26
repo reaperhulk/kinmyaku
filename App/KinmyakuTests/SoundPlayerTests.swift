@@ -27,8 +27,8 @@ struct SoundPlayerTests {
             player.setMusic(["music_credits": 1, "music_village": 1], fade: 0.2)
             for _ in 0..<10 { player.update(elapsed: 0.05) }
             let credits = try #require(player.position(of: "music_credits")), village = try #require(player.position(of: "music_village"))
-            // The other tests can hold this one up for minutes, and then the village has come round to its beginning by itself.
-            let length = 122.0, off = abs((CACurrentMediaTime() - began - village).remainder(dividingBy: length))
+            // The other tests can hold this one up for minutes, and then the village has come round to its beginning by itself. The file is two seconds longer than its loop.
+            let length = 120.0, off = abs((CACurrentMediaTime() - began - village).remainder(dividingBy: length))
             #expect(credits < 1 && off < 0.5, "credits \(credits), village \(village), off by \(off)")
             player.setMusic([:], fade: 0.2)
             for _ in 0..<10 { player.update(elapsed: 0.05) }
