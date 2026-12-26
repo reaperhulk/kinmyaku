@@ -24,6 +24,7 @@ The herb gardener's walled garden
   garden_roots         two tiles of old slabs, held shut by roots. The pivot is the middle.
 The bell hall below the pagoda
   song_bell            a temple bell of bronze, mended with gold. It hangs from its pivot, and one drawing does for all five sizes.
+  song_bell_lit        the light in that bell while it sounds, on the same pivot. song_ring is the ring that spreads from it.
   song_chain           one tile of the chain that it hangs from
   song_painting_1..3   paintings on plaster like those of the old stair, 2.9 tiles wide and 2 high: the rule, the five friends, and the gold
   song_stone           a round stone with a spiral cut into it, like an ear. song_stone_lit is only the light in the spiral, on the same pivot.
@@ -463,6 +464,11 @@ def song_stone(lit):
     if lit: return Art().ell(0, -62, 58, 56, see('halo3', 'f6d68c', .16), 0).stroke(SPIRAL, 'glow_core', 9)
     a = Art().poly(blob(601, 62, 60, .06, 40) + [0, -58], 'stone', 1.).poly(blob(602, 46, 40, .07, 36) + [-8, -68], 'ice1' if 'ice1' in PAL else 'cream2', 0).fill('M-74,10C-60,-12 -30,-10 0,-12C30,-10 62,-12 76,10Z', 'stone2', .9)
     return a.stroke(SPIRAL, 'stone2', 11).stroke('M34,-104L22,-92L30,-78', 'gold', 4)
+def song_bell_lit():
+    a = Art(); [a.ell(0, 84, q, q, see(f'halo_bell{q}', 'f6d68c', .13), 0) for q in (128, 104, 82)]
+    a.fill('M-54,146C-48,118 -48,74 -44,50C-40,28 -24,16 0,16C24,16 40,28 44,50C48,74 48,118 54,146C28,155 -28,155 -54,146Z', 'glow_gold', 0).fill('M-42,142C-38,114 -36,76 -32,54C-28,36 -16,26 0,26C16,26 28,36 32,54C36,76 38,114 42,142C22,148 -22,148 -42,142Z', 'glow_paper', 0)
+    return a.ell(0, 97, 13, 13, 'glow_gold', 0).stroke('M-49,58C-20,66 20,66 49,58M-52,120C-20,129 20,129 52,120', 'glow_gold', 4)
+part('song_bell_lit', song_bell_lit(), (0, 0), motion=()); part('song_ring', Art().stroke('M-70,0a70,70 0 1,0 140,0a70,70 0 1,0 -140,0', 'glow_paper', 5), (0, 0), motion=())
 part('song_bell', song_bell(), (0, 0), motion=()); part('song_chain', song_chain(), (0, 0), motion=()); part('song_stone', song_stone(False)); part('song_stone_lit', song_stone(True))
 def painted_bell(a, x, y, s, rot=0, c='pig4', gold=False):
     """A bell as they painted it, hanging from its loop at x, y."""

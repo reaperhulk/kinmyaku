@@ -775,6 +775,40 @@
    "motion": [],
    "gust": false
   },
+  "song_bell_lit": {
+   "files": {
+    "fill": "song_bell_lit.png",
+    "line": "song_bell_lit_line.png",
+    "glow": "song_bell_lit_glow.png"
+   },
+   "size": [
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    0.4997,
+    0.1971
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "song_ring": {
+   "files": {
+    "fill": "song_ring.png",
+    "line": "song_ring_line.png",
+    "glow": "song_ring_glow.png"
+   },
+   "size": [
+    1.2143,
+    1.2202
+   ],
+   "pivot": [
+    0.5005,
+    0.4981
+   ],
+   "motion": [],
+   "gust": false
+  },
   "song_bell": {
    "files": {
     "fill": "song_bell.png",

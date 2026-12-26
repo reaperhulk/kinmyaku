@@ -34,7 +34,11 @@ extension Scenery {
                         row -= 1
                     }
                     let since = Float(game.sinceRang(bell) ?? 9), swing = since < 2.4 ? 0.2 * exp(-since * 1.6) * sin(since * 7) : 0.012 * sin(t * 0.9 + Float(note))
-                    add("song_bell", top, scale: 1.12 - 0.1 * Float(note), angle: swing)
+                    let size = 1.12 - 0.1 * Float(note), light = Float(game.ringing(of: bell))
+                    add("song_bell", top, scale: size, angle: swing)
+                    // Bright enough to follow with the sound off.
+                    add("song_bell_lit", top, scale: size, angle: swing, opacity: min(1, light * light * 1.25))
+                    if since < 0.9 { add("song_ring", top + SIMD2(0, 0.6 * size), scale: size * (0.8 + 1.6 * since), opacity: 0.8 * (1 - since / 0.9)) }
                 }
             }
             if share > 0, view.shows(stone, within: 6) { picture.glows.append(Glow(place: stone - SIMD2(0, 0.45), radius: 2.6 + share, strength: 0.75 * share)) }
