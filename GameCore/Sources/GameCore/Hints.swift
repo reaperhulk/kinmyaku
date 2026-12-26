@@ -27,7 +27,7 @@ extension Game {
     private func placeHint(in place: SidePlace) -> String? {
         if let step = gardenStep {
             if let mirror = step.mirror { return "The mirror to knock round is " + way(to: [mirror]) }
-            return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) }
+            return step.clay.map { "The light needs a way through the clay " + way(to: [$0]) } ?? "The light is on its way to the seed. Give it a moment"
         }
         let dark = lanterns(in: place).filter { !$0.isLit }.map(\.cell), shut = place.plugs.filter { world.isSolid($0.x, $0.y) }
         if place.isKiln {
