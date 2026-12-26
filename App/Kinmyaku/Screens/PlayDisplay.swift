@@ -38,92 +38,175 @@ struct PlayDisplay: View {
     /// Opens the pack page.
     var openPack: () -> Void = {}
 
+    // While she digs something changes many times a second. Each plate is worked out again only when what it shows is new,
+    // and none of them is laid out more than once.
     var body: some View {
-        VStack(spacing: 10) {
-            ViewThatFits(in: .horizontal) {
-                // The buttons go between the others where there is room for them.
-                HStack(alignment: .top, spacing: 8) {
-                    health
-                    Spacer(minLength: 0)
-                    buttons
-                    Spacer(minLength: 0)
-                    stores
-                    pauseButton
-                }
-                VStack(spacing: 10) { plates; ViewThatFits(in: .horizontal) { buttons; pairs } }
-            }
+        PlayArrangement {
+            HealthPlate(health: state.health, maxHealth: state.maxHealth, lamp: state.lamp, bubbles: state.bubbles, mostBubbles: state.mostBubbles)
+                .equatable()
+                .takesRoom()
+                .layoutValue(key: PlayPart.self, value: .health)
+            StorePlate(state: state.stores, open: openPack)
+                .equatable()
+                .takesRoom()
+                .layoutValue(key: PlayPart.self, value: .stores)
+            PausePlate(pause: pause)
+                .equatable()
+                .takesRoom()
+                .layoutValue(key: PlayPart.self, value: .pause)
+            ForEach(actions) { ActionPlate(item: $0).equatable().takesRoom() }
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
+}
 
-    private var plates: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 8) {
-                health
-                Spacer(minLength: 0)
-                stores
-                pauseButton
-            }
-            VStack(alignment: .trailing, spacing: 6) {
-                HStack(alignment: .top, spacing: 8) { health; Spacer(minLength: 0); pauseButton }
-                stores
-            }
-        }
+private extension PlayDisplayState {
+    var stores: StorePlate.State {
+        isAtHome && packCount == 0 ? .init(coins: coins, gold: gold) : .init(count: packLoad ?? packCount, capacity: packCapacity, worth: packWorth, gold: packGold)
+    }
+}
+
+/// Which part of the display a view is. All others are buttons.
+private struct PlayPart: LayoutValueKey {
+    enum Part { case health, stores, pause, button }
+    static let defaultValue = Part.button
+}
+
+/// Hearts on the left, the pack and pause on the right, and the buttons between them where there is room, or else below.
+struct PlayArrangement: Layout {
+    private static let gap: CGFloat = 8, rowGap: CGFloat = 10, storeGap: CGFloat = 6
+
+    struct Sizes: Equatable {
+        var health = CGSize.zero, stores = CGSize.zero, pause = CGSize.zero, buttons: [CGSize] = []
     }
 
-    private var buttons: some View { row(actions) }
-
-    /// Two in a row, where there is no room for all of them.
-    private var pairs: some View {
-        VStack(spacing: 8) {
-            ForEach(Array(stride(from: 0, to: actions.count, by: 2)), id: \.self) { row(Array(actions[$0..<min($0 + 2, actions.count)])) }
+    /// Where everything goes, in the order of `Sizes`, from the top left corner.
+    static func places(_ sizes: Sizes, width: CGFloat) -> (health: CGPoint, stores: CGPoint, pause: CGPoint, buttons: [CGPoint], height: CGFloat) {
+        let health = sizes.health, stores = sizes.stores, pause = sizes.pause
+        let atSides = health.width + gap + stores.width + gap + pause.width, row = length(sizes.buttons)
+        let pausePlace = CGPoint(x: width - pause.width, y: 0)
+        if atSides + (sizes.buttons.isEmpty ? 0 : row + 2 * gap) <= width {
+            let storesPlace = CGPoint(x: pausePlace.x - gap - stores.width, y: 0)
+            let start = (health.width + storesPlace.x - row) / 2
+            return (.zero, storesPlace, pausePlace, line(sizes.buttons, from: CGPoint(x: start, y: 0)),
+                    ([health, stores, pause] + sizes.buttons).map(\.height).max() ?? 0)
         }
+        let isWide = atSides <= width, top = max(health.height, pause.height)
+        let storesPlace = isWide ? CGPoint(x: pausePlace.x - gap - stores.width, y: 0) : CGPoint(x: width - stores.width, y: top + storeGap)
+        var bottom = max(top, storesPlace.y + stores.height), places: [CGPoint] = []
+        // Two in a row, where there is no room for all of them, or one where even two are too wide.
+        var first = 0
+        while first < sizes.buttons.count {
+            var part = Array(sizes.buttons[first...])
+            if row > width { part = Array(part.prefix(length(Array(part.prefix(2))) <= width ? 2 : 1)) }
+            let y = bottom + (first == 0 ? rowGap : gap)
+            first += part.count
+            places += line(part, from: CGPoint(x: (width - length(part)) / 2, y: y))
+            bottom = y + (part.map(\.height).max() ?? 0)
+        }
+        return (.zero, storesPlace, pausePlace, places, bottom)
     }
 
-    private func row(_ actions: [PlayAction]) -> some View {
-        HStack(spacing: 8) {
-            ForEach(actions) { item in
-                Button(action: item.action) {
-                    HStack(spacing: 7) {
-                        Sign(item.sign, size: 20)
-                        Text(item.title).font(.carved(15, .callout)).lineLimit(1).fixedSize()
-                    }
-                    .padding(.horizontal, 13)
-                    .frame(minHeight: 44)
-                    .plaque()
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .takesRoom()
+    private static func length(_ sizes: [CGSize]) -> CGFloat { sizes.reduce(0) { $0 + $1.width } + gap * CGFloat(max(sizes.count - 1, 0)) }
+
+    private static func line(_ sizes: [CGSize], from start: CGPoint) -> [CGPoint] {
+        var x = start.x
+        return sizes.map { size in defer { x += size.width + gap }; return CGPoint(x: x, y: start.y) }
+    }
+
+    private func sizes(_ views: Subviews) -> Sizes {
+        var sizes = Sizes()
+        for view in views {
+            let size = view.sizeThatFits(.unspecified)
+            switch view[PlayPart.self] {
+            case .health: sizes.health = size
+            case .stores: sizes.stores = size
+            case .pause: sizes.pause = size
+            case .button: sizes.buttons.append(size)
             }
         }
+        return sizes
     }
 
-    private var pauseButton: some View { RoundButton(sign: "pause", title: "Pause", action: pause).takesRoom() }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 400, height: 0)).width
+        return CGSize(width: width, height: Self.places(sizes(subviews), width: width).height)
+    }
 
-    private var health: some View {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let places = Self.places(sizes(subviews), width: bounds.width)
+        var button = 0
+        for view in subviews {
+            let place = switch view[PlayPart.self] {
+            case .health: places.health
+            case .stores: places.stores
+            case .pause: places.pause
+            case .button: places.buttons[button]
+            }
+            if view[PlayPart.self] == .button { button += 1 }
+            view.place(at: CGPoint(x: bounds.minX + place.x, y: bounds.minY + place.y), proposal: .unspecified)
+        }
+    }
+}
+
+// What a button does never changes while its title stays, so the titles are enough to tell two of them apart.
+
+private struct ActionPlate: View, @MainActor Equatable {
+    let item: PlayAction
+    static func == (one: Self, other: Self) -> Bool { one.item.sign == other.item.sign && one.item.title == other.item.title }
+
+    var body: some View {
+        Button(action: item.action) {
+            HStack(spacing: 7) {
+                Sign(item.sign, size: 20)
+                Text(item.title).font(.carved(15, .callout)).lineLimit(1).fixedSize()
+            }
+            .padding(.horizontal, 13)
+            .frame(minHeight: 44)
+            .plaque()
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct PausePlate: View, @MainActor Equatable {
+    let pause: () -> Void
+    static func == (one: Self, other: Self) -> Bool { true }
+    var body: some View { RoundButton(sign: "pause", title: "Pause", action: pause) }
+}
+
+/// Hearts, the lamp, and the air under water.
+private struct HealthPlate: View, @MainActor Equatable {
+    let health: Int
+    let maxHealth: Int
+    let lamp: Double
+    let bubbles: Int?
+    let mostBubbles: Int
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 1) {
                 ForEach(heartRows, id: \.lowerBound) { row in
                     HStack(spacing: 1) {
                         ForEach(row, id: \.self) { index in
-                            Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+                            Drawing(index < health ? "Icons/heart" : "Icons/heart_empty", 21)
                         }
                     }
                 }
             }
-            .modifier(LastHeartBeat(isBeating: state.health == 1))
+            .modifier(LastHeartBeat(isBeating: health == 1))
             .accessibilityElement()
-            .accessibilityLabel("Health \(state.health) of \(state.maxHealth)")
+            .accessibilityLabel("Health \(health) of \(maxHealth)")
             HStack(spacing: 5) {
                 Drawing("Icons/lamp", 20)
-                LampGauge(share: state.lamp)
+                LampGauge(share: lamp)
             }
-            if let bubbles = state.bubbles {
+            if let bubbles {
                 HStack(spacing: 3) {
-                    ForEach(0..<state.mostBubbles, id: \.self) { index in
+                    ForEach(0..<mostBubbles, id: \.self) { index in
                         let isLeft = index < bubbles
                         Circle()
                             .fill(isLeft ? airColor(bubbles) : .clear)
@@ -134,30 +217,47 @@ struct PlayDisplay: View {
                 }
                 .padding(.leading, 2)
                 .accessibilityElement()
-                .accessibilityLabel("Air \(bubbles) of \(state.mostBubbles)")
+                .accessibilityLabel("Air \(bubbles) of \(mostBubbles)")
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.25), value: state.bubbles)
+        .animation(.easeOut(duration: 0.25), value: bubbles)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .plaque()
-        .takesRoom()
         .allowsHitTesting(false)
     }
 
     /// In two rows when there are too many for one.
     private var heartRows: [Range<Int>] {
-        let count = max(state.maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
+        let count = max(maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
         return stride(from: 0, to: count, by: length).map { $0..<min($0 + length, count) }
     }
 
     private func airColor(_ bubbles: Int) -> Color {
         bubbles <= 2 ? Color(red: 0.94, green: 0.57, blue: 0.24) : Color(red: 0.64, green: 0.81, blue: 0.80)
     }
+}
 
-    @ViewBuilder private var stores: some View {
-        if state.isAtHome, state.packCount == 0 {
+/// What she carries, or at home what she owns.
+private struct StorePlate: View, @MainActor Equatable {
+    struct State: Equatable {
+        var coins = 0
+        /// Nil at home with an empty pack.
+        var count: Int?
+        var capacity = 0
+        var worth: Int?
+        var gold = 0
+    }
+
+    let state: State
+    let open: () -> Void
+    static func == (one: Self, other: Self) -> Bool { one.state == other.state }
+
+    var body: some View {
+        if let count = state.count {
+            PackMeter(count: count, capacity: state.capacity, worth: state.worth, gold: state.gold, open: open)
+        } else {
             HStack(spacing: 10) {
                 Amount.coins(state.coins, size: 19)
                 Amount.gold(state.gold)
@@ -166,11 +266,7 @@ struct PlayDisplay: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
             .plaque()
-            .takesRoom()
             .allowsHitTesting(false)
-        } else {
-            PackMeter(count: state.packLoad ?? state.packCount, capacity: state.packCapacity, worth: state.packWorth, gold: state.packGold, open: openPack)
-                .takesRoom()
         }
     }
 }

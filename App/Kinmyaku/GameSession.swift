@@ -1346,6 +1346,12 @@ final class GameSession {
     }
 
     func becameActive() { sound?.resume() }
+
+    /// How much is drawn. The game view chooses it, because it knows the screen.
+    func draw(_ level: GraphicsLevel) {
+        guard scenery.flourishes != level.flourishes else { return }
+        scenery.flourishes = level.flourishes
+    }
 }
 
 private extension SIMD2<Float> {
