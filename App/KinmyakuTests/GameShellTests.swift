@@ -146,6 +146,10 @@ struct SoundTableTests {
         for (name, _) in table.grounds {
             #expect(GroundMaterial.names.contains(name), "\(name)")
             let cues = [Event.hit(cell, .stone), .broke(cell, .stone), .landed(speed: 5)].compactMap { table.cue(for: $0, ground: name) } + [table.footstep(on: name)]
+            for (start, count) in [("hit", 5), ("broke", 5)] {
+                let name = try #require(table.cue(for: start == "hit" ? .hit(cell, .stone) : .broke(cell, .stone), ground: name)).name.dropLast(2)
+                for take in 1...count { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name)_\(take).wav").path), "\(name)_\(take)") }
+            }
             for cue in cues { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(cue.name).wav").path), "\(cue.name)") }
         }
         // The hardest rocks sound the same everywhere, because that tells the player how hard they are.
@@ -160,6 +164,30 @@ struct SoundTableTests {
             #expect(names == (1...7).map { min($0, takes) == 1 ? "collected_\(ore)" : "collected_\(ore)_\(min($0, takes))" })
             for name in names { #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(name).wav").path), "\(name)") }
         }
+    }
+
+    @Test func everyPieceOfOreKnocks() throws {
+        var table = SoundTable()
+        let folder = try #require(Bundle.main.url(forResource: "Assets/Sounds", withExtension: nil)), world = World(seed: 7)
+        for ore in Ore.allCases {
+            var last = ""
+            for _ in 0..<20 {
+                let names = table.cues(for: .collected(ore), in: world).map(\.cue.name)
+                #expect(names.count == 2 && names[1].hasPrefix("clink_\(ore)_") && names[1] != last)
+                #expect(FileManager.default.fileExists(atPath: folder.appending(path: "\(names[1]).wav").path), "\(names[1])")
+                last = names[1]
+            }
+        }
+    }
+
+    @Test func theCaveAnswersOnlyUnderground() {
+        #expect(SoundMix.space(for: Game(world: World(seed: 7))) == nil)
+        for (layer, space) in zip(Layer.allCases, [Space.burrow, .iceHall, .tomb, .redCave, .seaCave]) {
+            #expect(SoundMix.space(at: layer.rawValue * Layer.rows + 30) == space)
+        }
+        #expect(SoundMix.space(at: Layer.allCases.count * Layer.rows + 3) == .hallOfGold)
+        // It stays behind the sounds themselves.
+        #expect(Space.allCases.allSatisfy { (0.05...0.2).contains($0.share) })
     }
 
     /// At the sea it is a chest, with a lock of its own.
@@ -201,7 +229,7 @@ struct SoundTableTests {
         for isFull in [false, true] {
             let broke = table.cues(for: .broke(last, .clay), in: world).map(\.cue.name), next = table.cues(for: isFull ? .packFull(last) : .collected(.opal), in: world).map(\.cue.name)
             #expect(broke.count == 1 && broke[0] != "room_solved" && next == [isFull ? "pack_full" : "room_solved"])
-            #expect(table.cues(for: .collected(.opal), in: world).map(\.cue.name) == ["collected_opal"])
+            #expect(table.cues(for: .collected(.opal), in: world).map(\.cue.name).first == "collected_opal")
         }
         // Elara may sleep in a room, but she is not its prize.
         #expect(!SoundTable.solves(.found(.elara(.cedarRoots)), in: world) && !SoundTable.solves(.broke(Cell(1, 2), .soil), in: world))

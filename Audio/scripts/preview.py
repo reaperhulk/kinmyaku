@@ -7,18 +7,23 @@ out/preview_weather.m4a is the village's air at each hour and in each weather, m
 out/preview_seasons.m4a is the music for the village at night, in snow and in spring, and for the shop, rooms and credits.
 out/preview_town.m4a walks down the whole street, and preview_places.m4a is the music behind its doorways.
 out/preview_moments.m4a has swings, selling, buying, tools and treasures, and preview_quests.m4a lanterns, letters and promises.
+out/preview_underground.m4a walks, digs and slides through every layer with its music and air.
+out/preview_compare.m4a, from "python preview.py folder", plays that against the sounds in the folder of an older version.
 out/preview_ground.m4a digs and walks on every kind of ground, and preview_scenery.m4a plays the things that move.
 out/preview_ambience.m4a plays the ambient loops alone, much louder than in the game.
 """
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
+from scipy.fft import irfft, rfft
 
 import ambience
 import effects
-
 import ground
-from build import MARGIN, OUT, decode, write_wav
+import synth as s
+from build import MARGIN, MUSIC, OUT, decode, write_wav
 from synth import SR, rng
 
 STAGE = 28  # seconds in each place
@@ -33,12 +38,15 @@ SCENES = [
     ("seam", 54, None, ["reached_seam", "collected_gold", "collected_gold"]),
 ]
 
+
 def load(name):
     return decode(OUT / "wav" / f"{name}.wav")
+
 
 def loop(name, start, n):
     x = load(name)
     return np.take(x[:, MARGIN:-MARGIN], np.arange(start * SR, start * SR + n), axis=1, mode="wrap")
+
 
 def tour(pieces, stage, overlap=3):
     """Plays stereo pieces one after another, each fading into the next."""
@@ -50,6 +58,7 @@ def tour(pieces, stage, overlap=3):
         x[:, -fade:] *= ramp[::-1]
         out[:, i * stage * SR:][:, :x.shape[1]] += x
     return out * min(1, 0.85 / np.abs(out).max())
+
 
 def scene(place, start, material, extras):
     r = rng(f"preview{place}")
@@ -65,6 +74,7 @@ def scene(place, start, material, extras):
         at += 5.5
     return out
 
+
 def save(name, x):
     wav = OUT / f"{name}.wav"
     write_wav(wav, x)
@@ -72,10 +82,12 @@ def save(name, x):
                     "-movflags", "+faststart", OUT / f"{name}.m4a"], check=True)
     wav.unlink()
 
+
 def seasons():
     """The village by night, in snow and in spring, then the shop, a hand-made room, Finn's room and the credits."""
     return [("music_village_night", 60, 28), ("music_village_snow", 0, 26), ("music_village_blossom", 44, 30), ("music_shop", 14, 24),
             ("music_rooms", 14, 24), ("music_finns_room", 0, 28), ("music_credits", 14, 74)], 2
+
 
 def town():
     """A walk down the whole street, with everything mended: the festival piece goes on, and the players around her change."""
@@ -92,8 +104,10 @@ def town():
     out[:, -3 * SR:] *= np.linspace(1, 0, 3 * SR)
     return out * min(1, 0.85 / np.abs(out).max())
 
+
 def places():
     return [("music_lantern_path", 0, 34), ("music_hot_spring", 15, 28), ("music_climbing_kiln", 15, 28), ("music_tide_cave", 0, 30)], 2
+
 
 def moments():
     """Tonight's single sounds, in the order in which a trip would bring them."""
@@ -107,9 +121,11 @@ def moments():
     names += ["umbrella_opens", ("cracker_lit", -.1), "cracker_blast_1", ("rocket_start", -.2), "rocket_spent", ("ground_dive", -.15), "ground_smash_1", "daruma_rises", "station_whistle"]
     return names + [n for n in pick("treasure_") if n != "treasure_shelved"]
 
+
 def quests():
     pick = lambda start: [n for n in effects.EFFECTS if n.startswith(start)]
     return ["promise_made", "doorway_in"] + pick("painting_") + pick("lantern_lit_") + ["hall_opens", "letter_found", "letter_given", "promise_kept", "spring_returns", "kiln_lit", "kiln_opened", "tide_turns"]
+
 
 def album():
     """The newer music, a stretch of each piece. The village plays the same bars at every stage of its mending."""
@@ -118,6 +134,7 @@ def album():
              ("music_layer3_rose_city_2", 22, 24), ("music_layer4_red_earth_2", 45, 24), ("music_layer5_edge_of_the_sea_2", 52, 24),
              ("music_low_lamp", 0, 12), ("music_danger", 0, 14), ("music_opening", None, 26), ("music_family", 38, 44)]
     return stops, 2
+
 
 def sequence(gap, names):
     """Sounds one after another. A name may bring its own gap."""
@@ -134,8 +151,10 @@ def sequence(gap, names):
         total[:, i:i + x.shape[1]] += x
     return total * 0.85 / np.abs(total).max(), marks
 
+
 def stamp(at):
     return f"{int(at // 60)}:{int(at % 60):02d}"
+
 
 def play_album(album):
     stops, overlap = album()
@@ -153,11 +172,13 @@ def play_album(album):
         at += length
     return out * min(1, 0.85 / np.abs(out).max())
 
+
 def neighbourhood():
     names = [n for n in effects.EFFECTS]
     pick = lambda start: [n for n in names if n.startswith(start)]
     return pick("repair_") + pick("charm_") + ["found_ability"] + pick("found_elara_") + pick("elara_") + pick("finn_") \
         + pick("villager_") + pick("book_") + pick("page_") + pick("shop_") + ["tool_made", "message", "game_start"] + pick("menu_")
+
 
 def digging():
     """Three steps, three blows and the break, for every kind of ground."""
@@ -175,6 +196,87 @@ def digging():
             out[:, i:i + x.shape[1]] += x
     return out * 0.85 / np.abs(out).max()
 
+
+ECHOES = {"cedar_roots": (.35, .07), "fire_and_ice": (1.3, .13), "rose_city": (1.6, .14), "red_earth": (.8, .09), "edge_of_the_sea": (1.7, .13), "seam": (3.5, .18)}
+
+
+def trip(kind, walk, ore, seed, folder=None, takes=5, echo=None):
+    """Nine seconds of play: she walks, jumps, digs three tiles, takes what is in them and slides down a wall.
+
+    `folder` holds the sounds of another version, to compare with, and `takes` says how many of each it had."""
+    r = s.rng(f"trip {seed}")
+    out = np.zeros((2, 10 * SR))
+    last = {}
+
+    def play(name, at, count=0, gain=1.0):
+        if count:
+            pick = r.choice([k for k in range(1, count + 1) if k != last.get(name)])
+            last[name] = pick
+            name = f"{name}_{pick}"
+        path = (folder or OUT / "wav") / f"{name}.wav"
+        if not path.exists():
+            return
+        x = decode(path)
+        rate = r.uniform(.95, 1.05) if count else 1
+        x = np.stack([np.interp(np.arange(0, x.shape[1] - 1, rate), np.arange(x.shape[1]), c) for c in x])
+        i = int(at * SR)
+        n = min(x.shape[1], out.shape[1] - i)
+        out[:, i:i + n] += x[:, :n] * gain * (r.uniform(.82, 1) if count and not folder else 1)
+
+    step = f"step_{walk}" if walk else "step"
+    for k in range(6):
+        play(step, .1 + .29 * k, 4 if folder else 6)
+    play("jumped", 1.9, 3)
+    play(f"landed_{walk or 'soft'}", 2.45)
+    at = 2.9
+    for k in range(3):
+        for _ in range(4):
+            play(f"hit_{kind}", at, takes)
+            at += .2
+        play(f"broke_{kind}", at, takes)
+        if k:
+            play(f"collected_{ore}", at + .03)
+            play(f"clink_{ore}", at + .03, 4)
+        at += .75
+    if not folder:
+        x = decode(OUT / "wav" / "wall_slide_loop.wav")[:, SR:SR + int(1.1 * SR)]
+        i = int(at * SR)
+        out[:, i:i + x.shape[1]] += np.stack([s.fade(c, .15, .15) for c in x])
+    play("landed_hard", at + 1.15)
+    if echo:
+        length, share = ECHOES[echo]
+        ir = s.room(f"cave {echo}", length, 3500, 0.012)
+        n = out.shape[1] + ir.shape[1]
+        wet = np.stack([irfft(rfft(out[c], n) * rfft(ir[c], n), n) for c in range(2)])[:, :out.shape[1]]
+        out = out * (1 - share) + wet * share * np.sqrt((out ** 2).sum() / (wet ** 2).sum()) * 2
+    return out
+
+
+GROUND = [("soil", "", "copper", "cedar_roots"), ("stone", "rock", "silver", "cedar_roots"), ("ice", "ice", "amethyst", "fire_and_ice"), ("sandstone", "rock", "opal", "rose_city"),
+          ("redearth", "", "amethyst", "red_earth"), ("limestone", "rock", "pearl", "edge_of_the_sea"), ("gold", "tile", "gold", "seam")]
+
+
+def compare(before):
+    """Each kind of ground twice: first as it was in the folder `before`, then as it is now."""
+    parts = []
+    for k, (kind, walk, ore, place) in enumerate(GROUND):
+        print(f"{stamp(k * 21)} {kind} before, {stamp(k * 21 + 10.5)} after")
+        for x in (trip(kind, walk, ore, k, before, 3), trip(kind, walk, ore, k, echo=place)):
+            parts += [x, np.zeros((2, SR // 2))]
+    return np.concatenate(parts, 1) * 1.6
+
+
+def underground():
+    """The same trips with the music and the air of their layers, at the levels of the game."""
+    parts = []
+    for k, (kind, walk, ore, place) in enumerate(GROUND):
+        n = 10 * SR
+        layer = "seam" if place == "seam" else next(m for m in MUSIC if m.startswith("music_layer") and m.endswith(place))[6:]
+        x = trip(kind, walk, ore, k, echo=place) + loop(f"music_{layer}", 20, n) + loop(f"ambient_{layer}", 0, n)
+        parts.append(np.stack([s.fade(c, .3, .3) for c in x]))
+    return np.concatenate(parts, 1)
+
+
 def scenery():
     """Everything in props.py and work.py, and the moments in weather.py. Loops are heard for three seconds."""
     parts = []
@@ -190,6 +292,7 @@ def scenery():
         print(stamp(at), name)
         at += max(0.5, x.shape[1] / SR * 0.8)
     return out[:, :int((at + 1.5) * SR)] * 4
+
 
 def tools():
     """(second, sound), and for a loop how long to play it."""
@@ -211,11 +314,13 @@ def tools():
         out[:, i:i + x.shape[1]] += x
     return out * 0.85 / np.abs(out).max()
 
+
 def skies():
     names = [n for n in ambience.PLACES if n.startswith("ambient_village")]
     for k, name in enumerate(names):
         print(stamp(k * 13), name)
     return tour([loop(name, 12, 16 * SR) * 5 for name in names], 13)
+
 
 if __name__ == "__main__":
     save("preview_weather", skies())
@@ -224,6 +329,9 @@ if __name__ == "__main__":
     save("preview_music", play_album(album))
     save("preview_seasons", play_album(seasons))
     save("preview_town", town())
+    save("preview_underground", underground())
+    if sys.argv[1:]:
+        save("preview_compare", compare(Path(sys.argv[1])))
     save("preview_places", play_album(places))
     for title, names in (("preview_village", neighbourhood()), ("preview_creatures", [n for n in effects.EFFECTS if n.startswith("creature_")]), ("preview_moments", moments()), ("preview_quests", quests())):
         x, marks = sequence(0.3, names)

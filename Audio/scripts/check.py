@@ -126,16 +126,16 @@ for c in cases:
 world = (HERE.parent / "GameCore/Sources/GameCore/World.swift").read_text()
 members = lambda kind: re.findall(r"\w+", " ".join(re.findall(r"^    case (.*)", re.search(rf"enum {kind}\b(.*?)\n    public var", world, re.S)[1], re.M)))
 for m in set(members("Material")) - {"air", "boulder", "bedrock", "seal"}:
-    expect(all(f"{kind}_{m.lower()}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"Material.{m} has its sounds")
+    expect(all(f"{kind}_{m.lower()}_{i}" in names for kind in ("hit", "broke") for i in range(1, 6)), f"Material.{m} has its sounds")
 for o in members("Ore"):
-    expect(f"collected_{o}" in names, f"Ore.{o} has a sound")
+    expect(f"collected_{o}" in names and all(f"clink_{o}_{i}" in names for i in (1, 2, 3, 4)), f"Ore.{o} has its sounds")
 
 scenery = (HERE.parent / "GameCore/Sources/Scenery/GroundMap.swift").read_text()
 pictures = set(json.loads((HERE.parent / "Assets/World/Ground/materials.json").read_text()))
 for name, (dig, walk) in ground.GROUNDS.items():
     expect(name in pictures, f"ground {name} is a picture that exists")
-    expect(not dig or all(f"{kind}_{dig}_{i}" in names for kind in ("hit", "broke") for i in (1, 2, 3)), f"ground {name} can be dug")
-    expect(not walk or (f"landed_{walk}" in names and all(f"step_{walk}_{i}" in names for i in (1, 2, 3, 4))), f"ground {name} can be walked on")
+    expect(not dig or all(f"{kind}_{dig}_{i}" in names for kind in ("hit", "broke") for i in range(1, 6)), f"ground {name} can be dug")
+    expect(not walk or (f"landed_{walk}" in names and all(f"step_{walk}_{i}" in names for i in range(1, 7))), f"ground {name} can be walked on")
 used = set(re.findall(r'"(\w+)"', scenery.split("static func ground")[1].split("static func wall")[0]))
 expect(used <= set(ground.GROUNDS), f"every ground that the game digs has its sounds {used - set(ground.GROUNDS) or ''}")
 walls = {n for n in pictures if "wall" in n}

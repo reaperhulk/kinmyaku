@@ -597,7 +597,7 @@ final class GameSession {
 
     private static func isVaried(_ event: Event) -> Bool {
         switch event {
-        case .hit, .broke, .smashed, .tooHard, .jumped, .poured, .swam, .swung, .struck: true
+        case .hit, .broke, .smashed, .tooHard, .jumped, .landed, .poured, .swam, .swung, .struck: true
         default: false
         }
     }
@@ -640,6 +640,9 @@ final class GameSession {
         sound.setAmbience(.steam, bathhouse ? 0.5 : 0)
         sound.setAmbience(.water, game.isUnderWater && !isPaused ? 0.8 : 0)
         sound.setAmbience(.reel, game.player.line != nil && !isPaused && game.player.velocity.y < -1 ? 0.6 : 0)
+        let slide = !isPaused && !isAtTitle && !game.player.grounded && game.player.wall != 0 ? game.player.velocity.y / 3 : 0
+        sound.setAmbience(.slide, Float(min(max(slide, 0), 1)))
+        sound.setSpace(isPaused || isAtTitle || isStoryNear ? nil : SoundMix.space(for: game))
         let isShort = game.isUnderWater && !game.progress.has(.divingBell) && game.player.breathShare < 0.3
         if isShort, !wasShort { sound.play("breath_low") }
         wasShort = isShort
