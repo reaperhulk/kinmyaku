@@ -270,6 +270,7 @@ public struct Scenery: Sendable {
         var sets: Set<SceneName> = [.common, .extras]
         if let place = SidePlace.at(row: Int(row)) {
             return sets.union([.places, SceneName(place.look), SceneName(more: place.look), SceneName(behind: place.look)]).union(madeRooms.sets(of: place.rawValue))
+                .union(flourishes.map(\.set).filter { $0 == .caveFlourishes })
         }
         if row + 24 > SeamHall.top { sets.formUnion([.theSeam, .backTheSeam]) }
         if landings.areNeeded(near: row) { sets.insert(.landings) }
