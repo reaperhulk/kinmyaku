@@ -26,7 +26,7 @@ extension DoorOffer {
         if progress.isAvailable(repair) {
             offer.gold = repair.gold
             offer.isOpen = progress.gold >= repair.gold
-            if !offer.isOpen { offer.detail = "\(repair.gold - progress.gold) more gold" }
+            if !offer.isOpen { (offer.missing, offer.detail) = (repair.gold - progress.gold, "\(repair.gold - progress.gold) more gold") }
         } else if let layer = repair.layer {
             offer.detail = "Reach \(LiftStop(layer).title) first"
         } else {

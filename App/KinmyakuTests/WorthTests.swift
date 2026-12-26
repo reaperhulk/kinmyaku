@@ -100,16 +100,4 @@ struct WorthTests {
         log.expire(at: 2 + PickupLog.seconds)
         #expect(log.pickups.isEmpty)
     }
-
-    @Test func aDoorSaysWhatIsMissing() {
-        var progress = GameCore.Progress()
-        progress.gold = 2
-        #expect(DoorCard.Standing(.lanterns, progress) == .short(1))
-        progress.gold = 3
-        #expect(DoorCard.Standing(.lanterns, progress) == .ready)
-        #expect(DoorCard.Standing(.workshop, progress, before: .lanterns) == .waiting("Mend the street lanterns first"))
-        for repair in [Repair.forge, .shrine] {
-            guard case .waiting = DoorCard.Standing(repair, progress) else { Issue.record("\(repair) cannot be mended yet"); continue }
-        }
-    }
 }

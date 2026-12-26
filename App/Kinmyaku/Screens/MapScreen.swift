@@ -61,11 +61,11 @@ struct MapScreen: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Map", close: close) { size in
+        MenuFrame(title: "Map", most: CGSize(width: 1040, height: .infinity), close: close) { size in
             // Clear of the border. On a wide sheet the rock runs on past both sides of the mountain.
             let overview: CGFloat = size.width < 600 ? 92 : 148
             let width = size.width - 22 - overview
-            let tile = min(width, 560) / CGFloat(state.width)
+            let tile = min(width, max(560, size.height * 0.75)) / CGFloat(state.width)
             ScrollViewReader { reader in
               HStack(spacing: 0) {
                 ScrollView {

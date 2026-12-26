@@ -13,6 +13,8 @@ struct DoorOffer: Equatable, Identifiable {
     var note: String?
     /// The price, for a house that can be mended.
     var gold: Int?
+    /// How much of that price is missing. Nil when something else has to happen first.
+    var missing: Int?
     /// Whether it can be done now.
     var isOpen = true
 
@@ -66,21 +68,17 @@ private struct DoorCard: View {
     let hasNote: Bool
 
     var body: some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 10) {
-                picture
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(offer.title).font(.carved(17, .callout)).fixedSize(horizontal: false, vertical: true)
-                    if let detail = offer.detail {
-                        Text(detail).font(.printed(14, .subheadline)).foregroundStyle(offer.isOpen ? ScreenArt.ink : ScreenArt.seal)
-                    }
+        if case .mend(let repair) = offer.act { MendCard(repair: repair, offer: offer, hasNote: hasNote) } else { sign }
+    }
+
+    private var sign: some View {
+        HStack(spacing: 10) {
+            Sign(picture, size: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(offer.title).font(.carved(17, .callout)).fixedSize(horizontal: false, vertical: true)
+                if let detail = offer.detail {
+                    Text(detail).font(.printed(14, .subheadline)).foregroundStyle(offer.isOpen ? ScreenArt.ink : ScreenArt.seal)
                 }
-                if let gold = offer.gold { Amount.gold(gold, size: 24).font(.printed(20)) }
-            }
-            if hasNote, let note = offer.note {
-                RowLine().frame(maxWidth: 260)
-                Text(note).font(.printed(14, .subheadline)).opacity(0.85).multilineTextAlignment(.center)
-                    .frame(maxWidth: 260).fixedSize(horizontal: false, vertical: true)
             }
         }
         .foregroundStyle(ScreenArt.ink)
@@ -88,20 +86,70 @@ private struct DoorCard: View {
         .padding(.top, 7)
         .padding(.bottom, 10)
         .frame(minHeight: 52)
-        .background { ScreenArt.stretching(!offer.isOpen ? "button_paper" : isMending ? "button_gold" : "button_paper", 14, 14, 16, 14) }
+        .background { ScreenArt.stretching("button_paper", 14, 14, 16, 14) }
         .contentShape(.rect)
     }
 
-    private var isMending: Bool { if case .mend = offer.act { true } else { false } }
-
-    @ViewBuilder private var picture: some View {
+    private var picture: String {
         switch offer.act {
-        case .shop: Sign("shop", size: 26)
-        case .lift: Sign("lift", size: 26)
-        case .footBath: Sign("paw", size: 26)
-        case .message: Sign("stamp", size: 24)
-        case .credits: Sign("play", size: 22)
-        case .mend(let repair): Drawing("Repairs/\(repair.rawValue)_broken", 46, 42).saturation(offer.isOpen ? 1 : 0.4)
+        case .shop: "shop"
+        case .lift: "lift"
+        case .footBath: "paw"
+        case .message: "stamp"
+        case .credits: "play"
+        case .mend: "mend"
         }
+    }
+}
+
+/// A broken house: what it will be, what mending it gives, and the gold it takes or what is missing. All of it can be pressed.
+private struct MendCard: View {
+    let repair: Repair
+    let offer: DoorOffer
+    let hasNote: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 11) {
+                // As it will be, because that is what the gold is for.
+                Drawing("Repairs/\(repair.rawValue)_mended", 64, 58)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(repair.title).font(.carved(19)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(repair.use).font(.printed(14, .subheadline)).opacity(0.85)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if hasNote, let note = offer.note {
+                Text(note).font(.printed(14, .subheadline)).opacity(0.85).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+            }
+            if offer.isOpen {
+                HStack(spacing: 9) { Text("Mend"); Amount.gold(repair.gold, size: 24) }
+                    .font(.carved(19))
+                    .padding(.bottom, 3)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background { ScreenArt.stretching("button_gold", 14, 14, 16, 14) }
+            } else {
+                HStack(spacing: 10) {
+                    if let missing = offer.missing {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(offer.detail ?? "").font(.printed(15, .subheadline)).foregroundStyle(ScreenArt.seal)
+                            ShareBar(share: 1 - Double(missing) / Double(max(repair.gold, 1)), color: ScreenArt.gold)
+                        }
+                    } else {
+                        Sign("lock", size: 18)
+                        Text(offer.detail ?? "").font(.printed(14, .subheadline)).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Amount.gold(repair.gold, size: 24).font(.printed(18))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(width: 260)
+        .paperSheet(mended: offer.isOpen)
+        .contentShape(.rect)
     }
 }
