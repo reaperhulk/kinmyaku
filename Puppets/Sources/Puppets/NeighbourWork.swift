@@ -113,7 +113,7 @@ extension Neighbour {
             // One more flower, a look, and a smell.
             let add = ramp(0.08, 0.36, p) * (1 - ramp(0.46, 0.66, p)), smell = ramp(0.62, 0.78, p) * (1 - ramp(0.86, 1, p))
             task.tool = Placement(lerp(52, 46, smell), lerp(-224, -238, smell), -62)
-            hands.far = .at(Point(lerp(88, 74, add), lerp(-196, -250, add)), .relaxed)
+            hands.far = .at(Point(lerp(78, 72, add), lerp(-208, -250, add)), .relaxed)
             task.nod = lerp(0.08, 0.20, smell); task.lean = 0.04
         case .umbrellaMaker:
             // Turns the open umbrella slowly to look for a hole.

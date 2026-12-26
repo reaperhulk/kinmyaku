@@ -86,7 +86,7 @@ enum TownLines {
             (.one(.shopkeeper), "A pearl. I'm going to need more coins. I'm going to need a bigger table."),
             (.elder, "Pearls begin as something that hurts, you know. Then somebody is patient with it.")]
         case .gold: [
-            (.one(.whittler), "You've found gold. Keep that safe. It's what holds a village together, and I mean that quite plainly."),
+            (.one(.whittler), "You've found gold. Keep that safe. It's what holds a village together, and I mean that plainly."),
             (.one(.oilGirl), "That's gold! That's what the lift eats! Well, it's what the lift needs."),
             (.one(.shopkeeper), "I can't buy that from you, and I wouldn't. Take it to one of the broken doors.")]
         }
@@ -174,7 +174,10 @@ enum TownLines {
         case .seam: [
             (.keeper(.pagoda), "So the hall is real. I'm glad. I was tired of being the only one who had seen it."),
             (.anyone, "You're shining a little. Just at the edges. What did you find down there?")]
-        default: []
+        case .village: []
+        default: [
+            (.one(.oilGirl), "You got to another stop! That's one more bell for the lift to ring."),
+            (.one(.oldMiner), "Halfway down a place is the best spot for lunch. You can be proud and hungry at once.")]
         }
     }
 

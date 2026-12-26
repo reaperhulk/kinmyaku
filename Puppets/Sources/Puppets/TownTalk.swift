@@ -21,7 +21,8 @@ public struct TownTalk: Sendable {
     private var told: [String: Int] = [:]
     private var said: Set<String> = []
     private var met: Set<Townsperson> = []
-    private var visits: [Townsperson: Int] = [:]
+    private var visits: [Townsperson: Int] = [:], chats: [Townsperson: Int] = [:]
+    private var seen: Set<Ore> = []
     private var last: Progress?
 
     public init() {}
@@ -32,7 +33,7 @@ public struct TownTalk: Sendable {
     public mutating func notice(_ events: [Event], _ progress: Progress) {
         for event in events {
             switch event {
-            case .collected(let ore): if !(last?.knows(ore) ?? false), told["ore \(ore)"] == nil { add(.ore(ore)) }
+            case .collected(let ore): if !(last ?? progress).knows(ore), seen.insert(ore).inserted { add(.ore(ore)) }
             case .found(let find): add(.find(find))
             case .reached(let stop): add(.reached(stop))
             case .fainted: add(.fainted)
@@ -50,8 +51,6 @@ public struct TownTalk: Sendable {
     }
 
     private mutating func add(_ item: News) {
-        // The first of an ore is news only once. A faint can happen again.
-        if case .ore = item { told["ore \(item)"] = 0 }
         news.removeAll { $0 == item }
         news.append(item)
         if news.count > 8 { news.removeFirst() }
@@ -67,7 +66,8 @@ public struct TownTalk: Sendable {
     }
 
     /// The next thing they say to somebody who stops beside them.
-    public mutating func words(from person: Townsperson, _ progress: Progress) -> Words {
+    public mutating func words(from person: Townsperson, _ game: Game) -> Words {
+        let progress = game.progress
         let visit = visits[person, default: 0]
         visits[person] = visit + 1
         let isNew = met.insert(person).inserted, lines = person.lines
@@ -75,12 +75,13 @@ public struct TownTalk: Sendable {
         if isNew, case .neighbour(let one) = person, one.repairs > 0 { return Words(text: lines.thanks, tone: "hello") }
         if let text = lesson(from: person, progress) { return Words(text: text, tone: "hello") }
         if let words = reaction(from: person) { return words }
-        if visit % 2 == 0, let text = aim(from: person, progress) { return Words(text: text, tone: "ask") }
+        if visit % 2 == 0, let text = aim(from: person, game) { return Words(text: text, tone: "ask") }
         // The four who never left introduce themselves when there is nothing more urgent.
         if case .neighbour(let one) = person, one.repairs == 0, said.insert(lines.thanks).inserted { return Words(text: lines.thanks, tone: "hello") }
-        // Whatever has not been heard yet, and after that in turn.
-        let text = lines.chat.first { !said.contains($0) } ?? lines.chat[visit % lines.chat.count]
-        said.insert(text)
+        // Something of their own, in turn.
+        let turn = chats[person, default: 0]
+        chats[person] = turn + 1
+        let text = lines.chat[turn % lines.chat.count]
         return Words(text: text, tone: ["hum", "wonder", "laugh"][visit % 3])
     }
 
@@ -121,9 +122,9 @@ public struct TownTalk: Sendable {
                 all.append("Is that ore in your pack? Put it on my table, and I'll count out the coins.")
             } else if hasBegun, progress.level(.pickaxe) == 0, let price = progress.price(.pickaxe) {
                 all.append(progress.coins >= price ? "You have \(progress.coins) coins! A better pickaxe is \(price). The mountain won't know what hit it."
-                    : "\(price - progress.coins) more coins, and this pickaxe is yours. It bites half as deep again.")
+                    : "\(price - progress.coins) more coins, and this pickaxe is yours. It's quicker, and it bites deeper.")
             }
-            if hasBegun, !hasLift { all.append("Take a rope with you. One tug, and you're home, with everything you carry.") }
+            if hasBegun, !hasLift { all.append("A rope is \(Progress.ropePrice) coins. One tug from anywhere, and you're home, with all you carry.") }
             if gold > 0 { all.append("Gold? Put it away! I don't buy that. The houses need it more than I do.") }
             if progress.coins > 0 { all.append("Copper's worth \(progress.value(of: .copper)) coins, silver \(progress.value(of: .silver)). Go deeper, and it's gems, and I faint.") }
         case .oldMiner:
@@ -137,12 +138,12 @@ public struct TownTalk: Sendable {
             }
         case .oilGirl:
             if hasLift {
-                all.append("Walk to a new stop once, and the lift knows the way. Then you never have to walk it again!")
+                all.append("There's a stop halfway down each place, too! Go there once on foot, and the lift knows the way.")
             } else {
                 let price = Repair.lift.gold
                 if gold >= price { all.append("You've got \(gold) gold! The lift needs \(price)! It's this door! This one!") }
                 else if gold > 0 { all.append("\(price) gold mends the lift. You have \(gold). I can wait. I'm very good at waiting. Is it now?") }
-                all.append("The lift's broken, so you have to climb home. If it's mended, you just ring the bell!")
+                all.insert("You have to climb home for now. But not for long! \(price) gold, and the lift will fetch you.", at: gold >= price ? 1 : 0)
             }
         case .whittler:
             if gold > 0, progress.repairs.isEmpty {
@@ -160,10 +161,13 @@ public struct TownTalk: Sendable {
 
     // MARK: What to aim for
 
-    private mutating func aim(from person: Townsperson, _ progress: Progress) -> String? {
+    private mutating func aim(from person: Townsperson, _ game: Game) -> String? {
+        let progress = game.progress
         let gold = progress.gold + progress.pack[.gold, default: 0], way = person.index
         func pick(_ texts: [String]) -> String { texts[way % texts.count] }
-        let open = Repair.allCases.filter(progress.isAvailable).sorted { $0.gold < $1.gold }
+        // The street wants the same things as the goals on the screen.
+        var open = Repair.allCases.filter(progress.isAvailable).sorted { $0.gold < $1.gold }
+        for case .mend(let repair, _) in game.goals { open.removeAll { $0 == repair }; open.insert(repair, at: 0) }
 
         if let ready = open.first(where: { $0.gold <= gold }) {
             let text = pick(["You have enough gold for \(ready.spoken). Go and stand at the door.",

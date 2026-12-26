@@ -14,12 +14,6 @@ public struct VillagerLines: Sendable {
     init(note: String = "", thanks: String, chat: [String], ending: String) {
         (self.note, self.thanks, self.chat, self.ending) = (note, thanks, chat, ending)
     }
-
-    /// The line for a visit, counted from 0.
-    public func chat(visit: Int, isFinished: Bool) -> String {
-        let all = isFinished ? [ending] + chat : chat
-        return all[((visit % all.count) + all.count) % all.count]
-    }
 }
 
 extension Repair {

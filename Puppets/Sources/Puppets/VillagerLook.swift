@@ -68,24 +68,24 @@ extension Repair {
         }
     }
 
-    /// Where they work on the street, in tiles, and which way they face. Clear of Elara's porch and the shrine's ground.
+    /// Where they work on the street, in tiles, and which way they face. Clear of Elara's porch and the hatch.
     var workplace: (x: Double, facing: Double) {
         switch self {
         case .boathouse: (1.25, 1)
         case .windmill: (3.0, 1)
         case .fishMarket: (4.9, 1)
-        case .pagoda: (7.0, 1)
-        case .shrine: (11.75, 1)
-        case .assayOffice: (13.35, 1)
-        case .stampOffice: (14.75, 1)
-        case .storehouse: (16.1, 1)
-        case .teahouse: (17.75, 1)
+        case .pagoda: (6.0, 1)
+        case .shrine: (9.2, 1)
+        case .assayOffice: (14.6, 1)
+        case .stampOffice: (15.65, 1)
+        case .storehouse: (16.75, 1)
+        case .teahouse: (17.9, 1)
         case .bathhouse: (21.0, 1)
-        case .lift: (22.55, 1)
-        case .lanterns: (24.12, 1)
-        case .festivalHall: (25.35, 1)
-        case .workshop: (26.75, 1)
-        case .carpenter: (28.15, 1)
+        case .lift: (23.1, 1)
+        case .lanterns: (24.15, 1)
+        case .festivalHall: (25.3, 1)
+        case .workshop: (26.4, 1)
+        case .carpenter: (28.6, 1)
         case .forge: (29.75, 1)
         case .observatory: (31.45, 1)
         case .toolmaker: (32.75, 1)

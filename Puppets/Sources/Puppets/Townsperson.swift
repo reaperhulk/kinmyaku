@@ -25,7 +25,7 @@ public enum Townsperson: Sendable, Hashable, CaseIterable {
     public func isHere(_ repairs: Set<Repair>) -> Bool {
         switch self {
         case .keeper(let repair): repairs.contains(repair)
-        case .neighbour(let one): repairs.count >= one.repairs
+        case .neighbour(let one): one.place != nil && repairs.count >= one.repairs
         }
     }
 
@@ -33,7 +33,7 @@ public enum Townsperson: Sendable, Hashable, CaseIterable {
         switch self { case .keeper(let repair): repair.look; case .neighbour(let one): one.look }
     }
     var workplace: (x: Double, facing: Double) {
-        switch self { case .keeper(let repair): repair.workplace; case .neighbour(let one): (one.place, 1) }
+        switch self { case .keeper(let repair): repair.workplace; case .neighbour(let one): (one.place ?? 0, 1) }
     }
     var stroke: (period: Double, at: Double) {
         switch self { case .keeper(let repair): repair.stroke; case .neighbour(let one): one.stroke }
@@ -86,22 +86,14 @@ public enum Neighbour: String, Sendable, Hashable, CaseIterable {
         }
     }
 
-    /// Where they stay on the street, in tiles.
-    var place: Double {
+    /// Where they stay on the street, in tiles. Whoever has nowhere to stand yet does not come.
+    var place: Double? {
         switch self {
         case .shopkeeper: 7.1
         case .oldMiner: 13.5
-        case .oilGirl: 23.3
-        case .whittler: 27.45
-        case .kendamaBoy: 20.0
-        case .mother: 15.4
-        case .noodleCook: 28.9
-        case .bubbleGirl: 30.6
-        case .painter: 2.1
-        case .teaSeller: 32.1
-        case .fiddler: 4.0
-        case .florist: 35.0
-        case .umbrellaMaker: 36.9
+        case .oilGirl: 22.05
+        case .whittler: 27.5
+        case .kendamaBoy, .mother, .noodleCook, .bubbleGirl, .painter, .teaSeller, .fiddler, .florist, .umbrellaMaker: nil
         }
     }
 
