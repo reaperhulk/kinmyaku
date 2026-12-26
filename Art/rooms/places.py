@@ -3,7 +3,8 @@
 Usage: places.py          writes GameCore/Sources/GameCore/Places/*.json, one file for each place
 The characters are those of the rooms, and some more: `D` a doorway, `L` a stone lantern, `P` a painting to look at, and `B` boards that
 slide away when every lantern burns. At the hot spring there are also `k` clay that holds the water back, `W` the spring itself, and `T` the
-bath that it fills. The first `D` from the top is where she comes in. Lanterns and paintings count from the top down.
+bath that it fills. In the walled garden `U` is the crack that lets the daylight in, `/` and `\\\\` are mirrors, `6` to `9` the seeds in the
+order in which they wake, `=` stone lattice that light falls through, and `x` `y` `z` the hatches that the first three seeds push open. The first `D` from the top is where she comes in. Lanterns and paintings count from the top down.
 """
 import rooms
 from rooms import HERE, room, write
@@ -84,6 +85,46 @@ hang_ice_chimes_2 6.4 8 .8; icicles_1 10.6 8 .7; pool_hot_spring 7.6 12.02 .7; e
 ice_flowers 18.6 12 .7; icicles_2 19.4 10 .5
 basalt_1 30.4 17 .8; basalt_2 28.4 17 .7; ember_plant 23.6 17 .8; snow_lantern 25.6 17 .8; icicles_1 23.6 13 .8; hang_ice_curtain 27.4 13 .8; icicles_3 30 13 .7
 bath_screen 9 18.02 1; bath_screen 6.2 18.02 1; bath_buckets 14.7 18 .8; bath_rocks_1 3.3 18.1 .8; bath_rocks_2 14.1 18.1 .7; ice_lantern 1.3 18 .7; hang_pennants 8.6 13 1; hang_ice_chimes_1 14.4 13 .8; icicles_2 3.4 13 .6; bath_sign 15.5 18 1
+''')
+
+# Midori's garden: daylight falls in at the top, and mirrors carry it down through four courts. Each seed that wakes pushes open the way to the next.
+room('walled_garden', 2, 'quiet', r'''
+######################################
+#...................U..#..##.........#
+#......................#..##.........#
+#......................#..##.........#
+#.........................##.........#
+#.D..P..\.........../.....cc...6.....#
+########=##########################xx#
+########.##########################..#
+#..........####.......7..............#
+#..........####......................#
+#..........####......................#
+#..........####......................#
+#..........####......................#
+#....P../..cccc.......\..............#
+#yy###################=###############
+#..###################.###############
+#...............##.........####..8...#
+#...............##.........####......#
+#...............##.........####......#
+#...............##.........####......#
+#...........\...cc..../....cccc..\...#
+############=######################zz#
+############.######################..#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#....................................#
+#.........../..........9......P..D...#
+######################################
+''', '''
+tile_arch 2.6 6 .8; olive_trunk 14.6 6 .8; hang_star_string 11 1 .9; hang_mint 16.8 1 .8; hang_dyed_wool 28.6 1 .8; tomb_jar_1 17.4 6 .7; cactus 24.6 6 .7; prickly_pear 29.2 6 .7; column_broken 33.4 6 .7
+column 1.9 14 .8; tomb_jar_2 7.2 14 .6; date_basket 9.6 14 .7; hang_mint 3.4 8 .8; hang_star_string 18 8 .9; hang_dyed_wool 27.4 8 .8; cactus 16.6 14 .7; rug 27.6 14 .8; column_drum 30.6 14 .8; tomb_jar_3 25.2 14 .7
+column 5 21 .8; prickly_pear 8.6 21 .8; hang_star_string 8 16 .9; hang_mint 25 16 .8; tomb_jar_1 19.4 21 .7; column_broken 14.4 21 .7; date_basket 24.8 21 .7; cactus 31.6 21 .6
+column 3.4 30 1; column 16.8 30 1; tile_arch 33.5 30 .9; cactus 7 30 .9; prickly_pear 14.6 30 .9; column_broken 28 30 .8; hang_star_string 6 23 1; hang_dyed_wool 14.6 23 1; hang_star_string 31 23 1; hang_mint 27.6 23 .9; tomb_jar_2 1.6 30 .7
 ''')
 
 if __name__ == '__main__': write(rooms.ROOMS[START:], PLACES)

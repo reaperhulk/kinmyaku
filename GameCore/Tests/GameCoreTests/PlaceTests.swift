@@ -58,7 +58,7 @@ import Testing
         #expect(isHome && game.isAtSurface && abs(game.player.position.x - place.door) < 0.1)
     }
 
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }) func findsAWay(place: SidePlace) throws {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil && $0.skylight == nil }) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
         for goal in place.lanterns + place.paintings {
             if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
@@ -77,7 +77,7 @@ import Testing
     }
 
     /// Wherever somebody can get to, there is a way back to a doorway with the gate shut and open.
-    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
+    @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil && $0.skylight == nil }, [false, true]) func neverTrapsAnyone(place: SidePlace, isLit: Bool) {
         var game = visitor(in: place)
         if isLit {
             game.promises.lit[place] = Set(place.lanterns.indices)

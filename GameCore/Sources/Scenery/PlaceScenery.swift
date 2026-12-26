@@ -29,6 +29,7 @@ extension Scenery {
             }
             if !isOpen { for cell in place.gates { add("place_gate", SIMD2(Float(cell.x) + 0.5, Float(cell.y) + 0.5)) } }
         }
+        if place.skylight != nil { addGarden(place, game, view, t, to: &picture) }
         if place.source != nil { addSpring(place, game, view, t, to: &picture) }
         for lantern in lanterns where lantern.isLit {
             let light = foot(lantern.cell) - SIMD2(0, 0.7)
@@ -84,6 +85,7 @@ extension Scenery {
             if game.openPlugs(in: place) == place.plugs.count { things.append(.init(part: "spring_water", place: SIMD2(Float(source.x) - 0.5, Float(source.y) + 1))) }
             if game.isAwake(place) { things.append(.init(part: "monkey_1", place: SIMD2(Float(first.x + last.x + 1) / 2, Float(first.y)))) }
         }
+        things += gardenThings(place, game)
         return things
     }
 
@@ -108,6 +110,7 @@ extension Scenery {
         switch place {
         case .lanternPath: "place_stair"
         case .hotSpring: "door_spring"
+        case .walledGarden: "door_garden"
         }
     }
 

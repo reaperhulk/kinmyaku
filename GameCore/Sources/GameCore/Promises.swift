@@ -2,7 +2,7 @@
 ///
 /// The raw values are in every save, so they stay as they are.
 public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
-    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring"
+    case lanterns = "light_the_path", letters = "lost_letters", spring = "wake_the_spring", garden = "wake_the_garden"
 
     /// Who asks, and who says thanks.
     public var giver: Repair {
@@ -10,6 +10,7 @@ public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
         case .lanterns: .lanterns
         case .letters: .stampOffice
         case .spring: .bathhouse
+        case .garden: .herbGarden
         }
     }
 
@@ -19,6 +20,7 @@ public enum Promise: String, Codable, Sendable, CaseIterable, Hashable {
         case .lanterns: 80
         case .letters: 900
         case .spring: 300
+        case .garden: 600
         }
     }
 }
@@ -33,12 +35,15 @@ public struct Promises: Codable, Sendable, Equatable {
     public internal(set) var delivered: Set<Letter> = []
     /// Where the water runs again.
     public internal(set) var springs: Set<SidePlace> = []
+    /// Numbers of the garden mirrors that have been turned, and of the seeds that have grown, for each place.
+    public internal(set) var turned: [SidePlace: Set<Int>] = [:]
+    public internal(set) var grown: [SidePlace: Set<Int>] = [:]
     /// Counts reminders, so that each is another one.
     var reminders = 0
 }
 
 extension Promises {
-    private enum Keys: String, CodingKey { case made, kept, lit, delivered, springs, reminders }
+    private enum Keys: String, CodingKey { case made, kept, lit, delivered, springs, turned, grown, reminders }
 
     /// A save from before there was a spring has none that runs.
     public init(from decoder: any Decoder) throws {
@@ -48,6 +53,8 @@ extension Promises {
         lit = try box.decode([SidePlace: Set<Int>].self, forKey: .lit)
         delivered = try box.decode(Set<Letter>.self, forKey: .delivered)
         springs = try box.decodeIfPresent(Set<SidePlace>.self, forKey: .springs) ?? []
+        turned = try box.decodeIfPresent([SidePlace: Set<Int>].self, forKey: .turned) ?? [:]
+        grown = try box.decodeIfPresent([SidePlace: Set<Int>].self, forKey: .grown) ?? [:]
         reminders = try box.decode(Int.self, forKey: .reminders)
     }
 }
@@ -82,6 +89,7 @@ extension Game {
         case .lanterns: (promises.lit[.lanternPath, default: []].count, SidePlace.lanternPath.lanterns.count)
         case .letters: (promises.delivered.count, Letter.allCases.count)
         case .spring: springProgress(in: .hotSpring)
+        case .garden: (promises.grown[.walledGarden, default: []].count, SidePlace.walledGarden.seeds.count)
         }
     }
 

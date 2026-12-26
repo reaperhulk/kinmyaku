@@ -5,10 +5,10 @@ import Foundation
 /// They lie in the same grid of tiles, far below the Seam and with solid rock around them, so that everything that works in the
 /// mountain works there too. The raw values are the names of the files. They are in every save, so they stay as they are.
 public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
-    case lanternPath = "lantern_path", hotSpring = "hot_spring"
+    case lanternPath = "lantern_path", hotSpring = "hot_spring", walledGarden = "walled_garden"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
-    static let newestPlan = 2
+    static let newestPlan = 3
     /// Solid rows below the Seam and between two places, and the most rows that a place can have. Together they
     /// are a multiple of 12, so that the openings in the walls meet the distant views behind them.
     static let gap = 16, mostRows = 32
@@ -35,6 +35,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: "The Lantern Path"
         case .hotSpring: "The Old Spring"
+        case .walledGarden: "The Walled Garden"
         }
     }
 
@@ -46,6 +47,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: .lanterns
         case .hotSpring: .bathhouse
+        case .walledGarden: .herbGarden
         }
     }
 
@@ -54,6 +56,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: 20.4
         case .hotSpring: 47.75
+        case .walledGarden: 50.2
         }
     }
 
@@ -138,6 +141,7 @@ extension Game {
     mutating func settlePlaces() {
         openGates()
         settleSprings()
+        openHatches()
         let p = player.position, isBelow = p.y > Double(World.mountainHeight), column = Int(p.x.rounded(.down))
         // Whoever stood where there is rock now is back at the entrance.
         guard isBelow, sidePlace == nil || world.isSolid(column, Int(p.y - 0.1)) || world.isSolid(column, Int(p.y - Player.height + 0.1)) else { return }

@@ -57,6 +57,8 @@ public enum Event: Equatable, Sendable {
     case gateOpened(SidePlace)
     /// The water has filled its bath again.
     case springReturned(SidePlace)
+    /// A garden mirror was knocked round, and a seed grew in the daylight, with this many still asleep.
+    case turned(Cell), bloomed(Cell, left: Int)
     /// An animal did something worth hearing.
     case creature(CreatureKind, CreatureAct, at: Vec2)
     /// For what was done in the village it comes a moment after play goes on.
@@ -106,6 +108,8 @@ public struct Game: Codable, Sendable {
     public internal(set) var creatures = Creatures()
     /// Never saved.
     public internal(set) var swing = Swing()
+    /// Never saved. See Garden.swift.
+    public internal(set) var daylight = Daylight()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -213,6 +217,7 @@ public struct Game: Codable, Sendable {
         movePlayer(input, dt, &events)
         smashGround(input, &events)
         dig(input, dt, &events)
+        turnMirror(input, &events)
         swingPickaxe(input, dt, &events)
         burnFuses(dt, &events)
         updateBoulders(dt, &events)
@@ -224,6 +229,7 @@ public struct Game: Codable, Sendable {
         collectFinds(&events)
         lightLanterns(&events)
         runSpring(&events)
+        shineDaylight(dt, &events)
         openStashes(input, &events)
         noticeArrival(&events)
         moveCreatures(dt, &events)

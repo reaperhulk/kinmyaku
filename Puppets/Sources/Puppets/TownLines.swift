@@ -97,6 +97,10 @@ enum TownLines {
             (.one(.noodleCook), "No noodles in the bath, says the sign. One time! It was one time."),
             (.child, "There are monkeys in the bath! One of them has a towel on its head. I want a towel on my head."),
             (.anyone, "Tamaki's stopped carrying buckets. I've never seen anybody stand still so happily.")]
+        case .garden: [
+            (.one(.oldMiner), "Sunlight, that far down? In my day we had to imagine it."),
+            (.child, "Midori says a tree woke up. Do trees snore? I'm going to go and listen to one."),
+            (.anyone, "The whole street smells of almond blossom, and there isn't an almond tree in it.")]
         }
     }
 
@@ -109,6 +113,9 @@ enum TownLines {
         case .hotSpring: [
             (.one(.oldMiner), "I can hear water under the street again. I thought it was my knees."),
             (.anyone, "There's steam coming up between the paving stones. Warm feet, all the way home!")]
+        case .walledGarden: [
+            (.keeper(.observatory), "Mirrors, handing the light along? That's a telescope that somebody planted. I must see it."),
+            (.anyone, "There are petals coming out of the drain by the herb garden. White ones. I kept one.")]
         }
     }
 
