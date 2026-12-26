@@ -25,7 +25,10 @@ struct Overlay: View {
             if session.screen == .story { StoryPage(session: session) }
             backdrop
             ZStack(alignment: .topLeading) {
-                if session.screen == .play, !session.isPaused, shows("labels") { OverHead(session: session) }
+                if session.screen == .play, !session.isPaused, shows("labels") {
+                    Street(session: session)
+                    OverHead(session: session)
+                }
                 inArea { page }
             }
                 .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
@@ -168,6 +171,42 @@ private struct Buttons: View {
                  hookCenter: status.hasLine ? layout.toolCenter : nil, isHookHeld: touch.isToolHeld,
                  pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: status.pickaxe, isPickaxeHeld: touch.isPickaxeHeld,
                  crackerCenter: status.crackers > 0 ? layout.crackerCenter : nil, crackers: status.crackers, isCrackerHeld: touch.isCrackerHeld)
+    }
+}
+
+/// The names of the buildings. Only the place of the whole row changes while she runs.
+private struct Street: View {
+    let session: GameSession
+
+    var body: some View {
+        let area = session.layout.playArea, place = session.streetPlace
+        ZStack(alignment: .topLeading) {
+            // On a half-open Duo they may not reach into the other half.
+            if !session.streetSigns.isEmpty, place.y + StreetSigns.drop + 20 < area.maxY {
+                StreetSigns(signs: session.streetSigns, tile: session.layout.tile, silent: Set(session.offers.compactMap(\.act.sign)))
+                    .equatable()
+                    .offset(x: place.x - area.minX, y: place.y - area.minY)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.3), value: session.streetSigns.isEmpty)
+        .frame(width: area.width, height: area.height, alignment: .topLeading)
+        .clipped()
+        .offset(x: area.minX, y: area.minY)
+    }
+}
+
+private extension DoorOffer.Act {
+    /// The building whose name this makes needless.
+    var sign: StreetSign.Kind? {
+        switch self {
+        case .shop: .shop
+        case .lift: .house(.lift)
+        case .footBath: .house(.bathhouse)
+        case .message, .credits: .house(.shrine)
+        case .mend(let repair): .house(repair)
+        case .enter: nil
+        }
     }
 }
 

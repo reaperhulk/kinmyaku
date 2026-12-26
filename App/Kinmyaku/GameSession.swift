@@ -116,6 +116,9 @@ final class GameSession {
     private(set) var pickups = PickupLog()
     /// What she can do where she stands in the street.
     private(set) var offers: [DoorOffer] = []
+    /// The names of the buildings while she is in the street, and where the column 0 of the street is on the screen.
+    private(set) var streetSigns: [StreetSign] = []
+    private(set) var streetPlace = CGPoint.zero
     /// Just above her head on the screen, kept up to date while something is shown there.
     private(set) var headPlace = CGPoint.zero
     /// How to do something, while it is useful. Play goes on.
@@ -461,6 +464,7 @@ final class GameSession {
             if log != pickups { pickups = log }
         }
         lookAtDoors()
+        nameBuildings()
         listenForVoice(elapsed)
         showAchievements()
         giveHint()
@@ -482,6 +486,13 @@ final class GameSession {
     }
 
     private static let findTime = 3.2
+
+    /// One thing to read at a time: while something is taught, the street stays quiet.
+    private func nameBuildings() {
+        let isShown = screen == .play && !isStoryNear && moment == nil && lesson == nil && game.isAtSurface
+        let new = isShown ? StreetSign.all(game) { scenery.door(of: $0).map(Double.init) } : []
+        if new != streetSigns { streetSigns = new }
+    }
 
     /// Doors that she runs past stay shut, or a button would flash up at every house.
     private func lookAtDoors() {
@@ -702,6 +713,10 @@ final class GameSession {
 
     /// Where the words belong on the screen, in points. The game view sets it, because it knows the camera.
     func moveWords(_ convert: (SIMD2<Float>) -> CGPoint) {
+        if !streetSigns.isEmpty {
+            let place = convert(.zero)
+            if abs(place.x - streetPlace.x) > 0.25 || abs(place.y - streetPlace.y) > 0.25 { streetPlace = place }
+        }
         if !offers.isEmpty || !pickups.pickups.isEmpty {
             // A button at a door keeps still when she jumps.
             let feet = game.player.position
