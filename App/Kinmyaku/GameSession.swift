@@ -506,7 +506,13 @@ final class GameSession {
         if new != offers { offers = new }
         var sign = screen == .play && !isStoryNear && lesson != .walk && lesson != .jump ? game.signpost : nil
         // Once she is there, the button at the door or the prompt says the rest.
-        if let column = sign?.column, abs(column - player.position.x) < 1.2 { sign = nil }
+        let isThere = switch sign {
+        case .sell, .tools: offers.contains { $0.act == .shop }
+        case .lift: offers.contains { $0.act == .mend(.lift) }
+        case .hatch: abs(Signpost.hatch.column - player.position.x) < 1.2
+        case nil: false
+        }
+        if isThere { sign = nil }
         if sign != signpost { signpost = sign }
     }
     private static let slowWalk = 2.5
