@@ -308,16 +308,6 @@ def spring_returns(r):
     return wide(5.4, parts, 2.4, .24)
 
 
-def kiln_lit(r):
-    """The first chamber takes, then the next, and the next, up the hill."""
-    parts = []
-    for k in range(5):
-        at = .42 * k
-        parts += [(at, swish(r, .8, 160 + 20 * k, 1100 + 160 * k, .25), .9), (at + .05, thud(r, 96 + 9 * k, .08), .7), (at + .1, crumbs(r, .7, 26, 900, 3600, .006, .6), .5), (at + .1, s.pot(.7, 92 + 12 * k), .5), (at + .1, s.marimba([50, 57, 62, 69, 74][k], .8), .45)]
-    parts += [(2.1, s.koto(n, 4, .8), .34) for n in (50, 62, 69, 74)] + [(2.1, s.drum(60, .8, 1.8, .4, decay=1.2), .5)]
-    return wide(4.4, parts, 1.8, .2)
-
-
 def kiln_opened(r):
     """Bricks taken out of the door, and the new bowls ringing as the cool air reaches them."""
     bricks = [(.24 * k, layers(.3, (thud(r, 175, .03), .8), (burst(r, 400, 1900, .014), .8)), .6) for k in range(3)]
@@ -335,5 +325,5 @@ def tide_turns(r):
 for _name, _make, _peak in [
         ("promise_made", promise_made, -12), ("promise_kept", promise_kept, -6), ("letter_found", letter_found, -8), ("letter_given", letter_given, -8),
         ("doorway_in", lambda r: doorway(r, True), -12), ("doorway_out", lambda r: doorway(r, False), -13),
-        ("spring_returns", spring_returns, -6), ("kiln_lit", kiln_lit, -6), ("kiln_opened", kiln_opened, -7), ("tide_turns", tide_turns, -7)]:
+        ("spring_returns", spring_returns, -6), ("kiln_opened", kiln_opened, -7), ("tide_turns", tide_turns, -7)]:
     _add(_name, lambda make=_make, name=_name: make(s.rng(name)), _peak)
