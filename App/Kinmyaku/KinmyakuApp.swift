@@ -50,7 +50,13 @@ struct GameWindow: View {
         // The display has the size the world was last given. It must not take part in the layout,
         // or it would hold the world at the old size when the phone is turned or opened.
         GameScreen(session: session)
-            .overlay(alignment: .topLeading) { Overlay(session: session) }
+            .overlay(alignment: .topLeading) {
+                #if DEBUG || MEASURE
+                if !Soak.isBare { Overlay(session: session) }
+                #else
+                Overlay(session: session)
+                #endif
+            }
             .ignoresSafeArea()
     }
 }

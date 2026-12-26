@@ -30,6 +30,9 @@ struct Scene {
     /// Where the companion stands at each moment, in tiles across.
     var companion: ((Double) -> Double)?
     var events: [(time: Double, event: Event)] = []
+    /// Finn rides on her back, and this is what he points at.
+    var carriesFinn = false
+    var points: ((Double) -> Vec2?)?
     /// Changes the player that the puppet sees, for moments the rules reach only in a long game.
     var adjust: ((inout Player, Double) -> Void)?
 }
@@ -112,7 +115,11 @@ let scenes = [
         .init(time: 13.4, move: left), .init(time: 14)],
           finn: Vec2(15.2, 4)),
     // She walks past him, and waits on one knee until he gets there.
-    Scene(name: "hug", rows: nursery, seconds: 9, script: [.init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.78)], finn: Vec2(15.2, 4)),
+    Scene(name: "hug", rows: nursery, seconds: 13, script: [.init(time: 0), .init(time: 2.6, move: Vec2(0.5, 0)), .init(time: 4.78)], finn: Vec2(15.2, 4)),
+    Scene(name: "back", rows: hall, seconds: 48, script: [
+        .init(time: 0), .init(time: 1.5, move: Vec2(0.3, 0)), .init(time: 3), .init(time: 6.5, move: Vec2(-1, 0)), .init(time: 7.6), .init(time: 8.5, move: down), .init(time: 10.5),
+        .init(time: 46, move: Vec2(0.25, 0))],
+          events: [(12.5, .hurt)], carriesFinn: true, points: { t in (3.4..<6).contains(t) ? Vec2(15, 3.2) : (13...14.8).contains(t) || t > 47 ? Vec2(4, 1) : nil }),
     Scene(name: "family", rows: hall, seconds: 14, script: [.init(time: 0), .init(time: 9.5, move: Vec2(0.22, 0)), .init(time: 12.5)],
           companion: { t in
               func ease(_ a: Double, _ b: Double) -> Double { let s = min(max((t - a) / (b - a), 0), 1); return s * s * (3 - 2 * s) }
@@ -151,6 +158,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
     var out = Writer()
     var metFinn = false, spent = Duration.zero, steps = 0, broken: [Cell] = [], sent = 0
     miner.sits = scene.sits
+    miner.carriesFinn = scene.carriesFinn
     for frame in 0..<Int(scene.seconds * rate) {
         let now = Double(frame) / rate
         let moment = scene.script.last { $0.time <= now }!
@@ -174,6 +182,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
             metFinn = true
         }
         let start = ContinuousClock.now
+        miner.finnPointsAt = scene.points?(now)
         miner.update(1 / rate, position: player.position, player: player, input: input, pack: [.copper: min(frame / 20, 7), .gold: 2], digging: game.digTarget(input), friend: finn?.position ?? scene.elara,
                      water: game.world.waterLine(at: Vec2(player.position.x, player.position.y - 0.78)), hasBell: scene.abilities.contains(.divingBell), mirrorHeat: game.mirrorHeat, gear: game.gear, events: events)
         elaraMesh = Mesh()
@@ -183,6 +192,7 @@ for scene in scenes where wanted.isEmpty || wanted.contains(scene.name) {
         }
         if finn != nil {
             finn!.update(1 / rate, miner: player.position)
+            if miner.take(finn!) { finn = nil }
         }
         miner.draw(into: &minerMesh, with: finn)
         if let path = scene.companion {

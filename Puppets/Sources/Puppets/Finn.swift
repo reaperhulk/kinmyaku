@@ -11,7 +11,7 @@ public struct Finn: Sendable {
     /// The middle of the ground under his feet, in tiles. Pass it to `miner.update` as `friend`.
     public var position: Vec2 { Vec2(x, floor) }
 
-    enum Arms: CaseIterable { case rest, balance, reach, up, wave, clap, hug, floor, pat, hold }
+    enum Arms: CaseIterable { case rest, balance, reach, up, wave, clap, hug, floor, pat, hold, point }
 
     var time: Double
     var x: Double
@@ -48,6 +48,14 @@ public struct Finn: Sendable {
     var bounce = Spring(hertz: 3.2, damping: 0.3)
     var curls = Spring(hertz: 3.6, damping: 0.22)
     var bear = Spring(hertz: 2.2, damping: 0.2)
+    /// From his shoulder to what he shows somebody, one unit long.
+    var pointWay = Point(1, 0)
+    /// Which way his face is turned. On somebody's back it can look behind them.
+    var gazeTurn = 1.0
+    /// 1 fast asleep.
+    var sleep = 0.0
+    private var calm = 0.0
+    private var hasHugged = false
 
     /// - Parameters:
     ///   - position: the middle of the floor of the tile where the game hides him.
@@ -77,6 +85,7 @@ public struct Finn: Sendable {
     mutating func ride(_ dt: Double, facing: Double, looking: Point, jolt: Double, waving: Bool, walking: Bool) {
         time += dt
         turn = facing
+        gazeTurn = facing
         bounce.velocity += jolt
         curls.velocity += 4 * jolt
         let mood = sin(time * 0.62)
@@ -87,6 +96,44 @@ public struct Finn: Sendable {
         look += (looking - look) * share(5, dt)
         blinkIn -= dt
         if blinkIn < -0.13 { blinkIn = 1.2 + 2.6 * (sin(time * 77.3) + 1) / 2 }
+        bounce.step(dt)
+        curls.step(dt)
+        moveArms(dt)
+    }
+
+    /// She has found him since this one was made.
+    var wasMet: Bool { isFound }
+    var bearPlace: Vec2 { Vec2(home, floor) }
+    /// He has had his hug and would like to come along.
+    var wantsUp: Bool { isFound && hasHugged && hugging == nil }
+
+    /// Tied on somebody's back. Long quiet walks put him to sleep.
+    /// - Parameters:
+    ///   - jolt: how hard a step landed since the last call.
+    ///   - points: from him to what he points at.
+    ///   - lifted: he is on his way up or down.
+    mutating func rideOnBack(_ dt: Double, facing: Double, jolt: Double, cheers: Bool, points: Point?, wakes: Bool, lifted: Bool) {
+        time += dt
+        (turn, sit, walk, cuddle) = (facing, 0, 0, 0)
+        bounce.velocity += jolt * 0.7
+        curls.velocity += 3 * jolt
+        calm = points != nil || cheers || wakes || lifted ? 0 : calm + dt
+        // Nearly half a minute awake, then a nap for as long as nothing happens.
+        sleep += ((calm > 25 ? 1 : 0) - sleep) * share(calm > 25 ? 0.9 : 6, dt)
+        if let points {
+            pointWay = points / max(length(points), 1e-6)
+            if sin(time * 7) > 0.99 { bounce.velocity -= 0.35 }
+        }
+        let ahead: Double = if let points, abs(points.x) > 40 { points.x < 0 ? -1 : 1 } else { facing < 0 ? -1 : 1 }
+        gazeTurn += clamp(ahead - gazeTurn, -dt / 0.12, dt / 0.12)
+        let mood = sin(time * 0.53)
+        let now: Arms = if lifted { .up } else if points != nil { .point } else if cheers { .up } else if sleep < 0.1, mood > 0.86 { .clap } else { .hold }
+        for arm in Arms.allCases { arms[arm, default: 0] += ((arm == now ? 1 : 0) - arms[arm, default: 0]) * share(8, dt) }
+        smile += ((sleep > 0.3 ? 0 : now == .hold ? 0.55 : 1) - smile) * share(5, dt)
+        look += ((points != nil ? Point(1, clamp(pointWay.y, -1, 1)) : Point(0.6 + 0.4 * sin(time * 0.7), -0.2 + 0.4 * sin(time * 0.41))) - look) * share(5, dt)
+        blinkIn -= dt
+        if blinkIn < -0.13 { blinkIn = sleep > 0.4 ? -0.05 : 1.2 + 2.6 * (sin(time * 77.3) + 1) / 2 }
+        if sleep > 0.4 { blinkIn = -0.05 }
         bounce.step(dt)
         curls.step(dt)
         moveArms(dt)
@@ -141,9 +188,11 @@ public struct Finn: Sendable {
 
         if sees { facing = gap < 0 ? -1 : 1 } else if walks { facing = left < 0 ? -1 : 1 }
         turn += clamp(facing - turn, -dt / 0.09, dt / 0.09)
+        gazeTurn = turn
 
         let close = abs(gap) < 0.62 && abs(miner.y - floor) < 0.4 && sit < 0.2
         // The hug waits for him if she has walked past, and is off if she leaves.
+        if let t = hugging, t > 2.4 { hasHugged = true }
         if let t = hugging { hugging = t > 2.4 || abs(gap) > 2.5 ? nil : close ? t + dt : 0 }
         together = close ? together + dt : 0
         let hugs = hugging != nil && close
