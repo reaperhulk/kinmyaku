@@ -15,6 +15,7 @@ extension Promise {
         case .lanterns: "Light on the old path"
         case .letters: "The lost post"
         case .spring: "Water for the bath"
+        case .kiln: "Fire on the hill"
         }
     }
 
@@ -23,6 +24,7 @@ extension Promise {
         case .lanterns: "Light the five stone lanterns on the Lantern Path. The little stair is by the stream."
         case .letters: "Find the five lost letters, one in each part of the mountain, and bring each to its door."
         case .spring: "Let the old spring run down to the bath. Three plugs of clay hold it back."
+        case .kiln: "Light the lowest hearth of the climbing kiln, and open every door above it for the fire."
         }
     }
 
@@ -33,6 +35,7 @@ extension Promise {
                          "Everybody in the pictures brought a handful of clay. Even the small ones. I looked."]
         case .letters: ["Late isn't the same as lost. I've put that up over the counter."]
         case .spring: ["Old water, new steam. I've had eleven visitors today, and one of them was a cat."]
+        case .kiln: ["The first pot out of it leans to the left. I've named it after Genzo."]
         }
     }
 
@@ -60,6 +63,13 @@ extension Promise {
             waits: ["Water's lazy. Give it a way down, and it'll do the rest by itself.",
                     "The stairs are between the glassworks and the herb garden. Follow the old channels down."],
             thanks: ["Hear that? That's a spring laughing. In you go, before Bunta puts noodles in it."])
+        case .kiln: Words(
+            asks: ["There's a kiln that climbs the hill inside, one room above the other. Would you wake it with me?",
+                   "The doors were shut with clay after the last firing. Nobody ever came back to open them."],
+            left: { $0 == 4 ? "All four hearths are cold. Start at the bottom." : "\($0 == 1 ? "One hearth is" : "\($0) hearths are") still cold. Look for a door that's shut." },
+            waits: ["Fire climbs, if every door above it is open. Start at the bottom.",
+                    "Don't worry if something cracks. I'm the last person who'd mind."],
+            thanks: ["It's breathing! One fire, and every room is warm. I never thought I'd see that."])
         }
     }
 }
@@ -100,7 +110,7 @@ extension Letter {
 }
 
 extension SidePlace {
-    /// Where the paintings are, in the order in which she comes to them.
+    /// Where the paintings are, from the top row down.
     public var paintings: [Cell] { Self.spots[self]! }
     private static let spots = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["P"])) })
 
@@ -116,6 +126,10 @@ extension SidePlace {
         ]
         case .hotSpring: [
             ["Rules of the bath. Wash first. No running. No noodles.", "Monkeys may stay as long as they like."],
+        ]
+        case .climbingKiln: [
+            ["Everything that ever cracked in this kiln is on the shelf.", "We could not bring ourselves to throw it away."],
+            ["The pots are in. The doors are shut. Whoever lights the fire next, begin at the bottom."],
         ]
         }
     }

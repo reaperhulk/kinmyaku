@@ -60,8 +60,10 @@ import Testing
 
     @Test(.enabled(if: RoomTests.isSearching), arguments: SidePlace.allCases.filter { $0.source == nil }) func findsAWay(place: SidePlace) throws {
         var player = RoomPlayer(visitor(in: place))
-        for goal in place.lanterns + place.paintings {
-            if place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
+        // From the lowest hearth up, and then the fire has to come after her.
+        for goal in (place.isKiln ? place.lanterns.reversed() : place.lanterns) + place.paintings {
+            if place.isKiln, goal == place.paintings.first(where: { $0.y < place.lanterns.last!.y }) { for _ in 0..<150 where !player.game.isAwake(place) { player.wait() } }
+            if !place.isKiln, place.lanterns.contains(goal), player.game.isLit(goal, in: place) { continue }
             player = RoomPlayer(setting(goal, player.game), after: player.moves)
             let isFound = player.reach(.prize, exits: porch(place), limit: 400_000)
             try #require(isFound, "no way to \(goal)")

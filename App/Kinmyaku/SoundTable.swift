@@ -46,8 +46,10 @@ struct SoundTable {
         case .found(.treasure): nil
         case .found(.letter): Cue(name: "letter_found")
         // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
+        case .lit(let cell, _) where SidePlace.at(row: cell.y)?.isKiln == true: Cue(name: "kiln_lit")
         case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
         // The tune finishes first.
+        case .gateOpened(.climbingKiln): Cue(name: "kiln_opened", delay: 1.5)
         case .gateOpened: Cue(name: "hall_opens", delay: 3)
         case .springReturned: Cue(name: "spring_returns")
         case .nurseryOpened: Cue(name: "nursery_opened", delay: 2.5)
