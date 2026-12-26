@@ -335,7 +335,7 @@ final class GameSession {
     func frame(elapsed: Double) {
         clock += elapsed
         let player = game.player
-        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), elapsed: Float(elapsed))
+        scenery.update(game.world, player: SIMD2(player.position), speed: Float(player.velocity.x), repairs: game.progress.repairs, elapsed: Float(elapsed))
         // A scene keeps the sky that it began with, and it ends in the game's own.
         if clock > nextSky, !isStoryNear {
             nextSky = clock + 30
