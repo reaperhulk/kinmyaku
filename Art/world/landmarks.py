@@ -25,6 +25,11 @@ def courses(a, seed, x0, y0, x1, y1, h, gap=.55):
     return a
 def stick(a, d, c, w): return a.stroke(d, 'dark', w + 4).stroke(d, c, w)
 def mound(w, h, c, seed=1, d=9): x = np.linspace(-1, 1, 50); return [*zip(x * w / 2, -h * np.maximum(np.cos(x * 1.5707), 0) ** .6 * (1 + .12 * np.sin(5 * x + seed))), (w / 2, d), (-w / 2, d)]
+def through(*P, n=40):
+    """A smooth line through all of the given points."""
+    Q = np.array([P[0], *P, P[-1]], float); out = []
+    for t in np.linspace(0, len(P) - 1 - 1e-6, n): k = int(t); u = t - k; a, b, c, d = Q[k:k + 4]; out.append(tuple(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)))
+    return out
 def family(layer, place_, w, h, x, rides, scale=1.):
     """Places the still part PLACE and what rides on it, as (part, dx, dy in drawing units, behind, options)."""
     S = 'marks_' + layer; SIZE.setdefault(layer, {})[place_] = [w, h]; u = scale / UNIT
@@ -76,8 +81,17 @@ def church():
     arch(a, 0, -10, 78, 132, 'basalt3', .9, 14); arch(a, 0, -10, 58, 112, 'glow_paper', .7, 12); a.line('M0,-10V-130M-29,-52H29M-29,-88H29', .8); [lit(a, g * (96 + 46 * i), -30, 17, 56 - 12 * i, 0, 'basalt3') for g in (-1, 1) for i in range(3)]
     a.poly([*mound(620, 24, 0, 4)], 'snow'); a.fill('M60,-18C150,-26 250,-16 310,9H40Z', 'ice2', 0); return a
 part('iceland', church(), (0, 8))
-def horse(): return stick(Art(), 'M-34,-34V4M-20,-32V4M24,-32V4M38,-34V4', 'cu3', 9).fill('M-46,-38C-52,-70 -34,-82 0,-78C24,-78 44,-84 52,-70C58,-52 50,-30 40,-28C10,-22 -30,-24 -46,-38Z', 'cu2').fill('M-46,-70C-66,-66 -70,-36 -62,-12C-54,-26 -48,-40 -42,-56Z', 'dry1')
-part('horse', horse()); part('horse_head', Art().fill('M-14,14C-12,-10 2,-34 14,-50L20,-62L26,-50C38,-44 52,-28 54,-18C50,-10 40,-12 32,-20C26,-10 22,4 18,18Z', 'cu2').fill('M-16,12C-22,-20 2,-52 22,-58C34,-54 30,-38 22,-40C10,-34 2,-10 -2,12Z', 'dry1', .8).ell(32, -34, 2.6, 3.2, 'dark', 0), motion=[sway(5, 4.9)], gust=True)
+def horse():
+    """A small, sturdy Icelandic horse in its winter coat. Its head is a part of its own."""
+    a = Art().fill('M-54,-76C-66,-74 -74,-52 -72,-30C-71,-18 -68,-10 -60,-5C-61,-12 -58,-17 -55,-21C-54,-15 -52,-12 -49,-10C-49,-26 -45,-46 -45,-62Z', 'dry1').line('M-58,-66C-66,-50 -66,-34 -63,-18M-53,-62C-58,-48 -58,-36 -56,-26', .45)
+    a.fill('M28,-40C31,-24 30,-14 31,0H42C41,-14 46,-26 48,-40Z', 'cu3', .8).fill('M-36,-40C-32,-26 -30,-20 -30,-10L-29,0H-18C-19,-14 -18,-24 -14,-36Z', 'cu3', .8)
+    a.fill('M-54,-66C-61,-54 -58,-42 -52,-34C-47,-26 -50,-16 -47,-8L-47,0H-34L-36,-9C-35,-19 -31,-26 -24,-30C-8,-24 8,-24 20,-28C21,-18 20,-10 19,0H32C31,-12 34,-22 40,-30C51,-37 57,-50 55,-64C53,-80 40,-84 28,-80C10,-75 -10,-79 -28,-82C-43,-83 -50,-76 -54,-66Z', 'cu2')
+    a.fill('M-52,-34C-47,-26 -50,-16 -47,-8L-36,-9C-35,-19 -31,-26 -24,-30C-8,-24 8,-24 20,-28L20,-10L31,-10C31,-18 34,-24 40,-30C50,-36 55,-46 55,-56C46,-42 34,-37 18,-38C0,-39 -14,-38 -26,-42C-38,-45 -48,-42 -57,-46C-56,-41 -54,-37 -52,-34Z', 'cu3', 0)
+    a.fill('M-46.6,-15L-47,0H-34L-35.6,-12ZM19.6,-14L19,0H32L31.4,-15Z', 'ag1', .5).fill('M-47,-4.5V0.5H-33.6L-34.6,-5ZM19.2,-5L18.6,0.5H32.4L32,-4.5Z', 'dark', 0)
+    return a.fill('M-34,-77C-16,-73 4,-71 24,-75C10,-70 -16,-68 -34,-77Z', 'cu1', 0).line('M-42,-62l-4,7M-34,-68l-3,7M-20,-34l-4,-6M-6,-32l-4,-6M8,-33l-4,-6M-4,-60l-4,6M12,-58l-4,6M30,-52l-4,6M-26,-54l-4,6M44,-44l-3,-6', .45)
+part('horse', horse()); part('horse_head', Art().fill('M10,-54L10,-68L20,-58Z', 'cu3', .7).fill('M-18,12C-18,-12 -4,-38 12,-54L18,-67L25,-54C34,-49 42,-39 51,-26C57,-20 56,-10 48,-9C42,-8 36,-12 31,-17C26,-19 22,-17 20,-10C17,0 19,10 20,18C10,26 -8,24 -18,12Z', 'cu2').fill('M20,-10C17,0 19,10 20,18C12,24 2,24 -4,22C6,12 8,-6 16,-18C20,-22 26,-20 31,-17C26,-19 22,-17 20,-10Z', 'cu3', 0).fill('M44,-34L51,-26C57,-20 56,-10 48,-9C42,-8 38,-11 34,-14C36,-22 40,-28 44,-34Z', 'cu1', 0)
+    .ell(50, -18, 1.8, 2.4, 'dark', 0).line('M43,-12C46,-13 48,-13 50,-12M30,-18C24,-22 22,-30 27,-37', .55).ell(33.5, -39, 2.8, 3.4, 'dark', 0).ell(34.4, -40.4, .9, 1, 'white', 0)
+    .fill('M16,-63C0,-58 -24,-32 -25,10C-20,6 -17,2 -15,-4C-14,4 -11,9 -7,12C-4,4 -4,-4 -3,-10C1,-7 4,-4 8,-2C6,-14 9,-26 16,-36C22,-33 29,-37 32,-46C27,-56 22,-61 16,-63Z', 'dry1', .8).line('M10,-54C-4,-42 -14,-22 -15,-4M14,-50C4,-38 -2,-24 -3,-10M18,-56C24,-52 27,-48 27,-42', .5), (0, 4), motion=[sway(5, 4.9)], gust=True)
 family('fire_and_ice', 'iceland', 5, 5, 4, [('horse', -224, 0, False, dict(scale=.8)), ('horse_head', -224 + 38, -56, False, dict(scale=.8)), ('horse', 232, 0, False, dict(scale=.72, flip=True)), ('horse_head', 232 - 34, -50, False, dict(scale=.72, flip=True))])
 # ==== Antarctica: a ship of the old explorers held fast in the ice
 def ship():
