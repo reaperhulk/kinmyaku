@@ -127,14 +127,22 @@ fragment float4 waterFragment(float4 position [[position]],
 
 // MARK: Final step: wear
 
+/// Drawn once for each size of the screen.
+fragment float4 sheetFragment(float4 position [[position]],
+                              constant FrameUniforms &f [[buffer(2)]],
+                              texture2d<float> noise [[texture(2)]]) {
+    return float4(sheet(position.xy / f.scale - f.play.xy, f.play.zw, noise), 1);
+}
+
 fragment float4 wearFragment(float4 position [[position]],
                              constant PrintUniforms &u [[buffer(0)]],
                              constant FrameUniforms &f [[buffer(2)]],
                              texture2d<float> picture [[texture(0)]],
+                             texture2d<float> paperSheet [[texture(1)]],
                              texture2d<float> noise [[texture(2)]]) {
     float2 at = position.xy / f.scale;
     float4 colour = picture.read(uint2(position.xy));
     if (!isInPlay(at, f)) return float4(colour.rgb, 1);
     float2 p = u.origin + position.xy * u.pixel;
-    return float4(wear(colour.rgb, 1 - colour.a, p, at - f.play.xy, f.play.zw, u, noise), 1);
+    return float4(wear(colour.rgb, 1 - colour.a, p, paperSheet.read(uint2(position.xy)).xyz, noise), 1);
 }

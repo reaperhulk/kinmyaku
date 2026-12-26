@@ -54,7 +54,7 @@ struct Frame {
 @MainActor
 final class Renderer {
     private struct Targets {
-        let light, samples, picture: any MTLTexture
+        let light, samples, picture, sheet: any MTLTexture
     }
 
     private static let framesInFlight = 3
@@ -68,7 +68,9 @@ final class Renderer {
     private let noise: any MTLTexture
     private let parts: PartLibrary
     private let lightPipeline, mountainPipeline, partPipeline, figurePipeline, fadingFigurePipeline, waterPipeline: any MTLRenderPipelineState
-    private let wearPipeline: any MTLRenderPipelineState
+    /// The play area that the sheet of paper was drawn for.
+    private var sheetPlay: SIMD4<Float>?
+    private let sheetPipeline, wearPipeline: any MTLRenderPipelineState
     private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
     private var partBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
     private var inkBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: Renderer.framesInFlight)
@@ -142,6 +144,7 @@ final class Renderer {
         figurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples)
         fadingFigurePipeline = pipeline("figureVertex", "figureFragment", samples: Self.samples, fades: true)
         waterPipeline = pipeline("fullScreenVertex", "waterFragment", samples: Self.samples, blends: true, keepsWear: true)
+        sheetPipeline = pipeline("fullScreenVertex", "sheetFragment", format: .rgba8Unorm)
         wearPipeline = pipeline("fullScreenVertex", "wearFragment")
     }
 
@@ -182,7 +185,7 @@ final class Renderer {
             } / 1_048_576
         }
         let parts = size(parts.textures)
-        return (parts, parts + size([grounds.texture, noise] + (targets.map { [$0.light, $0.picture] } ?? []) + maps.compactMap { $0 }))
+        return (parts, parts + size([grounds.texture, noise] + (targets.map { [$0.light, $0.picture, $0.sheet] } ?? []) + maps.compactMap { $0 }))
     }
 
     /// Draws into a texture and waits for it. Returns the seconds spent on writing the commands, and those the graphics chip was busy.
@@ -305,6 +308,14 @@ final class Renderer {
             encoder.endEncoding()
         }
 
+        if sheetPlay != uniforms.play {
+            sheetPlay = uniforms.play
+            pass(targets.sheet) { encoder in
+                encoder.setRenderPipelineState(sheetPipeline)
+                encoder.setFragmentTexture(noise, index: 2)
+                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            }
+        }
         if isOn(.light) { pass(targets.light) { encoder in
             encoder.setRenderPipelineState(lightPipeline)
             frame.lamps.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
@@ -361,6 +372,7 @@ final class Renderer {
         if isOn(.wear) { pass(screen) { encoder in
             encoder.setRenderPipelineState(wearPipeline)
             encoder.setFragmentTexture(targets.picture, index: 0)
+            encoder.setFragmentTexture(targets.sheet, index: 1)
             encoder.setFragmentTexture(noise, index: 2)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         } }
@@ -440,8 +452,8 @@ final class Renderer {
         }
         let new = Targets(light: texture(.rgba16Float, (width + 3) / 4, (height + 3) / 4),
                           samples: texture(.bgra8Unorm, width, height, samples: Self.samples),
-                          picture: texture(.bgra8Unorm, width, height))
-        targets = new
+                          picture: texture(.bgra8Unorm, width, height), sheet: texture(.rgba8Unorm, width, height))
+        (targets, sheetPlay) = (new, nil)
         return new
     }
 }
