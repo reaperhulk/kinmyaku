@@ -173,14 +173,14 @@ def block(a, r, x0, x1, y, h, c=None):
 PAL.update(dict(brook='#5b8a9c', brook1='#3f6d8c', brook2='#2b5479', koi='#f1e3c4', koi1='#cf5a34', koi2='#c9b592'))
 def canal():
     """The bed of a brook: water that darkens downward between two banks of stone, and a bottom of pebbles."""
-    r = random.Random(6); a = Art(); bed = curve((-162, 0), (-168, 128), (168, 128), (162, 0), n=60); low = lambda y: 'M' + 'L'.join(f'{x:.1f},{v:.1f}' for x, v in [(-166, y)] + [(x * 1.03, v * 1.42) for x, v in bed if v * 1.42 > y] + [(166, y)]) + 'Z'
-    a.fill(low(-4), 'brook', .9)
-    for y, c in ((36, 'brook1'), (78, 'brook2')): a.fill(low(y), c, 0).fill(taper([(x, y + 2.4 * math.sin(x / 19)) for x in np.linspace(-150 + y * .28, 150 - y * .28, 60)], 3 + 3 * np.sin(np.linspace(0, 17, 60))), c, 0)
+    r = random.Random(6); a = Art(); side = lambda y: 168 - 60 * max(0, y / 146) ** 3; floor = lambda x: 146 - 26 * abs(x / 130) ** 2.4
+    low = lambda y: 'M' + 'L'.join(f'{x:.1f},{v:.1f}' for x, v in [(x, y - 3 * abs(math.sin(x / 31 + y)) if y > 0 else y) for x in np.linspace(-side(y), side(y), 80)] + [(side(v), v) for v in np.linspace(y, 122, 12)] + [(x, floor(x)) for x in np.linspace(118, -118, 40)] + [(-side(v), v) for v in np.linspace(122, y, 12)]) + 'Z'
+    a.fill(low(-4), 'brook', .9).fill(low(36), 'brook1', 0).fill(low(80), 'brook2', 0)
     for x, h in ((-112, 46), (-98, 62), (-86, 38), (84, 50), (97, 66), (112, 40)): a.fill(taper(curve((x, 126), (x - 7, 126 - h * .4), (x + 8, 126 - h * .7), (x - 2, 126 - h)), 8 * np.sin(np.linspace(.6, 3.05, 24))), ('pine2', 'leaf', 'leaf2')[int(h) % 3], .45)
-    for k, x in enumerate(np.linspace(-118, 118, 17)): y = 146 - 26 * abs(x / 130) ** 2.4; w = r.uniform(9, 13); a.ell(x, y, w, w * .78, r.choice(('ter1', 'ter2', 'ter3', 'ter4')), .6).fill(f'M{x-w*.7:.1f},{y-1:.1f}C{x-w*.5:.1f},{y-w*.75:.1f} {x+w*.3:.1f},{y-w*.75:.1f} {x+w*.5:.1f},{y-w*.4:.1f}C{x:.1f},{y-w*.4:.1f} {x-w*.4:.1f},{y-w*.2:.1f} {x-w*.7:.1f},{y-1:.1f}Z', 'terl', 0)
+    for k, x in enumerate(np.linspace(-118, 118, 17)): y = floor(x); w = r.uniform(9, 13); a.ell(x, y, w, w * .78, r.choice(('ter1', 'ter2', 'ter3', 'ter4')), .6).fill(f'M{x-w*.7:.1f},{y-1:.1f}C{x-w*.5:.1f},{y-w*.75:.1f} {x+w*.3:.1f},{y-w*.75:.1f} {x+w*.5:.1f},{y-w*.4:.1f}C{x:.1f},{y-w*.4:.1f} {x-w*.4:.1f},{y-w*.2:.1f} {x-w*.7:.1f},{y-1:.1f}Z', 'terl', 0)
     for g in (-1, 1):
         for y, h, u, v in ((92, 36, 118, 158), (62, 33, 138, 174), (30, 34, 144, 184), (-4, 36, 138, 186)): v += r.uniform(-4, 3); u += r.uniform(-4, 4); block(a, r, min(g * u, g * v), max(g * u, g * v), y, h)
-        a.fill(f'M{g*140},64q{g*14},-7 {g*26},0q{g*-10},7 {g*-26},0Z', 'leaf2', .4)
+        for u, q in ((-9, 6), (9, 6), (0, 8)): a.ell(g * 160 + u, 32, q, q * .6, 'leaf2' if u else 'leaf', .45)
     return a
 part('canal', canal())
 part('canal_lines', Art().fill(''.join(taper([(x + w * t, y + 2.6 * math.sin(3 * t + x)) for t in np.linspace(-1, 1, 14)], 4.2 * (1 - np.linspace(-1, 1, 14) ** 2) + .3) for x, y, w in ((-92, 38, 30), (-14, 32, 38), (78, 40, 34), (-52, 52, 20), (34, 54, 26), (104, 62, 16), (-104, 74, 14))), 'foam', 0), motion=[bob(.05, .012, 3.1, 4.7)])
@@ -248,15 +248,15 @@ def quay():
     r = random.Random(12); a = Art(); L = 4 * UNIT; a.fill(f'M-6,-60H{L+6}V20H-6Z', 'ter', .8)
     for y, h, a0, a1 in ((-42, 30, 40, 70), (-13, 32, 46, 80), (-64, 21, 92, 124)):
         x, W = -r.uniform(0, 30), []
-        while x < L - 30: w = r.uniform(a0, a1); W.append((x, w)); x += w
+        while x < L + (W[0][0] if W else 0) - a0: w = r.uniform(a0, a1); W.append((x, w)); x += w
         W[-1] = (W[-1][0], L + W[0][0] - W[-1][0])
         for u, w in W:
             state = r.getstate()
             for o in (0, L, -L):
                 if -130 < u + o < L + 10: r.setstate(state); block(a, r, u + o + 2, u + o + w - 2, y, h, 'ter2' if h == 21 else None)
-    for x, y, q in ((70, -40, 15), (290, -12, 18), (455, -41, 13)): a.fill(f'M{x-q},{y}q{q*.5},{-q*.6:.1f} {q},{-q*.2:.1f}q{q*.6:.1f},{-q*.4:.1f} {q},{q*.2:.1f}q{-q*.6:.1f},{q*.7:.1f} {-q*2},0Z', 'leaf2', .45)
+    for x, y in ((70, -40), (290, -12), (455, -41)): [a.ell(x + u, y, q, q * .55, 'leaf2' if u else 'leaf', .45) for u, q in ((-11, 7), (11, 7), (0, 10))]
     return a
-part('quay', quay(), period=4 * UNIT); part('moored_boat', Art().stroke('M-10,-20V-128', 'wood2', 6).fill('M-52,-122H34L30,-108H-50Z', 'cream', .8).line('M-34,-122V-108M-14,-122V-108M8,-122V-108', .6).fill('M-104,-34C-60,-18 50,-18 116,-46C108,-18 92,2 76,10H-72C-88,2 -100,-14 -104,-34Z', 'cu3').fill('M-98,-20C-60,-6 50,-6 106,-28C98,-10 88,4 76,10H-72C-84,4 -94,-8 -98,-20Z', 'cu2', 0).ell(40, -28, 15, 12, 'straw', .7), motion=[sway(1.6, 4.4), bob(0, .025, 3.7)]); part('bollard', Art().fill('M-14,6L-11,-44H11L14,6Z', 'wood2').fill('M-18,-52H18V-42H-18Z', 'wood').stroke('M-14,-20H14M-14,-13H14', 'straw', 5).stroke('M14,-16C40,10 52,-10 74,4', 'straw', 5))
+part('quay', quay(), period=4 * UNIT); r = random.Random(4); part('quay_end', block(block(block(block(Art(), r, -34, 34, -13, 33), r, -30, 28, -42, 31), r, -32, 30, -68, 28), r, -38, 38, -84, 20, 'ter2')); part('moored_boat', Art().stroke('M-10,-20V-128', 'wood2', 6).fill('M-52,-122H34L30,-108H-50Z', 'cream', .8).line('M-34,-122V-108M-14,-122V-108M8,-122V-108', .6).fill('M-104,-34C-60,-18 50,-18 116,-46C108,-18 92,2 76,10H-72C-88,2 -100,-14 -104,-34Z', 'cu3').fill('M-98,-20C-60,-6 50,-6 106,-28C98,-10 88,4 76,10H-72C-84,4 -94,-8 -98,-20Z', 'cu2', 0).ell(40, -28, 15, 12, 'straw', .7), motion=[sway(1.6, 4.4), bob(0, .025, 3.7)]); part('bollard', Art().fill('M-14,6L-11,-44H11L14,6Z', 'wood2').fill('M-18,-52H18V-42H-18Z', 'wood').stroke('M-14,-20H14M-14,-13H14', 'straw', 5).stroke('M14,-16C40,10 52,-10 74,4', 'straw', 5))
 def mound():
     """A green hill with stone steps. Twice this size on the street."""
     r = random.Random(3); a = Art(); t = np.linspace(-1, 1, 70); w, h = 360, 96; y = -h * np.clip(1 - np.abs(t) ** 3.4, 0, 1) * (1 + .03 * np.sin(9 * t)); a.poly([*zip(t * w, y), (w, 60), (-w, 60)], 'pine2')
