@@ -411,7 +411,8 @@ final class GameSession {
         defer { if !events.isEmpty { Meters.lap("events") } }
         #endif
         lessons.update(Game.step, game, input, events)
-        show(lessons.current)
+        // On a small screen there is no room for both, and what a sign says is read once.
+        show(speech == nil ? lessons.current : nil)
         let isDigging = game.digTarget(input) != nil
         sounds.hasWick = game.progress.has(.everlastingWick)
         for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
