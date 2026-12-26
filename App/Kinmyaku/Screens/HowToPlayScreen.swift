@@ -5,12 +5,13 @@ struct HowToPlayScreen: View {
     /// The stick is under the other thumb when jump is on the left.
     var jumpOnLeft = false
     let close: () -> Void
+    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         MenuFrame(title: "How to play", close: close) { size in
             Page {
                 RowColumns(width: size.width) {
-                    ForEach(HowTo.allCases) { LessonRow(lesson: $0, text: $0.text(jumpOnLeft: jumpOnLeft)) }
+                    ForEach(HowTo.allCases) { LessonRow(lesson: $0, text: $0.text(jumpOnLeft: jumpOnLeft, with: signs?.kind), buttons: signs?.buttons(for: $0.sign) ?? []) }
                 }
             }
         }
@@ -50,7 +51,20 @@ enum HowTo: String, CaseIterable, Identifiable {
         }
     }
 
-    func text(jumpOnLeft: Bool) -> String {
+    /// `kind` is nil for touch.
+    func text(jumpOnLeft: Bool, with kind: ButtonSigns.Kind? = nil) -> String {
+        let button = kind == .keyboard ? "key" : "button"
+        switch self {
+        case .walk where kind == .controller: return "Push the stick the way you want to go."
+        case .walk where kind == .keyboard: return "Hold the arrow that points the way you want to go."
+        case .jump where kind != nil: return "Press this \(button). Keep holding it as you fall, and you float down slowly."
+        case .dig where kind == .keyboard: return "Stand on the ground and hold the down arrow, or an arrow toward a wall beside you."
+        case .swing where kind != nil: return "Press this \(button) to knock back an animal that is about to hurt you. On a wall, it digs."
+        default: return touchText(jumpOnLeft: jumpOnLeft)
+        }
+    }
+
+    private func touchText(jumpOnLeft: Bool) -> String {
         switch self {
         case .walk: "Rest your \(jumpOnLeft ? "right" : "left") thumb on the screen and push the way you want to go."
         case .jump: "Press the arrow. Keep holding it as you fall, and you float down slowly."
@@ -67,6 +81,7 @@ enum HowTo: String, CaseIterable, Identifiable {
 private struct LessonRow: View {
     let lesson: HowTo
     let text: String
+    let buttons: [ButtonSign]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -78,7 +93,7 @@ private struct LessonRow: View {
                 Drawing("Lessons/\(lesson.rawValue)", 112, 88)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Sign(lesson.sign.picture, size: 19)
+                        if buttons.isEmpty { Sign(lesson.sign.picture, size: 19) } else { ButtonPlates(signs: buttons, size: 27) }
                         Text(lesson.title).font(.carved(17)).fixedSize(horizontal: false, vertical: true)
                     }
                     Text(text).font(.printed(15, .subheadline)).fixedSize(horizontal: false, vertical: true)
@@ -89,6 +104,6 @@ private struct LessonRow: View {
             RowLine()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(lesson.title). \(text)")
+        .accessibilityLabel(([lesson.title] + buttons.map(\.name) + [text]).joined(separator: ". "))
     }
 }

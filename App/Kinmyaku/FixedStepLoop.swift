@@ -22,12 +22,13 @@ struct FixedStepLoop {
     }
 
     /// Returns how many steps to run for the frame at `time`.
-    mutating func advance(to time: TimeInterval) -> Int {
+    /// `speed` is how many seconds of the game pass in one: less than 1 plays it slower.
+    mutating func advance(to time: TimeInterval, speed: Double = 1) -> Int {
         defer { lastTime = time }
         guard let lastTime, !isFrozen(at: time) else { return 0 }
         // Time spent frozen never reaches the simulation.
         let elapsed = time - max(lastTime, frozenUntil)
-        accumulator += min(max(elapsed, 0), Self.longestFrame)
+        accumulator += min(max(elapsed, 0), Self.longestFrame) * speed
         let steps = Int(accumulator / Self.step + 1e-6)
         accumulator = max(0, accumulator - Double(steps) * Self.step)
         return steps
