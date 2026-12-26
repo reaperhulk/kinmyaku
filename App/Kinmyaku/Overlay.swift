@@ -361,7 +361,7 @@ private struct SmallVoice: View {
             .task(id: call.number) {
                 isHeard = false
                 withAnimation(.spring(duration: 0.35, bounce: 0.5)) { isHeard = true }
-                AccessibilityNotification.Announcement("Obey! " + (call.point.x < area.midX ? "From the left" : "From the right")).post()
+                AccessibilityNotification.Announcement(call.isFinn ? "Obey!" : "Obey! " + (call.point.x < area.midX ? "From the left" : "From the right")).post()
                 try? await Task.sleep(for: .seconds(1.7))
                 withAnimation(.easeOut(duration: 0.6)) { isHeard = false }
             }

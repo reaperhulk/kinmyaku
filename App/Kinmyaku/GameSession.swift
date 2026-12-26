@@ -77,6 +77,8 @@ struct SmallCall: Equatable {
     var place = Vec2(0, 0)
     /// Where it comes from in the picture, in points. It can be far outside.
     var point = CGPoint.zero
+    /// True once he is with her, and his words belong beside his head.
+    var isFinn = false
 }
 
 struct Speech: Equatable {
@@ -133,6 +135,7 @@ final class GameSession {
     /// What was last called by somebody who cannot be seen, until it has faded.
     private(set) var call: SmallCall?
     @ObservationIgnored private var voice = Voice()
+    @ObservationIgnored private var pointing = Pointing()
     @ObservationIgnored private var callEnd = 0.0
     @ObservationIgnored private var calls = 0
     /// Where the words of the moment belong, and where she stands, on the screen.
@@ -530,7 +533,9 @@ final class GameSession {
     /// - Parameter seen: the columns that are on the screen.
     func pose(at feet: SIMD2<Float>, input: Input, elapsed: Double, reach: SIMD2<Float>, seen: ClosedRange<Double>) {
         let position = Vec2(Double(feet.x), Double(feet.y)), reach = Vec2(Double(reach.x), Double(reach.y))
-        cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen)
+        cast.update(elapsed * speed, game, position: position, input: isPaused ? Input() : input, events: recent, reach: reach, seen: seen,
+                    points: pointing.target.map { Vec2(Double($0.x) + 0.5, Double($0.y) + 0.5) })
+        listenToFinn(elapsed)
         talk.notice(recent, game.progress)
         recent.removeAll(keepingCapacity: true)
         listen(at: position, elapsed)
@@ -604,6 +609,17 @@ final class GameSession {
         } else if speech == nil {
             (spokeAt, readAt) = (nil, nil)
         }
+    }
+
+    /// Riding along, he points at whatever is still shut, and says so beside his own head.
+    private func listenToFinn(_ elapsed: Double) {
+        let mouth = cast.finnsMouth
+        if call?.isFinn == true { if let mouth { call?.place = Vec2(mouth.x, mouth.y - 0.45) } else { call = nil } }
+        guard screen == .play, !isPaused, !isStoryNear, moment == nil else { return }
+        guard pointing.update(elapsed, game, canSpeak: mouth != nil && call == nil && finds.isEmpty), let mouth else { return }
+        calls += 1
+        call = SmallCall(number: calls, nearness: 0.5, place: Vec2(mouth.x, mouth.y - 0.45), point: headPlace, isFinn: true)
+        callEnd = clock + 2.6
     }
 
     /// Nothing is said about who it is, and it stays silent while anything else asks for her eyes.
