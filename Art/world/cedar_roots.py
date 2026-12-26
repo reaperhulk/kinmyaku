@@ -95,7 +95,16 @@ def pot(kind):
 for k in ('jar', 'tall', 'mended'): part(f'pot_{k}', pot(k))
 part('pot_broken', Art().fill('M-46,4C-52,-14 -46,-34 -34,-44L-24,-30L-12,-42L2,-22L14,-34L22,-16L38,-24C42,-12 36,2 30,4Z', 'boot').fill('M-34,-44L-24,-30L-12,-42L2,-22L14,-34L22,-16L38,-24L30,-4C10,-14 -20,-14 -40,-6C-46,-20 -42,-36 -34,-44Z', 'boot2', .7).fill('M52,4L60,-14L78,-10L82,4Z', 'boot').fill('M-78,4L-72,-10L-58,2Z', 'boot'))
 part('daruma', Art().fill('M0,-74C34,-74 46,-46 44,-26C42,-4 26,4 0,4C-26,4 -42,-4 -44,-26C-46,-46 -34,-74 0,-74Z', 'red').ell(0, -42, 27, 19, 'cream').ell(-10, -43, 7, 7, 'white', .8).ell(10, -43, 7, 7, 'white', .8).ell(-10, -43, 3.2, 3.2, 'dark', 0).stroke('M-22,-56Q-12,-62 -4,-54M22,-56Q12,-62 4,-54', 'dark', 4).stroke('M-6,-30Q0,-27 6,-30', 'dark', 2.4).stroke('M-20,-14Q0,-2 20,-14M0,-16V-2', 'gold', 4), (0, 2), motion=[sway(2.6, 3.3)], gust=True)
-def crate(): a = Art().fill('M-46,-74H46V2H-46Z', 'wood'); [a.line(f'M-46,{y}H46', .7) for y in (-50, -26)]; a.fill('M-46,-74H-34V2H-46ZM34,-74H46V2H34Z', 'cu3', .8); return a.fill('M-34,-10L22,-74H34L34,-66L-24,2H-34Z', 'cu3', .8)
+def crate():
+    """A crate of worn planks: gaps between them, a brace nailed across, iron corners, and one board split at the end."""
+    r = random.Random(4); a = Art().fill('M-46,-74H46V2H-46Z', 'bark2')
+    for i, (y0, y1) in enumerate(((-73, -55), (-53, -37), (-35, -18), (-16, 1))):
+        x1 = 45 if i != 1 else 30; a.fill(f'M-45,{y0}H{x1}L{x1 - 5 * (i == 1)},{(y0 + y1) / 2}L{x1},{y1}H-45Z', 'wood' if i % 2 else 'cu2', .6)
+        for _ in range(3): x, y = r.uniform(-32, -4), r.uniform(y0 + 4, y1 - 4); a.line(f'M{x:.0f},{y:.0f}q{r.uniform(8, 14):.0f},{r.uniform(-2, 2):.1f} {r.uniform(20, 32):.0f},0', .45)
+    a.fill('M-34,-12L24,-73H35V-63L-23,1H-34Z', 'cu3', .8).line('M-26,-10L28,-66M-22,-4L2,-30', .45).fill('M-46,-74H-34V2H-46ZM34,-74H46V2H34Z', 'cu3', .8).fill('M42,-74H46V2H42ZM-38,-74H-34V2H-38Z', 'bark2', 0)
+    for x in (-46, 30):
+        for y in (-76, -10): a.fill(f'M{x},{y}h16v14h-16Z', 'iron2', .7).ell(x + 8, y + 7, 2, 2, 'ag2', 0)
+    return a
 part('crate', crate())
 def cart():
     a = Art().fill('M-86,-96H86L68,-26H-68Z', 'wood'); [a.line(f'M{-83+i*6},{-96+i*23}H{83-i*6}', .7) for i in (1, 2)]; [a.fill(f'M{s*88-5},-100h10L{s*70+5},-22h-10Z', 'steel', .8) for s in (-1, 1)]; a.fill('M-92,-104H92V-92H-92Z', 'steel', .8).fill('M-70,-28H70V-18H-70Z', 'bark2', .8); return a.fill('M-60,-104C-50,-124 -34,-122 -26,-110C-14,-132 10,-132 18,-112C28,-126 52,-124 60,-104Z', 'stone2', .9)
