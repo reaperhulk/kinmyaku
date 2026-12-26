@@ -453,6 +453,7 @@ public struct Scenery: Sendable {
             picture.glows.append(Glow(place: floor - SIMD2(0, 0.45), radius: 1.6 + 1.4 * late, strength: 0.7 + 0.3 * sin(t * 40)))
             picture.batch(.extras) { $0.append(PartInstance(part, extras, at: floor, scale: 0.8, angle: 0.09 * late * sin(t * 55))) }
         }
+        addSunstone(game, t, to: &picture)
         for hidden in game.world.hidden {
             let floor = SIMD2(Float(hidden.cell.x) + 0.5, Float(hidden.cell.y + 1))
             guard view.shows(floor, within: 3) else { continue }
@@ -476,6 +477,22 @@ public struct Scenery: Sendable {
                     let beat = (t * 0.5 + Float(index) / 3).truncatingRemainder(dividingBy: 1), side = scatter(hidden.cell.x, Int(t * 0.5 + Float(index) / 3), index) - 0.5
                     list.append(PartInstance(glint, common, at: floor + SIMD2(side, -0.5 - beat * 0.7), scale: 0.5 * sin(beat * .pi), angle: beat))
                 }
+            }
+        }
+    }
+
+    /// The sunstone sends sparks from her towards the nearest hidden thing, faster the nearer it is.
+    private func addSunstone(_ game: Game, _ t: Float, to picture: inout Picture) {
+        guard !game.isAtSurface, let away = game.sunstoneTarget, let glint = common.parts["glint"] else { return }
+        let way = SIMD2(Float(away.x), Float(away.y)), distance = (way.x * way.x + way.y * way.y).squareRoot()
+        // Close by, she can see it for herself.
+        guard distance > 2 else { return }
+        let ahead = way / distance, chest = SIMD2(Float(game.player.chest.x), Float(game.player.chest.y)), pace: Float = distance < 12 ? 1.1 : 0.55
+        picture.batch(.common) { list in
+            for index in 0..<4 {
+                let beat = (t * pace + Float(index) / 4).truncatingRemainder(dividingBy: 1), sway = 0.07 * sin(beat * 9 + Float(index))
+                let place = chest + ahead * (0.65 + 0.75 * beat) + SIMD2(-ahead.y, ahead.x) * sway
+                list.append(PartInstance(glint, common, at: place, scale: 0.55 * sin(beat * .pi), angle: beat * 2))
             }
         }
     }

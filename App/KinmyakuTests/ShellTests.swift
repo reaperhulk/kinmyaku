@@ -100,17 +100,31 @@ struct TouchControlsTests {
         #expect(!controls.isToolHeld && controls.isJumpHeld)
     }
 
+    @Test func onePressLightsOneCracker() {
+        let touch = Token()
+        var controls = TouchControls()
+        controls.began(ObjectIdentifier(touch), at: layout.crackerCenter, in: layout)
+        #expect(!controls.hasNewCracker, "there is no button without crackers")
+        controls.began(ObjectIdentifier(touch), at: layout.crackerCenter, in: layout, hasCracker: true)
+        #expect(controls.hasNewCracker && controls.isCrackerHeld)
+        controls.wereRead()
+        #expect(!controls.hasNewCracker && controls.isCrackerHeld)
+        controls.ended(ObjectIdentifier(touch))
+        #expect(!controls.isCrackerHeld)
+    }
+
     @Test(arguments: [CGSize(width: 440, height: 956), CGSize(width: 956, height: 440), CGSize(width: 466, height: 678), CGSize(width: 669, height: 951)], [false, true])
     func everyButtonIsWhereItIsDrawn(size: CGSize, left: Bool) {
         let layout = ScreenLayout(size: size, insets: .init(bottom: 21), jumpOnLeft: left), screen = CGRect(origin: .zero, size: size)
         for (button, center, radius) in [(ScreenLayout.Button.jump, layout.jumpCenter, ScreenLayout.jumpRadius),
-                                         (.tool, layout.toolCenter, ScreenLayout.toolRadius), (.pickaxe, layout.pickaxeCenter, ScreenLayout.toolRadius)] {
+                                         (.tool, layout.toolCenter, ScreenLayout.toolRadius), (.pickaxe, layout.pickaxeCenter, ScreenLayout.toolRadius),
+                                         (.cracker, layout.crackerCenter, ScreenLayout.toolRadius)] {
             #expect(screen.contains(CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)))
             for angle in stride(from: 0, to: 2 * CGFloat.pi, by: 0.4) {
-                #expect(layout.button(at: CGPoint(x: center.x + cos(angle) * (radius - 1), y: center.y + sin(angle) * (radius - 1)), hasTool: true) == button)
+                #expect(layout.button(at: CGPoint(x: center.x + cos(angle) * (radius - 1), y: center.y + sin(angle) * (radius - 1)), hasTool: true, hasCracker: true) == button)
             }
         }
-        #expect(layout.button(at: CGPoint(x: size.width / 2, y: size.height / 2), hasTool: true) == nil)
+        #expect(layout.button(at: CGPoint(x: size.width / 2, y: size.height / 2), hasTool: true, hasCracker: true) == nil)
     }
 
     @Test func thePickaxeSwingsWhileSheWalksAndJumps() {

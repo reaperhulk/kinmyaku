@@ -8,6 +8,8 @@ struct VillageMenu: View {
     var rest: () -> Void = {}
     var buy: (Tool) -> Void = { _ in }
     var buyRope: () -> Void = {}
+    var buyCracker: () -> Void = {}
+    var buyRocket: () -> Void = {}
     var toggleCharm: (Place) -> Void = { _ in }
     let close: () -> Void
     /// The pack that was sold on the way in, until the player goes on to the shop.
@@ -25,7 +27,7 @@ struct VillageMenu: View {
                         SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil })
                     }
                 } else {
-                    Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }
+                    Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope, buyCracker: buyCracker, buyRocket: buyRocket) }
                 }
             case .charm: Page { CharmPage(state: state, width: size.width, toggle: toggleCharm) }
             }
@@ -50,6 +52,8 @@ private struct ShopPage: View {
     let rest: () -> Void
     let buy: (Tool) -> Void
     let buyRope: () -> Void
+    let buyCracker: () -> Void
+    let buyRocket: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -59,7 +63,9 @@ private struct ShopPage: View {
         RowLine().padding(.top, 9)
         RowColumns(width: width) {
             ForEach(state.tools) { offer in row(offer) }
-            if let ropes = state.ropes { ropeRow(ropes) }
+            if let ropes = state.ropes { smallRow("Rope", "Takes you home with everything", "rope", ropes, buyRope) }
+            if let crackers = state.crackers { smallRow("Blast cracker", "Clears boulders and the rock around them", "cracker", crackers, buyCracker) }
+            if let price = state.rocketPrice { rocketRow(price) }
         }
     }
 
@@ -81,14 +87,28 @@ private struct ShopPage: View {
         }
     }
 
-    private func ropeRow(_ ropes: VillageState.RopeOffer) -> some View {
-        MenuRow(title: "Rope", detail: "Takes you home with everything") {
-            slot("Tools/rope")
+    private func rocketRow(_ price: Int) -> some View {
+        MenuRow(title: "Festival rocket", detail: "Press jump again in the air and hold it to fly") {
+            slot("Tools/rocket")
         } extra: {
-            Text("You have \(ropes.held) of \(ropes.most)").font(.printed(14, .subheadline))
         } trailing: {
-            if ropes.held < ropes.most {
-                buyButton(ropes.price, canBuy: ropes.price <= state.coins, isOffered: true, name: "Rope", action: buyRope)
+            if state.hasRocket {
+                Text("Yours").font(.carved(15)).foregroundStyle(ScreenArt.oldGold).frame(minWidth: 90)
+            } else {
+                buyButton(price, canBuy: price <= state.coins, isOffered: true, name: "Festival rocket", action: buyRocket)
+            }
+        }
+    }
+
+    /// Something that is used up, so that she carries a few of them.
+    private func smallRow(_ title: String, _ detail: String, _ picture: String, _ offer: VillageState.RopeOffer, _ buy: @escaping () -> Void) -> some View {
+        MenuRow(title: title, detail: detail) {
+            slot("Tools/\(picture)")
+        } extra: {
+            Text("You have \(offer.held) of \(offer.most)").font(.printed(14, .subheadline))
+        } trailing: {
+            if offer.held < offer.most {
+                buyButton(offer.price, canBuy: offer.price <= state.coins, isOffered: true, name: title, action: buy)
             } else {
                 Text("All you can\ncarry").font(.carved(15)).foregroundStyle(ScreenArt.oldGold).multilineTextAlignment(.center).frame(minWidth: 90)
             }
@@ -186,7 +206,7 @@ private struct CharmPage: View {
 
     var body: some View {
         HStack {
-            ForEach(0..<VillageState.mostCharms, id: \.self) { index in
+            ForEach(0..<max(VillageState.mostCharms, state.charmSlots), id: \.self) { index in
                 slot(index).frame(maxWidth: .infinity)
             }
         }

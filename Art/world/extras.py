@@ -76,8 +76,9 @@ tool('umbrella', umbrella(Art(), 0, -78, .92), [sway(1.6, 3.7)])
 
 # ---- the treasures. Each is old and broken, and joined again with gold.
 def seam(a, *lines): [a.fill(taper(p, w), 'glow_gold', .55) for p, w in lines]; return a
+BARE = {}  # without their stands, for the screens
 def treasure(name, a, motion=(), stands=True):
-    b = Art()
+    b = Art(); BARE[name] = a if stands else cup(Art())
     if stands: b.fill('M-44,6C-42,-6 -34,-12 -26,-12H26C34,-12 42,-6 44,6Z', 'pine_w').fill('M-30,-12C-30,-20 30,-20 30,-12C20,-7 -20,-7 -30,-12Z', 'red', .7).line('M-36,-2H36', .5)
     part('treasure_' + name, b.add(a, 0, -14 if stands else 0), motion=list(motion))
 a = Art().fill('M0,-74C34,-74 46,-46 44,-26C42,-4 26,4 0,4C-26,4 -42,-4 -44,-26C-46,-46 -34,-74 0,-74Z', 'red').fill('M8,-73C36,-70 46,-46 44,-26C42,-6 28,3 8,4C26,-10 32,-50 8,-73Z', 'red2', 0).ell(0, -42, 27, 19, 'cream').ell(-10, -43, 7, 7, 'white', .8).ell(10, -43, 7, 7, 'white', .8).ell(-10, -43, 3.2, 3.2, 'dark', 0)
@@ -113,6 +114,7 @@ a = Art().fill('M-66,2C-74,-12 -58,-24 -44,-18C-38,-34 -12,-36 -4,-22C8,-36 34,-
 treasure('mendedCup', a.add(cup(Art()), 0, -20), [bob(0, .05, 4.2)], stands=False)
 # A cracker that has been lit: three red tubes in a straw band.
 a = Art(); [a.fill(f'M{x-9},-40H{x+9}V2H{x-9}Z', 'red').fill(f'M{x+2},-40H{x+9}V2H{x+2}Z', 'red2', 0).ell(x, -40, 9, 3.4, 'cream', .7) for x in (-17, 17, 0)]
+BARE['cracker'] = a
 part('cracker', a.fill('M-28,-26H28V-14H-28Z', 'straw', .8).stroke('M0,-42C-2,-54 12,-52 10,-64', 'dark', 3.4).fill('M10,-76L13,-67L22,-68L15,-62L19,-53L10,-59L1,-53L5,-62L-2,-68L7,-67Z', 'glow_hot', .4))
 
 # ---- growths

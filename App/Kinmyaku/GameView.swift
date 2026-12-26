@@ -143,6 +143,7 @@ final class GameView: UIView {
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
+        if steps > 0, controls.hasNewCracker { session.lightCracker() }
         for _ in 0..<steps { session.step(input) }
         if steps > 0 { controls.wereRead() }
         let elapsed = min(link.targetTimestamp - (lastFrame ?? link.targetTimestamp), 0.1)
@@ -247,7 +248,7 @@ final class GameView: UIView {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
-            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine)
+            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine, hasCracker: session.status.crackers > 0)
         }
     }
 

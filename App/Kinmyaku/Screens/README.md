@@ -26,6 +26,8 @@ To see the same designs without Xcode, run `python3 -m http.server 8123` in the 
 - `PlayDisplay` shows the pack below ground, and at home for as long as something is in it. With an empty pack at home it shows the purse. `openPack` opens `PackPage(state:close:)`.
 - `VillageMenu` calls `rest` by itself when it opens at the shop with something in the pack, and then counts the sale out. The sale is made before the counting, so closing the menu loses nothing.
 - `VillageState.ropes` adds the rope to the shop, and `buyRope` buys one.
+- `VillageState.crackers` and `rocketPrice` add the later things to the shop. The rocket stands there once the festival hall is mended.
+- `TreasureShelf(found:width:)` stands above the stamps. A treasure that is still lost shows only its shadow.
 - `ToolChange` and `VillageGoal` get every number from `Progress`, so a change of the rules needs no change here.
 
 `HowToPlayScreen(jumpOnLeft:close:)` opens from the pause page, where `openHowToPlay` adds its button. `LessonCard("Push down to dig", sign: .dig)` is a prompt during play: keep it to one short sentence, show one at a time, and take it away once the player has done the move. `swing.png` and `swing_held.png` are the pickaxe button, 64 points across like the hook.
@@ -36,6 +38,7 @@ The prints on that page are stills of the real miner. To draw them again, run `P
 
 - Buttons sink 2 points and darken by 6 percent in 0.08 s. Touch controls shrink to 94 percent in 0.07 s.
 - A find card slides in from the top in 0.35 s. After 0.28 s the stamp comes down from 1.6 to 1 in 0.26 s, with one heavy tap. Keep the card up for 3.2 s and show one at a time.
+- On the card of a treasure, gold runs through the cracks from 0.4 s to 1.6 s (`MendedPicture.wait` and `run`). `treasure_<name>.wav` runs in time with it.
 - A layer's banner stays for 2.6 s. The gold line runs out from its middle in 0.9 s.
 - The gold on the repairs page takes 1.2 s to run on after each repair.
 - The last heart beats every 1.2 s. The lamp pulses below 20 percent.

@@ -20,7 +20,10 @@ struct Haptics {
         case .landed(let speed) where speed > 8: soft.impactOccurred(intensity: min(speed / 20, 1))
         case .boulderLanded: soft.impactOccurred()
         case .grappled: rigid.impactOccurred(intensity: 0.8)
-        case .hurt, .sealBroken: heavy.impactOccurred()
+        case .launched: rigid.impactOccurred(intensity: 0.8)
+        case .stomped: heavy.impactOccurred(intensity: 0.8)
+        case .healed, .rose: soft.impactOccurred()
+        case .hurt, .sealBroken, .exploded: heavy.impactOccurred()
         default: break
         }
     }

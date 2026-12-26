@@ -18,6 +18,8 @@ struct Status: Equatable {
     var liftDestinations: [LiftStop] = []
     /// Ropes to climb home on.
     var ropes = 0
+    var crackers = 0
+    var canBlowWhistle = false
     /// Coins that the pack would sell for.
     var packWorth = 0
     var canSendPack = false
@@ -38,6 +40,8 @@ struct Status: Equatable {
         pack = game.progress.pack
         packWorth = pack.reduce(0) { $1.key == .gold ? $0 : $0 + game.progress.value(of: $1.key) * $1.value }
         ropes = game.progress.ropes
+        crackers = game.isAtSurface ? 0 : game.progress.crackers
+        canBlowWhistle = game.canBlowWhistle
         packCount = game.progress.packCount
         packCapacity = game.progress.packCapacity
         coins = game.progress.coins
@@ -304,12 +308,15 @@ final class GameSession {
         lessons.update(Game.step, game, input, events)
         show(lessons.current)
         let isDigging = game.digTarget(input) != nil
-        for event in events { handle(event, isDigging: isDigging) }
+        for event in events { handle(event, isDigging: isDigging, isSilent: GearSounds.isDrowned(event, in: events, game)) }
+        for name in gearSounds.cues(game, events) { sound?.play(name, varied: true) }
         if game.isAtSurface, !wasAtSurface {
             save()
             showFamily()
         }
     }
+
+    private var gearSounds = GearSounds()
 
     private func show(_ new: Lesson?) {
         #if DEBUG
@@ -332,6 +339,7 @@ final class GameSession {
         if !finds.isEmpty, clock > findEnd {
             finds.removeFirst()
             findEnd = clock + Self.findTime
+            hearFind()
         }
         if moment != nil {
             moment!.update(elapsed)
@@ -504,12 +512,12 @@ final class GameSession {
         return SIMD2(Float(from.x + (to.x - from.x) * blend), Float(from.y + (to.y - from.y) * blend))
     }
 
-    private func handle(_ event: Event, isDigging: Bool) {
+    private func handle(_ event: Event, isDigging: Bool, isSilent: Bool) {
         recent.append(event)
         if case .broke(let cell, _) = event { cuts.add(cell, at: clock) }
         scenery.handle(event, player: SIMD2(game.player.position), time: clock)
         // While she digs, the rock is heard and not the air.
-        if !(event == .swung && isDigging) {
+        if !isSilent, !(event == .swung && isDigging) {
             for (cue, delay) in sounds.cues(for: event, ground: ground(of: event), in: game.world) {
                 play(cue, after: delay, varied: Self.isVaried(event), volume: volume(of: event))
             }
@@ -518,6 +526,7 @@ final class GameSession {
         if case .found(let find) = event {
             if finds.isEmpty { findEnd = clock + Self.findTime }
             finds.append(find)
+            if finds.count == 1 { hearFind() }
         }
         switch event {
         case .reached(let stop) where stop.isHalfway:
@@ -555,6 +564,11 @@ final class GameSession {
     }
 
     /// Animals grow quiet with distance. Everything else happens to the miner herself.
+    /// A treasure is heard when its card comes up, which may be after another card.
+    private func hearFind() {
+        if case .treasure(let treasure) = finds.first { play(SoundTable.mending(treasure)) }
+    }
+
     private func volume(of event: Event) -> Float {
         if event == .swung { return 0.6 }
         guard case .creature(_, _, let place) = event else { return 1 }
@@ -587,6 +601,7 @@ final class GameSession {
         case .nurseryOpened: "Somewhere above, a door has opened"
         case .fainted: "You wake up in the village"
         case .lampOut: "Your lamp has gone out"
+        case .rose: "The daruma got you up again"
         default: nil
         }
     }
@@ -617,6 +632,8 @@ final class GameSession {
         let bathhouse = game.isAtSurface && game.progress.repairs.contains(.bathhouse) && !isStoryNear
         sound.setAmbience(.steam, bathhouse ? 0.5 : 0)
         sound.setAmbience(.water, game.isUnderWater && !isPaused ? 0.8 : 0)
+        sound.setAmbience(.umbrella, game.gear.isDrifting && !isPaused ? 0.6 : 0)
+        sound.setAmbience(.rocket, game.gear.isFlying && !isPaused ? 0.9 : 0)
         sound.setAmbience(.reel, game.player.line != nil && !isPaused && game.player.velocity.y < -1 ? 0.6 : 0)
         let isShort = game.isUnderWater && !game.progress.has(.divingBell) && game.player.breathShare < 0.3
         if isShort, !wasShort { sound.play("breath_low") }
@@ -738,6 +755,33 @@ final class GameSession {
     func buyRope() {
         guard game.buyRope() else { return }
         sound?.play("shop_buy")
+        changedInVillage()
+    }
+
+    func buyCracker() {
+        guard game.buyCracker() else { return }
+        sound?.play("made_crackers")
+        changedInVillage()
+    }
+
+    func buyRocket() {
+        guard game.buyRocket() else { return }
+        cast.cheer()
+        sound?.play("made_rocket")
+        changedInVillage()
+    }
+
+    func lightCracker() {
+        guard screen == .play, !isAskingToGoHome, game.lightCracker() else { return }
+        sound?.play("cracker_lit")
+        status = Status(game)
+    }
+
+    func blowWhistle() {
+        guard screen == .play, game.canBlowWhistle else { return }
+        let earned = game.blowWhistle()
+        sound?.play("station_whistle")
+        say(earned > 0 ? "Sold for \(earned.formatted()) coins, and rested" : "Rested")
         changedInVillage()
     }
 
@@ -978,6 +1022,7 @@ extension Ability {
         case .grapple: "Grapple line"
         case .mirrorLamp: "Mirror lamp"
         case .divingBell: "Diving bell"
+        case .umbrella: "Paper umbrella"
         }
     }
 
@@ -987,6 +1032,7 @@ extension Ability {
         case .grapple: "aim, then hold its button to be pulled along"
         case .mirrorLamp: "shine it at blue-tiled vaults to open them"
         case .divingBell: "stay under water as long as you like"
+        case .umbrella: "hold jump in the air to sink slowly, and to ride steam higher"
         }
     }
 }

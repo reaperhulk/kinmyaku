@@ -20,7 +20,7 @@ final class SoundPlayer {
     var musicLevel: Float = 1
     var soundLevel: Float = 1
 
-    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel" }
+    enum Ambience: String, CaseIterable { case steam = "steam_loop", purr = "cat_purr_loop", water = "underwater", reel = "grapple_reel", umbrella = "umbrella_glide_loop", rocket = "rocket_loop" }
 
     init() {
         let points = Mixer.loopPoints()
@@ -165,7 +165,7 @@ private final class Mixer: @unchecked Sendable {
                 case .purr: 48_000..<336_000
                 case .water: 48_000..<528_000
                 case .reel: 48_000..<144_000
-                case nil: 0..<file.length
+                case .umbrella, .rocket, nil: 0..<file.length
                 }
                 let count = AVAudioFrameCount(range.count)
                 guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else { continue }

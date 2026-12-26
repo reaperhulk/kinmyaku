@@ -106,12 +106,16 @@ struct ScreenLayout: Equatable, Sendable {
     /// Beside jump, on the side of the middle.
     var pickaxeCenter: CGPoint { CGPoint(x: jumpCenter.x + (jumpOnLeft ? 98 : -98), y: jumpCenter.y + 8) }
 
-    enum Button: Equatable, Sendable { case jump, tool, pickaxe }
+    /// Straight above jump, a little further away than the others, so that nobody lights one by accident.
+    var crackerCenter: CGPoint { CGPoint(x: jumpCenter.x + (jumpOnLeft ? -6 : 6), y: jumpCenter.y - 112) }
+
+    enum Button: Equatable, Sendable { case jump, tool, pickaxe, cracker }
 
     /// The button under a thumb, which may be a little beside it. Between two of them it is the one whose edge is nearer.
-    func button(at point: CGPoint, hasTool: Bool) -> Button? {
+    func button(at point: CGPoint, hasTool: Bool, hasCracker: Bool = false) -> Button? {
         let buttons: [(Button, CGPoint, CGFloat, CGFloat)] = [(.jump, jumpCenter, Self.jumpRadius, 20), (.pickaxe, pickaxeCenter, Self.toolRadius, 14)]
             + (hasTool ? [(.tool, toolCenter, Self.toolRadius, 16)] : [])
+            + (hasCracker ? [(.cracker, crackerCenter, Self.toolRadius, 8)] : [])
         return buttons.map { ($0.0, hypot(point.x - $0.1.x, point.y - $0.1.y) - $0.2, $0.3) }
             .filter { $0.1 <= $0.2 }.min { $0.1 < $1.1 }?.0
     }

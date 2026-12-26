@@ -37,6 +37,8 @@ struct SoundTable {
         case .found(.stamp): Cue(name: "found_stamp")
         case .found(.ability): Cue(name: "found_ability")
         case .found(.finn): Cue(name: "found_finn")
+        // Heard with its card, because the gold runs in time with it.
+        case .found(.treasure): nil
         case .nurseryOpened: Cue(name: "nursery_opened", delay: 2)
         case .steamLift: Cue(name: "steam_lift")
         case .reached(.seam): Cue(name: "reached_seam")
@@ -62,6 +64,12 @@ struct SoundTable {
         case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
         case .swung: Cue(name: "grapple_miss")
         case .struck: Cue(name: "landed_soft")
+        case .launched: Cue(name: "rocket_start")
+        case .exploded: Cue(name: variant("cracker_blast"))
+        case .stomped: Cue(name: variant("ground_smash", of: 2))
+        case .rose: Cue(name: "daruma_rises")
+        case .healed: Cue(name: "heart_returns")
+        case .putBack: Cue(name: "pack_swap")
         // Heard when its notice comes up, which may be later.
         case .earned: nil
         }
@@ -76,6 +84,9 @@ struct SoundTable {
         default: nil
         }
     }
+
+    /// The gold in the sound sets out with the gold on the card.
+    static func mending(_ treasure: Treasure) -> Cue { Cue(name: "treasure_\(treasure)".lowercased(), delay: MendedPicture.wait) }
 
     static func mended(_ repair: Repair) -> Cue { Cue(name: "repair_\(repair)".lowercased(), delay: 2.5) }
 

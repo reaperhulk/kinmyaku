@@ -225,6 +225,10 @@ struct TouchArt: View {
     /// Which of her pickaxes is drawn on it.
     let pickaxeLevel: Int
     let isPickaxeHeld: Bool
+    /// Nil while she carries no crackers.
+    var crackerCenter: CGPoint?
+    var crackers = 0
+    var isCrackerHeld = false
 
     var body: some View {
         ZStack {
@@ -238,6 +242,16 @@ struct TouchArt: View {
                 .animation(.easeOut(duration: 0.07), value: isPickaxeHeld)
                 .position(pickaxeCenter)
             if let hookCenter { button("grapple", 64, isHookHeld).position(hookCenter) }
+            if let crackerCenter {
+                button("light", 64, isCrackerHeld)
+                    .overlay(alignment: .bottomTrailing) {
+                        Text("\(crackers)").font(.carved(15)).foregroundStyle(ScreenArt.ink)
+                            .frame(width: 23, height: 23)
+                            .background(ScreenArt.paper, in: .circle)
+                            .overlay { Circle().stroke(ScreenArt.ink, lineWidth: 1.5) }
+                    }
+                    .position(crackerCenter)
+            }
         }
         .opacity(0.92)
         .allowsHitTesting(false)
