@@ -586,6 +586,194 @@
    ],
    "motion": [],
    "gust": false
+  },
+  "garden_mirror": {
+   "files": {
+    "fill": "garden_mirror.png",
+    "line": "garden_mirror_line.png"
+   },
+   "size": [
+    1.1071,
+    1.1131
+   ],
+   "pivot": [
+    0.5168,
+    0.482
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_stand": {
+   "files": {
+    "fill": "garden_stand.png",
+    "line": "garden_stand_line.png"
+   },
+   "size": [
+    1.2143,
+    1.256
+   ],
+   "pivot": [
+    0.5005,
+    0.8808
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_grate": {
+   "files": {
+    "fill": "garden_grate.png",
+    "line": "garden_grate_line.png"
+   },
+   "size": [
+    1.2857,
+    1.2917
+   ],
+   "pivot": [
+    0.5004,
+    0.4981
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_roots": {
+   "files": {
+    "fill": "garden_roots.png",
+    "line": "garden_roots_line.png"
+   },
+   "size": [
+    2.3571,
+    1.3988
+   ],
+   "pivot": [
+    0.4995,
+    0.4854
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "door_garden": {
+   "files": {
+    "fill": "door_garden.png",
+    "line": "door_garden_line.png"
+   },
+   "size": [
+    2.4286,
+    2.0
+   ],
+   "pivot": [
+    0.4995,
+    0.8914
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_pot": {
+   "files": {
+    "fill": "garden_pot.png",
+    "line": "garden_pot_line.png"
+   },
+   "size": [
+    1.5,
+    1.4702
+   ],
+   "pivot": [
+    0.5001,
+    0.0985
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.4,
+     "period": 5.1
+    }
+   ],
+   "gust": true
+  },
+  "garden_bed": {
+   "files": {
+    "fill": "garden_bed.png",
+    "line": "garden_bed_line.png"
+   },
+   "size": [
+    2.2857,
+    0.9345
+   ],
+   "pivot": [
+    0.4996,
+    0.8408
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_tree": {
+   "files": {
+    "fill": "garden_tree.png",
+    "line": "garden_tree_line.png"
+   },
+   "size": [
+    7.0536,
+    4.6012
+   ],
+   "pivot": [
+    0.5102,
+    0.9601
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_pot_bloom": {
+   "files": {
+    "fill": "garden_pot_bloom.png",
+    "line": "garden_pot_bloom_line.png"
+   },
+   "size": [
+    1.5,
+    1.5417
+   ],
+   "pivot": [
+    0.5001,
+    0.094
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.9,
+     "period": 5.1
+    }
+   ],
+   "gust": true
+  },
+  "garden_bed_bloom": {
+   "files": {
+    "fill": "garden_bed_bloom.png",
+    "line": "garden_bed_bloom_line.png"
+   },
+   "size": [
+    2.2857,
+    1.4702
+   ],
+   "pivot": [
+    0.4996,
+    0.8977
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "garden_tree_bloom": {
+   "files": {
+    "fill": "garden_tree_bloom.png",
+    "line": "garden_tree_bloom_line.png"
+   },
+   "size": [
+    7.8393,
+    4.9226
+   ],
+   "pivot": [
+    0.5136,
+    0.9625
+   ],
+   "motion": [],
+   "gust": false
   }
  },
  "scenes": {}
