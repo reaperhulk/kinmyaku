@@ -1,5 +1,6 @@
 """Layer 5, Edge of the Sea: Ireland, Scotland, Rapa Nui, Chile and Italy. Usage: edge_of_the_sea.py OUTDIR [PART ...]"""
 from parts import *
+import animals
 from cedar_roots import blob, path, rill, arc
 from sea import claw
 PARTS.clear(); PLACES.clear(); S = 'edge_of_the_sea'
@@ -48,18 +49,10 @@ def castle():
     [a.fill(f'M{x-6},{y}C{x-6},{y-14} {x+6},{y-14} {x+6},{y}V{y+20}H{x-6}Z', c, .7) for x, y, c in ((-112, -150, 'dark'), (-112, -100, 'dark'), (80, -240, 'dark'), (80, -180, 'glow_paper'), (80, -120, 'dark'), (112, -210, 'dark'))]; a.fill('M-26,-48V-82C-26,-104 12,-104 12,-82V-48Z', 'dark', .8)
     a.line('M-142,-170h20M-96,-130h18M-140,-84h22M60,-150h18M100,-150h22M62,-90h20M104,-100h20M-50,-110h18M24,-116h18M60,-260h16', .5); [a.ell(x, y, 17, 8, c, .6) for x, y, c in ((-170, -34, 'leaf'), (-146, -42, 'leaf2'), (150, -44, 'leaf'), (26, -50, 'leaf2'), (120, -230, 'leaf'))]; return a
 part('castle', castle())
-def cow():
-    """A Highland cow in a long red coat, with its fringe over its eyes."""
-    a = Art(); [a.fill(f'M{x-13},-60V4H{x+13}V-60Z', 'cow2') for x in (-52, 40)]; r = random.Random(3); xs = np.linspace(-92, 82, 24); low = [(x, -26 - 18 * (abs(x + 5) / 90) ** 3 + (9 if i % 2 else -9) + r.uniform(-4, 4)) for i, x in enumerate(xs)]
-    a.fill(path([(-94, -100), (-84, -136), (-40, -146), (20, -142), (70, -146), (90, -120), *low[::-1]]) + 'Z', 'cow').fill(path([(-70, -132), (-20, -138), (30, -134), (66, -136), (40, -118), (-10, -112), (-60, -114)]) + 'Z', 'cow1', 0); [a.fill(f'M{x-14},-52V6H{x+14}V-52L{x+7},-44L{x},-54L{x-7},-44Z', 'cow') for x in (-70, 60)]; [a.fill(f'M{x-14},6H{x+14}V-6H{x-14}Z', 'cow2', .7) for x in (-70, 60)]
-    [a.line(f'M{x},{y}q{4},14 -2,28', .55) for x, y in ((-76, -104), (-54, -84), (-34, -108), (-14, -78), (8, -104), (26, -76), (46, -106), (-60, -56), (-24, -50), (14, -50), (44, -56))]; return a
-part('highland_cow', cow(), motion=[squash(3.7, y=(.99, 1.012))])
+part('highland_cow', animals.highland_cow(), motion=[squash(3.7, y=(.99, 1.012))])
 part('highland_tail', Art().fill(limb(((0, 0), (-16, 20), (-10, 50), (-16, 78)), 9, 5), 'cow', .8).fill('M-22,70C-34,96 -28,110 -18,116C-6,110 -4,92 -10,70Z', 'cow2', .8), motion=[sway(8, 2.7)], gust=True)
-part('highland_head', Art().fill(limb(((-22, -40), (-60, -36), (-86, -52), (-92, -84)), 13, 3), 'cream').fill(limb(((22, -40), (60, -36), (86, -52), (92, -84)), 13, 3), 'cream').fill('M-28,-30L-62,-18L-56,-2L-26,-10ZM28,-30L62,-18L56,-2L26,-10Z', 'cow').fill('M-32,-44C-20,-58 20,-58 32,-44C36,-10 26,20 20,34C12,44 -12,44 -20,34C-26,20 -36,-10 -32,-44Z', 'cow').fill('M-20,16C-10,8 10,8 20,16C24,34 12,44 0,44C-12,44 -24,34 -20,16Z', 'blush', .8).ell(-9, 26, 4, 3, 'cow2', 0).ell(9, 26, 4, 3, 'cow2', 0).fill('M-34,-44C-20,-64 20,-64 34,-44L26,-6L20,-16L13,2L6,-12L0,6L-7,-12L-13,2L-20,-16L-27,-6Z', 'cow1').line('M-14,-46L-17,-18M0,-50V-10M14,-46L16,-18', .5), (0, -20), motion=[sway(4, 3.7), bob(0, .012, 1.9)])
-def nessie():
-    a = Art(); [a.fill(f'M{x-w},8C{x-w},{-h} {x+w},{-h} {x+w},8Z', 'seap2').fill(f'M{x-w*.6},-2C{x-w*.5},{-h*.62} {x},{-h*.7} {x+w*.2},{-h*.66}C{x-w*.2},{-h*.4} {x-w*.4},{-h*.2} {x-w*.4},-2Z', 'seap1', 0) for x, w, h in ((-150, 26, 30), (-84, 38, 58), (-2, 44, 74))]
-    a.fill(taper(curve((70, 4), (54, -60), (110, -90), (92, -150)), np.linspace(44, 24, 24)), 'seap2').fill('M80,-150C76,-184 110,-190 128,-172C150,-168 160,-156 156,-146C140,-140 112,-138 92,-136Z', 'seap2').ell(112, -166, 4.6, 5.4, 'white', .5).ell(113, -165, 2.2, 2.8, 'dark', 0).line('M154,-148Q138,-146 124,-150', .7).fill('M90,-178L84,-194L98,-184ZM104,-184L104,-200L114,-186Z', 'seap1', .7); return a.stroke('M78,-20q14,4 22,-2M80,-48q12,4 20,-4M88,-78q10,2 18,-6', 'seap1', 4)
-part('loch_monster', nessie(), (0, 6), motion=[bob(.16, .07, 4.6, 9.8), sway(1.8, 4.6)])
+part('highland_head', animals.highland_head(), (0, -20), motion=[sway(4, 3.7), bob(0, .012, 1.9)])
+part('loch_monster', animals.nessie(), (0, 6), motion=[bob(.16, .07, 4.6, 9.8), sway(1.8, 4.6)])
 def lighthouse():
     a = Art(); a.fill('M-60,6C-60,-10 60,-10 60,6Z', 'stone2'); 
     for i in range(5): y0, y1 = -4 - 62 * i, -66 - 62 * i; w0, w1 = 46 - 4.4 * i, 46 - 4.4 * (i + 1); a.fill(f'M{-w0},{y0}L{-w1},{y1}H{w1}L{w0},{y0}Z', 'red' if i % 2 else 'white').fill(f'M{w0*.35},{y0}L{w1*.35},{y1}H{w1}L{w0},{y0}Z', 'red2' if i % 2 else 'cloud2', 0)
@@ -80,10 +73,7 @@ part('moai', moai()); part('moai_plain', moai(False, False)); part('moai_buried'
 part('stone_platform', Art().fill('M-250,8V-34H250V8Z', 'moai2').line('M-250,-14H250M-200,-34V-14M-140,-14V8M-90,-34V-14M-30,-14V8M20,-34V-14M90,-14V8M140,-34V-14M200,-14V8', .6))
 
 # ---- Chile
-def guanaco():
-    a = Art(); [a.fill(f'M{x-9},-66C{x-10},-44 {x-3},-38 {x-4},-28L{x-5},4H{x+5}L{x+4},-28C{x+4},-40 {x+10},-46 {x+10},-66Z', 'roo2') for x in (-38, 30)]; a.fill('M-64,-86C-62,-112 -20,-112 24,-108C40,-106 46,-126 44,-160L66,-164C74,-120 66,-74 42,-62C10,-48 -44,-50 -58,-62C-66,-70 -66,-78 -64,-86Z', 'roo').fill('M-56,-64C-40,-50 10,-48 42,-62C54,-68 62,-84 66,-104C56,-92 40,-78 10,-74C-20,-72 -44,-74 -60,-80C-62,-72 -60,-68 -56,-64Z', 'cream', 0); [a.fill(f'M{x-12},-72C{x-12},-46 {x-3},-40 {x-4},-28L{x-6},4H{x+6}L{x+5},-28C{x+5},-42 {x+13},-48 {x+13},-72', 'roo') for x in (-50, 42)]
-    return a.fill('M-64,-92C-78,-94 -80,-82 -70,-72L-60,-78Z', 'roo2', .8)
-part('guanaco', guanaco(), motion=[squash(3.4, y=(.99, 1.012))]); part('guanaco_head', Art().fill('M-10,-26C-14,-44 -10,-54 -4,-58C4,-50 4,-38 2,-28ZM6,-28C8,-44 14,-52 20,-54C22,-44 18,-32 14,-24Z', 'roo2', .8).fill('M-14,14C-18,-10 -12,-30 6,-32C22,-32 34,-22 46,-14C50,-4 44,4 32,4C20,4 14,8 10,20Z', 'roo2').fill('M46,-14C50,-4 44,4 32,4C28,4 26,2 26,-4C30,-10 38,-14 46,-14Z', 'dark', 0).ell(14, -18, 3.6, 4.4, 'dark', 0).ell(15, -19, 1.2, 1.2, 'white', 0), (0, 10), motion=[sway(5, 3.9)])
+part('guanaco', animals.guanaco(), motion=[squash(3.4, y=(.99, 1.012))]); part('guanaco_head', animals.guanaco_head(), (0, 10), motion=[sway(5, 3.9)])
 def stilt_house(c1, c2, roof_c, seed):
     """A Chiloe house on stilts, covered with wooden scales."""
     r = random.Random(seed); a = Art(); [a.fill(f'M{x-6},-70H{x+6}V8H{x-6}Z', 'bark2', .9) for x in (-84, -30, 30, 84)]; a.line('M-84,-10L-30,-62M30,-62L84,-10', 1.2).fill('M-104,-78H104V-64H-104Z', 'wood').fill('M-90,-78V-196L0,-262L90,-196V-78Z', c1).fill('M50,-78V-226L90,-196V-78Z', c2, 0)
@@ -151,7 +141,7 @@ def coral(seed, c1, c2):
         u, v = x + L * math.sin(g), y - L * math.cos(g); k = c1 if d % 2 == 0 else c2; a.fill(taper(curve((x, y), (x + L * .3 * math.sin(g * .5), y - L * .35), (u - L * .2 * math.sin(g), v + L * .3), (u, v)), np.linspace(w, w * .72, 24)), k, .8).ell(u, v, w * .42, w * .42, k, .8).ell(u, v, w * .3, w * .3, k, 0)
         if d < 3: [grow(u, v, g + s * r.uniform(.35, .75), L * r.uniform(.6, .85), w * .74, d + 1) for s in (-1, 1)]
     grow(0, 8, r.uniform(-.1, .1), 44, 17, 0); return a
-part('coral_1', coral(3, 'coral', 'coral2')); part('coral_2', coral(8, 'pinkf', 'pinkf2')); part('sea_fan', Art().fill('M-5,8C-6,-20 -62,-30 -66,-84C-64,-130 -20,-146 0,-146C20,-146 64,-130 66,-84C62,-30 6,-20 5,8Z', 'anem2').line('M0,4V-140M0,-20C-20,-50 -40,-60 -62,-84M0,-20C20,-50 40,-60 62,-84M0,-50C-14,-80 -28,-100 -44,-122M0,-50C14,-80 28,-100 44,-122M-40,-64C-20,-90 20,-90 40,-64M-54,-84C-26,-116 26,-116 54,-84', .6), motion=[bend(.05, 3.9, 1.3)], gust=True)
+part('coral_1', coral(3, 'coral', 'coral2')); part('coral_2', coral(8, 'pinkf', 'pinkf2')); part('sea_fan', animals.sea_fan(), motion=[bend(.05, 3.9, 1.3)], gust=True)
 def anemone(): a = Art(); [a.fill(limb(((x * .5, -20), (x * .8, -46), (x * 1.1, -66), (x * 1.35, -86 + abs(x) * .5)), 9, 5), c, .6).ell(x * 1.35, -88 + abs(x) * .5, 5, 5, 'pearl1', .5) for x, c in zip((-44, 44, -32, 32, -20, 20, -8, 8), ('anem', 'anem', 'anem2', 'anem2', 'anem', 'anem', 'anem2', 'anem2'))]; return a.fill('M-34,8C-40,-16 -30,-34 0,-34C30,-34 40,-16 34,8Z', 'anem').line('M-20,4V-24M-7,6V-28M7,6V-28M20,4V-24', .5)
 part('anemone', anemone(), motion=[bend(.06, 2.3, 1.3, .2), squash(3.7, x=(.95, 1.05))])
 def sfish(c, c2): return Art().fill('M-38,0C-26,-22 6,-24 28,-5L48,-18L44,0L48,18L28,5C6,24 -26,22 -38,0Z', c).fill('M-14,-14L-6,-28L12,-16Z', c2, .8).fill('M-10,-17C-6,-4 -6,6 -11,17L-2,18C2,6 2,-6 -1,-18ZM12,-13C15,-4 15,4 12,13L20,9C22,3 22,-3 20,-9Z', c2, 0).ell(-23, -4, 4.4, 4.4, 'white', .5).ell(-23, -4, 2.2, 2.2, 'dark', 0)
@@ -168,9 +158,8 @@ def octopus():
 part('octopus', octopus(), motion=[squash(2.9, x=(1.02, .98), y=(.96, 1.04))])
 part('crab', Art().stroke('M-30,-12L-48,-2L-52,6M-26,-6L-38,4M30,-12L48,-2L52,6M26,-6L38,4', 'red2', 5).fill('M-34,-18C-34,-42 34,-42 34,-18C30,0 -30,0 -34,-18Z', 'red').line('M-16,-24q16,-8 32,0', .5).stroke('M-10,-34V-46M10,-34V-46', 'red2', 3.4).ell(-10, -48, 5, 5, 'white', .6).ell(10, -48, 5, 5, 'white', .6).ell(-9, -48, 2.2, 2.2, 'dark', 0).ell(11, -48, 2.2, 2.2, 'dark', 0), (0, 4), motion=[bob(.35, .012, .5, 7.3), sway(3, .5)])
 part('crab_claw', Art().stroke('M0,0L12,-14', 'red2', 6).fill('M8,-12C2,-30 14,-40 24,-38L20,-26L30,-32C36,-22 26,-8 8,-12Z', 'red', .9), motion=[sway(12, 1.1)])
-part('seahorse', Art().fill(taper(curve((4, -66), (26, -44), (18, -20), (2, -2), n=26), np.linspace(18, 11, 26)), 'gold').fill(taper([(2 + 13 * (1 - t) * math.sin(t * 8), 2 + 10 * t + 13 * (1 - t) * (1 - math.cos(t * 8))) for t in np.linspace(0, 1, 30)], np.linspace(11, 4, 30)), 'gold', .8).fill('M10,-60C-8,-62 -14,-84 4,-92C18,-94 24,-80 18,-66ZM-4,-82L-26,-72L-24,-66L-2,-70Z', 'gold').ell(3, -80, 3, 3, 'dark', 0).fill('M26,-50L42,-46L38,-32L24,-34Z', 'orange', .7).line('M10,-50h10M14,-40h9M12,-28h9M8,-18h8', .5).fill('M4,-92L8,-104L14,-94L22,-98L20,-84Z', 'orange', .7), (6, -40), motion=[bob(.03, .10, 2.6, 5.7), sway(5, 3.3)])
-def turtle(): return Art().fill('M34,-4C52,-16 72,-14 78,-2C76,10 58,14 36,8Z', 'cham').ell(64, -4, 3, 3, 'dark', 0).fill('M-40,2L-60,-4L-62,8L-40,10Z', 'cham', .8).fill('M-50,6C-46,-34 34,-38 44,4C30,18 -34,20 -50,6Z', 'cham2').line('M-22,-22L-8,-6L-22,12M-8,-6H16L28,10M16,-6L24,-22M-44,-2L-22,0', .7).fill('M-50,6C-34,20 30,18 44,4C30,10 -34,12 -50,6Z', 'dry1', .6)
-part('sea_turtle', turtle(), motion=[drift(.12, 15), bob(0, .14, 5.1), sway(4, 5.1)]); part('turtle_flipper', Art().fill('M-8,-4C6,-10 14,4 6,26C-2,46 -18,58 -32,58C-24,40 -18,14 -8,-4Z', 'cham').line('M0,4C-2,22 -12,38 -22,48', .5), motion=[sway(24, 2.55)])
+part('seahorse', animals.seahorse(), (6, -40), motion=[bob(.03, .10, 2.6, 5.7), sway(5, 3.3)])
+part('sea_turtle', animals.turtle(), motion=[drift(.12, 15), bob(0, .14, 5.1), sway(4, 5.1)]); part('turtle_flipper', Art().fill('M-8,-4C6,-10 14,4 6,26C-2,46 -18,58 -32,58C-24,40 -18,14 -8,-4Z', 'cham').line('M0,4C-2,22 -12,38 -22,48', .5), motion=[sway(24, 2.55)])
 part('bubble', Art().ell(0, 0, 15, 15, 'ice2').ell(-5, -5, 5, 4, 'white', 0)); part('bubbles', Art().ell(-10, 4, 10, 10, 'ice2').ell(8, -10, 7, 7, 'ice2').ell(2, 16, 5, 5, 'ice2').ell(-13, 1, 3, 3, 'white', 0).ell(6, -12, 2, 2, 'white', 0), motion=[bob(.05, .16, 2.9, 1.7)])
 def sea_top():
     a = Art(); L = 6 * UNIT; xs = np.linspace(-20, L + 20, 220); u = xs / L * 6.2832; a.poly([*zip(xs, 7 * np.sin(u * 4) + 3 * np.sin(u * 9 + 1)), (xs[-1], 118), (xs[0], 118)], 'sea2')

@@ -10,7 +10,7 @@ struct TownTalkTests {
 
     /// Everything that can happen, as news.
     private var allNews: [TownTalk.News] {
-        var all: [TownTalk.News] = [.fainted, .lampOut, .packFull, .tooHard, .find(.finn), .lantern]
+        var all: [TownTalk.News] = [.fainted, .lampOut, .packFull, .tooHard, .find(.finn), .lantern, .crackers, .rocket]
         all += Ore.allCases.map { .ore($0) } + Tool.allCases.map { .bought($0) } + Repair.allCases.map { .mended($0) }
         all += LiftStop.allCases.filter { $0 != .village }.map { .reached($0) } + Place.allCases.map { .find(.stamp($0)) }
         all += Promise.allCases.map { .kept($0) } + SidePlace.allCases.map { .gate($0) } + Letter.allCases.map { .find(.letter($0)) } + Treasure.allCases.map { .find(.treasure($0)) }
@@ -118,6 +118,83 @@ struct TownTalkTests {
         #expect(hears(whittler, "path is lit") && hears(.keeper(.lanterns), "say good night to them"))
         for letter in Letter.allCases { #expect(TownLines.memory(letter).count <= 100) }
         for text in Promise.allCases.flatMap(\.after) { #expect(text.count <= 100) }
+    }
+
+    @Test func theStreetSaysWhyThingsAreWorthWanting() {
+        for tool in Tool.allCases {
+            for level in tool.prices.indices { #expect(TownAdvice.why(tool, after: level).map { $0.count <= 100 } == true) }
+            #expect(TownAdvice.why(tool, after: tool.prices.count) == nil)
+        }
+        for treasure in Treasure.allCases { #expect(TownAdvice.wish(treasure).count <= 100, "\(treasure)") }
+        var talk = TownTalk(), game = newGame(), heard: Set<String> = []
+        game.progress.repairs = [.lanterns, .lift]
+        game.progress.coins = 5
+        talk.notice([], game.progress)
+        for _ in 0..<40 { for person in Townsperson.allCases { heard.insert(talk.words(from: person, game).text) } }
+        #expect(heard.contains(TownAdvice.why(.pickaxe, after: 0)!))
+        // Only treasures from places she has been to are talked about.
+        #expect(heard.contains(TownAdvice.wish(.daruma)) && heard.contains(TownAdvice.wish(.foxMask)))
+        #expect(!heard.contains(TownAdvice.wish(.sunstone)) && !heard.contains(TownAdvice.wish(.mendedCup)))
+        // Once every tool is as good as the village can make it, they name the house that is missing.
+        for tool in Tool.allCases { game.progress.coins = 100; game.progress.buy(tool) }
+        talk.notice([], game.progress)
+        for _ in 0..<12 { for person in Townsperson.allCases { heard.insert(talk.words(from: person, game).text) } }
+        #expect(heard.contains { $0.contains("the workshop") && $0.contains("tools") })
+    }
+
+    @Test func whoeverGetsStuckIsHelped() {
+        var talk = TownTalk(), game = newGame()
+        game.progress.repairs = [.lanterns]
+        game.progress.coins = 1
+        talk.notice([], game.progress)
+        for _ in 0..<30 { for person in [shopkeeper, oldMiner, oilGirl, whittler] { _ = talk.words(from: person, game) } }
+        func sell() {
+            game.progress.pack = [.copper: 1]
+            talk.notice([], game.progress)
+            game.progress.unloadPack()
+            talk.notice([], game.progress)
+        }
+        func isHelp(_ person: Townsperson) -> Bool {
+            let text = talk.words(from: person, game).text
+            return TownAdvice.whenStuck(game.progress).contains(text)
+        }
+        sell()
+        sell()
+        #expect(!isHelp(oldMiner))
+        sell()
+        #expect(isHelp(oldMiner) && isHelp(whittler) && !isHelp(oldMiner))
+        talk.notice([.found(.ability(.umbrella))], game.progress)
+        #expect(!isHelp(oilGirl))
+        // Twice in the dark is a pattern, and once is bad luck.
+        talk.notice([.lampOut], game.progress)
+        #expect(talk.words(from: oldMiner, game).text != TownAdvice.darkness(game.progress))
+        talk.notice([.lampOut], game.progress)
+        #expect(talk.words(from: oldMiner, game).text == TownAdvice.darkness(game.progress))
+        // Whatever has been done, there is always something to try, and it fits a bubble.
+        for house in Repair.allCases {
+            game.progress.repairs.insert(house)
+            game.progress.gold = 50
+            for stop in LiftStop.allCases.prefix(game.progress.repairs.count) { game.progress.reached.insert(stop) }
+            for text in TownAdvice.whenStuck(game.progress) + [TownAdvice.fainting(game.progress), TownAdvice.darkness(game.progress)] { #expect(text.count <= 100, "\(text)") }
+        }
+    }
+
+    @Test func everybodyGreetsFinnButNobodyGivesHimAway() {
+        var talk = TownTalk(), game = newGame()
+        let greetings = Set(Townsperson.allCases.map(TownAdvice.toFinn))
+        #expect(greetings.count == Townsperson.allCases.count && greetings.allSatisfy { $0.count <= 100 })
+        func listen() -> Set<String> { Set((0..<40).flatMap { _ in Townsperson.allCases.map { talk.words(from: $0, game).text } }) }
+        game.progress.reached = Set(LiftStop.allCases)
+        game.progress.repairs = Set(Repair.allCases.dropLast())
+        game.progress.hasRocket = true
+        for layer in Layer.allCases { game.progress.finds.insert(.elara(layer)) }
+        talk.notice([], game.progress)
+        let before = listen(), secret = Set(TownLines.about(.find(.finn)).map(\.1))
+        #expect(before.isDisjoint(with: greetings) && before.isDisjoint(with: secret))
+        #expect(!before.contains { $0.contains("Finn") || $0.lowercased().contains("obey") })
+        game.progress.finds.insert(.finn)
+        talk.notice([.found(.finn)], game.progress)
+        #expect(greetings.isSubset(of: listen()))
     }
 
     /// Plays through the whole village and listens to everybody after each step.
