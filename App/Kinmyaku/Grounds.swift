@@ -34,6 +34,8 @@ final class Grounds {
     /// The material in each slot, and when it was last needed.
     private var held: [(material: Int, need: Int)?] = Array(repeating: nil, count: slots)
     private var loading: Set<Int> = []
+    /// Read, and waiting for their turn. Each frame puts only one in its place, so that they do not hold it up together.
+    private var arrived: [(material: Int, source: Source)] = []
     private var wanted = GroundSet(), shown = GroundSet()
     private var clock = 0
 
@@ -72,6 +74,7 @@ final class Grounds {
 
     /// Loads what is near in the background, unless it `waits`.
     func prepare(_ near: GroundSet, waits: Bool) {
+        placeNext()
         guard near != wanted else { return }
         let waits = waits || wanted == GroundSet()
         wanted = near
@@ -85,10 +88,18 @@ final class Grounds {
             let (file, device) = (files[material], device)
             Task {
                 let source = await Task.detached(priority: .userInitiated) { Self.read(file, device) }.value
-                loading.remove(material)
-                // It may have been needed at once in the meantime, or she is somewhere else by now.
-                if wanted.contains(material), !holds(material) { place(material, source.buffer) }
+                arrived.append((material, source))
             }
+        }
+    }
+
+    private func placeNext() {
+        while !arrived.isEmpty {
+            let (material, source) = arrived.removeFirst()
+            loading.remove(material)
+            // It may have been needed at once in the meantime, or she is somewhere else by now.
+            guard wanted.contains(material), !holds(material) else { continue }
+            return place(material, source.buffer)
         }
     }
 
@@ -151,6 +162,9 @@ final class Grounds {
         blit.generateMipmaps(for: slice)
         blit.endEncoding()
         buffer.commit()
+        #if DEBUG || MEASURE
+        Meters.happened("placed ground \(material)")
+        #endif
         held[slot] = (material, shown.contains(material) ? clock : 0)
         inks[material].slot = Float(slot)
     }
