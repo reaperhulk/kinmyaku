@@ -3,7 +3,8 @@ import Foundation
 import GameCore
 
 /// A game at any point of the way, and a first trip that plays itself, for looking at things in the simulator:
-/// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`.
+/// `-seed 7 -x 23 -gold 4 -coins 60 -mended 3 -reached 6,1 -ropes 2 -pack copper,5,gold,1` and `-trip 1`,
+/// which needs a mountain without a cave under the hatch.
 @MainActor
 final class Rehearsal {
     private(set) static var current: Rehearsal?
@@ -50,7 +51,7 @@ final class Rehearsal {
         switch leg {
         case .look: if age > 6 { goOn() }
         case .hatch: if let step = walk(game, to: 12.5) { return step } else { goOn() }
-        case .down: if player.position.y > 6.9, player.grounded { goOn() } else { return Input(move: Vec2(0, 1)) }
+        case .down: if player.position.y > 6.9 { goOn() } else { return Input(move: Vec2(0, 1)) }
         case .right: if player.position.x > 13.4 { goOn() } else { return Input(move: Vec2(1, 0)) }
         case .left: if player.position.x < 10.6 { goOn() } else { return Input(move: Vec2(-1, 0)) }
         case .back: if let step = walk(game, to: 12.5) { return step } else { goOn() }

@@ -304,6 +304,11 @@ struct SoundTableTests {
         func offers(at x: Double, gold: Int) throws -> (GameSession, [DoorOffer]) {
             try store.save(game(gold: gold, x: x))
             let session = GameSession(store: store, sound: nil)
+            // While she learns to walk there are no buttons at the doors.
+            session.step(Input())
+            session.frame(elapsed: 0.01)
+            #expect(session.offers.isEmpty && session.lesson == .walk)
+            for _ in 0..<1200 where session.lesson != nil { session.step(Input()) }
             session.frame(elapsed: 0.01)
             return (session, session.offers)
         }
@@ -314,7 +319,7 @@ struct SoundTableTests {
 
         let (poor, dear) = try offers(at: World.liftHouse, gold: 2)
         let missing = try #require(dear.first { $0.act == .mend(.lift) })
-        #expect(!missing.isOpen && missing.gold == 4 && missing.detail == "2 more gold")
+        #expect(!missing.isOpen && missing.standing == .short(2))
         poor.act(.mend(.lift))
         #expect(poor.game.progress.gold == 2 && poor.game.progress.repairs.isEmpty)
 
@@ -328,9 +333,9 @@ struct SoundTableTests {
 
         var seen: Set<DoorOffer.Act> = []
         for x in stride(from: 0.5, to: 39.5, by: 0.25) {
-            let found = try offers(at: x, gold: 0).1
-            #expect(found.count <= 2)
-            seen.formUnion(found.map(\.act))
+            let doors = shop.scenery.doors(at: Float(x))
+            #expect(doors.count <= 2)
+            seen.formUnion(doors.flatMap { DoorOffer.all(at: $0, shop.game) }.map(\.act))
         }
         #expect(seen == Set([.shop] + Repair.allCases.map { .mend($0) }))
     }

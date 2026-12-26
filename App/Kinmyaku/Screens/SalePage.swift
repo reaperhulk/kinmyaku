@@ -109,9 +109,6 @@ struct SalePage: View {
                 if goal.isForGold { row } else { Button(action: openShop) { row }.buttonStyle(.plain) }
             }
         }
-        if goals.contains(where: \.isForGold) {
-            Text("To mend a house, go and stand at its door.").font(.printed(14, .subheadline)).padding(.top, 10)
-        }
         if !isLow {
             Button("To the shop", action: openShop)
                 .buttonStyle(InkButtonStyle(kind: .red, height: 54, fills: true))

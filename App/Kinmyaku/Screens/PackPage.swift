@@ -125,7 +125,7 @@ struct GoalRow: View {
                 if !goal.isReached { ShareBar(share: goal.share, color: goal.isForGold ? ScreenArt.gold : ScreenArt.indigo) }
                 HStack(spacing: 6) {
                     if goal.isReached { Sign("tick", size: 16) }
-                    Text(goal.isReached ? "Enough" : "\(goal.missing.formatted()) more")
+                    Text(goal.isReached ? (goal.isForGold ? "Enough. Mend it at its door" : "Enough") : "\(goal.missing.formatted()) more")
                 }
                 .font(.printed(14, .subheadline))
                 .foregroundStyle(goal.isReached ? ScreenArt.oldGold : ScreenArt.ink)
