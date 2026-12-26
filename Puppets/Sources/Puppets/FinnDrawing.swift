@@ -11,14 +11,17 @@ private enum FinnArt {
     static let light = lines([
         "M-22,-44C-10,-50 6,-48 18,-41", "M-28,-38C-16,-42 -4,-40 6,-34", "M-36,-28C-34,-20 -34,-10 -36,-2", "M-6,-51C10,-53 24,-47 33,-37"])
     static let dark = lines(["M-30,-34C-26,-26 -26,-18 -28,-8", "M-24,-40C-14,-38 -8,-34 -4,-29", "M-42,-20C-43,-10 -42,2 -39,9"])
-    /// Loose curls behind the ear and at the back of the neck, from the lowest up.
-    static let nape = Shape("M-20,2C-30,-14 -40,-22 -46,-16C-54,-4 -52,16 -46,26C-40,36 -28,40 -20,32Z")
+    /// Loose ends that curl behind the ear and at the back of the neck, from the lowest up.
+    static let nape = Shape("M-18,4C-26,-10 -36,-20 -43,-14C-49,-4 -48,14 -42,22C-37,32 -26,34 -19,28Z")
     static let curls = lines([
-        "M-26,18C-34,28 -36,42 -27,46C-20,48 -16,41 -21,37", "M-34,12C-46,20 -52,34 -44,42C-38,46 -32,40 -36,34",
-        "M-40,0C-55,6 -61,20 -54,28C-48,32 -43,26 -46,21", "M-40,-16C-55,-14 -63,0 -57,9C-52,14 -46,9 -49,3"])
-    /// The wisps that always stand up at the front.
+        "M-26,14C-33,22 -35,34 -28,39C-23,41 -19,37 -22,33", "M-33,8C-42,15 -47,27 -41,34C-36,37 -32,33 -34,28",
+        "M-39,-4C-50,2 -55,14 -50,21C-46,24 -42,20 -43,16", "M-41,-18C-52,-15 -58,-3 -54,5C-50,9 -46,6 -47,1"])
+    /// Fine wisps that will not lie down at the front.
     static let tuft = lines([
-        "M-4,-50C-9,-60 -8,-70 0,-78", "M16,-48C24,-56 34,-59 46,-55", "M3,-50C2,-62 8,-73 20,-79", "M10,-49C13,-61 23,-69 37,-69"])
+        "M3,-51C-2,-57 -2,-64 3,-69", "M30,-42C36,-49 45,-52 53,-48", "M11,-51C9,-60 14,-68 23,-71", "M24,-46C28,-54 37,-59 47,-58", "M17,-49C19,-58 26,-65 37,-66"])
+    static let brow = outline("M-6,-15C-2,-18 4,-18 8,-15.5")
+    static let nose = outline("M17,14C16,18 19,20 21.5,19.5C24.5,19 26,17 25,14")
+    static let closed = outline("M13,27C17,31 25,30.5 29,26")
     static let mouth = Shape("M9,24C15,27 25,27 32,23C31,33 26,37 20,37C14,37 10,32 9,24Z")
     static let teeth = Shape("M15,26C18,27 23,27 26,26L25,30C22,31 18,31 16,30Z")
     /// A sock, seen from the side.
@@ -51,20 +54,6 @@ private struct Fabric {
         mesh.band(one + other.reversed(), ink, line: 0)
     }
 
-    /// A fox's face, printed on the cloth, so that it bends with it. `size` is one unit of the drawing in `u` and in `v`.
-    func fox(_ middle: Point, _ size: Point, _ mesh: inout Mesh) {
-        func put(_ points: [Point], _ ink: Ink, flip: Double = 1) {
-            mesh.round(points.map { at(middle.x + $0.x * flip * size.x, middle.y + $0.y * size.y) }, ink, line: 0)
-        }
-        put(FinnArt.fox, .fox)
-        for flip in [-1.0, 1] {
-            put(FinnArt.foxCheek, .cream, flip: flip)
-            put(FinnArt.foxEar, .dark, flip: flip)
-            put(ellipse(Point(5, 0.5), 1.7, 2, detail: 6), .dark, flip: flip)
-        }
-        put(ellipse(Point(0, 10.6), 2.2, 1.8, detail: 6), .dark)
-    }
-
     /// Key lines down both sides, and across the end.
     func edges(_ mesh: inout Mesh, end: Bool = true) {
         let one = (0...8).map { at(-1, Double($0) / 8) }, other = (0...8).map { at(1, Double($0) / 8) }
@@ -75,9 +64,11 @@ private struct Fabric {
 }
 
 extension Finn {
+    /// Bigger than the shapes above, on a body this small.
+    private static let headSize = 1.05
     /// In tiles: a step with each foot.
     static let strideLength = 0.24
-    private static let hips = Point(0, -44)
+    private static let hips = Point(0, -56)
 
     /// Replaces the mesh with the current pose and his bear, in the same tile coordinates as the game.
     public func draw(into mesh: inout Mesh) {
@@ -97,10 +88,10 @@ extension Finn {
         let side = turn < 0 ? -1.0 : 1
         let giggle = plopLaugh
         // He waddles: his weight goes over each foot in turn, a little too far.
-        let sway = walk * 0.085 * sin(swing) + 0.02 * sin(time * 1.3) * (1 - walk)
-        let dip = walk * 4 * abs(sin(swing)) + 26 * bounce.value + 1.2 * sin(time * 2.1)
+        let sway = walk * (0.12 * sin(swing) + 0.05 * sin(time * 2.3)) + 0.02 * sin(time * 1.3) * (1 - walk)
+        let dip = walk * -5 * abs(sin(swing)) + 26 * bounce.value + 1.2 * sin(time * 2.1)
         let ground = Point(x, floor) * Puppet.unitsPerTile
-        let hips = Point(8 * sway / 0.085 * walk - 16 * rising * side, lerp(-44, -17, low) - 6 * rising + dip * (1 - 0.7 * low))
+        let hips = Point(7 * sin(swing) * walk - 16 * rising * side, lerp(-56, -19, low) - 24 * rising + dip * (1 - 0.7 * low))
         let bent = lean.value + side * (0.85 * rising + 0.13 * cuddle) + sway + giggle
         func chest(_ p: Point) -> Point { ground + hips + turned(p - Self.hips, bent) }
 
@@ -113,10 +104,10 @@ extension Finn {
                 let up = on ? 0 : sin(.pi * (phase - down) / (1 - down))
                 let reach = Self.strideLength * Puppet.unitsPerTile * down
                 var ankle = Point(foot * 17, -6)
-                ankle.x += walk * (along * reach * side - foot * 5)
+                ankle.x += walk * (along * reach * side - foot * 3)
                 ankle.y -= walk * 15 * up
                 let kick = 3 * sin(time * 5 + foot) * low * (0.4 + 0.6 * smile)
-                ankle = lerp(ankle, Point(side * 16 + foot * 30, -15 + kick), low)
+                ankle = lerp(ankle, Point(side * 18 + foot * 34, -15 + kick), low)
                 let hip = hips + Point(foot * 12, 5)
                 let limb = reachLeg(hip, ankle, side: lerp(-side, -foot, low))
                 let line = Limb(root: ground + hip, joint: ground + limb.joint, end: ground + limb.end)
@@ -128,6 +119,7 @@ extension Finn {
             }
         }
         if part == .body {
+            drawSeat(&mesh, side, chest)
             if low < 0.5 { legs() }
             drawShirt(&mesh, side, chest)
             if low >= 0.5 { legs() }
@@ -135,7 +127,7 @@ extension Finn {
             return drawArm(&mesh, -side, chest)
         }
 
-        let head = chest(Point(5 * side, -149)) + Point(0, 10 * bounce.value)
+        let head = chest(Point(5 * side, -164)) + Point(0, 10 * bounce.value)
         let tilt = bent * 0.35 + 0.05 * sin(time * 0.9) + side * (0.16 * cuddle - 0.10 * look.y * -0.6) - sway * 0.8
         drawHead(&mesh, head, tilt)
         drawArm(&mesh, side, chest)
@@ -144,6 +136,7 @@ extension Finn {
     /// The back half of Finn on somebody's shoulders: his body, and the leg on the far side of their neck.
     /// `seat` is where he sits and `ankle` is where that foot is held.
     func drawRidingBehind(_ mesh: inout Mesh, seat: Point, ankle: Point, lean: Double) {
+        drawSeat(&mesh, turn < 0 ? -1 : 1, riding(seat, lean))
         drawShirt(&mesh, turn < 0 ? -1 : 1, riding(seat, lean))
         drawRidingLeg(&mesh, seat: seat, ankle: ankle)
     }
@@ -154,7 +147,7 @@ extension Finn {
         drawRidingLeg(&mesh, seat: seat, ankle: ankle)
         drawArm(&mesh, -side, chest)
         drawArm(&mesh, side, chest)
-        drawHead(&mesh, chest(Point(5 * side, -149)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
+        drawHead(&mesh, chest(Point(5 * side, -164)) + Point(0, 10 * bounce.value), lean * 0.4 + 0.06 * sin(time * 0.9))
     }
 
     private func riding(_ seat: Point, _ lean: Double) -> (Point) -> Point {
@@ -164,7 +157,7 @@ extension Finn {
     private func drawRidingLeg(_ mesh: inout Mesh, seat: Point, ankle: Point) {
         let side = turn < 0 ? -1.0 : 1, hip = seat + Point(side * 5, 8)
         // Down behind the ear, then forward onto the chest.
-        let half = max(21, length(ankle - hip) * 0.54)
+        let half = max(26, length(ankle - hip) * 0.54)
         let limb = reach(from: hip, to: ankle, half, half, bend: side)
         let line = Limb(root: hip, joint: limb.joint, end: limb.end)
         let kick = 0.25 + 0.12 * sin(time * 3.1 + ankle.x)
@@ -175,20 +168,23 @@ extension Finn {
     private var plopLaugh: Double { arms[.clap, default: 0] * 0.05 * sin(time * 15) * sit }
 
     private func reachLeg(_ hip: Point, _ ankle: Point, side: Double) -> (joint: Point, end: Point) {
-        reach(from: hip, to: ankle, 21, 21, bend: side)
+        reach(from: hip, to: ankle, 26, 26, bend: side)
     }
 
     // MARK: Parts
 
+    /// The seat of the trousers, roomy enough for a nappy.
+    private func drawSeat(_ mesh: inout Mesh, _ side: Double, _ chest: (Point) -> Point) {
+        mesh.round(ellipse(Point(-2 * side, -56), 27, 18, detail: 20).map(chest), .sage)
+    }
+
     private func drawShirt(_ mesh: inout Mesh, _ side: Double, _ chest: @escaping (Point) -> Point) {
         let breath = 0.6 * sin(time * 2.1)
-        // The seat of the trousers, roomy enough for a nappy.
-        mesh.round(ellipse(Point(-2 * side, -44), 27, 17, detail: 20).map(chest), .sage)
         let cloth = Fabric { u, v in
             // Narrow shoulders on a long back, and a round tummy that goes first.
             let belly = pow(sin(.pi * pow(v, 1.25) * 0.86), 1.4), front = max(0, u * side)
             let sag = 4 * (1 - u * u) * v
-            return chest(Point(u * (19 + 7 * belly + breath * v) + side * (9 * front * belly), lerp(-112, -45, v) + sag))
+            return chest(Point(u * (19 + 7 * belly + breath * v) + side * (9 * front * belly), lerp(-124, -64, v) + sag))
         }
         cloth.patch(-1...1, 0...1, down: true, .caramel, &mesh)
         cloth.patch(-1...1, 0.90...1, down: false, .caramel2, &mesh)
@@ -201,9 +197,22 @@ extension Finn {
         // Soft and chubby, with the knee low and the cuff loose.
         let leg = limb.cloth(to: 1.92, cap: true, point: 0.06, width: Limb.width(31, 29, 24, swell: 0.05))
         mesh.limb(leg, .sage, creased: true)
-        let cloth = Fabric(at: leg.at), long = length(limb.joint - limb.root) + length(limb.end - limb.joint)
-        cloth.fox(Point(0, 0.40), Point(1 / 15.5, 1 / max(long, 24)), &mesh)
-        mesh.limb(limb.cloth(from: 1.72, to: 1.94, width: { _ in 26 }), .sage2, line: 0.7)
+        drawFox(&mesh, at: limb.at(0.92), angle: atan2(limb.end.y - limb.root.y, limb.end.x - limb.root.x) - .pi / 2)
+        mesh.limb(limb.cloth(from: 1.72, to: 1.94, width: { _ in 26 }), .sage2, line: 0.5)
+    }
+
+    /// A fox's face, printed on the cloth.
+    private func drawFox(_ mesh: inout Mesh, at place: Point, angle: Double) {
+        func put(_ points: [Point], _ ink: Ink, flip: Double = 1) {
+            mesh.round(points.map { place + turned(Point($0.x * flip, $0.y), angle) }, ink, line: 0)
+        }
+        put(FinnArt.fox, .fox)
+        for flip in [-1.0, 1] {
+            put(FinnArt.foxCheek, .cream, flip: flip)
+            put(FinnArt.foxEar, .dark, flip: flip)
+            put(ellipse(Point(5, 0.5), 1.8, 2.1, detail: 6), .dark, flip: flip)
+        }
+        put(ellipse(Point(0, 10.6), 2.4, 1.9, detail: 6), .dark)
     }
 
     /// A sock, with another colour at the toes and the heel.
@@ -221,18 +230,18 @@ extension Finn {
         let front = (1 + which * turn) / 2, swing = 2 * .pi * stride
         func goal(_ arms: Arms) -> Point {
             switch arms {
-            case .rest: Point(which * 35 + 2 * sin(time * 1.1 + which), -64)
+            case .rest: Point(which * 35 + 2 * sin(time * 1.1 + which), -76)
             // Both hands up to keep his balance, as new walkers do.
-            case .balance: Point(which * 53, -122 - 7 * which * sin(swing) - 3 * sin(time * 5 + which))
-            case .reach: Point(turn * (50 + 8 * front), -114 + 18 * front + 4 * sin(swing + which * 1.5))
-            case .up: Point(which * 53 + turn * 6, -134 + 5 * sin(time * 6.5 + which * 0.6))
-            case .wave: lerp(Point(which * 35, -66), Point(which * 54, -126) + turned(Point(0, -9), 0.9 * sin(time * 6.5)), front)
-            case .clap: Point(turn * 16 + which * (11 - 8 * cos(time * 11)), -80)
-            case .hug: Point(turn * (56 - 5 * front), -118 + 14 * front + 2 * sin(time * 3))
+            case .balance: Point(which * 60, -120 - 8 * which * sin(swing) - 3 * sin(time * 5 + which))
+            case .reach: Point(turn * (50 + 8 * front), -126 + 18 * front + 4 * sin(swing + which * 1.5))
+            case .up: Point(which * 53 + turn * 6, -146 + 5 * sin(time * 6.5 + which * 0.6))
+            case .wave: lerp(Point(which * 35, -78), Point(which * 54, -138) + turned(Point(0, -9), 0.9 * sin(time * 6.5)), front)
+            case .clap: Point(turn * 16 + which * (11 - 8 * cos(time * 11)), -92)
+            case .hug: Point(turn * (56 - 5 * front), -130 + 14 * front + 2 * sin(time * 3))
             // On somebody's shoulders, with both hands on their hair.
-            case .hold: Point(turn * (32 + 11 * front), -96 + 2 * sin(time * 2 + which))
-            case .floor: Point(which * 20 + turn * 46, -66)
-            case .pat: which < 0 ? Point(-64, -84 + 8 * sin(time * 8)) : Point(26, -66)
+            case .hold: Point(turn * (32 + 11 * front), -108 + 2 * sin(time * 2 + which))
+            case .floor: Point(which * 20 + turn * 46, -78)
+            case .pat: which < 0 ? Point(-64, -96 + 8 * sin(time * 8)) : Point(26, -78)
             }
         }
         return blended(goal)
@@ -270,7 +279,7 @@ extension Finn {
 
     /// Shoulder, elbow and hand, before he leans.
     func armLimb(_ i: Int) -> Joints.Limb {
-        let which = i == 0 ? -1.0 : 1, shoulder = Point(which * 18, -101)
+        let which = i == 0 ? -1.0 : 1, shoulder = Point(which * 18, -113)
         let r = reach(from: shoulder, to: hands[i].place, 23, 23, bend: elbows[i])
         return .init(root: shoulder, middle: r.joint, end: r.end)
     }
@@ -278,7 +287,7 @@ extension Finn {
     private func drawArm(_ mesh: inout Mesh, _ which: Double, _ chest: @escaping (Point) -> Point) {
         let limb = armLimb(which < 0 ? 0 : 1)
         let arm = Limb(root: chest(limb.root), joint: chest(limb.middle), end: chest(limb.end))
-        handShape(which).draw(&mesh, at: arm.end + arm.way * 3, way: arm.way, side: which, size: 0.7, .fair)
+        handShape(which).draw(&mesh, at: arm.end + arm.way * 3, way: arm.way, side: which, size: 0.72, chubby: true, .fair)
         // A short sleeve over a long one, on a chubby arm.
         mesh.limb(arm.cloth(from: 0.5, to: 1.9, point: 0.06, width: Limb.width(22, 21.5, 17)), .cream, creased: true)
         mesh.limb(arm.cloth(from: 1.72, to: 1.95, width: { _ in 18.5 }), .fawn, line: 0.7)
@@ -289,7 +298,7 @@ extension Finn {
     private func drawHead(_ mesh: inout Mesh, _ centre: Point, _ tilt: Double) {
         // A quick turn of the head keeps some width, so it never looks like a card.
         let across = (turn < 0 ? -1.0 : 1) * max(0.56, abs(turn))
-        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) }
+        func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * Self.headSize }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 
         // Outlines first, so that the locks of each bunch join. They bounce a moment after the head.
@@ -299,9 +308,9 @@ extension Finn {
                     let q = p - root, late = clamp(length(q) / long)
                     return move(root + turned(q, loose * late * late + 0.05 * late * sin(time * 1.8 + Double(i) * 1.9)))
                 }
-                return ribbon(bent, width: { width * (1 - 0.88 * pow($0, 1.6)) })
+                return ribbon(bent, width: { width * (1 - pow($0, 2.2)) })
             }
-            for edge in edges { mesh.stroke(edge, .key, 1.5, closed: true) }
+            for edge in edges { mesh.stroke(edge, .key, 1.2, closed: true) }
             for edge in edges {
                 mesh.band(edge, .ginger, line: 0)
                 let half = edge.count / 2
@@ -309,7 +318,7 @@ extension Finn {
             }
         }
         mesh.fill(FinnArt.nape, .ginger, line: 0.75, by: move)
-        locks(FinnArt.curls, width: 13, from: Point(-30, 0), loose: curls.value * 0.22, long: 50)
+        locks(FinnArt.curls, width: 12, from: Point(-30, -4), loose: curls.value * 0.22, long: 50)
         mesh.fill(FinnArt.face, .fair, by: move)
         for x in [-6.0, 37] { mesh.round(ellipse(Point(x, 21), x < 0 ? 10 : 7, 7.5, detail: 16).map(features), .blush, line: 0) }
 
@@ -317,29 +326,29 @@ extension Finn {
         for x in [3.0, 32] {
             func eye(_ p: Point) -> Point { features(Point(x, 5) + p) }
             if closed {
-                mesh.stroke([Point(-7, 2), Point(-3, -2), Point(3, -2), Point(7, 2)].map(eye), .key, 1)
+                mesh.stroke((0...8).map { let a = (200 + 17.5 * Double($0)) * degrees; return eye(Point(8 * cos(a), 5.5 * sin(a) + 3)) }, .key, 1)
             } else {
                 let gaze = Point(1.6 * look.x, 1.2 * look.y), narrow = x > 20 ? 0.88 : 1
                 mesh.round(ellipse(.zero, 8.8 * narrow, 9, detail: 16).map(eye), .white, line: 0)
                 mesh.round(ellipse(gaze, 7 * narrow, 8, detail: 14).map(eye), .bear2, line: 0)
                 mesh.round(ellipse(gaze, 5 * narrow, 6, detail: 12).map(eye), .dark, line: 0)
                 mesh.round(ellipse(gaze + Point(1.8, -3), 2.2, 2.4, detail: 8).map(eye), .white, line: 0)
-                mesh.stroke([Point(-8 * narrow, -5), Point(-3, -9), Point(3, -9), Point(8 * narrow, -5)].map(eye), .key, 0.8)
+                mesh.stroke((0...8).map { let a = (200 + 17.5 * Double($0)) * degrees; return eye(Point(9.2 * narrow * cos(a), 9.4 * sin(a))) }, .key, 0.9)
             }
-            mesh.stroke([Point(-6, -15), Point(-1, -17.5), Point(4, -17.5), Point(7, -15.5)].map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
+            mesh.stroke(FinnArt.brow.map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
         }
         // A button of a nose.
-        mesh.stroke([Point(16, 14), Point(17, 17.5), Point(21, 18.5), Point(24, 17), Point(24.5, 14)].map(features), .skin2, 1.1)
+        mesh.stroke(FinnArt.nose.map(features), .skin2, 1)
         let open = ramp(0.45, 1, smile) * (1 - cuddle)
         if open > 0.1 {
             func lips(_ p: Point) -> Point { features(Point(p.x, 24 + (p.y - 24) * open)) }
             mesh.fill(FinnArt.mouth, .lip, line: 0.7, by: lips)
             mesh.fill(FinnArt.teeth, .white, line: 0, by: lips)
         } else {
-            mesh.stroke([Point(13, 27), Point(18, 29.5), Point(23, 29.5), Point(28, 26.5)].map(features), .lip, 0.9)
+            mesh.stroke(FinnArt.closed.map(features), .lip, 0.9)
         }
 
-        locks(FinnArt.tuft, width: 11, from: Point(10, -46), loose: -curls.value * 0.16, long: 30)
+        locks(FinnArt.tuft, width: 8, from: Point(16, -42), loose: -curls.value * 0.16, long: 30)
         mesh.fill(FinnArt.crown, .ginger, line: 0.75, by: move)
         for line in FinnArt.light { mesh.stroke(line.map(move), .ginger2, 0.7) }
         for line in FinnArt.dark { mesh.stroke(line.map(move), .rib, 0.6) }

@@ -28,6 +28,7 @@ public struct Finn: Sendable {
     private var plop = 0.0
     private var walked = 0.0
     private var together = 0.0
+    private var reachesFor = 0.0
 
     /// Whole numbers are steps of the same foot.
     var stride = 0.0
@@ -147,6 +148,7 @@ public struct Finn: Sendable {
         together = close ? together + dt : 0
         let hugs = hugging != nil && close
         cuddle += ((hugs ? 1 : 0) - cuddle) * share(7, dt)
+        reachesFor = miner.x
         gesture(dt, sees: sees, close: close, hugs: hugs, far: isFound && sees && !walks && abs(gap) > 1)
     }
 
@@ -160,7 +162,7 @@ public struct Finn: Sendable {
         let now: Arms = if sit > 0.12, sit < 0.88 { .floor }
             else if plop > 0 { .clap }
             else if hugs { .hug }
-            else if walk > 0.4 { abs(pace) > 0.3 && sees ? .reach : .balance }
+            else if walk > 0.4 { sees && abs(reachesFor - x) < 1 ? .reach : .balance }
             else if far { .wave }
             else if close, !isFound || together < 0.8 { .reach }
             else if close { isFound && together > 4 && sin(time * 0.8) > 0 ? .clap : .up }

@@ -59,14 +59,16 @@ struct Hand: Equatable {
     /// - Parameters:
     ///   - end: the end of the arm.
     ///   - way: the direction of the fingers, one unit long.
+    ///   - chubby: short round fingers, for a toddler.
     ///   - side: 1 or -1. Turns the hand over, which puts the thumb on the other side.
-    func draw(_ mesh: inout Mesh, at end: Point, way: Point, side: Double, size: Double = 1, _ skin: Ink) {
+    func draw(_ mesh: inout Mesh, at end: Point, way: Point, side: Double, size: Double = 1, chubby: Bool = false, _ skin: Ink) {
         let across = Point(-way.y, way.x) * side
         func move(_ p: Point) -> Point { end + (way * (p.x - middle.x) + across * (p.y - middle.y)) * size }
         let digits = Self.widths.indices.map { i -> [Point] in
-            let a = points[i * 3], b = points[i * 3 + 1] * 2 - (points[i * 3] + points[i * 3 + 2]) * 0.5, c = points[i * 3 + 2]
+            let a = points[i * 3], short = chubby ? 0.72 : 1, c = lerp(a, points[i * 3 + 2], short)
+            let b = lerp(a, points[i * 3 + 1], short) * 2 - (a + c) * 0.5
             let line = [0, 0.35, 0.7, 1].map { t in lerp(lerp(a, b, t), lerp(b, c, t), t) }
-            let half = Self.widths[i] / 2, sides = ribbon(line, width: { _ in half * 2 })
+            let half = Self.widths[i] / 2 * (chubby ? 1.22 : 1), sides = ribbon(line, width: { _ in half * 2 })
             // A round tip.
             let last = line[3] - line[2], tip = atan2(last.y, last.x)
             let cap = [54.0, 18, -18, -54].map { line[3] + Point(cos(tip + $0 * degrees), sin(tip + $0 * degrees)) * half }
@@ -75,7 +77,7 @@ struct Hand: Equatable {
         let palm = Self.palm.map(move)
         // The outline of the whole hand first, then the parts, with a fine line between the fingers.
         // Small hands have finer lines, so that they stay light.
-        let line = min(1.7, 0.2 + 1.45 * size), crease = min(0.55, 0.5 * size)
+        let line = min(1.7, 0.2 + 1.45 * size), crease = chubby ? 0.26 : min(0.55, 0.5 * size)
         mesh.stroke(palm, .key, line, closed: true)
         for digit in digits { mesh.stroke(digit, .key, line, closed: true) }
         mesh.round(palm, skin, line: 0)
