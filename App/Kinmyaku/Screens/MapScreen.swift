@@ -44,7 +44,7 @@ extension MapState {
             next += [Cell(cell.x - 1, cell.y), Cell(cell.x + 1, cell.y), Cell(cell.x, cell.y - 1), Cell(cell.x, cell.y + 1)]
         }
 
-        let showsHidden = progress.repairs.contains(.observatory)
+        let showsHidden = progress.showsHidden
         for hidden in world.hidden where showsHidden || isOpen(hidden.cell.x, hidden.cell.y) {
             let kind: Marker.Kind = switch hidden.find {
             case .stamp: .stamp

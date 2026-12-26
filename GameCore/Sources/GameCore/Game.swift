@@ -125,6 +125,7 @@ public struct Game: Codable, Sendable {
         player.lampLeft = progress.lampSeconds
         hasSentPack = false
         hasUsedSpareWick = false
+        if progress.assist.spared > 0 { progress.assist.spared = 0 }
         return earned
     }
 
@@ -137,8 +138,8 @@ public struct Game: Codable, Sendable {
     /// Up the rope and out, from anywhere, with everything in the pack.
     @discardableResult
     public mutating func climbRope() -> Bool {
-        guard !isAtSurface, progress.ropes > 0 else { return false }
-        progress.ropes -= 1
+        guard canClimbRope else { return false }
+        if !progress.assist.freeRopes { progress.ropes -= 1 }
         player.position = villageSpot
         player.velocity = .zero
         player.grounded = true
@@ -149,7 +150,11 @@ public struct Game: Codable, Sendable {
     }
 
     @discardableResult
-    public mutating func make(_ repair: Repair) -> Bool { isAtSurface && progress.make(repair) }
+    public mutating func make(_ repair: Repair) -> Bool {
+        guard isAtSurface, progress.make(repair) else { return false }
+        goesWell()
+        return true
+    }
 
     /// The storehouse takes one load home from anywhere on each trip.
     public var canSendPack: Bool {
@@ -192,6 +197,7 @@ public struct Game: Codable, Sendable {
         noticeArrival(&events)
         moveCreatures(dt, &events)
         deeds.count(events)
+        countFaints(events)
         // Looking takes as long as everything else in a step, so when nothing happens a few times a second is enough.
         if !events.isEmpty || Int(time * 4) != Int((time - dt) * 4) { events += earnAchievements().map { .earned($0) } }
         return events
@@ -199,6 +205,7 @@ public struct Game: Codable, Sendable {
 
     private mutating func updateLamp(_ dt: Double, _ events: inout [Event]) {
         guard !isAtSurface, player.lampLeft > 0 else { return }
+        if progress.assist.lamp == .endless { progress.assist.spared += dt; return }
         player.lampLeft -= dt
         if player.lampLeft <= 0 {
             player.lampLeft = 0
@@ -226,6 +233,9 @@ public struct Game: Codable, Sendable {
         coyote = player.grounded ? Feel.lateJump : max(0, coyote - dt)
         jumpBuffer = input.jump && !jumpWasHeld ? Feel.earlyJump : max(0, jumpBuffer - dt)
         jumpWasHeld = input.jump
+        // Climbs by itself, except while she works at the wall with the pickaxe.
+        if progress.assist.easyClimb, input.jump, !input.swing, player.wall != 0, Double(player.wall) * stick > 0, player.velocity.y >= 0,
+           player.line == nil, !player.isSwimming { jumpBuffer = Feel.earlyJump }
         if player.grounded || player.wall != 0 { hasSprung = false }
         if jumpBuffer > 0 {
             if player.line != nil {
@@ -554,7 +564,7 @@ public struct Game: Codable, Sendable {
     }
 
     mutating func hurt(_ events: inout [Event]) {
-        guard player.invulnerable == 0 else { return }
+        guard player.invulnerable == 0, !progress.assist.staysWell else { return }
         player.invulnerable = 1.2
         player.health -= 1
         events.append(.hurt)

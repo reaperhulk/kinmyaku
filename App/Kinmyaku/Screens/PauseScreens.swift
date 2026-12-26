@@ -34,6 +34,7 @@ struct PauseScreen: View {
     let openAchievements: () -> Void
     let openSettings: () -> Void
     let openHowToPlay: () -> Void
+    let openAssist: () -> Void
     /// Nil at the surface, where there is nowhere to go home from.
     var goHome: (() -> Void)?
     /// Nil until the story is over.
@@ -63,6 +64,7 @@ struct PauseScreen: View {
                     choice("medal", "Achievements", .blue, openAchievements)
                     choice("settings", "Settings", .blue, openSettings)
                     choice("help", "How to play", .blue, openHowToPlay)
+                    choice("heart", "Assist", .blue, openAssist)
                     if let climbRope { choice("house", "Rope home", .paper, climbRope) }
                     if let sendPack { choice("send", "Send pack", .paper, sendPack) }
                     if let goHome { choice("house", "Go home", .paper, goHome) }

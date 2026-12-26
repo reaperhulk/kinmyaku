@@ -103,9 +103,13 @@ struct PlayDisplay: View {
 
     private var health: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 1) {
-                ForEach(0..<max(state.maxHealth, 1), id: \.self) { index in
-                    Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+            VStack(alignment: .leading, spacing: 1) {
+                ForEach(heartRows, id: \.lowerBound) { row in
+                    HStack(spacing: 1) {
+                        ForEach(row, id: \.self) { index in
+                            Drawing(index < state.health ? "Icons/heart" : "Icons/heart_empty", 21)
+                        }
+                    }
                 }
             }
             .modifier(LastHeartBeat(isBeating: state.health == 1))
@@ -138,6 +142,12 @@ struct PlayDisplay: View {
         .plaque()
         .takesRoom()
         .allowsHitTesting(false)
+    }
+
+    /// In two rows when there are too many for one.
+    private var heartRows: [Range<Int>] {
+        let count = max(state.maxHealth, 1), length = count > 8 ? (count + 1) / 2 : count
+        return stride(from: 0, to: count, by: length).map { $0..<min($0 + length, count) }
     }
 
     private func airColor(_ bubbles: Int) -> Color {

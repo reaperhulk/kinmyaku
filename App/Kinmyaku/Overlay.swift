@@ -93,6 +93,7 @@ struct Overlay: View {
         case .play:
             PlayPage(session: session).environment(\.takesFocus, false)
             if session.isAskingToGoHome { GoHome(session: session) }
+            if session.isOfferingAssist { AssistOffer(open: session.openAssist, close: session.declineAssist) }
         case .title, .riding: EmptyView()
         case .village:
             // Reading `status` keeps this page in step with the rules.
@@ -108,7 +109,7 @@ struct Overlay: View {
             let isOver = session.game.progress.isFinished && session.status.isAtSurface
             let message: (() -> Void)? = isOver ? { session.readMessage() } : nil, credits: (() -> Void)? = isOver ? { session.showCredits() } : nil
             PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome,
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, openAssist: { session.open(.assist) }, goHome: goHome,
                         readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
                         climbRope: session.hands != .touch && !session.status.isAtSurface && session.game.progress.ropes > 0 ? { session.close(); session.climbRope() } : nil,
                         sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil)
@@ -119,6 +120,7 @@ struct Overlay: View {
             }
         case .achievements: AchievementsScreen(state: AchievementsState(session.game), close: session.close)
         case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
+        case .assist: AssistScreen(assist: session.game.progress.assist, change: session.setAssist, close: session.close)
         case .settings: if !session.isAtTitle { settings }
         case .slots: if !session.isAtTitle { slots }
         case .goTo: GoToScreen(places: Warp.all.map { .init(title: $0.title, group: $0.group.rawValue) }, go: { session.go(to: Warp.all[$0]) }, close: session.close)
@@ -146,10 +148,10 @@ struct Overlay: View {
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
-        case .village, .pack, .map, .stamps, .achievements, .help, .goTo: waves(session.layout.controlHalf)
+        case .village, .pack, .map, .stamps, .achievements, .help, .assist, .goTo: waves(session.layout.controlHalf)
         case .pause, .settings, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
-        case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
+        case .play where session.isAsking: Color.black.opacity(0.58)
         default: EmptyView()
         }
     }
@@ -198,7 +200,7 @@ private struct PlayPage: View {
         guard !status.isAtSurface else { return [] }
         if !status.liftDestinations.isEmpty { actions.append(PlayAction(sign: "lift", title: "Lift", action: session.openLift)) }
         if status.canSendPack { actions.append(PlayAction(sign: "send", title: "Send pack", action: session.sendPack)) }
-        if status.ropes > 0 { actions.append(PlayAction(sign: "climb", title: "Rope home (\(status.ropes))", action: session.climbRope)) }
+        if status.canClimbRope { actions.append(PlayAction(sign: "climb", title: status.hasFreeRopes ? "Rope home" : "Rope home (\(status.ropes))", action: session.climbRope)) }
         // Always offered, so there is a way home from any spot.
         actions.append(PlayAction(sign: "house", title: "Go home", action: session.askToGoHome))
         return actions
@@ -365,7 +367,7 @@ private struct GoHome: View {
     var body: some View {
         PaperCard(width: 360) {
             Text("Go straight home?").font(.carved(24, .title2)).accessibilityAddTraits(.isHeader)
-            Text("Half of the ore in your pack settles back into the rock. You keep all of your gold.")
+            Text(session.game.progress.losesOre ? "Half of the ore in your pack settles back into the rock. You keep all of your gold." : "Everything in your pack comes home with you.")
                 .font(.printed(16)).multilineTextAlignment(.center)
             Button("Go home", action: session.giveUp).buttonStyle(InkButtonStyle(kind: .red, height: 54, fills: true))
             Button("Keep digging") { session.isAskingToGoHome = false }
