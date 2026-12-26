@@ -441,6 +441,18 @@ func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [Scene
         #expect(effects.particles.isEmpty)
     }
 
+    @Test func aBlastShowsItsPicturesInTurnAndIsOver() {
+        var effects = Effects(), seen: [Int] = []
+        effects.handle(.exploded(Cell(4, 5)), player: SIMD2(4.5, 5))
+        effects.handle(.stomped(Cell(4, 5)), player: SIMD2(4.5, 5))
+        #expect(effects.bursts.count == 2)
+        for _ in 0..<60 {
+            if let burst = effects.bursts.first(where: { $0.part == "blast" }), let now = burst.now, seen.last != now.picture { seen.append(now.picture) }
+            effects.update(elapsed: 1 / 120, world: World(width: 9, height: 9), player: SIMD2(4.5, 5))
+        }
+        #expect(seen == [1, 2, 3, 4] && effects.bursts.isEmpty)
+    }
+
     @Test func instancesMatchTheShader() {
         #expect(MemoryLayout<PartInstance>.stride == 80 && MemoryLayout<PartPiece>.stride == 32)
     }

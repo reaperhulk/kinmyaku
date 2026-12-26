@@ -58,11 +58,10 @@ struct TreasureShelf: View {
         }
     }
 
+    /// It holds things on its upper edge and has a bracket at each end.
     private var board: some View {
-        Rectangle().fill(Color(red: 0.55, green: 0.36, blue: 0.24))
-            .frame(height: 9)
-            .overlay(alignment: .top) { Rectangle().fill(Color(red: 0.76, green: 0.56, blue: 0.37)).frame(height: 3) }
-            .overlay { Rectangle().stroke(ScreenArt.ink, lineWidth: 1.5) }
+        ScreenArt.stretching("shelf_board", 4, 26, 4, 26)
+            .frame(height: 22)
             .accessibilityHidden(true)
     }
 
