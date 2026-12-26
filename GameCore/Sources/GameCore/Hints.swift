@@ -1,7 +1,10 @@
+import Foundation
+
 extension Game {
     /// A line of help for the hand-made room she is in, when hints are switched on and something is left to find there.
     public var roomHint: String? {
         guard progress.assist.hints else { return nil }
+        if let place = sidePlace { return lanternHint(in: place) }
         let middle = Cell(Int(player.position.x.rounded(.down)), Int((player.position.y - Player.height / 2).rounded(.down)))
         guard let placed = world.room(at: middle.x, middle.y), let room = Room.named(placed.name) else { return nil }
         let isLeft = { (find: HiddenFind) in placed.contains(find.cell.x, find.cell.y) }
@@ -18,6 +21,17 @@ extension Game {
         }
         if world.hidden.contains(where: { if case .elara = $0.find { isLeft($0) } else { false } }) { return "Somebody small is asleep in this room" }
         return nil
+    }
+
+    /// Which way the nearest dark lantern is, in a place whose way on is shut until all of them burn.
+    private func lanternHint(in place: SidePlace) -> String? {
+        let p = player.position
+        let away = lanterns(in: place).filter { !$0.isLit }.map { Vec2(Double($0.cell.x) + 0.5 - p.x, Double($0.cell.y) + 1 - p.y) }
+        guard let nearest = away.min(by: { hypot($0.x, $0.y) < hypot($1.x, $1.y) }) else { return nil }
+        let upOrDown = nearest.y < -2 ? "up" : nearest.y > 2 ? "down" : nil
+        let side = nearest.x < -2 ? "to the left" : nearest.x > 2 ? "to the right" : nil
+        let way = [upOrDown, side].compactMap { $0 }
+        return "The nearest dark lantern is " + (way.isEmpty ? "right here" : way.joined(separator: " and "))
     }
 }
 
