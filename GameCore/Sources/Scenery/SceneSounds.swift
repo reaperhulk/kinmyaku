@@ -71,7 +71,7 @@ public struct SceneSounds: Sendable {
 
     /// Every file that can be asked for, for tests.
     public static var files: Set<String> {
-        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)"] } + ["room_entered", "lamps_lit"]).union(SkyMoments.files)
+        Set(voices.values.flatMap(\.files) + (1...Layer.allCases.count).map { "gate_\($0)" } + (1...3).flatMap { ["wind_gust_\($0)"] } + ["room_entered", "lamps_lit"]).union(SkyMoments.files).union(Fireworks.files)
     }
     public static let loops = Set(voices.values.compactMap { if case .loop(let name, _) = $0 { name } else { nil } })
 
@@ -198,7 +198,7 @@ extension Scenery {
         for stage in madeRooms.stages(in: view) { add(stage) }
         if let nursery { add(nursery.stage) }
         if view.camera.y - view.reach.y < 0 {
-            let strengths = conditions.map { $0.strength(game.progress.repairs, sky.strength) }
+            let strengths = conditions.map { $0.strength(game.progress.repairs, flourishes, sky.strength) }
             add(villageBack) { strengths[$0] > 0.5 }
         }
         if view.camera.y + view.reach.y > SeamHall.top { for stage in hall?.stages ?? [] { add(stage) } }

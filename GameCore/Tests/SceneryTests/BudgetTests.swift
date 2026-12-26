@@ -48,6 +48,34 @@ import Testing
         Dictionary(uniqueKeysWithValues: try SceneName.allCases.map { ($0, try sheet($0)) })
     }
 
+    /// What each flourish adds where it adds the most, on every screen.
+    private static func costsOfFlourishes(_ sheets: [SceneName: PartSheet], _ skies: Skies) throws -> [String] {
+        var game = Game(world: World(seed: 1)), most: [Flourish: Cost] = [:]
+        game.progress.repairs = Set(Repair.allCases)
+        var scenery = Scenery(game.world, sheets: sheets, skies: skies)
+        for sky in [SkyName.night, .dusk, .dawn] {
+            scenery.show(SkyState(sky), atOnce: true)
+            for (index, camera) in (stride(from: Float(-36), through: 76, by: 8).map { SIMD2($0, -0.4) } + stride(from: Float(20), to: 300, by: 7).map { SIMD2(20, $0) }).enumerated() {
+                scenery.showFireworks(at: Float(index) * 1.3)
+                for reach in screens {
+                    let view = View(camera: camera, reach: reach)
+                    scenery.flourishes = []
+                    let plain = cost(scenery.picture(game, view, time: Double(index), blend: 1), sheets, view)
+                    for flourish in Flourish.allCases {
+                        scenery.flourishes = [flourish]
+                        var more = cost(scenery.picture(game, view, time: Double(index), blend: 1), sheets, view)
+                        (more.parts, more.batches, more.layers) = (more.parts - plain.parts, more.batches - plain.batches, more.layers - plain.layers)
+                        most[flourish, default: Cost()].grow(to: more)
+                    }
+                }
+            }
+        }
+        return Flourish.allCases.map { flourish in
+            let cost = most[flourish] ?? Cost()
+            return String(format: "+ %@: %d parts, %d batches, %.2f layers", flourish.rawValue, cost.parts, cost.batches, cost.layers)
+        }
+    }
+
     @Test func picturesStayWithinTheirBudget() throws {
         let sheets = try Self.sheets(), memory = sheets.mapValues(Self.memory)
         let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Assets/World").standardizedFileURL
@@ -87,7 +115,7 @@ import Testing
             #expect(cost.memory <= 100, "\(place) needs \(cost.memory) MB of pictures")
         }
         guard isReport else { return }
-        var lines: [String] = []
+        var lines = try Self.costsOfFlourishes(sheets, skies)
         for (place, cost) in costs.sorted(by: { $0.key < $1.key }) {
             lines.append(String(format: "%@: %d parts, %d batches, %.1f layers, %.0f MB", place, cost.parts, cost.batches, cost.layers, cost.memory))
         }
