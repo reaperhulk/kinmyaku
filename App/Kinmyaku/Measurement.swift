@@ -69,8 +69,6 @@ enum Measurement {
 
     /// Everything mended, with her standing at `spot`, in the words of a saved game. Maybe with the best tools too.
     static func game(_ world: World, at spot: Vec2, hasTools: Bool = false, isParty: Bool = false) -> Game {
-        var world = world
-        if isParty { world.openNursery() }
         let data = try! JSONEncoder().encode(Game(world: world))
         var text = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
         var progress = text["progress"] as! [String: Any], player = text["player"] as! [String: Any]
