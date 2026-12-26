@@ -6,6 +6,7 @@ each edge must keep its shape. Pictures in Glyphs are one ink on clear, to be ti
 import json
 from concurrent.futures import ProcessPoolExecutor
 from ink import *
+from PIL import ImageDraw
 from draw import crystals, nuggets
 P = 3; META = {}; JOBS = []
 def pathof(pts): return 'M' + 'L'.join(f'{x:.2f},{y:.2f}' for x, y in pts) + 'Z'
@@ -217,15 +218,29 @@ def seal():
 art('seal', seal(), 36, 60, 0, wear=1.4)
 
 def textures(out):
-    """Paper and wave cloth that repeat without a seam, 256 points across."""
+    """Paper, hemp leaf cloth and the rock of the map. They all repeat without a seam, 256 points across."""
     n = 512; r = np.random.default_rng(3); w = lambda sx, sy, k: (lambda a: a / a.std())(G(np.random.default_rng(k).standard_normal((n, n)).astype(f), (sy, sx), mode='wrap')); y, x = np.mgrid[0:n, 0:n].astype(f)
     grain = np.sin(2 * np.pi * (y / n * 34 + .55 * w(60, 18, 1))); im = np.zeros((n, n, 3), f) + rgb('ecdcb4'); im = im * (1 + .016 * grain + .014 * w(1, 1, 2) + .016 * w(9, 1.1, 4) + .018 * w(40, 40, 5))[..., None]
     sp = smooth(w(2.6, 2.2, 6), 3.0, 3.7) * .25; im = mix(im, im * rgb('c79a62'), sp); save(out / 'paper.jpg', im, quality=90)
-    R = n / 8; d = np.full((n, n), 9., f); top = np.full((n, n), -1.)                    # seigaiha: rows of overlapping rings
-    for row in range(-2, 34):
-        cy = (row + 1) * R / 2; ox = R if row % 2 else 0; cx = np.round((x - ox) / (2 * R)) * 2 * R + ox; q = np.hypot(x - cx, y - cy) / R; m = (q <= 1) & (y <= cy + R); d = np.where(m, q, d)
-    ring = np.max([near(np.abs(d - k) * R, 1.3) for k in (.98, .72, .46, .2)], 0); c = np.zeros((n, n, 3), f) + rgb('16294b'); c = mix(c, rgb('27466f'), ring * (.62 + .16 * np.clip(w(30, 30, 8), -2, 2))); save(out / 'waves.jpg', c * (1 + .03 * w(1.1, 1.1, 9) + .02 * grain)[..., None], quality=90)
-    META['paper'] = META['waves'] = dict(size=[256, 256], repeats=True)
+    k = 4; W, H = n / 7, n / 4; z = Image.new('L', (n * k, n * k)); pen = ImageDraw.Draw(z)                    # asanoha: threes of leaves in every triangle
+    def line(p, q, wide): pen.line([(p[0] * k, p[1] * k), (q[0] * k, q[1] * k)], fill=255, width=wide)
+    for row in range(-1, 9):
+        for col in range(-1, 9):
+            X, Y = (col + (row % 2) / 2) * W, row * H / 2; p, q = (X, Y), (X + W, Y)
+            for end in (-1, 1):
+                tip = (X + W / 2, Y + end * H / 2); mid = (X + W / 2, Y + end * H / 6)
+                for t in (p, q, tip): line(t, mid, 7)
+                line(p, tip, 7); line(q, tip, 7)
+            line(p, q, 7)
+    leaf = np.asarray(z.resize((n, n), 1)).astype(f) / 255; c = np.zeros((n, n, 3), f) + rgb('16294b'); c = mix(c, rgb('27466f'), leaf * (.6 + .16 * np.clip(w(30, 30, 8), -2, 2)))
+    save(out / 'cloth.jpg', np.clip(c * (1 + .03 * w(1.1, 1.1, 9) + .02 * grain)[..., None], 0, 1), quality=90); META['paper'] = META['cloth'] = dict(size=[256, 256], repeats=True)
+    for name, (ground, dark, base, light, vein) in MAP_ROCK.items():                                             # the prints of the ground itself, in two quiet tones
+        ink, tone, second = np.moveaxis(np.asarray(Image.open(ROOT / f'Assets/World/Ground/{ground}.png').convert('RGB').resize((n, n), 1)).astype(f) / 255, 2, 0)
+        c = mix(rgb(dark), rgb(base), smooth(tone, .1, .5)); c = mix(c, rgb(light), smooth(tone, .55, 1) * .8); c = mix(c, rgb(vein), second * .55); c = mix(c, rgb(dark) * .82, ink * .6)
+        save(out / f'map_{name}.jpg', np.clip(c * (1 + .02 * grain)[..., None], 0, 1), quality=88); META[f'map_{name}'] = dict(size=[256, 256], repeats=True)
+# For each layer: the ground it borrows, its shade, its colour, its light side and what runs through it.
+MAP_ROCK = dict(cedarRoots=('stone', '34526b', '3f6079', '4b6d86', '4b6d86'), fireAndIce=('ice', '3b748c', '4585a0', '5595ae', '7fb3c4'), roseCity=('strata', '9f625e', 'ae716a', 'bb8078', 'c48f7c'),
+                redEarth=('redearth', '934c33', 'a35839', 'b06846', 'b8794f'), edgeOfTheSea=('causeway', '275670', '2f6480', '3c7590', '4a7f8c'), theSeam=('seamrock', '38356a', '43407a', '504d88', 'c79a48'))
 def borrowed(out):
     """Pictures the world already has, at the size the screens show them."""
     A = ROOT / 'Art/parts'

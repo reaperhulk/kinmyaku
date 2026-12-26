@@ -126,12 +126,14 @@ private struct MountainOverview: View {
                             }
                             .multilineTextAlignment(.leading)
                             .foregroundStyle(ScreenArt.paper)
+                            .shadow(color: ScreenArt.deepInk, radius: 1.5)
                             .padding(.leading, 26)
                             .padding(.trailing, 4)
                             .padding(.top, 6)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            .background(MapBand.rock[band.id])
-                            .overlay(alignment: .top) { if band.id > 0 { ScreenArt.paper.frame(height: 1.5) } }
+                            .background { ScreenArt.texture(band.print) }
+                            .clipped()
+                            .overlay(alignment: .top) { if band.id > 0 { ScreenArt.ink.frame(height: 2) } }
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -156,9 +158,10 @@ struct MapBand: Identifiable, Equatable {
     let rows: Range<Int>
 
     static let names = ["Cedar Roots", "Fire and Ice", "Rose City", "Red Earth", "Edge of the Sea", "The Seam"]
-    static let rock: [Color] = [0x3f6079, 0x4a8aa2, 0xb0716a, 0xa5583a, 0x2f6480, 0x43407a].map(Color.init(hex:))
     static let sky = Color(hex: 0xd9c79a)
-    static let strata: [Color] = [0x34526b, 0x3f7a93, 0x9f625e, 0x934c33, 0x275670, 0x38356a].map(Color.init(hex:))
+    private static let prints = ["map_cedarRoots", "map_fireAndIce", "map_roseCity", "map_redEarth", "map_edgeOfTheSea", "map_theSeam"]
+    /// The rock of this layer, printed quietly.
+    var print: String { Self.prints[id] }
 
     static func rows(of band: Int, height: Int) -> Range<Int> {
         let start = min(band * Layer.rows, height)
@@ -186,8 +189,9 @@ private struct MapBandView: View {
     var body: some View {
         let left = (width - tile * CGFloat(state.width)) / 2
         ZStack(alignment: .topLeading) {
+            ScreenArt.texture(band.print).frame(width: width, height: CGFloat(band.rows.count) * tile).clipped()
             Canvas { context, size in
-                drawRock(context, size)
+                drawSeam(context, size)
                 drawGround(context, left)
             }
             Text(isSmall ? MapBand.names[band.id] : "\(MapBand.names[band.id]) · \(band.rows.lowerBound) m")
@@ -251,26 +255,20 @@ private struct MapBandView: View {
             .accessibilityLabel(name)
     }
 
-    /// The layer's colour with a few darker beds in it, and a pale line where one layer meets the next.
-    private func drawRock(_ context: GraphicsContext, _ size: CGSize) {
-        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(MapBand.rock[band.id]))
-        for bed in 0..<max(3, band.rows.count / 4) {
-            let base = (CGFloat(bed) + 0.6) * tile * 4
-            var line = Path()
-            line.move(to: CGPoint(x: 0, y: base))
-            for x in stride(from: 0, through: size.width + 8, by: 8) {
-                let sway = sin(x / 47 + CGFloat(bed) * 2.1) * 4 + sin(x / 19 + CGFloat(bed) * 5.3) * 1.5
-                line.addLine(to: CGPoint(x: x, y: base + sway))
-            }
-            context.stroke(line, with: .color(MapBand.strata[band.id]), lineWidth: 2 + CGFloat(bed * 7 % 4))
-        }
+    /// Where one layer meets the next, a crack mended with gold.
+    private func drawSeam(_ context: GraphicsContext, _ size: CGSize) {
         guard band.id > 0 else { return }
-        var edge = Path()
-        edge.move(to: CGPoint(x: 0, y: 3))
-        for x in stride(from: 0, through: size.width + 4, by: 4) {
-            edge.addLine(to: CGPoint(x: x, y: 3 + 1.8 * sin(x / 7)))
+        var crack = Path()
+        crack.move(to: CGPoint(x: 0, y: 3))
+        // The same uneven steps every time it is drawn.
+        var x: CGFloat = 0, step = band.id * 7
+        while x < size.width {
+            x += CGFloat(9 + step * 5 % 13)
+            step += 1
+            crack.addLine(to: CGPoint(x: x, y: CGFloat(1 + step * step % 6)))
         }
-        context.stroke(edge, with: .color(ScreenArt.paper), lineWidth: 2)
+        context.stroke(crack, with: .color(ScreenArt.ink), style: StrokeStyle(lineWidth: isSmall ? 3 : 5, lineJoin: .round))
+        context.stroke(crack, with: .color(ScreenArt.gold), style: StrokeStyle(lineWidth: isSmall ? 1.2 : 2, lineJoin: .round))
     }
 
     /// Opened ground is bare paper with an ink line round it. Runs of tiles are joined, so no seams show.

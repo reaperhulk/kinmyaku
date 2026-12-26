@@ -50,37 +50,50 @@ struct PauseScreen: View {
 
     var body: some View {
         GeometryReader { space in
-            let isLow = space.size.height < 560 && space.size.width > 420
-            PaperCard(width: isLow ? 540 : 360) {
+            let isLow = space.size.height < 560 && space.size.width > 420, isLarge = min(space.size.width, space.size.height) >= 700
+            PaperCard(width: isLow ? 560 : isLarge ? 440 : 360) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Paused").font(.carved(28, .title)).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Text("\(mended) of \(Repair.allCases.count) mended").font(.printed(16, .callout))
                 }
                 if !isLow { GoldLine(share: Double(mended) / Double(Repair.allCases.count)) }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: isLow ? 2 : 1), spacing: 9) {
-                    choice("play", "Keep digging", .red, resume)
-                    choice("map", "Map", .blue, openMap)
-                    choice("stamp", "Stamp book", .blue, openStamps)
-                    choice("medal", "Achievements", .blue, openAchievements)
-                    choice("settings", "Settings", .blue, openSettings)
-                    choice("help", "How to play", .blue, openHowToPlay)
-                    choice("heart", "Assist", .blue, openAssist)
-                    if let climbRope { choice("house", "Rope home", .paper, climbRope) }
-                    if let blowWhistle { choice("whistle", "Whistle", .paper, blowWhistle) }
-                    if let sendPack { choice("send", "Send pack", .paper, sendPack) }
-                    if let goHome { choice("house", "Go home", .paper, goHome) }
-                    if let openSlots { choice("back", "Saved games", .paper, openSlots) }
-                    if let openGoTo { choice("map", "Test: go to", .paper, openGoTo) }
+                choice("play", "Keep digging", .red, resume)
+                grid(isLow || isLarge ? 3 : 2) {
+                    tile("map", "Map", isLow, openMap)
+                    tile("stamp", "Stamp book", isLow, openStamps)
+                    tile("medal", "Achievements", isLow, openAchievements)
+                    tile("settings", "Settings", isLow, openSettings)
+                    tile("help", "How to play", isLow, openHowToPlay)
+                    tile("heart", "Assist", isLow, openAssist)
                 }
-                if readMessage != nil || showCredits != nil {
-                    HStack(spacing: 9) {
-                        if let readMessage { choice("stamp", "Message", .gold, readMessage) }
-                        if let showCredits { choice("play", "Credits", .gold, showCredits) }
-                    }
+                let rest = others
+                if rest.count == 1, let only = rest.first {
+                    choice(only.sign, only.title, only.kind, only.action)
+                } else if !rest.isEmpty {
+                    grid(isLow && rest.count > 2 ? 3 : 2) { ForEach(rest) { choice($0.sign, $0.title, $0.kind, $0.action) } }
                 }
             }
         }
+    }
+
+    private struct Other: Identifiable {
+        let sign: String, title: String, kind: InkButtonStyle.Kind, action: () -> Void
+        var id: String { title }
+    }
+
+    /// What is only there some of the time.
+    private var others: [Other] {
+        let all: [(String, String, InkButtonStyle.Kind, (() -> Void)?)] = [
+            ("house", "Rope home", .paper, climbRope), ("whistle", "Whistle", .paper, blowWhistle), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
+            ("stamp", "Message", .gold, readMessage), ("play", "Credits", .gold, showCredits),
+            ("back", "Saved games", .paper, openSlots), ("map", "Test: go to", .paper, openGoTo)
+        ]
+        return all.compactMap { sign, title, kind, action in action.map { Other(sign: sign, title: title, kind: kind, action: $0) } }
+    }
+
+    private func grid(_ count: Int, @ViewBuilder _ content: () -> some View) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: count), spacing: 9, content: content)
     }
 
     private func choice(_ sign: String, _ title: String, _ kind: InkButtonStyle.Kind, _ action: @escaping () -> Void) -> some View {
@@ -88,6 +101,14 @@ struct PauseScreen: View {
             HStack(spacing: 9) { Sign(sign, size: 22); Text(title) }
         }
         .buttonStyle(InkButtonStyle(kind: kind, size: 18, height: 54, fills: true))
+    }
+
+    /// A page to open, with its sign above its name.
+    private func tile(_ sign: String, _ title: String, _ isLow: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) { Sign(sign, size: isLow ? 24 : 32); Text(title) }
+        }
+        .buttonStyle(InkButtonStyle(kind: .blue, size: 16, height: isLow ? 64 : 84, fills: true))
     }
 }
 

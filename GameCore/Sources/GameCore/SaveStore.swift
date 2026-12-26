@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(Glibc)
+import Glibc
+#endif
 
 /// Keeps one saved game and the one before it, so an interrupted write never loses the mountain.
 public struct SaveStore: Sendable {
@@ -57,25 +60,61 @@ public struct SaveStore: Sendable {
 
     private let current: URL
     private let previous: URL
+    /// The one being written.
+    private let next: URL
     /// A save that this game cannot read, from a version too old or too new. It is never lost, and the first one stays.
     private let unreadable: URL
 
     public init(directory: URL) {
         current = directory.appending(path: "kinmyaku.save")
         previous = directory.appending(path: "kinmyaku.previous.save")
+        next = directory.appending(path: "kinmyaku.next.save")
         unreadable = directory.appending(path: "kinmyaku.unreadable.save")
     }
 
-    public func save(_ game: Game) throws {
+    public func save(_ game: Game) throws { try save(game, trusting: false) }
+
+    /// - Parameter trusting: the newest save was written by this same run of the game, so it need not be read again.
+    func save(_ game: Game, trusting: Bool) throws {
         let data = try JSONEncoder().encode(Envelope(version: Self.version, game: game))
-        if (try? read(current)) != nil {
-            try? FileManager.default.removeItem(at: previous)
-            try FileManager.default.copyItem(at: current, to: previous)
-        } else {
-            // Does nothing when there is no save yet, or when one was put aside before.
-            try? FileManager.default.copyItem(at: current, to: unreadable)
+        // Written beside the others first, so a full phone or a dead battery leaves them as they were.
+        try? FileManager.default.removeItem(at: next)
+        do { try write(data, to: next) } catch {
+            try? FileManager.default.removeItem(at: next)
+            throw error
         }
-        try data.write(to: current, options: .atomic)
+        if FileManager.default.fileExists(atPath: current.path) {
+            if trusting || (try? read(current)) != nil {
+                try rename(current, to: previous)
+            } else {
+                // Does nothing when one was put aside before.
+                try? FileManager.default.copyItem(at: current, to: unreadable)
+            }
+        }
+        // Between the two moves there is only the previous save, which `load` finds.
+        try rename(next, to: current)
+    }
+
+    /// The words are on the disk before anything that is done afterwards, even when the power goes.
+    private func write(_ data: Data, to url: URL) throws {
+        try data.write(to: url)
+        let file = try FileHandle(forWritingTo: url)
+        defer { try? file.close() }
+        #if canImport(Darwin)
+        // Not every disk knows this one.
+        if fcntl(file.fileDescriptor, F_BARRIERFSYNC) != -1 { return }
+        #endif
+        try file.synchronize()
+    }
+
+    /// Takes the place of whatever is there, in one step.
+    private func rename(_ url: URL, to target: URL) throws {
+        #if canImport(Darwin)
+        let result = Darwin.rename(url.path, target.path)
+        #else
+        let result = Glibc.rename(url.path, target.path)
+        #endif
+        guard result == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
 
     /// The newest save that can be read, or nil when there is none.
