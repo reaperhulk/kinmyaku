@@ -179,6 +179,7 @@ final class GameView: UIView {
         for _ in 0..<steps {
             #if DEBUG || MEASURE
             if let trip = Rehearsal.current { input = trip.input(session) }
+            if let leaving = Leaving.current { input = leaving.input(session) }
             #endif
             session.step(input)
         }
@@ -188,6 +189,7 @@ final class GameView: UIView {
         session.frame(elapsed: elapsed)
         #if DEBUG || MEASURE
         Rehearsal.current?.look(at: session, elapsed: elapsed)
+        Leaving.current?.look(at: session, elapsed: elapsed)
         #endif
         lap("session")
         lastFrame = link.targetTimestamp
