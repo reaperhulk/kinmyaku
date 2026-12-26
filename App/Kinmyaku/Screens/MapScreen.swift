@@ -61,7 +61,7 @@ struct MapScreen: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Map", most: CGSize(width: 1040, height: .infinity), close: close) { size in
+        MenuFrame(title: "Map", most: CGSize(width: 1040, height: CGFloat.infinity), close: close) { size in
             // Clear of the border. On a wide sheet the rock runs on past both sides of the mountain.
             let overview: CGFloat = size.width < 600 ? 92 : 148
             let width = size.width - 22 - overview

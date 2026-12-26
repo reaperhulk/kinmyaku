@@ -109,7 +109,9 @@ final class GameView: UIView {
         super.didMoveToWindow()
         displayLink?.invalidate()
         displayLink = nil
-        guard window != nil else { return }
+        guard let window else { return }
+        // On an iPad. Anything smaller has no room for the menus.
+        window.windowScene?.sizeRestrictions?.minimumSize = CGSize(width: 400, height: 600)
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
         framesWanted = 0
         link.add(to: .main, forMode: .common)

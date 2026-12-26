@@ -75,7 +75,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pack, pause, map, stamps, achievements, settings, help, slots
+        case pack, pause, map, stamps, achievements, settings, help, slots, goTo
         /// A scene plays by itself.
         case story
         case message
@@ -210,7 +210,7 @@ final class GameSession {
         #if DEBUG
         // To look at them at once: `-lesson climb` and `-page settings`.
         lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
-        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots]
+        let pages: [String: Screen] = ["village": .village, "pack": .pack, "lift": .lift, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots, "goTo": .goTo]
         if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
             screen = page
             updateMap()
@@ -247,8 +247,8 @@ final class GameSession {
     static let slots = SaveSlots(folder: .applicationSupportDirectory, defaults: .standard)
 
     /// The game in one of the slots, at the title.
-    static func session(slot: Int, sound: SoundPlayer?) -> GameSession {
-        GameSession(store: slots.store(slot), sound: sound, opensWithTitle: true, defaults: .standard, slot: slot)
+    static func session(slot: Int, sound: SoundPlayer?, in slots: SaveSlots = slots) -> GameSession {
+        GameSession(store: slots.store(slot), sound: sound, opensWithTitle: true, defaults: slots.defaults, slot: slot)
     }
 
     nonisolated static func lessonsKey(slot: Int) -> String { "lessons \(slot)" }
@@ -276,6 +276,18 @@ final class GameSession {
         if plays || slot == Self.slots.current { change(to: slot, plays: plays) }
     }
 
+    /// Begins somewhere else in the game, to try that part out. It has a saved game of its own, which starts anew each time,
+    /// and the one being played stays the one that the title goes back to.
+    func go(to warp: Warp, in slots: SaveSlots = slots) {
+        guard SaveSlots.areShown, let game = warp.game() else { return }
+        if !isAtTitle { save() }
+        slots.erase(SaveSlots.test)
+        guard (try? slots.store(SaveSlots.test).save(game)) != nil else { return }
+        let new = Self.session(slot: SaveSlots.test, sound: sound, in: slots)
+        changeSession?(new)
+        new.start()
+    }
+
     /// There is a mountain to go back to, so the title says so.
     let hasGame: Bool
 
@@ -290,7 +302,7 @@ final class GameSession {
         switch screen {
         case .play: isAskingToGoHome ? 60 : 120
         case .story, .riding, .message: 120
-        case .pause, .settings, .help, .slots, .lift: 60
+        case .pause, .settings, .help, .slots, .goTo, .lift: 60
         case .title: 30
         case .village, .pack, .map, .stamps, .achievements: layout.arrangement == .full ? 30 : 60
         }
@@ -650,7 +662,7 @@ final class GameSession {
 
     /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots, .goTo].contains(page) else { return }
         if page == .map { updateMap() }
         // So that the page tells how things stand now.
         if page == .slots, screen == .pause { save() }
@@ -726,7 +738,7 @@ final class GameSession {
     func close() {
         switch screen {
         case .village, .lift, .pause, .pack: screen = .play
-        case .map, .stamps, .achievements, .settings, .help, .slots: screen = behind
+        case .map, .stamps, .achievements, .settings, .help, .slots, .goTo: screen = behind
         default: return
         }
         sound?.play("menu_close")

@@ -106,7 +106,8 @@ struct Overlay: View {
             let isOver = session.game.progress.isFinished && session.status.isAtSurface
             let message: (() -> Void)? = isOver ? { session.readMessage() } : nil, credits: (() -> Void)? = isOver ? { session.showCredits() } : nil
             PauseScreen(mended: session.game.progress.repairs.count, resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome, readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
+                        openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome,
+                        readMessage: message, showCredits: credits, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
@@ -116,6 +117,7 @@ struct Overlay: View {
         case .help: HowToPlayScreen(jumpOnLeft: session.settings.jumpOnLeft, close: session.close)
         case .settings: if !session.isAtTitle { settings }
         case .slots: if !session.isAtTitle { slots }
+        case .goTo: GoToScreen(places: Warp.all.map { .init(title: $0.title, group: $0.group.rawValue) }, go: { session.go(to: Warp.all[$0]) }, close: session.close)
         case .story: EmptyView()
         case .message: Message(session: session)
         }
@@ -139,8 +141,8 @@ struct Overlay: View {
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
-        case .village, .pack, .map, .stamps, .achievements: waves(session.layout.controlHalf)
-        case .pause, .settings, .help, .slots, .lift: Color.black.opacity(0.58)
+        case .village, .pack, .map, .stamps, .achievements, .help, .goTo: waves(session.layout.controlHalf)
+        case .pause, .settings, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
         case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
         default: EmptyView()
