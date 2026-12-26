@@ -3,6 +3,7 @@
 // Sizes in tiles, X and Y at the feet
 // SKY=snow, or any of the nine names, shows that sky.
 // MOMENT=bolt0.1, farBolt, star or rainbow with an age in seconds, shows that moment of the sky.
+// PLAIN=1 leaves out all flourishes. FIREWORKS=8 shows those of the festival at that second.
 // Under the ground, a negative X looks for the most open place within ten rows of Y.
 import Foundation
 import GameCore
@@ -27,6 +28,8 @@ if let name = ProcessInfo.processInfo.environment["SKY"].flatMap(SkyName.init) {
 if let word = ProcessInfo.processInfo.environment["MOMENT"], let digit = word.firstIndex(where: \.isNumber) {
     scenery.showMoment(String(word[..<digit]), age: Float(word[digit...]) ?? 0, near: feet.x)
 }
+if ProcessInfo.processInfo.environment["PLAIN"] != nil { scenery.flourishes = [] }
+if let time = ProcessInfo.processInfo.environment["FIREWORKS"].flatMap(Float.init) { scenery.showFireworks(at: time) }
 var cuts = FreshCuts()
 if let kind = ["pool", "sand", "vault"].first(where: { words.last == $0 }) {
     // The nearest place of this kind that can be stood in or beside.

@@ -11,8 +11,11 @@ enum VillageStreet {
         var isFestive = false
         /// 0 for the shop as it is at first, and 1 for the one that it becomes.
         var shop: Int?
+        /// It is only there while this flourish is on.
+        var flourish: Flourish?
 
-        func strength(_ repairs: Set<Repair>, _ sky: (Look) -> Float) -> Float {
+        func strength(_ repairs: Set<Repair>, _ flourishes: Set<Flourish>, _ sky: (Look) -> Float) -> Float {
+            if let flourish, !flourishes.contains(flourish) { return 0 }
             if let repair, repairs.contains(repair) != mended { return 0 }
             if let shrine, !shrine.contains(VillageStreet.shrineStage(repairs)) { return 0 }
             if let shop, (shop == 1) != (repairs.count >= VillageStreet.smartShop) { return 0 }
