@@ -89,9 +89,30 @@ The Time Profiler before the changes, share of the main thread with everything a
 | `Stage.add` | 9 % | `GroundMap.init` | 5 % |
 | `Villager.drawArm` | 7 % | `Renderer.upload` of the ground | 4 % |
 
-Still open: now and then the display stays one frame behind for a quarter to half a second, so that 8 to 26 frames in a row take 17 ms,
-though the main thread needs 2. It came 4 times in 18 minutes since the labels are plain layers, once with nothing over the world but the
-display, and never in 68 minutes before. Next: the same minutes with and without the new labels, in turns.
+Now and then the display stayed one frame behind for a quarter to half a second, so that 8 to 26 frames in a row took 17 ms, though the main
+thread needs 2. It came 4 times in 18 minutes. After any late frame one picture too many stayed queued, and each new one then waited
+about 6 ms for the screen. The game now leaves out one picture when that happens (`PictureQueue`).
+
+### After noon
+
+Ten minutes of play through every layer with that fix: 47 late frames, never five in a row, and a wait for the screen of 0.02 ms in every
+minute. It stepped in 14 times. The phone stayed cool and memory levelled off at 633 MB.
+
+The same minutes with less work for each picture: each creature is drawn anew 60 times a second and moved 120 times, the places of
+a figure are worked out once and not for each point, and the kept list of what is in the mountain spares the scenery most of its searching.
+Median of three runs each, in turns.
+
+| | Village before | after | Edge of the Sea before | after |
+|---|---|---|---|---|
+| Main thread | 1.86 | 1.69 | 1.50 | 1.28 |
+| Slowest 5 % | 2.60 | 2.42 | 2.34 | 2.11 |
+| Instructions | 10.3 | 9.5 | 10.5 | 9.7 |
+| Cycles | 4.1 | 3.9 | 4.2 | 3.9 |
+| Late frames in the minute | 3 | 2 | 8 | 8 |
+
+Not measured on the phone yet: scenery that never moves by itself is worked out once, names are compared by number, and the usual corner of an
+outline needs no square root. Rules, scenery and figures together take 8 % fewer instructions in the village for it, and hardly any less in the
+caves.
 
 ### Trades
 

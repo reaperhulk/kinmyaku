@@ -64,7 +64,7 @@ struct PlayDisplay: View {
 
 private extension PlayDisplayState {
     var stores: StorePlate.State {
-        isAtHome && packCount == 0 ? .init(coins: coins, gold: gold) : .init(count: packLoad ?? packCount, capacity: packCapacity, worth: packWorth, gold: packGold)
+        isAtHome && packCount == 0 ? .init(coins: coins, gold: gold) : .init(count: packLoad ?? packCount, capacity: packCapacity, worth: packWorth, gold: isAtHome ? gold + packGold : packGold, isAtHome: isAtHome)
     }
 }
 
@@ -234,6 +234,7 @@ private struct StorePlate: View, @MainActor Equatable {
         var capacity = 0
         var worth: Int?
         var gold = 0
+        var isAtHome = false
     }
 
     let state: State
@@ -242,7 +243,7 @@ private struct StorePlate: View, @MainActor Equatable {
 
     var body: some View {
         if let count = state.count {
-            PackMeter(count: count, capacity: state.capacity, worth: state.worth, gold: state.gold, open: open)
+            PackMeter(count: count, capacity: state.capacity, worth: state.worth, gold: state.gold, isAtHome: state.isAtHome, open: open)
         } else {
             HStack(spacing: 10) {
                 Amount.coins(state.coins, size: 19)

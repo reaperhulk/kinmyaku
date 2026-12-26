@@ -8,6 +8,8 @@ struct Overlay: View {
 
     /// From her feet to where the things over her head begin, in tiles.
     static let head: CGFloat = 1.35
+    /// From the street up to the sign that shows somebody new where to go, in tiles.
+    static let signHeight: Float = 2.4
 
     /// Hides the world without covering it completely. The system stops taking pictures from a view that cannot be seen at all,
     /// and the game would stand still for a second, waiting to hand over the next one.
@@ -183,7 +185,7 @@ private struct Street: View {
         ZStack(alignment: .topLeading) {
             // On a half-open Duo they may not reach into the other half.
             if !session.streetSigns.isEmpty, place.y + StreetSigns.drop + 20 < area.maxY {
-                StreetSigns(signs: session.streetSigns, tile: session.layout.tile, silent: Set(session.offers.compactMap(\.act.sign)))
+                StreetSigns(signs: session.streetSigns, tile: session.layout.tile, silent: Set(session.offers.compactMap(\.act.sign) + [session.signpost?.building].compactMap(\.self)))
                     .equatable()
                     .offset(x: place.x - area.minX, y: place.y - area.minY)
                     .transition(.opacity)
@@ -193,6 +195,17 @@ private struct Street: View {
         .frame(width: area.width, height: area.height, alignment: .topLeading)
         .clipped()
         .offset(x: area.minX, y: area.minY)
+    }
+}
+
+private extension Signpost {
+    /// The building it already names.
+    var building: StreetSign.Kind? {
+        switch self {
+        case .hatch: nil
+        case .sell, .tools: .shop
+        case .lift: .house(.lift)
+        }
     }
 }
 
@@ -217,7 +230,9 @@ private struct OverHead: View {
     var body: some View {
         let layout = session.layout
         let pickups = session.pickups.pickups
-        PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea).allowsHitTesting(false)
+        if let signpost = session.signpost { WaySign(signpost: signpost, point: session.signPlace, area: layout.wordArea) }
+        let isCardUp = !session.finds.isEmpty || session.lesson != nil || session.toast != nil || session.achievement != nil
+        PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea, isCardUp: isCardUp).allowsHitTesting(false)
         ZStack(alignment: .topLeading) {
             if !session.offers.isEmpty {
                 // In a low window the rows of the display reach down to her head.
@@ -229,6 +244,69 @@ private struct OverHead: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: session.offers)
+    }
+}
+
+/// A small sign over the place in the street where somebody new should go next. When that is out of sight, it waits at the edge and points there.
+private struct WaySign: View {
+    let signpost: Signpost
+    let point: CGPoint
+    let area: CGRect
+    private static let halfWidth: CGFloat = 112
+    @Environment(\.accessibilityReduceMotion) private var isStill
+    @State private var isNudging = false
+
+    /// Selling the first ore and mending the lift are what the first trips are for, so their signs are large and red.
+    private var isStrong: Bool { signpost == .sell || signpost == .lift }
+
+    var body: some View {
+        let low = area.minX + Self.halfWidth, high = max(area.maxX - Self.halfWidth, low)
+        let x = min(max(point.x, low), high)
+        let isLeft = point.x < area.minX + 20, isRight = point.x > area.maxX - 20
+        HStack(spacing: 8) {
+            if isLeft { arrow(-90) }
+            Sign(picture, size: isStrong ? 27 : 20)
+            Text(title).font(.carved(isStrong ? 21 : 16)).lineLimit(1)
+            if !isLeft { arrow(isRight ? 90 : 180) }
+        }
+        .foregroundStyle(isStrong ? ScreenArt.paper : ScreenArt.ink)
+        .padding(.horizontal, isStrong ? 15 : 12)
+        .padding(.vertical, isStrong ? 12 : 8)
+        .background { ScreenArt.stretching(isStrong ? "button_red" : "button_paper", 14, 14, 16, 14) }
+        .fixedSize()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title + (isLeft ? ", to the left" : isRight ? ", to the right" : ""))
+        .takesRoom()
+        .position(x: x, y: min(max(point.y, area.minY + 24), area.maxY - 24))
+        .allowsHitTesting(false)
+        .transition(.opacity)
+        .onAppear { isNudging = !isStill }
+    }
+
+    /// It nudges the way that it points.
+    private func arrow(_ turned: Double) -> some View {
+        Sign("arrow", size: isStrong ? 22 : 15).offset(y: isNudging ? -3 : 2)
+            // Only the arrow: the place of the sign follows the camera and must not lag behind.
+            .animation(isStill ? nil : .easeInOut(duration: 0.55).repeatForever(), value: isNudging)
+            .rotationEffect(.degrees(turned))
+    }
+
+    private var title: String {
+        switch signpost {
+        case .hatch: "Way down"
+        case .sell: "Sell your ore"
+        case .tools: "Better tools"
+        case .lift: "Mend the lift"
+        }
+    }
+
+    private var picture: String {
+        switch signpost {
+        case .hatch: "dig"
+        case .sell, .tools: "shop"
+        case .lift: "mend"
+        }
     }
 }
 
@@ -260,7 +338,7 @@ private struct Voices: View {
     }
 }
 
-/// What comes up under the buttons for a moment.
+/// One thing at a time comes up under the buttons for a moment.
 private struct Cards: View {
     let session: GameSession
 
@@ -270,8 +348,8 @@ private struct Cards: View {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
             else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
+            else if let toast = session.toast { Toast(text: toast).takesRoom() }
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
-            if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
         .animation(.easeOut(duration: 0.3), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)
