@@ -20,7 +20,8 @@ private enum Sample {
         ],
         mendings: [.bathhouse, .forge, .stampOffice, .assayOffice].map { .init(repair: $0, isDone: false, canAfford: $0 != .assayOffice) }
             + [.lanterns, .workshop, .lift, .teahouse].map { .init(repair: $0, isDone: true, canAfford: false) },
-        ropes: .init(price: 25, held: 1, most: 3),
+        ropes: .init(price: 25, held: 1, most: 3), crackers: .init(price: 30, held: 3, most: 5), rocketPrice: 6_000,
+        treasures: [.daruma, .sunstone, .caravanKnot, .baobabGourd, .stationWhistle],
         stamps: [.japan, .iceland, .antarctica, .jordan, .egypt, .morocco], worn: [.iceland, .antarctica], charmSlots: 2)
 
     static var map: MapState {
@@ -144,7 +145,8 @@ private struct SettingsPreview: View {
         Color(red: 0.2, green: 0.33, blue: 0.42).ignoresSafeArea()
         PlayDisplay(state: Sample.display, actions: [PlayAction(sign: "house", title: "Go home") {}, PlayAction(sign: "send", title: "Send pack") {}]) {}
         TouchArt(stick: .init(base: CGPoint(x: 90, y: 640), knob: CGPoint(x: 112, y: 628)), jumpCenter: CGPoint(x: 340, y: 680),
-                 isJumpHeld: false, hookCenter: CGPoint(x: 266, y: 614), isHookHeld: true, pickaxeCenter: CGPoint(x: 242, y: 688), pickaxeLevel: 1, isPickaxeHeld: false)
+                 isJumpHeld: false, hookCenter: CGPoint(x: 266, y: 614), isHookHeld: true, pickaxeCenter: CGPoint(x: 242, y: 688), pickaxeLevel: 1, isPickaxeHeld: false,
+                 crackerCenter: CGPoint(x: 346, y: 568), crackers: 3)
     }
 }
 #Preview("Finds") {
@@ -152,9 +154,19 @@ private struct SettingsPreview: View {
         ArrivalBanner(title: "Fire and Ice", detail: "Layer 2, 60 m down")
         FindCard(.stamp(.iceland), catsLeft: 4)
         FindCard(.ability(.grapple), catsLeft: 4)
+        FindCard(.treasure(.daruma), catsLeft: 4)
         FindCard(.elara(.cedarRoots), catsLeft: 4)
         Toast(text: "Your pack is full")
         AchievementNotice(achievement: .firstRepair)
     }
+}
+#Preview("Treasures") {
+    MenuFrame(title: "Found", close: {}) { size in
+        Page {
+            TreasureShelf(found: Sample.village.treasures, width: size.width)
+            StampPage(found: Sample.village.stamps, size: size)
+        }
+    }
+    .background { ScreenArt.texture("waves").ignoresSafeArea() }
 }
 #endif

@@ -4,7 +4,7 @@ import SwiftUI
 /// What the map shows: the ground that has been opened, and nothing that is still buried.
 struct MapState: Equatable, Sendable {
     struct Marker: Equatable, Sendable, Identifiable {
-        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, letter }
+        enum Kind: Equatable, Sendable { case lift(LiftStop, isOpen: Bool), stamp, cat, tool, treasure, letter }
         var kind: Kind
         var cell: Cell
         var id: Cell { cell }
@@ -51,6 +51,7 @@ extension MapState {
             let kind: Marker.Kind = switch hidden.find {
             case .stamp: .stamp
             case .ability: .tool
+            case .treasure: .treasure
             case .letter: .letter
             case .elara, .finn: .cat
             }
@@ -243,6 +244,7 @@ private struct MapBandView: View {
         case .stamp: ("stamp", "round_red", "Travel stamp")
         case .cat: ("paw", "round_paper", "Cat")
         case .tool: ("shop", "round_red", "Tool")
+        case .treasure: ("mend", "round_red", "Treasure")
         case .letter: ("send", "round_red", "Letter")
         }
         return Sign(sign, size: 16)

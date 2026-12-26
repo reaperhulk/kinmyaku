@@ -22,13 +22,15 @@ struct SoundTable {
     private var row = (ore: Ore.copper, count: 0, last: ContinuousClock.now)
     /// The pickaxes from level 4 on sing a little when they are swung.
     var isFinePickaxe = false
+    /// The everlasting wick goes on glowing after the lamp.
+    var hasWick = false
 
     /// `ground` is the picture of the tile that was hit or landed on.
     mutating func cue(for event: Event, ground: String? = nil) -> Cue? {
         let ground = ground.flatMap { grounds[$0] }
         return switch event {
-        case .hit(_, let material): Cue(name: variant(Self.dig("hit", material, ground)))
-        case .broke(_, let material): Cue(name: variant(Self.dig("broke", material, ground)))
+        case .hit(_, let material): Cue(name: variant(Self.dig("hit", material, ground), of: 5))
+        case .broke(_, let material): Cue(name: variant(Self.dig("broke", material, ground), of: 5))
         case .collected(let ore): collected(ore)
         case .packFull: Cue(name: "pack_full")
         case .tooHard: tooHard()
@@ -40,6 +42,8 @@ struct SoundTable {
         case .found(.stamp): Cue(name: "found_stamp")
         case .found(.ability): Cue(name: "found_ability")
         case .found(.finn): Cue(name: "found_finn")
+        // Heard with its card, because the gold runs in time with it.
+        case .found(.treasure): nil
         case .found(.letter): Cue(name: "letter_found")
         // Five lanterns sing the village tune, one note further each, in whichever order she comes to them.
         case .lit(let cell, let left): Cue(name: "lantern_lit_\((SidePlace.at(row: cell.y)?.lanterns.count ?? 0) - left)")
@@ -70,20 +74,30 @@ struct SoundTable {
         case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
         case .swung: Cue(name: variant(isFinePickaxe ? "swing_fine" : "swing"))
         case .struck(let kind, _): Cue(name: variant("strike_\(Self.hide(kind))"))
+        case .launched: Cue(name: "rocket_start")
+        case .exploded: Cue(name: variant("cracker_blast"))
+        case .stomped: Cue(name: variant("ground_smash", of: 2))
+        case .rose: Cue(name: "daruma_rises")
+        case .healed: Cue(name: "heart_returns")
+        case .putBack: Cue(name: "pack_swap")
         // Heard when its notice comes up, which may be later.
         case .earned: nil
         }
     }
 
     /// A second sound that answers the first a little later.
-    static func echo(of event: Event) -> Cue? {
+    static func echo(of event: Event, hasWick: Bool = false) -> Cue? {
         switch event {
         case .found(.stamp(let place)): Cue(name: "charm_\(place)".lowercased(), delay: 1.2)
+        case .lampOut where hasWick: Cue(name: "wick_glows", delay: 1.4)
         // What the animal has to say about it.
         case .struck(let kind, _): Cue(name: "creature_\(kind)_knocked".lowercased(), delay: 0.05)
         default: nil
         }
     }
+
+    /// The gold in the sound sets out with the gold on the card.
+    static func mending(_ treasure: Treasure) -> Cue { Cue(name: "treasure_\(treasure)".lowercased(), delay: MendedPicture.wait) }
 
     static func mended(_ repair: Repair) -> Cue { Cue(name: "repair_\(repair)".lowercased(), delay: 2.5) }
 
@@ -131,7 +145,9 @@ struct SoundTable {
         isLastOre = if case .broke = event { solves } else { false }
         if wasLastOre, case .collected = event { return [(Self.solved, 0)] }
         let isPrize = solves && !isLastOre
-        let own = [cue(for: event, ground: ground), Self.echo(of: event)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
+        // The notes for a piece of ore are always in tune. The piece itself knocks a little differently each time.
+        let clink: Cue? = if case .collected(let ore) = event { Cue(name: variant("clink_\(ore)", of: 4)) } else { nil }
+        let own = [cue(for: event, ground: ground), clink, Self.echo(of: event, hasWick: hasWick)].compactMap(\.self).map { (cue: $0, delay: isPrize ? Self.solvedLead : 0) }
         return isPrize ? [(Self.solved, 0)] + own : own
     }
     static let solved = Cue(name: "room_solved")
@@ -158,7 +174,7 @@ struct SoundTable {
     }
 
     mutating func footstep(on ground: String? = nil) -> Cue {
-        Cue(name: variant(ground.flatMap { grounds[$0]?.step }.map { "step_\($0)" } ?? "step", of: 4))
+        Cue(name: variant(ground.flatMap { grounds[$0]?.step }.map { "step_\($0)" } ?? "step", of: 6))
     }
 
     /// The hardest rocks always sound like themselves, because that tells the player how hard they are.
@@ -175,8 +191,44 @@ struct SoundTable {
     }
 }
 
+/// The space around her, which answers every sound that she makes.
+enum Space: CaseIterable, Sendable {
+    /// Roots and soft earth, close around her.
+    case burrow
+    case iceHall, tomb, redCave, seaCave, hallOfGold
+
+    /// How much of it is heard, from 0 to 1. Little: digging is heard for hours.
+    var share: Float {
+        switch self {
+        case .burrow: 0.07
+        case .redCave: 0.09
+        case .iceHall, .seaCave: 0.13
+        case .tomb: 0.14
+        case .hallOfGold: 0.18
+        }
+    }
+}
+
 /// How loud the music and background sound should be, by file name.
 enum SoundMix {
+    /// Nil in the open air and under water.
+    static func space(for game: Game) -> Space? {
+        if game.isAtSurface || game.isUnderWater { return nil }
+        // The side places are halls of stone, wherever their rows are.
+        return game.sidePlace == nil ? space(at: Int(game.player.position.y)) : .tomb
+    }
+
+    static func space(at depth: Int) -> Space {
+        guard depth < Layer.rows * Layer.allCases.count else { return .hallOfGold }
+        return switch Layer.at(depth: depth) {
+        case .cedarRoots: .burrow
+        case .fireAndIce: .iceHall
+        case .roseCity: .tomb
+        case .redEarth: .redCave
+        case .edgeOfTheSea: .seaCave
+        }
+    }
+
     static let places = ["village", "layer1_cedar_roots", "layer2_fire_and_ice", "layer3_rose_city",
                          "layer4_red_earth", "layer5_edge_of_the_sea", "seam"]
     /// The village's music fills out as it is mended: the piece, and the repairs it needs.

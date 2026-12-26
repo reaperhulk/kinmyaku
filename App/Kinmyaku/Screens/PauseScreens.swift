@@ -46,6 +46,7 @@ struct PauseScreen: View {
     /// The ways home that also have buttons in play, for hands that hold a controller.
     var climbRope: (() -> Void)?
     var sendPack: (() -> Void)?
+    var blowWhistle: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -84,7 +85,7 @@ struct PauseScreen: View {
     /// What is only there some of the time.
     private var others: [Other] {
         let all: [(String, String, InkButtonStyle.Kind, (() -> Void)?)] = [
-            ("house", "Rope home", .paper, climbRope), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
+            ("house", "Rope home", .paper, climbRope), ("whistle", "Whistle", .paper, blowWhistle), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
             ("stamp", "Message", .gold, readMessage), ("play", "Credits", .gold, showCredits),
             ("back", "Saved games", .paper, openSlots), ("map", "Test: go to", .paper, openGoTo)
         ]

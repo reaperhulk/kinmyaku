@@ -22,9 +22,13 @@ struct TouchControls: Equatable {
     private var hasNewTool = false
     private var pickaxeTouch: TouchID?
     private var hasNewSwing = false
+    private var crackerTouch: TouchID?
+    /// One press lights one cracker.
+    private(set) var hasNewCracker = false
 
     var isToolHeld: Bool { toolTouch != nil || hasNewTool }
     var isPickaxeHeld: Bool { pickaxeTouch != nil || hasNewSwing }
+    var isCrackerHeld: Bool { crackerTouch != nil }
     var isJumpHeld: Bool { jumpTouch != nil || hasNewJump }
 
     /// Length 0 to 1. x is positive to the right, y is positive downwards.
@@ -37,14 +41,16 @@ struct TouchControls: Equatable {
         return v / length * min(1, (length - Self.deadZone) / (1 - Self.deadZone))
     }
 
-    mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout, hasTool: Bool = false) {
-        let button = layout.button(at: point, hasTool: hasTool)
+    mutating func began(_ id: TouchID, at point: CGPoint, in layout: ScreenLayout, hasTool: Bool = false, hasCracker: Bool = false) {
+        let button = layout.button(at: point, hasTool: hasTool, hasCracker: hasCracker)
         if button == .jump, jumpTouch == nil {
             (jumpTouch, hasNewJump) = (id, true)
         } else if button == .tool, toolTouch == nil {
             (toolTouch, hasNewTool) = (id, true)
         } else if button == .pickaxe, pickaxeTouch == nil {
             (pickaxeTouch, hasNewSwing) = (id, true)
+        } else if button == .cracker, crackerTouch == nil {
+            (crackerTouch, hasNewCracker) = (id, true)
         } else if stick == nil, layout.stickZone.contains(point) {
             stick = Stick(id: id, base: point, knob: point)
         }
@@ -62,16 +68,18 @@ struct TouchControls: Equatable {
         if jumpTouch == id { jumpTouch = nil }
         if toolTouch == id { toolTouch = nil }
         if pickaxeTouch == id { pickaxeTouch = nil }
+        if crackerTouch == id { crackerTouch = nil }
     }
 
     /// Call after the game has run with these controls.
-    mutating func wereRead() { (hasNewJump, hasNewTool, hasNewSwing) = (false, false, false) }
+    mutating func wereRead() { (hasNewJump, hasNewTool, hasNewSwing, hasNewCracker) = (false, false, false, false) }
 
     mutating func releaseAll() {
         stick = nil
         jumpTouch = nil
         toolTouch = nil
         pickaxeTouch = nil
+        crackerTouch = nil
         wereRead()
     }
 }

@@ -335,6 +335,230 @@
    "motion": [],
    "gust": false
   },
+  "tool_umbrella": {
+   "files": {
+    "fill": "tool_umbrella.png",
+    "line": "tool_umbrella_line.png",
+    "glow": "tool_umbrella_glow.png"
+   },
+   "size": [
+    1.1429,
+    1.2917
+   ],
+   "pivot": [
+    0.5006,
+    0.8564
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 1.6,
+     "period": 3.7
+    }
+   ],
+   "gust": false
+  },
+  "treasure_daruma": {
+   "files": {
+    "fill": "treasure_daruma.png",
+    "line": "treasure_daruma_line.png",
+    "glow": "treasure_daruma_glow.png"
+   },
+   "size": [
+    0.9286,
+    0.9702
+   ],
+   "pivot": [
+    0.5011,
+    0.8099
+   ],
+   "motion": [
+    {
+     "type": "sway",
+     "degrees": 2.4,
+     "period": 3.3
+    }
+   ],
+   "gust": false
+  },
+  "treasure_foxMask": {
+   "files": {
+    "fill": "treasure_foxMask.png",
+    "line": "treasure_foxMask_line.png",
+    "glow": "treasure_foxMask_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.006
+   ],
+   "pivot": [
+    0.5011,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_sunstone": {
+   "files": {
+    "fill": "treasure_sunstone.png",
+    "line": "treasure_sunstone_line.png",
+    "glow": "treasure_sunstone_glow.png"
+   },
+   "size": [
+    0.9286,
+    0.9702
+   ],
+   "pivot": [
+    0.5011,
+    0.8099
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_hotSpringStone": {
+   "files": {
+    "fill": "treasure_hotSpringStone.png",
+    "line": "treasure_hotSpringStone_line.png",
+    "glow": "treasure_hotSpringStone_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.1131
+   ],
+   "pivot": [
+    0.5011,
+    0.8339
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_caravanKnot": {
+   "files": {
+    "fill": "treasure_caravanKnot.png",
+    "line": "treasure_caravanKnot_line.png",
+    "glow": "treasure_caravanKnot_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.006
+   ],
+   "pivot": [
+    0.5011,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_masonsHammer": {
+   "files": {
+    "fill": "treasure_masonsHammer.png",
+    "line": "treasure_masonsHammer_line.png",
+    "glow": "treasure_masonsHammer_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.006
+   ],
+   "pivot": [
+    0.5011,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_baobabGourd": {
+   "files": {
+    "fill": "treasure_baobabGourd.png",
+    "line": "treasure_baobabGourd_line.png",
+    "glow": "treasure_baobabGourd_glow.png"
+   },
+   "size": [
+    0.9286,
+    1.006
+   ],
+   "pivot": [
+    0.5011,
+    0.8165
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_everlastingWick": {
+   "files": {
+    "fill": "treasure_everlastingWick.png",
+    "line": "treasure_everlastingWick_line.png",
+    "glow": "treasure_everlastingWick_glow.png"
+   },
+   "size": [
+    0.9643,
+    0.8988
+   ],
+   "pivot": [
+    0.4826,
+    0.795
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_stationWhistle": {
+   "files": {
+    "fill": "treasure_stationWhistle.png",
+    "line": "treasure_stationWhistle_line.png",
+    "glow": "treasure_stationWhistle_glow.png"
+   },
+   "size": [
+    0.9643,
+    0.9345
+   ],
+   "pivot": [
+    0.4826,
+    0.8027
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "treasure_mendedCup": {
+   "files": {
+    "fill": "treasure_mendedCup.png",
+    "line": "treasure_mendedCup_line.png",
+    "glow": "treasure_mendedCup_glow.png"
+   },
+   "size": [
+    1.25,
+    0.9702
+   ],
+   "pivot": [
+    0.5147,
+    0.7732
+   ],
+   "motion": [
+    {
+     "type": "bob",
+     "x": 0,
+     "y": 0.05,
+     "period": 4.2,
+     "period_x": 4.2
+    }
+   ],
+   "gust": false
+  },
+  "cracker": {
+   "files": {
+    "fill": "cracker.png",
+    "line": "cracker_line.png",
+    "glow": "cracker_glow.png"
+   },
+   "size": [
+    0.7143,
+    0.8274
+   ],
+   "pivot": [
+    0.5019,
+    0.7776
+   ],
+   "motion": [],
+   "gust": false
+  },
   "grow_cedar_floor_1": {
    "files": {
     "fill": "grow_cedar_floor_1.png",

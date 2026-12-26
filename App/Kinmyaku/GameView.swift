@@ -153,6 +153,7 @@ final class GameView: UIView {
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
+        if steps > 0, controls.hasNewCracker { session.lightCracker() }
         for _ in 0..<steps {
             #if DEBUG || MEASURE
             if let trip = Rehearsal.current { input = trip.input(session) }
@@ -207,6 +208,7 @@ final class GameView: UIView {
         if new.contains(.pause) { return session.pause() }
         if new.contains(.map) { session.pause(); return session.open(.map) }
         if new.contains(.door) { session.actHere() }
+        if new.contains(.cracker) { session.lightCracker() }
         unread.formUnion(new)
         let keys = held.subtracting(spent).union(unread)
         if pads.state.stick != .zero { input.move = Vec2(pads.state.stick.x, pads.state.stick.y) }
@@ -291,7 +293,7 @@ final class GameView: UIView {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         session.use(.touch)
         for touch in touches {
-            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine)
+            controls.began(ObjectIdentifier(touch), at: touch.location(in: self), in: screenLayout, hasTool: session.status.hasLine, hasCracker: session.status.crackers > 0)
         }
     }
 

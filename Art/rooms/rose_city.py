@@ -101,7 +101,7 @@ room('lantern_swing', 2, 'challenge', '''
 #................#
 d................#
 d...............*#
-###.........######
+###...........####
 ###..............#
 ###..............#
 ###..............#
@@ -109,7 +109,7 @@ d................#
 d................#
 ##################
 ''', '''
-brass_lamp_1 5 1 .9; brass_lamp_2 8.6 1 .9; brass_lamp_1 12 1 .9; brass_lamp_3 15.4 1 .9; rug 14 1.2 .8; tomb_jar_3 15 4 .7
+brass_lamp_1 5 1 .9; brass_lamp_2 8.6 1 .9; brass_lamp_1 12 1 .9; brass_lamp_3 15.4 1 .9; rug 14.9 1.2 .6; tomb_jar_3 15 4 .7
 sand_pile_2 6 10.03; column_broken 9 10 .9; column_drum 10.6 10 .9; sand_pile_1 13 10.03; fennecs 14.8 10; torches 4 7.4
 mummy_case 16.4 10 .8
 ''', needs=['grapple'])
