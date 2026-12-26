@@ -155,10 +155,9 @@ extension Miner {
     }
 
     private func drawLeg(_ mesh: inout Mesh, _ leg: Joints.Limb, _ footAngle: Double, _ cloth: Ink, _ leather: Ink) {
-        let line = bend(leg.root, leg.middle, leg.end, fullness: 0.82, detail: 20).map { place($0) }
-        let cuff = { (t: Double) in lerp(47.0, 29, ramp(-0.1, 0.55, t)) - 4 * ramp(0.6, 1, t) }
+        let limb = Limb(root: place(leg.root), joint: place(leg.middle), end: place(leg.end)), trousers = Limb.width(50, 38, 27)
         let bare = weights.sit > 0.5
-        if !bare { mesh.band(ribbon(line, width: cuff), cloth) }
+        if !bare { mesh.limb(limb.cloth(to: 1.8, cap: true, width: trousers), cloth, creased: true) }
 
         let down = leg.end - leg.middle
         let shin = atan2(down.y, down.x) - .pi / 2
@@ -168,35 +167,35 @@ extension Miner {
             return place(q, about: leg.end.x, least: 0.6)
         }
         if bare {
-            drawBareLeg(&mesh, line, width: 1, skin: cloth == .trousers ? .skin : .skin2, by: move)
+            drawBareLeg(&mesh, limb, width: 1, skin: cloth == .trousers ? .skin : .skin2, by: move)
             // Trousers rolled up to the knee.
-            mesh.band(ribbon(Array(line[...13]), width: { cuff($0 * 0.65) }), cloth)
-            mesh.band(ribbon(Array(line[12...14]), width: { _ in 37 }), cloth, line: 0.9)
+            mesh.limb(limb.cloth(to: 1.18, cap: true, width: trousers), cloth, creased: true)
+            mesh.limb(limb.cloth(from: 1.12, to: 1.3, width: { _ in 40 }), cloth, line: 0.9)
             return
         }
-        let top = lerp(leg.middle, leg.end, 0.42)
-        let shaft = ribbon((0...6).map { place(lerp(top, leg.end, Double($0) / 6)) }, width: { lerp(33, 27, $0) })
+        // The boots come up over the calf, and end in a cuff.
+        let shaft = limb.cloth(from: 1.4, width: { lerp(37, 27, ramp(1.45, 1.95, $0)) }).edges
         // Both outlines, then both fills, so that the boot is one piece.
         mesh.stroke(shaft, .key, 1.8, closed: true)
         mesh.stroke(MinerArt.foot.points.map(move), .key, 1.8, closed: true)
         mesh.band(shaft, leather, line: 0)
         mesh.fill(MinerArt.foot, leather, line: 0, by: move)
-        mesh.stroke([shaft[1], shaft[shaft.count - 2]], .key, 0.7)
+        mesh.limb(limb.cloth(from: 1.38, to: 1.5, width: { _ in 39 }), leather, line: 0.8)
         mesh.stroke(MinerArt.soleLine.map(move), .key, 0.6)
     }
 
     private func drawArm(_ mesh: inout Mesh, _ arm: Joints.Limb, _ hand: Hand, holds: Point, _ fit: Double, sleeve: Ink, skin: Ink) {
-        let line = bend(arm.root, arm.middle, arm.end, fullness: 0.8).map { place($0) }
-        mesh.band(ribbon(Array(line[6...]), width: { lerp(17, 12, $0) }), skin, line: 0.9)
-        let cloth = Array(line[..<12])
-        mesh.band(ribbon(cloth, width: { lerp(25, 34, $0) * (0.5 + 0.5 * clamp($0 / 0.16).squareRoot()) }), sleeve)
-        mesh.band(ribbon(Array(cloth.suffix(3)), width: { _ in 34 }), .trim, line: 0.7)
+        let limb = Limb(root: place(arm.root), joint: place(arm.middle), end: place(arm.end))
+        mesh.limb(limb.cloth(from: 1.3, width: { lerp(19, 12, ramp(1.3, 1.9, $0)) }), skin, line: 0.9)
+        // The sleeve is close at the shoulder and wide at its end.
+        let wide = { (t: Double) in t < 1 ? lerp(31, 27, t) : lerp(27, 34, ramp(1, 1.5, t)) }
+        mesh.limb(limb.cloth(to: 1.55, cap: true, width: wide), sleeve, creased: true)
+        mesh.limb(limb.cloth(from: 1.42, to: 1.57, width: { _ in 35 }), .trim, line: 0.7)
 
         // An empty hand carries on along the arm. A full one lies square across what it holds.
-        let end = line[line.count - 1], along = end - line[line.count - 4]
-        let free = atan2(along.y, along.x), square = atan2(holds.x * side, -holds.y * side)
+        let free = limb.angle, square = atan2(holds.x * side, -holds.y * side)
         let angle = free + (square - free).remainder(dividingBy: 2 * .pi) * fit
-        hand.draw(&mesh, at: end, way: Point(cos(angle), sin(angle)), side: side, size: 1.08, skin)
+        hand.draw(&mesh, at: limb.end, way: Point(cos(angle), sin(angle)), side: side, size: 1.08, skin)
     }
 
     /// The directions of what the hands hold: the pickaxe or the lantern's stick.
@@ -303,9 +302,9 @@ extension Miner {
     }
 }
 
-/// A shin and a foot without a boot, from the last part of the line of a leg.
-func drawBareLeg(_ mesh: inout Mesh, _ line: [Point], width: Double, skin: Ink, by move: (Point) -> Point) {
-    let shin = ribbon(Array(line[12...]), width: { lerp(24, 17, $0) * width })
+/// A shin and a foot without a boot.
+func drawBareLeg(_ mesh: inout Mesh, _ limb: Limb, width: Double, skin: Ink, by move: (Point) -> Point) {
+    let shin = limb.cloth(from: 1.1, width: { Limb.width(30, 27, 17)($0) * width }).edges
     mesh.stroke(shin, .key, 1.8, closed: true)
     mesh.stroke(MinerArt.bareFoot.points.map(move), .key, 1.8, closed: true)
     mesh.band(shin, skin, line: 0)
