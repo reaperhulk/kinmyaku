@@ -132,12 +132,9 @@ def cracks(n):
         if n > 1: x, y = p[2 + i % 2]; q = t + r.choice([-1, 1]) * .9; a.fill(taper([(x, y), (x + L * .2 * math.cos(q), y + L * .2 * math.sin(q)), (x + L * .42 * math.cos(q + .2), y + L * .42 * math.sin(q + .2))], [5, 3.5, 1]), 'sea1', 0)
     return a
 for n in (1, 2, 3): part(f'crack_{n}', cracks(n))
-def spike(seed, n, up=False):
-    r = random.Random(seed); a = Art()
-    for i in sorted(range(n), key=lambda i: abs(i - n / 2) * -1): x = (i - (n - 1) / 2) * 34; w = r.uniform(26, 38); L = r.uniform(50, 130) * (1 - .4 * abs(i - (n - 1) / 2) / n); a.fill(f'M{x-w/2},-8C{x-w*.3},{L*.4} {x-3},{L*.6} {x},{L}C{x+3},{L*.6} {x+w*.3},{L*.4} {x+w/2},-8Z', 'stone2'); a.fill(f'M{x-w/2+2},-6C{x-w*.3},{L*.4} {x-3},{L*.6} {x},{L*.94}C{x-1},{L*.5} {x-w*.1},{L*.3} {x-w*.08},-6Z', 'stone', 0); [a.line(f'M{x-w*.36+k*2},{8+k*15}q{w*.3},7 {w*.62-k*4},-1', .5) for k in range(int(L / 32))]
-    if up: a.items = [(k, d, c, w, 'scale(1 -.8) ' + t) for k, d, c, w, t in a.items]
-    return a
-for i in range(2): part(f'stalactite_{i+1}', spike(i + 1, 3 + i)); part(f'stalagmite_{i+1}', spike(i + 7, 3 + i, True))
+STONE = ('stone', 'cloud2', 'stone2')
+part('stalactite_1', dripstone(3, ((-37, 62, 34), (0, 128, 46), (36, 84, 32)), STONE)); part('stalactite_2', dripstone(5, ((-62, 118, 42), (-26, 56, 30), (12, 88, 38), (44, 40, 26), (70, 74, 30)), STONE))
+part('stalagmite_1', dripstone(7, ((-34, 46, 44), (6, 82, 50), (42, 34, 38)), STONE, True)); part('stalagmite_2', dripstone(8, ((-46, 108, 52), (-8, 58, 44), (30, 78, 46), (62, 30, 34)), STONE, True))
 
 # ---- ores, three of each, and a loose piece to pick up
 def cubes(kind, seed, L=None):
