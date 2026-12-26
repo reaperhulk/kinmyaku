@@ -3,22 +3,19 @@ import Foundation
 private enum FinnArt {
     /// A high round forehead, and full cheeks that are the widest part.
     static let face = Shape("M0,-48C-26,-48 -42,-30 -42,-4C-42,13 -38,27 -26,36C-13,43 11,45 24,41C39,37 48,27 47,14C46,6 42,2 42,-6C43,-14 44,-22 40,-30C33,-44 18,-48 0,-48Z")
-    /// Fine hair, smooth on top and combed forward to one side by nobody in particular.
+    /// Fine, flat hair that lies close to his head: a short thin fringe on a high forehead, and the whole ear free.
     static let crown = Shape(
-        "M42,-20C44,-36 30,-50 10,-54C-8,-58 -30,-52 -41,-37C-49,-26 -51,-10 -47,3C-45,10 -41,16 -36,18C-34,12 -30,8 -28,3"
-            + "C-25,-4 -25,-12 -20,-19C-15,-21 -8,-23 -3,-27C6,-26 15,-28 21,-33C29,-33 37,-28 42,-20Z")
+        "M42,-21C41,-36 29,-49 9,-52C-12,-55 -33,-48 -42,-33C-49,-21 -50,-9 -48,2C-48,6 -50,9 -53,10C-51,13 -48,14 -45,13"
+            + "C-45,17 -47,20 -50,21C-47,25 -43,25 -39,23C-39,27 -41,29 -43,31C-38,33 -31,32 -27,27C-33,21 -36,12 -33,4C-30,-1 -25,-2 -21,0C-20,4 -19,7 -17,10C-15,2 -15,-6 -12,-13C-9,-20 -4,-25 2,-29"
+            + "C6,-27 11,-25 17,-25C15,-27 15,-29 16,-31C21,-29 27,-28 32,-28C31,-30 31,-31 32,-33C37,-31 40,-27 42,-21Z")
     /// Strands from the whorl at the back of the head, light and dark.
     static let light = lines([
-        "M-22,-44C-10,-50 6,-48 18,-41", "M-28,-38C-16,-42 -4,-40 6,-34", "M-36,-28C-34,-20 -34,-10 -36,-2", "M-6,-51C10,-53 24,-47 33,-37"])
-    static let dark = lines(["M-30,-34C-26,-26 -26,-18 -28,-8", "M-24,-40C-14,-38 -8,-34 -4,-29", "M-42,-20C-43,-10 -42,2 -39,9"])
-    /// Loose ends that curl behind the ear and at the back of the neck, from the lowest up.
-    static let nape = Shape("M-18,4C-26,-10 -36,-20 -43,-14C-49,-4 -48,14 -42,22C-37,32 -26,34 -19,28Z")
+        "M-20,-44C-8,-47 6,-45 18,-37", "M-24,-37C-12,-41 -2,-39 7,-32", "M-32,-30C-38,-20 -40,-12 -40,-4", "M-43,3C-38,6 -37,11 -41,14", "M-38,13C-34,17 -34,21 -37,24"])
+    static let dark = lines(["M-26,-32C-20,-26 -18,-18 -19,-8", "M-30,-22C-29,-15 -29,-11 -30,-7", "M-6,-49C10,-49 24,-43 32,-34"])
+    /// A few thin curls that flick out at the back of the neck, from the highest down.
     static let curls = lines([
-        "M-26,14C-33,22 -35,34 -28,39C-23,41 -19,37 -22,33", "M-33,8C-42,15 -47,27 -41,34C-36,37 -32,33 -34,28",
-        "M-39,-4C-50,2 -55,14 -50,21C-46,24 -42,20 -43,16", "M-41,-18C-52,-15 -58,-3 -54,5C-50,9 -46,6 -47,1"])
-    /// Fine wisps that will not lie down at the front.
-    static let tuft = lines([
-        "M3,-51C-2,-57 -2,-64 3,-69", "M30,-42C36,-49 45,-52 53,-48", "M11,-51C9,-60 14,-68 23,-71", "M24,-46C28,-54 37,-59 47,-58", "M17,-49C19,-58 26,-65 37,-66"])
+        "M-47,-4C-50,1 -55,2 -57,-1C-58,-4 -55,-5 -54,-3", "M-46,12C-49,17 -54,18 -58,15",
+        "M-40,22C-43,28 -50,30 -53,26C-53,23 -51,22 -50,24", "M-34,28C-34,34 -38,37 -43,36"])
     static let brow = outline("M-6,-15C-2,-18 4,-18 8,-15.5")
     static let nose = outline("M17,14C16,18 19,20 21.5,19.5C24.5,19 26,17 25,14")
     static let closed = outline("M13,27C17,31 25,30.5 29,26")
@@ -368,24 +365,15 @@ extension Finn {
         func move(_ p: Point) -> Point { centre + turned(Point(p.x * across, p.y), tilt) * size }
         func features(_ p: Point) -> Point { move(p + 3.5 * look) }
 
-        // Outlines first, so that the locks of each bunch join. They bounce a moment after the head.
-        func locks(_ lines: [[Point]], width: Double, from root: Point, loose: Double, long: Double) {
-            let edges = lines.enumerated().map { i, line in
-                let bent = line.map { p -> Point in
-                    let q = p - root, late = clamp(length(q) / long)
-                    return move(root + turned(q, loose * late * late + 0.05 * late * sin(time * 1.8 + Double(i) * 1.9)))
-                }
-                return ribbon(bent, width: { width * (1 - pow($0, 2.2)) })
+        // Too thin for an outline. They bounce a moment after the head.
+        for (i, line) in FinnArt.curls.enumerated() {
+            let root = line[0]
+            let bent = line.map { p -> Point in
+                let q = p - root, late = clamp(length(q) / 16)
+                return move(root + turned(q, (curls.value * 0.5 + 0.07 * sin(time * 1.8 + Double(i) * 1.9)) * late))
             }
-            for edge in edges { mesh.stroke(edge, .key, 1.2, closed: true) }
-            for edge in edges {
-                mesh.band(edge, .ginger, line: 0)
-                let half = edge.count / 2
-                mesh.stroke((1..<(half - 1)).map { lerp(edge[$0], edge[edge.count - 1 - $0], 0.38) }, .ginger2, 0.7)
-            }
+            mesh.band(ribbon(bent, width: { 4.5 - 2 * $0 }), .ginger, line: 0)
         }
-        mesh.fill(FinnArt.nape, .ginger, line: 0.75, by: move)
-        locks(FinnArt.curls, width: 12, from: Point(-30, -4), loose: curls.value * 0.22, long: 50)
         mesh.fill(FinnArt.face, .fair, by: move)
         for x in [-6.0, 37] { mesh.round(ellipse(Point(x, 21), x < 0 ? 10 : 7, 7.5, detail: 16).map(features), .blush, line: 0) }
 
@@ -400,7 +388,7 @@ extension Finn {
                 mesh.round(ellipse(gaze, 7 * narrow, 8, detail: 14).map(eye), .bear2, line: 0)
                 mesh.round(ellipse(gaze, 5 * narrow, 6, detail: 12).map(eye), .dark, line: 0)
                 mesh.round(ellipse(gaze + Point(1.8, -3), 2.2, 2.4, detail: 8).map(eye), .white, line: 0)
-                mesh.stroke((0...8).map { let a = (200 + 17.5 * Double($0)) * degrees; return eye(Point(9.2 * narrow * cos(a), 9.4 * sin(a))) }, .key, 0.9)
+                mesh.stroke((0...8).map { let a = (212 + 16 * Double($0)) * degrees; return eye(Point(8.6 * narrow * cos(a), 9.2 * sin(a))) }, .key, 0.9)
             }
             mesh.stroke(FinnArt.brow.map { eye($0 - Point(0, 1.5 * smile)) }, .ginger2, 0.7)
         }
@@ -415,7 +403,6 @@ extension Finn {
             mesh.stroke(FinnArt.closed.map(features), .lip, 0.9)
         }
 
-        locks(FinnArt.tuft, width: 8, from: Point(16, -42), loose: -curls.value * 0.16, long: 30)
         mesh.fill(FinnArt.crown, .ginger, line: 0.75, by: move)
         for line in FinnArt.light { mesh.stroke(line.map(move), .ginger2, 0.7) }
         for line in FinnArt.dark { mesh.stroke(line.map(move), .rib, 0.6) }

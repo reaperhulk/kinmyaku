@@ -16,6 +16,7 @@ public struct VillagerCast: Sendable {
     /// Everyone who is here, in the order of `Townsperson.allCases`.
     public private(set) var villagers: [Villager] = []
     private var isSet = false
+    private var repairs: Set<Repair> = []
 
     public init() {}
 
@@ -28,13 +29,16 @@ public struct VillagerCast: Sendable {
 
     /// - Parameter isGround: whether there is firm ground in this column of the top row.
     public mutating func update(_ dt: Double, repairs: Set<Repair>, position: Vec2, reach: Vec2, isGround: (Int) -> Bool) {
-        villagers.removeAll { !$0.person.isHere(repairs) }
-        for person in Townsperson.allCases where person.isHere(repairs) && !villagers.contains(where: { $0.person == person }) {
-            // Those who are here when the game opens are at work already.
-            let place = villagers.firstIndex { $0.person.index > person.index } ?? villagers.count
-            villagers.insert(Villager(person, arrives: isSet), at: place)
+        // The same set as in the last frame is known at a glance, and asking everybody is not.
+        if !isSet || repairs != self.repairs {
+            villagers.removeAll { !$0.person.isHere(repairs) }
+            for person in Townsperson.allCases where person.isHere(repairs) && !villagers.contains(where: { $0.person == person }) {
+                // Those who are here when the game opens are at work already.
+                let place = villagers.firstIndex { $0.person.index > person.index } ?? villagers.count
+                villagers.insert(Villager(person, arrives: isSet), at: place)
+            }
+            (isSet, self.repairs) = (true, repairs)
         }
-        isSet = true
 
         visible.removeAll(keepingCapacity: true)
         // Down in the mountain nobody can see them, so they wait.
