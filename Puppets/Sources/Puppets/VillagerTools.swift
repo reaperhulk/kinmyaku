@@ -232,7 +232,8 @@ extension Villager {
     func drawTool(_ mesh: inout Mesh, _ task: Task, _ yard: @escaping (Point) -> Point) {
         guard case .keeper(let repair) = person else { return drawBelongings(&mesh, task, yard) }
         let tool = task.tool
-        func move(_ p: Point) -> Point { yard(tool(p)) }
+        let grip = tool.at, way = Turn(tool.angle)
+        func move(_ p: Point) -> Point { yard(grip + way(p)) }
         func rod(_ from: Double, _ to: Double, _ width: Double, _ ink: Ink) { mesh.fill(Art.rod(from, to, width), ink, line: 0.8, by: move) }
         func line(_ points: [Point], _ ink: Ink = .key, _ weight: Double = 0.6) { mesh.stroke(points.map(move), ink, weight) }
 

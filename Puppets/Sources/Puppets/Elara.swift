@@ -280,11 +280,13 @@ public struct Elara: Sendable {
     }
 
     private func drawHead(_ mesh: inout Mesh, tilt: Double, purr: Double, by place: (Point) -> Point) {
-        func move(_ p: Point) -> Point { place(turned(p, tilt)) }
+        let way = Turn(tilt)
+        func move(_ p: Point) -> Point { place(way(p)) }
         for (i, ear) in Art.ears.enumerated() {
             let base = i == 0 ? Point(26, -24) : Point(-26, -24)
             let turn = ears[i].value * (i == 0 ? 1.1 : -1.1) + (i == 0 ? 0.35 : -0.35) * leap
-            func flick(_ p: Point) -> Point { move(base + turned(p - base, turn)) }
+            let twitch = Turn(turn)
+            func flick(_ p: Point) -> Point { move(base + twitch(p - base)) }
             mesh.fill(ear.0, .tabby, by: flick)
             mesh.fill(ear.1, .ear, line: 0, by: flick)
         }
@@ -301,7 +303,8 @@ public struct Elara: Sendable {
         for side in [-1.0, 1] {
             let middle = Point(side * 18.5, -4)
             // Almond eyes: the outer corners sit higher.
-            func eye(_ p: Point) -> Point { move(middle + turned(p, -side * 0.2)) }
+            let slant = Turn(-side * 0.2)
+            func eye(_ p: Point) -> Point { move(middle + slant(p)) }
             mesh.round(ellipse(.zero, 15.4, 12.2).map(eye), .cream, line: 0)
             // Asleep, only one eye opens for a look.
             let lid = side < 0 && awake.value < 0.3 && foundFor == nil && !sits && bob.value == 0 ? 0 : open
