@@ -67,37 +67,43 @@ struct Hand: Equatable {
     func draw(_ mesh: inout Mesh, at end: Point, way: Point, side: Double, size: Double = 1, chubby: Bool = false, _ skin: Ink) {
         let across = Point(-way.y, way.x) * side
         func move(_ p: Point) -> Point { end + (way * (p.x - middle.x) + across * (p.y - middle.y)) * size }
-        let digits = Self.widths.indices.map { i -> [Point] in
-            let a = points[i * 3], short = chubby ? 0.72 : 1, c = lerp(a, points[i * 3 + 2], short)
-            let b = lerp(a, points[i * 3 + 1], short) * 2 - (a + c) * 0.5
-            func at(_ t: Double) -> Point { lerp(lerp(a, b, t), lerp(b, c, t), t) }
-            let line = (a, at(0.35), at(0.7), c), half = Self.widths[i] / 2 * (chubby ? 1.22 : 1)
-            // Four steps out along one side, a round tip, and four back. Straight into the list, as hands are small and there are many.
-            return [Point](unsafeUninitializedCapacity: 12) { out, filled in
+        // The outline of the whole hand first, then the parts, with a fine line between the fingers.
+        // Small hands have finer lines, so that they stay light.
+        let line = min(1.7, 0.2 + 1.45 * size), crease = chubby ? 0.26 : min(0.55, 0.5 * size)
+        // Hands are small and there are many, so all of one is laid out in a single piece of memory: twelve points a finger, then the palm.
+        let fingers = Self.widths.count, around = 12
+        withUnsafeTemporaryAllocation(of: Point.self, capacity: fingers * around + Self.palm.count) { room in
+            for i in 0..<fingers {
+                let first = i * around
+                let a = points[i * 3], short = chubby ? 0.72 : 1, c = lerp(a, points[i * 3 + 2], short)
+                let b = lerp(a, points[i * 3 + 1], short) * 2 - (a + c) * 0.5
+                func at(_ t: Double) -> Point { lerp(lerp(a, b, t), lerp(b, c, t), t) }
+                let line = (a, at(0.35), at(0.7), c), half = Self.widths[i] / 2 * (chubby ? 1.22 : 1)
+                // Four steps out along one side, a round tip, and four back.
                 func side(_ step: Int, _ middle: Point, _ along: Point) {
                     let off = Point(-along.y, along.x) / (length(along) + 1e-6) * half
-                    out.initializeElement(at: step, to: move(middle + off))
-                    out.initializeElement(at: 11 - step, to: move(middle - off))
+                    room.initializeElement(at: first + step, to: move(middle + off))
+                    room.initializeElement(at: first + 11 - step, to: move(middle - off))
                 }
                 side(0, line.0, line.1 - line.0)
                 side(1, line.1, line.2 - line.0)
                 side(2, line.2, line.3 - line.1)
                 side(3, line.3, line.3 - line.2)
                 let last = line.3 - line.2, on = last / (length(last) + 1e-9) * half, over = Point(-on.y, on.x)
-                for (k, turn) in Self.tip.enumerated() { out.initializeElement(at: 4 + k, to: move(line.3 + on * turn.x + over * turn.y)) }
-                filled = 12
+                for k in Self.tip.indices { room.initializeElement(at: first + 4 + k, to: move(line.3 + on * Self.tip[k].x + over * Self.tip[k].y)) }
             }
-        }
-        let palm = Self.palm.map(move)
-        // The outline of the whole hand first, then the parts, with a fine line between the fingers.
-        // Small hands have finer lines, so that they stay light.
-        let line = min(1.7, 0.2 + 1.45 * size), crease = chubby ? 0.26 : min(0.55, 0.5 * size)
-        mesh.stroke(palm, .key, line, closed: true)
-        for digit in digits { mesh.stroke(digit, .key, line, closed: true) }
-        mesh.round(palm, skin, line: 0)
-        for digit in digits.dropFirst() + digits.prefix(1) {
-            mesh.round(digit, skin, line: 0)
-            mesh.stroke(digit, .key, crease)
+            for i in Self.palm.indices { room.initializeElement(at: fingers * around + i, to: move(Self.palm[i])) }
+            func finger(_ i: Int) -> Points { Points(rebasing: room[i * around..<(i + 1) * around]) }
+            let palm = Points(rebasing: room[(fingers * around)...])
+            mesh.stroke(palm, .key, line, closed: true)
+            for i in 0..<fingers { mesh.stroke(finger(i), .key, line, closed: true) }
+            mesh.round(palm, skin, line: 0)
+            // The thumb lies over the fingers.
+            for i in 1...fingers {
+                let digit = finger(i % fingers)
+                mesh.round(digit, skin, line: 0)
+                mesh.stroke(digit, .key, crease)
+            }
         }
     }
 }

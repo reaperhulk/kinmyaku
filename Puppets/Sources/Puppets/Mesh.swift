@@ -111,6 +111,9 @@ public struct Vertex: Sendable, Equatable, BitwiseCopyable {
     public var ink: UInt32 { UInt32(number) }
 }
 
+/// A run of points, wherever they are kept.
+typealias Points = UnsafeBufferPointer<Point>
+
 /// Triangles for one character, back to front, so they need no depth test inside the character.
 /// Keep one and pass it to `draw(into:)` each frame, so that its storage is reused. None has nearly as many as 65,536 corners.
 public struct Mesh: Sendable {
@@ -135,7 +138,7 @@ public struct Mesh: Sendable {
         (vertices.flatMap { [$0.position.x.bitPattern, $0.position.y.bitPattern, $0.offset.x.bitPattern, $0.offset.y.bitPattern, $0.ink, 0] }, indices.map(UInt32.init))
     }
 
-    private mutating func add(_ points: [Point], _ ink: Ink) -> UInt32 {
+    private mutating func add(_ points: Points, _ ink: Ink) -> UInt32 {
         let base = UInt32(vertices.count)
         vertices.add(points.count) { corners in
             for i in points.indices {
@@ -152,7 +155,7 @@ public struct Mesh: Sendable {
     /// Fills points that move with `shape`, then draws its key line.
     mutating func fill(_ shape: Shape, _ ink: Ink, line: Double = 1, by move: (Point) -> Point) {
         let points = shape.points.map(move)
-        let base = add(points, ink)
+        let base = points.withUnsafeBufferPointer { add($0, ink) }
         indices.add(shape.triangles.count) { order in
             for i in shape.triangles.indices { order.initializeElement(at: i, to: UInt16(truncatingIfNeeded: base + UInt32(shape.triangles[i]))) }
         }
@@ -161,7 +164,7 @@ public struct Mesh: Sendable {
 
     /// Fills the edges made by `ribbon`.
     mutating func band(_ edges: [Point], _ ink: Ink, line: Double = 1) {
-        let base = add(edges, ink), last = base + UInt32(edges.count - 1)
+        let base = edges.withUnsafeBufferPointer { add($0, ink) }, last = base + UInt32(edges.count - 1)
         let pieces = edges.count / 2 - 1
         indices.add(6 * pieces) { order in
             for place in 0..<pieces {
@@ -174,7 +177,9 @@ public struct Mesh: Sendable {
     }
 
     /// Fills an outline that can be seen whole from its middle, such as an ellipse.
-    mutating func round(_ points: [Point], _ ink: Ink, line: Double = 1) {
+    mutating func round(_ points: [Point], _ ink: Ink, line: Double = 1) { points.withUnsafeBufferPointer { round($0, ink, line: line) } }
+
+    mutating func round(_ points: Points, _ ink: Ink, line: Double = 1) {
         let center = points.reduce(.zero, +) / Double(points.count)
         let base = add(points, ink), n = UInt32(points.count)
         add(center, ink)
@@ -189,6 +194,10 @@ public struct Mesh: Sendable {
 
     /// Draws a line whose thickness the renderer sets.
     mutating func stroke(_ points: [Point], _ ink: Ink, _ weight: Double, closed: Bool = false) {
+        points.withUnsafeBufferPointer { stroke($0, ink, weight, closed: closed) }
+    }
+
+    mutating func stroke(_ points: Points, _ ink: Ink, _ weight: Double, closed: Bool = false) {
         let n = points.count
         guard n > 1 else { return }
         let base = UInt32(vertices.count), last = n - 1
