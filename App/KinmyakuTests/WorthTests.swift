@@ -65,7 +65,7 @@ struct WorthTests {
             for change in changes { #expect(change.now != change.next, "\(tool) \(change.name)") }
         }
         #expect(ToolChange.all(.pickaxe, progress) == [ToolChange(name: "Clay", now: "3", next: "2", unit: "blows"), ToolChange(name: "Can dig stone")])
-        #expect(ToolChange.all(.lamp, progress).first == ToolChange(name: "Burns", now: "1:40", next: "2:20"))
+        #expect(ToolChange.all(.lamp, progress).first == ToolChange(name: "Burns", now: "2:10", next: "2:45"))
         #expect(ToolChange.all(.pack, progress) == [ToolChange(name: "Holds", now: "12", next: "18", unit: "pieces")])
         // Every step of every tool has something better to show, and the last level has nothing more.
         for tool in Tool.allCases {

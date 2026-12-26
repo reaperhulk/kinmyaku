@@ -84,7 +84,7 @@ public struct Progress: Codable, Sendable, Equatable {
     }
     public var isPackFull: Bool { packLoad >= packCapacity }
 
-    public var pickPower: Double { [1, 1.6, 2.6, 4, 6, 9][level(.pickaxe)] }
+    public var pickPower: Double { [1, 2, 3, 4, 6, 9][level(.pickaxe)] }
     /// A strong pickaxe also strikes the tile behind the one it hits.
     public var strikesThrough: Bool { level(.pickaxe) >= 3 }
     /// Blows to break a tile, or nil for one that this pickaxe cannot dig.
