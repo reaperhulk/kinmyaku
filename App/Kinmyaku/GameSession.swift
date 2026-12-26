@@ -547,6 +547,7 @@ final class GameSession {
     func start() {
         guard screen == .title else { return }
         sound?.play("menu_select")
+        if settings.vibration { haptics.prepare() }
         if hasGame { screen = .play } else { tell(.opening) }
     }
 
