@@ -108,7 +108,7 @@ struct AchievementTests {
         var game = field()
         game.progress.repairs = Set(Repair.allCases)
         game.progress.reached = Set(LiftStop.allCases)
-        game.progress.finds = Set(Place.allCases.map(Find.stamp) + Layer.allCases.map(Find.elara) + Ability.allCases.map(Find.ability) + [.finn])
+        game.progress.finds = Set(Place.allCases.map(Find.stamp) + Layer.allCases.map(Find.elara) + Ability.allCases.map(Find.ability) + Treasure.allCases.map(Find.treasure) + [.finn])
         game.progress.coins = 1_000_000
         for tool in Tool.allCases { while game.progress.buy(tool) {} }
         for place in Place.allCases.prefix(3) { game.toggleCharm(place) }

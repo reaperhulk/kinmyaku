@@ -46,6 +46,7 @@ struct PauseScreen: View {
     /// The ways home that also have buttons in play, for hands that hold a controller.
     var climbRope: (() -> Void)?
     var sendPack: (() -> Void)?
+    var blowWhistle: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -84,7 +85,7 @@ struct PauseScreen: View {
     /// What is only there some of the time.
     private var others: [Other] {
         let all: [(String, String, InkButtonStyle.Kind, (() -> Void)?)] = [
-            ("house", "Rope home", .paper, climbRope), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
+            ("house", "Rope home", .paper, climbRope), ("whistle", "Whistle", .paper, blowWhistle), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
             ("stamp", "Message", .gold, readMessage), ("play", "Credits", .gold, showCredits),
             ("back", "Saved games", .paper, openSlots), ("map", "Test: go to", .paper, openGoTo)
         ]
@@ -268,37 +269,36 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Lift", close: close) { size in
-            // All of the mountain fits on a phone on its side when each stop is one line.
-            let isLow = size.height < 366, space: CGFloat = isLow ? 4 : 7
-            Page {
-                VStack(spacing: space) {
-                    HStack(spacing: 7) { stop(.village, isLow); stop(.cedarHalf, isLow) }
-                    ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
-                        HStack(spacing: 7) { stop(LiftStop(layer), isLow); stop(LiftStop(halfway: layer), isLow) }
+        GeometryReader { space in
+            // On a low, wide screen four stand beside each other, so that nothing has to be scrolled to.
+            let isLow = space.size.height < 470 && space.size.width >= 700
+            let stops = LiftStop.allCases.sorted { $0.row < $1.row }
+            MenuFrame(title: "Lift", close: close) { _ in
+                Page {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: isLow ? 4 : 2), spacing: 7) {
+                        ForEach(isLow ? stops : Array(stops.dropLast()), id: \.self) { stop($0) }
                     }
-                    stop(.seam, isLow)
+                    if !isLow, let last = stops.last { stop(last).padding(.top, 7) }
                 }
             }
+            .frame(maxWidth: isLow ? 880 : 520, maxHeight: isLow ? 310 : 510)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: 520, maxHeight: 510)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func stop(_ stop: LiftStop, _ isLow: Bool) -> some View {
-        let lines = isLow ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 9)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+    private func stop(_ stop: LiftStop) -> some View {
         let isHere = stop == here, isOpen = destinations.contains(stop)
         return Button { ride(stop) } label: {
             HStack(spacing: 8) {
                 Sign(isHere ? "here" : stop == .village ? "village" : isOpen ? "lift" : "lock", size: 20)
-                lines {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(stop.isHalfway ? "Halfway" : stop.title)
                     Text(stop == .village ? "Home" : "\(stop.row) m").font(.printed(14, .subheadline)).opacity(0.9)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: isLow ? 45 : 54, fills: true))
+        .buttonStyle(InkButtonStyle(kind: isHere ? .red : .blue, size: 16, height: 54, fills: true))
         .disabled(!isOpen && !isHere)
         .allowsHitTesting(!isHere)
         .accessibilityLabel("\(stop.isHalfway ? "Halfway through " : "")\(stop.title)\(stop == .village ? "" : ", \(stop.row) metres down")")

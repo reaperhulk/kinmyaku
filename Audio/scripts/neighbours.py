@@ -3,6 +3,7 @@ import numpy as np
 
 import synth as s
 from effects import _add, bubbles, burst, chips, crumbs, layers, purr, put, thud, tune
+from recorded import take
 from synth import SR, band, seconds
 
 # Voices. A row of overtones shaped by the mouth, so nothing is ever a word.
@@ -112,11 +113,14 @@ def finn_box():
 
 
 def wood(r, f=420, vel=1.0):
-    return layers(0.22, (s.modal([1, 1.71, 2.9], [1, .5, .25], [.08, .05, .03], f, .2, r, .02), .7 * vel), (burst(r, 400, 2600, .007), .7 * vel), (thud(r, f / 3, .018), .5 * vel))
+    knock = take(r, "impactWood_light", np.clip(f / 330, .6, 2.6), 110, 8000, .06, .02)
+    return layers(0.22, (knock, .8 * vel), (s.modal([1, 1.71, 2.9], [1, .5, .25], [.08, .05, .03], f, .2, r, .02), .28 * vel))
 
 
 def metal(r, f, ring, vel=1.0, dur=None):
     x = s.modal([1, 1.49, 2.13, 2.87, 4.1], [1, .6, .5, .3, .15], np.array([1, .8, .6, .4, .25]) * ring, f, dur or ring * 1.2, r, .008)
+    touch = take(r, "impactMetal_light", np.clip(f / 1500, .6, 2), 1200, 9000, .012)[:len(x)]
+    x[:len(touch)] += .3 * np.abs(x).max() * touch
     return s.fade(x, .0006, min(.1, len(x) / SR / 2)) * vel
 
 
