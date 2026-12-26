@@ -100,6 +100,26 @@ struct VoiceTests {
         for keepsake in Keepsake.allCases { #expect(keepsake.title.count <= 24 && keepsake.detail.count <= 70 && !keepsake.detail.contains("—")) }
     }
 
+    /// One comes every few minutes under the ground, one in ten is worth something, and none before he is found.
+    @Test func handsHerPebbles() throws {
+        #expect(Pebble.words.count == 10 && Pebble.words.allSatisfy { $0.count <= 70 && !$0.contains("—") })
+        for isFound in [false, true] {
+            var game = try #require(Warp.finnsJars.game())
+            if !isFound { game.progress.finds.remove(.finn) }
+            game.world.stashes = []
+            var numbers: [Int] = [], gems = 0
+            for _ in 0..<(1650 * 120) {
+                game.player.lampLeft = 100
+                game.player.health = game.progress.maxHealth
+                for event in game.advance(Input()) {
+                    if case .handedPebble(let number) = event { numbers.append(number) }
+                    if case .collected = event { gems += 1 }
+                }
+            }
+            #expect(isFound ? numbers.count == 10 && Set(numbers.map(Pebble.words(for:))).count == 10 && gems == 1 : numbers.isEmpty)
+        }
+    }
+
     @Test func theWarpStandsNextToAJar() throws {
         var game = try #require(Warp.finnsJars.game())
         let jar = try #require(game.world.stashes.filter(\.isFinns).first).cell

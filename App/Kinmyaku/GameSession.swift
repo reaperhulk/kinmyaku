@@ -759,6 +759,7 @@ final class GameSession {
         case .reached(let stop): moment = StoryMoment(.arrival(stop.layer))
         case .collected(let ore): pickups.add(ore, worth: ore == .gold ? 0 : game.progress.value(of: ore), at: clock)
         case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
+        case .handedPebble(let number): say(for: 3.5, Pebble.words(for: number))
         case .nurseryOpened:
             opensNursery = true
             remember(.nursery)
