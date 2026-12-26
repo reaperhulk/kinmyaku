@@ -88,6 +88,19 @@ def shoulder(x0, y0, x1, y1, R, r_, seed, z):
     q = random.Random(seed); arc = lambda cx, cy, r, a: [(cx + r * math.cos(math.radians(a + d)), cy + r * math.sin(math.radians(a + d))) for d in range(0, 91, 10)]
     return [(x + q.uniform(-z, z), y + q.uniform(-z, z)) for x, y in arc(x1 - R, y0 + R, R, -90) + arc(x1 - r_, y1 - r_, r_, 0) + arc(x0 + r_, y1 - r_, r_, 90) + arc(x0 + R, y0 + R, R, 180)]
 art('pad_shoulder', cap(shoulder(1.5, 5, 40.5, 38.6, 15, 5, 108, .3), shoulder(3.8, 7.2, 38.2, 33.6, 13, 3.6, 109, .25), lambda k: shoulder(6 + k, 9.4 + k, 36 - k, 31.4 - k, 11 - k, 2.4, 110, .12)), 42, 42, 1.2, [18, 17, 11, 17])
+# ---- the ring around what a controller has chosen: a seam of gold, thicker at two corners, where it runs on a little
+def hoop(edge, n_out, n_in, col, a): return a.fill(pathof(edge(n_out)) + pathof(edge(n_in)[::-1]), col, 0)
+def focus_box(k, seed=120):
+    """The ring's edge, k points from the picture's edge."""
+    return carved(k, k, 72 - k, 72 - k, 17.4 - k, seed + int(k * 10), .5, 4)
+fr = hoop(focus_box, .8, 7.4, 'ink', Art()); hoop(focus_box, 2.4, 6, 'gold', fr); hoop(focus_box, 2.5, 3.5, 'gold1', fr)
+for t in (0, 180):
+    c = Art()
+    for w, col in ((2.2, 'ink'), (0, 'gold')): c.fill(taper([(-32, -14), (-31.6, -24), (-28.6, -28.6), (-24, -31.6), (-14, -32)], [3 + w, 5 + w, 7.4 + w, 5 + w, 3 + w]), col, 0)
+    fr.add(c.stroke('M-31.4,-22C-30.6,-28 -28,-30.6 -22,-31.4', 'gold1', 1.1), 36, 36, 1, False, t)
+art('focus_ring', fr, 72, 72, 1, [26, 26, 26, 26])
+fo = Art(); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10)), .8, 7.4, 'ink', fo); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10)), 2.4, 6, 'gold', fo); hoop(lambda k: circle(30, 30, 30 - k, 130 + int(k * 10), .15), 2.5, 3.5, 'gold1', fo)
+art('focus_round', fo, 60, 60, 1)
 # ---- one-ink signs, 28 points
 g = {}
 g['pause'] = Art().fill('M6,4.5L12,4L11.6,24L6.4,23.6ZM16.4,4.2L22,4.6L21.7,23.5L16,24Z', 'ink', 0); g['close'] = Art().fill('M5,7.6L8,5L14.1,11.4L20.4,4.8L23.2,7.7L16.8,14.1L23,20.6L20.2,23.4L13.8,16.8L7.6,23.2L4.8,20.3L11.2,14Z', 'ink', 0)

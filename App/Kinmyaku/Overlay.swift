@@ -18,7 +18,7 @@ struct Overlay: View {
                 waves(layout.controlHalf)
                 if session.screen == .play { pocketMap }
             }
-            if session.screen == .play {
+            if session.screen == .play, session.hands == .touch {
                 TouchArt(stick: session.touch.stick.map { .init(base: $0.base, knob: $0.knob) },
                          jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
                          hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld,
@@ -59,6 +59,7 @@ struct Overlay: View {
         }
         if !session.offers.isEmpty {
             DoorCards(offers: session.offers, point: session.headPlace, area: layout.wordArea, isLow: layout.playArea.height < 500, act: session.act)
+                .environment(\.takesFocus, false)
                 .transition(.opacity)
         }
     }
@@ -84,7 +85,7 @@ struct Overlay: View {
     @ViewBuilder private var page: some View {
         switch session.screen {
         case .play:
-            PlayPage(session: session)
+            PlayPage(session: session).environment(\.takesFocus, false)
             if session.isAskingToGoHome { GoHome(session: session) }
         case .title, .riding: EmptyView()
         case .village:
@@ -102,6 +103,8 @@ struct Overlay: View {
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
                         openAchievements: { session.open(.achievements) }, openSettings: { session.open(.settings) }, openHowToPlay: { session.open(.help) }, goHome: goHome,
                         openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil, openGoTo: SaveSlots.areShown ? { session.open(.goTo) } : nil,
+                        climbRope: session.hands != .touch && !session.status.isAtSurface && session.game.progress.ropes > 0 ? { session.close(); session.climbRope() } : nil,
+                        sendPack: session.hands != .touch && session.status.canSendPack ? { session.close(); session.sendPack() } : nil,
                         mendedCount: session.game.progress.repairs.count, readMessage: isOver ? session.readMessage : nil, showCredits: isOver ? session.showCredits : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
@@ -129,6 +132,7 @@ struct Overlay: View {
                     openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil) {
             TitleMiner()
         }
+        .environment(\.takesFocus, session.screen == .title)
         .overlay { if session.screen != .title { Color.black.opacity(0.58) } }
         .accessibilityHidden(session.screen != .title)
         .transition(.opacity.animation(.easeInOut(duration: 0.8)))
@@ -168,7 +172,6 @@ struct Overlay: View {
 /// The display, the buttons under it, and what comes up for a moment.
 private struct PlayPage: View {
     let session: GameSession
-    @Environment(\.buttonSigns) private var signs
 
     var body: some View {
         VStack(spacing: 10) {
@@ -176,7 +179,7 @@ private struct PlayPage: View {
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
-            else if let lesson = session.lesson { LessonCard(lesson, signs: signs).id(lesson).takesRoom() }
+            else if let lesson = session.lesson { LessonCard(lesson.text(for: session.hands), sign: LessonSign(lesson)).id(lesson).takesRoom() }
             else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
@@ -377,7 +380,7 @@ private struct Message: View {
             let beside = layout.controlArea.maxX - layout.playArea.midX - Self.halfBowl
             ViewThatFits(in: .vertical) {
                 sheet
-                ScrollView { sheet }.scrollIndicators(.hidden)
+                ScrollView { sheet }.scrollIndicators(.hidden).focusScroller()
             }
             .frame(maxWidth: isWide ? min(max(beside - 12, 190), 300) : 420)
             .padding(isWide ? 6 : 12)

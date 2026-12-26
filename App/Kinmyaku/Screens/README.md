@@ -43,6 +43,7 @@ Put `.environment(\.buttonSigns, signs)` around the screens while the last thing
 - `ButtonSigns.controller(jump:swing:door:back:line:pause:)` takes a `ButtonSign(symbol:name:)` for each button. Give it the `sfSymbolsName` and `localizedName` of the element, so that every make of controller, and a player who has swapped buttons in the system's settings, sees the right print. A button without a print shows the system's symbol.
 - `ButtonSigns.keys` is a guess at the keys. Change it to the ones the game reads.
 - `ButtonPlate(sign:size:)` draws one anywhere, and `.pressed(by:at:size:over:)` hangs one on a corner.
+- `FocusRing(isRound:)` goes around what the controller has chosen. It lies in an overlay and reaches 8 points beyond the button.
 
 In the browser, add `playstation`, `xbox` or `keys` to the address: `max/prompts/xbox`.
 

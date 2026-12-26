@@ -29,7 +29,7 @@ struct ScreenArtTests {
         for lesson in HowTo.allCases { expectPicture("Lessons/\(lesson.rawValue)") }
         for sign in LessonSign.allCases { expectPicture("Glyphs/\(sign.picture)") }
         for name in ["cross", "ring", "square", "triangle", "bars", "arrow", "dpad", "thumbstick"] { expectPicture("Glyphs/\(name)") }
-        for name in ["pad_round", "pad_key", "pad_shoulder", "swing", "swing_held", "burst", "Glyphs/help"] { expectPicture(name) }
+        for name in ["focus_ring", "focus_round", "pad_round", "pad_key", "pad_shoulder", "swing", "swing_held", "burst", "Glyphs/help"] { expectPicture(name) }
     }
 
     @Test func theStickIsUnderTheOtherThumbWhenJumpIsOnTheLeft() {
