@@ -444,3 +444,22 @@ func wholeStreet() throws -> PartSheet { try sheet(.village).joined(with: [Scene
         #expect(MemoryLayout<PartInstance>.stride == 80 && MemoryLayout<PartPiece>.stride == 32)
     }
 }
+
+struct CameraTests {
+    @Test func theStreetIsLongerThanTheMountainIsWide() {
+        for reach in [Float(4), 9, 14, 26] {
+            // Along the street it follows her to both ends.
+            #expect(View.column(feet: SIMD2(-39, 0), reach: reach) == -40 + reach)
+            #expect(View.column(feet: SIMD2(79, -2), reach: reach) == 80 - reach)
+            // In the mountain it never looks past the sides, unless the screen is wider.
+            #expect(View.column(feet: SIMD2(1, 30), reach: reach) == (reach < 20 ? reach : 20))
+            // On the way down it never jumps.
+            var last = View.column(feet: SIMD2(12, 0), reach: reach)
+            for step in 0...200 {
+                let next = View.column(feet: SIMD2(12, Float(step) * 0.05), reach: reach)
+                #expect(abs(next - last) < 0.15)
+                last = next
+            }
+        }
+    }
+}

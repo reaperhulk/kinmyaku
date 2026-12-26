@@ -73,7 +73,11 @@ final class GameView: UIView {
         if #available(iOS 27.1, *) {
             fold = reservedRegions(kind: .division).first { $0.isActive }?.frame
         }
-        let safe = safeAreaInsets
+        var safe = safeAreaInsets
+        // The buttons of a window on an iPad lie over its top left corner, outside the safe area. The hearts go under them.
+        if traitCollection.userInterfaceIdiom == .pad {
+            safe.top += max(0, edgeInsets(for: .margins(cornerAdaptation: .vertical)).top - layoutMargins.top)
+        }
         let new = ScreenLayout(
             size: bounds.size,
             insets: .init(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
@@ -107,9 +111,20 @@ final class GameView: UIView {
         displayLink = nil
         guard window != nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        framesWanted = 0
         link.add(to: .main, forMode: .common)
         displayLink = link
+    }
+
+    /// Pictures a second. Set again when it changes.
+    private var framesWanted = 0
+
+    private func pace(_ link: CADisplayLink) {
+        let frames = session.framesNeeded
+        guard frames != framesWanted else { return }
+        framesWanted = frames
+        let most = Float(frames)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(most, 60), maximum: most, preferred: most)
     }
 
     /// The phone does not lock by itself.
@@ -117,17 +132,18 @@ final class GameView: UIView {
 
     @objc private func frame(_ link: CADisplayLink) {
         guard screenLayout.size != .zero else { return }
+        pace(link)
         #if DEBUG || MEASURE
         let start = CACurrentMediaTime()
         Meters.beginLaps()
-        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: window?.screen.maximumFramesPerSecond ?? 120) }
+        defer { Soak.current?.frameEnded(at: link.timestamp, began: start, rate: min(framesWanted, window?.screen.maximumFramesPerSecond ?? 120)) }
         #endif
         let steps = loop.advance(to: link.targetTimestamp)
         if session.isPaused { controls.releaseAll() }
         if screenLayout.jumpOnLeft != session.settings.jumpOnLeft { setNeedsLayout() }
         if session.touch != controls { session.touch = controls }
         let stick = controls.vector
-        var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld)
+        var input = Input(move: Vec2(Double(stick.x), Double(stick.y)), jump: controls.isJumpHeld, tool: controls.isToolHeld, swing: controls.isPickaxeHeld)
         #if DEBUG || MEASURE
         if let soak = Soak.current { input = soak.input(session, steps: steps) }
         #endif
@@ -177,9 +193,7 @@ final class GameView: UIView {
         let feet = session.playerPosition(blend: Double(loop.blend))
         var tile = Float(screenLayout.tile)
         var reach = size / tile / 2
-        // Stop at the sides of the mountain, unless the screen is wider than all of it.
-        let width = Float(session.game.world.width)
-        var camera = SIMD2(reach.x * 2 >= width ? width / 2 : min(max(feet.x, reach.x), width - reach.x), feet.y - 0.44)
+        var camera = SIMD2(View.column(feet: feet, reach: reach.x), View.row(feet: feet.y, reach: reach.y))
         let place = Vec2(Double(feet.x), Double(feet.y))
         if let shot = session.moment?.camera(feet: place, size) {
             (camera, reach, tile) = (shot.view.camera, shot.view.reach, shot.tile)
@@ -200,7 +214,7 @@ final class GameView: UIView {
                                brightness: Float(session.cast.miner.lampBrightness), time: session.clock, reach: reach, glows: scenery.glows)
         if let lamp = session.moment?.lamp(feet: place) { lamps = [lamp] + lamps.prefix(Lamps.most - 1) }
 
-        session.moveSpeech { place in
+        session.moveWords { place in
             CGPoint(x: play.midX + CGFloat((place.x - camera.x) * tile), y: play.midY + CGFloat((place.y - camera.y) * tile))
         }
         lap("lamps")

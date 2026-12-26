@@ -41,6 +41,8 @@ struct SoundTable {
         case .steamLift: Cue(name: "steam_lift")
         case .reached(.seam): Cue(name: "reached_seam")
         case .reached(.village): nil
+        // A place on the way is no arrival.
+        case .reached(let stop) where stop.isHalfway: Cue(name: "lift_wheel")
         case .reached: Cue(name: "reached_layer")
         case .hurt: Cue(name: "hurt")
         case .fainted: Cue(name: "fainted")
@@ -58,6 +60,8 @@ struct SoundTable {
         case .swam: Cue(name: variant("swim"))
         // Few creatures have a sound for everything they do. A name without a file is silent.
         case .creature(let kind, let act, _): Cue(name: "creature_\(kind)_\(act)".lowercased())
+        case .swung: Cue(name: "grapple_miss")
+        case .struck: Cue(name: "landed_soft")
         // Heard when its notice comes up, which may be later.
         case .earned: nil
         }
@@ -65,8 +69,12 @@ struct SoundTable {
 
     /// A second sound that answers the first a little later.
     static func echo(of event: Event) -> Cue? {
-        guard case .found(.stamp(let place)) = event else { return nil }
-        return Cue(name: "charm_\(place)".lowercased(), delay: 1.2)
+        switch event {
+        case .found(.stamp(let place)): Cue(name: "charm_\(place)".lowercased(), delay: 1.2)
+        // A small squeak after the thump.
+        case .struck(let kind, _): Cue(name: "creature_\([.newt, .penguin, .scorpion, .echidna, .puffer].contains(kind) ? kind : .piglet)_bump".lowercased(), delay: 0.05)
+        default: nil
+        }
     }
 
     static func mended(_ repair: Repair) -> Cue { Cue(name: "repair_\(repair)".lowercased(), delay: 2.5) }

@@ -10,7 +10,6 @@ struct SalePage: View {
     @Binding var share: Double
     let size: CGSize
     let openShop: () -> Void
-    let openRepairs: () -> Void
     @Environment(\.accessibilityReduceMotion) private var isStill
     @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
@@ -105,11 +104,13 @@ struct SalePage: View {
         }
         RowColumns(width: size.width) {
             ForEach(goals) { goal in
-                Button(action: goal.isForGold ? openRepairs : openShop) {
-                    VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
+                let row = VStack(spacing: 8) { GoalRow(goal: goal); RowLine() }.padding(.top, 8).contentShape(.rect)
+                // Houses are mended at their doors, so there is nothing to press for them here.
+                if goal.isForGold { row } else { Button(action: openShop) { row }.buttonStyle(.plain) }
             }
+        }
+        if goals.contains(where: \.isForGold) {
+            Text("To mend a house, go and stand at its door.").font(.printed(14, .subheadline)).padding(.top, 10)
         }
         if !isLow {
             Button("To the shop", action: openShop)

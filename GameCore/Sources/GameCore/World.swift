@@ -117,6 +117,8 @@ public struct World: Codable, Sendable {
     /// Row 0 is the first row of ground. Negative rows are open sky above the village.
     public subscript(x: Int, y: Int) -> Tile {
         get {
+            // The street goes on beside a real mountain. One made by hand has walls there.
+            if y < 0, seed != 0 { return Tile(.air) }
             if x < 0 || x >= width || y >= height { return Tile(.bedrock) }
             if y < 0 { return Tile(.air) }
             return tiles[y * width + x]
