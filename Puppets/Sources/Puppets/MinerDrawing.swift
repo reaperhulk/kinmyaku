@@ -215,7 +215,7 @@ extension Miner {
         case .showStamp: shape = .grip
         default: break
         }
-        let holds = pickOut > 0.45 || weights.line > 0.3 || hook.missed && hook.age < Hook.throwTime
+        let holds = pickOut > 0.45 || umbrella > 0.3 || weights.line > 0.3 || hook.missed && hook.age < Hook.throwTime
         if holds || weights.beam > 0.3 { (shape, rate) = (.grip, 40) }
         // The line runs up out of her fist, so only the pickaxe turns the hand.
         fitted += ((pickOut > 0.45 ? 1 : 0) - fitted) * share(24, dt)

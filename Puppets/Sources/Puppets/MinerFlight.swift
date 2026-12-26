@@ -60,8 +60,8 @@ extension Miner {
             }
         }
         mesh.band(ribbon([Point(20, -40), Point(20, 128)], width: { _ in 6 }).map(move), .wood, line: 0.7)
-        mesh.fill(.kept("M-25,-70H25V76H-25Z"), .sash, by: move)
-        mesh.fill(.kept("M8,-70H25V76H8Z"), .lip, line: 0, by: move)
+        mesh.fill(.kept("M-25,-70L25,-70L25,76L-25,76Z"), .sash, by: move)
+        mesh.fill(.kept("M8,-70L25,-70L25,76L8,76Z"), .lip, line: 0, by: move)
         mesh.fill(.kept("M-33,-68C-20,-88 -8,-106 0,-128C8,-106 20,-88 33,-68Z"), .gold, by: move)
         for y in [-44.0, 46] { mesh.band(ribbon([Point(-26, y), Point(26, y)], width: { _ in 13 }).map(move), .trim, line: 0.6) }
     }

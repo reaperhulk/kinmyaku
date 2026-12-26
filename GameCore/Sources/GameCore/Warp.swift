@@ -86,12 +86,14 @@ public enum Warp: Hashable, Sendable, Identifiable {
             if case .stop(let own) = self { return stop.row <= own.row }
             return (stop.layer?.rawValue ?? Layer.allCases.count) <= depth && stop.row <= max(0, depth * Layer.rows)
         })
-        // An ability lies in each layer after the first.
-        let abilities = Ability.allCases.enumerated().filter { $0.offset + 1 < depth }.map(\.element) + (room?.needs ?? [])
-        game.progress.finds = Set(abilities.map(Find.ability))
+        let abilities = Ability.allCases.filter { $0.layer.rawValue < depth } + (room?.needs ?? [])
+        game.progress.finds = Set(abilities.map(Find.ability)).union(Treasure.allCases.filter { $0 != .mendedCup && $0.layer.rawValue < depth }.map(Find.treasure))
         game.progress.coins = [100, 300, 900, 2500, 5000, 5000][depth]
         game.progress.gold = 20
         game.progress.ropes = Progress.ropeLimit
+        game.progress.crackers = Progress.crackerLimit
+        // Every fine thing of the last layer, so that the rocket can be tried.
+        game.progress.hasRocket = depth == Layer.allCases.count
 
         switch self {
         case .beforeTheShrine: game.progress.gold = Repair.shrine.gold + 5
