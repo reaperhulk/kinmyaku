@@ -20,6 +20,8 @@ struct Status: Equatable {
     var charms: [Place] = []
     /// The grapple line has been found, so its button shows.
     var hasLine = false
+    /// Which of the six pickaxes she carries.
+    var pickaxe = 1
     /// Bubbles of air left, or nil when there is no need to count them.
     var bubbles: Int?
     /// Everything has been found, so everyone is at the foot bath.
@@ -42,6 +44,7 @@ struct Status: Equatable {
         canSendPack = game.canSendPack
         charms = game.progress.charms
         hasLine = game.progress.has(.grapple)
+        pickaxe = game.progress.level(.pickaxe) + 1
         canVisitFootBath = game.isAtSurface && game.progress.isComplete
         if game.isUnderWater, !game.progress.has(.divingBell) { bubbles = max(0, Int((game.player.breathShare * Double(Self.mostBubbles)).rounded(.up))) }
     }
@@ -69,7 +72,7 @@ struct Speech: Equatable {
 final class GameSession {
     enum Screen: Equatable {
         case title, play, village, lift, riding
-        case pause, map, stamps, settings
+        case pause, map, stamps, achievements, settings, help, slots
         /// A scene plays by itself.
         case story
         case message
@@ -83,8 +86,12 @@ final class GameSession {
     private(set) var screen = Screen.play
     private(set) var status: Status
     private(set) var toast: String?
+    /// How to do something, while it is useful. Play goes on.
+    private(set) var lesson: Lesson?
     /// Cards for things found, shown one at a time.
     private(set) var finds: [Find] = []
+    /// The achievement whose notice is up.
+    private(set) var achievement: Achievement?
     var layout = ScreenLayout(size: .zero)
     /// The fingers on the screen, for drawing the stick and buttons.
     var touch = TouchControls()
@@ -120,8 +127,12 @@ final class GameSession {
     @ObservationIgnored private var visits: [Repair: Int] = [:]
     @ObservationIgnored private var newNeighbour: Repair?
     @ObservationIgnored private var findEnd = 0.0
+    /// Earned, and not told yet.
+    @ObservationIgnored private var untold: [Achievement] = []
+    @ObservationIgnored private var achievementEnd = 0.0
+    @ObservationIgnored private var noticeStart = 0.0
     @ObservationIgnored private var mapAge = 0.0
-    /// Where closing the map, the stamps or the settings leads.
+    /// Where closing the map, the stamps, the achievements or the settings leads.
     @ObservationIgnored private var behind = Screen.play
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private var haptics = Haptics()
@@ -177,6 +188,15 @@ final class GameSession {
         if opensWithTitle { screen = .title }
         if let data = defaults?.data(forKey: Self.settingsKey), let saved = try? JSONDecoder().decode(ScreenSettings.self, from: data) { settings = saved }
         settingsChanged()
+        #if DEBUG
+        // To look at them at once: `-lesson climb` and `-page settings`.
+        lesson = UserDefaults.standard.string(forKey: "lesson").flatMap(Lesson.init)
+        let pages: [String: Screen] = ["village": .village, "pause": .pause, "map": .map, "stamps": .stamps, "achievements": .achievements, "settings": .settings, "help": .help, "slots": .slots]
+        if let page = UserDefaults.standard.string(forKey: "page").flatMap({ pages[$0] }) {
+            screen = page
+            updateMap()
+        }
+        #endif
     }
 
     /// The village has the hour and the season of the real clock. In debug builds `-sky snow` shows one of the nine skies.
@@ -202,9 +222,37 @@ final class GameSession {
             return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
         }
         #endif
-        let folder = URL.applicationSupportDirectory
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return GameSession(store: SaveStore(directory: folder), sound: SoundPlayer(), opensWithTitle: true, defaults: .standard)
+        return session(slot: slots.current, sound: SoundPlayer())
+    }
+
+    static let slots = SaveSlots(folder: .applicationSupportDirectory, defaults: .standard)
+
+    /// The game in one of the slots, at the title.
+    static func session(slot: Int, sound: SoundPlayer?) -> GameSession {
+        GameSession(store: slots.store(slot), sound: sound, opensWithTitle: true, defaults: .standard)
+    }
+
+    /// Set by the window. Puts away this game and opens another, which gets the same sound.
+    @ObservationIgnored var changeSession: ((GameSession) -> Void)?
+
+    /// Goes to the game in a slot. This one has to be saved or erased before.
+    func change(to slot: Int, plays: Bool) {
+        Self.slots.current = slot
+        let new = Self.session(slot: slot, sound: sound)
+        changeSession?(new)
+        if plays { new.start() }
+    }
+
+    func play(slot: Int) {
+        // On the title nothing has happened since the last save.
+        if !isAtTitle { save() }
+        change(to: slot, plays: true)
+    }
+
+    func erase(slot: Int, plays: Bool) {
+        Self.slots.erase(slot)
+        // What was in it must not come back when this game is saved.
+        if plays || slot == Self.slots.current { change(to: slot, plays: plays) }
     }
 
     /// There is a mountain to go back to, so the title says so.
@@ -246,6 +294,7 @@ final class GameSession {
             moment!.update(elapsed)
             if moment!.isFinished { moment = nil }
         }
+        showAchievements()
         if opensNursery, moment == nil, screen == .play {
             opensNursery = false
             tell(.nursery, cut: false)
@@ -259,6 +308,21 @@ final class GameSession {
     }
 
     private static let findTime = 3.2
+
+    /// One at a time, and only once nothing else has something to say.
+    private func showAchievements() {
+        // One prompt may follow another after a moment, and a notice should not flash up between them.
+        if lesson != nil { noticeStart = clock + 1 }
+        if let shown = achievement {
+            // A prompt may warn of danger, so it goes first. A notice that nobody had time to read comes back later.
+            if lesson != nil, achievementEnd - clock > Self.findTime / 2 { untold.insert(shown, at: 0) }
+            if lesson != nil || clock > achievementEnd { achievement = nil }
+        } else if !untold.isEmpty, !isPaused, finds.isEmpty, moment == nil, toast == nil, clock > noticeStart {
+            achievement = untold.removeFirst()
+            achievementEnd = clock + Self.findTime
+            play(SoundTable.earned)
+        }
+    }
 
     private func updateMap() {
         mapAge = 0
@@ -393,6 +457,7 @@ final class GameSession {
         case .reached(let stop): moment = StoryMoment(.arrival(stop == .seam ? nil : Layer(rawValue: stop.rawValue)))
         case .found(.elara), .found(.finn): moment = StoryMoment(.meeting(at: SIMD2(game.player.position) - SIMD2(0, 0.2)))
         case .nurseryOpened: opensNursery = true
+        case .earned(let achievement): untold.append(achievement)
         default: break
         }
         if let text = Self.message(for: event) {
@@ -453,7 +518,7 @@ final class GameSession {
 
     private func updateSound(_ elapsed: Double) {
         guard let sound else { return }
-        if screen == .title || (screen == .settings && behind == .title) {
+        if isAtTitle {
             sound.setMusic(["music_title": 1], fade: 2)
         } else if isStoryNear {
             sound.setMusic(storyMusic, fade: storyFade)
@@ -498,10 +563,12 @@ final class GameSession {
         screen = .pause
     }
 
-    /// The map, the stamps or the settings. Closing them leads back to where they were opened.
+    /// The map, the stamps, the achievements or the settings. Closing them leads back to where they were opened.
     func open(_ page: Screen) {
-        guard screen == .pause || screen == .title, [.map, .stamps, .settings].contains(page) else { return }
+        guard screen == .pause || screen == .title, [.map, .stamps, .achievements, .settings, .help, .slots].contains(page) else { return }
         if page == .map { updateMap() }
+        // So that the page tells how things stand now.
+        if page == .slots, screen == .pause { save() }
         behind = screen
         sound?.play("menu_open")
         screen = page
@@ -514,14 +581,15 @@ final class GameSession {
         isAskingToGoHome = true
     }
 
-    /// False only when the settings were opened from the title.
-    var isPausedInPlay: Bool { behind != .title }
+    /// On the title, or in one of the pages that were opened from it.
+    var isAtTitle: Bool { screen == .title || ([.settings, .slots].contains(screen) && behind == .title) }
     var liftStop: LiftStop? { game.liftStop }
     var catsLeft: Int { Layer.allCases.count { !game.progress.finds.contains(.elara($0)) } }
 
     private func settingsChanged() {
         sound?.musicLevel = Float(settings.music)
         sound?.soundLevel = Float(settings.sounds)
+        if settings.turn != ScreenTurn.current { settings.turn.apply() }
         if let data = try? JSONEncoder().encode(settings) { defaults?.set(data, forKey: Self.settingsKey) }
     }
 
@@ -542,7 +610,7 @@ final class GameSession {
     func close() {
         switch screen {
         case .village, .lift, .pause: screen = .play
-        case .map, .stamps, .settings: screen = behind
+        case .map, .stamps, .achievements, .settings, .help, .slots: screen = behind
         default: return
         }
         sound?.play("menu_close")

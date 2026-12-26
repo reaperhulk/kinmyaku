@@ -144,7 +144,9 @@ final class Soak {
 
     private var numbers = Numbers(), places: [String: Numbers] = [:], began: Double?, last = 0.0, minute = 0, lastWork = Meters.work
     private var order: [String] = []
-    private var hitches: [(seconds: Double, at: Double, place: String)] = []
+    private var hitches: [(seconds: Double, at: Double, place: String, story: String)] = []
+    /// Frames that took the main thread longest, late or not.
+    private var slow: [(seconds: Double, at: Double, place: String, story: String)] = []
 
     /// Hears about every frame when it is done. `time` is when the display showed the last one, and `began` when work on this one started.
     func frameEnded(at time: Double, began start: Double, rate: Int) {
@@ -165,7 +167,8 @@ final class Soak {
         new.waits = [waited]
         new.graphics = graphics
         new.missed = max(Int(((time - last) * Double(rate)).rounded()) - 1, 0)
-        if new.missed > 0 { hitches.append((time - last, time - began, place)) }
+        if new.missed > 0 { hitches.append((time - last, time - began, place, String(format: "main thread %.1f, waiting %.1f, ", new.work[0] * 1000, waited * 1000) + Meters.story)) }
+        if new.work[0] > 0.005 { slow.append((new.work[0], time - began, place, Meters.story)) }
         last = time
         numbers.add(new)
         if places[place] == nil { order.append(place) }
@@ -192,8 +195,12 @@ final class Soak {
 
     private func finish() -> Never {
         for place in order { Meters.say("\(place): \(places[place]!.text)") }
-        Meters.say("longest waits for a frame: " + (hitches.isEmpty ? "none" : hitches.sorted { $0.seconds > $1.seconds }.prefix(24)
-            .map { String(format: "%.0f ms at %.0f s in \($0.place)", $0.seconds * 1000, $0.at) }.joined(separator: ", ")))
+        for (title, list) in [("longest waits for a frame", hitches), ("longest work on the main thread", slow)] {
+            Meters.say("\(title), \(list.count) in all:")
+            for one in list.sorted(by: { $0.seconds > $1.seconds }).prefix(40) {
+                Meters.say(String(format: "  %.1f ms at %.1f s in \(one.place): ", one.seconds * 1000, one.at) + one.story)
+            }
+        }
         Meters.say("soak finished")
         exit(0)
     }

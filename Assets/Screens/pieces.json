@@ -1,4 +1,112 @@
 {
+"Achievements/allElaras": {
+"size": [
+60,
+60
+]
+},
+"Achievements/allStamps": {
+"size": [
+60,
+60
+]
+},
+"Achievements/animals": {
+"size": [
+60,
+60
+]
+},
+"Achievements/charms": {
+"size": [
+60,
+60
+]
+},
+"Achievements/darkHome": {
+"size": [
+60,
+60
+]
+},
+"Achievements/edgeOfTheSea": {
+"size": [
+60,
+60
+]
+},
+"Achievements/everything": {
+"size": [
+60,
+60
+]
+},
+"Achievements/fireAndIce": {
+"size": [
+60,
+60
+]
+},
+"Achievements/firstRepair": {
+"size": [
+60,
+60
+]
+},
+"Achievements/firstStamp": {
+"size": [
+60,
+60
+]
+},
+"Achievements/redEarth": {
+"size": [
+60,
+60
+]
+},
+"Achievements/roseCity": {
+"size": [
+60,
+60
+]
+},
+"Achievements/seam": {
+"size": [
+60,
+60
+]
+},
+"Achievements/stashes": {
+"size": [
+60,
+60
+]
+},
+"Achievements/steam": {
+"size": [
+60,
+60
+]
+},
+"Achievements/tenRepairs": {
+"size": [
+60,
+60
+]
+},
+"Achievements/vault": {
+"size": [
+60,
+60
+]
+},
+"Achievements/wholeStreet": {
+"size": [
+60,
+60
+]
+},
 "Glyphs/back": {
 "size": [
 28,
@@ -11,7 +119,31 @@
 28
 ]
 },
+"Glyphs/climb": {
+"size": [
+28,
+28
+]
+},
 "Glyphs/close": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/coin": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/dig": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/help": {
 "size": [
 28,
 28
@@ -24,6 +156,18 @@
 ]
 },
 "Glyphs/house": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/jump": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/lamp": {
 "size": [
 28,
 28
@@ -42,6 +186,12 @@
 ]
 },
 "Glyphs/map": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/medal": {
 "size": [
 28,
 28
@@ -102,6 +252,18 @@
 ]
 },
 "Glyphs/stamp": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/stick": {
+"size": [
+28,
+28
+]
+},
+"Glyphs/swing": {
 "size": [
 28,
 28
@@ -713,10 +875,22 @@
 64
 ]
 },
+"Tools/rope": {
+"size": [
+64,
+64
+]
+},
 "Tools/springBoots": {
 "size": [
 64,
 64
+]
+},
+"burst": {
+"size": [
+96,
+96
 ]
 },
 "button_blue": {
@@ -934,6 +1108,18 @@
 "size": [
 56,
 56
+]
+},
+"swing": {
+"size": [
+64,
+64
+]
+},
+"swing_held": {
+"size": [
+64,
+64
 ]
 },
 "tab_off": {

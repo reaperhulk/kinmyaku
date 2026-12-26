@@ -223,6 +223,46 @@ struct SoundTableTests {
     }
 }
 
+@MainActor struct SaveSlotTests {
+    /// What is in every file under a folder.
+    private func files(_ folder: URL) throws -> [String: Data] {
+        let names = try FileManager.default.subpathsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".save") }
+        return try Dictionary(uniqueKeysWithValues: names.map { ($0, try Data(contentsOf: folder.appending(path: $0))) })
+    }
+
+    @Test func threeGamesNeverMix() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let slots = SaveSlots(folder: folder, defaults: nil)
+        #expect(slots.current == 1)
+
+        // The game that was there before there were slots is the first one, and reading it changes nothing.
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try SaveStore(directory: folder).save(Game(world: World(seed: 1)))
+        let before = try files(folder)
+        #expect(slots.summary(1)?.coins == 0 && slots.summary(2) == nil && slots.summary(3) == nil)
+        #expect(try files(folder) == before && slots.store(1).load()?.world.seed == 1)
+
+        for slot in 2...3 { for _ in 0..<2 { try slots.store(slot).save(Game(world: World(seed: UInt64(slot)))) } }
+        #expect((1...3).map { slots.store($0).load()?.world.seed } == [1, 2, 3])
+        slots.erase(2)
+        #expect((1...3).map { slots.store($0).load()?.world.seed } == [1, nil, 3])
+        slots.erase(1)
+        #expect((1...3).map { slots.store($0).load()?.world.seed } == [nil, nil, 3])
+        #expect(!GameSession(store: slots.store(1), sound: nil, opensWithTitle: true).hasGame)
+    }
+
+    @Test func theChosenSlotIsRemembered() throws {
+        let name = UUID().uuidString, defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let slots = SaveSlots(folder: .temporaryDirectory, defaults: defaults)
+        slots.current = 3
+        #expect(slots.current == (SaveSlots.areShown ? 3 : 1))
+        slots.current = 9
+        #expect(slots.current <= SaveSlots.count)
+    }
+}
+
 @MainActor struct GameSessionTests {
     @Test func savesOnReturnToTheSurfaceAndLoadsAgain() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -265,6 +305,40 @@ struct SoundTableTests {
         session.step(Input())
         #expect(session.game.time == time)
     }
+
+    /// What was earned in the village is told when play goes on, once, and what a save had earned already is not told at all.
+    @Test func anAchievementIsToldWhenPlayGoesOn() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var text = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(Game(world: World(seed: 7)))) as? [String: Any])
+        var progress = try #require(text["progress"] as? [String: Any])
+        progress["gold"] = 10
+        text["progress"] = progress
+        let store = SaveStore(directory: folder)
+        try store.save(JSONDecoder().decode(Game.self, from: JSONSerialization.data(withJSONObject: text)))
+
+        let session = GameSession(store: store, sound: nil)
+        #expect(session.game.deeds.earned == [.firstGold])
+        session.openVillage()
+        session.make(.lanterns)
+        session.frame(elapsed: 0.1)
+        #expect(session.achievement == nil)
+        session.close()
+        for _ in 0..<60 { session.step(Input()) }
+        session.frame(elapsed: 0.1)
+        #expect(session.achievement == .firstRepair)
+        for _ in 0..<40 { session.frame(elapsed: 0.1) }
+        #expect(session.achievement == nil)
+
+        session.pause()
+        session.open(.achievements)
+        #expect(session.screen == .achievements && AchievementsState(session.game).earned == 2)
+        #expect(AchievementsState(session.game).total == Achievement.allCases.count)
+        session.close()
+        #expect(session.screen == .pause)
+    }
+
     /// The hall takes a while to load, so it must not be let go in the dark before the ending.
     @Test func theSeamStaysReadyFromTheMenuToTheEnding() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

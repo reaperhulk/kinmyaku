@@ -18,21 +18,6 @@ public enum Lesson: String, Codable, Sendable, CaseIterable, Hashable {
         case .mend: "Stand at a broken house to mend it with gold"
         }
     }
-
-    /// The name of the sign beside it.
-    public var sign: String {
-        switch self {
-        case .walk: "stick"
-        case .jump: "jump"
-        case .hatch, .digDown, .digAside: "dig_down"
-        case .climb: "climb"
-        case .swing: "swing"
-        case .full, .lift: "home"
-        case .lamp: "lamp"
-        case .shop: "coin"
-        case .mend: "house"
-        }
-    }
 }
 
 /// What she has learned, and what to say now. It only watches the game, and the app keeps it beside the settings.

@@ -65,18 +65,11 @@ struct Street: Sendable {
     private static let mine = -3
     private static func group(_ always: Placement) -> Int { always.part.hasPrefix("mine_") ? mine : 0 }
 
+    /// 1a2f5c in the light of a lantern.
+    private static let dark = SIMD3<Float>(26 * 1.02, 47 * 0.99, 92 * 0.92) / 255
+
     /// The shop has two looks and no repair, so it goes along with the workshop.
     private static func shop(_ stage: Int) -> Int { -1 - stage }
-
-    private func addDark(to picture: inout Scenery.Picture, _ view: View, _ strength: Float) {
-        guard strength > 0, let sheet = story.parts["night"] else { return }
-        picture.batch(.story) { list in
-            var instance = PartInstance(sheet, story, at: SIMD2(view.camera.x, -20), scale: 60)
-            instance.opacity = strength
-            instance.flags |= PartInstance.sky
-            list.append(instance)
-        }
-    }
 
     /// - Parameter night: how dark the sky behind the village is, from 0 to 1.
     func add(to picture: inout Scenery.Picture, _ view: View, _ time: Float, night: Float = 0, hasMine: Bool = true, behind: (inout Scenery.Picture) -> Void = { _ in },
@@ -92,9 +85,13 @@ struct Street: Sendable {
         }
         // Part of the dark lies behind the far things and part in front, so that the moon and the snow on the mountain still stand out.
         let front = 0.5 * night
-        addDark(to: &picture, view, 1 - (1 - night) / (1 - front))
+        if night > 0 { picture.sky = picture.sky.covered(Self.dark, sky: 1 - (1 - night) / (1 - front), far: front) }
+        let first = picture.instances.count
         sky.add(to: &picture, .village, view, time: time, breeze: nil) { shown.contains($0) ? 1 : 0 }
-        addDark(to: &picture, view, front)
+        if night > 0 {
+            // All of them as far away as can be, the moon too, so that the dark covers them alike.
+            for index in first..<picture.instances.count { picture.instances[index].flags = picture.instances[index].flags & 127 | 127 << PartInstance.distance }
+        }
         behind(&picture)
         for run in runs { run.stage.add(to: &picture, run.set, view, time: time, breeze: nil) { shown.contains($0) ? 1 : 0 } }
         grass.add(to: &picture, .village, inFront: true, view, time: time, breeze: nil) { shown.contains($0) ? 1 : 0 }

@@ -446,9 +446,15 @@ static inline float4 water(float2 p, float4 light, constant PrintUniforms &u, te
 
 // MARK: Wear. Fixed to the mountain or the screen, so nothing flickers.
 
-/// `clean` is 1 where people and lanterns are printed without wear. `at` is the position in points.
-static inline float3 wear(float3 colour, float clean, float2 p, float2 at, float2 screen, constant PrintUniforms &u,
-                          texture2d<float> noise) {
+/// What belongs to the sheet of paper, which is the screen: its fibres, brown spots, and how far a point is from the yellowed border.
+static inline float3 sheet(float2 at, float2 screen, texture2d<float> noise) {
+    float2 border = min(at, screen - at) / 56;
+    return float3(noise.sample(wrapping, at / float2(260, 130)).w, smoothstep(0.84, 1.0, noise.sample(wrapping, at / 420 + 0.7).z),
+                  smoothstep(0.0, 0.7, min(border.x, border.y) + (noise.sample(wrapping, at / 300).z - 0.5) * 0.5));
+}
+
+/// `clean` is 1 where people and lanterns are printed without wear. `sheet` is what the function above says.
+static inline float3 wear(float3 colour, float clean, float2 p, float3 sheet, texture2d<float> noise) {
     float worn = smoothstep(0.35, 0.85, noise.sample(wrapping, p / 6.1 + 0.13).z);
     float grain = sin((p.y + (noise.sample(wrapping, p / float2(24, 9)).x - 0.5) * 1.1) * 30);
     float speck = noise.sample(wrapping, p / 1.9).w;
@@ -458,12 +464,12 @@ static inline float3 wear(float3 colour, float clean, float2 p, float2 at, float
     float bright = dot(colour, float3(0.333, 0.333, 0.333));
     float keep = 1 - clean * 0.75;
     colour = mix(colour, paper * 0.92, 0.8 * saturate(thin) * keep * (0.22 + 0.78 * pow(bright, 0.6)));
-    float fibre = noise.sample(wrapping, at / float2(260, 130)).w - 0.5;
-    colour *= 1 + 0.030 * grain * keep + 0.06 * fibre;
-    // Brown spots and yellowed borders belong to the sheet of paper, which is the screen.
-    float spot = smoothstep(0.84, 1.0, noise.sample(wrapping, at / 420 + 0.7).z) * 0.30 * keep;
-    colour = mix(colour, colour * float3(.780, .604, .384), spot);
-    float2 border = min(at, screen - at) / 56;
-    float middle = smoothstep(0.0, 0.7, min(border.x, border.y) + (noise.sample(wrapping, at / 300).z - 0.5) * 0.5);
-    return mix(colour, colour * float3(.902, .800, .612), mix(0.72, 0.30, middle) * (1 - 0.3 * clean));
+    colour *= 1 + 0.030 * grain * keep + 0.06 * (sheet.x - 0.5);
+    colour = mix(colour, colour * float3(.780, .604, .384), sheet.y * 0.30 * keep);
+    return mix(colour, colour * float3(.902, .800, .612), mix(0.72, 0.30, sheet.z) * (1 - 0.3 * clean));
+}
+
+/// The same all at once. `at` is the position in points.
+static inline float3 wear(float3 colour, float clean, float2 p, float2 at, float2 screen, constant PrintUniforms &u, texture2d<float> noise) {
+    return wear(colour, clean, p, sheet(at, screen, noise), noise);
 }

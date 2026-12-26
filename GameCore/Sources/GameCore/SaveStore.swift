@@ -41,6 +41,8 @@ public struct SaveStore: Sendable {
             let reached = Set((progress["reached"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue })
             progress["reached"] = (reached.union(reached.filter { (1...5).contains($0) }.map { $0 + 5 })).sorted()
             game["progress"] = progress
+            // Achievements. `decode` then works out what has been done already.
+            game["deeds"] = ["earned": [Any](), "animalsMet": [Any](), "tilesDug": 0, "steamRides": 0, "vaultsOpened": 0] as [String: Any]
         },
     ]
 
@@ -93,8 +95,12 @@ public struct SaveStore: Sendable {
         }
         var game = try JSONDecoder().decode(Envelope.self, from: data).game
         game.world.hideNewAbilities(notIn: game.progress.finds)
+        // Before the new landings are cut, or they would count as dug.
+        if version < 6 { game.recallDeeds() }
         game.world.addHalfwayLandings()
         game.mendStreet()
+        // Without a word, because it was earned before today.
+        game.earnAchievements()
         return game
     }
 }

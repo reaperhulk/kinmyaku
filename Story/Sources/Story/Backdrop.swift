@@ -47,7 +47,7 @@ struct Backdrop: Sendable {
         between(&picture)
         picture.add(street, inFront: true)
         picture.add(rock, inFront: true, where: isWanted)
-        picture.glows = rock.glows
+        (picture.glows, picture.sky) = (rock.glows, street.sky)
         return picture
     }
 
