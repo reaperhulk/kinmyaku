@@ -100,7 +100,7 @@ struct AchievementNotice: View {
         .accessibilityElement(children: .combine)
         .allowsHitTesting(false)
         .task { AccessibilityNotification.Announcement("Achievement. \(achievement.title)").post() }
-        .transition(isStill ? .opacity : .move(edge: .top).combined(with: .opacity))
+        .transition(isStill ? .opacity : .offset(y: -26).combined(with: .opacity))
     }
 }
 

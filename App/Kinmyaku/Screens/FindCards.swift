@@ -46,7 +46,7 @@ struct FindCard: View {
             withAnimation(isStill ? nil : .spring(duration: 0.26, bounce: 0.3)) { hasLanded = true }
             AccessibilityNotification.Announcement("\(kind). \(title). \(detail)").post()
         }
-        .transition(isStill ? .opacity : .move(edge: .top).combined(with: .opacity))
+        .transition(isStill ? .opacity : .offset(y: -26).combined(with: .opacity))
     }
 
     @ViewBuilder private var art: some View {

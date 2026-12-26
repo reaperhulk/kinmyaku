@@ -1436,12 +1436,12 @@
     "line": "red_stalactite_1_line.png"
    },
    "size": [
-    1.0357,
-    1.4702
+    1.1071,
+    1.6131
    ],
    "pivot": [
-    0.518,
-    0.147
+    0.5168,
+    0.134
    ],
    "motion": [],
    "gust": false
@@ -1452,12 +1452,12 @@
     "line": "red_stalactite_2_line.png"
    },
    "size": [
-    1.6071,
-    1.4702
+    1.6786,
+    1.5774
    ],
    "pivot": [
-    0.4889,
-    0.147
+    0.5105,
+    0.137
    ],
    "motion": [],
    "gust": false
@@ -1468,12 +1468,12 @@
     "line": "red_stalagmite_line.png"
    },
    "size": [
-    1.0357,
-    1.4345
+    1.2143,
+    1.5417
    ],
    "pivot": [
-    0.4837,
-    0.8456
+    0.4712,
+    0.8561
    ],
    "motion": [],
    "gust": false

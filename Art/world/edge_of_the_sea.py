@@ -135,13 +135,23 @@ def kelp(seed, h, c1, c2):
         for k in range(5, 58, 5): s = 1 if (k // 5) % 2 else -1; L = 40 * (1 - .5 * t[k]); a.fill(lock((x[k], y[k]), (x[k] + s * L * .5, y[k] - 4), (x[k] + s * L * .9, y[k] - L * .4), (x[k] + s * L, y[k] - L * .9), 12), col, .6)
     return a
 for i, (h, c) in enumerate(((130, ('weed', 'weed2')), (220, ('weed2', 'pine2')), (300, ('weed3', 'weed')))): part(f'kelp_{i+1}', kelp(i + 2, h, *c), motion=[bend(.15 + .05 * i, 4.2 + .7 * i, 1.4, .35)], gust=True)
-def coral(seed, c1, c2):
-    r = random.Random(seed); a = Art()
+def coral(seed, stem, shade, tip):
+    """Branching coral in one piece: every outline first, then the color over all the joints."""
+    r = random.Random(seed); a = Art(); arms = []; ends = []
     def grow(x, y, g, L, w, d):
-        u, v = x + L * math.sin(g), y - L * math.cos(g); k = c1 if d % 2 == 0 else c2; a.fill(taper(curve((x, y), (x + L * .3 * math.sin(g * .5), y - L * .35), (u - L * .2 * math.sin(g), v + L * .3), (u, v)), np.linspace(w, w * .72, 24)), k, .8).ell(u, v, w * .42, w * .42, k, .8).ell(u, v, w * .3, w * .3, k, 0)
-        if d < 3: [grow(u, v, g + s * r.uniform(.35, .75), L * r.uniform(.6, .85), w * .74, d + 1) for s in (-1, 1)]
-    grow(0, 8, r.uniform(-.1, .1), 44, 17, 0); return a
-part('coral_1', coral(3, 'coral', 'coral2')); part('coral_2', coral(8, 'pinkf', 'pinkf2')); part('sea_fan', animals.sea_fan(), motion=[bend(.05, 3.9, 1.3)], gust=True)
+        u, v = x + L * math.sin(g), y - L * math.cos(g); c = curve((x, y), (x + L * .3 * math.sin(g * .5), y - L * .35), (u - L * .2 * math.sin(g), v + L * .3), (u, v)); arms.append((d, c, np.linspace(w, w * .84, 24)))
+        if d < 3: [grow(u, v, g * .72 + q * r.uniform(.30, .52), L * r.uniform(.66, .9), w * .80, d + 1) for q in (-1, 1)]
+        else: ends.append((c, w))
+    for g, L in ((-.62, 30), (.66, 28), (-.05, 40)): grow(g * 12, 2, g, L, 17, 1)
+    foot = 'M-34,10C-30,-4 -18,-8 -14,-16H14C18,-8 30,-4 34,10Z'; a.fill(foot, stem, 1.1)
+    for _, c, w in arms: a.fill(taper(c, w), stem, 1.1).ell(*c[-1], w[-1] / 2, w[-1] / 2, stem, 1.1)
+    a.fill('M-32,9C-28,-3 -16,-7 -12,-15H12C16,-7 28,-3 32,9Z', stem, 0)
+    for _, c, w in arms: a.fill(taper(c, w), stem, 0).ell(*c[-1], w[-1] / 2, w[-1] / 2, stem, 0)
+    for _, c, w in arms: a.fill(taper(c + np.stack([w * .26, w * 0], 1), w * .40), shade, 0)
+    for c, w in ends: a.fill(taper(c[15:], np.linspace(w * .3, w * .84, 9)), tip, 0).ell(*c[-1], w * .42, w * .42, tip, 0)
+    for d, c, w in arms: d < 3 and [a.ell(c[k][0] - w[k] * .2, c[k][1], 1.6, 1.6, tip, 0) for k in (6, 13, 20)]
+    return a
+part('coral_1', coral(3, 'coral', 'coral2', 'cu1')); part('coral_2', coral(8, 'pinkf', 'pinkf2', 'marb1')); part('sea_fan', animals.sea_fan(), motion=[bend(.05, 3.9, 1.3)], gust=True)
 def anemone(): a = Art(); [a.fill(limb(((x * .5, -20), (x * .8, -46), (x * 1.1, -66), (x * 1.35, -86 + abs(x) * .5)), 9, 5), c, .6).ell(x * 1.35, -88 + abs(x) * .5, 5, 5, 'pearl1', .5) for x, c in zip((-44, 44, -32, 32, -20, 20, -8, 8), ('anem', 'anem', 'anem2', 'anem2', 'anem', 'anem', 'anem2', 'anem2'))]; return a.fill('M-34,8C-40,-16 -30,-34 0,-34C30,-34 40,-16 34,8Z', 'anem').line('M-20,4V-24M-7,6V-28M7,6V-28M20,4V-24', .5)
 part('anemone', anemone(), motion=[bend(.06, 2.3, 1.3, .2), squash(3.7, x=(.95, 1.05))])
 def sfish(c, c2): return Art().fill('M-38,0C-26,-22 6,-24 28,-5L48,-18L44,0L48,18L28,5C6,24 -26,22 -38,0Z', c).fill('M-14,-14L-6,-28L12,-16Z', c2, .8).fill('M-10,-17C-6,-4 -6,6 -11,17L-2,18C2,6 2,-6 -1,-18ZM12,-13C15,-4 15,4 12,13L20,9C22,3 22,-3 20,-9Z', c2, 0).ell(-23, -4, 4.4, 4.4, 'white', .5).ell(-23, -4, 2.2, 2.2, 'dark', 0)
@@ -183,11 +193,9 @@ def net():
     for k in range(3, 23, 4): a.fill(taper([c[k] + [0, 5 * math.sin(j)] for j, c in enumerate(L)], [2.6] * 6), 'dry2', .35)
     [a.ell(*(c[k] + [0, 0]), 11, 11, g, .8).ell(*(c[k] + [-3, -4]), 3, 3, 'white', 0) for c, k, g in ((L[0], 8, 'glass1'), (L[2], 16, 'glass2'), (L[4], 10, 'glass3'), (L[5], 18, 'glass1'))]; return a
 part('fishing_net', net(), motion=[bend(.05, 4.6, 1.5, .1)], gust=True)
-def drip(seed, n, up=False):
-    r = random.Random(seed); a = Art(); s = -1 if up else 1
-    for i in sorted(range(n), key=lambda i: r.random()): x = (i - (n - 1) / 2) * 32; L = r.uniform(60, 160); w = r.uniform(28, 42); a.fill(f'M{x-w/2},{-10*s}C{x-w*.3},{s*L*.4} {x-4},{s*L*.6} {x-3},{s*L}Q{x},{s*(L+6)} {x+3},{s*L}C{x+4},{s*L*.6} {x+w*.3},{s*L*.4} {x+w/2},{-10*s}Z', 'marb2').fill(f'M{x-w*.4},{-8*s}C{x-w*.24},{s*L*.4} {x-4},{s*L*.6} {x-2},{s*L*.94}C{x-1},{s*L*.6} {x-w*.06},{s*L*.4} {x-w*.06},{-8*s}Z', 'marb1', 0); [a.line(f'M{x-w*.36*(1-k)},{s*L*k}q{w*.3},{6*s} {w*.7*(1-k)},0', .45) for k in (.15, .32, .5)]
-    return a
-part('sea_stalactite_1', drip(2, 3)); part('sea_stalactite_2', drip(6, 5)); part('sea_stalagmite', drip(9, 3, True)); part('sea_fern', Art().add(Art(), 0, 0)); PARTS.pop('sea_fern')
+MARBLE = ('marb2', 'marb1', 'marb3')
+part('sea_stalactite_1', dripstone(4, ((-36, 72, 36), (0, 156, 48), (36, 96, 36)), MARBLE)); part('sea_stalactite_2', dripstone(6, ((-70, 132, 46), (-34, 58, 34), (2, 158, 48), (38, 80, 38), (70, 46, 28)), MARBLE))
+part('sea_stalagmite', dripstone(9, ((-32, 62, 44), (8, 160, 54), (42, 90, 42)), MARBLE, True))
 def shells(): a = Art().fill('M-52,6C-60,-22 -40,-46 -26,-46C-10,-46 4,-20 -2,6Z', 'pearl1').line('M-27,6V-44M-40,4L-34,-42M-14,4L-20,-42M-50,-2L-40,-36M-4,-2L-13,-36', .5); return a.fill('M8,6C6,-10 20,-24 36,-22C54,-20 64,-6 60,6Z', 'shell1').fill('M36,-22C44,-34 38,-42 30,-40C26,-32 28,-26 36,-22Z', 'shell2', .8).line('M20,4C22,-8 32,-14 44,-12M34,4C36,-2 42,-4 50,-2', .6)
 part('shells', shells())
 
