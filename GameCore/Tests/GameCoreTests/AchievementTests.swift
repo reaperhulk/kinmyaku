@@ -137,13 +137,15 @@ struct AchievementTests {
 
     @Test func anOlderSaveIsGivenWhatItHasEarned() throws {
         var game = Game(world: World(seed: 7)), dug = 0, wasOpened = false
-        for y in 0..<game.world.height where dug < 1200 { for x in 0..<game.world.width where game.world[x, y].material.toughness != nil {
+        for y in 1..<game.world.height where dug < 1200 { for x in 0..<game.world.width where game.world[x, y].material.toughness != nil {
             game.world[x, y] = Tile(.air)
             dug += 1
         } }
         for y in 0..<game.world.height { for x in 0..<game.world.width where !wasOpened && game.world[x, y].material == .seal {
             (game.world[x, y], wasOpened) = (Tile(.air), true)
         } }
+        // They would fall open with the ground gone, and fill her pack.
+        game.world.stashes = []
         game.progress.gold = 7
         game.progress.reached = [.village, .fireAndIce]
         game.progress.finds = [.stamp(.japan), .elara(.cedarRoots)]
@@ -151,6 +153,13 @@ struct AchievementTests {
         #expect(loaded.deeds.tilesDug == dug && dug >= 1200)
         #expect(loaded.deeds.earned == [.firstGold, .manyTiles, .vault, .fireAndIce, .firstStamp, .firstElara])
         #expect(earned(&loaded).isEmpty)
+    }
+
+    /// An older mountain gets new landings and a firm street when it is loaded, and nobody dug those.
+    @Test(arguments: 1...3) func whatIsRebuiltDoesNotCountAsDug(plan: Int) throws {
+        let loaded = try SaveStore.decode(encoded(Game(world: World(seed: 7, plan: plan)), version: 5))
+        #expect(loaded.deeds.tilesDug == 0 && loaded.deeds.earned.isEmpty)
+        #expect(Layer.allCases.contains { loaded.world.hasLanding(LiftStop(halfway: $0)) })
     }
 
     @Test func deedsAreSaved() throws {

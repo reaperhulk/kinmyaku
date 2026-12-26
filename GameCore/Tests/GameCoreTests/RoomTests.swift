@@ -229,7 +229,7 @@ private func earlier(than layer: Layer) -> Set<Ability> { everyAbility.filter { 
             }
         }
         // Finn's room and the way to the lift stay clear.
-        for stop in Layer.allCases.dropFirst().map(LiftStop.init) { for x in 0...4 { #expect(!world.isInRoom(x, stop.floor)) } }
+        for stop in Layer.allCases.dropFirst(1).map { LiftStop($0) } { for x in 0...4 { #expect(!world.isInRoom(x, stop.floor)) } }
         for left in [3, 30] { for y in 20...25 { for x in left..<(left + 7) { #expect(!world.isInRoom(x, y)) } } }
         // Elara sleeps in a room wherever one with a place for it was put in.
         for layer in Layer.allCases where world.rooms.contains(where: { placed in rooms.contains { $0.name == placed.name && $0.home == layer && !$0.cells(["e"]).isEmpty } }) {

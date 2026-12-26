@@ -10,10 +10,13 @@ public enum Repair: String, Codable, Sendable, CaseIterable, Hashable {
     public var gold: Int {
         switch self {
         case .lanterns: 3
-        case .workshop: 5
-        case .lift, .bathhouse: 8
+        // The lift comes early: nobody should climb the same shaft for long.
+        case .lift: 4
+        case .workshop: 6
+        case .bathhouse: 8
         case .forge, .stampOffice: 9
-        case .teahouse, .assayOffice, .storehouse, .carpenter: 10
+        case .teahouse: 13
+        case .assayOffice, .storehouse, .carpenter: 10
         case .toolmaker, .herbGarden, .observatory: 12
         case .glassworks, .pottery: 13
         case .windmill, .fishMarket: 14

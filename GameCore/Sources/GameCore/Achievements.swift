@@ -138,11 +138,12 @@ extension Game {
     }
 
     /// Works out from the mountain what a save from before there were achievements did not count.
+    /// The street is left out, because older versions laid it differently.
     mutating func recallDeeds() {
         guard world.seed != 0 else { return }
         let new = world.asNew
         func count(_ world: World, _ matches: (Material) -> Bool) -> Int {
-            (0..<world.height).reduce(0) { sum, y in sum + (0..<world.width).count { matches(world[$0, y].material) } }
+            (1..<world.height).reduce(0) { sum, y in sum + (0..<world.width).count { matches(world[$0, y].material) } }
         }
         deeds.tilesDug = max(0, count(new) { $0.toughness != nil } - count(world) { $0.toughness != nil })
         deeds.vaultsOpened = count(world) { $0 == .seal } < count(new) { $0 == .seal } ? 1 : 0

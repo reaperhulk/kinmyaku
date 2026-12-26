@@ -104,7 +104,7 @@ public struct Scenery: Sendable {
         self.buildings = buildings
         dressing = Dressing(world, sheets)
         madeRooms = MadeRooms(world, sheets)
-        landings = Landings(sheets[.landings])
+        landings = Landings(world, sheets[.landings])
         hall = SeamHall(sheets[.theSeam])
         distances = Dictionary(uniqueKeysWithValues: (Layer.allCases + [nil]).map { ($0, Self.bands($0, sheets)) })
         openNursery(world)
@@ -174,6 +174,11 @@ public struct Scenery: Sendable {
         return choices.map { ($0.place, hidden($0.points)) }.min { $0.1 < $1.1 }!.0
     }
 
+    public enum Door: Hashable, Sendable {
+        case shop, house(Repair)
+        fileprivate var order: Int { if case .house(let repair) = self { 1 + Repair.allCases.firstIndex(of: repair)! } else { 0 } }
+    }
+
     /// The building whose door is at this place in the street, and the top of it.
     public func building(at x: Float, among repairs: [Repair]) -> (repair: Repair, top: SIMD2<Float>)? {
         for repair in repairs {
@@ -182,6 +187,18 @@ public struct Scenery: Sendable {
             }
         }
         return nil
+    }
+
+    /// What can be done at this place in the street, the nearest first: at most two, because houses stand on two levels.
+    public func doors(at x: Float) -> [Door] {
+        var found: [(door: Door, gap: Float)] = []
+        if abs(Float(World.shop) - x) < 1 { found.append((.shop, abs(Float(World.shop) - x) - 0.5)) }
+        for (repair, places) in buildings {
+            // Lamps stand everywhere, so the house beside one comes first.
+            guard let gap = places.filter({ abs($0.middle.x - x) < min($0.half.x, 0.8) }).map({ abs($0.middle.x - x) }).min() else { continue }
+            found.append((.house(repair), gap + (repair == .lanterns ? 0.5 : 0)))
+        }
+        return found.sorted { ($0.gap, $0.door.order) < ($1.gap, $1.door.order) }.prefix(2).map(\.door)
     }
 
     /// Call when a repair is made. Light and gold burst from the building while it changes.

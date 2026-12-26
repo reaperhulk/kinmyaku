@@ -78,8 +78,8 @@ public struct World: Codable, Sendable {
     /// Which way of laying out a mountain this one was made with, so that `asNew` can make the same one again.
     /// Raise `newestPlan` whenever a seed starts to give another mountain, and keep what the older plans did.
     let plan: Int
-    /// 1 has no hand-made rooms, 2 has them, and 3 has a passage into the Seam too.
-    static let newestPlan = 3
+    /// 1 has no hand-made rooms, 2 has them, 3 has a passage into the Seam too, and 4 has lift stops halfway down each layer.
+    static let newestPlan = 4
     private var tiles: [Tile]
     public internal(set) var hidden: [HiddenFind] = []
     public internal(set) var vents: [Vent] = []
@@ -160,6 +160,9 @@ public struct World: Codable, Sendable {
         placeVents(&random)
         placePools(&random)
         placeStashes(&random)
+        // Last, so that a seed still gives the same mountain below.
+        layStreet()
+        if plan >= 4 { layFirstSteps() }
     }
 
     /// About half as much again as the repairs that open with each layer, and the shrine, will need.
@@ -277,7 +280,7 @@ public struct World: Codable, Sendable {
 extension World {
     /// Open tiles in a layer with firm ground below, which is where anything can stand.
     func ledges(in layer: Layer) -> [Cell] {
-        let rows = (layer.rawValue * Layer.rows)..<((layer.rawValue + 1) * Layer.rows - 1)
+        let rows = max(layer.rawValue * Layer.rows, 1)..<((layer.rawValue + 1) * Layer.rows - 1)
         return rows.flatMap { y in
             (1..<(width - 1)).compactMap { x in
                 let canStand = !isSolid(x, y) && self[x, y + 1].material.toughness != nil && !isInRoom(x, y)

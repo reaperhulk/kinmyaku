@@ -1,11 +1,16 @@
 public struct Input: Sendable, Equatable {
-    /// Stick position from -1 to 1 on each axis. Pushing into earth digs it.
+    /// Stick position from -1 to 1 on each axis. Pushing into earth digs it, but in the air only from below:
+    /// a wall that is climbed stays whole.
     public var move = Vec2.zero
     /// True while the jump button is held.
     public var jump = false
     /// True while the button of the grapple line is held.
     public var tool = false
-    public init(move: Vec2 = .zero, jump: Bool = false, tool: Bool = false) { (self.move, self.jump, self.tool) = (move, jump, tool) }
+    /// True while the pickaxe button is held. It knocks animals back, and digs even from a wall.
+    public var swing = false
+    public init(move: Vec2 = .zero, jump: Bool = false, tool: Bool = false, swing: Bool = false) {
+        (self.move, self.jump, self.tool, self.swing) = (move, jump, tool, swing)
+    }
 }
 
 /// Things that happened during a step, for sound, vibration and particles.
@@ -26,6 +31,10 @@ public enum Event: Equatable, Sendable {
     /// The first time the player gets to a layer or the Seam.
     case reached(LiftStop)
     case hurt, fainted, lampOut
+    /// The pickaxe button swings the pickaxe, whether or not it meets anything.
+    case swung
+    /// The pickaxe has knocked an animal back.
+    case struck(CreatureKind, at: Vec2)
     case grappled(Cell), grappleMissed
     /// The mirror lamp has found a seal, and the seal has crumbled.
     case sealLit(Cell), sealBroken([Cell])
@@ -75,6 +84,8 @@ public struct Game: Codable, Sendable {
     public private(set) var falling: [Boulder] = []
     /// Never saved. See Creatures.swift.
     public internal(set) var creatures = Creatures()
+    /// Never saved.
+    public internal(set) var swing = Swing()
 
     /// Seconds simulated since the game began. Drives the steam vents.
     public private(set) var time = 0.0
@@ -96,9 +107,8 @@ public struct Game: Codable, Sendable {
     public init(world: World) {
         self.world = world
         let start = Progress()
-        player = Player(
-            position: Vec2(Double(world.width) / 2, 0),
-            health: start.maxHealth, lampLeft: start.lampSeconds)
+        player = Player(position: Vec2(Double(world.width) / 2, 0), health: start.maxHealth, lampLeft: start.lampSeconds)
+        if world.hasStreet { player.position = villageSpot }
     }
 
     public var isAtSurface: Bool { player.position.y <= 0.01 }
@@ -120,6 +130,23 @@ public struct Game: Codable, Sendable {
 
     @discardableResult
     public mutating func buy(_ tool: Tool) -> Bool { isAtSurface && progress.buy(tool) }
+
+    @discardableResult
+    public mutating func buyRope() -> Bool { isAtSurface && progress.buyRope() }
+
+    /// Up the rope and out, from anywhere, with everything in the pack.
+    @discardableResult
+    public mutating func climbRope() -> Bool {
+        guard !isAtSurface, progress.ropes > 0 else { return false }
+        progress.ropes -= 1
+        player.position = villageSpot
+        player.velocity = .zero
+        player.grounded = true
+        player.wall = 0
+        player.line = nil
+        player.breath = Feel.breath
+        return true
+    }
 
     @discardableResult
     public mutating func make(_ repair: Repair) -> Bool { isAtSurface && progress.make(repair) }
@@ -155,6 +182,7 @@ public struct Game: Codable, Sendable {
         useLine(input, dt, &events)
         movePlayer(input, dt, &events)
         dig(input, dt, &events)
+        swingPickaxe(input, dt, &events)
         updateBoulders(dt, &events)
         flow(dt, &events)
         breathe(dt, &events)
@@ -231,7 +259,8 @@ public struct Game: Codable, Sendable {
         pullLine(dt)
 
         moveHorizontally(player.velocity.x * dt)
-        moveVertically(player.velocity.y * dt, &events)
+        let drops = input.move.y > 0.5 && input.move.y > abs(input.move.x)
+        moveVertically(player.velocity.y * dt, dropsThroughHatch: drops, &events)
         player.wall = player.grounded ? 0 : touchingWall()
 
         let wasSwimming = player.isSwimming
@@ -252,7 +281,7 @@ public struct Game: Codable, Sendable {
         let isRising = player.velocity.y < 0
         let isHeld = input.jump || player.line != nil
         player.velocity.y += dt * (isHeld ? (isRising ? Feel.gravity : Feel.floatGravity) : (isRising ? Feel.hopGravity : Feel.gravity))
-        let top = sliding ? Feel.topSlide : input.jump ? Feel.topFloat : Feel.topFall
+        let top = sliding ? (input.swing ? Feel.topCling : Feel.topSlide) : input.jump ? Feel.topFloat : Feel.topFall
         // Eases down to a lower top speed, so that pressing jump in a long fall is not a jolt.
         player.velocity.y = min(player.velocity.y, sliding ? top : max(top, player.velocity.y - Feel.hopGravity * dt), Feel.topFall)
     }
@@ -305,7 +334,7 @@ public struct Game: Codable, Sendable {
         player.position.x = next.x
     }
 
-    private mutating func moveVertically(_ dy: Double, _ events: inout [Event]) {
+    private mutating func moveVertically(_ dy: Double, dropsThroughHatch: Bool, _ events: inout [Event]) {
         var next = player.position
         next.y += dy
         let wasGrounded = player.grounded
@@ -319,6 +348,11 @@ public struct Game: Codable, Sendable {
             } else {
                 next.y = (player.position.y - Player.height + 1e-6).rounded(.down) + Player.height
             }
+            player.velocity.y = 0
+        } else if dy > 0, !dropsThroughHatch, player.position.y <= 1e-6, next.y > 0, world.isHatch(under: next.x) {
+            next.y = 0
+            player.grounded = true
+            if !wasGrounded { events.append(.landed(speed: player.velocity.y)) }
             player.velocity.y = 0
         }
         player.position = next
@@ -380,13 +414,16 @@ public struct Game: Codable, Sendable {
     // MARK: Digging
 
     /// The tile the stick is pushing into, if the player is close enough to hit it.
+    /// Walls only break from firm ground, or in water, or for the pickaxe button. Otherwise nobody could climb one.
     public func digTarget(_ input: Input) -> Cell? {
-        let (dx, dy) = (input.move.x, input.move.y)
-        guard max(abs(dx), abs(dy)) > 0.5 else { return nil }
+        var (dx, dy) = (input.move.x, input.move.y)
+        if input.swing, max(abs(dx), abs(dy)) <= 0.35 { (dx, dy) = (player.facing, 0) }
+        guard input.swing || max(abs(dx), abs(dy)) > 0.5 else { return nil }
         let column = Int(player.position.x.rounded(.down))
         let row = Int((player.position.y - Player.height / 2).rounded(.down))
         let target: Cell
         if abs(dx) >= abs(dy) {
+            guard player.grounded || player.isSwimming || input.swing else { return nil }
             target = Cell(column + (dx > 0 ? 1 : -1), row)
             let gap = dx > 0
                 ? Double(target.x) - (player.position.x + Player.halfWidth)
@@ -398,7 +435,7 @@ public struct Game: Codable, Sendable {
         } else {
             target = Cell(column, row - 1)
         }
-        return world[target.x, target.y].material.toughness == nil ? nil : target
+        return world.canBeDug(target) ? target : nil
     }
 
     private mutating func dig(_ input: Input, _ dt: Double, _ events: inout [Event]) {
@@ -416,7 +453,7 @@ public struct Game: Codable, Sendable {
 
     private mutating func strike(_ cell: Cell, _ events: inout [Event]) {
         var tile = world[cell.x, cell.y]
-        guard let toughness = tile.material.toughness else { return }
+        guard let toughness = tile.material.toughness, world.canBeDug(cell) else { return }
         guard progress.level(.pickaxe) >= tile.material.requiredPickaxe else {
             events.append(.tooHard(cell))
             return

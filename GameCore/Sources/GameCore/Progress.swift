@@ -21,6 +21,8 @@ public struct Progress: Codable, Sendable, Equatable {
     public internal(set) var repairs: Set<Repair> = []
     public internal(set) var finds: Set<Find> = []
     public internal(set) var reached: Set<LiftStop> = [.village]
+    /// Ropes that take her home from anywhere, with everything in the pack.
+    public internal(set) var ropes = 0
     /// Stamps being worn as charms, oldest first.
     public private(set) var charms: [Place] = []
 
@@ -52,6 +54,17 @@ public struct Progress: Codable, Sendable, Equatable {
         return true
     }
 
+    public static let ropePrice = 25, ropeLimit = 3
+    public var canBuyRope: Bool { ropes < Self.ropeLimit && coins >= Self.ropePrice }
+
+    @discardableResult
+    public mutating func buyRope() -> Bool {
+        guard canBuyRope else { return false }
+        coins -= Self.ropePrice
+        ropes += 1
+        return true
+    }
+
     public var packCount: Int { pack.values.reduce(0, +) }
     public var packCapacity: Int {
         [12, 18, 26, 36, 48, 60][level(.pack)]
@@ -63,10 +76,11 @@ public struct Progress: Codable, Sendable, Equatable {
     public var pickPower: Double { [1, 1.6, 2.6, 4, 6, 9][level(.pickaxe)] }
     /// A strong pickaxe also strikes the tile behind the one it hits.
     public var strikesThrough: Bool { level(.pickaxe) >= 3 }
-    public var digInterval: Double { wears(.scotland) ? 0.17 : 0.2 }
+    /// Seconds from one blow to the next. The first pickaxe is heavy, and each better one is quicker as well as stronger.
+    public var digInterval: Double { [0.38, 0.33, 0.29, 0.25, 0.22, 0.2][level(.pickaxe)] * (wears(.scotland) ? 0.85 : 1) }
 
     public var lampSeconds: Double {
-        [100, 140, 190, 250, 320, 400][level(.lamp)]
+        [130, 165, 205, 260, 325, 400][level(.lamp)]
             * (repairs.contains(.lanterns) ? 1.15 : 1) * (wears(.antarctica) ? 1.3 : 1)
     }
     public var lampRadius: Double { [4.5, 5, 5.6, 6.3, 7.1, 8][level(.lamp)] + (wears(.chile) ? 1.2 : 0) }

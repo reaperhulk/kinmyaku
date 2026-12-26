@@ -153,9 +153,8 @@ private struct PlayPage: View {
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
-            // It takes the place of a prompt for a moment, and then the prompt comes back.
-            else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             else if let prompt = session.prompt { PromptCard(prompt: prompt, isLow: session.layout.playArea.height < 500).id(prompt.text).takesRoom() }
+            else if let achievement = session.achievement { AchievementNotice(achievement: achievement).takesRoom().id(achievement) }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
     }
