@@ -184,9 +184,10 @@ final class GameSession {
     private(set) var storyMessage: CGRect?
     @ObservationIgnored private let log = Logger(subsystem: "com.reaperhulk.kinmyaku", category: "session")
 
-    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1) {
+    init(store: SaveStore?, seed: UInt64 = .random(in: 1 ... .max), sound: SoundPlayer?, opensWithTitle: Bool = false, defaults: UserDefaults? = nil, slot: Int = 1,
+         game started: Game? = nil) {
         let saved = store?.load()
-        let game = saved ?? Game(world: World(seed: seed))
+        let game = saved ?? started ?? Game(world: World(seed: seed))
         lessonsKey = store == nil ? nil : Self.lessonsKey(slot: slot)
         lessons = lessonsKey.flatMap { defaults?.data(forKey: $0) }.flatMap { try? JSONDecoder().decode(Lessons.self, from: $0) } ?? Lessons(for: game)
         hasGame = saved != nil
@@ -234,7 +235,7 @@ final class GameSession {
         #endif
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "seed"), let seed = UInt64(text) {
-            return GameSession(store: nil, seed: seed, sound: SoundPlayer(), defaults: .standard)
+            return GameSession(store: nil, sound: SoundPlayer(), defaults: .standard, game: Rehearsal.game(Game(world: World(seed: seed))))
         }
         #endif
         return session(slot: slots.current, sound: SoundPlayer())
