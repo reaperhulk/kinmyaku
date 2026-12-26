@@ -153,18 +153,47 @@ import Testing
         }
     }
 
-    /// Wherever somebody can get to, there is a way back to a doorway, however many seeds have grown.
-    @Test(.enabled(if: RoomTests.isSearching), arguments: 0...4) func neverTrapsAnyone(grown: Int) {
-        var search = RoomSearch(goal: .everything, exits: Set(place.doorways), limit: 600_000)
-        _ = search.run(from: visitor(grown: grown))
-        #expect(search.isExhausted)
-        print("grown \(grown): \(search.count) states, reaches down to \((0..<search.count).map { RoomSearch.cell(search.game($0)).y }.max()! - place.top)")
-        var places: Set<Cell> = []
-        for stray in search.strays() where places.insert(RoomSearch.cell(search.game(stray))).inserted {
-            var player = RoomPlayer(search.game(stray))
-            let isOut = player.reach(.out, exits: Set(place.doorways), limit: 400_000)
-            #expect(isOut, "shut in at \(RoomSearch.cell(search.game(stray)))")
-            if places.count > 12 { break }
+    /// Wherever somebody can get to in one of the courts, there is a way back up into the one above, and from the first and the last to a doorway.
+    /// Each is searched on its own, without the clay, which only ever hides more ways.
+    @Test(.enabled(if: RoomTests.isSearching), arguments: 0...3) func neverTrapsAnyone(court: Int) throws {
+        var game = visitor(grown: court), exits = Set([place.doorways[0]])
+        digAll(&game)
+        if court > 0 {
+            let hatch = place.hatch(of: court - 1), top = hatch[0].y - 1
+            exits = Set(hatch.map { Cell($0.x, top) })
+            for y in (top - 2)...top { for x in 0..<game.world.width where !exits.contains(Cell(x, y)) { game.world[x, y] = Tile(.bedrock) } }
+            let floor = try #require((hatch[0].y...).first { game.world.isSolid(hatch[0].x, $0) })
+            game.player.position = Vec2(Double(hatch[0].x) + 0.5, Double(floor))
         }
+        if court == 3 { exits.insert(place.doorways[1]) }
+        var search = RoomSearch(goal: .everything, exits: exits, limit: 900_000)
+        _ = search.run(from: game)
+        #expect(search.isExhausted)
+        let seen = Set((0..<search.count).map { RoomSearch.cell(search.game($0)) })
+        print("court \(court): \(search.count) states, \(seen.count) tiles")
+        #expect(place.mirrors.contains(where: seen.contains))
+        #expect(search.strays().isEmpty, "shut in at \(Set(search.strays().map { RoomSearch.cell(search.game($0)) }).prefix(8))")
+    }
+
+    /// Whoever asks for help is led from step to step until everything has grown.
+    @Test func hintsLeadAllTheWay() throws {
+        var game = visitor()
+        game.progress.assist.hints = true
+        var steps = 0
+        while !game.isAwake(place), steps < 60 {
+            steps += 1
+            if let step = game.gardenStep {
+                #expect(game.roomHint?.hasSuffix(".") == false)
+                if let mirror = step.mirror {
+                    game.promises.turned[place, default: []].formSymmetricDifference([place.mirrors.firstIndex(of: mirror)!])
+                } else if let clay = step.clay {
+                    #expect(game.world[clay.x, clay.y].material == .clay)
+                    game.world[clay.x, clay.y] = Tile(.air)
+                }
+            }
+            for _ in 0..<100 { _ = game.advance(Input()) }
+        }
+        #expect(game.isAwake(place) && game.roomHint == nil)
+        print("hints: \(steps) steps")
     }
 }

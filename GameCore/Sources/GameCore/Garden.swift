@@ -25,6 +25,41 @@ extension SidePlace {
         let cell = mirrors[mirror]
         return room.mark(at: Cell(cell.x - corner.x, cell.y - corner.y)) == "\\"
     }
+
+    /// The light's way with these mirrors turned, as its corners and as all its tiles.
+    fileprivate func lightWay(turned: Set<Int>, isSolid: (Cell) -> Bool) -> (corners: [Cell], tiles: [Cell]) {
+        guard var cell = skylight else { return ([], []) }
+        var (dx, dy) = (0, 1), corners = [cell], tiles = [cell]
+        // Each mirror can be met twice at the most, once on each side, so this always ends.
+        for _ in 0..<400 {
+            let next = Cell(cell.x + dx, cell.y + dy)
+            guard !isSolid(next) || grates.contains(next) else { break }
+            cell = next
+            tiles.append(cell)
+            if let mirror = mirrors.firstIndex(of: cell) {
+                (dx, dy) = leansBack(mirror) != turned.contains(mirror) ? (dy, dx) : (-dy, -dx)
+                corners.append(cell)
+            }
+        }
+        if corners.last != cell { corners.append(cell) }
+        return (corners, tiles)
+    }
+
+    /// For each seed, every way to turn the mirrors above its hatch so that the light finds it, once the clay is gone.
+    var answers: [[Set<Int>]] { Self.answers[self]! }
+
+    private static let answers = Dictionary(uniqueKeysWithValues: allCases.map { place in (place, place.seeds.indices.map(place.solve)) })
+
+    private func solve(_ seed: Int) -> [Set<Int>] {
+        let floor = hatch(of: seed).first?.y ?? .max, near = mirrors.indices.filter { mirrors[$0].y < floor }
+        let open = Set((0..<seed).flatMap(hatch))
+        return (0..<(1 << near.count)).map { bits in Set(near.indices.filter { bits >> $0 & 1 == 1 }.map { near[$0] }) }.filter { turned in
+            lightWay(turned: turned) { cell in
+                let mark = room.mark(at: Cell(cell.x - corner.x, cell.y - corner.y))
+                return mark.flatMap { Room.legend[$0] }?.material == .bedrock && !open.contains(cell)
+            }.tiles.contains(seeds[seed])
+        }
+    }
 }
 
 /// What is over in a moment, so it is never saved: seconds that the light has rested on each seed, and when a mirror last turned and a seed grew.
@@ -70,21 +105,16 @@ extension Game {
     public func lightPath(in place: SidePlace) -> [Cell] { lightWay(in: place).corners }
 
     private func lightWay(in place: SidePlace) -> (corners: [Cell], tiles: [Cell]) {
-        guard var cell = place.skylight else { return ([], []) }
-        var (dx, dy) = (0, 1), corners = [cell], tiles = [cell]
-        // Each mirror can be met twice at the most, once on each side, so this always ends.
-        for _ in 0..<400 {
-            let next = Cell(cell.x + dx, cell.y + dy)
-            guard !world.isSolid(next.x, next.y) || place.grates.contains(next) else { break }
-            cell = next
-            tiles.append(cell)
-            if let mirror = place.mirrors.firstIndex(of: cell) {
-                (dx, dy) = leansBack(mirror, in: place) ? (dy, dx) : (-dy, -dx)
-                corners.append(cell)
-            }
-        }
-        if corners.last != cell { corners.append(cell) }
-        return (corners, tiles)
+        place.lightWay(turned: promises.turned[place, default: []]) { world.isSolid($0.x, $0.y) }
+    }
+
+    /// The next thing to do for somebody who asks: a mirror to knock round, or clay to dig, as the light should go for the next seed.
+    var gardenStep: (mirror: Cell?, clay: Cell?)? {
+        guard let place = sidePlace, let next = place.seeds.indices.first(where: { !hasGrown($0, in: place) }) else { return nil }
+        let turned = promises.turned[place, default: []]
+        guard let answer = place.answers[next].min(by: { $0.symmetricDifference(turned).count < $1.symmetricDifference(turned).count }) else { return nil }
+        if let mirror = answer.symmetricDifference(turned).min() { return (place.mirrors[mirror], nil) }
+        return (nil, place.lightWay(turned: answer) { $0 == place.seeds[next] || world[$0.x, $0.y].material == .bedrock }.tiles.first { world.isSolid($0.x, $0.y) && !place.grates.contains($0) })
     }
 
     /// The mirror that a knock would turn, or nil when none is near enough.

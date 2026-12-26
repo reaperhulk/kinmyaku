@@ -25,15 +25,20 @@ extension Game {
         let p = player.position
         guard let index = place.lanterns.firstIndex(where: { abs(p.x - Double($0.x) - 0.5) < 0.9 && abs(p.y - Double($0.y) - 1) < 0.9 }) else { return }
         if !promises.lit[place, default: []].contains(index) {
-            promises.lit[place, default: []].insert(index)
-            events.append(.lit(place.lanterns[index], left: place.lanterns.count - promises.lit[place]!.count))
-            if isGateOpen(in: place) {
-                openGates()
-                events.append(.gateOpened(place))
-            }
+            // In a kiln only the lowest hearth is lit by hand.
+            guard !place.isKiln || index == place.lanterns.count - 1 else { return }
+            light(index, in: place, &events)
         }
         // Whoever stops beside a flame leaves with a full lamp.
         player.lampLeft = max(player.lampLeft, progress.lampSeconds)
+    }
+
+    mutating func light(_ index: Int, in place: SidePlace, _ events: inout [Event]) {
+        promises.lit[place, default: []].insert(index)
+        events.append(.lit(place.lanterns[index], left: place.lanterns.count - promises.lit[place]!.count))
+        guard isGateOpen(in: place) else { return }
+        openGates()
+        events.append(.gateOpened(place))
     }
 
     /// Takes away the gates of every place where all the lanterns burn.

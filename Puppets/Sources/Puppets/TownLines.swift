@@ -97,6 +97,10 @@ enum TownLines {
             (.one(.noodleCook), "No noodles in the bath, says the sign. One time! It was one time."),
             (.child, "There are monkeys in the bath! One of them has a towel on its head. I want a towel on my head."),
             (.anyone, "Tamaki's stopped carrying buckets. I've never seen anybody stand still so happily.")]
+        case .kiln: [
+            (.keeper(.forge), "Four rooms from one fire. I went down to look, and stayed until my tea was cold."),
+            (.child, "Haru let me put a cup in the big kiln! It has ears. It's a rabbit cup."),
+            (.anyone, "Haru whispers good morning to that kiln. Yesterday I heard it crackle back.")]
         case .garden: [
             (.one(.oldMiner), "Sunlight, that far down? In my day we had to imagine it."),
             (.child, "Midori says a tree woke up. Do trees snore? I'm going to go and listen to one."),
@@ -113,6 +117,9 @@ enum TownLines {
         case .hotSpring: [
             (.one(.oldMiner), "I can hear water under the street again. I thought it was my knees."),
             (.anyone, "There's steam coming up between the paving stones. Warm feet, all the way home!")]
+        case .climbingKiln: [
+            (.one(.whittler), "There's smoke on the hill again. Good smoke. You can tell by the smell."),
+            (.anyone, "A whole shelf of cracked pots, and nobody threw one away? I'd like to see that shelf.")]
         case .walledGarden: [
             (.keeper(.observatory), "Mirrors, handing the light along? That's a telescope that somebody planted. I must see it."),
             (.anyone, "There are petals coming out of the drain by the herb garden. White ones. I kept one.")]

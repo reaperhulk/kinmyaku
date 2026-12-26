@@ -5,7 +5,7 @@ import Foundation
 /// They lie in the same grid of tiles, far below the Seam and with solid rock around them, so that everything that works in the
 /// mountain works there too. The raw values are the names of the files. They are in every save, so they stay as they are.
 public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
-    case lanternPath = "lantern_path", hotSpring = "hot_spring", walledGarden = "walled_garden"
+    case lanternPath = "lantern_path", hotSpring = "hot_spring", climbingKiln = "climbing_kiln", walledGarden = "walled_garden"
 
     /// Raise this whenever a place is changed or added. A save with older ones gets the new ones when it loads.
     static let newestPlan = 3
@@ -35,6 +35,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: "The Lantern Path"
         case .hotSpring: "The Old Spring"
+        case .climbingKiln: "The Climbing Kiln"
         case .walledGarden: "The Walled Garden"
         }
     }
@@ -47,6 +48,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: .lanterns
         case .hotSpring: .bathhouse
+        case .climbingKiln: .pottery
         case .walledGarden: .herbGarden
         }
     }
@@ -56,6 +58,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
         switch self {
         case .lanternPath: 20.4
         case .hotSpring: 47.75
+        case .climbingKiln: 41.2
         case .walledGarden: 50.2
         }
     }
@@ -72,7 +75,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     public var corner: Cell { Cell((40 - room.width) / 2, top) }
     /// Every tile with the given characters, in the world.
     func cells(_ marks: Set<Character>) -> [Cell] { room.cells(marks).map { Cell(corner.x + $0.x, corner.y + $0.y) } }
-    /// Where she comes in, and then every other way out.
+    /// Where she comes in, which is the lowest in the kiln, and then every other way out.
     public var doorways: [Cell] { Self.doorways[self]! }
     /// The stone lanterns, from the top row down.
     public var lanterns: [Cell] { Self.lanterns[self]! }
@@ -81,7 +84,7 @@ public enum SidePlace: String, Codable, Sendable, CaseIterable, Hashable {
     public var gates: [Cell] { Self.gates[self]! }
 
     private static let gates = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["B"])) })
-    private static let doorways = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["D"])) })
+    private static let doorways = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0 == .climbingKiln ? $0.cells(["D"]).reversed() : $0.cells(["D"])) })
     private static let lanterns = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.cells(["L"])) })
 }
 

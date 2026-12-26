@@ -47,7 +47,7 @@ public struct TownTalk: Sendable {
             case .collected(let ore): if !(last ?? progress).knows(ore), seen.insert(ore).inserted { add(.ore(ore)) }
             case .found(let find): add(.find(find)); getsOn()
             case .reached(let stop): add(.reached(stop)); getsOn()
-            case .lit: add(.lantern)
+            case .lit(let cell, _): if SidePlace.at(row: cell.y)?.isKiln != true { add(.lantern) }
             case .gateOpened(let place), .springReturned(let place): add(.gate(place)); getsOn()
             case .fainted: add(.fainted); faints += 1
             case .lampOut: add(.lampOut); darkness += 1
@@ -269,6 +269,8 @@ public struct TownTalk: Sendable {
                                  "Fumi's counted the letters four times today. I think there's something to ask you."])
             case .spring: pick(["Tamaki keeps listening at the drains. You could ask what for.",
                                 "Tamaki says the bath used to fill by itself. Ask, before there's another bucket to carry."])
+            case .kiln: pick(["Haru has been knocking on the hillside and listening. It might be nice to ask why.",
+                              "There's a cold kiln inside the hill, and Haru is looking for somebody who has a good lamp."])
             case .garden: pick(["Midori has been humming at a wall since morning. You could ask who's behind it.",
                                 "Midori wants a favour, and is watering the same pot for the third time to think how to ask."])
             }
