@@ -57,7 +57,7 @@ struct LessonCard: View {
         .padding(.leading, 13)
         .padding(.trailing, 20)
         .padding(.vertical, 10)
-        .paperSheet()
+        .paperCard()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: 400)
         .padding(.horizontal, 12)

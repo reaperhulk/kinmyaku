@@ -29,8 +29,8 @@ enum ScreenArt {
     static func prepareForPlay() async {
         guard let folder else { return }
         let icons = ["coin", "gold", "heart", "heart_empty", "lamp", "pack"] + ["copper", "silver", "amethyst", "opal", "pearl", "gold"].map { "ore_" + $0 }
-        for name in ["plaque", "button_red", "button_gold", "button_paper", "button_blue", "burst", "round_ink", "panel_frame"] + icons.map({ "Icons/" + $0 }) where pictures[name] == nil {
-            let file = folder.appending(path: name + ".png")
+        for name in ["plaque", "button_red", "button_gold", "button_paper", "button_blue", "burst", "round_ink", "round_red", "panel_frame", "panel_frame_gold", "paper.jpg"] + icons.map({ "Icons/" + $0 }) where pictures[name] == nil {
+            let file = folder.appending(path: name.contains(".") ? name : name + ".png")
             let ready = await Task.detached(priority: .utility) { (try? Data(contentsOf: file)).flatMap { UIImage(data: $0, scale: 3) }?.preparingForDisplay() }.value
             if pictures[name] == nil, let ready { pictures[name] = ready }
         }
@@ -51,6 +51,28 @@ enum ScreenArt {
     static func texture(_ name: String) -> some View {
         let picture = picture(name + ".jpg")
         return Image(uiImage: UIImage(cgImage: picture.cgImage ?? UIImage().blank, scale: 2, orientation: .up)).resizable(resizingMode: .tile)
+    }
+
+    private static var cards: [(size: CGSize, mended: Bool, picture: UIImage)] = []
+
+    /// Paper with round corners and a border in one picture. The last few are kept.
+    static func card(_ size: CGSize, mended: Bool) -> UIImage {
+        let size = CGSize(width: max(size.width.rounded(.up), 1), height: max(size.height.rounded(.up), 1))
+        if let known = cards.first(where: { $0.size == size && $0.mended == mended }) { return known.picture }
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.preferredRange) = (3, .standard)
+        let whole = CGRect(origin: .zero, size: size), frame = picture(mended ? "panel_frame_gold" : "panel_frame")
+        let paper = picture("paper.jpg").cgImage.map { UIImage(cgImage: $0, scale: 2, orientation: .up) }
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.saveGState()
+            UIBezierPath(roundedRect: whole, cornerRadius: 14).addClip()
+            paper?.drawAsPattern(in: whole)
+            context.cgContext.restoreGState()
+            frame.resizableImage(withCapInsets: UIEdgeInsets(top: 28, left: 28, bottom: 28, right: 28), resizingMode: .stretch).draw(in: whole)
+        }
+        cards.append((size, mended, picture))
+        if cards.count > 6 { cards.removeFirst() }
+        return picture
     }
 
     static func data(_ name: String) -> Data? { folder.flatMap { try? Data(contentsOf: $0.appending(path: name)) } }

@@ -48,15 +48,6 @@ struct Overlay: View {
         .animation(.easeOut(duration: 0.2), value: session.offers)
     }
 
-    /// A run that measures can leave a part out.
-    private func shows(_ part: String) -> Bool {
-        #if MEASURE
-        !Soak.hidden.contains(part)
-        #else
-        true
-        #endif
-    }
-
     private func inArea(@ViewBuilder _ content: () -> some View) -> some View {
         let area = session.layout.controlArea
         return ZStack(alignment: .top, content: content)
@@ -158,6 +149,15 @@ struct Overlay: View {
     }
 }
 
+/// A run that measures can leave a part out.
+@MainActor private func shows(_ part: String) -> Bool {
+    #if MEASURE
+    !Soak.hidden.contains(part)
+    #else
+    true
+    #endif
+}
+
 // What moves with her or with a finger changes in every frame. Each of these is a view of its own, so that the rest of the
 // display is not worked out again with it.
 
@@ -225,8 +225,9 @@ private struct PlayPage: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, openPack: session.openPack)
-            if let find = session.finds.first {
+            if shows("plates") { PlayDisplay(state: PlayDisplayState(session.status), actions: shows("actions") ? actions : [], pause: session.pause, openPack: session.openPack) }
+            if !shows("cards") {}
+            else if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
             else if let lesson = session.lesson { LessonCard(lesson, signs: session.signs).id(lesson).takesRoom() }
@@ -393,7 +394,7 @@ private struct SpeechBubble: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: speech.isNote ? .center : .leading)
-                .paperSheet()
+                .paperCard()
             if !speech.isNote {
                 // One for each side, and three of them out of sight.
                 ForEach(Placed.sides, id: \.angle) { side in
