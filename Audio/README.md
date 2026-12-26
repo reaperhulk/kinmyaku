@@ -256,6 +256,7 @@ A fuse spits and a rocket whistles. Neither hisses, because that means a steam v
 | A wall painting is looked at | `painting_1` to `_4` |
 | In and out through a doorway | `doorway_in`, `doorway_out` |
 | Promises and letters | `promise_made`, `promise_kept`, `letter_found`, `letter_given` |
+| A keepsake from one of Finn's jars | `keepsake_<raw value>` |
 | Beside a burning stone lantern | `stone_light_loop` |
 | The hot spring | `basin_opens_1`, `_2` as she breaks the clay, `spring_loop` where the water comes out, `monkeys_bathe_1` to `_3` once the bath is full |
 | The kiln | `kiln_hearth_1` to `_4` as the fire reaches each room, then `kiln_opened`. `kiln_fire_loop` beside each fire |
@@ -615,6 +616,16 @@ Loop start and end are frame numbers at 48 kHz. The end frame is not part of the
 | kiln_hearth_4 | 3.400 | 163200 | mono |  |  |
 | tide_rises | 4.400 | 211200 | stereo |  |  |
 | tide_falls | 4.600 | 220799 | stereo |  |  |
+| keepsake_sock | 2.340 | 112320 | mono |  |  |
+| keepsake_spoon | 2.690 | 129120 | mono |  |  |
+| keepsake_lid | 2.414 | 115883 | mono |  |  |
+| keepsake_acorn | 2.760 | 132480 | mono |  |  |
+| keepsake_bell | 3.200 | 153600 | mono |  |  |
+| keepsake_smaller_jar | 2.360 | 113280 | mono |  |  |
+| keepsake_button | 2.460 | 118080 | mono |  |  |
+| keepsake_feather | 2.940 | 141120 | mono |  |  |
+| keepsake_other_sock | 2.560 | 122879 | mono |  |  |
+| keepsake_empty_jar | 3.420 | 164160 | mono |  |  |
 | creature_piglet_notice | 0.850 | 40800 | mono |  |  |
 | creature_piglet_act | 1.150 | 55199 | mono |  |  |
 | creature_piglet_bump | 0.500 | 24000 | mono |  |  |
