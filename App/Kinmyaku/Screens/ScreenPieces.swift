@@ -164,7 +164,7 @@ struct RowLine: View {
 /// A picture, a name, a sentence and a button on the right.
 struct MenuRow<Picture: View, Extra: View, Trailing: View>: View {
     let title: String
-    let detail: String
+    let detail: String?
     @ViewBuilder let picture: Picture
     @ViewBuilder let extra: Extra
     @ViewBuilder let trailing: Trailing
@@ -175,7 +175,7 @@ struct MenuRow<Picture: View, Extra: View, Trailing: View>: View {
                 picture
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.carved(18))
-                    Text(detail).font(.printed(14, .subheadline)).opacity(0.8)
+                    if let detail { Text(detail).font(.printed(14, .subheadline)).opacity(0.8) }
                     extra
                 }
                 .fixedSize(horizontal: false, vertical: true)

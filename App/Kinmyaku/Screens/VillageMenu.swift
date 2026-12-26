@@ -1,86 +1,49 @@
 import GameCore
 import SwiftUI
 
-/// What the village menu shows. Made from the player's progress, or by hand for a preview.
-struct VillageState: Equatable {
-    struct ToolOffer: Equatable, Identifiable {
-        var tool: Tool
-        var level: Int
-        /// Nil once the tool is the best there is.
-        var price: Int?
-        var canBuy: Bool
-        /// True when a workshop has to be mended before the next level can be made.
-        var needsRepair: Bool
-        var id: Tool { tool }
-    }
-
-    struct Mending: Equatable, Identifiable {
-        var repair: Repair
-        var isDone: Bool
-        var canAfford: Bool
-        var id: Repair { repair }
-    }
-
-    var coins = 0
-    var gold = 0
-    var pack: [Ore: Int] = [:]
-    var packWorth = 0
-    var tools: [ToolOffer] = []
-    var mendings: [Mending] = []
-    var stamps: Set<Place> = []
-    var worn: [Place] = []
-    var charmSlots = 1
-    var isFinished = false
-
-    static let mostCharms = 3
-    var mendedCount: Int { mendings.count(where: \.isDone) }
-}
-
-extension VillageState {
-    init(_ progress: GameCore.Progress) {
-        coins = progress.coins
-        gold = progress.gold
-        pack = progress.pack
-        packWorth = progress.pack.reduce(0) { $0 + progress.value(of: $1.key) * $1.value }
-        tools = Tool.allCases.map { tool in
-            let price = progress.price(tool)
-            let canMake = progress.canMake(tool)
-            return ToolOffer(tool: tool, level: progress.level(tool), price: price,
-                             canBuy: canMake && (price ?? .max) <= progress.coins, needsRepair: price != nil && !canMake)
-        }
-        // What can be mended now comes first, then what is done.
-        let open = Repair.allCases.filter { progress.isAvailable($0) }
-        let done = Repair.allCases.filter { progress.repairs.contains($0) }
-        mendings = open.map { Mending(repair: $0, isDone: false, canAfford: progress.gold >= $0.gold) }
-            + done.map { Mending(repair: $0, isDone: true, canAfford: false) }
-        stamps = Set(Place.allCases.filter { progress.finds.contains(.stamp($0)) })
-        worn = progress.charms
-        charmSlots = progress.charmSlots
-        isFinished = progress.isFinished
-    }
-}
-
 /// Shop, repairs, charms and the stamp book, behind one curtain.
 struct VillageMenu: View {
     let state: VillageState
     @Binding var tab: VillageTab
     var rest: () -> Void = {}
     var buy: (Tool) -> Void = { _ in }
+    var buyRope: () -> Void = {}
     var mend: (Repair) -> Void = { _ in }
     var toggleCharm: (Place) -> Void = { _ in }
     var readMessage: () -> Void = {}
     var showCredits: () -> Void = {}
     let close: () -> Void
+    /// The pack that was sold on the way in, until the player goes on to the shop.
+    @State private var sale: Sale?
+    @State private var saleShare = 0.0
 
     var body: some View {
-        MenuFrame(title: "Village", coins: state.coins, gold: state.gold, tab: $tab, close: close) { size in
+        // The purse fills as the pack is counted out.
+        MenuFrame(title: "Village", coins: sale.map { $0.coinsBefore + $0.coins(at: saleShare) } ?? state.coins,
+                  gold: sale.map { $0.goldBefore + $0.gold(at: saleShare) } ?? state.gold, tab: $tab, close: close) { size in
             switch tab {
-            case .shop: Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy) }
+            case .shop:
+                if let sale {
+                    Page {
+                        SalePage(sale: sale, state: state, share: $saleShare, size: size, openShop: { self.sale = nil }, openRepairs: { tab = .mend })
+                    }
+                } else {
+                    Page { ShopPage(state: state, width: size.width, rest: rest, buy: buy, buyRope: buyRope) }
+                }
             case .mend: Page { MendPage(state: state, width: size.width, mend: mend, readMessage: readMessage, showCredits: showCredits) }
             case .charm: Page { CharmPage(state: state, width: size.width, toggle: toggleCharm) }
             case .stamp: Page { StampPage(found: state.stamps, size: size) }
             }
         }
+        .onAppear(perform: sellPack)
+        .onChange(of: tab) { sellPack() }
+    }
+
+    /// Sells before the counting starts, so that nothing is lost when the menu is closed halfway.
+    private func sellPack() {
+        guard tab == .shop, state.packCount > 0 else { sale = nil; return }
+        (sale, saleShare) = (Sale(state), 0)
+        rest()
     }
 }
 
@@ -91,46 +54,85 @@ private struct ShopPage: View {
     let width: CGFloat
     let rest: () -> Void
     let buy: (Tool) -> Void
+    let buyRope: () -> Void
 
     var body: some View {
-        let layout = width < 380 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Your pack").font(.carved(18)).accessibilityAddTraits(.isHeader)
-                OreCounts(pack: state.pack)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: rest) {
-                HStack(spacing: 6) {
-                    Text(state.packWorth > 0 ? "Sell and rest" : "Rest")
-                    if state.packWorth > 0 { Amount.coins(state.packWorth) }
-                }
-            }
-            .buttonStyle(InkButtonStyle(kind: .blue, fills: width < 380))
+        HStack(spacing: 12) {
+            Text("Rest fills your hearts and your lamp").font(.printed(15, .subheadline)).frame(maxWidth: .infinity, alignment: .leading)
+            Button("Rest", action: rest).buttonStyle(InkButtonStyle(kind: .blue))
         }
         RowLine().padding(.top, 9)
         RowColumns(width: width) {
             ForEach(state.tools) { offer in row(offer) }
+            if let ropes = state.ropes { ropeRow(ropes) }
         }
     }
 
     private func row(_ offer: VillageState.ToolOffer) -> some View {
-        MenuRow(title: offer.tool.title, detail: offer.needsRepair ? "Mend another workshop first" : offer.tool.use) {
-            Drawing("Tools/\(offer.tool.rawValue)_\(offer.level + 1)", 54)
-                .frame(width: 64, height: 64)
-                .background { ScreenArt.stretching("slot", 14, 14, 14, 14) }
+        MenuRow(title: offer.tool.title, detail: offer.changes.isEmpty ? offer.tool.use : nil) {
+            slot("Tools/\(offer.tool.rawValue)_\(offer.level + 1)")
         } extra: {
+            ForEach(offer.changes, id: \.name) { ChangeLine(change: $0) }
+            if offer.needsRepair {
+                Text("Mend another workshop first").font(.printed(14, .subheadline)).foregroundStyle(ScreenArt.seal)
+            }
             LevelPips(level: offer.level + 1)
         } trailing: {
             if let price = offer.price {
-                Button { buy(offer.tool) } label: { Amount.coins(price).frame(minWidth: 76) }
-                    .buttonStyle(InkButtonStyle(kind: .red))
-                    .disabled(!offer.canBuy)
-                    .accessibilityLabel("Better \(offer.tool.title.lowercased()), \(price) coins")
+                buyButton(price, canBuy: offer.canBuy, isOffered: !offer.needsRepair, name: "Better \(offer.tool.title.lowercased())") { buy(offer.tool) }
             } else {
                 Text("The best").font(.carved(15)).foregroundStyle(ScreenArt.oldGold).frame(minWidth: 90)
             }
         }
+    }
+
+    private func ropeRow(_ ropes: VillageState.RopeOffer) -> some View {
+        MenuRow(title: "Rope", detail: "Takes you home with everything") {
+            slot("Tools/rope")
+        } extra: {
+            Text("You have \(ropes.held) of \(ropes.most)").font(.printed(14, .subheadline))
+        } trailing: {
+            if ropes.held < ropes.most {
+                buyButton(ropes.price, canBuy: ropes.price <= state.coins, isOffered: true, name: "Rope", action: buyRope)
+            } else {
+                Text("All you can\ncarry").font(.carved(15)).foregroundStyle(ScreenArt.oldGold).multilineTextAlignment(.center).frame(minWidth: 90)
+            }
+        }
+    }
+
+    private func slot(_ picture: String) -> some View {
+        Drawing(picture, 54)
+            .frame(width: 64, height: 64)
+            .background { ScreenArt.stretching("slot", 14, 14, 14, 14) }
+    }
+
+    private func buyButton(_ price: Int, canBuy: Bool, isOffered: Bool, name: String, action: @escaping () -> Void) -> some View {
+        let missing = price - state.coins
+        return VStack(spacing: 2) {
+            Button(action: action) { Amount.coins(price).frame(minWidth: 76) }
+                .buttonStyle(InkButtonStyle(kind: .red))
+                .disabled(!canBuy)
+                .accessibilityLabel("\(name), \(price) coins")
+            if isOffered, missing > 0 { Text("\(missing.formatted()) more").font(.printed(13, .caption)).opacity(0.85) }
+        }
+    }
+}
+
+/// What the next level changes. The new number stands out.
+private struct ChangeLine: View {
+    let change: ToolChange
+
+    var body: some View {
+        Group {
+            if let now = change.now {
+                // One text, so that a long line wraps between words. The number stays with its unit. The printed letters have no arrow.
+                Text("\(change.name) \(now) \(Image(systemName: "arrow.right")) \(Text("\(change.next)\(change.unit.isEmpty ? "" : "\u{A0}\(change.unit)")").foregroundStyle(ScreenArt.seal))")
+            } else {
+                Text(change.name).foregroundStyle(ScreenArt.seal)
+            }
+        }
+        .font(.printed(15, .subheadline))
+        .accessibilityLabel(change.spoken)
     }
 }
 

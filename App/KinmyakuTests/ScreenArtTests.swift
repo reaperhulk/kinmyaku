@@ -22,9 +22,19 @@ struct ScreenArtTests {
         for tool in Tool.allCases {
             for level in 0...tool.prices.count { expectPicture("Tools/\(tool.rawValue)_\(level + 1)") }
         }
-        for name in ["springBoots", "grapple_line", "mirrorLamp", "divingBell"] { expectPicture("Tools/\(name)") }
+        for name in ["springBoots", "rope", "grapple_line", "mirrorLamp", "divingBell"] { expectPicture("Tools/\(name)") }
         for name in ["elara", "finn"] { expectPicture("Portraits/\(name)") }
         for ore in Ore.allCases { expectPicture("Icons/ore_\(ore)") }
+        for achievement in Achievement.allCases { expectPicture(achievement.picture) }
+        for lesson in HowTo.allCases { expectPicture("Lessons/\(lesson.rawValue)") }
+        for sign in LessonSign.allCases { expectPicture("Glyphs/\(sign.picture)") }
+        for name in ["swing", "swing_held", "burst", "Glyphs/help"] { expectPicture(name) }
+    }
+
+    @Test func theStickIsUnderTheOtherThumbWhenJumpIsOnTheLeft() {
+        #expect(HowTo.walk.text(jumpOnLeft: false).contains("left thumb"))
+        #expect(HowTo.walk.text(jumpOnLeft: true).contains("right thumb"))
+        for lesson in HowTo.allCases { #expect(!lesson.text(jumpOnLeft: false).isEmpty) }
     }
 
     @Test func bothTypefacesLoad() {

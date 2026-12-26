@@ -34,7 +34,7 @@ struct Stage {
             while Double(steps + 1) * Game.step <= time + 1e-9 { events += game.advance(input); steps += 1 }
             var player = game.player
             adjust(&player)
-            miner.update(1 / rate, position: player.position, player: player, input: input, digging: game.digTarget(input),
+            miner.update(1 / rate, position: player.position, player: player, input: input, digging: game.digTarget(input), rhythm: game.progress.digInterval,
                          water: water(game), hasBell: game.progress.has(.divingBell), mirrorHeat: game.mirrorHeat, events: events)
             miner.draw(into: &mesh)
             each(self)

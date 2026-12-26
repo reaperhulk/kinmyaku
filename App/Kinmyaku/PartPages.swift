@@ -149,7 +149,15 @@ final class PartLibrary {
     func keep(_ sets: Set<SceneName>, now: Set<SceneName>) {
         if !leaving.isEmpty {
             let clock = ContinuousClock.now
-            for (set, since) in leaving where clock - since > patience { (ready[set], leaving[set]) = (nil, nil) }
+            for (set, since) in leaving where clock - since > patience {
+                // Giving back so much memory takes a few milliseconds, which the main thread cannot spare.
+                let old = ready[set]
+                Task.detached(priority: .utility) { _ = old }
+                (ready[set], leaving[set]) = (nil, nil)
+                #if DEBUG || MEASURE
+                Meters.happened("let go \(set.rawValue)")
+                #endif
+            }
         }
         guard sets != wanted || !now.isEmpty else { return }
         // Nothing is on screen yet the first time, so wait rather than show a bare mountain.
@@ -173,6 +181,9 @@ final class PartLibrary {
                 ready[set] = pages
                 if !wanted.contains(set) { leaving[set] = .now }
             }
+            #if DEBUG || MEASURE
+            Meters.happened("loaded \(set.rawValue)")
+            #endif
             log.info("loaded \(set.rawValue) in \(ContinuousClock.now - start)")
         }
     }

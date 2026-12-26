@@ -3,7 +3,11 @@
 Open `Kinmyaku.xcodeproj` in Xcode 27. The simulator needs no signing. For a phone, put your team id in
 `Local.xcconfig` as `Signing.xcconfig` explains.
 
-Debug builds show a small readout and take `-seed 7`, which starts a fresh mountain that is never saved.
+Debug builds show a small readout and take `-seed 7`, which starts a fresh mountain that is never saved. `-page settings`
+opens a page at once (village, pause, map, stamps, settings, help or slots), and `-prompt "Hold jump"` shows a prompt.
+
+There are three saved games to choose from, on the title and in the pause. The last line of `Signing.xcconfig` turns them on.
+Without it the game plays the first one and never mentions the others.
 
 ## Measuring on a phone
 

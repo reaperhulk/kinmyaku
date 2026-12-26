@@ -65,6 +65,14 @@ public struct Progress: Codable, Sendable, Equatable {
         return true
     }
 
+    /// The same progress with one tool a level higher, to show what that level changes. Nil when the tool is already the best there is.
+    public func better(_ tool: Tool) -> Progress? {
+        guard level(tool) < tool.prices.count else { return nil }
+        var next = self
+        next.levels[tool, default: 0] += 1
+        return next
+    }
+
     public var packCount: Int { pack.values.reduce(0, +) }
     public var packCapacity: Int {
         [12, 18, 26, 36, 48, 60][level(.pack)]
@@ -76,6 +84,11 @@ public struct Progress: Codable, Sendable, Equatable {
     public var pickPower: Double { [1, 1.6, 2.6, 4, 6, 9][level(.pickaxe)] }
     /// A strong pickaxe also strikes the tile behind the one it hits.
     public var strikesThrough: Bool { level(.pickaxe) >= 3 }
+    /// Blows to break a tile, or nil for one that this pickaxe cannot dig.
+    public func blows(toBreak material: Material) -> Int? {
+        guard let toughness = material.toughness, material.requiredPickaxe <= level(.pickaxe) else { return nil }
+        return Int((toughness / pickPower).rounded(.up))
+    }
     /// Seconds from one blow to the next. The first pickaxe is heavy, and each better one is quicker as well as stronger.
     public var digInterval: Double { [0.38, 0.33, 0.29, 0.25, 0.22, 0.2][level(.pickaxe)] * (wears(.scotland) ? 0.85 : 1) }
 
@@ -88,6 +101,8 @@ public struct Progress: Codable, Sendable, Equatable {
     public var seesGold: Bool { level(.lamp) >= 3 }
 
     public var jumpSpeed: Double { [11.5, 12, 12.6, 13.2, 13.9, 14.6][level(.boots)] }
+    /// Tiles that a jump from the ground rises with the button held.
+    public var jumpHeight: Double { jumpSpeed * jumpSpeed / (2 * Feel.gravity) }
     public var runSpeed: Double { [5.5, 5.6, 5.8, 6, 6.2, 6.5][level(.boots)] * (wears(.tanzania) ? 1.12 : 1) }
 
     public var maxHealth: Int {

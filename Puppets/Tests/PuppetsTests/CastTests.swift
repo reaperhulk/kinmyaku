@@ -45,7 +45,7 @@ struct CastTests {
         play(&cast, Game(world: world), at: place, seconds: 0.5)
         world.hidden.remove(at: index)
         var game = Game(world: world)
-        game.player.position = Vec2(place.x, place.y - 30)
+        game.player.position = Vec2(place.x, place.y + 30)
         play(&cast, game, at: game.player.position, seconds: 0.1, [.found(hidden.find)])
         #expect(cast.miner.carriesElara && cast.figures.count == 1)
     }

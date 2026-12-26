@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import simd
 import Testing
 import GameCore
@@ -47,6 +48,24 @@ struct ScreenLayoutTests {
     }
 }
 
+struct SettingsTests {
+    /// The settings from before the newest one was added must survive.
+    @Test func olderSettingsAreKept() throws {
+        let old = Data(#"{"music":0.2,"sounds":0.4,"vibration":false,"jumpOnLeft":true}"#.utf8)
+        let settings = try JSONDecoder().decode(ScreenSettings.self, from: old)
+        #expect(settings.music == 0.2 && settings.sounds == 0.4 && !settings.vibration && settings.jumpOnLeft && settings.turn == .automatic)
+        var new = settings
+        new.turn = .sideways
+        #expect(try JSONDecoder().decode(ScreenSettings.self, from: JSONEncoder().encode(new)) == new)
+    }
+
+    /// Every version of the game has to say that it can be turned, whichever way it was built.
+    @Test func theGameMayBeTurned() throws {
+        let ways = try #require(Bundle.main.infoDictionary?["UISupportedInterfaceOrientations"] as? [String])
+        #expect(Set(ways).isSuperset(of: ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]))
+    }
+}
+
 struct TouchControlsTests {
     let layout = ScreenLayout(size: CGSize(width: 400, height: 800))
 
@@ -70,7 +89,7 @@ struct TouchControlsTests {
     @Test func theLineHasAButtonOnceItIsFound() {
         let touch = Token(), thumb = Token()
         var controls = TouchControls()
-        #expect(!layout.jumpContains(layout.toolCenter) && layout.controlArea.contains(layout.toolCenter))
+        #expect(layout.button(at: layout.toolCenter, hasTool: true) == .tool && layout.controlArea.contains(layout.toolCenter))
         controls.began(ObjectIdentifier(touch), at: layout.toolCenter, in: layout)
         #expect(!controls.isToolHeld)
         controls.began(ObjectIdentifier(touch), at: layout.toolCenter, in: layout, hasTool: true)
@@ -79,6 +98,37 @@ struct TouchControlsTests {
         controls.wereRead()
         controls.ended(ObjectIdentifier(touch))
         #expect(!controls.isToolHeld && controls.isJumpHeld)
+    }
+
+    @Test(arguments: [CGSize(width: 440, height: 956), CGSize(width: 956, height: 440), CGSize(width: 466, height: 678), CGSize(width: 669, height: 951)], [false, true])
+    func everyButtonIsWhereItIsDrawn(size: CGSize, left: Bool) {
+        let layout = ScreenLayout(size: size, insets: .init(bottom: 21), jumpOnLeft: left), screen = CGRect(origin: .zero, size: size)
+        for (button, center, radius) in [(ScreenLayout.Button.jump, layout.jumpCenter, ScreenLayout.jumpRadius),
+                                         (.tool, layout.toolCenter, ScreenLayout.toolRadius), (.pickaxe, layout.pickaxeCenter, ScreenLayout.toolRadius)] {
+            #expect(screen.contains(CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)))
+            for angle in stride(from: 0, to: 2 * CGFloat.pi, by: 0.4) {
+                #expect(layout.button(at: CGPoint(x: center.x + cos(angle) * (radius - 1), y: center.y + sin(angle) * (radius - 1)), hasTool: true) == button)
+            }
+        }
+        #expect(layout.button(at: CGPoint(x: size.width / 2, y: size.height / 2), hasTool: true) == nil)
+    }
+
+    @Test func thePickaxeSwingsWhileSheWalksAndJumps() {
+        let left = Token(), jump = Token(), swing = Token()
+        var controls = TouchControls()
+        controls.began(ObjectIdentifier(left), at: CGPoint(x: 100, y: 500), in: layout)
+        controls.began(ObjectIdentifier(jump), at: layout.jumpCenter, in: layout)
+        controls.began(ObjectIdentifier(swing), at: layout.pickaxeCenter, in: layout)
+        #expect(controls.stick != nil && controls.isJumpHeld && controls.isPickaxeHeld)
+        controls.wereRead()
+        controls.ended(ObjectIdentifier(swing))
+        #expect(controls.isJumpHeld && !controls.isPickaxeHeld)
+        // A tap between two frames counts as well.
+        controls.began(ObjectIdentifier(swing), at: layout.pickaxeCenter, in: layout)
+        controls.ended(ObjectIdentifier(swing))
+        #expect(controls.isPickaxeHeld)
+        controls.wereRead()
+        #expect(!controls.isPickaxeHeld)
     }
 
     @Test func aTapBetweenTwoFramesStillJumps() {

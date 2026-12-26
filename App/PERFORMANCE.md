@@ -7,6 +7,40 @@ What the simulator cannot say: its graphics times are not those of a phone, and 
 what the renderer's textures take without compression; a phone with an A15 or later keeps the coloured ones in half of that.
 "Footprint" is without them on the simulator, and with them on a phone.
 
+## Less work for the graphics chip, 25 December 2026
+
+The same `App/phone.sh lab` as below on the same phone, after these changes. The pictures of `-stills 1` stayed the same but for steps of
+one or two in 255.
+
+- The map has a border of air and rock, so one question to it answers what four did. Lamplight and rock need a third less.
+- Rock far from any lamp, foam in the dark and walls behind an opening are not worked out.
+- Figures that do not fade are drawn without blending.
+- The dark of the ending's night is in the inks of the sky, not in two sheets over the whole screen.
+- Fibres, spots and borders of the paper are drawn once for each size of the screen. That takes 15 MB, or 23 MB on the open Duo.
+
+| Scene | Frame before | Frame | Lamplight | Rock | Parts | Figures | Water | Wear |
+|---|---|---|---|---|---|---|---|---|
+| Pro Max, festival in the snow | 2.51 | 1.59 | 0.08 | 0.61 | 0.49 | -0.02 | -0.03 | 0.34 |
+| Pro Max, honeycomb | 3.88 | 2.68 | 0.42 | 1.11 | 0.55 | 0.01 | 0.26 | 0.39 |
+| Pro Max, cave in cedarRoots | 2.91 | 2.05 | 0.21 | 1.03 | 0.42 | 0.01 | -0.00 | 0.38 |
+| Pro Max, cave in fireAndIce | 2.85 | 2.06 | 0.22 | 0.92 | 0.50 | 0.01 | 0.00 | 0.39 |
+| Pro Max, cave in roseCity | 2.98 | 2.18 | 0.24 | 1.05 | 0.47 | 0.00 | -0.00 | 0.38 |
+| Pro Max, cave in redEarth | 3.37 | 2.38 | 0.26 | 1.08 | 0.41 | -0.00 | 0.23 | 0.38 |
+| Pro Max, cave in edgeOfTheSea | 3.31 | 2.34 | 0.19 | 1.05 | 0.47 | -0.01 | 0.24 | 0.38 |
+| Pro Max, the Seam | 3.16 | 2.23 | 0.27 | 0.97 | 0.56 | -0.01 | -0.02 | 0.37 |
+| Pro Max, ending 14.0 | 1.89 | 1.18 | 0.03 | 0.39 | 0.37 | -0.00 | -0.01 | 0.38 |
+| Pro Max, credits 30.0 | 3.02 | 2.28 | 0.31 | 1.17 | 0.39 | 0.00 | -0.00 | 0.38 |
+| Duo open, festival in the snow | 3.76 | 2.44 | 0.11 | 0.92 | 0.78 | 0.01 | -0.01 | 0.57 |
+| Duo open, honeycomb | 5.65 | 3.91 | 0.51 | 1.64 | 0.80 | -0.01 | 0.38 | 0.58 |
+| Duo open, cave in cedarRoots | 4.39 | 3.11 | 0.28 | 1.60 | 0.62 | 0.00 | -0.01 | 0.59 |
+| Duo open, cave in fireAndIce | 4.26 | 3.11 | 0.28 | 1.46 | 0.75 | -0.01 | -0.03 | 0.55 |
+| Duo open, cave in roseCity | 4.38 | 3.21 | 0.31 | 1.56 | 0.74 | -0.00 | -0.01 | 0.57 |
+| Duo open, cave in redEarth | 4.99 | 3.50 | 0.30 | 1.61 | 0.55 | -0.01 | 0.32 | 0.57 |
+| Duo open, cave in edgeOfTheSea | 4.99 | 3.55 | 0.26 | 1.60 | 0.68 | -0.00 | 0.38 | 0.58 |
+| Duo open, the Seam | 5.60 | 3.40 | 0.43 | 1.50 | 0.87 | -0.01 | -0.02 | 0.55 |
+| Duo open, ending 14.0 | 4.17 | 1.92 | 0.04 | 0.51 | 0.76 | -0.01 | -0.01 | 0.57 |
+| Duo open, credits 30.0 | 6.05 | 3.53 | 0.47 | 1.75 | 0.68 | -0.01 | -0.02 | 0.57 |
+
 ## Room to spare on a phone, 25 December 2026
 
 `App/phone.sh lab` draws each scene again and again without a rest, so that the graphics chip runs at full speed. This is what a frame

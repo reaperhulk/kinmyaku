@@ -409,6 +409,38 @@
    "motion": [],
    "gust": false
   },
+  "snow_shop_worn": {
+   "files": {
+    "fill": "snow_shop_worn.png",
+    "line": "snow_shop_worn_line.png"
+   },
+   "size": [
+    2.0357,
+    1.1845
+   ],
+   "pivot": [
+    0.5084,
+    2.1062
+   ],
+   "motion": [],
+   "gust": false
+  },
+  "snow_shop_mended": {
+   "files": {
+    "fill": "snow_shop_mended.png",
+    "line": "snow_shop_mended_line.png"
+   },
+   "size": [
+    2.0357,
+    1.2917
+   ],
+   "pivot": [
+    0.5084,
+    2.0142
+   ],
+   "motion": [],
+   "gust": false
+  },
   "snow_shrine_broken": {
    "files": {
     "fill": "snow_shrine_broken.png",
@@ -432,11 +464,11 @@
    },
    "size": [
     3.1012,
-    1.5774
+    1.5417
    ],
    "pivot": [
     0.506,
-    1.7622
+    1.8031
    ],
    "motion": [],
    "gust": false
@@ -452,7 +484,7 @@
    ],
    "pivot": [
     0.4856,
-    2.1407
+    2.1097
    ],
    "motion": [],
    "gust": false
@@ -468,7 +500,7 @@
    ],
    "pivot": [
     0.4994,
-    2.2094
+    2.1774
    ],
    "motion": [],
    "gust": false
@@ -480,11 +512,11 @@
    },
    "size": [
     2.994,
-    1.2917
+    1.3274
    ],
    "pivot": [
     0.5003,
-    1.8488
+    1.8259
    ],
    "motion": [],
    "gust": false
@@ -512,11 +544,11 @@
    },
    "size": [
     4.2083,
-    2.3214
+    2.3571
    ],
    "pivot": [
     0.4998,
-    1.5502
+    1.5418
    ],
    "motion": [],
    "gust": false
@@ -528,11 +560,11 @@
    },
    "size": [
     4.2083,
-    2.3571
+    2.3214
    ],
    "pivot": [
     0.4998,
-    1.5418
+    1.5655
    ],
    "motion": [],
    "gust": false
@@ -576,11 +608,11 @@
    },
    "size": [
     3.0298,
-    1.1131
+    1.1488
    ],
    "pivot": [
     0.4944,
-    2.2094
+    2.1407
    ],
    "motion": [],
    "gust": false
@@ -592,11 +624,11 @@
    },
    "size": [
     3.0655,
-    1.1488
+    1.1131
    ],
    "pivot": [
     0.5003,
-    2.1407
+    2.2094
    ],
    "motion": [],
    "gust": false
@@ -608,11 +640,11 @@
    },
    "size": [
     3.2083,
-    1.1845
+    1.1488
    ],
    "pivot": [
     0.5113,
-    1.7455
+    1.7688
    ],
    "motion": [],
    "gust": false
@@ -656,11 +688,11 @@
    },
    "size": [
     2.6012,
-    1.8214
+    1.8571
    ],
    "pivot": [
     0.5074,
-    1.7412
+    1.7077
    ],
    "motion": [],
    "gust": false
@@ -736,11 +768,11 @@
    },
    "size": [
     2.7798,
-    1.9643
+    2.0357
    ],
    "pivot": [
     0.4876,
-    1.6508
+    1.6103
    ],
    "motion": [],
    "gust": false
@@ -784,11 +816,11 @@
    },
    "size": [
     0.8929,
-    0.506
+    0.4702
    ],
    "pivot": [
     0.3218,
-    3.4532
+    3.7154
    ],
    "motion": [],
    "gust": false
@@ -800,11 +832,11 @@
    },
    "size": [
     3.1012,
-    0.5417
+    0.506
    ],
    "pivot": [
     0.506,
-    4.8031
+    5.0718
    ],
    "motion": [],
    "gust": false
@@ -1324,211 +1356,229 @@
     "over": 114
    },
    {
+    "part": "snow_shop_worn",
+    "x": 7.5,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.16,
+    "stage": 0,
+    "over": 120
+   },
+   {
+    "part": "snow_shop_mended",
+    "x": 7.5,
+    "y": 0.0,
+    "depth": 1.0,
+    "phase": 0.778,
+    "stage": 1,
+    "over": 121
+   },
+   {
     "part": "snow_shrine_broken",
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.16,
+    "phase": 0.25,
     "scale": 0.95,
     "repair": "shrine",
     "mended": false,
-    "over": 120
+    "over": 125
    },
    {
     "part": "snow_shrine_mended",
     "x": 10,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.778,
+    "phase": 0.868,
     "scale": 0.95,
     "repair": "shrine",
     "mended": true,
-    "over": 121
+    "over": 126
    },
    {
     "part": "snow_stamp_office_broken",
     "x": 14.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.486,
+    "phase": 0.576,
     "scale": 0.98,
     "repair": "stampOffice",
     "mended": false,
-    "over": 127
+    "over": 132
    },
    {
     "part": "snow_stamp_office_mended",
     "x": 14.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.104,
+    "phase": 0.194,
     "scale": 0.98,
     "repair": "stampOffice",
     "mended": true,
-    "over": 128
+    "over": 133
    },
    {
     "part": "snow_teahouse_broken",
     "x": 17.3,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.958,
+    "phase": 0.048,
     "scale": 0.95,
     "repair": "teahouse",
     "mended": false,
-    "over": 131
+    "over": 136
    },
    {
     "part": "snow_teahouse_mended",
     "x": 17.3,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.576,
+    "phase": 0.666,
     "scale": 0.95,
     "repair": "teahouse",
     "mended": true,
-    "over": 132
+    "over": 137
    },
    {
     "part": "snow_bathhouse_broken",
     "x": 20.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.284,
+    "phase": 0.374,
     "scale": 0.92,
     "repair": "bathhouse",
     "mended": false,
-    "over": 138
+    "over": 143
    },
    {
     "part": "snow_bathhouse_mended",
     "x": 20.75,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.902,
+    "phase": 0.992,
     "scale": 0.92,
     "repair": "bathhouse",
     "mended": true,
-    "over": 139
+    "over": 144
    },
    {
     "part": "snow_lift_house_broken",
     "x": 23.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.318,
+    "phase": 0.408,
     "scale": 0.8,
     "repair": "lift",
     "mended": false,
-    "over": 151
+    "over": 156
    },
    {
     "part": "snow_lift_house_mended",
     "x": 23.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.936,
+    "phase": 0.026,
     "scale": 0.8,
     "repair": "lift",
     "mended": true,
-    "over": 152
+    "over": 157
    },
    {
     "part": "snow_tool_shop_broken",
     "x": 26.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.408,
+    "phase": 0.498,
     "scale": 0.95,
     "repair": "workshop",
     "mended": false,
-    "over": 156
+    "over": 161
    },
    {
     "part": "snow_tool_shop_mended",
     "x": 26.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.026,
+    "phase": 0.116,
     "scale": 0.95,
     "repair": "workshop",
     "mended": true,
-    "over": 157
+    "over": 162
    },
    {
     "part": "snow_forge_broken",
     "x": 29.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.498,
+    "phase": 0.588,
     "repair": "forge",
     "mended": false,
-    "over": 161
+    "over": 166
    },
    {
     "part": "snow_forge_mended",
     "x": 29.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.116,
+    "phase": 0.206,
     "repair": "forge",
     "mended": true,
-    "over": 162
+    "over": 167
    },
    {
     "part": "snow_toolmaker_broken",
     "x": 32.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.588,
+    "phase": 0.678,
     "scale": 0.98,
     "repair": "toolmaker",
     "mended": false,
-    "over": 166
+    "over": 171
    },
    {
     "part": "snow_toolmaker_mended",
     "x": 32.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.206,
+    "phase": 0.296,
     "scale": 0.98,
     "repair": "toolmaker",
     "mended": true,
-    "over": 167
+    "over": 172
    },
    {
     "part": "snow_pottery_broken",
     "x": 35.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.678,
+    "phase": 0.768,
     "scale": 0.88,
     "repair": "pottery",
     "mended": false,
-    "over": 171
+    "over": 176
    },
    {
     "part": "snow_pottery_mended",
     "x": 35.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.296,
+    "phase": 0.386,
     "scale": 0.88,
     "repair": "pottery",
     "mended": true,
-    "over": 172
+    "over": 177
    },
    {
     "part": "snow_jars_mended",
     "x": 33.8961,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.532,
+    "phase": 0.622,
     "scale": 0.88,
     "repair": "pottery",
     "mended": true,
-    "over": 174,
+    "over": 179,
     "rides": "pottery"
    },
    {
@@ -1536,11 +1586,11 @@
     "x": 33.8961,
     "y": 0.0,
     "depth": 1.0,
-    "phase": 0.15,
+    "phase": 0.24,
     "scale": 0.88,
     "repair": "pottery",
     "mended": false,
-    "over": 175,
+    "over": 180,
     "rides": "pottery_old"
    },
    {
@@ -1548,274 +1598,274 @@
     "x": 38.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.386,
+    "phase": 0.476,
     "scale": 0.95,
     "repair": "glassworks",
     "mended": false,
-    "over": 177
+    "over": 182
    },
    {
     "part": "snow_glassworks_mended",
     "x": 38.35,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.004,
+    "phase": 0.094,
     "scale": 0.95,
     "repair": "glassworks",
     "mended": true,
-    "over": 178
+    "over": 183
    },
    {
     "part": "snow_lamp_post_broken",
     "x": 3.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.948,
+    "phase": 0.038,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": false,
-    "over": 186
+    "over": 191
    },
    {
     "part": "snow_lamp_post_mended",
     "x": 3.55,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.566,
+    "phase": 0.656,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 187
+    "over": 192
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 8.15,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.802,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 189
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 8.15,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.42,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": true,
-    "over": 190
-   },
-   {
-    "part": "snow_lamp_post_broken",
-    "x": 12.95,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.274,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 193
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 12.95,
+    "x": 8.52,
     "y": 0,
     "depth": 1.0,
     "phase": 0.892,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 194
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 15.85,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.128,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 196
-   },
-   {
     "part": "snow_lamp_post_mended",
-    "x": 15.85,
+    "x": 8.52,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.746,
+    "phase": 0.51,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 197
+    "over": 195
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 18.65,
+    "x": 13.5,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.364,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 198
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 13.5,
     "y": 0,
     "depth": 1.0,
     "phase": 0.982,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
+    "mended": true,
     "over": 199
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 15.85,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.218,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 201
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 15.85,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.836,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 202
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 18.65,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.072,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 204
    },
    {
     "part": "snow_lamp_post_mended",
     "x": 18.65,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.6,
+    "phase": 0.69,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 200
+    "over": 205
    },
    {
     "part": "snow_lamp_post_broken",
     "x": 24.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.836,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 202
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 24.3,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.454,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": true,
-    "over": 203
-   },
-   {
-    "part": "snow_lamp_post_broken",
-    "x": 27.95,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.308,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 206
-   },
-   {
-    "part": "snow_lamp_post_mended",
-    "x": 27.95,
     "y": 0,
     "depth": 1.0,
     "phase": 0.926,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": true,
+    "mended": false,
     "over": 207
    },
    {
-    "part": "snow_lamp_post_broken",
-    "x": 31.15,
-    "y": 0,
-    "depth": 1.0,
-    "phase": 0.162,
-    "scale": 0.8,
-    "repair": "lanterns",
-    "mended": false,
-    "over": 209
-   },
-   {
     "part": "snow_lamp_post_mended",
-    "x": 31.15,
+    "x": 24.3,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.78,
+    "phase": 0.544,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 210
+    "over": 208
    },
    {
     "part": "snow_lamp_post_broken",
-    "x": 37.05,
+    "x": 27.95,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.398,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 211
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 27.95,
     "y": 0,
     "depth": 1.0,
     "phase": 0.016,
     "scale": 0.8,
     "repair": "lanterns",
-    "mended": false,
+    "mended": true,
     "over": 212
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 31.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.252,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 214
+   },
+   {
+    "part": "snow_lamp_post_mended",
+    "x": 31.15,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.87,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": true,
+    "over": 215
+   },
+   {
+    "part": "snow_lamp_post_broken",
+    "x": 37.05,
+    "y": 0,
+    "depth": 1.0,
+    "phase": 0.106,
+    "scale": 0.8,
+    "repair": "lanterns",
+    "mended": false,
+    "over": 217
    },
    {
     "part": "snow_lamp_post_mended",
     "x": 37.05,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.634,
+    "phase": 0.724,
     "scale": 0.8,
     "repair": "lanterns",
     "mended": true,
-    "over": 213
+    "over": 218
    },
    {
     "part": "snow_torii",
-    "x": 11.95,
+    "x": 12,
     "y": 0,
     "depth": 1.0,
-    "phase": 0.87,
-    "scale": 0.78,
-    "over": 215
+    "phase": 0.96,
+    "scale": 1.15,
+    "over": 220
    },
    {
     "part": "snow_bush_1",
-    "x": 8.75,
+    "x": 8.85,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.432,
+    "phase": 0.264,
     "scale": 0.8,
-    "over": 224
+    "over": 248
    },
    {
     "part": "snow_bush_2",
-    "x": 13.15,
+    "x": 13.35,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.05,
+    "phase": 0.882,
     "scale": 0.8,
-    "over": 225
+    "over": 249
    },
    {
     "part": "snow_bush_1",
     "x": 24.45,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.668,
+    "phase": 0.5,
     "scale": 0.8,
-    "over": 226
+    "over": 250
    },
    {
     "part": "snow_bush_2",
     "x": 33.95,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.286,
+    "phase": 0.118,
     "scale": 0.8,
-    "over": 227
+    "over": 251
    },
    {
     "part": "snow_bush_1",
     "x": 3.35,
     "y": 0.02,
     "depth": 1.0,
-    "phase": 0.904,
+    "phase": 0.736,
     "scale": 0.8,
-    "over": 228
+    "over": 252
    }
   ],
   "street_ground_snow": [

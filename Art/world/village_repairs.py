@@ -285,6 +285,57 @@ def terrace(seed):
 part('terrace', terrace(3), period=6 * UNIT)
 part('stone_steps', Art().add(Art().fill('M-70,6V-22H70V6ZM-62,-22V-50H62V-22ZM-54,-50V-78H54V-50ZM-46,-78V-106H46V-78ZM-38,-106V-134H38V-106ZM-30,-134V-160H30V-134Z', 'stone')).line('M-20,-22V6M34,-50V-22M-10,-78V-50M20,-106V-78M-16,-134V-106', .5))
 
+# ---- the shop: open from the first day, and smarter once much of the street is mended. No repair owns it.
+def pick(x, y, s=1., rot=0.): return Art().add(Art().fill('M-5,-30H5L7,44H-7Z', 'cu1', .8).fill('M-44,-22C-26,-46 26,-46 44,-22C26,-32 -26,-32 -44,-22Z', 'steel', .9).fill('M-8,-41H8V-26H-8Z', 'dark', 0), x, y, s, False, rot)
+def shop(m):
+    """A peddler's stall that became a house: a counter full of tools on the left, a door on the right, light in both."""
+    a = House(m, 51).base(120); a.rect(-104, -186, 104, -14, 'wall'); a.rect(14, -66, 104, -14, 'wood'); [a.line(f'M{x},-64V-15', .4) for x in range(26, 104, 13)]
+    a.posts((-104, 8, 104), -192, 11); a.roofed(0, -266, -180, 62, 124, 14, [(-.42, .55, .15, .2), (.5, .32, .1, .15)]); a.crack(90, -180, 100, 50)
+    if not m:                                                       # the holes are patched with boards, and a prop holds up the eave
+        for x, y, r in ((-34, -214, -7), (-40, -200, 4), (42, -238, 9)): a.add(Art().fill('M-30,-6H30V6H-30Z', 'cu1', .9).ell(-24, 0, 1.8, 1.8, 'dark', 0).ell(24, 0, 1.8, 1.8, 'dark', 0), x, y, 1, False, r)
+        a.fill(taper([(116, 2), (106, -176)], [9, 9]), 'wood', .9)
+    a.moss([(76, -14, 40), (18, -268, 40)]); b = finish(a, 0); L = House(True, 52)
+    L.rect(-97, -160, 2, -58, 'glow_paper').rect(-97, -160, 2, -118, 'glow_core', 0).rect(-97, -114, 2, -107, 'wood', .7)       # the lit counter
+    L.add(pick(-76, -138, .42)).add(Art().fill('M-4,-30H4L5,30H-5Z', 'cu1', .8).fill('M-13,18H13L11,46Q0,58 -11,46Z', 'steel', .8), -44, -140, .5); L.add(pick(-15, -138, .42, 0))
+    for i, x in enumerate((-84, -62, -39, -16)): L.fill(f'M{x-7},-62L{x-9},-68H{x+9}L{x+7},-62ZM{x-9},-86H{x+9}L{x+4},-93H{x-4}Z', 'dark', .5).rect(x - 7, -86, x + 7, -68, ('red', 'teal', 'orange', 'sea3')[i], .7).stroke(f'M{x-5},-93Q{x},-104 {x+5},-93', 'dark', 2)      # small lamps in a row
+    L.rect(-106, -60, 10, -48, 'cu1', .9).rect(-100, -48, 4, -14, 'wood', .8); [L.line(f'M{x},-46V-15', .4) for x in range(-86, 4, 14)]; L.ell(-48, -31, 13, 13, 'gold', .8).rect(-52, -35, -44, -27, 'crust2', .5)
+    L.rect(24, -146, 88, -14, 'glow_core', .9).fill('M24,-14L40,-34H72L88,-14Z', 'glow_paper', 0).rect(40, -78, 72, -73, 'straw', 0).rect(44, -92, 51, -78, 'glow_paper', 0).rect(56, -88, 67, -78, 'straw', 0).stroke('M40,-34V-78M72,-34V-78', 'straw', 3)                               # the door, wide open
+    L.fill('M-58,-318H58L64,-308V-262H-64V-308Z', 'wood', 1.).rect(-54, -308, 54, -268, 'cream' if m else 'straw', .7); L.add(pick(-24, -288, .5, 38)); L.ell(24, -288, 16, 16, 'gold', .9).rect(19, -293, 29, -283, 'crust2', .6)
+    if m: L.rect(-110, -192, -99, -14, 'red', .8).rect(2, -192, 13, -14, 'red', .8).rect(98, -192, 109, -14, 'red', .8).fill('M90,-14L86,-34H112L108,-14Z', 'cu2', .8).ell(92, -42, 9, 9, 'pine2', .6).ell(106, -43, 9, 9, 'pine2', .6).ell(99, -53, 9, 9, 'leaf2', .6).ell(97, -48, 2.6, 2.6, 'red', 0).ell(106, -42, 2.6, 2.6, 'red', 0)
+    if m: L.fill('M-74,-318L-58,-332H58L74,-318Z', 'tile', .9); [L.fill(f'M{x-9},-181h18l-3,20h-12Z', c, .6) for x, c in zip(range(-94, 6, 19), ('red', 'cream', 'teal', 'cream', 'red', 'cream'))]
+    else: L.stroke('M-54,-262V-246M54,-262V-246', 'wood', 6)
+    return Art().add(b).add(L)
+for m in (False, True): part(f'shop_{"mended" if m else "worn"}', shop(m), (0, 0), weight=2.7)
+part('shop_curtain', cloth('万屋', 78, 50, size=33, slits=1), motion=[bend(.045, 3.1, 1.4, .3)], gust=True)
+part('shop_basket', Art().add(pick(-12, -46, .62, -14)).add(pick(12, -44, .56, 16)).fill('M-26,-40H26L20,4H-20Z', 'straw').line('M-24,-28H24M-23,-16H23M-21,-5H21M-10,-40L-8,4M10,-40L8,4', .5))
+
+# ---- the mine mouth under the torii: the one place where the street opens
+def hatch():
+    """Two tiles of planks on a frame, with open gaps that show the dark below. Its top is at 0."""
+    a = Art(); w = UNIT; a.fill(f'M{-w:.0f},0H{w:.0f}V25H{-w:.0f}Z', 'crust2', .9); r = random.Random(6); x = -w + 9; n = 10; q = (2 * w - 18) / n
+    for i in range(n): a.fill(f'M{x+3:.0f},{r.uniform(-1,1):.1f}H{x+q-3:.0f}V{17+r.uniform(-1,2):.1f}H{x+3:.0f}Z', ('cu1', 'wood', 'straw')[i % 3], .8).ell(x + q / 2, 8, 1.9, 1.9, 'dark', 0); x += q
+    a.fill(f'M{-w:.0f},17H{w:.0f}V25H{-w:.0f}Z', 'wood', .8); return a.fill(f'M{-w:.0f},-3H{-w+12:.0f}V25H{-w:.0f}ZM{w-12:.0f},-3H{w:.0f}V25H{w-12:.0f}Z', 'steel', .8)
+part('mine_hatch', hatch())
+def props():
+    """What holds the first tile below open, with a short ladder on the left."""
+    a = Art(); w = UNIT
+    for s in (-1, 1): a.fill(f'M{s*w:.0f},25H{s*(w-15):.0f}V{w:.0f}H{s*w:.0f}Z', 'wood', .9).line(f'M{s*(w-8):.0f},34V{w-8:.0f}', .5).fill(f'M{s*(w-14):.0f},58L{s*(w-48):.0f},25H{s*(w-34):.0f}L{s*(w-14):.0f},45Z', 'cu1', .8)
+    return a.add(ladder(24, 128, (42, 66, 90, 114)), -.52 * w)
+def ladder(top, end, rungs):
+    a = Art(); [a.fill(f'M-22,{y-3}H22V{y+4}H-22Z', 'straw', .7) for y in rungs]
+    for x, d in ((-18, 0), (18, 9)): a.fill(f'M{x-4},{top-d}H{x+4}V{end-d}H{x-4}Z', 'cu1', .8)
+    return a
+part('mine_props', props()); part('mine_ladder', ladder(-62, 4, (-42, -16)))
+part('mine_lamp', V.lamp(.21), motion=[sway(4, 3.3)], gust=True)
+part('mine_sign', House(True).fill('M-5,6V-132H5V6Z', 'wood').fill('M-36,-150H36V-62H-36Z', 'cream').fill('M-42,-150L0,-168L42,-150V-142H-42Z', 'tile', .9).letters('坑', 0, -124, 34, 'dark').fill('M-7,-104H7V-88H18L0,-68L-18,-88H-7Z', 'red', .7))
+def paving(seed=8):
+    """Worn flagstones, three tiles long, trodden flat in front of the houses."""
+    r = random.Random(seed); a = Art(); L = 3 * UNIT; x = 0
+    while x < L - 12:
+        w = min(r.uniform(38, 74), L - x); w = L - x if L - x - w < 26 else w; q = r.uniform(12, 19); a.fill(f'M{x+2:.0f},1Q{x+w/2:.0f},{r.uniform(-2.5,0):.1f} {x+w-2:.0f},1L{x+w-3:.0f},{q-3:.0f}Q{x+w/2:.0f},{q+3:.0f} {x+4:.0f},{q-2:.0f}Z', r.choice(('stone', 'stonew', 'stone2w')), .8); x += w
+    return a
+part('paving', paving())
+
 BUILD = dict(lanterns=('lamp_post', lamp_post), workshop=('tool_shop', tool_shop), lift=('lift_house', lift_house), teahouse=('teahouse', teahouse), bathhouse=('bathhouse', bathhouse), forge=('forge', forge), stampOffice=('stamp_office', stamp_office), assayOffice=('assay_office', assay), storehouse=('storehouse', storehouse), carpenter=('carpenter', carpenter), toolmaker=('toolmaker', toolmaker), herbGarden=('herb_garden', herb_garden), observatory=('observatory', observatory), glassworks=('glassworks', glassworks), pottery=('pottery', pottery), windmill=('windmill', windmill), fishMarket=('fish_market', fish_market), boathouse=('boathouse', boathouse), pagoda=('pagoda', pagoda), festivalHall=('festival_hall', festival_hall), shrine=('shrine', shrine))
 for n, f_ in BUILD.values(): [part(f'{n}_{"mended" if m else "broken"}', f_(m), (0, 0), weight=2.7) for m in (False, True)]
 [part(f'jars_{"mended" if m else "broken"}', jars(m)) for m in (False, True)]
@@ -317,6 +368,9 @@ put('herbGarden', 36.1, UP, .84, [(f'herb_{i%3+1}', x, -38) for i, x in enumerat
 put('observatory', 32.3, UP, .84, [('telescope', 22, -330), ('star_vane_pole', -30, -390), ('star_vane', -30, -446)], [('sparrow', -80, -292)])
 put('boathouse', 1.75, 0, .9, [('hung_boat', -44, -178), ('lantern_small', 184, -214)], [('sparrow', 150, -72)])
 put('fishMarket', 5.05, 0, .92, [('hung_fish', -78, -178), ('hung_fish', 78, -178), ('catch_flag_pole', 196, 0), ('catch_flag', 199, -296)], [('weather_doll', -80, -172)])
+SHOP = 7.5
+for i, n in enumerate(('worn', 'mended')): P(f'shop_{n}', SHOP, tag='shop'); PLACES[S][-1]['stage'] = i
+P('shop_curtain', SHOP + 56 / UNIT, -150 / UNIT, parent='shop'); P('lantern_small', SHOP - 112 / UNIT, -172 / UNIT, scale=1.15, parent='shop'); P('shop_basket', SHOP - 92 / UNIT, .02, scale=.8, parent='shop')
 put('shrine', 10, 0, .95, [('shrine_rope', 0, -176, dict(scale=.78)), *[('paper_streamer', d, -158 + abs(d) * .2, dict(scale=.6)) for d in (-52, 0, 52)]], [('sparrow', -70, -304)])
 put('stampOffice', 14.55, 0, .98, [('giant_stamp', 0, -302)], [('sparrow', 60, -292)])
 put('teahouse', 17.3, 0, .95, [('smoke_1', -92, -292, dict(scale=.7)), ('tea_curtain', 36, -150), ('tea_bench', -80, 0), ('tea_parasol', -132, 0)], [('weather_doll', -60, -162)])
@@ -327,12 +381,16 @@ put('forge', 29.55, 0, 1., [('smoke_2', 126, -250), ('lantern_small', -150, -140
 put('toolmaker', 32.55, 0, .98, [('smoke_1', -40, -412, dict(scale=.6)), ('pick_sign', 142, -196)], [('sparrow', 60, -276)])
 put('pottery', 35.35, 0, .88, [('smoke_3', 190, -270, dict(scale=.9)), ('jars_mended', -232, 0)], [('jars_broken', -232, 0), ('sparrow', -90, -286)])
 put('glassworks', 38.35, 0, .95, [('smoke_2', 74, -430, dict(scale=.8)), *[(f'glass_float_{i%3+1}', x, -186) for i, x in enumerate((-110, -76, -42, -8, 26))]], [('weather_doll', -70, -184)])
-for i, x in enumerate((3.55, 8.15, 12.95, 15.85, 18.65, 22.55 + 1.75, 27.95, 31.15, 37.05)): put('lanterns', x, 0, .8, [('lantern_small', 46, -172)], [('sparrow', 10, -218)] if i % 4 == 1 else [])
-P('torii', 11.95, 0, scale=.78, tag='torii'); P('shrine_rope', 11.95, -1.21, scale=.78, parent='torii'); [P('paper_streamer', 11.95 + d, -1.07 + .05 * abs(d), scale=.58, parent='torii') for d in (-.36, 0, .36)]
+for i, x in enumerate((3.55, 8.52, 13.5, 15.85, 18.65, 22.55 + 1.75, 27.95, 31.15, 37.05)): put('lanterns', x, 0, .8, [('lantern_small', 46, -172)], [('sparrow', 10, -218)] if i % 4 == 1 else [])
+MINE, K = 12, 1.15
+P('torii', MINE, 0, scale=K, tag='torii'); P('shrine_rope', MINE, -1.21 * K / .78, scale=K, parent='torii'); [P('paper_streamer', MINE + d * K / .78, (-1.07 + .05 * abs(d)) * K / .78, scale=.8, parent='torii') for d in (-.36, 0, .36)]
+P('lantern_big', MINE - .5, -1.44, scale=.6, parent='torii'); P('mine_sign', MINE + .5, .02, scale=.9); P('mine_ladder', MINE - .52, .02)
+P('mine_props', MINE); P('mine_lamp', MINE + .62, .17); P('mine_hatch', MINE)
+[P('paving', x, 0) for x in (-1, 2, 5, 8, *range(13, 40, 3))]
 P('streamer_pole', 39.15, UP, tag='pole'); [P(n, 39.11, UP + y, flip=True) for n, y in (('carp_father', -3.75), ('carp_mother', -3.10), ('carp_finn', -2.55))]
 r = random.Random(5)
-[P(b, x, .02, scale=.8) for b, x in (('bush_1', 8.75), ('bush_2', 13.15), ('bush_1', 24.45), ('bush_2', 33.95), ('bush_1', 3.35))]; [P('plume_grass', x, .02, flip=x > 20, scale=.85) for x in (.15, 8.4, 11.3, 18.9, 24.2, 27.75, 36.9)]
-for i in range(56): x = i * .72 + r.uniform(-.3, .3); P(f'grass_{r.randrange(4)+1}', x, .02, flip=r.random() < .5, scale=.8)
+[P(b, x, .02, scale=.8) for b, x in (('bush_1', 8.85), ('bush_2', 13.35), ('bush_1', 24.45), ('bush_2', 33.95), ('bush_1', 3.35))]; [P('plume_grass', x, .02, flip=x > 20, scale=.85) for x in (.15, 18.9, 24.2, 27.75, 36.9)]
+for i in range(56): x = i * .72 + r.uniform(-.3, .3); g, k = r.randrange(4) + 1, r.random() < .5; abs(x - MINE) < 1.12 or P(f'grass_{g}', x, .02, flip=k, scale=.8)
 # the first village, which this street replaced, and the parts that only it used
 for n in ('inn', 'curtain_1', 'curtain_2', 'curtain_3', 'workshop', 'shrine', 'lift_frame'): del PARTS[n]
 del PLACES['village']

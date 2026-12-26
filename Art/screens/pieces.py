@@ -56,14 +56,20 @@ tab = 'M4,48V14C4,6 10,2 18,2H46C54,2 60,6 60,14V48Z'; art('tab_on', Art().fill(
 def disc(R, fill, ring, seed, n=90, rough=.7):
     r = random.Random(seed); q = lambda k, z: [(R + (k + r.uniform(-1, 1) * z) * math.cos(t), R + (k + r.uniform(-1, 1) * z) * math.sin(t)) for t in np.linspace(0, 6.2832, n, endpoint=False)]
     return Art().poly(q(R - 2.2, rough * .5), fill, 1.).fill(pathof(q(R - 6, .2)) + pathof(q(R - 7.2, .2)[::-1]), ring, 0)
-def swirl(cx, cy, s):
-    """A curl of the great wave, thrown upward: the sign for jump."""
-    a = Art(); a.fill(f'M{cx-19*s},{cy+15*s}C{cx-13*s},{cy+3*s} {cx-15*s},{cy-14*s} {cx+1*s},{cy-19*s}C{cx+11*s},{cy-21*s} {cx+19*s},{cy-12*s} {cx+17*s},{cy-3*s}C{cx+13*s},{cy-9*s} {cx+6*s},{cy-10*s} {cx+3*s},{cy-4*s}C{cx},{cy+4*s} {cx+8*s},{cy+13*s} {cx+19*s},{cy+15*s}Z', 'foam', 1); return a
 def up(cx, cy, s, c): return Art().fill(f'M{cx},{cy-15*s}C{cx+6*s},{cy-7*s} {cx+13*s},{cy-2*s} {cx+19*s},{cy+1*s}C{cx+14*s},{cy+4*s} {cx+9*s},{cy+3*s} {cx+6*s},{cy+1*s}C{cx+6*s},{cy+7*s} {cx+8*s},{cy+13*s} {cx+11*s},{cy+17*s}C{cx+4*s},{cy+14*s} {cx-4*s},{cy+14*s} {cx-11*s},{cy+17*s}C{cx-8*s},{cy+13*s} {cx-6*s},{cy+7*s} {cx-6*s},{cy+1*s}C{cx-9*s},{cy+3*s} {cx-14*s},{cy+4*s} {cx-19*s},{cy+1*s}C{cx-13*s},{cy-2*s} {cx-6*s},{cy-7*s} {cx},{cy-15*s}Z', c, 0)
-def hook(cx, cy, s, c): return Art().stroke(f'M{cx-15*s},{cy+17*s}C{cx-6*s},{cy+10*s} {cx-8*s},{cy+4*s} {cx},{cy-2*s}', c, 3.2 * s).fill(f'M{cx-3*s},{cy+1*s}L{cx+4*s},{cy-6*s}C{cx-2*s},{cy-15*s} {cx-8*s},{cy-14*s} {cx-12*s},{cy-8*s}C{cx-12*s},{cy-19*s} {cx+3*s},{cy-21*s} {cx+9*s},{cy-11*s}C{cx+19*s},{cy-6*s} {cx+19*s},{cy+9*s} {cx+8*s},{cy+10*s}C{cx+14*s},{cy+5*s} {cx+13*s},{cy},{cx+7*s},{cy-2*s}L{cx},{cy+5*s}Z'.replace(f'{cy},{cx+7*s}', f'{cy} {cx+7*s}'), c, 0)
+def ring(cx, cy, rx, ry, w): return pathof([(cx + rx * math.cos(t), cy + ry * math.sin(t)) for t in np.linspace(0, 6.283, 48)]) + pathof([(cx + (rx - w) * math.cos(t), cy + (ry - w) * math.sin(t)) for t in np.linspace(6.283, 0, 48)])
+def hook(c):
+    """A claw that opens upward over a coil of line. An arched head on a stick would look like a pickaxe. Its middle is at 0,0."""
+    a = Art().fill(taper([(0, 6), (0, -8)], [3.4, 3.8]), c, 0).fill('M-4.2,-8.6H4.2L0,-19.4Z', c, 0)
+    for k in (-1, 1): a.fill(f'M0,1.6C{8*k},1.4 {12.4*k},-3.4 {12.6*k},-9.4L{9*k},-7.4L{12.8*k},-18L{19.4*k},-9L{16*k},-9.6C{15.8*k},-1 {10*k},6.2 0,6.4Z', c, 0)
+    for y in (9.2, 13.8, 18.4): a.fill(ring(0, y, 11.6, 3.9, 2.3), c, 0)
+    return a.stroke('M11,18.4C14.4,19.4 16.6,18.4 18.4,15.8', c, 2.3)
+def strike(c):
+    """The pickaxe at the end of a swing, with the sweep of it behind: the sign for swinging it. Its middle is at 0,0."""
+    return Art().fill(taper([(-11, 11), (5.6, -5.6)], [3.6, 3]), c, 0).fill('M-3.4,-9.6C5,-11.4 11.4,-5 9.6,3.4C8.6,-1.4 6.6,-4 5,-5C4,-6.6 1.4,-8.6 -3.4,-9.6Z', c, 0).stroke('M-12.6,-2.4C-12,-8.6 -8.6,-12 -2.4,-12.6M12.6,8.4C12,10.4 10.6,12 8.4,12.6', c, 1.8)
 for held in (0, 1):
     f_, r_, g_ = (('ink', 'cream2', 'cream'), ('cream', 'ink', 'ink'))[held]; n = '_held' * held
-    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('grapple' + n, disc(32, f_, r_, 2).add(hook(32, 32, .92, g_)), 64, 64, 1.5)
+    art('jump' + n, disc(44, f_, r_, 1).add(up(44, 42, 1.12, g_)), 88, 88, 1.6); art('swing' + n, disc(32, f_, r_, 3).add(strike(g_), 32, 32, 1.18), 64, 64, 1.5); art('grapple' + n, disc(32, f_, r_, 2).add(hook(g_), 32, 32, .98), 64, 64, 1.5)
 sb = Art().fill(pathof([(60 + 57 * math.cos(t), 60 + 57 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]), 'ink', 0); base = Art()
 base.fill(pathof([(60 + 58 * math.cos(t), 60 + 58 * math.sin(t)) for t in np.linspace(0, 6.283, 120)]) + pathof([(60 + 55.5 * math.cos(t), 60 + 55.5 * math.sin(t)) for t in np.linspace(6.283, 0, 120)]), 'cream', .6)
 for k in range(4):
@@ -84,9 +90,18 @@ g['settings'] = cog(); g['sound'] = Art().fill('M3,10.2H8L14.6,4.4V23.6L8,17.8H3
 g['touch'] = Art().stroke('M4,9C2.4,12 2.4,16 4,19M24,9C25.6,12 25.6,16 24,19', 'ink', 2.2).fill('M9,4H19C20,4 20.6,4.6 20.6,5.6V22.4C20.6,23.4 20,24 19,24H9C8,24 7.4,23.4 7.4,22.4V5.6C7.4,4.6 8,4 9,4Z', 'ink', 0); g['lock'] = Art().stroke('M9,13V9C9,2.6 19,2.6 19,9V13', 'ink', 2.8).fill('M5.6,12.4H22.4V24.6H5.6Z', 'ink', 0); g['tick'] = Art().fill('M3.6,14.4L7,11.4L11.4,16.4L21.8,4.6L25,7.4L11.8,23.4Z', 'ink', 0)
 g['here'] = Art().fill('M14,26C9,18.6 5.4,14.6 5.4,10.2C5.4,-.6 22.6,-.6 22.6,10.2C22.6,14.6 19,18.6 14,26Z', 'ink', 0); g['paw'] = Art().ell(14, 18.6, 6.6, 5.4, 'ink', 0).ell(5.6, 12.4, 2.8, 3.7, 'ink', 0).ell(11, 7.4, 2.8, 3.9, 'ink', 0).ell(17.4, 7.4, 2.8, 3.9, 'ink', 0).ell(22.6, 12.4, 2.8, 3.7, 'ink', 0)
 def pick(): return Art().fill(taper([(5, 25), (20.4, 7)], [3.6, 3]), 'ink', 0).fill('M7,5.6C14,1.4 23.6,3 26.6,16.4C22.6,10 17,6.6 7,5.6Z', 'ink', 0)
+g['medal'] = Art().fill('M8.4,15.6L4.6,25.4L9,24.4L11.2,27.4L14,20.4L16.8,27.4L19,24.4L23.4,25.4L19.6,15.6Z', 'ink', 0).fill('M5.4,10a8.6,8.6 0 1,1 17.2,0a8.6,8.6 0 1,1 -17.2,0ZM8.4,10a5.6,5.6 0 1,0 11.2,0a5.6,5.6 0 1,0 -11.2,0Z', 'ink', 0).ell(14, 10, 2.9, 2.9, 'ink', 0)
 g['shop'] = pick(); g['mend'] = Art().fill('M3,8.6H25C25,17.4 20.6,22.4 14,22.4C7.4,22.4 3,17.4 3,8.6ZM9.4,23.4H18.6V25.8H9.4Z', 'ink', 0); g['charm'] = Art().fill('M9,8.4L14,4.8L19,8.4H21.6V25.6H6.4V8.4Z', 'ink', 0).stroke('M14,5C10,3 12,.8 14,1.6C16,.8 18,3 14,5', 'ink', 1.6); g['stamp'] = Art().fill('M10.6,4.4C10.6,.6 17.4,.6 17.4,4.4C17.4,8 15.8,9.4 16.2,13.4H23V20H5V13.4H11.8C12.2,9.4 10.6,8 10.6,4.4ZM5.6,22.2H22.4V25H5.6Z', 'ink', 0)
+# ---- the signs of the short prompts
+g['help'] = Art().fill(glyphs('?', ROOT / 'Assets/Screens/Fonts/ReggaeOne-Regular.ttf', 30, 5.6, 25)[0], 'ink', 0)
+g['swing'] = Art().add(strike('ink'), 14, 14); g['jump'] = up(14, 13.4, .68, 'ink')
+g['stick'] = Art().ell(14, 14, 6, 6, 'ink', 0); [g['stick'].add(Art().fill('M0,-13.4L4.6,-8.8H-4.6Z', 'ink', 0), 14, 14, 1, False, t) for t in (0, 90, 180, 270)]
+g['dig'] = Art().fill('M14,17.6L6.6,9.8H11.4V1.8H16.6V9.8H21.4Z', 'ink', 0).fill('M1.6,14H6L9,18.4L7.6,21.4L14,24.8L20.4,21.4L19,18.4L22,14H26.4V27H1.6Z', 'ink', 0)
+g['climb'] = Art().fill('M20,1H27V27H20.4L21.4,20L19.6,14L21.2,8Z', 'ink', 0).stroke('M6,25C11,24.6 14.4,23 16.6,19.6C11,18.6 8.6,16.4 8.2,12.6C11.4,12.6 13.6,11 14.2,8.4', 'ink', 2.6).fill('M14.8,2L18.4,9.4L10.2,8.6Z', 'ink', 0)
+g['lamp'] = Art().stroke('M9.6,7C9.6,.6 18.4,.6 18.4,7', 'ink', 2).fill('M8,6.6H20V9H8Z', 'ink', 0).fill('M8,23.6H20V26.4H8Z', 'ink', 0).fill('M7.6,10.2H20.4C23,14 23,18.6 20.4,22.4H7.6C5,18.6 5,14 7.6,10.2ZM14,12C11.4,15 10.6,16.4 11.2,18.4C11.8,20.6 16.2,20.6 16.8,18.4C17.4,16.4 16.6,15 14,12Z', 'ink', 0)
+g['coin'] = Art().fill(pathof([(14 + 12 * math.cos(t), 14 + 12 * math.sin(t)) for t in np.linspace(0, 6.283, 60)]) + 'M10.4,10.4V17.6H17.6V10.4Z', 'ink', 0)
 for k, a in g.items():
-    if k == 'lift': a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
+    if k in ('lift', 'lamp', 'coin'): a.items = [('fill', i[1], i[2], 0, '') for i in a.items]
     art(k, a, 28, 28, glyph=True, folder='Glyphs')
 CUTS = dict(mend='M4.6,12.6L9.6,14.4L12.4,11.4L16.4,16.4L15,21.6', charm='M10,14.4H18M10,18.4H18', shop=None)
 # ---- tools at each level: the metal and the trim get finer
@@ -113,10 +128,28 @@ def tool_boots(i): return Art().add(boot(25, 9, i), 0, 0, 1).add(boot(8, 16, i),
 for i in range(6):
     for n, fn in (('pickaxe', tool_pick), ('lamp', tool_lamp), ('pack', tool_pack), ('boots', tool_boots)): art(f'{n}_{i + 1}', fn(i), 64, 64, 1.7, folder='Tools')
 sp = Art().add(boot(14, 4, 5)); sp.stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'dark', 4.2).stroke('M18,47L44,49L18,52L44,54L18,57L44,59', 'steel', 2.2); art('springBoots', sp, 64, 64, 1.7, folder='Tools')
-gr = Art().stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'dark', 5).stroke('M8,56C26,60 6,40 22,40C36,40 22,26 34,26', 'straw', 3); gr.add(Art().fill('M-2,10L-1.6,-6C-10,-7 -15,-2 -14,8C-24,-6 -12,-20 0,-17C12,-20 24,-6 14,8C15,-2 10,-7 1.6,-6L2,10Z', 'steel', 1.1).ell(0, 11, 4, 4, 'gold', .9), 39, 21, 1.02, False, 42); art('grapple_line', gr, 64, 64, 1.7, folder='Tools')
+def coil(cx, y, rx, ry, n, step, w):
+    """Turns of straw rope lying on each other, seen a little from above."""
+    a = Art()
+    for i in range(n):
+        q = y - i * step; a.fill(ring(cx, q, rx, ry, w), 'straw', 1.1)
+        a.line(''.join(f'M{cx + (rx - .6) * math.cos(t):.1f},{q + (ry - .6) * math.sin(t):.1f}L{cx + (rx - w + .6) * math.cos(t + .16):.1f},{q + (ry - w + .6) * math.sin(t + .16):.1f}' for t in np.linspace(.2, 2.94, 11)), .6)
+    return a
+gr = Art().add(coil(32, 53, 21, 7.4, 3, 5.4, 4.2)).fill('M29.8,45V24H34.2V45Z', 'steel', 1).fill('M27,22H37L32,4Z', 'steel', 1.1)
+for k in (-1, 1): gr.fill(f'M32,33C{32+12*k},33 {32+17*k},27 {32+17*k},19.6L{32+12*k},22L{32+18*k},6L{32+27*k},19L{32+22*k},19C{32+22*k},31 {32+15*k},40 32,40Z', 'steel', 1.1)
+gr.ell(32, 37, 4.4, 4.4, 'gold', .9); art('grapple_line', gr, 64, 64, 1.7, folder='Tools')
+ro = Art().add(coil(32, 48, 25, 9.6, 5, 6, 5.6)).stroke('M55,46C61,48 60,55 53,58', 'dark', 5.6).stroke('M55,46C61,48 60,55 53,58', 'straw', 3.6)
+ro.fill('M23,20H41V44L32,50L23,44Z', 'seal', 1.1).fill('M32,24L39,31H36.6V40H27.4V31H25Z', 'cream', 0); art('rope', ro, 64, 64, 1.7, folder='Tools')
 mi = Art().add(tool_lamp(5), -7, 4, .92).fill('M42,6C60,10 62,38 50,54C46,38 45,22 42,6Z', 'ice2', 1.1).fill('M45,13C54,20 55,36 50,46C48,34 47,24 45,13Z', 'ice1', 0); art('mirrorLamp', mi, 64, 64, 1.7, folder='Tools')
 di = Art().fill('M14,34C14,8 50,8 50,34V46H14Z', 'brass', 1.1).fill('M20,30C20,16 32,13 38,14C30,18 26,26 26,40H20Z', 'brass1', 0).fill('M42,18C50,24 50,36 50,46H42C46,36 46,26 42,18Z', 'brass2', 0).fill('M9,44H55V54H9Z', 'brass2', 1).ell(32, 32, 10.6, 10.6, 'brass2', 1).ell(32, 32, 7.6, 7.6, 'glow_teal', .8).fill('M27,30C28,26 31,25 34,25.6C31,27 29,29 28.6,32Z', 'white', 0).stroke('M32,12V4M26,4H38', 'dark', 2.6); [di.ell(x, 49, 1.8, 1.8, 'brass1', .6) for x in (14, 23, 32, 41, 50)]; art('divingBell', di, 64, 64, 1.7, folder='Tools')
 # ---- small ornaments
+def burst():
+    """Rays that stand behind something rare as it is picked up."""
+    r = random.Random(12); a = Art()
+    for k in range(16):
+        t = math.radians(k * 22.5); n, m = 27 + r.uniform(-2, 2), (46 if k % 2 else 38) + r.uniform(-3, 3); a.fill(taper([(48 + n * math.cos(t), 48 + n * math.sin(t)), (48 + m * math.cos(t), 48 + m * math.sin(t))], [1.4, 4.4 if k % 2 else 3.2]), 'gold' if k % 2 else 'gold1', .7)
+    return a
+art('burst', burst(), 96, 96, 1)
 def crackline(w, seed, y=8):
     r = random.Random(seed); xs = np.linspace(2, w - 2, 26); p = [(x, y + r.uniform(-3.4, 3.4) * math.sin(math.pi * i / 25) ** .5) for i, x in enumerate(xs)]; v = [2.8 * r.uniform(.6, 1.2) * math.sin(math.pi * (i + .6) / 26.2) ** .6 + .3 for i in range(26)]; a = Art()
     for i in range(3, 24, 4): q = p[i]; s = r.choice([-1, 1]); a.fill(taper([q, (q[0] + 6, q[1] + 3 * s), (q[0] + 10, q[1] + 6.4 * s)], [1.6, 1.1, .2]), 'gold', 0)
@@ -145,7 +178,7 @@ def borrowed(out):
         c = Image.open(A / folder / f'{part}.png').convert('RGBA'); lp = Image.open(A / folder / f'{part}_line.png').convert('L'); z = Image.new('RGBA', c.size); z.paste(c, (2, 1)); ln = Image.new('RGBA', c.size, (0x14, 0x28, 0x4a, 0)); ln.putalpha(lp); z.alpha_composite(ln); return z.crop(z.getbbox())
     def sized(z, k): return z.convert('RGBa').resize((max(1, round(z.width * k)), max(1, round(z.height * k))), 3).convert('RGBA')
     def take(folder, part, name, w, h, sub):
-        z = inked(folder, part); k = min(w * P / z.width, h * P / z.height, 1.35); z = sized(z, k); o = Image.new('RGBA', (w * P, h * P)); o.paste(z, ((o.width - z.width) // 2, (o.height - z.height) // (2 if sub in ('Icons', 'Stamps') else 1)))
+        z = inked(folder, part); k = min(w * P / z.width, h * P / z.height, 1.35); z = sized(z, k); o = Image.new('RGBA', (w * P, h * P)); o.paste(z, ((o.width - z.width) // 2, (o.height - z.height) // (2 if sub in ('Icons', 'Stamps', 'Achievements') else 1)))
         if name == 'lanterns_mended': n = sized(inked('Village', 'lantern_small'), k * 1.25); o.alpha_composite(n, (172 - n.width // 2, 46))      # the lantern hangs from the arm
         p = out / sub; p.mkdir(exist_ok=True); o.save(p / f'{name}.png'); META[f'{sub}/{name}'] = dict(size=[w, h])
     for n in ('heart', 'heart_empty', 'heart_gold', 'lamp', 'pack', 'coin', 'gold'): take('Extras', f'icon_{n}', n, 32, 32, 'Icons')
@@ -155,6 +188,11 @@ def borrowed(out):
     for n in ('lanterns workshop lift teahouse bathhouse forge stampOffice assayOffice storehouse carpenter toolmaker herbGarden observatory glassworks pottery windmill fishMarket boathouse pagoda festivalHall shrine').split(): [take('Village', f'{V.get(n, n)}_{s}', f'{n}_{s}', 92, 84, 'Repairs') for s in ('broken', 'mended')]
     for n in 'japan iceland antarctica jordan egypt morocco australia madagascar botswana tanzania ireland scotland rapa_nui chile italy'.split(): take('Stamps', f'stamp_{n}', 'rapaNui' if n == 'rapa_nui' else n, 108, 108, 'Stamps')
     take('Stamps', 'stamp_empty', 'empty', 108, 108, 'Stamps'); e = np.asarray(Image.open(out / 'Stamps/empty.png')).copy(); e[..., :3] = (0x14, 0x28, 0x4a); e[..., 3] = e[..., 3] * .45; Image.fromarray(e).save(out / 'Stamps/empty.png')
+    for name, part in dict(stashes='Landings/stash_cedar', darkHome='CedarRoots/lantern_lost', steam='FireAndIce/steam_vent', vault='RoseCity/tile_arch', animals='MarksCedarRoots/gate_fox',
+                           fireAndIce='Thresholds/gate_1', roseCity='Thresholds/gate_2', redEarth='Thresholds/gate_3', edgeOfTheSea='Thresholds/gate_4', seam='Thresholds/gate_5',
+                           firstRepair='CedarRoots/pot_mended', tenRepairs='Village/lantern_big', wholeStreet='Village/festival_drum', charms='MoreCedarRoots/wish_plaques',
+                           firstStamp='Village/giant_stamp', allStamps='Landings/landing_case', allElaras='Story/scroll_paw', everything='SeamWonders/moon_gate_mended').items():
+        take(*part.split('/'), name, 60, 60, 'Achievements')
 if __name__ == '__main__':
     out = Path(sys.argv[1]); textures(out); (out / 'Icons').mkdir(parents=True, exist_ok=True); borrowed(out)
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, [(*j, str(out)) for j in JOBS], chunksize=4))
