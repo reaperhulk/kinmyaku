@@ -1,5 +1,21 @@
 import SwiftUI
 
+/// A number that changes all the time. It keeps the room of the longest one of its length, so that nothing beside it moves,
+/// and it changes at once: letters that roll over are drawn anew in every frame, and while she digs that would never stop.
+struct SteadyText: View {
+    private let text: String, widest: String
+
+    /// At least as wide as `least`.
+    init(_ text: String, as least: String) {
+        self.text = text
+        widest = String((text.count > least.count ? text : least).map { $0.isNumber ? "0" : $0 })
+    }
+
+    var body: some View {
+        Text(widest).hidden().overlay(alignment: .leading) { Text(text).fixedSize() }
+    }
+}
+
 /// How full the pack is and what it would sell for, always in sight while playing. The gold in it stands apart.
 /// A full pack turns red and says so.
 struct PackMeter: View {
@@ -9,7 +25,6 @@ struct PackMeter: View {
     let worth: Int?
     let gold: Int
     let open: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var isStill
 
     private var isFull: Bool { count >= capacity }
 
@@ -22,7 +37,6 @@ struct PackMeter: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .animation(isStill ? nil : .easeOut(duration: 0.25), value: [count, capacity, worth ?? 0, gold])
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityHint("Shows what is in it")
@@ -41,7 +55,7 @@ struct PackMeter: View {
             Drawing("Icons/pack", 24)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
-                    Text("\(count)/\(capacity)").contentTransition(.numericText(value: Double(count)))
+                    SteadyText("\(count)/\(capacity)", as: "\(capacity)/\(capacity)")
                     if isFull { Text("Full").font(.carved(15, .callout)) }
                 }
                 .font(.printed(16, .callout))
@@ -57,7 +71,7 @@ struct PackMeter: View {
             if let worth {
                 HStack(spacing: 3) {
                     Drawing("Icons/coin", 20)
-                    Text("+\(worth.formatted())").font(.printed(17, .callout)).contentTransition(.numericText(value: Double(worth)))
+                    SteadyText("+\(worth.formatted())", as: "+100").font(.printed(17, .callout))
                 }
             }
         }
@@ -72,14 +86,13 @@ struct PackMeter: View {
         if gold > 0 {
             HStack(spacing: 3) {
                 Drawing("Icons/ore_gold", 22)
-                Text("+\(gold)").font(.printed(17, .callout)).contentTransition(.numericText(value: Double(gold)))
+                Text("+\(gold)").font(.printed(17, .callout))
             }
             .fixedSize()
             .foregroundStyle(ScreenArt.ink)
             .padding(.horizontal, 9)
             .frame(minHeight: 48)
             .background { ScreenArt.stretching("button_gold", 14, 14, 16, 14) }
-            .transition(isStill ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
         }
     }
 }
