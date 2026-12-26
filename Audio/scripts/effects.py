@@ -3,6 +3,7 @@ import numpy as np
 from scipy.fft import irfft, rfft
 
 import synth as s
+from recorded import debris, take
 from synth import SR, band, seconds
 
 
@@ -63,70 +64,6 @@ def layers(dur, *parts):
     return out
 
 
-# Hits are short because they repeat five times a second while the player digs.
-
-
-def hit(material, r):
-    v = r.uniform(0.92, 1.08)
-    if material == "soil":
-        return layers(0.20, (thud(r, 150 * v, 0.024), 0.8), (burst(r, 300, 1500 * v, 0.022), 1.0),
-                      (crumbs(r, 0.09, 16, 900, 4500, 0.006), 0.7))
-    if material == "clay":
-        return layers(0.20, (thud(r, 190 * v, 0.030), 1.0), (burst(r, 240, 800 * v, 0.030), 1.1),
-                      (crumbs(r, 0.07, 6, 500, 1600, 0.010), 0.6))
-    if material == "sand":
-        return layers(0.20, (thud(r, 135 * v, 0.018), 0.5), (burst(r, 700, 3200 * v, 0.026), 0.9),
-                      (crumbs(r, 0.11, 45, 2200, 8000, 0.004), 0.9))
-    if material == "denserock":  # heavier and duller than hard rock
-        knock = s.modal([1, 1.47, 2.38, 3.6], [1, 0.7, 0.4, 0.2], [0.14, 0.10, 0.06, 0.04], 1150 * v, 0.24, r, 0.02)
-        return layers(0.26, (thud(r, 200 * v, 0.022), 0.9), (burst(r, 700, 4200, 0.007), 1.0),
-                      (knock, 0.42), (chips(r, 0.08, 4, 1200, 3000, 0.04), 0.25))
-    if material == "ancientrock":  # so old and tight that it rings like a buried bell
-        bell = s.modal([1, 1.503, 2.01, 3.02, 4.17], [1, 0.55, 0.45, 0.25, 0.12], [0.30, 0.24, 0.18, 0.11, 0.07], 880 * v, 0.3, r, 0.006)
-        return layers(0.30, (thud(r, 170 * v, 0.024), 0.9), (burst(r, 1200, 7000, 0.005), 0.9), (bell, 0.42))
-    pick = s.modal([1, 1.52, 2.31, 3.4], [1, 0.6, 0.4, 0.22], [0.11, 0.08, 0.05, 0.03], 1500 * v, 0.2, r, 0.04)
-    if material == "stone":
-        return layers(0.22, (thud(r, 230 * v, 0.018), 0.7), (burst(r, 900, 5000, 0.007), 1.0),
-                      (pick, 0.30), (chips(r, 0.08, 5, 1800, 4200, 0.035), 0.35))
-    ping = s.modal([1, 1.504, 2.737, 4.1], [1, 0.6, 0.35, 0.18], [0.20, 0.15, 0.09, 0.05], 2350 * v, 0.24, r, 0.015)
-    return layers(0.26, (thud(r, 270 * v, 0.014), 0.6), (burst(r, 1500, 8000, 0.005), 1.0),
-                  (ping, 0.34), (chips(r, 0.09, 6, 3000, 6500, 0.04), 0.25))
-
-
-def broke(material, r):
-    v = r.uniform(0.92, 1.08)
-    if material == "soil":
-        return layers(0.50, (thud(r, 115 * v, 0.045), 1.0), (burst(r, 220, 1300, 0.045), 1.1),
-                      (crumbs(r, 0.36, 75, 700, 5000, 0.007), 0.9))
-    if material == "clay":
-        return layers(0.50, (thud(r, 135 * v, 0.055), 1.1), (burst(r, 200, 750, 0.055), 1.2),
-                      (crumbs(r, 0.32, 26, 350, 1700, 0.014), 1.0))
-    if material == "stone":
-        return layers(0.62, (thud(r, 125 * v, 0.050), 1.0), (burst(r, 350, 4000, 0.028), 1.2),
-                      (chips(r, 0.42, 34, 900, 3600, 0.05), 0.55), (crumbs(r, 0.42, 45, 900, 5000, 0.006), 0.6))
-    if material == "sand":
-        return layers(0.60, (thud(r, 105 * v, 0.040), 0.6), (burst(r, 500, 2600, 0.050), 1.0),
-                      (crumbs(r, 0.48, 260, 2000, 8500, 0.004, 0.4), 0.9))
-    if material == "denserock":
-        return layers(0.80, (thud(r, 92 * v, 0.070), 1.2), (burst(r, 300, 3600, 0.032), 1.3),
-                      (chips(r, 0.55, 34, 800, 3000, 0.07), 0.6), (crumbs(r, 0.5, 40, 800, 4500, 0.007), 0.6))
-    if material == "ancientrock":
-        ring = s.modal([1, 1.503, 2.01, 3.02], [1, 0.6, 0.45, 0.25], [0.75, 0.55, 0.4, 0.22], 440 * v, 0.9, r, 0.006)
-        return layers(0.95, (thud(r, 84 * v, 0.080), 1.2), (burst(r, 400, 6000, 0.026), 1.3), (ring, 0.40),
-                      (chips(r, 0.6, 44, 1300, 5200, 0.10), 0.5), (crumbs(r, 0.55, 40, 1200, 6000, 0.006), 0.5))
-    if material == "hardrock":
-        return layers(0.72, (thud(r, 105 * v, 0.055), 1.0), (burst(r, 500, 6500, 0.022), 1.2),
-                      (chips(r, 0.5, 40, 1700, 6000, 0.075), 0.5), (crumbs(r, 0.45, 40, 1500, 7000, 0.005), 0.5))
-    return layers(1.05, (thud(r, 78 * v, 0.11), 1.2), (burst(r, 160, 2600, 0.075), 1.4),
-                  (chips(r, 0.8, 60, 420, 2400, 0.07), 0.7), (crumbs(r, 0.8, 90, 400, 3800, 0.010), 0.9))
-
-
-def too_hard(r):
-    v = r.uniform(0.96, 1.04)
-    dull = s.modal([1, 1.41, 2.2], [1, 0.5, 0.25], [0.10, 0.07, 0.05], 620 * v, 0.2, r, 0.02)
-    return layers(0.20, (dull, 0.8), (thud(r, 210 * v, 0.02), 0.7), (burst(r, 1200, 3500, 0.004), 0.7))
-
-
 def tune(dur, notes, reverb=1.2, amount=0.22):
     """notes: (start, finished sound, gain)"""
     out = np.zeros(int(dur * SR))
@@ -158,20 +95,6 @@ def pack_full(r):
     return tune(0.55, [(0, cloth, 0.5), (0.0, s.marimba(62, 0.8), 0.8), (0.13, s.marimba(57, 0.8), 0.8)], 0.5, 0.12)
 
 
-def jumped(r):
-    t = seconds(0.20)
-    air = band(r.standard_normal(len(t)), 500, 2400) * np.sin(np.pi * t / 0.20) ** 2 * np.exp(-t / 0.08)
-    p = 210 * r.uniform(0.94, 1.06) * (1 + 0.9 * t / 0.2)
-    hop = np.sin(2 * np.pi * np.cumsum(p) / SR) * np.exp(-t / 0.045)
-    return s.fade(air * 1.1 + hop * 0.5, 0.004, 0.04)
-
-
-def landed(r, hard):
-    if hard:
-        return layers(0.40, (thud(r, 105, 0.055), 1.1), (burst(r, 200, 1500, 0.035), 1.1), (crumbs(r, 0.25, 30, 800, 3500, 0.007), 0.6))
-    return layers(0.20, (thud(r, 150, 0.025), 0.8), (burst(r, 300, 1600, 0.018), 0.8), (crumbs(r, 0.08, 7, 900, 3000, 0.006), 0.4))
-
-
 def boulder_loosened(r):
     """Lasts 0.7 seconds, the time a boulder shakes before it drops."""
     t = seconds(0.75)
@@ -180,18 +103,15 @@ def boulder_loosened(r):
     out = grind * 1.3
     for _ in range(26):
         at = 0.68 * r.random() ** 0.8
-        put(out, chips(r, 0.02, 1, 500, 2200, 0.05), at, 0.5)
-        put(out, burst(r, 900, 3500, 0.005), at, 0.5)
+        put(out, take(r, "default_gravel_dig", r.uniform(0.35, 0.7), 120, 3000, 0.05), at, r.uniform(0.2, 0.5))
+    for at in (0.0, 0.21, 0.39, 0.52, 0.62):
+        put(out, take(r, "impactMining", r.uniform(0.9, 1.2), 60, 1500, 0.06), at, 0.55)
+    put(out, debris(r, 0.6, 12, "default_gravel_dug", 0.6, 1.2, 0.03, 0.02, 400, 5000), 0, 0.5)
     return s.fade(out, 0.01, 0.06)
 
 
-def boulder_landed(r):
-    return layers(0.95, (thud(r, 72, 0.13), 1.4), (thud(r, 190, 0.06), 1.0), (burst(r, 250, 2200, 0.07), 2.1),
-                  (chips(r, 0.55, 20, 450, 2000, 0.06), 0.5), (crumbs(r, 0.6, 45, 500, 3000, 0.009), 0.6))
-
-
 def hurt(r):
-    return tune(0.6, [(0, thud(r, 170, 0.05), 0.9), (0, burst(r, 350, 1700, 0.025), 0.7),
+    return tune(0.6, [(0, take(r, "impactPunch_medium", 1.0, 80, 2600, 0.09), 1.0), (0, take(r, "footstep_carpet", 0.8, 150, 3000, 0.05), 0.5),
                       (0.02, s.koto(63, 1.5, 0.9), 0.6), (0.10, s.koto(57, 1.5, 0.8), 0.6)], 0.6, 0.12)
 
 
@@ -207,18 +127,6 @@ def lamp_out(r):
         i = int(at * SR)
         puff[i:i + 1500] *= 0.35
     return tune(1.8, [(0, puff, 1.0), (0.30, s.glass(74, 0.5), 0.30), (0.48, s.glass(69, 0.45), 0.30), (0.70, s.bowl(62, 0.5, 4), 0.16)], 1.8, 0.28)
-
-
-def coins(r):
-    """A small stack poured out: thin metal discs, each ringing at its own pitch."""
-    out = np.zeros(int(1.0 * SR))
-    for k in range(9):
-        f = r.uniform(3100, 5200)
-        x = s.modal([1, 1.38, 2.12, 2.9], [1, 0.7, 0.4, 0.2], [0.28, 0.20, 0.12, 0.08], f, 0.35, r, 0.03)
-        at = 0.055 * k * r.uniform(0.8, 1.2) + (0.05 if k > 5 else 0)
-        put(out, s.fade(x, 0.0006, 0.08), at, 0.45 * r.uniform(0.6, 1))
-        put(out, burst(r, 1500, 5000, 0.004), at, 0.3)
-    return echo(out, 0.5, 0.08)[:len(out)]
 
 
 def wide(dur, parts, reverb=2.8, amount=0.30):
@@ -264,7 +172,7 @@ def reached_seam():
 
 def lift_ride(r):
     """A wooden cage on a rope: the latch, a turning ratchet, a creak, and a bell on arrival."""
-    latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (chips(r, 0.03, 2, 700, 1600, 0.06), 0.6), (burst(r, 500, 2500, 0.01), 0.6))
+    latch = layers(0.3, (s.marimba(64, 0.9, 0.3), 0.8), (take(r, "metalLatch", 0.8, 250, 8000, 0.05), 0.5), (take(r, "impactPlank_medium", 1.2, 100, 5000, 0.07), 0.7))
     t = seconds(0.88)
     creak = np.zeros(len(t))
     at = 0.0
@@ -310,7 +218,7 @@ def grapple_hit(r):
     """An iron hook biting rock, and the line snapping tight behind it."""
     iron = s.modal([1, 1.58, 2.41, 3.83], [1, 0.7, 0.45, 0.25], [0.16, 0.12, 0.08, 0.05], 1720, 0.3, r, 0.01)
     line = s.fade(s.string(196, 0.35, 0.35, 0.3, 0.2, 2600, r), 0.001, 0.15)
-    x = layers(0.45, (thud(r, 190, 0.022), 0.8), (burst(r, 900, 6000, 0.006), 1.0), (iron, 0.45), (chips(r, 0.18, 9, 1800, 5000, 0.05), 0.4))
+    x = layers(0.45, (thud(r, 190, 0.022), 0.8), (burst(r, 900, 6000, 0.006), 1.0), (iron, 0.2), (take(r, "impactMetal_medium", 1.1, 300, 8000, 0.06), 0.8), (debris(r, 0.3, 9, "default_gravel_dug", 0.8, 1.5, 0.03, 0.02, 600, 7000), 0.4))
     put(x, line / np.abs(line).max(), 0.03, 0.45)
     return x
 
@@ -355,7 +263,8 @@ def seal_broken(r):
         f = np.exp(r.uniform(np.log(1300), np.log(4800)))
         x = s.modal([1, 2.32, 4.25], [1, 0.45, 0.2], np.array([0.13, 0.07, 0.04]) * r.uniform(0.6, 1.4), f, 0.2, r, 0.03)
         put(tiles, s.fade(x, 0.0006, 0.05), at, r.uniform(0.15, 0.8) * np.exp(-at / 0.8))
-    crack = layers(0.5, (thud(r, 118, 0.06), 1.0), (burst(r, 500, 5500, 0.022), 1.4))
+    crack = layers(0.5, (take(r, "impactPlate_medium", 0.9, 120, 7000, 0.09), 1.0), (take(r, "impactGlass_medium", 0.8, 250, 7000, 0.06), 0.7), (thud(r, 118, 0.06), 0.5))
+    put(tiles, debris(r, 1.3, 40, "chips-", 0.4, 0.9, 0.06, 0.03, 500, 8000), 0, 0.9)
     notes = [(0, crack, 1.0), (0, tiles, 0.55), (0.05, crumbs(r, 1.2, 160, 1800, 7500, 0.005), 0.6)]
     notes += [(0.06 + 0.07 * k, s.glass(n, 0.6), 0.22) for k, n in enumerate([86, 91, 93, 98])]
     return tune(1.8, notes, 1.4, 0.16)
@@ -370,7 +279,10 @@ def sand_pour(r):
     grains = np.zeros(len(t))
     for _ in range(420):
         at = 0.6 * r.beta(1.6, 2.4)
-        put(grains, burst(r, 2800, 9500, 0.0016, 0.012), at, r.uniform(0.1, 1))
+        put(grains, burst(r, 2800, 9500, 0.0016, 0.012), at, r.uniform(0.05, 0.4))
+    for k in range(9):
+        x = take(r, "default_sand_footstep", r.uniform(0.9, 1.3), 700, 8500)[:int(0.2 * SR)]
+        put(grains, x * np.hanning(len(x)), 0.055 * k, np.sin(np.pi * (k + 1) / 10))
     bed = band(r.standard_normal(len(t)), 1800, 6500) * np.sin(np.pi * t / 0.7) ** 1.5
     return s.fade(grains * 0.5 + bed * 0.35, 0.02, 0.2)
 
@@ -415,15 +327,6 @@ def breath_low(r):
     return tune(0.95, notes + [(0.05, bubbles(r, 0.7, 8, 600, 1300), 0.22)], 0.9, 0.2)
 
 
-def step(r):
-    """A straw sandal on packed earth: the heel, then the scuff of the sole."""
-    v = r.uniform(0.9, 1.1)
-    x = layers(0.16, (thud(r, 165 * v, 0.012), 0.7), (burst(r, 350, 1500 * v, 0.010), 0.8))
-    put(x, burst(r, 1400, 4800, 0.016, 0.08), 0.028, 0.25)
-    put(x, crumbs(r, 0.05, 5, 1500, 5000, 0.004), 0.02, 0.35)
-    return x
-
-
 def underwater():
     """The world with water in its ears: a dull, slow surge and a few bubbles going by."""
     r = s.rng("underwater")
@@ -436,10 +339,6 @@ def underwater():
         for j in range(r.integers(1, 5)):
             loop.add(s.drip(r.uniform(420, 900), r.uniform(0.2, 0.8), seed=f"{k}{j}"), (cluster + j * r.uniform(0.05, 0.12)) * SR, 1.4)
     return murk * (1 + 0.3 * np.tanh(surge)) + loop.dry[0]
-
-
-def menu_tap(r):
-    return layers(0.12, (s.marimba(86, 0.7, 0.12), 0.7), (burst(r, 900, 3000, 0.004), 0.5))
 
 
 def steam(r):
@@ -487,13 +386,23 @@ def found_finn():
 
 
 def nursery_opened(r):
-    """Stone sliding aside somewhere in the mountain, and light behind it."""
-    t = seconds(1.5)
-    grind = band(r.standard_normal(len(t)), 130, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * t))
-    grind = s.fade(grind * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 0.7, 0.05, 0.3)
-    notes = [(0, grind, 1.1), (1.45, thud(r, 120, 0.07), 0.6), (1.4, s.bowl(62, 0.7, 5), 0.3)]
-    notes += [(1.45 + 0.14 * k, s.glass(n, 0.7), 0.36) for k, n in enumerate([74, 79, 81, 86, 91])]
-    return tune(4.2, notes, 2.6, 0.3)
+    """Finn's wall has fallen, right in front of her. The last stones roll out of the way, and his room is warm and lit."""
+    stones = debris(r, 1.3, 26, "default_gravel_dig", 0.4, 0.8, 0.07, 0.02, 120, 3500)
+    parts = [(0, take(r, "impactMining", 0.8, 60, 3000, 0.14), 0.45), (0, stones, 0.5), (0.1, take(r, "default_sand_footstep", 0.6, 250, 3000, 0.25), 0.18)]
+    parts += [(0.55, s.pad(n, 3.4, seed="nursery", attack=0.7, release=1.6)[0], 0.13) for n in (55, 62, 67, 71)]
+    parts += [(0.7 + 0.17 * k, s.kalimba(n, 0.75), 0.42) for k, n in enumerate([62, 67, 71, 74, 79])]
+    parts += [(1.38, s.harp(n, 4, 0.6), 0.28) for n in (55, 62, 71)]
+    # Two notes of his music box, still turning.
+    parts += [(1.85, s.glass(86, 0.5, seed="box"), 0.2), (2.15, s.glass(83, 0.45, seed="box"), 0.18)]
+    return tune(4.2, parts, 1.0, 0.16)
+
+
+def finn_calls(r):
+    """A wooden block, knocked twice on the wall between them. The second knock is a little higher, and means it."""
+    block = lambda ratio: layers(0.24, (take(r, "impactWood_light", ratio, 150, 8000, 0.07, 0.01), 0.9), (take(r, "impactPlank_medium", ratio * 1.05, 150, 4000, 0.06, 0.01), 0.45))
+    x = layers(0.45, (block(1.3), 0.75))
+    put(x, block(1.46), 0.17, 1.0)
+    return x
 
 
 def steam_loop():
@@ -527,7 +436,7 @@ def purr():
     return loop.dry[0] + breath * 0.022 * np.sin(np.pi * cycle) ** 2
 
 
-# name: (what makes it, loudest sample in dBFS, whether it loops). Hits stay well under the big events.
+# name: (what makes it, loudest sample in dBFS or a function that says it, whether it loops). Hits stay well under the big events.
 EFFECTS = {}
 
 
@@ -535,38 +444,24 @@ def _add(name, make, peak, looped=False):
     EFFECTS[name] = (make, peak, looped)
 
 
-for _m, _p in [("soil", -11), ("clay", -11), ("stone", -10), ("hardrock", -10), ("sand", -12), ("denserock", -10), ("ancientrock", -9)]:
-    for _i in (1, 2, 3):
-        _add(f"hit_{_m}_{_i}", lambda m=_m, i=_i: hit(m, s.rng(f"hit{m}{i}")), _p)
-for _m, _p in [("soil", -7), ("clay", -7), ("stone", -6), ("hardrock", -6), ("boulder", -4), ("sand", -8), ("denserock", -5), ("ancientrock", -5)]:
-    for _i in (1, 2, 3):
-        _add(f"broke_{_m}_{_i}", lambda m=_m, i=_i: broke(m, s.rng(f"broke{m}{i}")), _p)
 for _o, _p in [("copper", -9), ("silver", -9), ("amethyst", -8), ("opal", -7), ("pearl", -7), ("gold", -5)]:
     _add(f"collected_{_o}", lambda o=_o: collected(o), _p)
 _add("pack_full", lambda: pack_full(s.rng("pack")), -9)
-for _i in (1, 2, 3):
-    _add(f"too_hard_{_i}", lambda i=_i: too_hard(s.rng(f"hard{i}")), -11)
-for _i in (1, 2, 3):
-    _add(f"jumped_{_i}", lambda i=_i: jumped(s.rng(f"jump{i}")), -14)
-_add("landed_soft", lambda: landed(s.rng("soft"), False), -14)
-_add("landed_hard", lambda: landed(s.rng("heavy"), True), -8)
 _add("boulder_loosened", lambda: boulder_loosened(s.rng("loose")), -8)
-_add("boulder_landed", lambda: boulder_landed(s.rng("drop")), -3)
 _add("found_elara", found_elara, -6)
 _add("found_stamp", lambda: found_stamp(s.rng("stamp")), -6)
 _add("found_finn", found_finn, -6)
 _add("nursery_opened", lambda: nursery_opened(s.rng("nursery")), -6)
+_add("finn_calls", lambda: finn_calls(s.rng("block")), -12)
 _add("steam_lift", lambda: steam_lift(s.rng("lift")), -8)
 _add("hurt", lambda: hurt(s.rng("hurt")), -6)
 _add("fainted", fainted, -6)
 _add("lamp_out", lambda: lamp_out(s.rng("lamp")), -8)
-_add("coins", lambda: coins(s.rng("coins")), -9)
 _add("repair", repair, -4)
 _add("reached_layer", reached_layer, -14)
 _add("reached_seam", reached_seam, -4)
 _add("lift_ride", lambda: lift_ride(s.rng("lift ride")), -10)
 _add("finale", finale, -3)
-_add("menu_tap", lambda: menu_tap(s.rng("menu")), -14)
 _add("steam", lambda: steam(s.rng("steam")), -9)
 _add("grapple_hit", lambda: grapple_hit(s.rng("hook")), -8)
 _add("grapple_miss", lambda: grapple_miss(s.rng("slack")), -14)
@@ -580,8 +475,6 @@ _add("splash_out", lambda: splash_out(s.rng("surface")), -12)
 for _i in (1, 2, 3):
     _add(f"swim_{_i}", lambda i=_i: swim(s.rng(f"swim{i}")), -17)
 _add("breath_low", lambda: breath_low(s.rng("breath")), -15)
-for _i in (1, 2, 3, 4):
-    _add(f"step_{_i}", lambda i=_i: step(s.rng(f"step{i}")), -20)
 _add("grapple_reel", grapple_reel, -17, True)
 _add("underwater", underwater, -15, True)
 _add("steam_loop", steam_loop, -14, True)
@@ -596,4 +489,5 @@ def render(name):
         n = x.shape[1]
         x = np.stack([s.fade(c, 0.0004, max(min(0.25, n / SR * 0.3), n / SR * 0.12)) for c in x])
     x = x - x.mean(1, keepdims=True) if looped else x
-    return x / np.abs(x).max() * 10 ** (peak / 20)
+    x = x / np.abs(x).max()
+    return x * 10 ** ((peak(x) if callable(peak) else peak) / 20)

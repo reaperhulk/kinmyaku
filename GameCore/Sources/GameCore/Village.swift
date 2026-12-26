@@ -67,6 +67,8 @@ extension Place {
 
 /// Things found in the mountain that change how the player moves.
 public enum Ability: String, Codable, Sendable, CaseIterable, Hashable {
+    /// Paper and bamboo to drift down under, and to ride the steam with.
+    case umbrella
     /// A second jump in mid-air.
     case springBoots
     /// A line that catches on rock and pulls the player to it.
@@ -78,6 +80,7 @@ public enum Ability: String, Codable, Sendable, CaseIterable, Hashable {
 
     public var layer: Layer {
         switch self {
+        case .umbrella: .cedarRoots
         case .springBoots: .fireAndIce
         case .grapple: .roseCity
         case .mirrorLamp: .redEarth

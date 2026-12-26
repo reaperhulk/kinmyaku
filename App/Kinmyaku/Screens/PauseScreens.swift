@@ -46,6 +46,7 @@ struct PauseScreen: View {
     /// The ways home that also have buttons in play, for hands that hold a controller.
     var climbRope: (() -> Void)?
     var sendPack: (() -> Void)?
+    var blowWhistle: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -84,7 +85,7 @@ struct PauseScreen: View {
     /// What is only there some of the time.
     private var others: [Other] {
         let all: [(String, String, InkButtonStyle.Kind, (() -> Void)?)] = [
-            ("house", "Rope home", .paper, climbRope), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
+            ("house", "Rope home", .paper, climbRope), ("whistle", "Whistle", .paper, blowWhistle), ("send", "Send pack", .paper, sendPack), ("house", "Go home", .paper, goHome),
             ("stamp", "Message", .gold, readMessage), ("play", "Credits", .gold, showCredits),
             ("back", "Saved games", .paper, openSlots), ("map", "Test: go to", .paper, openGoTo)
         ]
@@ -268,19 +269,21 @@ struct LiftMenu: View {
     let close: () -> Void
 
     var body: some View {
-        MenuFrame(title: "Lift", close: close) { _ in
-            Page {
-                VStack(spacing: 7) {
-                    HStack(spacing: 7) { stop(.village); stop(.cedarHalf) }
-                    ForEach(Layer.allCases.dropFirst(), id: \.self) { layer in
-                        HStack(spacing: 7) { stop(LiftStop(layer)); stop(LiftStop(halfway: layer)) }
+        GeometryReader { space in
+            // On a low, wide screen four stand beside each other, so that nothing has to be scrolled to.
+            let isLow = space.size.height < 470 && space.size.width >= 700
+            let stops = LiftStop.allCases.sorted { $0.row < $1.row }
+            MenuFrame(title: "Lift", close: close) { _ in
+                Page {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: isLow ? 4 : 2), spacing: 7) {
+                        ForEach(isLow ? stops : Array(stops.dropLast()), id: \.self) { stop($0) }
                     }
-                    stop(.seam)
+                    if !isLow, let last = stops.last { stop(last).padding(.top, 7) }
                 }
             }
+            .frame(maxWidth: isLow ? 880 : 520, maxHeight: isLow ? 310 : 510)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: 520, maxHeight: 510)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func stop(_ stop: LiftStop) -> some View {

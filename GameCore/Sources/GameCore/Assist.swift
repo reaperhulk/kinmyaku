@@ -106,6 +106,4 @@ extension Game {
     }
 
     mutating func goesWell() { if progress.assist.faints > 0 { progress.assist.faints = 0 } }
-
-    public var canClimbRope: Bool { !isAtSurface && (progress.assist.freeRopes || progress.ropes > 0) }
 }

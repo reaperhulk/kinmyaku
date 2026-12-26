@@ -134,7 +134,7 @@ public struct Creature: Sendable, Equatable {
 
     // MARK: Life
 
-    mutating func step(_ dt: Double, _ world: World, player: Player, lampIsLit: Bool) -> [CreatureAct] {
+    mutating func step(_ dt: Double, _ world: World, player: Player, lampIsLit: Bool, hasMask: Bool = false) -> [CreatureAct] {
         guard !isGone else { return [] }
         if world.isSolid(Int(middle.x.rounded(.down)), Int(middle.y.rounded(.down))) { isGone = true; return [] }
         age += dt
@@ -144,7 +144,8 @@ public struct Creature: Sendable, Equatable {
         let gap = Vec2(player.position.x - position.x, player.position.y - 0.44 - middle.y)
         if dizzy > 0 { recover(dt, world, gap); return [] }
         // In the dark it has to come closer to be noticed.
-        let sight = lampIsLit ? 1 : 0.6
+        // The fox mask fools the ones that can hurt.
+        let sight = (lampIsLit ? 1 : 0.6) * (hasMask && kind.canHurt ? 0.5 : 1)
         let start = self
         func sees(_ x: Double, _ y: Double) -> Bool {
             start.rest == 0 && abs(gap.x) < x * sight && abs(gap.y) < y && start.isClear(world, to: player)
@@ -592,13 +593,17 @@ public struct Creatures: Codable, Sendable {
         func isDry(_ x: Int, _ y: Int) -> Bool { isOpen(x, y) && world.water(x, y) == 0 }
         func isFloor(_ x: Int, _ y: Int) -> Bool { isDry(x, y) && world[x, y + 1].material.toughness != nil && world[x, y + 1].material != .sand }
         // Whatever can hurt keeps away from hidden things and steam, so that nobody has to pass it to reach them.
-        let kept = world.hidden.map(\.cell) + world.vents.map(\.cell)
+        func isTreasure(_ item: HiddenFind) -> Bool { if case .treasure = item.find { true } else { false } }
+        let kept = world.hidden.filter { !isTreasure($0) }.map(\.cell) + world.vents.map(\.cell)
+        // By the time she looks for treasures she can knock an animal back, so they may live closer to those.
+        let treasures = world.hidden.filter(isTreasure).map(\.cell)
         let space = kind.canHurt ? 4 : 1
         var spots: [Vec2] = []
         for y in top..<bottom { for x in 2..<(world.width - 2) where isOpen(x, y) {
             // The last gate is a quiet place.
             guard world.seamCave?.contains(x, y) != true else { continue }
-            guard kept.allSatisfy({ abs($0.x - x) >= space || abs($0.y - y) >= 2 }) else { continue }
+            guard kept.allSatisfy({ abs($0.x - x) >= space || abs($0.y - y) >= 2 }),
+                  treasures.allSatisfy({ abs($0.x - x) >= min(space, 3) || abs($0.y - y) >= 2 }) else { continue }
             let suits = switch kind.home {
             // Room to walk, and room for the player to jump over whatever walks there.
             case .floor: isFloor(x, y) && isOpen(x, y - 1) && [-1, 1].contains { isFloor(x + $0, y) && isOpen(x + $0, y - 1) }
@@ -630,12 +635,12 @@ extension Game {
     /// Moves the creatures near the player, and lets the player feel the ones that touch.
     mutating func moveCreatures(_ dt: Double, _ events: inout [Event]) {
         creatures.place(in: world)
-        let isLit = player.lampLeft > 0
+        let isLit = player.lampLeft > 0, hasMask = progress.has(.foxMask)
         for index in creatures.all.indices {
             let place = creatures.all[index].position
             guard abs(place.x - player.position.x) < Creatures.reach.x, abs(place.y - player.position.y) < Creatures.reach.y else { continue }
             creatures.all[index].meet(creatures.meeting(index))
-            for act in creatures.all[index].step(dt, world, player: player, lampIsLit: isLit) {
+            for act in creatures.all[index].step(dt, world, player: player, lampIsLit: isLit, hasMask: hasMask) {
                 events.append(.creature(creatures.all[index].kind, act, at: creatures.all[index].middle))
             }
             touch(index, &events)
