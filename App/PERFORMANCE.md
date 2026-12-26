@@ -62,6 +62,33 @@ Pictures of the scenery, in megabytes by the calculation of `BudgetTests`, which
 kiln and Tide Cave 57, Finn's room 56, the layers 69 to 84, the Seam and the broken village 93. The festival takes 102 in the larger check
 with `REPORT=1`. Near a door the phone keeps what lies behind it as well, so that nobody waits there: up to 153 in the Tide Cave.
 
+### An hour later
+
+`-soak 1 -scenes 0` in the village and with `-leg 5` at the Edge of the Sea, before and after the last five lines of "Trades", on the same phone.
+The main thread is the median of the place in ms, instructions and cycles are millions a frame over the whole minute.
+
+| | Village before | after, three runs | Edge of the Sea before | after |
+|---|---|---|---|---|
+| Main thread | 2.59 | 1.96, 2.07, 2.04 | 1.79 | 1.60 |
+| Instructions | 12.5 | 10.5, 10.5, 10.5 | 11.8 | 10.6 |
+| Cycles | 4.8 | 4.3, 4.0, 3.9 | 4.9 | 4.2 |
+| Late frames in the minute | 6 | 7, 8, 8 | 17 | 15 |
+
+The Time Profiler before the changes, share of the main thread with everything a function calls:
+
+| Village | Share | Edge of the Sea | Share |
+|---|---|---|---|
+| `Cast.update` | 50 % | `Cast.update` | 38 % |
+| `Villager.draw` | 21 % | `Miner.draw` | 22 % |
+| `Scenery.picture` | 21 % | `Renderer.draw` | 20 % |
+| `Miner.draw` | 20 % | `Renderer.encode` | 17 % |
+| `Renderer.draw` | 19 % | `Scenery.picture` | 12 % |
+| `Renderer.encode` | 16 % | `Miner.drawHair` | 11 % |
+| `Mesh.stroke` | 11 % | `CreaturePuppet.drawHermitCrab` | 9 % |
+| `Miner.drawHair` | 11 % | `Mesh.stroke` | 8 % |
+| `Stage.add` | 9 % | `GroundMap.init` | 5 % |
+| `Villager.drawArm` | 7 % | `Renderer.upload` of the ground | 4 % |
+
 ### Trades
 
 What was tried for speed or for looks, what it was expected to cost, and what it did.
@@ -71,9 +98,11 @@ What was tried for speed or for looks, what it was expected to cost, and what it
 | Sky behind the openings of the caves, still or moving | nothing that matters | at most 0.02 ms | yes, that is the point | on for every phone |
 | Clean lines along the openings | under 0.05 ms | 0.01 to 0.04 ms | yes, and the line does not shimmer | on for every phone |
 | Labels of finds appear at once, and only gold lands with its rays | half of the late frames deep down | 46 late frames at the Edge of the Sea became 12 | a little | on for every phone |
-| The map of the ground goes to the graphics chip only when it changed | 4 % of the main thread | – | no | – |
-| Sound levels are worked out 30 times a second and not 120 | 1 to 3 % of the main thread | – | cannot be heard | – |
-| Labels of finds move again, as plain layers that the system moves | no more late frames than without movement | – | yes, as before the change above | – |
+| The map of the ground goes to the graphics chip only when it changed | 4 % of the main thread | with the next one 2 to 5 % fewer cycles and instructions | no | on for every phone |
+| Sound levels are worked out 30 times a second and not 120 | 1 to 3 % of the main thread | see the line above | should not be heard | on for every phone |
+| Labels of finds move again, as plain layers that the system moves | no more late frames than without movement | Edge of the Sea 12 without, 10 and 10 with | yes, as before the change below, but the last label goes at once | on for every phone |
+| The last label floats away too | nothing | 10 late frames in a row in two runs of three, while somebody calls "Obey!" | a little | not kept |
+| Villagers who stand still are drawn in turns at 120 pictures a second, hair, lines and rows worked out once | a third less in the village, 10 to 15 % below | 22 % less in the village, 11 % at the Edge of the Sea | no | on for every phone |
 | Finds and achievements fade in without a spring | no late frames from them | 37 late frames a minute became 14 | hardly | on for every phone |
 
 ## Less work for the graphics chip, 25 December 2026

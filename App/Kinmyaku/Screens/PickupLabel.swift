@@ -60,7 +60,10 @@ final class PickupLabels: UIView {
     func show(_ pickups: [Pickup], isStill: Bool) {
         guard pickups != labels.map(\.pickup) else { return }
         quietly {
-            for label in labels where !pickups.contains(where: { $0.id == label.pickup.id }) { leave(label.whole, isStill) }
+            // The last one goes at once. If it floated away while somebody calls, frames of the game came late.
+            for label in labels where !pickups.contains(where: { $0.id == label.pickup.id }) {
+                if pickups.isEmpty { label.whole.removeFromSuperlayer() } else { leave(label.whole, isStill) }
+            }
             let old = labels
             labels = pickups.map { pickup in
                 guard var label = old.first(where: { $0.pickup.id == pickup.id }) else { return made(pickup) }

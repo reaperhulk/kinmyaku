@@ -177,7 +177,6 @@ private struct OverHead: View {
 
     var body: some View {
         let layout = session.layout
-        // Always there, so that the last label can float away.
         let pickups = session.pickups.pickups
         PickupStack(pickups: pickups, point: pickups.isEmpty ? .zero : session.headPlace, area: layout.wordArea).allowsHitTesting(false)
         ZStack(alignment: .topLeading) {
