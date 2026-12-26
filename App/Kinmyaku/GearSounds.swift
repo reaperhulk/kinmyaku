@@ -83,3 +83,23 @@ struct GearSounds {
         }
     }
 }
+
+/// Finn on her back. He has no voice: his cloth, his wooden beads and his music box are what is heard of him.
+struct FinnSounds {
+    private var rides = false, hides = false, sleeps = false
+
+    /// Call once a frame.
+    /// - Parameter isUp: false while he is still climbing on. In a game that goes on he sits there from the start.
+    mutating func cues(rides: Bool, isUp: Bool, hides: Bool, sleeps: Bool, _ events: [Event]) -> [String] {
+        var cues: [String] = []
+        if rides, !self.rides, !isUp { cues.append("finn_climbs") }
+        if rides, self.rides {
+            if hides != self.hides { cues.append("finn_hides_\(hides ? 1 : 2)") }
+            if sleeps, !self.sleeps { cues.append("finn_dozes") }
+            let isJolted = events.contains { if case .landed(let speed) = $0 { speed >= 7 } else { false } }
+            if isJolted, !hides { cues.append("finn_bounces_\(Int.random(in: 1...3))") }
+        }
+        (self.rides, self.hides, self.sleeps) = (rides, hides, sleeps)
+        return cues
+    }
+}

@@ -67,6 +67,9 @@ public struct SceneSounds: Sendable {
             // Finn's room. His toys only sound when somebody walks into them.
             "mobile_arm": now("mobile_turns", 1, 12...26), "toy_blocks": light("blocks_tumble", 1, 200...400), "toy_ball": light("toy_ball", 1, 200...400),
             "toy_train": light("toy_train", 1, 200...400), "paper_star_lamp": now("star_lamp", 1, 25...60),
+            // The places beside the mountain.
+            "stone_light_flame": .loop("stone_light_loop"), "path_bowl": now("gold_mote", 3, 8...22), "spring_water": .loop("spring_loop"),
+            "monkey_1": now("monkeys_bathe", 3, 7...18), "monkey_2": now("monkeys_bathe", 3, 7...18), "kiln_fire": .loop("kiln_fire_loop"),
         ]
         for kelp in 1...3 { voices["kelp_\(kelp)"] = .loop("kelp_loop") }
         return voices
@@ -200,6 +203,7 @@ extension Scenery {
         }
         for stage in madeRooms.stages(in: view) { add(stage) }
         if let nursery { add(nursery.stage) }
+        if let place = game.sidePlace { things += placeThings(place, game) }
         if view.camera.y - view.reach.y < 0 {
             let strengths = conditions.map { $0.strength(game.progress.repairs, flourishes, sky.strength) }
             add(villageBack) { strengths[$0] > 0.5 }

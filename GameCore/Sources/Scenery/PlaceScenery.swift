@@ -77,6 +77,16 @@ extension Scenery {
         }
     }
 
+    /// What changes there as she goes and can be heard: burning lanterns, running water, and those who sit in it.
+    func placeThings(_ place: SidePlace, _ game: Game) -> [SceneSounds.Thing] {
+        var things = game.lanterns(in: place).filter(\.isLit).map { SceneSounds.Thing(part: "stone_light_flame", place: foot($0.cell) - SIMD2(0, 0.62)) }
+        if let source = place.source, let first = place.bath.first, let last = place.bath.last {
+            if game.openPlugs(in: place) == place.plugs.count { things.append(.init(part: "spring_water", place: SIMD2(Float(source.x) - 0.5, Float(source.y) + 1))) }
+            if game.isAwake(place) { things.append(.init(part: "monkey_1", place: SIMD2(Float(first.x + last.x + 1) / 2, Float(first.y)))) }
+        }
+        return things
+    }
+
     /// The little stairs in the street that lead to the places. A rope hangs across one that nobody can go down yet.
     func addPlaceDoors(_ game: Game, _ view: View, _ t: Float, to picture: inout Picture) {
         guard let rope = extras.parts["place_rope"] else { return }

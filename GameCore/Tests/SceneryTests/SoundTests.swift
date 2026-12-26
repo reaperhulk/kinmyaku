@@ -126,4 +126,19 @@ import Testing
         #expect(scenery.gate(at: SIMD2(Float(gate.foot.x) + 0.5, Float(gate.foot.y) + 1)) == gate.border)
         #expect(scenery.gate(at: SIMD2(20, -0.1)) == nil)
     }
+
+    /// Lanterns are heard once they burn, and the spring once its water runs.
+    @Test func thePlacesBesideTheMountainWakeUp() throws {
+        var game = Game(world: World(seed: 7))
+        let scenery = Scenery(game.world, sheets: try Self.sheets()), path = SidePlace.lanternPath, spring = SidePlace.hotSpring
+        #expect(scenery.placeThings(path, game).isEmpty && scenery.placeThings(spring, game).isEmpty)
+        game.promises.lit[path] = [0]
+        #expect(scenery.placeThings(path, game).map(\.part) == ["stone_light_flame"])
+        game.promises.springs = [spring]
+        game.settleSprings()
+        #expect(scenery.placeThings(spring, game).map(\.part) == ["spring_water", "monkey_1"])
+        let painting = try #require(path.paintings.last)
+        let things = scenery.things(game, View(camera: SIMD2(Float(painting.x), Float(painting.y)), reach: SIMD2(9, 9)))
+        #expect(things.contains { $0.part == "path_bowl" })
+    }
 }

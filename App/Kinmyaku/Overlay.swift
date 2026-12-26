@@ -441,7 +441,7 @@ private struct GoHome: View {
             Text(session.game.progress.losesOre ? "Half of the ore in your pack settles back into the rock. You keep all of your gold." : "Everything in your pack comes home with you.")
                 .font(.printed(16)).multilineTextAlignment(.center)
             Button("Go home", action: session.giveUp).buttonStyle(InkButtonStyle(kind: .red, height: 54, fills: true))
-            Button("Keep digging") { session.isAskingToGoHome = false }
+            Button("Keep digging", action: session.back)
                 .buttonStyle(InkButtonStyle(kind: .paper, height: 54, fills: true))
         }
     }

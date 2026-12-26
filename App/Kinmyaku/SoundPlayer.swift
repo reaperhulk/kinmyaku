@@ -98,7 +98,8 @@ private final class Mixer: @unchecked Sendable {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     /// The effects that were read when they were needed, the one played last at the end.
     private var recent: [String] = []
-    private static let mostRecent = 40
+    private var recentBytes = 0
+    private static let mostRecentBytes = 24_000_000
     private var monoVoices = (0..<12).map { _ in Voice() }
     private var stereoVoices = (0..<2).map { _ in Voice() }
     /// One long loop, played straight from its file. Only the frames in `loop` repeat; the second on either side is padding.
@@ -156,8 +157,9 @@ private final class Mixer: @unchecked Sendable {
         Bundle.main.url(forResource: name, withExtension: type, subdirectory: folder)
     }
 
-    /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 180 MB.
-    private static let common = ["hit_", "broke_", "step_", "landed_", "jumped_", "collected_", "clink_", "too_hard_", "menu_", "swing_", "strike_", "count_"] + Ambience.allCases.map(\.rawValue)
+    /// Heard all the time, so they are read at launch. The rest are read when they are first played: together they would take 250 MB.
+    /// Every layer has only a few of the many sounds of digging, and each of those is read in a moment.
+    private static let common = ["step_", "landed_", "jumped_", "collected_", "clink_", "too_hard_", "menu_", "swing_", "strike_", "count_"] + Ambience.allCases.map(\.rawValue)
 
     private func loadEffects() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: Self.folder) ?? []
@@ -315,10 +317,10 @@ private final class Mixer: @unchecked Sendable {
         if buffers[name] == nil, let url = Self.url(name, "wav") { load([url]) }
         guard let buffer = buffers[name] else { return }
         if !Self.common.contains(where: name.hasPrefix) {
-            recent.removeAll { $0 == name }
+            if let index = recent.firstIndex(of: name) { recent.remove(at: index) } else { recentBytes += Self.bytes(buffer) }
             recent.append(name)
             // A voice that still plays the oldest one keeps it until it is done.
-            if recent.count > Self.mostRecent { buffers[recent.removeFirst()] = nil }
+            while recentBytes > Self.mostRecentBytes, recent.count > 1 { recentBytes -= buffers.removeValue(forKey: recent.removeFirst()).map(Self.bytes) ?? 0 }
         }
         let rate: Float = varied ? .random(in: 0.95...1.05) : 1
         let volume = varied ? volume * .random(in: 0.82...1) : volume
@@ -330,6 +332,8 @@ private final class Mixer: @unchecked Sendable {
             Self.play(buffer, rate, volume, side, seconds, on: &stereoVoices)
         }
     }
+
+    private static func bytes(_ buffer: AVAudioPCMBuffer) -> Int { Int(buffer.frameLength) * Int(buffer.format.channelCount) * MemoryLayout<Float>.size }
 
     /// Uses the voice that has been free longest, or the one nearest its end.
     private static func play(_ buffer: AVAudioPCMBuffer, _ rate: Float, _ volume: Float, _ side: Float, _ seconds: Double, on voices: inout [Voice]) {
