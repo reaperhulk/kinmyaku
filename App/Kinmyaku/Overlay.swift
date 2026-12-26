@@ -21,7 +21,8 @@ struct Overlay: View {
             if session.screen == .play {
                 TouchArt(stick: session.touch.stick.map { .init(base: $0.base, knob: $0.knob) },
                          jumpCenter: layout.jumpCenter, isJumpHeld: session.touch.isJumpHeld,
-                         hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld)
+                         hookCenter: session.status.hasLine ? layout.toolCenter : nil, isHookHeld: session.touch.isToolHeld,
+                         pickaxeCenter: layout.pickaxeCenter, pickaxeLevel: session.status.pickaxe, isPickaxeHeld: session.touch.isPickaxeHeld)
             }
             if session.screen == .story { StoryPage(session: session) }
             backdrop
@@ -31,20 +32,23 @@ struct Overlay: View {
                         GeometryReader { space in SpeechBubble(speech: speech, around: around(speech, taken.map { space[$0] })) }.transition(.opacity)
                     }
                 }
-            if session.screen == .title || (session.screen == .settings && !session.isPausedInPlay) { title }
-            if session.screen == .settings, !session.isPausedInPlay { inArea { settings } }
+            if session.isAtTitle {
+                title
+                inArea { if session.screen == .settings { settings } else if session.screen == .slots { slots } }
+            }
         }
         .frame(width: layout.size.width, height: layout.size.height)
         .animation(.easeOut(duration: 0.2), value: session.screen)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: session.finds)
         .animation(.easeOut(duration: 0.2), value: session.toast)
+        .animation(.easeInOut(duration: 0.4), value: session.prompt)
         .animation(.easeOut(duration: 0.2), value: session.speech)
     }
 
     private func around(_ speech: Speech, _ display: [CGRect]) -> BubblePlacement.Surroundings {
-        let layout = session.layout, place = session.speechPlace, tile = ScreenLayout.tileSize
+        let layout = session.layout, place = session.speechPlace, tile = layout.tile
         func circle(_ center: CGPoint, _ radius: CGFloat) -> CGRect { CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2) }
-        var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius)]
+        var taken = display + [circle(layout.jumpCenter, ScreenLayout.jumpRadius), circle(layout.pickaxeCenter, ScreenLayout.toolRadius)]
         if let camera = layout.cameraCorner { taken.append(camera) }
         if session.status.hasLine { taken.append(circle(layout.toolCenter, ScreenLayout.toolRadius)) }
         return .init(point: place.point, ground: place.ground, isNote: speech.isNote,
@@ -76,13 +80,15 @@ struct Overlay: View {
             // With its type given, because the compiler gives up on a choice between nil and a method.
             let goHome: (() -> Void)? = session.status.isAtSurface ? nil : { session.askToGoHome() }
             PauseScreen(resume: session.close, openMap: { session.open(.map) }, openStamps: { session.open(.stamps) },
-                        openSettings: { session.open(.settings) }, goHome: goHome)
+                        openSettings: { session.open(.settings) }, openHelp: { session.open(.help) }, goHome: goHome, openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil)
         case .map: MapScreen(state: session.map, close: session.close)
         case .stamps:
             MenuFrame(title: "Stamps", close: session.close) { size in
                 Page { StampPage(found: VillageState(session.game.progress).stamps, size: size) }
             }
-        case .settings: if session.isPausedInPlay { settings }
+        case .help: HelpScreen(hasLine: session.status.hasLine, close: session.close)
+        case .settings: if !session.isAtTitle { settings }
+        case .slots: if !session.isAtTitle { slots }
         case .story: EmptyView()
         case .message: Message(session: session)
         }
@@ -90,19 +96,24 @@ struct Overlay: View {
 
     private var settings: some View { SettingsScreen(settings: $session.settings, close: session.close) }
 
+    private var slots: some View {
+        SlotsScreen(slots: GameSession.slots, play: session.play, erase: session.erase, close: session.close)
+    }
+
     private var title: some View {
-        TitleScreen(layout: session.layout, hasGame: session.hasGame, start: session.start, openSettings: { session.open(.settings) }) {
+        TitleScreen(layout: session.layout, hasGame: session.hasGame, start: session.start, openSettings: { session.open(.settings) },
+                    openSlots: SaveSlots.areShown ? { session.open(.slots) } : nil) {
             TitleMiner()
         }
-        .overlay { if session.screen == .settings { Color.black.opacity(0.58) } }
-        .accessibilityHidden(session.screen == .settings)
+        .overlay { if session.screen != .title { Color.black.opacity(0.58) } }
+        .accessibilityHidden(session.screen != .title)
         .transition(.opacity.animation(.easeInOut(duration: 0.8)))
     }
 
     @ViewBuilder private var backdrop: some View {
         switch session.screen {
         case .village, .map, .stamps: waves(session.layout.controlHalf)
-        case .pause, .settings, .lift: Color.black.opacity(0.58)
+        case .pause, .settings, .help, .slots, .lift: Color.black.opacity(0.58)
         case .riding: Color.black.opacity(Self.cover).transition(.opacity.animation(.easeInOut(duration: 0.4)))
         case .play where session.isAskingToGoHome: Color.black.opacity(0.58)
         default: EmptyView()
@@ -136,10 +147,11 @@ private struct PlayPage: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause)
+            PlayDisplay(state: PlayDisplayState(session.status), actions: actions, pause: session.pause, isLow: session.layout.playArea.height < 500)
             if let find = session.finds.first {
                 FindCard(find, catsLeft: session.catsLeft, vibrates: session.settings.vibration).id(find)
             }
+            else if let prompt = session.prompt { PromptCard(prompt: prompt, isLow: session.layout.playArea.height < 500).id(prompt.text).takesRoom() }
             if let toast = session.toast { Toast(text: toast).takesRoom() }
         }
     }

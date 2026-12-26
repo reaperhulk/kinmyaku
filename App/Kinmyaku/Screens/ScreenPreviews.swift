@@ -65,7 +65,7 @@ private struct SettingsPreview: View {
 #Preview("Pocket map") {
     PocketMap(state: Sample.map, pack: Sample.village.pack, depth: 51).frame(width: 440, height: 300)
 }
-#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openSettings: {}, openHowToPlay: {}, goHome: {}).background(.black.opacity(0.6)) }
+#Preview("Pause") { PauseScreen(resume: {}, openMap: {}, openStamps: {}, openSettings: {}, openHelp: {}, goHome: {}).background(.black.opacity(0.6)) }
 #Preview("How to play") { HowToPlayScreen {}.background { ScreenArt.texture("waves").ignoresSafeArea() } }
 #Preview("Prompts") {
     ScrollView {
@@ -82,7 +82,7 @@ private struct SettingsPreview: View {
         Color(red: 0.2, green: 0.33, blue: 0.42).ignoresSafeArea()
         PlayDisplay(state: Sample.display, actions: [PlayAction(sign: "house", title: "Go home") {}, PlayAction(sign: "send", title: "Send pack") {}]) {}
         TouchArt(stick: .init(base: CGPoint(x: 90, y: 640), knob: CGPoint(x: 112, y: 628)), jumpCenter: CGPoint(x: 340, y: 680),
-                 isJumpHeld: false, hookCenter: CGPoint(x: 266, y: 614), isHookHeld: true)
+                 isJumpHeld: false, hookCenter: CGPoint(x: 266, y: 614), isHookHeld: true, pickaxeCenter: CGPoint(x: 242, y: 688), pickaxeLevel: 1, isPickaxeHeld: false)
     }
 }
 #Preview("Finds") {

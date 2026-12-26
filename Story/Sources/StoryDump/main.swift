@@ -113,6 +113,7 @@ while next <= to + 1e-6 {
     let frame = still?.frame(screen) ?? player.frame(screen)
     put([Int32(frame.map.width), Int32(frame.map.height), Int32(frame.lamps.count), Int32(frame.scenery.instances.count), Int32(frame.scenery.batches.count), Int32(frame.figures.count)])
     put([frame.view.camera.x, frame.view.camera.y, frame.tile, Float(frame.time), frame.veil])
+    put(frame.scenery.sky.values)
     put(frame.map.texels)
     for lamp in frame.lamps { put([lamp.position.x, lamp.position.y, lamp.radius, lamp.strength, lamp.violet, 0]) }
     put(frame.scenery.instances)

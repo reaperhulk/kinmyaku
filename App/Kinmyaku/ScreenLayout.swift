@@ -16,8 +16,9 @@ struct ScreenLayout: Equatable, Sendable {
         var top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0
     }
 
-    /// Fixed on every screen. A bigger screen shows more world, not bigger tiles.
-    static let tileSize: CGFloat = 56
+    /// A bigger screen shows more world, not bigger tiles. Only a low one has smaller tiles, or the ground and the ceiling would not fit.
+    static let tileSize: CGFloat = 56, smallTileSize: CGFloat = 48
+    var tile: CGFloat { playArea.height < 500 ? Self.smallTileSize : Self.tileSize }
     static let jumpRadius: CGFloat = 44
     static let toolRadius: CGFloat = 32
 
@@ -99,15 +100,20 @@ struct ScreenLayout: Equatable, Sendable {
         return CGPoint(x: jumpOnLeft ? margin : size.width - margin, y: controlArea.maxY - margin)
     }
 
-    func jumpContains(_ point: CGPoint) -> Bool {
-        hypot(point.x - jumpCenter.x, point.y - jumpCenter.y) <= Self.jumpRadius + 20
-    }
-
     /// Up and towards the middle from jump, where the thumb rolls over to it.
     var toolCenter: CGPoint { CGPoint(x: jumpCenter.x + (jumpOnLeft ? 74 : -74), y: jumpCenter.y - 66) }
 
-    func toolContains(_ point: CGPoint) -> Bool {
-        hypot(point.x - toolCenter.x, point.y - toolCenter.y) <= Self.toolRadius + 16
+    /// Beside jump, on the side of the middle.
+    var pickaxeCenter: CGPoint { CGPoint(x: jumpCenter.x + (jumpOnLeft ? 98 : -98), y: jumpCenter.y + 8) }
+
+    enum Button: Equatable, Sendable { case jump, tool, pickaxe }
+
+    /// The button under a thumb, which may be a little beside it. Between two of them it is the one whose edge is nearer.
+    func button(at point: CGPoint, hasTool: Bool) -> Button? {
+        let buttons: [(Button, CGPoint, CGFloat, CGFloat)] = [(.jump, jumpCenter, Self.jumpRadius, 20), (.pickaxe, pickaxeCenter, Self.toolRadius, 14)]
+            + (hasTool ? [(.tool, toolCenter, Self.toolRadius, 16)] : [])
+        return buttons.map { ($0.0, hypot(point.x - $0.1.x, point.y - $0.1.y) - $0.2, $0.3) }
+            .filter { $0.1 <= $0.2 }.min { $0.1 < $1.1 }?.0
     }
 
     /// True when things moved, as opposed to the hinge only changing angle.
