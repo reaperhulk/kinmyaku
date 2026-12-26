@@ -239,7 +239,9 @@ private let down = Input(move: Vec2(0, 1))
         #expect(store.load()?.progress.coins == 20)
 
         let file = folder.appending(path: "kinmyaku.save")
-        #expect(try Data(contentsOf: file).count < 60_000)
+        // Two bytes for each tile, a third more as text, and little else. Each place beside the mountain adds about 5 kB.
+        let tiles = game.world.width * game.world.height, size = try Data(contentsOf: file).count
+        #expect(size < tiles * 2 * 4 / 3 + 12_000 && size < 100_000, "\(size) bytes")
         try Data("broken".utf8).write(to: file)
         #expect(store.load()?.progress.coins == 10)
 

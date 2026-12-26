@@ -88,6 +88,11 @@ if let count = ProcessInfo.processInfo.environment["LIT"].flatMap(Int.init), let
         try stand(plug.x - 1, plug.y + 1)
         for _ in 0..<(5 * 120) where game.world.isSolid(plug.x, plug.y) { _ = game.advance(Input(move: Vec2(1, 0))) }
     }
+    // TIDE is how full the cave is, from 0 to 1.
+    if let tide = place.tide, let part = ProcessInfo.processInfo.environment["TIDE"].flatMap(Double.init) {
+        try stand(place.doorways[0].x, place.doorways[0].y + 1)
+        for _ in 0..<(100 * 120) where abs(tide.fullness(at: game.time) - part) > 0.01 || game.time < 1 { _ = game.advance(Input()) }
+    }
     if !place.plugs.isEmpty {
         try stand(place.doorways[0].x, place.doorways[0].y + 1)
         for _ in 0..<(70 * 120) { _ = game.advance(Input()) }

@@ -16,6 +16,7 @@ extension Promise {
         case .letters: "The lost post"
         case .spring: "Water for the bath"
         case .kiln: "Fire on the hill"
+        case .tide: "Where the sea breathes"
         }
     }
 
@@ -25,6 +26,7 @@ extension Promise {
         case .letters: "Find the five lost letters, one in each part of the mountain, and bring each to its door."
         case .spring: "Let the old spring run down to the bath. Three plugs of clay hold it back."
         case .kiln: "Light the lowest hearth of the climbing kiln, and open every door above it for the fire."
+        case .tide: "Go through the Tide Cave and light the lamp at its shrine. The water comes and goes."
         }
     }
 
@@ -36,6 +38,7 @@ extension Promise {
         case .letters: ["Late isn't the same as lost. I've put that up over the counter."]
         case .spring: ["Old water, new steam. I've had eleven visitors today, and one of them was a cat."]
         case .kiln: ["The first pot out of it leans to the left. I've named it after Genzo."]
+        case .tide: ["I dreamed I was in that cave last night. I fitted through the door. Very good dream."]
         }
     }
 
@@ -70,6 +73,13 @@ extension Promise {
             waits: ["Fire climbs, if every door above it is open. Start at the bottom.",
                     "Don't worry if something cracks. I'm the last person who'd mind."],
             thanks: ["It's breathing! One fire, and every room is warm. I never thought I'd see that."])
+        case .tide: Words(
+            asks: ["There's a cave where the tide goes in and out like breath. I'm too broad for the door. Go for me?",
+                   "There's a lamp in there, at the far end. My father lit it once. I'd like it to burn again."],
+            left: { _ in "The lamp's still dark? No hurry. It has waited since my father's day." },
+            waits: ["Wait for the water to turn. It always turns. Low water to walk, high water to climb.",
+                    "Take a big breath, and take your time. The sea isn't in a hurry."],
+            thanks: ["You've been there and come back, and there's salt on your boots. Now you're a sailor."])
         }
     }
 }
@@ -126,6 +136,10 @@ extension SidePlace {
         ]
         case .hotSpring: [
             ["Rules of the bath. Wash first. No running. No noodles.", "Monkeys may stay as long as they like."],
+        ]
+        case .tideCave: [
+            ["When the water is out, walk. When the water is in, float. When you are tired, sit down here."],
+            ["Everybody who came home from the sea lit this lamp, for whoever was still out there."],
         ]
         case .climbingKiln: [
             ["Everything that ever cracked in this kiln is on the shelf.", "We could not bring ourselves to throw it away."],
